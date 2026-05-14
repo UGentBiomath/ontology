@@ -1,0 +1,106 @@
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix dc: <http://purl.org/dc/terms/> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix wf: <https://ugentbiomath.github.io/waterframe#> .
+@prefix od: <https://www.theworldavatar.com/kg/ontoderivation/> .
+
+<https://ugentbiomath.github.io/waterframe/modules/derivation>
+    a owl:Ontology ;
+    owl:imports <https://ugentbiomath.github.io/waterframe/modules/agents> ;
+    owl:imports <https://www.theworldavatar.com/kg/ontoderivation/> ;
+    dc:title "waterFRAME: Derivation Module" ;
+    dc:creator "Jean-David Therrien" ;
+    dc:version "0.1.0" ;
+    rdfs:comment """Temporal derivation tracking for waterFRAME simulations, built directly on
+    the OntoDerivation ontology (doi:10.1016/j.future.2023.10.008).
+
+    OntoDerivation provides the core concepts:
+      od:Derivation         — a computation producing output(s) from input(s) via an agent
+      od:DerivationWithTimeSeries — derivation associated with a time series
+      od:isDerivedFrom      — links output entity to its input entity
+      od:isDerivedUsing     — links derivation to the agent/service that computed it
+      od:belongsTo          — links an entity to the derivation it belongs to
+      od:hasStatus          — derivation lifecycle (Requested/InProgress/Finished/Error)
+
+    waterFRAME adds two domain-specific subclasses and time-interval properties to represent
+    the step-by-step evolution of a distributed simulation over time.""" .
+
+# ========== WATERFRAME DERIVATION SUBCLASSES ==========
+
+wf:TimeStepDerivation a owl:Class ;
+    rdfs:subClassOf od:DerivationWithTimeSeries ;
+    rdfs:label "Time step derivation" ;
+    rdfs:comment """A derivation representing one time interval [t_start, t_end] of a
+    time-stepped simulation. The simulation engine creates one TimeStepDerivation per
+    interval, recording which sub-model agents ran, what state they consumed, and what
+    state they produced.
+
+    Instance data pattern:
+      :step_1 a wf:TimeStepDerivation ;
+          wf:hasStartTime \"2024-01-01T00:00:00\"^^xsd:dateTime ;
+          wf:hasEndTime   \"2024-01-02T00:00:00\"^^xsd:dateTime ;
+          od:isDerivedUsing case:MBR_Agent ;
+          od:isDerivedFrom  case:rw_level_t0, case:pgw_conc_t0 ;
+          od:hasStatus      od:Finished .""" .
+
+wf:ControlTriggeredDerivation a owl:Class ;
+    rdfs:subClassOf od:Derivation ;
+    rdfs:label "Control-triggered derivation" ;
+    rdfs:comment """A derivation that is NOT scheduled by the time loop, but fired reactively
+    by a ControlAction in response to a condition being satisfied (e.g., a truck refill when
+    the rainwater tank drops below 5% capacity, or a purge when grey water quality degrades).
+
+    These derivations are recorded within the same time step that triggered them, linked to
+    the parent TimeStepDerivation via od:belongsTo.
+
+    Instance data pattern:
+      :truck_refill_1 a wf:ControlTriggeredDerivation ;
+          od:isDerivedUsing  case:Truck_ExternalAgent ;
+          od:isDerivedFrom   case:rw_level_depleted ;
+          od:belongsTo       :step_1 ;
+          od:hasStatus       od:Finished .""" .
+
+# ========== TIME INTERVAL PROPERTIES ==========
+# OntoDerivation does not define interval bounds (only time series association).
+# These properties capture the exact simulation window for each TimeStepDerivation.
+
+wf:hasStartTime a owl:DatatypeProperty ;
+    rdfs:label "has start time" ;
+    rdfs:comment "The start of the time interval covered by this TimeStepDerivation (ISO 8601)." ;
+    rdfs:domain wf:TimeStepDerivation ;
+    rdfs:range xsd:dateTime .
+
+wf:hasEndTime a owl:DatatypeProperty ;
+    rdfs:label "has end time" ;
+    rdfs:comment "The end of the time interval covered by this TimeStepDerivation (ISO 8601)." ;
+    rdfs:domain wf:TimeStepDerivation ;
+    rdfs:range xsd:dateTime .
+
+wf:hasTimestep a owl:DatatypeProperty ;
+    rdfs:label "has timestep" ;
+    rdfs:comment "The nominal simulation timestep size as an ISO 8601 duration (e.g., 'PT1H' = 1 hour, 'P1D' = 1 day)." ;
+    rdfs:domain wf:TimeStepDerivation ;
+    rdfs:range xsd:duration .
+
+# ========== DESIGN NOTES ==========
+
+# Integration with OntoDerivation (od:):
+#   All instance data uses od: properties directly:
+#     od:isDerivedFrom   — state quantities consumed by this step
+#     od:isDerivedUsing  — the ComputationalAgent(s) that ran
+#     od:belongsTo       — groups entities within a derivation
+#     od:hasStatus       — Requested / InProgress / Finished / Error
+#
+# Interoperability:
+#   Any system that understands OntoDerivation can traverse the derivation graph of a
+#   waterFRAME simulation, trace which agents produced which quantities, and replay or
+#   audit the computation history.
+#
+# Competency Questions:
+#   CQ-DRV1: What is the complete computation history for simulation run R?
+#   CQ-DRV2: Which agents were involved in producing quantity Q at time T?
+#   CQ-DRV3: Which time steps have status 'Finished' vs 'Error'?
+#   CQ-DRV4: Were any ControlTriggeredDerivations fired during step S? What triggered them?
+#   CQ-DRV5: Given state quantities at T=t, what inputs did step t+1 consume?

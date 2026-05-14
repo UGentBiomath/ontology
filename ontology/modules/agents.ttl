@@ -105,6 +105,39 @@ wf:ReasoningAgent a owl:Class ;
     rdfs:label "Reasoning agent" ;
     rdfs:comment "An agent that performs logical reasoning or knowledge-based inference." .
 
+wf:OrchestratingAgent a owl:Class ;
+    rdfs:subClassOf wf:ComputationalAgent ;
+    rdfs:label "Orchestrating agent" ;
+    rdfs:comment """An agent that coordinates other sub-model agents across a simulation scope.
+    It manages state transfer between time steps, evaluates control conditions, and dispatches
+    work to specialised SimulationAgents. Operates on any WaterFRAME KG subgraph discovered
+    by reachability through port-flow connections — no named SystemModel instance required.""" .
+
+wf:ExternalAgent a owl:Class ;
+    rdfs:subClassOf wf:ComputationalAgent ;
+    rdfs:label "External agent" ;
+    rdfs:comment """An agent representing an external physical or institutional actor whose
+    intervention is triggered by a control condition (e.g., a tanker truck delivering water
+    when a rainwater tank is depleted, or a sewage collection service emptying a blackwater
+    tank). Modelled as a ComputationalAgent so it can be invoked and its interventions
+    recorded as derivations.""" .
+
+# ========== SIMULATION SCOPE ==========
+
+wf:SimulationScope a owl:Class ;
+    rdfs:label "Simulation scope" ;
+    rdfs:comment """An optional, lightweight grouping that names a set of components to
+    simulate together as one system. NOT a model class — purely a scope selector. The
+    simulation engine can operate without one, discovering system boundaries via KG
+    reachability through port-flow connections. Use SimulationScope only when an explicit,
+    named boundary is needed (e.g. 'simulate district A only').""" .
+
+wf:includesComponent a owl:ObjectProperty ;
+    rdfs:label "includes component" ;
+    rdfs:comment "Links a SimulationScope to one of the physical components it covers." ;
+    rdfs:domain wf:SimulationScope ;
+    rdfs:range bfo:BFO_0000040 .  # Material entity
+
 # ========== OBJECT PROPERTIES ==========
 
 # ===== Agent-Model Relationships =====
@@ -393,3 +426,5 @@ wf:agentVersion a owl:DatatypeProperty ;
 # CQ-AG3: Given available data {α, β}, which operations can execute?
 # CQ-AG4: What sequence of operations transforms data α into information β?
 # CQ-AG5: How do I invoke operation O? (HTTP endpoint + method)
+# CQ-AG6: Which agents in a KG subgraph reachable from component C are OrchestratingAgents?
+# CQ-AG7: Which ExternalAgents are available to handle a truck-refill control action?

@@ -1,0 +1,323 @@
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix bfo: <http://purl.obolibrary.org/obo/> .
+@prefix dc: <http://purl.org/dc/terms/> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix wf: <https://ugentbiomath.github.io/waterframe#> .
+
+<https://ugentbiomath.github.io/waterframe/modules/control>
+    a owl:Ontology ;
+    owl:imports <https://ugentbiomath.github.io/waterframe/modules/agents> ;
+    owl:imports <https://ugentbiomath.github.io/waterframe/modules/core/properties> ;
+    dc:title "waterFRAME: Control Module" ;
+    dc:creator "Jean-David Therrien" ;
+    dc:version "0.1.0" ;
+    rdfs:comment """Reactive control semantics for waterFRAME simulations. Inspired by OntoCAPE's
+    process control module but adapted for distributed microservice simulations.
+
+    The core pattern is the ControlLoop:
+      MonitoredQuantity → ControlCondition → ControlAction
+
+    ControlLoops are declared as RDF instance data alongside system topology. The
+    OrchestratingAgent evaluates all ControlConditions after each time step and fires the
+    corresponding ControlActions, which may modify the active flow graph, trigger external
+    agents, or execute purge operations on tanks.
+
+    Design principle: ControlConditions are SPARQL-queryable RDF instances. New control
+    behaviours can be added by inserting triples — no Python code changes required.""" .
+
+# ========== CORE CONTROL CLASSES ==========
+
+wf:ControlLoop a owl:Class ;
+    rdfs:subClassOf bfo:BFO_0000015 ;  # Process
+    rdfs:label "Control loop" ;
+    rdfs:comment """A reactive control rule binding a monitored quantity to a condition and
+    an action. When the OrchestratingAgent evaluates system state after a time step and
+    finds the ControlCondition satisfied, it executes the associated ControlAction.
+
+    ControlLoops are declarative: they live in instance data alongside the system topology,
+    not in simulation code.
+
+    Instance data pattern:
+      case:RW_TruckRefill_Loop a wf:ControlLoop ;
+          wf:monitors       case:RW_TankLevel ;
+          wf:hasCondition   case:RW_DepletionCondition ;
+          wf:triggersAction case:TruckRefill_Action ;
+          wf:appliesTo      case:Rainwater_Tank .""" .
+
+wf:MonitoredQuantity a owl:Class ;
+    rdfs:subClassOf bfo:BFO_0000023 ;  # Specifically dependent continuant
+    rdfs:label "Monitored quantity" ;
+    rdfs:comment """A simulation output quantity that the OrchestratingAgent watches between
+    time steps. Its current value is updated at the end of each step from the derivation
+    outputs and compared against ControlConditions.
+
+    MonitoredQuantities are linked to the physical component they describe via
+    wf:monitoredComponent, allowing the control evaluator to locate the quantity
+    in the simulation state dictionary.""" .
+
+# ---- MonitoredQuantity subclasses ----
+
+wf:TankLevel a owl:Class ;
+    rdfs:subClassOf wf:MonitoredQuantity ;
+    rdfs:label "Tank level" ;
+    rdfs:comment "Volume of liquid in a storage tank, used as a trigger for refill or routing decisions." .
+
+wf:ConcentrationValue a owl:Class ;
+    rdfs:subClassOf wf:MonitoredQuantity ;
+    rdfs:label "Concentration value" ;
+    rdfs:comment "Concentration of a substance in a tank or flow, used as a trigger for quality-based control." .
+
+wf:FlowRateValue a owl:Class ;
+    rdfs:subClassOf wf:MonitoredQuantity ;
+    rdfs:label "Flow rate value" ;
+    rdfs:comment "Volumetric flow rate in a pipe or between components." .
+
+# ---- ControlCondition hierarchy ----
+
+wf:ControlCondition a owl:Class ;
+    rdfs:subClassOf bfo:BFO_0000023 ;  # Specifically dependent continuant
+    rdfs:label "Control condition" ;
+    rdfs:comment """A Boolean condition evaluated against one or more MonitoredQuantities.
+    When it evaluates to TRUE, the associated ControlAction is fired.
+
+    Subclasses provide structured, SPARQL-queryable condition types. The
+    wf:conditionExpression datatype property provides a human-readable fallback.""" .
+
+wf:ThresholdCondition a owl:Class ;
+    rdfs:subClassOf wf:ControlCondition ;
+    rdfs:label "Threshold condition" ;
+    rdfs:comment """A condition of the form: value OP threshold, where OP ∈ {<, >, ≤, ≥}.
+    The threshold may be expressed as an absolute value (wf:absoluteThreshold) or as a
+    fraction of a reference capacity (wf:thresholdFraction × wf:referenceCapacity).
+
+    Examples from the household:
+      RW < 0.05 × RW_capacity  → depleted, trigger truck refill
+      C_PGW > 350 g/m³         → contaminated, trigger purge
+      BW > 0.95 × BW_capacity  → full, trigger sewage emptying""" .
+
+wf:RangeCondition a owl:Class ;
+    rdfs:subClassOf wf:ControlCondition ;
+    rdfs:label "Range condition" ;
+    rdfs:comment "A condition that fires when a monitored quantity falls outside [lower, upper] bounds." .
+
+# ---- ControlAction hierarchy ----
+
+wf:ControlAction a owl:Class ;
+    rdfs:subClassOf bfo:BFO_0000015 ;  # Process
+    rdfs:label "Control action" ;
+    rdfs:comment """The response executed by the OrchestratingAgent when a ControlCondition
+    is satisfied. Control actions are also represented as ControlTriggeredDerivations in the
+    derivation record, providing a full audit trail of reactive interventions.""" .
+
+wf:TriggerExternalAgent a owl:Class ;
+    rdfs:subClassOf wf:ControlAction ;
+    rdfs:label "Trigger external agent" ;
+    rdfs:comment """Invokes an ExternalAgent (e.g., a tanker truck delivering water, or a
+    sewage collection service) as the control response. The ExternalAgent produces a
+    ControlTriggeredDerivation linking its intervention to the triggering time step.
+
+    Example: when RW tank < 5% capacity → invoke case:Truck_ExternalAgent to refill it.""" .
+
+wf:RerouteFlow a owl:Class ;
+    rdfs:subClassOf wf:ControlAction ;
+    rdfs:label "Reroute flow" ;
+    rdfs:comment """Opens or closes a FlowGate, changing which port connections are active
+    for the next time step.
+
+    Example: when PW tank < 20% capacity → open the RW→PW FlowGate to allow rainwater
+    to flow toward the RO feed tank.""" .
+
+wf:PurgeAndRefill a owl:Class ;
+    rdfs:subClassOf wf:ControlAction ;
+    rdfs:label "Purge and refill" ;
+    rdfs:comment """Dilutes a tank whose concentration exceeds a quality threshold by
+    removing a calculated volume and replacing it with lower-concentration water.
+
+    Example: when C_PGW > 350 g/m³ → purge fraction of PGW tank and refill with RO
+    permeate to bring concentration back below the limit.""" .
+
+# ---- FlowGate ----
+
+wf:FlowGate a owl:Class ;
+    rdfs:label "Flow gate" ;
+    rdfs:comment """A controllable connection between two ports. By default a gate is open
+    (the flow connection is active). A RerouteFlow ControlAction can open or close it.
+
+    FlowGates sit on top of the port-flow topology: the underlying wf:flowsTo triple between
+    the ports always exists, but the simulation engine only routes water through a gate when
+    wf:isOpen = true (or when no explicit gate is declared, treating the connection as always
+    open).""" .
+
+# ---- ControlAgent ----
+
+wf:ControlAgent a owl:Class ;
+    rdfs:subClassOf wf:ComputationalAgent ;
+    rdfs:label "Control agent" ;
+    rdfs:comment """An agent that evaluates ControlConditions against current simulation state
+    and dispatches ControlActions. In a typical waterFRAME deployment, the OrchestratingAgent
+    plays this role; a separate ControlAgent class exists for cases where condition evaluation
+    is delegated to a standalone service (e.g., a rules engine or SPARQL endpoint).""" .
+
+# ========== OBJECT PROPERTIES ==========
+
+# ---- ControlLoop composition ----
+
+wf:monitors a owl:ObjectProperty ;
+    rdfs:label "monitors" ;
+    rdfs:comment "Links a ControlLoop to the MonitoredQuantity it watches." ;
+    rdfs:domain wf:ControlLoop ;
+    rdfs:range wf:MonitoredQuantity .
+
+wf:hasCondition a owl:ObjectProperty ;
+    rdfs:label "has condition" ;
+    rdfs:comment "Links a ControlLoop to its ControlCondition." ;
+    rdfs:domain wf:ControlLoop ;
+    rdfs:range wf:ControlCondition .
+
+wf:triggersAction a owl:ObjectProperty ;
+    rdfs:label "triggers action" ;
+    rdfs:comment "Links a ControlLoop to the ControlAction it fires when the condition is met." ;
+    rdfs:domain wf:ControlLoop ;
+    rdfs:range wf:ControlAction .
+
+wf:appliesTo a owl:ObjectProperty ;
+    rdfs:label "applies to" ;
+    rdfs:comment "Links a ControlLoop (or ControlAction) to the physical component it governs." ;
+    rdfs:domain [ owl:unionOf (wf:ControlLoop wf:ControlAction) ] ;
+    rdfs:range bfo:BFO_0000040 .  # Material entity
+
+# ---- MonitoredQuantity ----
+
+wf:monitoredComponent a owl:ObjectProperty ;
+    rdfs:label "monitored component" ;
+    rdfs:comment "The physical component whose state variable is being tracked by this MonitoredQuantity." ;
+    rdfs:domain wf:MonitoredQuantity ;
+    rdfs:range bfo:BFO_0000040 .  # Material entity
+
+wf:monitoredVariable a owl:DatatypeProperty ;
+    rdfs:label "monitored variable" ;
+    rdfs:comment "The name of the state variable in the simulation state dict (e.g., 'rw_volume_m3', 'pgw_concentration_g_m3')." ;
+    rdfs:domain wf:MonitoredQuantity ;
+    rdfs:range xsd:string .
+
+# ---- ThresholdCondition ----
+
+wf:absoluteThreshold a owl:DatatypeProperty ;
+    rdfs:label "absolute threshold" ;
+    rdfs:comment "The threshold value in absolute units (e.g., 350 g/m³ for contamination limit)." ;
+    rdfs:domain wf:ThresholdCondition ;
+    rdfs:range xsd:double .
+
+wf:thresholdFraction a owl:DatatypeProperty ;
+    rdfs:label "threshold fraction" ;
+    rdfs:comment "The threshold as a fraction of a reference capacity (e.g., 0.05 = 5% of tank capacity)." ;
+    rdfs:domain wf:ThresholdCondition ;
+    rdfs:range xsd:double .
+
+wf:referenceCapacityVariable a owl:DatatypeProperty ;
+    rdfs:label "reference capacity variable" ;
+    rdfs:comment "The name of the state variable holding the reference capacity for a fractional threshold (e.g., 'rw_capacity_m3')." ;
+    rdfs:domain wf:ThresholdCondition ;
+    rdfs:range xsd:string .
+
+wf:comparisonOperator a owl:DatatypeProperty ;
+    rdfs:label "comparison operator" ;
+    rdfs:comment "The comparison operator as a string: '<', '>', '<=', '>='." ;
+    rdfs:domain wf:ThresholdCondition ;
+    rdfs:range xsd:string .
+
+# ---- RangeCondition ----
+
+wf:lowerBound a owl:DatatypeProperty ;
+    rdfs:label "lower bound" ;
+    rdfs:comment "Lower bound of the acceptable range (inclusive)." ;
+    rdfs:domain wf:RangeCondition ;
+    rdfs:range xsd:double .
+
+wf:upperBound a owl:DatatypeProperty ;
+    rdfs:label "upper bound" ;
+    rdfs:comment "Upper bound of the acceptable range (inclusive)." ;
+    rdfs:domain wf:RangeCondition ;
+    rdfs:range xsd:double .
+
+# ---- ControlCondition fallback ----
+
+wf:conditionExpression a owl:DatatypeProperty ;
+    rdfs:label "condition expression" ;
+    rdfs:comment "Human-readable constraint expression (e.g., 'rw_volume < 0.05 * rw_capacity'). Complements structured threshold/range properties." ;
+    rdfs:domain wf:ControlCondition ;
+    rdfs:range xsd:string .
+
+# ---- ControlAction properties ----
+
+wf:targetExternalAgent a owl:ObjectProperty ;
+    rdfs:label "target external agent" ;
+    rdfs:comment "The ExternalAgent to invoke when this TriggerExternalAgent action fires." ;
+    rdfs:domain wf:TriggerExternalAgent ;
+    rdfs:range wf:ExternalAgent .
+
+wf:targetFlowGate a owl:ObjectProperty ;
+    rdfs:label "target flow gate" ;
+    rdfs:comment "The FlowGate to open or close when this RerouteFlow action fires." ;
+    rdfs:domain wf:RerouteFlow ;
+    rdfs:range wf:FlowGate .
+
+wf:gateDesiredState a owl:DatatypeProperty ;
+    rdfs:label "gate desired state" ;
+    rdfs:comment "Whether the RerouteFlow action should open (true) or close (false) the FlowGate." ;
+    rdfs:domain wf:RerouteFlow ;
+    rdfs:range xsd:boolean .
+
+wf:purgeConcentrationLimit a owl:DatatypeProperty ;
+    rdfs:label "purge concentration limit" ;
+    rdfs:comment "The maximum acceptable concentration (same units as the monitored variable) above which purging is triggered." ;
+    rdfs:domain wf:PurgeAndRefill ;
+    rdfs:range xsd:double .
+
+wf:refillSourceVariable a owl:DatatypeProperty ;
+    rdfs:label "refill source variable" ;
+    rdfs:comment "The state variable name of the water source used for refill (e.g., 'ro_permeate_volume_m3')." ;
+    rdfs:domain wf:PurgeAndRefill ;
+    rdfs:range xsd:string .
+
+# ---- FlowGate properties ----
+
+wf:gatesOutputPort a owl:ObjectProperty ;
+    rdfs:label "gates output port" ;
+    rdfs:comment "The OutputPort that this FlowGate controls (the 'from' side of the connection)." ;
+    rdfs:domain wf:FlowGate ;
+    rdfs:range wf:OutputPort .
+
+wf:gatesInputPort a owl:ObjectProperty ;
+    rdfs:label "gates input port" ;
+    rdfs:comment "The InputPort that this FlowGate controls (the 'to' side of the connection)." ;
+    rdfs:domain wf:FlowGate ;
+    rdfs:range wf:InputPort .
+
+wf:isOpen a owl:DatatypeProperty ;
+    rdfs:label "is open" ;
+    rdfs:comment "Default state of this FlowGate. True = open (flow active), False = closed (flow blocked). Runtime state is managed by the OrchestratingAgent and recorded per time step." ;
+    rdfs:domain wf:FlowGate ;
+    rdfs:range xsd:boolean .
+
+# ========== DESIGN NOTES ==========
+
+# The ControlLoop is the central pattern. It is:
+#   (a) Declarative  — lives in RDF instance data, not Python
+#   (b) SPARQL-queryable — the OrchestratingAgent discovers control loops via:
+#         SELECT ?loop ?condition ?action WHERE {
+#             ?loop a wf:ControlLoop ;
+#                   wf:hasCondition ?condition ;
+#                   wf:triggersAction ?action .
+#         }
+#   (c) Traceable — each fired action becomes a wf:ControlTriggeredDerivation
+#       in the derivation module, linked to the time step via od:belongsTo
+#
+# Competency Questions:
+#   CQ-CTRL1: Which ControlLoops monitor component C?
+#   CQ-CTRL2: Which ControlConditions are satisfied given current state S?
+#   CQ-CTRL3: What ControlActions were fired during time step T?
+#   CQ-CTRL4: Which FlowGates are currently closed (blocking flow)?
+#   CQ-CTRL5: Is there a ControlLoop that triggers an ExternalAgent for component C?

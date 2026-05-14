@@ -1,207 +1,538 @@
-@prefix housecase1: <https://ugentbiomath.github.io/ontology/index.ttl#> .
+@prefix case: <https://w3id.org/waterframe/case/household/> .
 @prefix wf: <https://ugentbiomath.github.io/waterframe#> .
+@prefix cap: <https://ugentbiomath.github.io/waterframe/capability#> .
 @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
-@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
-@prefix time: <http://www.w3.org/2006/time#> .
 @prefix dcterms: <http://purl.org/dc/terms/> .
-@prefix geo: <http://www.w3.org/2003/01/geo/wgs84_pos#> .
-@prefix owl: <http://www.w3.org/2002/07/owl#> .
+
+# ====================================================================================
+# Household Case 1 — System Topology (port-based, following ghent pattern)
+# ====================================================================================
 
 # ---------- Water Usage Points ----------
-# Bathing fixtures
-housecase1:Bath_and_Shower a wf:BathingFixture ;
+
+case:Bath_and_Shower a wf:BathingFixture ;
     rdfs:label "Bath and Shower" ;
-    rdfs:comment "Combined bathtub and shower fixture" .
+    rdfs:comment "Combined bathtub and shower fixture" ;
+    wf:hasOutputPort case:Bath_Greywater_Out ;
+    wf:hasInputPort  case:Bath_Reclaimed_In .
 
-housecase1:Bathroom_sink a wf:CleaningFixture ;
+case:Bathroom_sink a wf:CleaningFixture ;
     rdfs:label "Bathroom Sink" ;
-    rdfs:comment "Sink for personal hygiene and cleaning" .
+    rdfs:comment "Sink for personal hygiene and cleaning" ;
+    wf:hasOutputPort case:BathroomSink_Greywater_Out ;
+    wf:hasInputPort  case:BathroomSink_Reclaimed_In .
 
-# Appliances
-housecase1:Washing_machine_and_Handwash_clothes a wf:Appliance ;
+case:Washing_machine_and_Handwash_clothes a wf:Appliance ;
     rdfs:label "Washing Machine and Handwash Clothes" ;
-    rdfs:comment "Clothes washing appliance and handwash area" .
+    rdfs:comment "Clothes washing appliance and handwash area" ;
+    wf:hasOutputPort case:WM_Greywater_Out ;
+    wf:hasInputPort  case:WM_Reclaimed_In .
 
-housecase1:Dishwasher a wf:Appliance ;
+case:Dishwasher a wf:Appliance ;
     rdfs:label "Dishwasher" ;
-    rdfs:comment "Automatic dishwashing appliance" .
+    rdfs:comment "Automatic dishwashing appliance" ;
+    wf:hasOutputPort case:Dishwasher_Greywater_Out ;
+    wf:hasInputPort  case:Dishwasher_Reclaimed_In .
 
-housecase1:Kitchen_sink a wf:CleaningFixture ;
+case:Kitchen_sink a wf:CleaningFixture ;
     rdfs:label "Kitchen Sink" ;
-    rdfs:comment "Sink for food preparation and cleaning" .
+    rdfs:comment "Sink for food preparation and cleaning" ;
+    wf:hasOutputPort case:KitchenSink_Greywater_Out ;
+    wf:hasInputPort  case:KitchenSink_Potable_In .
 
-# Sanitary fixtures
-housecase1:Toilet a wf:Toilet ;
+case:Toilet a wf:Toilet ;
     rdfs:label "Toilet" ;
-    rdfs:comment "Water closet for human waste disposal" .
+    rdfs:comment "Water closet for human waste disposal" ;
+    wf:hasOutputPort case:Toilet_BW_Out ;
+    wf:hasInputPort  case:Toilet_Reclaimed_In .
 
-# Cleaning/other usage
-housecase1:Cleaning a wf:CleaningFixture ;
+case:Cleaning a wf:CleaningFixture ;
     rdfs:label "General Cleaning" ;
-    rdfs:comment "General cleaning water usage point" .
+    rdfs:comment "General cleaning water usage point" ;
+    wf:hasOutputPort case:Cleaning_Greywater_Out ;
+    wf:hasInputPort  case:Cleaning_Rainwater_In .
 
-housecase1:Gardening_reuse a wf:WaterUsagePoint ;
+case:Gardening_reuse a wf:WaterUsagePoint ;
     rdfs:label "Gardening Reuse Point" ;
-    rdfs:comment "Water application point for garden irrigation" .
+    rdfs:comment "Water application point for garden irrigation" ;
+    wf:hasInputPort case:Gardening_In .
 
 # ---------- Water Sources ----------
-housecase1:Rainwater a wf:RainwaterCollectionSystem ;
+
+case:Rainwater a wf:RainwaterCollectionSystem ;
     rdfs:label "Rainwater Collection System" ;
-    rdfs:comment "Roof and gutter system for rainwater collection" .
+    rdfs:comment "Roof and gutter system for rainwater collection" ;
+    wf:hasOutputPort case:Rainwater_Out .
 
 # ---------- Storage Tanks ----------
-housecase1:Rainwater_storage a wf:RainwaterStorageTank ;
+
+case:Rainwater_storage a wf:RainwaterStorageTank ;
     rdfs:label "Rainwater Storage Tank" ;
-    rdfs:comment "Tank for storing collected rainwater" .
+    rdfs:comment "Tank for storing collected rainwater" ;
+    wf:hasInputPort  case:RWS_In ;
+    wf:hasOutputPort case:RWS_RO_Out ;
+    wf:hasOutputPort case:RWS_Gardening_Out ;
+    wf:hasOutputPort case:RWS_Cleaning_Out ;
+    wf:hasOutputPort case:RWS_PGS_Out .
 
-housecase1:Potable_water_storage a wf:PotableWaterStorageTank ;
+case:Potable_water_storage a wf:PotableWaterStorageTank ;
     rdfs:label "Potable Water Storage Tank" ;
-    rdfs:comment "Tank for storing drinking water" .
+    rdfs:comment "Tank for storing drinking water" ;
+    wf:hasInputPort  case:PWS_In ;
+    wf:hasOutputPort case:PWS_Out .
 
-housecase1:Purified_greywater_storage a wf:PurifiedGreywaterStorageTank ;
+case:Purified_greywater_storage a wf:PurifiedGreywaterStorageTank ;
     rdfs:label "Purified Greywater Storage Tank" ;
-    rdfs:comment "Tank for storing treated greywater for reuse" .
+    rdfs:comment "Tank for storing treated greywater for reuse" ;
+    wf:hasInputPort  case:PGS_In ;
+    wf:hasOutputPort case:PGS_Reuse_Out ;
+    wf:hasOutputPort case:PGS_Overflow_Out .
 
-housecase1:Blackwater_storage a wf:BlackwaterStorageTank ;
+case:Blackwater_storage a wf:BlackwaterStorageTank ;
     rdfs:label "Blackwater Storage Tank" ;
-    rdfs:comment "Tank for storing blackwater" .
+    rdfs:comment "Tank for storing blackwater" ;
+    wf:hasInputPort  case:BW_In ;
+    wf:hasOutputPort case:BW_Out .
 
 # ---------- Treatment Units ----------
-housecase1:Membrane_bioreactor a wf:MembraneBioreactorUnit ;
+
+case:Membrane_bioreactor a wf:MembraneBioreactorUnit ;
     rdfs:label "Membrane Bioreactor" ;
-    rdfs:comment "MBR system for greywater treatment" .
+    rdfs:comment "MBR system for greywater treatment" ;
+    wf:hasInputPort  case:MBR_GreywaterIn ;
+    wf:hasOutputPort case:MBR_EffluentOut .
 
-housecase1:Reverse_osmosis a wf:ReverseOsmosisUnit ;
+case:Reverse_osmosis a wf:ReverseOsmosisUnit ;
     rdfs:label "Reverse Osmosis Unit" ;
-    rdfs:comment "RO system for advanced water purification" .
+    rdfs:comment "RO system for advanced water purification" ;
+    wf:hasInputPort  case:RO_In ;
+    wf:hasOutputPort case:RO_Reclaimed_Out ;
+    wf:hasOutputPort case:RO_Potable_Out .
 
-housecase1:Infiltration a wf:InfiltrationUnit ;
+case:Infiltration a wf:InfiltrationUnit ;
     rdfs:label "Infiltration Unit" ;
-    rdfs:comment "Subsurface infiltration system for water disposal" .
+    rdfs:comment "Subsurface infiltration system for water disposal" ;
+    wf:hasInputPort case:Inf_In .
 
 # ---------- Household ----------
-housecase1:house a wf:Household ;
+
+case:house a wf:Household ;
     rdfs:label "Household" ;
     rdfs:comment "The residential building containing the water system" ;
-    dcterms:source housecase1:Household_Location_DataFile ;
-    wf:hasUsagePoint 
-        housecase1:Bath_and_Shower ,
-        housecase1:Bathroom_sink ,
-        housecase1:Washing_machine_and_Handwash_clothes ,
-        housecase1:Dishwasher ,
-        housecase1:Kitchen_sink ,
-        housecase1:Toilet ,
-        housecase1:Cleaning .
+    dcterms:source case:Household_Location_DataFile ;
+    wf:hasUsagePoint
+        case:Bath_and_Shower ,
+        case:Bathroom_sink ,
+        case:Washing_machine_and_Handwash_clothes ,
+        case:Dishwasher ,
+        case:Kitchen_sink ,
+        case:Toilet ,
+        case:Cleaning .
 
-# ---------- Flow Connections ----------
-# Rainwater collection to storage
-housecase1:Rainwater wf:flowsTo housecase1:Rainwater_storage ;
-    wf:hasFlowType wf:RainwaterFlow ;
-    wf:hasFlowDirection wf:UnidirectionalFlow .
+# ---------- Ports and Flow Connections ----------
 
-# Greywater flows to MBR
-housecase1:Bath_and_Shower wf:flowsTo housecase1:Membrane_bioreactor ;
+# Greywater output ports (usage points → MBR)
+case:Bath_Greywater_Out a wf:OutputPort ;
+    rdfs:label "Bath and Shower Greywater Outlet" ;
     wf:hasFlowType wf:GreywaterFlow ;
-    wf:hasFlowDirection wf:UnidirectionalFlow .
+    wf:flowsTo case:MBR_GreywaterIn .
 
-housecase1:Bathroom_sink wf:flowsTo housecase1:Membrane_bioreactor ;
+case:BathroomSink_Greywater_Out a wf:OutputPort ;
+    rdfs:label "Bathroom Sink Greywater Outlet" ;
     wf:hasFlowType wf:GreywaterFlow ;
-    wf:hasFlowDirection wf:UnidirectionalFlow .
+    wf:flowsTo case:MBR_GreywaterIn .
 
-housecase1:Washing_machine_and_Handwash_clothes wf:flowsTo housecase1:Membrane_bioreactor ;
+case:WM_Greywater_Out a wf:OutputPort ;
+    rdfs:label "Washing Machine Greywater Outlet" ;
     wf:hasFlowType wf:GreywaterFlow ;
-    wf:hasFlowDirection wf:UnidirectionalFlow .
+    wf:flowsTo case:MBR_GreywaterIn .
 
-housecase1:Dishwasher wf:flowsTo housecase1:Membrane_bioreactor ;
+case:Dishwasher_Greywater_Out a wf:OutputPort ;
+    rdfs:label "Dishwasher Greywater Outlet" ;
     wf:hasFlowType wf:GreywaterFlow ;
-    wf:hasFlowDirection wf:UnidirectionalFlow .
+    wf:flowsTo case:MBR_GreywaterIn .
 
-housecase1:Kitchen_sink wf:flowsTo housecase1:Membrane_bioreactor ;
+case:KitchenSink_Greywater_Out a wf:OutputPort ;
+    rdfs:label "Kitchen Sink Greywater Outlet" ;
     wf:hasFlowType wf:GreywaterFlow ;
-    wf:hasFlowDirection wf:UnidirectionalFlow .
+    wf:flowsTo case:MBR_GreywaterIn .
 
-housecase1:Cleaning wf:flowsTo housecase1:Membrane_bioreactor ;
+case:Cleaning_Greywater_Out a wf:OutputPort ;
+    rdfs:label "Cleaning Greywater Outlet" ;
     wf:hasFlowType wf:GreywaterFlow ;
-    wf:hasFlowDirection wf:UnidirectionalFlow .
+    wf:flowsTo case:MBR_GreywaterIn .
 
-# Blackwater to storage
-housecase1:Toilet wf:flowsTo housecase1:Blackwater_storage ;
+# Blackwater output port (toilet → blackwater storage)
+case:Toilet_BW_Out a wf:OutputPort ;
+    rdfs:label "Toilet Blackwater Outlet" ;
     wf:hasFlowType wf:BlackwaterFlow ;
-    wf:hasFlowDirection wf:UnidirectionalFlow .
+    wf:flowsTo case:BW_In .
 
-# MBR outputs
-housecase1:Membrane_bioreactor wf:flowsTo housecase1:Purified_greywater_storage ;
+# Rainwater collection output port
+case:Rainwater_Out a wf:OutputPort ;
+    rdfs:label "Rainwater Collection Outlet" ;
+    wf:hasFlowType wf:RainwaterFlow ;
+    wf:flowsTo case:RWS_In .
+
+# MBR ports
+case:MBR_GreywaterIn a wf:InputPort ;
+    rdfs:label "MBR Greywater Inlet" ;
+    wf:hasFlowType wf:GreywaterFlow .
+
+case:MBR_EffluentOut a wf:OutputPort ;
+    rdfs:label "MBR Treated Effluent Outlet" ;
     wf:hasFlowType wf:ReclaimedWaterFlow ;
-    wf:hasFlowDirection wf:UnidirectionalFlow .
+    wf:flowsTo case:PGS_In .
 
-# Blackwater to infiltration
-housecase1:Blackwater_storage wf:flowsTo housecase1:Infiltration ;
+# Rainwater storage ports
+case:RWS_In a wf:InputPort ;
+    rdfs:label "Rainwater Storage Inlet" ;
+    wf:hasFlowType wf:RainwaterFlow .
+
+case:RWS_RO_Out a wf:OutputPort ;
+    rdfs:label "Rainwater Storage to RO Outlet" ;
+    wf:hasFlowType wf:RainwaterFlow ;
+    wf:flowsTo case:RO_In .
+
+case:RWS_Gardening_Out a wf:OutputPort ;
+    rdfs:label "Rainwater Storage to Gardening Outlet" ;
+    wf:hasFlowType wf:RainwaterFlow ;
+    wf:flowsTo case:Gardening_In .
+
+case:RWS_Cleaning_Out a wf:OutputPort ;
+    rdfs:label "Rainwater Storage to Cleaning Outlet" ;
+    wf:hasFlowType wf:RainwaterFlow ;
+    wf:flowsTo case:Cleaning_Rainwater_In .
+
+case:RWS_PGS_Out a wf:OutputPort ;
+    rdfs:label "Rainwater Storage to PGS Supplement Outlet" ;
+    wf:hasFlowType wf:RainwaterFlow ;
+    wf:flowsTo case:PGS_In .
+
+# Blackwater storage ports
+case:BW_In a wf:InputPort ;
+    rdfs:label "Blackwater Storage Inlet" ;
+    wf:hasFlowType wf:BlackwaterFlow .
+
+case:BW_Out a wf:OutputPort ;
+    rdfs:label "Blackwater Storage Outlet" ;
     wf:hasFlowType wf:BlackwaterFlow ;
-    wf:hasFlowDirection wf:UnidirectionalFlow .
+    wf:flowsTo case:Inf_In .
 
-# Purified greywater distribution (reuse)
-housecase1:Purified_greywater_storage wf:flowsTo housecase1:Bath_and_Shower ;
+# Reverse osmosis ports
+case:RO_In a wf:InputPort ;
+    rdfs:label "RO Feed Water Inlet" ;
+    wf:hasFlowType wf:RainwaterFlow .
+
+case:RO_Reclaimed_Out a wf:OutputPort ;
+    rdfs:label "RO Reclaimed Water Outlet" ;
     wf:hasFlowType wf:ReclaimedWaterFlow ;
-    wf:hasFlowDirection wf:ConditionalFlow .
+    wf:flowsTo case:PGS_In .
 
-housecase1:Purified_greywater_storage wf:flowsTo housecase1:Bathroom_sink ;
-    wf:hasFlowType wf:ReclaimedWaterFlow ;
-    wf:hasFlowDirection wf:ConditionalFlow .
-
-housecase1:Purified_greywater_storage wf:flowsTo housecase1:Washing_machine_and_Handwash_clothes ;
-    wf:hasFlowType wf:ReclaimedWaterFlow ;
-    wf:hasFlowDirection wf:ConditionalFlow .
-
-housecase1:Purified_greywater_storage wf:flowsTo housecase1:Dishwasher ;
-    wf:hasFlowType wf:ReclaimedWaterFlow ;
-    wf:hasFlowDirection wf:ConditionalFlow .
-
-housecase1:Purified_greywater_storage wf:flowsTo housecase1:Toilet ;
-    wf:hasFlowType wf:ReclaimedWaterFlow ;
-    wf:hasFlowDirection wf:ConditionalFlow .
-
-# Purified greywater overflow to infiltration
-housecase1:Purified_greywater_storage wf:flowsTo housecase1:Infiltration ;
-    wf:hasFlowType wf:ReclaimedWaterFlow ;
-    wf:hasFlowDirection wf:OverflowFlow .
-
-# Rainwater distribution
-housecase1:Rainwater_storage wf:flowsTo housecase1:Reverse_osmosis ;
-    wf:hasFlowType wf:RainwaterFlow ;
-    wf:hasFlowDirection wf:UnidirectionalFlow .
-
-housecase1:Rainwater_storage wf:flowsTo housecase1:Gardening_reuse ;
-    wf:hasFlowType wf:RainwaterFlow ;
-    wf:hasFlowDirection wf:ConditionalFlow .
-
-housecase1:Rainwater_storage wf:flowsTo housecase1:Cleaning ;
-    wf:hasFlowType wf:RainwaterFlow ;
-    wf:hasFlowDirection wf:ConditionalFlow .
-
-housecase1:Rainwater_storage wf:flowsTo housecase1:Purified_greywater_storage ;
-    wf:hasFlowType wf:RainwaterFlow ;
-    wf:hasFlowDirection wf:ConditionalFlow .
-
-# RO outputs
-housecase1:Reverse_osmosis wf:flowsTo housecase1:Purified_greywater_storage ;
-    wf:hasFlowType wf:ReclaimedWaterFlow ;
-    wf:hasFlowDirection wf:UnidirectionalFlow .
-
-housecase1:Reverse_osmosis wf:flowsTo housecase1:Potable_water_storage ;
+case:RO_Potable_Out a wf:OutputPort ;
+    rdfs:label "RO Potable Water Outlet" ;
     wf:hasFlowType wf:PotableWaterFlow ;
-    wf:hasFlowDirection wf:UnidirectionalFlow .
+    wf:flowsTo case:PWS_In .
 
-# Potable water usage
-housecase1:Potable_water_storage wf:flowsTo housecase1:Kitchen_sink ;
+# Purified greywater storage ports
+case:PGS_In a wf:InputPort ;
+    rdfs:label "Purified Greywater Storage Inlet" ;
+    wf:hasFlowType wf:ReclaimedWaterFlow .
+
+case:PGS_Reuse_Out a wf:OutputPort ;
+    rdfs:label "Purified Greywater Reuse Outlet" ;
+    wf:hasFlowType wf:ReclaimedWaterFlow ;
+    wf:flowsTo case:Bath_Reclaimed_In ;
+    wf:flowsTo case:BathroomSink_Reclaimed_In ;
+    wf:flowsTo case:WM_Reclaimed_In ;
+    wf:flowsTo case:Dishwasher_Reclaimed_In ;
+    wf:flowsTo case:Toilet_Reclaimed_In .
+
+case:PGS_Overflow_Out a wf:OutputPort ;
+    rdfs:label "Purified Greywater Overflow Outlet" ;
+    wf:hasFlowType wf:ReclaimedWaterFlow ;
+    wf:flowsTo case:Inf_In .
+
+# Potable water storage ports
+case:PWS_In a wf:InputPort ;
+    rdfs:label "Potable Water Storage Inlet" ;
+    wf:hasFlowType wf:PotableWaterFlow .
+
+case:PWS_Out a wf:OutputPort ;
+    rdfs:label "Potable Water Storage Outlet" ;
     wf:hasFlowType wf:PotableWaterFlow ;
-    wf:hasFlowDirection wf:ConditionalFlow .
+    wf:flowsTo case:KitchenSink_Potable_In .
+
+# Infiltration inlet
+case:Inf_In a wf:InputPort ;
+    rdfs:label "Infiltration Inlet" .
+
+# Reclaimed water input ports (usage points receive from PGS)
+case:Bath_Reclaimed_In a wf:InputPort ;
+    rdfs:label "Bath Reclaimed Water Inlet" ;
+    wf:hasFlowType wf:ReclaimedWaterFlow .
+
+case:BathroomSink_Reclaimed_In a wf:InputPort ;
+    rdfs:label "Bathroom Sink Reclaimed Water Inlet" ;
+    wf:hasFlowType wf:ReclaimedWaterFlow .
+
+case:WM_Reclaimed_In a wf:InputPort ;
+    rdfs:label "Washing Machine Reclaimed Water Inlet" ;
+    wf:hasFlowType wf:ReclaimedWaterFlow .
+
+case:Dishwasher_Reclaimed_In a wf:InputPort ;
+    rdfs:label "Dishwasher Reclaimed Water Inlet" ;
+    wf:hasFlowType wf:ReclaimedWaterFlow .
+
+case:Toilet_Reclaimed_In a wf:InputPort ;
+    rdfs:label "Toilet Reclaimed Water Inlet" ;
+    wf:hasFlowType wf:ReclaimedWaterFlow .
+
+case:Cleaning_Rainwater_In a wf:InputPort ;
+    rdfs:label "Cleaning Rainwater Inlet" ;
+    wf:hasFlowType wf:RainwaterFlow .
+
+case:KitchenSink_Potable_In a wf:InputPort ;
+    rdfs:label "Kitchen Sink Potable Water Inlet" ;
+    wf:hasFlowType wf:PotableWaterFlow .
+
+case:Gardening_In a wf:InputPort ;
+    rdfs:label "Gardening Rainwater Inlet" ;
+    wf:hasFlowType wf:RainwaterFlow .
 
 # ---------- Scenarios ----------
-housecase1:Baseline_Scenario a wf:BaselineScenario ;
+
+case:Baseline_Scenario a wf:BaselineScenario ;
     rdfs:label "Household Case 1 — Baseline" ;
     rdfs:comment "Default baseline scenario for household water management case study" ;
-    wf:scenarioComponent 
-        housecase1:Membrane_bioreactor ,
-        housecase1:Reverse_osmosis ,
-        housecase1:Infiltration .
+    wf:scenarioComponent
+        case:Membrane_bioreactor ,
+        case:Reverse_osmosis ,
+        case:Infiltration .
+
+# ====================================================================================
+# Agents, Services, and Operations
+# ====================================================================================
+# Control loop instance data is declared in household_control.ttl, which must be
+# loaded alongside this file into the same RDF graph.
+# ====================================================================================
+
+# ---------- Services ----------
+
+case:MBR_Service a wf:SoftwareSystem ;
+    rdfs:label "MBR Model Service" ;
+    wf:apiEndpoint "http://localhost:8101" ;
+    wf:serviceId "mbr" .
+
+case:RO_Service a wf:SoftwareSystem ;
+    rdfs:label "RO Model Service" ;
+    wf:apiEndpoint "http://localhost:8102" ;
+    wf:serviceId "ro" .
+
+case:Infiltration_Service a wf:SoftwareSystem ;
+    rdfs:label "Infiltration Model Service" ;
+    wf:apiEndpoint "http://localhost:8103" ;
+    wf:serviceId "infiltration" .
+
+case:Orchestrator_Service a wf:SoftwareSystem ;
+    rdfs:label "Household Orchestrator Service" ;
+    wf:apiEndpoint "http://localhost:8080" ;
+    wf:serviceId "orchestrator" .
+
+# ---------- Agents ----------
+
+# Sub-model agents (SimulationAgent: perform physics-based computation for one component)
+case:MBR_Agent a wf:SimulationAgent ;
+    rdfs:label "Membrane Bioreactor Model" ;
+    wf:hasCapability cap:DynamicSimulation, cap:MassBalance, cap:WaterQualityPrediction ;
+    wf:implements case:Membrane_bioreactor ;
+    wf:runsOn case:MBR_Service ;
+    wf:offersOperation case:MBR_Simulation .
+
+case:RO_Agent a wf:SimulationAgent ;
+    rdfs:label "Reverse Osmosis Model" ;
+    wf:hasCapability cap:DynamicSimulation, cap:MassBalance, cap:WaterQualityPrediction ;
+    wf:implements case:Reverse_osmosis ;
+    wf:runsOn case:RO_Service ;
+    wf:offersOperation case:RO_Simulation .
+
+case:Infiltration_Agent a wf:SimulationAgent ;
+    rdfs:label "Soil Infiltration Model" ;
+    wf:hasCapability cap:DynamicSimulation, cap:MassBalance ;
+    wf:implements case:Infiltration ;
+    wf:runsOn case:Infiltration_Service ;
+    wf:offersOperation case:Infiltration_Simulation .
+
+# Orchestrating agent: discovers system scope from KG reachability, dispatches
+# sub-model agents per time step, evaluates control loops, records derivations.
+case:Household_Orchestrator_Agent a wf:OrchestratingAgent ;
+    rdfs:label "Household System Orchestrator" ;
+    rdfs:comment """Coordinates MBR, RO, and Infiltration sub-model agents for the
+    household water system. Evaluates wf:ControlLoop instances from household_control.ttl
+    between time steps and fires reactive control actions until each step settles.""" ;
+    wf:runsOn case:Orchestrator_Service .
+
+# ---------- Operations ----------
+
+case:MBR_Simulation a wf:Operation ;
+    rdfs:label "Run MBR Simulation" ;
+    wf:requiresInput case:MBR_Influent_Flow,
+                     case:MBR_Influent_COD ;
+    wf:producesOutput case:MBR_Effluent_Flow,
+                      case:MBR_Effluent_COD,
+                      case:MBR_Biomass_Concentration,
+                      case:MBR_Energy_Consumption,
+                      case:MBR_Sludge_Production ;
+    wf:hasPrecondition [
+        a wf:Precondition ;
+        wf:constrainsParameter case:MBR_Influent_Flow ;
+        wf:constraintExpression "influent_flow_m3d > 0" ;
+        rdfs:comment "Flow rate must be positive"
+    ] ;
+    wf:hasPrecondition [
+        a wf:Precondition ;
+        wf:constrainsParameter case:MBR_Influent_COD ;
+        wf:constraintExpression "influent_cod_mg_l >= 0" ;
+        rdfs:comment "COD cannot be negative"
+    ] ;
+    wf:hasPostcondition [
+        a wf:Postcondition ;
+        wf:constraintExpression "mass_balance_satisfied(COD)" ;
+        rdfs:comment "Mass balance maintained"
+    ] ;
+    wf:hasHTTPGrounding [
+        a wf:HTTPGrounding ;
+        wf:httpMethod "POST" ;
+        wf:operationPath "/simulate/mbr" ;
+        wf:requestFormat "application/json" ;
+        wf:responseFormat "application/json" ;
+        wf:requiresAuthentication "false"^^xsd:boolean
+    ] ;
+    wf:estimatedExecutionTime "2.5"^^xsd:float ;
+    wf:computationalComplexity "O(n*m)" .
+
+case:RO_Simulation a wf:Operation ;
+    rdfs:label "Run RO Simulation" ;
+    wf:requiresInput case:RO_Feed_Flow,
+                     case:RO_Feed_COD ;
+    wf:producesOutput case:RO_Permeate_Flow,
+                      case:RO_Permeate_COD,
+                      case:RO_Concentrate_Flow,
+                      case:RO_Energy_Consumption ;
+    wf:hasPrecondition [
+        a wf:Precondition ;
+        wf:constrainsParameter case:RO_Feed_Flow ;
+        wf:constraintExpression "feed_flow_m3d > 0" ;
+        rdfs:comment "Feed flow must be positive"
+    ] ;
+    wf:hasHTTPGrounding [
+        a wf:HTTPGrounding ;
+        wf:httpMethod "POST" ;
+        wf:operationPath "/simulate/ro" ;
+        wf:requestFormat "application/json" ;
+        wf:responseFormat "application/json" ;
+        wf:requiresAuthentication "false"^^xsd:boolean
+    ] ;
+    wf:estimatedExecutionTime "1.5"^^xsd:float ;
+    wf:computationalComplexity "O(n)" .
+
+case:Infiltration_Simulation a wf:Operation ;
+    rdfs:label "Run Infiltration Simulation" ;
+    wf:requiresInput case:INF_Influent_Flow ;
+    wf:producesOutput case:INF_Outflow,
+                      case:INF_COD_Removed ;
+    wf:hasPrecondition [
+        a wf:Precondition ;
+        wf:constrainsParameter case:INF_Influent_Flow ;
+        wf:constraintExpression "influent_flow_m3d > 0" ;
+        rdfs:comment "Influent flow must be positive"
+    ] ;
+    wf:hasHTTPGrounding [
+        a wf:HTTPGrounding ;
+        wf:httpMethod "POST" ;
+        wf:operationPath "/simulate/infiltration" ;
+        wf:requestFormat "application/json" ;
+        wf:responseFormat "application/json" ;
+        wf:requiresAuthentication "false"^^xsd:boolean
+    ] ;
+    wf:estimatedExecutionTime "1.0"^^xsd:float ;
+    wf:computationalComplexity "O(1)" .
+
+# ---------- Parameters ----------
+
+case:MBR_Influent_Flow a wf:InputParameter ;
+    wf:parameterName "influent_flow_m3d" ;
+    wf:hasUnit "m³/d" ;
+    wf:minValue "0.0"^^xsd:float ;
+    wf:maxValue "1000.0"^^xsd:float .
+
+case:MBR_Influent_COD a wf:InputParameter ;
+    wf:parameterName "influent_cod_mg_l" ;
+    wf:hasUnit "mg/L" ;
+    wf:minValue "0.0"^^xsd:float ;
+    wf:maxValue "5000.0"^^xsd:float .
+
+case:MBR_Effluent_Flow a wf:OutputParameter ;
+    wf:parameterName "effluent_flow_m3d" ;
+    wf:hasUnit "m³/d" ;
+    wf:compatibleWith case:RO_Feed_Flow .
+
+case:MBR_Effluent_COD a wf:OutputParameter ;
+    wf:parameterName "effluent_cod_mg_l" ;
+    wf:hasUnit "mg/L" ;
+    wf:compatibleWith case:RO_Feed_COD .
+
+case:MBR_Biomass_Concentration a wf:OutputParameter ;
+    wf:parameterName "biomass_concentration_g_l" ;
+    wf:hasUnit "g/L" .
+
+case:MBR_Energy_Consumption a wf:OutputParameter ;
+    wf:parameterName "energy_kwh_d" ;
+    wf:hasUnit "kWh/d" .
+
+case:MBR_Sludge_Production a wf:OutputParameter ;
+    wf:parameterName "sludge_production_kg_d" ;
+    wf:hasUnit "kg/d" .
+
+case:RO_Feed_Flow a wf:InputParameter ;
+    wf:parameterName "feed_flow_m3d" ;
+    wf:hasUnit "m³/d" ;
+    wf:minValue "0.0"^^xsd:float ;
+    wf:maxValue "1000.0"^^xsd:float .
+
+case:RO_Feed_COD a wf:InputParameter ;
+    wf:parameterName "feed_cod_mg_l" ;
+    wf:hasUnit "mg/L" ;
+    wf:minValue "0.0"^^xsd:float ;
+    wf:maxValue "5000.0"^^xsd:float .
+
+case:RO_Permeate_Flow a wf:OutputParameter ;
+    wf:parameterName "permeate_flow_m3d" ;
+    wf:hasUnit "m³/d" .
+
+case:RO_Permeate_COD a wf:OutputParameter ;
+    wf:parameterName "permeate_cod_mg_l" ;
+    wf:hasUnit "mg/L" .
+
+case:RO_Concentrate_Flow a wf:OutputParameter ;
+    wf:parameterName "concentrate_flow_m3d" ;
+    wf:hasUnit "m³/d" .
+
+case:RO_Energy_Consumption a wf:OutputParameter ;
+    wf:parameterName "ro_energy_kwh_d" ;
+    wf:hasUnit "kWh/d" .
+
+case:INF_Influent_Flow a wf:InputParameter ;
+    wf:parameterName "influent_flow_m3d" ;
+    wf:hasUnit "m³/d" ;
+    wf:minValue "0.0"^^xsd:float ;
+    wf:maxValue "100.0"^^xsd:float .
+
+case:INF_Outflow a wf:OutputParameter ;
+    wf:parameterName "outflow_m3d" ;
+    wf:hasUnit "m³/d" .
+
+case:INF_COD_Removed a wf:OutputParameter ;
+    wf:parameterName "cod_removed_kg_d" ;
+    wf:hasUnit "kg/d" .

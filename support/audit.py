@@ -1,0 +1,229 @@
+#!/usr/bin/env -S uv run --script
+# /// script
+# requires-python = ">=3.11"
+# dependencies = ["rdflib>=7", "pyshacl>=0.26", "owlrl>=7"]
+# ///
+"""Ontology audit harness: load Turtle, materialize OWL-RL inferences, run SHACL
+validation, run SPARQL competency questions, and emit a markdown audit report.
+
+Usage:
+    uv run audit.py --ontology ont.ttl --data data.ttl --shapes shapes.ttl \
+                    --queries queries/ [--no-infer] [-o report.md]
+    uv run audit.py --demo        # self-check on an embedded tiny ontology
+
+Competency-question files (*.rq) carry their own assertion in header comments:
+    # cq: "Which category does a product belong to?"
+    # expect: rows >= 1        # or: ask true | ask false | rows == 3 | rows > 0
+"""
+from __future__ import annotations
+
+import argparse
+import operator
+import re
+import sys
+import tempfile
+from pathlib import Path
+
+import owlrl
+import pyshacl
+from rdflib import Graph
+
+# ponytail: OWL-RL only. Real OWL-DL consistency/classification (unsatisfiable
+# classes, subsumption) needs a DL reasoner (owlready2 + HermiT/Pellet, Java).
+# Add a --dl path only when a domain actually needs it.
+
+_OPS = {">=": operator.ge, "<=": operator.le, "==": operator.eq,
+        ">": operator.gt, "<": operator.lt, "!=": operator.ne}
+
+
+def load_graph(paths: list[Path], infer: bool) -> Graph:
+    g = Graph()
+    for p in paths:
+        g.parse(p, format="turtle")
+    if infer:
+        owlrl.DeductiveClosure(owlrl.OWLRL_Semantics).expand(g)
+    return g
+
+
+def parse_cq(text: str) -> tuple[str, str, str]:
+    """Return (question, expect-clause, query-body) from a .rq file."""
+    q = re.search(r"#\s*cq:\s*(.+)", text)
+    e = re.search(r"#\s*expect:\s*(.+)", text)
+    question = q.group(1).strip().strip('"') if q else "(no cq: header)"
+    expect = e.group(1).strip() if e else "rows >= 1"
+    return question, expect, text
+
+
+def check_expect(graph: Graph, query: str, expect: str) -> tuple[bool, str]:
+    result = graph.query(query)
+    if result.type == "ASK":
+        got = bool(result.askAnswer)
+        want = expect.lower().split()[-1] == "true"
+        return got == want, f"ASK returned {got}"
+    # SELECT / CONSTRUCT -> count rows
+    n = len(list(result))
+    m = re.match(r"rows\s*(>=|<=|==|>|<|!=)\s*(\d+)", expect)
+    if not m:
+        return False, f"unparseable expect clause: {expect!r}"
+    ok = _OPS[m.group(1)](n, int(m.group(2)))
+    return ok, f"{n} rows (want {expect})"
+
+
+def run_cqs(graph: Graph, queries_dir: Path) -> list[dict]:
+    out = []
+    for rq in sorted(queries_dir.glob("*.rq")):
+        question, expect, body = parse_cq(rq.read_text())
+        try:
+            ok, detail = check_expect(graph, body, expect)
+        except Exception as exc:  # a broken query is a failed CQ, not a crash
+            ok, detail = False, f"query error: {exc}"
+        out.append({"file": rq.name, "q": question, "ok": ok, "detail": detail})
+    return out
+
+
+# --- Ontology quality checks (SPARQL smells, OOPS!-style) -------------------
+# Exclude W3C built-in vocabulary (owl:Thing etc. get injected by inference).
+_LOCAL = 'FILTER(!STRSTARTS(STR(?%s), "http://www.w3.org/"))'
+QUALITY = {
+    "Classes with no rdfs:label": f"""
+        SELECT ?c WHERE {{
+          {{ ?c a owl:Class }} UNION {{ ?c a rdfs:Class }}
+          FILTER NOT EXISTS {{ ?c rdfs:label ?l }}
+          FILTER(isIRI(?c)) {_LOCAL % 'c'} }}""",
+    "Properties with no rdfs:domain": f"""
+        SELECT ?p WHERE {{
+          {{ ?p a owl:ObjectProperty }} UNION {{ ?p a owl:DatatypeProperty }}
+          FILTER NOT EXISTS {{ ?p rdfs:domain ?d }}
+          FILTER(isIRI(?p)) {_LOCAL % 'p'} }}""",
+    "Properties with no rdfs:range": f"""
+        SELECT ?p WHERE {{
+          {{ ?p a owl:ObjectProperty }} UNION {{ ?p a owl:DatatypeProperty }}
+          FILTER NOT EXISTS {{ ?p rdfs:range ?r }}
+          FILTER(isIRI(?p)) {_LOCAL % 'p'} }}""",
+    "Orphan classes (no super/sub, no instances)": f"""
+        SELECT ?c WHERE {{
+          ?c a owl:Class . FILTER(isIRI(?c)) {_LOCAL % 'c'}
+          FILTER NOT EXISTS {{ ?c rdfs:subClassOf ?s . FILTER(isIRI(?s)) }}
+          FILTER NOT EXISTS {{ ?x rdfs:subClassOf ?c }}
+          FILTER NOT EXISTS {{ ?i a ?c }} }}""",
+}
+PREFIXES = """
+PREFIX owl: <http://www.w3.org/2002/07/owl#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+"""
+
+
+def run_quality(graph: Graph) -> dict[str, list[str]]:
+    findings = {}
+    for label, q in QUALITY.items():
+        rows = [str(r[0]) for r in graph.query(PREFIXES + q)]
+        if rows:
+            findings[label] = sorted(rows)
+    return findings
+
+
+def build_report(shacl_ok: bool, shacl_text: str, cqs: list[dict],
+                 quality: dict, n_triples: int) -> str:
+    L = ["# Ontology Audit\n"]
+    passed = sum(c["ok"] for c in cqs)
+    L.append(f"- Triples (post-inference): **{n_triples}**")
+    L.append(f"- SHACL conformance: **{'PASS' if shacl_ok else 'FAIL'}**")
+    L.append(f"- Competency questions: **{passed}/{len(cqs)} passed**")
+    L.append(f"- Quality smells: **{sum(len(v) for v in quality.values())}**\n")
+
+    L.append("## Competency Questions\n")
+    for c in cqs:
+        mark = "✅" if c["ok"] else "❌"
+        L.append(f"- {mark} `{c['file']}` — {c['q']}  \n  _{c['detail']}_")
+
+    L.append("\n## SHACL Validation\n")
+    L.append("Conforms.\n" if shacl_ok else f"```\n{shacl_text.strip()}\n```\n")
+
+    L.append("## Quality Smells\n")
+    if not quality:
+        L.append("None found.\n")
+    for label, items in quality.items():
+        L.append(f"**{label}** ({len(items)})")
+        L.extend(f"  - {i}" for i in items)
+    return "\n".join(L)
+
+
+def audit(ontology, data, shapes, queries, infer, out) -> bool:
+    graphs = [p for p in (ontology, data) if p]
+    g = load_graph(graphs, infer)
+
+    shacl_ok, shacl_text = True, ""
+    if shapes:
+        shacl_ok, _, shacl_text = pyshacl.validate(
+            g, shacl_graph=str(shapes), inference="none", advanced=True)
+
+    cqs = run_cqs(g, queries) if queries else []
+    quality = run_quality(g)
+    report = build_report(shacl_ok, shacl_text, cqs, quality, len(g))
+
+    if out:
+        Path(out).write_text(report)
+        print(f"Wrote {out}")
+    else:
+        print(report)
+    return shacl_ok and all(c["ok"] for c in cqs)
+
+
+DEMO_ONT = """
+@prefix : <http://ex/> . @prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+:Animal a owl:Class ; rdfs:label "Animal" .
+:Dog a owl:Class ; rdfs:label "Dog" ; rdfs:subClassOf :Animal .
+:parentOf a owl:ObjectProperty ; rdfs:label "parentOf" ;
+  rdfs:domain :Animal ; rdfs:range :Animal ; owl:inverseOf :childOf .
+:childOf a owl:ObjectProperty ; rdfs:label "childOf" ;
+  rdfs:domain :Animal ; rdfs:range :Animal .
+:rex a :Dog . :fido a :Dog . :rex :parentOf :fido .
+"""
+DEMO_SHAPES = """
+@prefix sh: <http://www.w3.org/ns/shacl#> . @prefix : <http://ex/> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+:DogShape a sh:NodeShape ; sh:targetClass :Dog ;
+  sh:property [ sh:path rdfs:label ; sh:maxCount 1 ] .
+"""
+DEMO_CQ = """# cq: "Is fido inferred to be an Animal?"
+# expect: ask true
+PREFIX : <http://ex/>
+ASK { :fido a :Animal }
+"""
+
+
+def run_demo() -> bool:
+    with tempfile.TemporaryDirectory() as d:
+        d = Path(d)
+        (d / "ont.ttl").write_text(DEMO_ONT)
+        (d / "shapes.ttl").write_text(DEMO_SHAPES)
+        qdir = d / "q"; qdir.mkdir()
+        (qdir / "cq01.rq").write_text(DEMO_CQ)
+        ok = audit(d / "ont.ttl", None, d / "shapes.ttl", qdir, True, None)
+        # Inference must have fired (childOf triple + fido a Animal) and CQ passed.
+        assert ok, "demo audit should pass"
+        print("\n[demo] self-check OK")
+        return ok
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("--ontology", type=Path)
+    ap.add_argument("--data", type=Path)
+    ap.add_argument("--shapes", type=Path)
+    ap.add_argument("--queries", type=Path)
+    ap.add_argument("--no-infer", action="store_true")
+    ap.add_argument("-o", "--out")
+    ap.add_argument("--demo", action="store_true")
+    a = ap.parse_args()
+    if a.demo:
+        return 0 if run_demo() else 1
+    if not (a.ontology or a.data):
+        ap.error("need --ontology and/or --data (or --demo)")
+    ok = audit(a.ontology, a.data, a.shapes, a.queries, not a.no_infer, a.out)
+    return 0 if ok else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

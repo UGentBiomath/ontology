@@ -1,0 +1,24 @@
+#!/usr/bin/env bash
+# WaterFRAME competency-question gate. Complements validate.sh:
+#   validate.sh  — is the ontology logically sound?  (ROBOT + HermiT, OWL-DL)
+#   test-cqs.sh  — does it answer its competency questions? (OWL-RL + SPARQL)
+#
+# Loads each module + its test ABox, materializes OWL-RL inferences, and runs
+# the *.rq competency questions in ontology/tests/ against their inline
+# `# expect:` assertions. Exits non-zero if any CQ fails — so it's a CI gate.
+#
+# The harness is vendored at support/audit.py (PEP 723 inline deps; uv runs it
+# with no venv setup). See the `ontology` skill for the authoring method.
+set -euo pipefail
+
+R="$(cd "$(dirname "$0")" && pwd)"
+
+# pipefail (set above) keeps audit.py's exit status through the tee, so a failed
+# CQ still fails the gate while the report is both printed and saved.
+uv run "$R/support/audit.py" \
+  --ontology "$R/ontology/core/system.ttl" \
+  --data     "$R/ontology/tests/instances.ttl" \
+  --queries  "$R/ontology/tests/" \
+  | tee "$R/ontology/tests/audit-report.md"
+
+echo "OK: all competency questions passed (see ontology/tests/audit-report.md)."

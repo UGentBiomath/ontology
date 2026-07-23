@@ -1,0 +1,80 @@
+@prefix obo:  <http://purl.obolibrary.org/obo/> .
+@prefix dc:   <http://purl.org/dc/terms/> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix sosa: <http://www.w3.org/ns/sosa/> .
+@prefix wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#> .
+
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology/bridges/observation.ttl>
+    a owl:Ontology ;
+    owl:imports <https://ugentbiomath.github.io/WaterFRAME/ontology/core/process.ttl> ;
+    owl:imports <http://www.w3.org/ns/sosa/> ;
+    dc:title "waterFRAME: Observation bridge (SOSA ↔ BFO ↔ model)"@en ;
+    dc:creator "Jean-David Therrien" ;
+    rdfs:comment "Reuses SOSA-core for sensor observations, aligns each SOSA term to its BFO category, and bridges observation to model: an Observation of a FeatureOfInterest constrains the StateVariables that feature bears. This is where real sensor data meets the mathematical model — a measured ObservableProperty and a modelled StateVariable are the same BFO quality of the same material bearer, so an observation of a reactor informs the model's quantities for that reactor."@en .
+
+## SOSA-core terms, stub-declared with their BFO alignment. SOSA-core ONLY: the
+## SSN→DUL/DOLCE alignment module is deliberately not imported (DOLCE is a rival
+## upper ontology and clashes with BFO). Full SOSA import refines these stubs.
+
+sosa:Observation a owl:Class ;
+    rdfs:subClassOf obo:BFO_0000015 ;                      # process
+    rdfs:label "Observation"@en ;
+    rdfs:isDefinedBy sosa: .
+
+sosa:Sensor a owl:Class ;
+    rdfs:subClassOf obo:BFO_0000040 ;                      # material entity
+    rdfs:label "Sensor"@en ;
+    rdfs:isDefinedBy sosa: .
+
+sosa:ObservableProperty a owl:Class ;
+    rdfs:subClassOf obo:BFO_0000019 ;                      # quality
+    rdfs:label "ObservableProperty"@en ;
+    rdfs:isDefinedBy sosa: .
+
+sosa:FeatureOfInterest a owl:Class ;
+    rdfs:subClassOf obo:BFO_0000040 ;                      # material entity
+    rdfs:label "FeatureOfInterest"@en ;
+    rdfs:isDefinedBy sosa: .
+
+sosa:Result a owl:Class ;
+    rdfs:subClassOf obo:IAO_0000030 ;                      # information content entity
+    rdfs:label "Result"@en ;
+    rdfs:isDefinedBy sosa: .
+
+obo:IAO_0000030 a owl:Class ;
+    rdfs:label "information content entity"@en ;
+    rdfs:isDefinedBy <http://purl.obolibrary.org/obo/iao.owl> .
+
+sosa:hasFeatureOfInterest a owl:ObjectProperty ;
+    rdfs:domain sosa:Observation ;
+    rdfs:range sosa:FeatureOfInterest ;
+    rdfs:label "has feature of interest"@en ;
+    rdfs:isDefinedBy sosa: .
+
+sosa:observedProperty a owl:ObjectProperty ;
+    rdfs:domain sosa:Observation ;
+    rdfs:range sosa:ObservableProperty ;
+    rdfs:label "observed property"@en ;
+    rdfs:isDefinedBy sosa: .
+
+sosa:madeBySensor a owl:ObjectProperty ;
+    rdfs:domain sosa:Observation ;
+    rdfs:range sosa:Sensor ;
+    rdfs:label "made by sensor"@en ;
+    rdfs:isDefinedBy sosa: .
+
+## Bridge: observation → the model state variable(s) it constrains.
+## Inferred by property chain, not asserted: an observation targets a feature of
+## interest, and the state variable is one that feature bears. This is the join
+## that lets measured data update a modelled quantity of the same material entity.
+
+wf:constrains
+    a owl:ObjectProperty ;
+    owl:propertyChainAxiom ( sosa:hasFeatureOfInterest wf:hasStateVariable ) ;
+    rdfs:domain sosa:Observation ;
+    rdfs:range wf:StateVariable ;
+    rdfs:label "constrains"@en ;
+    rdfs:comment "Relates an observation to a model state variable it informs: the observation is of a feature of interest, and the state variable inheres in (is borne by) that same feature. hasFeatureOfInterest ∘ hasStateVariable."@en .

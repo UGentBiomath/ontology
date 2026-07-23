@@ -1,0 +1,87 @@
+@prefix obo:  <http://purl.obolibrary.org/obo/> .
+@prefix dc:   <http://purl.org/dc/terms/> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#> .
+
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology/core/process.ttl>
+    a owl:Ontology ;
+    owl:imports <http://purl.obolibrary.org/obo/bfo.owl> ;
+    dc:title "waterFRAME: Process / model module"@en ;
+    dc:creator "Jean-David Therrien" ;
+    rdfs:comment "The native, BFO-grounded core that mathematical models of treatment plants, drinking-water plants and sewer networks hang off. A ConversionProcess (nitrification, hydrolysis, precipitation) transforms constituents; a StateVariable is the modelled quantity (concentration, flow) that inheres in a material entity and that a mass/energy balance solves for. No external ontology supplies this content — it is WaterFRAME's own contribution to the modelling axis."@en .
+
+## Reused BFO / RO terms (stub-declared so this module reads standalone even
+## against a classes-only BFO; the full BFO import refines them).
+## obo:BFO_0000015 process, obo:BFO_0000019 quality, obo:BFO_0000040 material entity.
+
+obo:BFO_0000057 a owl:ObjectProperty ;
+    rdfs:label "has participant"@en ;
+    rdfs:isDefinedBy <http://purl.obolibrary.org/obo/bfo.owl> .
+
+## RO inheres-in / bearer-of — the quality↔bearer link (RO's relations align to
+## BFO 2020's characteristic-of/bearer-of; RO IRIs are what the OBO closure uses).
+obo:RO_0000052 a owl:ObjectProperty ;                      # inheres in (quality → bearer)
+    owl:inverseOf obo:RO_0000053 ;
+    rdfs:label "inheres in"@en ;
+    rdfs:isDefinedBy <http://purl.obolibrary.org/obo/ro.owl> .
+
+obo:RO_0000053 a owl:ObjectProperty ;                      # bearer of (bearer → quality)
+    rdfs:label "bearer of"@en ;
+    rdfs:isDefinedBy <http://purl.obolibrary.org/obo/ro.owl> .
+
+## Classes
+
+wf:ConversionProcess
+    a owl:Class ;
+    rdfs:subClassOf obo:BFO_0000015 ;                      # process
+    rdfs:label "Conversion process"@en ;
+    rdfs:comment "A process that transforms chemical or biological constituents of a water matrix — the reaction a model's kinetic rate law drives (e.g. nitrification, hydrolysis, chemical precipitation). Its consumed/produced constituents are its BFO participants; the modelled counterpart is a column of the stoichiometric (Petersen/Gujer) matrix."@en .
+
+wf:StateVariable
+    a owl:Class ;
+    rdfs:subClassOf obo:BFO_0000019 ;                      # quality
+    rdfs:subClassOf [                                      # a state variable always
+        a owl:Restriction ;                                # inheres in some material
+        owl:onProperty obo:RO_0000052 ;                    # entity (reactor contents,
+        owl:someValuesFrom obo:BFO_0000040                 # stream): it is a quality
+    ] ;                                                    # of a bearer, not free-floating
+    rdfs:label "State variable"@en ;
+    rdfs:comment "A modelled quantity that inheres in a material entity and whose value a mass/energy balance solves for over time (e.g. S_NH ammonium concentration, Q flow). A BFO quality, carrying a QUDT quantity kind + unit. The observable counterpart a sensor measures is the *same* quality of the *same* bearer — which is what lets the observation bridge join measurement to model."@en .
+
+## Object properties
+
+wf:consumes
+    a owl:ObjectProperty ;
+    rdfs:subPropertyOf obo:BFO_0000057 ;                   # has participant
+    rdfs:domain wf:ConversionProcess ;
+    rdfs:range obo:BFO_0000040 ;
+    rdfs:propertyDisjointWith wf:produces ;
+    rdfs:label "consumes"@en ;
+    rdfs:comment "Relates a conversion process to a constituent it depletes (negative stoichiometric coefficient)."@en .
+
+wf:produces
+    a owl:ObjectProperty ;
+    rdfs:subPropertyOf obo:BFO_0000057 ;                   # has participant
+    rdfs:domain wf:ConversionProcess ;
+    rdfs:range obo:BFO_0000040 ;
+    rdfs:label "produces"@en ;
+    rdfs:comment "Relates a conversion process to a constituent it generates (positive stoichiometric coefficient)."@en .
+
+wf:hasStateVariable
+    a owl:ObjectProperty ;
+    rdfs:subPropertyOf obo:RO_0000053 ;                    # bearer of
+    owl:inverseOf wf:isStateVariableOf ;
+    rdfs:domain obo:BFO_0000040 ;                          # material entity
+    rdfs:range wf:StateVariable ;
+    rdfs:label "has state variable"@en ;
+    rdfs:comment "Relates a material entity (reactor contents, stream) to a modelled state variable it bears."@en .
+
+wf:isStateVariableOf
+    a owl:ObjectProperty ;
+    rdfs:subPropertyOf obo:RO_0000052 ;                    # inheres in
+    rdfs:domain wf:StateVariable ;
+    rdfs:range obo:BFO_0000040 ;
+    rdfs:label "is state variable of"@en ;
+    rdfs:comment "Relates a modelled state variable to the material entity it inheres in."@en .

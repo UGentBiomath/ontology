@@ -1,0 +1,27 @@
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix sosa: <http://www.w3.org/ns/sosa/> .
+@prefix wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#> .
+
+# Test ABox for bridges/observation.ttl — makes the observation + bridge CQs
+# answerable. A sensor observes ammonium in the aeration tank contents (the same
+# material entity that bears wf:S_NH_aer in instances_process.ttl), so the
+# property chain wf:constrains should join the observation to that state variable
+# — and NOT to wf:S_NH_clar, which the clarifier bears.
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology/tests/instances_observation.ttl>
+    a owl:Ontology ;
+    rdfs:comment "Test instances for the Observation bridge."@en .
+
+wf:AmmoniumConcentration a sosa:ObservableProperty .
+wf:NH4Sensor_1           a sosa:Sensor .
+
+# The aeration tank contents are the feature of interest (already a BFO material
+# entity in instances_process.ttl; also a SOSA feature of interest here).
+wf:AerationTankContents a sosa:FeatureOfInterest .
+
+wf:Obs_NH_aer
+    a sosa:Observation ;
+    sosa:hasFeatureOfInterest wf:AerationTankContents ;
+    sosa:observedProperty     wf:AmmoniumConcentration ;
+    sosa:madeBySensor         wf:NH4Sensor_1 .

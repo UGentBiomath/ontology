@@ -148,8 +148,15 @@ def build_report(shacl_ok: bool, shacl_text: str, cqs: list[dict],
     return "\n".join(L)
 
 
+def _as_list(x) -> list:
+    if x is None:
+        return []
+    return list(x) if isinstance(x, (list, tuple)) else [x]
+
+
 def audit(ontology, data, shapes, queries, infer, out) -> bool:
-    graphs = [p for p in (ontology, data) if p]
+    # ontology/data may each be a single path or a list (multiple modules + ABoxes)
+    graphs = _as_list(ontology) + _as_list(data)
     g = load_graph(graphs, infer)
 
     shacl_ok, shacl_text = True, ""
@@ -209,8 +216,8 @@ def run_demo() -> bool:
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("--ontology", type=Path)
-    ap.add_argument("--data", type=Path)
+    ap.add_argument("--ontology", type=Path, nargs="+")
+    ap.add_argument("--data", type=Path, nargs="+")
     ap.add_argument("--shapes", type=Path)
     ap.add_argument("--queries", type=Path)
     ap.add_argument("--no-infer", action="store_true")

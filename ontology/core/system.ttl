@@ -4,10 +4,10 @@
 @prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
 @prefix skos: <http://www.w3.org/2004/02/skos/core#> .
-@prefix sys:  <https://ugentbiomath.github.io/WaterFRAME/core/system#> .
+@prefix wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#> .
 
 
-<https://ugentbiomath.github.io/WaterFRAME/core/system#>
+<https://ugentbiomath.github.io/WaterFRAME/ontology/core/system.ttl>
     a owl:Ontology ;
     owl:imports <http://purl.obolibrary.org/obo/bfo.owl> ;
     dc:title "waterFRAME: System module"@en ;
@@ -38,7 +38,7 @@ obo:BFO_0000057 a owl:ObjectProperty ;
 
 ## Classes
 
-sys:System
+wf:System
     a owl:Class ;
     rdfs:subClassOf obo:BFO_0000040 ;                      # material entity
     owl:equivalentClass [
@@ -46,29 +46,29 @@ sys:System
         owl:intersectionOf (
             obo:BFO_0000040
             [ a owl:Restriction ; owl:onProperty obo:BFO_0000051 ; owl:someValuesFrom obo:BFO_0000040 ]
-            [ a owl:Restriction ; owl:onProperty sys:enacts       ; owl:someValuesFrom obo:BFO_0000015 ]
+            [ a owl:Restriction ; owl:onProperty wf:enacts       ; owl:someValuesFrom obo:BFO_0000015 ]
         )
     ] ;
     skos:closeMatch obo:RO_0002577 ;                       # "system" in RO
     rdfs:label "System"@en ;
     rdfs:comment "A system is an interconnected set of elements coherently organized in a way that achieves something, consisting of elements, interconnections, and a function or purpose (Meadows, 2008)."@en .
 
-sys:Component
+wf:Component
     a owl:Class ;
     rdfs:subClassOf obo:BFO_0000040 ;                      # material entity
     owl:equivalentClass [
         a owl:Restriction ;
         owl:onProperty obo:BFO_0000050 ;                   # part of
-        owl:someValuesFrom sys:System
+        owl:someValuesFrom wf:System
     ] ;
     rdfs:label "Component"@en ;
     rdfs:comment "A material entity that is part of a system."@en .
 
-sys:Subsystem
+wf:Subsystem
     a owl:Class ;
     owl:equivalentClass [
         a owl:Class ;
-        owl:intersectionOf ( sys:System sys:Component )
+        owl:intersectionOf ( wf:System wf:Component )
     ] ;
     rdfs:label "Subsystem"@en ;
     rdfs:comment "A system that is a component part of another system."@en .
@@ -76,37 +76,37 @@ sys:Subsystem
 ## Object properties (this module's contribution: a system's relationship to
 ## the processes it runs, split into an operational vs a supporting role)
 
-sys:enacts
+wf:enacts
     a owl:ObjectProperty ;
     rdfs:subPropertyOf obo:BFO_0000056 ;                   # participates in
-    owl:inverseOf sys:isEnactedBy ;
-    rdfs:domain sys:System ;
+    owl:inverseOf wf:isEnactedBy ;
+    rdfs:domain wf:System ;
     rdfs:range obo:BFO_0000015 ;                           # process
-    rdfs:propertyDisjointWith sys:supports ;
+    rdfs:propertyDisjointWith wf:supports ;
     rdfs:label "enacts"@en ;
     rdfs:comment "Relates a system (bearing an operational role) to the process it is responsible for."@en .
 
-sys:isEnactedBy
+wf:isEnactedBy
     a owl:ObjectProperty ;
     rdfs:subPropertyOf obo:BFO_0000057 ;                   # has participant
     rdfs:domain obo:BFO_0000015 ;
-    rdfs:range sys:System ;
+    rdfs:range wf:System ;
     rdfs:label "is enacted by"@en ;
     rdfs:comment "Relates a process to the system responsible for it."@en .
 
-sys:supports
+wf:supports
     a owl:ObjectProperty ;
     rdfs:subPropertyOf obo:BFO_0000056 ;                   # participates in
-    owl:inverseOf sys:isSupportedBy ;
-    rdfs:domain sys:System ;
+    owl:inverseOf wf:isSupportedBy ;
+    rdfs:domain wf:System ;
     rdfs:range obo:BFO_0000015 ;                           # process
     rdfs:label "supports"@en ;
     rdfs:comment "Relates a supporting system (bearing a supporting role) to the process it assists."@en .
 
-sys:isSupportedBy
+wf:isSupportedBy
     a owl:ObjectProperty ;
     rdfs:subPropertyOf obo:BFO_0000057 ;                   # has participant
     rdfs:domain obo:BFO_0000015 ;
-    rdfs:range sys:System ;
+    rdfs:range wf:System ;
     rdfs:label "is supported by"@en ;
     rdfs:comment "Relates a process to a system that assists it."@en .

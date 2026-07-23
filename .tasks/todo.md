@@ -31,12 +31,13 @@ its per-item license/foundational gate clears.
 ## Phase 0 — Scaffolding & decisions (blocks everything)
 - [x] **Import strategy → tiered by host durability** (Tier-1 direct canonical; Tier-2 vendored self-hosted) — see framing
 - [x] **Namespace → `https://ugentbiomath.github.io/WaterFRAME/ontology`**, `.ttl` document IRIs, `/ontology` route
-- [ ] Rename GitHub repo `ontology` → `WaterFRAME`; fix base IRI casing (draft-1 used lowercase `waterframe`; index.ttl uses `WaterFRAME`) and append `/ontology` to base
-- [ ] Stand up GitHub Pages publish so every `.../WaterFRAME/ontology/**.ttl` document IRI dereferences (Layer-A / consumer path)
-- [ ] Decide term-IRI scheme under GH Pages (single `…/ontology#` namespace vs per-module `…/core/system#`, given no content negotiation) — **open sub-decision**
-- [ ] Add OWL catalog (`catalog-v001.xml`) as offline-dev mirror — maps Tier-2 vendored files (optionally caches Tier-1)
-- [ ] Stand up validation gate (ROBOT `report` / reasoner consistency check) run on every import
-- [ ] Create `LICENSES`/attribution file — CC-BY sources (QUDT, WHOW, GeoNames 3.0, SewerNet) legally require attribution
+- [x] Rename GitHub repo `ontology` → `WaterFRAME`; fix base IRI casing (draft-1 used lowercase `waterframe`; index.ttl uses `WaterFRAME`) and append `/ontology` to base
+- [ ] **[PARKED — needs repo admin]** Stand up GitHub Pages publish so every `.../WaterFRAME/ontology/**.ttl` document IRI dereferences (Layer-A / consumer path)
+- [x] **Term-IRI scheme → single flat `…/ontology#` namespace** (all modules share `wf:`; per-module rejected — no content negotiation under GH Pages)
+- [x] **OWL catalog** (`ontology/catalog-v001.xml`) — offline-dev mirror mapping WaterFRAME module IRIs to local files (Tier-2 vendored files added as they land)
+- [x] **Validation gate** (`validate.sh`) — ROBOT + HermiT DL reason on `index.ttl` closure; exits non-zero on inconsistency/unsatisfiable class. Verified: consistent, 0 unsatisfiable
+- [x] **Reasoning toolchain reproducible** — `rdflib`/`owlrl`/`pyshacl` in `pyproject.toml` (+ ROBOT/HermiT system-installed for the gate)
+- [x] **`LICENSES.md`** attribution file — CC-BY/ETSI sources (BFO, QUDT, WHOW, GeoNames 3.0, SewerNet, SAREF4WATR) recorded; blocked/unverified flagged
 
 ## Phase 1 — Clean foundational imports (all **Tier-1: direct canonical `owl:imports`**, no vendoring)
 - [ ] **QUDT** (units, CC-BY 4.0) → direct import `http://qudt.org/schema/qudt/`, port draft-1 `bridges/qudt_alignment.ttl`

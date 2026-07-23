@@ -26,6 +26,26 @@ Host durability and license are **orthogonal** to the tier: a Tier-1 host can st
 **Critical path:** Phase 0 → Phase 1 → Phase 2. Phase 3 runs parallel to Phase 2 *only after*
 its per-item license/foundational gate clears.
 
+**Foundational-alignment decision — BFO stays as upper** (decided 2026-07-23, after re-litigating
+BFO vs SAREF vs DOLCE). The most rigorous consumers are **mathematical modelers** of WWTPs, DWTPs and
+sewer networks — they reason about *conversion processes, state variables, stoichiometry/kinetics and
+flowsheet topology*, and WaterFRAME must **bridge those models to real sensor/observation data**.
+- **BFO is confirmed**, not switched. It grounds processes (occurrents), reactor contents (material
+  entities) and state variables (qualities) natively, and — critically — gives the *identity criterion*
+  (quality inheres in bearer) that lets a measured `ObservableProperty` and a modelled `StateVariable`
+  be recognized as the **same quality of the same bearer**. That is the observation↔model bridge.
+- **SAREF is NOT an upper ontology** and is *demoted to an optional Tier-3 device adapter* (SAREF4WATR),
+  not a foundation or alignment target. Its device/IoT worldview has no home for a rate law or a
+  stoichiometric coefficient; forcing ASM into it would be the mistake. **DOLCE: rejected** — a lateral
+  move from BFO with no payoff for this domain (and SewerNet's DOLCE-Lite dependency is a *cost*, not a reason).
+- **SOSA-core is the observation lingua franca** for this audience (W3C/OGC, bridges cleanly to BFO),
+  *not* SAREF; SAREF4WATR merely cross-walks to SOSA if the ETSI device layer is ever needed.
+- **The modelling axis is carried by native content + QUDT**, since no external ontology hands you
+  ASM2d, a Petersen/Gujer matrix or a Monod term. QUDT is the real workhorse (state-variable units).
+- **Landed on branch (skeletal, both gates green):** `core/process.ttl` (ConversionProcess,
+  StateVariable, consumes/produces, has-state-variable) and `bridges/observation.ttl` (SOSA-core stubs
+  BFO-aligned + `wf:constrains` = hasFeatureOfInterest ∘ hasStateVariable). 13/13 CQs (cq07–cq13).
+
 ---
 
 ## Phase 0 — Scaffolding & decisions (blocks everything)
@@ -42,12 +62,19 @@ its per-item license/foundational gate clears.
 
 ## Phase 1 — Clean foundational imports (all **Tier-1: direct canonical `owl:imports`**, no vendoring)
 - [ ] **QUDT** (units, CC-BY 4.0) → direct import `http://qudt.org/schema/qudt/`, port draft-1 `bridges/qudt_alignment.ttl`
-- [ ] **SOSA/SSN** (observations, W3C) → direct import `http://www.w3.org/ns/sosa/` + `/ssn/`, port `bridges/sosa_alignment.ttl`
+- [~] **SOSA/SSN** (observations, W3C) → **the observation lingua franca for the modeller audience, chosen over SAREF.** SOSA-core stubbed + BFO-aligned in `bridges/observation.ttl` (Observation→process, Sensor→material entity, ObservableProperty→quality, FeatureOfInterest→material entity, Result→ICE); no SSN→DUL. **Remaining:** swap stubs for the real direct import `http://www.w3.org/ns/sosa/`, port remaining `bridges/sosa_alignment.ttl` sensor/parameter terms
 - [ ] **PROV-O** (provenance, W3C) → direct import `http://www.w3.org/ns/prov#`
 - [ ] **FOAF** (people, CC-BY 1.0) → direct import `http://xmlns.com/foaf/0.1/`
 - [ ] Add BFO-alignment axioms for each + reasoner check (BFO already direct-imported by `core/system.ttl`)
 
 ## Phase 2 — Port native drafted modules into `ontology/` (re-align to BFO / System)
+- [~] **Process / model module** (`core/process.ttl`) — the modelling-axis core. Skeletal version landed:
+      ConversionProcess, StateVariable, consumes/produces (⊑ has-participant), has-state-variable (⊑ bearer-of).
+      **Remaining:** stoichiometric coefficient (reified role, Petersen/Gujer matrix), kinetic rate as a
+      process quality, QUDT quantity-kind/unit on every StateVariable, reactor/flowsheet topology + links.
+- [~] **Observation bridge** (`bridges/observation.ttl`) — SOSA↔BFO↔model. Skeletal landed: `wf:constrains`
+      (observation → state variable of its feature of interest). **Remaining:** Result/quantity-value carrying
+      the QUDT value, sensor↔component attachment, tie observed value ↔ modelled value at the same instant.
 - [ ] Scenarios / **factuality** module (native — confirmed nothing importable; TWA parallel-worlds is infrastructural, not a vocabulary)
 - [ ] **Control** module
 - [ ] **Simulation** module

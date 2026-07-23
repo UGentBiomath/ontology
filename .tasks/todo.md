@@ -37,6 +37,7 @@ its per-item license/foundational gate clears.
 - [x] **OWL catalog** (`ontology/catalog-v001.xml`) — offline-dev mirror mapping WaterFRAME module IRIs to local files (Tier-2 vendored files added as they land)
 - [x] **Validation gate** (`validate.sh`) — ROBOT + HermiT DL reason on `index.ttl` closure; exits non-zero on inconsistency/unsatisfiable class. Verified: consistent, 0 unsatisfiable
 - [x] **Reasoning toolchain reproducible** — `rdflib`/`owlrl`/`pyshacl` in `pyproject.toml` (+ ROBOT/HermiT system-installed for the gate)
+- [x] **Competency-question gate** (`test-cqs.sh`) — vendored `support/audit.py` runs `.rq` CQs (inline `# cq:`/`# expect:`) + test ABox under `ontology/tests/`, OWL-RL inference + SHACL; exits non-zero on any failed CQ. Complements `validate.sh` (sound vs. answers-its-questions). System module: 6/6 CQs pass. **Every new module must ship CQs + instances here.**
 - [x] **`LICENSES.md`** attribution file — CC-BY/ETSI sources (BFO, QUDT, WHOW, GeoNames 3.0, SewerNet, SAREF4WATR) recorded; blocked/unverified flagged
 
 ## Phase 1 — Clean foundational imports (all **Tier-1: direct canonical `owl:imports`**, no vendoring)

@@ -40,11 +40,11 @@ obo:BFO_0000057 a owl:ObjectProperty ;
 
 wf:System
     a owl:Class ;
-    rdfs:subClassOf obo:BFO_0000040 ;                      # material entity
+    rdfs:subClassOf obo:BFO_0000027 ;                      # object aggregate
     owl:equivalentClass [
         a owl:Class ;
         owl:intersectionOf (
-            obo:BFO_0000040
+            obo:BFO_0000027
             [ a owl:Restriction ; owl:onProperty obo:BFO_0000051 ; owl:someValuesFrom obo:BFO_0000040 ]
             [ a owl:Restriction ; owl:onProperty wf:enacts       ; owl:someValuesFrom obo:BFO_0000015 ]
         )
@@ -55,23 +55,26 @@ wf:System
 
 wf:Component
     a owl:Class ;
-    rdfs:subClassOf obo:BFO_0000040 ;                      # material entity
-    owl:equivalentClass [
-        a owl:Restriction ;
-        owl:onProperty obo:BFO_0000050 ;                   # part of
-        owl:someValuesFrom wf:System
-    ] ;
+    rdfs:subClassOf obo:BFO_0000030 ;                      # object
+    rdfs:subClassOf [                                      # primitive, not defined:
+        a owl:Restriction ;                                # being part of a system is
+        owl:onProperty obo:BFO_0000050 ;                   # part of — necessary but not
+        owl:someValuesFrom wf:System                       # sufficient, so aggregates
+    ] ;                                                    # (subsystems) aren't captured
     rdfs:label "Component"@en ;
-    rdfs:comment "A material entity that is part of a system."@en .
+    rdfs:comment "An object that is part of a system — an object-level part (contrast Subsystem, an aggregate-level part)."@en .
 
 wf:Subsystem
     a owl:Class ;
     owl:equivalentClass [
         a owl:Class ;
-        owl:intersectionOf ( wf:System wf:Component )
+        owl:intersectionOf (
+            wf:System
+            [ a owl:Restriction ; owl:onProperty obo:BFO_0000050 ; owl:someValuesFrom wf:System ]
+        )
     ] ;
     rdfs:label "Subsystem"@en ;
-    rdfs:comment "A system that is a component part of another system."@en .
+    rdfs:comment "A system that is itself part of another system — an aggregate-level part."@en .
 
 ## Object properties (this module's contribution: a system's relationship to
 ## the processes it runs, split into an operational vs a supporting role)

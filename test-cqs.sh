@@ -19,9 +19,11 @@ uv run "$R/support/audit.py" \
   --ontology "$R/ontology/core/system.ttl" \
              "$R/ontology/core/process.ttl" \
              "$R/ontology/bridges/observation.ttl" \
+             "$R/ontology/domain/sewer.ttl" \
   --data     "$R/ontology/tests/instances.ttl" \
              "$R/ontology/tests/instances_process.ttl" \
              "$R/ontology/tests/instances_observation.ttl" \
+             "$R/ontology/tests/instances_sewer.ttl" \
   --queries  "$R/ontology/tests/" \
   | tee "$R/ontology/tests/audit-report.md"
 

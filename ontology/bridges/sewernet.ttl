@@ -1,0 +1,132 @@
+@prefix dc:   <http://purl.org/dc/terms/> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#> .
+@prefix sn:   <http://sewernet.hsm.umontpellier.fr/SewerNet#> .
+
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology/bridges/sewernet.ttl>
+    a owl:Ontology ;
+    owl:imports <https://ugentbiomath.github.io/WaterFRAME/ontology/domain/sewer.ttl> ;
+    dc:title "waterFRAME: SewerNet crosswalk (data-exchange bridge)"@en ;
+    dc:creator "Jean-David Therrien" ;
+    rdfs:comment "A standalone, optional crosswalk from WaterFRAME's native BFO-grounded sewer terms to SewerNet v1.1 (DOLCE-Lite) terms, for ingesting/exporting SewerNet-tagged data. It is deliberately NOT imported by index.ttl and does NOT import SewerNet.owl or DOLCE: the mappings are SKOS (skos:closeMatch, an annotation), so loading this file adds zero logical axioms to a reasoner and cannot import DOLCE's disjointness — sidestepping the cross-foundational unsatisfiability that a direct DOLCE↔BFO alignment would cause (Khan & Keet). Load it only at a data-exchange boundary. closeMatch (not exactMatch) throughout: the concepts correspond but are re-grounded on a different foundation, so identity is not asserted."@en ;
+    rdfs:seeAlso <http://sewernet.hsm.umontpellier.fr/SewerNet#> .
+
+## SKOS mapping relations as annotation properties → the crosswalk is annotation
+## only (DL-safe between class IRIs, no punning, no entailment).
+skos:closeMatch a owl:AnnotationProperty .
+skos:broadMatch a owl:AnnotationProperty .
+
+## ── Network & elements ────────────────────────────────────────────────────
+wf:SewerNetwork      skos:closeMatch sn:Network .
+wf:CombinedNetwork   skos:closeMatch sn:CombinedNetwork .
+wf:WastewaterNetwork skos:closeMatch sn:WastewaterNetwork .
+wf:StormwaterNetwork skos:closeMatch sn:StormwaterNetwork .
+wf:NetworkElement    skos:closeMatch sn:NetworkElement .
+wf:Conduit           skos:closeMatch sn:Conduit .
+wf:Pipe              skos:closeMatch sn:Pipe .
+wf:Channel           skos:closeMatch sn:Channel .
+wf:Node              skos:closeMatch sn:Node .
+wf:Structure         skos:closeMatch sn:Structure .
+wf:Apparatus         skos:closeMatch sn:Apparatus .
+wf:Manhole           skos:closeMatch sn:Manhole .
+wf:PumpingStation    skos:closeMatch sn:PumpingStation .
+wf:StormOverflow     skos:closeMatch sn:StormOverflow .
+wf:Inlet             skos:closeMatch sn:Inlet .
+wf:DischargeStructure skos:closeMatch sn:DischargeStructure .
+wf:RetentionBasin    skos:closeMatch sn:RetentionBasin .
+wf:TreatmentPlant    skos:closeMatch sn:TreatmentPlant .
+wf:Valve             skos:closeMatch sn:Valve .
+wf:AirValve          skos:closeMatch sn:AirValve .
+wf:Flowmeter         skos:closeMatch sn:Flowmeter .
+wf:ConnectionPoint   skos:closeMatch sn:ConnectionPoint .
+
+## ── Element parts ─────────────────────────────────────────────────────────
+wf:NetworkElementPart skos:closeMatch sn:NetworkElementPart .
+wf:ConduitPoint       skos:closeMatch sn:ConduitPoint .
+wf:UpstreamConduitExtremity   skos:closeMatch sn:UpstreamConduitExtremity .
+wf:DownstreamConduitExtremity skos:closeMatch sn:DownstreamConduitExtremity .
+wf:ManholeCover       skos:closeMatch sn:ManholeCover .
+
+## ── Water & materials ─────────────────────────────────────────────────────
+wf:SewerWater          skos:closeMatch sn:SewerWater .
+wf:SanitaryWastewater  skos:closeMatch sn:SanitaryWastewater .
+wf:StormwaterRunoff    skos:closeMatch sn:StormwaterRunoff .
+wf:CombinedWastewater  skos:closeMatch sn:CombinedWastewater .
+wf:ReclaimedWater      skos:closeMatch sn:ReclaimedWater .
+wf:Material    skos:closeMatch sn:Material .
+wf:Cement      skos:closeMatch sn:Cement .
+wf:Concrete    skos:closeMatch sn:Concrete .
+wf:Glass       skos:closeMatch sn:Glass .
+wf:Masonry     skos:closeMatch sn:Masonry .
+wf:Metallic    skos:closeMatch sn:Metallic .
+wf:NaturalStone skos:closeMatch sn:NaturalStone .
+wf:Plastic     skos:closeMatch sn:Plastic .
+
+## ── Qualities, status, defects ────────────────────────────────────────────
+wf:Diameter      skos:closeMatch sn:Diameter .
+wf:Length        skos:closeMatch sn:Length .
+wf:Slope         skos:closeMatch sn:Slope .
+wf:Shape         skos:closeMatch sn:Shape .
+wf:Volume        skos:closeMatch sn:Volume .
+wf:Dimension     skos:closeMatch sn:Dimension .
+wf:FlowDirection skos:closeMatch sn:FlowDirection .
+wf:Elevation       skos:closeMatch sn:Elevation .
+wf:InvertElevation skos:closeMatch sn:InvertElevation .
+wf:RimElevation    skos:closeMatch sn:RimElevation .
+wf:GeolocationQuality   skos:closeMatch sn:GeolocationQuality .
+wf:GeolocationQualityXY skos:closeMatch sn:GeolocationQualityXY .
+wf:GeolocationQualityZ  skos:closeMatch sn:GeolocationQualityZ .
+wf:ConduitCirculationMode skos:closeMatch sn:ConduitCirculationMode .
+wf:Gravity    skos:closeMatch sn:Gravity .
+wf:ForceMain  skos:closeMatch sn:ForceMain .
+wf:Vacuum     skos:closeMatch sn:Vacuum .
+wf:UtilityObjectStatus skos:closeMatch sn:UtilityObjectStatus .
+wf:Functional        skos:closeMatch sn:Functional .
+wf:Decommissioned    skos:closeMatch sn:Decommissioned .
+wf:Disused           skos:closeMatch sn:Disused .
+wf:Projected         skos:closeMatch sn:Projected .
+wf:UnderConstruction skos:closeMatch sn:UnderConstruction .
+wf:ConduitDefect        skos:closeMatch sn:ConduitDefect .
+wf:Crack                skos:closeMatch sn:Crack .
+wf:Hole                 skos:closeMatch sn:Hole .
+wf:Dislocation          skos:closeMatch sn:Dislocation .
+wf:DefectiveJoint       skos:closeMatch sn:DefectiveJoint .
+wf:LongitudinalBreakage skos:closeMatch sn:LongitudinalBreakage .
+wf:NetBreakage          skos:closeMatch sn:NetBreakage .
+
+## ── Categories & functions (BFO realizables ← SewerNet non-physical objects) ─
+wf:ConduitCategory   skos:closeMatch sn:ConduitCategory .
+wf:CombinedConduit   skos:closeMatch sn:CombinedConduit .
+wf:StormwaterConduit skos:closeMatch sn:StormwaterConduit .
+wf:WastewaterConduit skos:closeMatch sn:WastewaterConduit .
+wf:ConduitFunction   skos:closeMatch sn:ConduitFunction .
+wf:Collection        skos:closeMatch sn:Collection .
+wf:Transport         skos:closeMatch sn:Transport .
+
+## ── Occurrents (SewerNet splits DOLCE achievement/accomplishment) ──────────
+wf:Inspection  skos:closeMatch sn:Inspection .
+wf:Maintenance skos:closeMatch sn:Maintenance .
+wf:Repair      skos:closeMatch sn:Repair .
+wf:Incident    skos:closeMatch sn:Incident .
+wf:Geolocation skos:closeMatch sn:Geolocation .
+## wf:NetworkEvent is a WaterFRAME grouping class with no SewerNet counterpart.
+
+## ── Spatial (→ also GeoSPARQL, see domain/sewer.ttl) ──────────────────────
+wf:Geometry    skos:closeMatch sn:Geometry .
+wf:Coordinate  skos:closeMatch sn:Coordinate .
+wf:XCoordinate skos:closeMatch sn:XCoordinate .
+wf:YCoordinate skos:closeMatch sn:YCoordinate .
+
+## ── Agent roles (BFO role ← SewerNet SocialObject) ────────────────────────
+wf:SewerAgentRole  skos:closeMatch sn:SocialObject .
+wf:Operator        skos:closeMatch sn:Operator .
+wf:ProjectOwner    skos:closeMatch sn:ProjectOwner .
+wf:AttributeAuthor skos:closeMatch sn:AttributeAuthor .
+
+## ── Topology relations (WaterFRAME's directed flow ↔ SewerNet weak-connection)
+wf:hasUpstreamNode   skos:closeMatch sn:weakConnectionUpstream .
+wf:hasDownstreamNode skos:closeMatch sn:weakConnectionDownstream .
+wf:hasCategory       skos:broadMatch sn:hasBearer .

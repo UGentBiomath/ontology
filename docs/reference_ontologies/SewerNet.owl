@@ -1,0 +1,2610 @@
+<?xml version="1.0"?>
+<rdf:RDF xmlns="http://sewernet.hsm.umontpellier.fr/SewerNet#"
+     xml:base="http://sewernet.hsm.umontpellier.fr/SewerNet"
+     xmlns:dc="http://purl.org/dc/elements/1.1/"
+     xmlns:geo="http://www.opengis.net/ont/geosparql#"
+     xmlns:owl="http://www.w3.org/2002/07/owl#"
+     xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+     xmlns:xml="http://www.w3.org/XML/1998/namespace"
+     xmlns:xsd="http://www.w3.org/2001/XMLSchema#"
+     xmlns:obda="https://w3id.org/obda/vocabulary#"
+     xmlns:rdfs="http://www.w3.org/2000/01/rdf-schema#"
+     xmlns:skos="http://www.w3.org/2004/02/skos/core#"
+     xmlns:terms="http://purl.org/dc/terms/"
+     xmlns:SewerNetworkOntology="http://sewernet.hsm.umontpellier.fr/SewerNet#">
+    <owl:Ontology rdf:about="http://sewernet.hsm.umontpellier.fr/SewerNet#">
+        <owl:imports rdf:resource="https://www.loa.istc.cnr.it/ontologies/DOLCE-Lite.owl"/>
+        <dc:contributor>Franca Debole and Francesca Frontini</dc:contributor>
+        <dc:creator>Batoul Haydar, Nanée Chahinian and Maria Keet</dc:creator>
+        <dc:description xml:lang="en">SewerNet describes the structure and functioning of wastewater and stormwater networks and their elements. SewerNet is aligned with the DOLCE-lite foundational ontology and imports a few axioms from the Time ontology for interoperability providing a well-established semantic basis for modelling sewer networks. By adhering to INSPIRE EU directive and the RAEPA geostandard, SewerNet provides a structured framework facilitating the integration of multi-source data, enabling a unified view of information.</dc:description>
+        <dc:description xml:lang="fr">SewerNet décrit la structure des réseaux d’eaux usées et d’eaux pluviales et de leurs éléments. Elle intègre également les événements liés au processus de gestion du réseau. SewerNet est alignée sur l’ontologie fondationnelle DOLCE-Lite et importe quelques axiomes de l’ontologie Time afin d’assurer l’interopérabilité, offrant ainsi une base sémantique éprouvée pour la modélisation des réseaux d’assainissement. En se conformant à la directive européenne INSPIRE et au géostandard RAEPA, SewerNet propose un cadre structuré qui facilite l’intégration de données provenant de sources multiples et permet une vue unifiée de l’information.</dc:description>
+        <terms:rights>This work is licensed under Creative Commons Attribution 4.0 International</terms:rights>
+        <rdfs:comment>This ontology was developed as part of CROQUIS and STARWARS project funded by ANR and EU.</rdfs:comment>
+        <rdfs:label>SewerNet Ontology v1.1</rdfs:label>
+        <owl:versionInfo>SewerNet v1.1 includes additional annotations in English and French</owl:versionInfo>
+    </owl:Ontology>
+    
+
+
+    <!-- 
+    ///////////////////////////////////////////////////////////////////////////////////////
+    //
+    // Annotation properties
+    //
+    ///////////////////////////////////////////////////////////////////////////////////////
+     -->
+
+    
+
+
+    <!-- http://purl.org/dc/elements/1.1/contributor -->
+
+    <owl:AnnotationProperty rdf:about="http://purl.org/dc/elements/1.1/contributor"/>
+    
+
+
+    <!-- http://purl.org/dc/elements/1.1/creator -->
+
+    <owl:AnnotationProperty rdf:about="http://purl.org/dc/elements/1.1/creator"/>
+    
+
+
+    <!-- http://purl.org/dc/elements/1.1/date -->
+
+    <owl:AnnotationProperty rdf:about="http://purl.org/dc/elements/1.1/date"/>
+    
+
+
+    <!-- http://purl.org/dc/elements/1.1/description -->
+
+    <owl:AnnotationProperty rdf:about="http://purl.org/dc/elements/1.1/description"/>
+    
+
+
+    <!-- http://purl.org/dc/terms/rights -->
+
+    <owl:AnnotationProperty rdf:about="http://purl.org/dc/terms/rights"/>
+    
+
+
+    <!-- http://www.w3.org/2004/02/skos/core#changeNote -->
+
+    <owl:AnnotationProperty rdf:about="http://www.w3.org/2004/02/skos/core#changeNote"/>
+    
+
+
+    <!-- http://www.w3.org/2004/02/skos/core#definition -->
+
+    <owl:AnnotationProperty rdf:about="http://www.w3.org/2004/02/skos/core#definition"/>
+    
+
+
+    <!-- http://www.w3.org/2004/02/skos/core#editorialNote -->
+
+    <owl:AnnotationProperty rdf:about="http://www.w3.org/2004/02/skos/core#editorialNote"/>
+    
+
+
+    <!-- http://www.w3.org/2004/02/skos/core#note -->
+
+    <owl:AnnotationProperty rdf:about="http://www.w3.org/2004/02/skos/core#note"/>
+    
+
+
+    <!-- http://www.w3.org/2004/02/skos/core#prefLabel -->
+
+    <owl:AnnotationProperty rdf:about="http://www.w3.org/2004/02/skos/core#prefLabel"/>
+    
+
+
+    <!-- 
+    ///////////////////////////////////////////////////////////////////////////////////////
+    //
+    // Datatypes
+    //
+    ///////////////////////////////////////////////////////////////////////////////////////
+     -->
+
+    
+
+
+    <!-- http://www.opengis.net/ont/geosparql#wktLiteral -->
+
+    <rdfs:Datatype rdf:about="http://www.opengis.net/ont/geosparql#wktLiteral"/>
+    
+
+
+    <!-- http://www.w3.org/2001/XMLSchema#date -->
+
+    <rdfs:Datatype rdf:about="http://www.w3.org/2001/XMLSchema#date"/>
+    
+
+
+    <!-- 
+    ///////////////////////////////////////////////////////////////////////////////////////
+    //
+    // Object Properties
+    //
+    ///////////////////////////////////////////////////////////////////////////////////////
+     -->
+
+    
+
+
+    <!-- http://sewernet.hsm.umontpellier.fr/SewerNet#assignedTo -->
+
+    <owl:ObjectProperty rdf:about="http://sewernet.hsm.umontpellier.fr/SewerNet#assignedTo">
+        <rdfs:domain rdf:resource="http://www.loa-cnr.it/ontologies/DOLCE-Lite.owl#physical-object"/>
+        <rdfs:range rdf:resource="http://www.loa-cnr.it/ontologies/DOLCE-Lite.owl#non-physical-object"/>
+        <rdfs:comment xml:lang="en">Assigns network and network elements with roles</rdfs:comment>
+    </owl:ObjectProperty>
+    
+
+
+    <!-- http://sewernet.hsm.umontpellier.fr/SewerNet#hasBearer -->
+
+    <owl:ObjectProperty rdf:about="http://sewernet.hsm.umontpellier.fr/SewerNet#hasBearer">
+        <rdfs:domain rdf:resource="http://www.loa-cnr.it/ontologies/DOLCE-Lite.owl#non-physical-object"/>
+        <rdfs:range rdf:resource="http://www.loa-cnr.it/ontologies/DOLCE-Lite.owl#physical-object"/>
+        <rdfs:comment xml:lang="en">Associates conduit categories with individual conduits.</rdfs:comment>
+    </owl:ObjectProperty>
+    
+
+
+    <!-- http://sewernet.hsm.umontpellier.fr/SewerNet#weakConnectionDownstream -->
+
+    <owl:ObjectProperty rdf:about="http://sewernet.hsm.umontpellier.fr/SewerNet#weakConnectionDownstream">
+        <rdfs:subPropertyOf rdf:resource="http://www.loa-cnr.it/ontologies/DOLCE-Lite.owl#weak-connection"/>
+        <rdfs:domain rdf:resource="http://www.loa-cnr.it/ontologies/DOLCE-Lite.owl#physical-object"/>
+        <rdfs:range rdf:resource="http://www.loa-cnr.it/ontologies/DOLCE-Lite.owl#physical-object"/>
+        <rdfs:comment xml:lang="en">Connects nodes with downstream conduits</rdfs:comment>
+    </owl:ObjectProperty>
+    
+
+
+    <!-- http://sewernet.hsm.umontpellier.fr/SewerNet#weakConnectionUpstream -->
+
+    <owl:ObjectProperty rdf:about="http://sewernet.hsm.umontpellier.fr/SewerNet#weakConnectionUpstream">
+        <rdfs:subPropertyOf rdf:resource="http://www.loa-cnr.it/ontologies/DOLCE-Lite.owl#weak-connection"/>
+        <rdfs:domain rdf:resource="http://www.loa-cnr.it/ontologies/DOLCE-Lite.owl#physical-object"/>
+        <rdfs:range rdf:resource="http://www.loa-cnr.it/ontologies/DOLCE-Lite.owl#physical-object"/>
+        <rdfs:comment xml:lang="en">Connects nodes with upstream conduits</rdfs:comment>
+    </owl:ObjectProperty>
+    
+
+
+    <!-- http://www.loa-cnr.it/ontologies/DOLCE-Lite.owl#generic-dependent -->
+
+    <owl:ObjectProperty rdf:about="http://www.loa-cnr.it/ontologies/DOLCE-Lite.owl#generic-dependent"/>
+    
+
+
+    <!-- http://www.loa-cnr.it/ontologies/DOLCE-Lite.owl#generically-dependent-on -->
+
+    <owl:ObjectProperty rdf:about="http://www.loa-cnr.it/ontologies/DOLCE-Lite.owl#generically-dependent-on"/>
+    
+
+
+    <!-- http://www.loa-cnr.it/ontologies/DOLCE-Lite.owl#has-quality -->
+
+    <owl:ObjectProperty rdf:about="http://www.loa-cnr.it/ontologies/DOLCE-Lite.owl#has-quality"/>
+    
+
+
+    <!-- http://www.loa-cnr.it/ontologies/DOLCE-Lite.owl#inherent-in -->
+
+    <owl:ObjectProperty rdf:about="http://www.loa-cnr.it/ontologies/DOLCE-Lite.owl#inherent-in"/>
+    
+
+
+    <!-- http://www.loa-cnr.it/ontologies/DOLCE-Lite.owl#part -->
+
+    <owl:ObjectProperty rdf:about="http://www.loa-cnr.it/ontologies/DOLCE-Lite.owl#part"/>
+    
+
+
+    <!-- http://www.loa-cnr.it/ontologies/DOLCE-Lite.owl#part-of -->
+
+    <owl:ObjectProperty rdf:about="http://www.loa-cnr.it/ontologies/DOLCE-Lite.owl#part-of"/>
+    
+
+
+    <!-- http://www.loa-cnr.it/ontologies/DOLCE-Lite.owl#participant -->
+
+    <owl:ObjectProperty rdf:about="http://www.loa-cnr.it/ontologies/DOLCE-Lite.owl#participant"/>
+    
+
+
+    <!-- http://www.loa-cnr.it/ontologies/DOLCE-Lite.owl#participant-in -->
+
+    <owl:ObjectProperty rdf:about="http://www.loa-cnr.it/ontologies/DOLCE-Lite.owl#participant-in"/>
+    
+
+
+    <!-- http://www.loa-cnr.it/ontologies/DOLCE-Lite.owl#q-location -->
+
+    <owl:ObjectProperty rdf:about="http://www.loa-cnr.it/ontologies/DOLCE-Lite.owl#q-location"/>
+    
+
+
+    <!-- http://www.loa-cnr.it/ontologies/DOLCE-Lite.owl#q-location-of -->
+
+    <owl:ObjectProperty rdf:about="http://www.loa-cnr.it/ontologies/DOLCE-Lite.owl#q-location-of"/>
+    
+
+
+    <!-- http://www.loa-cnr.it/ontologies/DOLCE-Lite.owl#specific-constant-constituent -->
+
+    <owl:ObjectProperty rdf:about="http://www.loa-cnr.it/ontologies/DOLCE-Lite.owl#specific-constant-constituent"/>
+    
+
+
+    <!-- http://www.loa-cnr.it/ontologies/DOLCE-Lite.owl#weak-connection -->
+
+    <owl:ObjectProperty rdf:about="http://www.loa-cnr.it/ontologies/DOLCE-Lite.owl#weak-connection">
+        <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#SymmetricProperty"/>
+    </owl:ObjectProperty>
+    
+
+
+    <!-- http://www.w3.org/2006/time#hasBeginning -->
+
+    <owl:ObjectProperty rdf:about="http://www.w3.org/2006/time#hasBeginning">
+        <rdfs:subPropertyOf rdf:resource="http://www.w3.org/2006/time#hasTime"/>
+        <rdfs:domain rdf:resource="http://www.w3.org/2006/time#TemporalEntity"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2006/time#Instant"/>
+        <rdfs:comment xml:lang="en">Beginning of a temporal entity</rdfs:comment>
+        <rdfs:comment xml:lang="es">Comienzo de una entidad temporal.</rdfs:comment>
+        <rdfs:label xml:lang="en">has beginning</rdfs:label>
+        <rdfs:label xml:lang="es">tiene principio</rdfs:label>
+        <skos:definition xml:lang="en">Beginning of a temporal entity.</skos:definition>
+        <skos:definition xml:lang="es">Comienzo de una entidad temporal.</skos:definition>
+    </owl:ObjectProperty>
+    
+
+
+    <!-- http://www.w3.org/2006/time#hasDuration -->
+
+    <owl:ObjectProperty rdf:about="http://www.w3.org/2006/time#hasDuration">
+        <rdfs:subPropertyOf rdf:resource="http://www.w3.org/2006/time#hasTemporalDuration"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2006/time#Duration"/>
+        <rdfs:comment xml:lang="es">Duración de una entidad temporal, expresada como un valor escalado o un valor nominal.</rdfs:comment>
+        <rdfs:comment xml:lang="en">Duration of a temporal entity, expressed as a scaled value or nominal value</rdfs:comment>
+        <rdfs:label xml:lang="en">has duration</rdfs:label>
+        <rdfs:label xml:lang="es">tiene duración</rdfs:label>
+        <skos:definition xml:lang="es">Duración de una entidad temporal, evento o actividad, o cosa, expresada como un valor escalado.</skos:definition>
+        <skos:definition xml:lang="en">Duration of a temporal entity, event or activity, or thing, expressed as a scaled value</skos:definition>
+    </owl:ObjectProperty>
+    
+
+
+    <!-- http://www.w3.org/2006/time#hasDurationDescription -->
+
+    <owl:ObjectProperty rdf:about="http://www.w3.org/2006/time#hasDurationDescription">
+        <rdfs:subPropertyOf rdf:resource="http://www.w3.org/2006/time#hasTemporalDuration"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2006/time#GeneralDurationDescription"/>
+        <rdfs:comment xml:lang="es">Duración de una entidad temporal, expresada utilizando una descripción estructurada.</rdfs:comment>
+        <rdfs:comment xml:lang="en">Duration of a temporal entity, expressed using a structured description</rdfs:comment>
+        <rdfs:label xml:lang="en">has duration description</rdfs:label>
+        <rdfs:label xml:lang="es">tiene descripción de duración</rdfs:label>
+        <skos:definition xml:lang="es">Duración de una entidad temporal, expresada utilizando una descripción estructurada.</skos:definition>
+        <skos:definition xml:lang="en">Duration of a temporal entity, expressed using a structured description</skos:definition>
+    </owl:ObjectProperty>
+    
+
+
+    <!-- http://www.w3.org/2006/time#hasEnd -->
+
+    <owl:ObjectProperty rdf:about="http://www.w3.org/2006/time#hasEnd">
+        <rdfs:subPropertyOf rdf:resource="http://www.w3.org/2006/time#hasTime"/>
+        <rdfs:domain rdf:resource="http://www.w3.org/2006/time#TemporalEntity"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2006/time#Instant"/>
+        <rdfs:comment xml:lang="en">End of a temporal entity.</rdfs:comment>
+        <rdfs:comment xml:lang="es">Final de una entidad temporal.</rdfs:comment>
+        <rdfs:label xml:lang="en">has end</rdfs:label>
+        <rdfs:label xml:lang="es">tiene fin</rdfs:label>
+        <skos:definition xml:lang="en">End of a temporal entity.</skos:definition>
+        <skos:definition xml:lang="es">Final de una entidad temporal.</skos:definition>
+    </owl:ObjectProperty>
+    
+
+
+    <!-- http://www.w3.org/2006/time#hasTemporalDuration -->
+
+    <owl:ObjectProperty rdf:about="http://www.w3.org/2006/time#hasTemporalDuration">
+        <rdfs:domain rdf:resource="http://www.w3.org/2006/time#TemporalEntity"/>
+        <rdfs:range rdf:resource="http://www.w3.org/2006/time#TemporalDuration"/>
+        <rdfs:comment xml:lang="es">Duración de una entidad temporal.</rdfs:comment>
+        <rdfs:comment xml:lang="en">Duration of a temporal entity.</rdfs:comment>
+        <rdfs:label xml:lang="en">has temporal duration</rdfs:label>
+        <rdfs:label xml:lang="es">tiene duración temporal</rdfs:label>
+        <skos:definition xml:lang="es">Duración de una entidad temporal.</skos:definition>
+        <skos:definition xml:lang="en">Duration of a temporal entity.</skos:definition>
+    </owl:ObjectProperty>
+    
+
+
+    <!-- http://www.w3.org/2006/time#hasTime -->
+
+    <owl:ObjectProperty rdf:about="http://www.w3.org/2006/time#hasTime">
+        <rdfs:range rdf:resource="http://www.w3.org/2006/time#TemporalEntity"/>
+        <rdfs:comment xml:lang="es">Proporciona soporte a la asociación de una entidad temporal (instante o intervalo) a cualquier cosa.</rdfs:comment>
+        <rdfs:comment xml:lang="en">Supports the association of a temporal entity (instant or interval) to any thing</rdfs:comment>
+        <rdfs:label xml:lang="en">has time</rdfs:label>
+        <rdfs:label xml:lang="es">tiene tiempo</rdfs:label>
+        <skos:definition xml:lang="es">Proporciona soporte a la asociación de una entidad temporal (instante o intervalo) a cualquier cosa.</skos:definition>
+        <skos:definition xml:lang="en">Supports the association of a temporal entity (instant or interval) to any thing</skos:definition>
+        <skos:editorialNote xml:lang="es">Característica arriesgada -añadida en la revisión del 2017 que no ha sido todavía utilizada de forma amplia.</skos:editorialNote>
+        <skos:editorialNote xml:lang="en">Feature at risk - added in 2017 revision, and not yet widely used. </skos:editorialNote>
+    </owl:ObjectProperty>
+    
+
+
+    <!-- 
+    ///////////////////////////////////////////////////////////////////////////////////////
+    //
+    // Classes
+    //
+    ///////////////////////////////////////////////////////////////////////////////////////
+     -->
+
+    
+
+
+    <!-- http://sewernet.hsm.umontpellier.fr/SewerNet#AirValve -->
+
+    <owl:Class rdf:about="http://sewernet.hsm.umontpellier.fr/SewerNet#AirValve">
+        <rdfs:subClassOf rdf:resource="http://sewernet.hsm.umontpellier.fr/SewerNet#Apparatus"/>
+        <rdfs:comment xml:lang="en">Sewer air release valve</rdfs:comment>
+        <rdfs:comment xml:lang="fr">Ventouse d&apos;assainissement</rdfs:comment>
+        <rdfs:label xml:lang="en">Air valve</rdfs:label>
+        <rdfs:label xml:lang="fr">Ventouse</rdfs:label>
+        <rdfs:seeAlso xml:lang="fr">Géostandard Réseaux d’adduction d’eau potable et d’assainissement (RAEPA) v1.2
+https://www.geoinformations.developpement-durable.gouv.fr/geostandard-reseaux-d-adduction-d-eau-potable-et-d-a3674.html</rdfs:seeAlso>
+    </owl:Class>
+    
+
+
+    <!-- http://sewernet.hsm.umontpellier.fr/SewerNet#Apparatus -->
+
+    <owl:Class rdf:about="http://sewernet.hsm.umontpellier.fr/SewerNet#Apparatus">
+        <rdfs:subClassOf rdf:resource="http://sewernet.hsm.umontpellier.fr/SewerNet#Node"/>
+        <rdfs:comment xml:lang="en">A node where equipment and its casing (such as a valve and valve box, perforation for individual connections, etc.) are positioned, either located in a structure or not (as in the case of a branch connection)
+Subclasses include the msot common apparatus.</rdfs:comment>
+        <rdfs:comment xml:lang="fr">Nœud où est positionné un appareillage et son enveloppe (vanne et bouche à clé, percement pour branchement individuel, etc.) abrité dans un ouvrage ou non (cas de piquage)</rdfs:comment>
+        <rdfs:label xml:lang="en">Apparatus</rdfs:label>
+        <rdfs:label xml:lang="fr">Appareillage</rdfs:label>
+        <rdfs:label xml:lang="en">Equipment</rdfs:label>
+        <rdfs:label xml:lang="en">Fittings</rdfs:label>
+        <rdfs:seeAlso xml:lang="fr">Géostandard Réseaux d’adduction d’eau potable et d’assainissement (RAEPA) v1.2
+https://www.geoinformations.developpement-durable.gouv.fr/geostandard-reseaux-d-adduction-d-eau-potable-et-d-a3674.html</rdfs:seeAlso>
+    </owl:Class>
+    
+
+
+    <!-- http://sewernet.hsm.umontpellier.fr/SewerNet#AttributeAuthor -->
+
+    <owl:Class rdf:about="http://sewernet.hsm.umontpellier.fr/SewerNet#AttributeAuthor">
+        <rdfs:subClassOf rdf:resource="http://sewernet.hsm.umontpellier.fr/SewerNet#SocialObject"/>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="http://www.loa-cnr.it/ontologies/DOLCE-Lite.owl#participant-in"/>
+                <owl:someValuesFrom rdf:resource="http://sewernet.hsm.umontpellier.fr/SewerNet#Geolocation"/>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+        <rdfs:comment xml:lang="fr">Auteur de la saisie des données attributaires (lorsque différent de l&apos;auteur de la géolocalisation)</rdfs:comment>
+        <rdfs:comment xml:lang="en">The author of the attribute data acquisition (if different from the author of the geolocalisation)</rdfs:comment>
+        <rdfs:label xml:lang="en">Attribute author</rdfs:label>
+        <rdfs:label xml:lang="fr">Auteur de l&apos;attribut</rdfs:label>
+        <rdfs:seeAlso xml:lang="fr">Géostandard Réseaux d’adduction d’eau potable et d’assainissement (RAEPA) v1.2
+https://www.geoinformations.developpement-durable.gouv.fr/geostandard-reseaux-d-adduction-d-eau-potable-et-d-a3674.html</rdfs:seeAlso>
+    </owl:Class>
+    
+
+
+    <!-- http://sewernet.hsm.umontpellier.fr/SewerNet#Cement -->
+
+    <owl:Class rdf:about="http://sewernet.hsm.umontpellier.fr/SewerNet#Cement">
+        <rdfs:subClassOf rdf:resource="http://sewernet.hsm.umontpellier.fr/SewerNet#Material"/>
+        <rdfs:comment xml:lang="en">Hydraulic binder used in the preparation of concrete and in the production of flooring, bricks, plasters, and limes (asbestos cement, fibre cement, fiber-cement)</rdfs:comment>
+        <rdfs:comment xml:lang="fr">Liant hydraulique utilisé dans la préparation du béton et dans la confection des dallages, des parpaings, des enduits et des mortiers (Amiante-ciment, fibre ciment, fibro-ciment)</rdfs:comment>
+        <rdfs:label xml:lang="en">Cement</rdfs:label>
+        <rdfs:label xml:lang="fr">Ciment</rdfs:label>
+    </owl:Class>
+    
+
+
+    <!-- http://sewernet.hsm.umontpellier.fr/SewerNet#Channel -->
+
+    <owl:Class rdf:about="http://sewernet.hsm.umontpellier.fr/SewerNet#Channel">
+        <rdfs:subClassOf rdf:resource="http://sewernet.hsm.umontpellier.fr/SewerNet#Conduit"/>
+        <rdfs:comment xml:lang="en">An open conduit that directs flow</rdfs:comment>
+        <rdfs:comment xml:lang="fr">Un canal ouvert qui dirige l&apos;écoulement</rdfs:comment>
+        <rdfs:label xml:lang="fr">Canal</rdfs:label>
+        <rdfs:label xml:lang="en">Channel</rdfs:label>
+    </owl:Class>
+    
+
+
+    <!-- http://sewernet.hsm.umontpellier.fr/SewerNet#Collection -->
+
+    <owl:Class rdf:about="http://sewernet.hsm.umontpellier.fr/SewerNet#Collection">
+        <rdfs:subClassOf rdf:resource="http://sewernet.hsm.umontpellier.fr/SewerNet#ConduitFunction"/>
+        <owl:disjointWith rdf:resource="http://sewernet.hsm.umontpellier.fr/SewerNet#Transport"/>
+        <rdfs:comment xml:lang="fr">Canalisation de collecte</rdfs:comment>
+        <rdfs:comment xml:lang="en">Conduit mainly used for collection of sewage water</rdfs:comment>
+        <rdfs:label xml:lang="fr">Collecte</rdfs:label>
+        <rdfs:label xml:lang="en">Collection</rdfs:label>
+        <rdfs:seeAlso xml:lang="fr">Géostandard Réseaux d’adduction d’eau potable et d’assainissement (RAEPA) v1.2
+https://www.geoinformations.developpement-durable.gouv.fr/geostandard-reseaux-d-adduction-d-eau-potable-et-d-a3674.html</rdfs:seeAlso>
+        <rdfs:seeAlso xml:lang="en">Infrastructure for Spatial Information in Europe (INSPIRE)</rdfs:seeAlso>
+    </owl:Class>
+    
+
+
+    <!-- http://sewernet.hsm.umontpellier.fr/SewerNet#CombinedConduit -->
+
+    <owl:Class rdf:about="http://sewernet.hsm.umontpellier.fr/SewerNet#CombinedConduit">
+        <rdfs:subClassOf rdf:resource="http://sewernet.hsm.umontpellier.fr/SewerNet#ConduitCategory"/>
+        <rdfs:comment xml:lang="en">A conduit conveying wastewater and stormwater under normal operating conditions</rdfs:comment>
+        <rdfs:comment xml:lang="fr">Canalisation véhiculant des eaux usées et pluviales en fonctionnement normal</rdfs:comment>
+        <rdfs:label xml:lang="fr">Canalisation unitaire</rdfs:label>
+        <rdfs:label xml:lang="en">Combined conduit</rdfs:label>
+        <rdfs:seeAlso xml:lang="fr">Géostandard Réseaux d’adduction d’eau potable et d’assainissement (RAEPA) v1.2
+https://www.geoinformations.developpement-durable.gouv.fr/geostandard-reseaux-d-adduction-d-eau-potable-et-d-a3674.html</rdfs:seeAlso>
+    </owl:Class>
+    
+
+
+    <!-- http://sewernet.hsm.umontpellier.fr/SewerNet#CombinedNetwork -->
+
+    <owl:Class rdf:about="http://sewernet.hsm.umontpellier.fr/SewerNet#CombinedNetwork">
+        <rdfs:subClassOf rdf:resource="http://sewernet.hsm.umontpellier.fr/SewerNet#Network"/>
+        <rdfs:comment xml:lang="fr">Réseau de collecte des eaux usées et des eaux pluviales</rdfs:comment>
+        <rdfs:comment xml:lang="en">Wastewater and stormwater collection network</rdfs:comment>
+        <rdfs:label xml:lang="en">Combined network</rdfs:label>
+        <rdfs:label xml:lang="fr">Réseau unitaire</rdfs:label>
+        <rdfs:seeAlso xml:lang="fr">Géostandard Réseaux d’adduction d’eau potable et d’assainissement (RAEPA) v1.2
+https://www.geoinformations.developpement-durable.gouv.fr/geostandard-reseaux-d-adduction-d-eau-potable-et-d-a3674.html</rdfs:seeAlso>
+    </owl:Class>
+    
+
+
+    <!-- http://sewernet.hsm.umontpellier.fr/SewerNet#CombinedWastewater -->
+
+    <owl:Class rdf:about="http://sewernet.hsm.umontpellier.fr/SewerNet#CombinedWastewater">
+        <rdfs:subClassOf rdf:resource="http://sewernet.hsm.umontpellier.fr/SewerNet#SewerWater"/>
+        <rdfs:comment xml:lang="en">A combined wastewater sewer is a type of sewer system that collects sanitary sewage and stormwater runoff in a single pipe system.</rdfs:comment>
+        <rdfs:comment xml:lang="fr">Un égout unitaire  d’eaux usée est un type de réseau d’assainissement qui collecte les eaux usées domestiques et les eaux de ruissellement dans une seule canalisation</rdfs:comment>
+        <rdfs:label xml:lang="en">Combined wastewater</rdfs:label>
+        <rdfs:label xml:lang="fr">Eaux usées combinée</rdfs:label>
+        <rdfs:seeAlso xml:lang="en">Infrastructure for Spatial Information in Europe (INSPIRE)</rdfs:seeAlso>
+    </owl:Class>
+    
+
+
+    <!-- http://sewernet.hsm.umontpellier.fr/SewerNet#Concrete -->
+
+    <owl:Class rdf:about="http://sewernet.hsm.umontpellier.fr/SewerNet#Concrete">
+        <rdfs:subClassOf rdf:resource="http://sewernet.hsm.umontpellier.fr/SewerNet#Material"/>
+        <rdfs:comment xml:lang="fr">Cela comprend, entre autres : le béton armé, le béton composite, le béton précontraint</rdfs:comment>
+        <rdfs:comment xml:lang="en">It includes among others: reinforced concrete, composite concrete, prestressed reinforced concrete</rdfs:comment>
+        <rdfs:label xml:lang="fr">Béton</rdfs:label>
+        <rdfs:label xml:lang="en">Concrete</rdfs:label>
+    </owl:Class>
+    
+
+
+    <!-- http://sewernet.hsm.umontpellier.fr/SewerNet#Conduit -->
+
+    <owl:Class rdf:about="http://sewernet.hsm.umontpellier.fr/SewerNet#Conduit">
+        <rdfs:subClassOf rdf:resource="http://sewernet.hsm.umontpellier.fr/SewerNet#NetworkElement"/>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="http://www.loa-cnr.it/ontologies/DOLCE-Lite.owl#generic-dependent"/>
+                <owl:someValuesFrom rdf:resource="http://sewernet.hsm.umontpellier.fr/SewerNet#ConduitFunction"/>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="http://www.loa-cnr.it/ontologies/DOLCE-Lite.owl#has-quality"/>
+                <owl:someValuesFrom rdf:resource="http://sewernet.hsm.umontpellier.fr/SewerNet#ConduitCirculationMode"/>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="http://www.loa-cnr.it/ontologies/DOLCE-Lite.owl#has-quality"/>
+                <owl:someValuesFrom rdf:resource="http://sewernet.hsm.umontpellier.fr/SewerNet#Diameter"/>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="http://www.loa-cnr.it/ontologies/DOLCE-Lite.owl#has-quality"/>
+                <owl:someValuesFrom rdf:resource="http://sewernet.hsm.umontpellier.fr/SewerNet#Dimension"/>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="http://www.loa-cnr.it/ontologies/DOLCE-Lite.owl#has-quality"/>
+                <owl:someValuesFrom rdf:resource="http://sewernet.hsm.umontpellier.fr/SewerNet#FlowDirection"/>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="http://www.loa-cnr.it/ontologies/DOLCE-Lite.owl#has-quality"/>
+                <owl:someValuesFrom rdf:resource="http://sewernet.hsm.umontpellier.fr/SewerNet#Length"/>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="http://www.loa-cnr.it/ontologies/DOLCE-Lite.owl#has-quality"/>
+                <owl:someValuesFrom rdf:resource="http://sewernet.hsm.umontpellier.fr/SewerNet#Shape"/>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="http://www.loa-cnr.it/ontologies/DOLCE-Lite.owl#has-quality"/>
+                <owl:someValuesFrom rdf:resource="http://sewernet.hsm.umontpellier.fr/SewerNet#Slope"/>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="http://www.loa-cnr.it/ontologies/DOLCE-Lite.owl#specific-constant-constituent"/>
+                <owl:someValuesFrom rdf:resource="http://sewernet.hsm.umontpellier.fr/SewerNet#Material"/>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="http://www.loa-cnr.it/ontologies/DOLCE-Lite.owl#weak-connection"/>
+                <owl:someValuesFrom rdf:resource="http://sewernet.hsm.umontpellier.fr/SewerNet#Node"/>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+        <rdfs:comment xml:lang="en">A set of pipes joined at their ends, with identical physical characteristics (diameter, material, etc.), spatially represented by a line</rdfs:comment>
+        <rdfs:comment xml:lang="fr">Ensemble de tuyaux joints par leurs extrémités, de caractéristiques physiques (diamètre, matériau, etc.) identiques, représenté spatialement par une ligne.</rdfs:comment>
+        <rdfs:label xml:lang="fr">Canalisation</rdfs:label>
+        <rdfs:label xml:lang="en">Conduit</rdfs:label>
+        <rdfs:label xml:lang="fr">Tronçon de conduite</rdfs:label>
+        <rdfs:seeAlso xml:lang="fr">Géostandard Réseaux d’adduction d’eau potable et d’assainissement (RAEPA) v1.2
+https://www.geoinformations.developpement-durable.gouv.fr/geostandard-reseaux-d-adduction-d-eau-potable-et-d-a3674.html</rdfs:seeAlso>
+    </owl:Class>
+    
+
+
+    <!-- http://sewernet.hsm.umontpellier.fr/SewerNet#ConduitCategory -->
+
+    <owl:Class rdf:about="http://sewernet.hsm.umontpellier.fr/SewerNet#ConduitCategory">
+        <rdfs:subClassOf rdf:resource="http://www.loa-cnr.it/ontologies/DOLCE-Lite.owl#non-physical-object"/>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="http://sewernet.hsm.umontpellier.fr/SewerNet#hasBearer"/>
+                <owl:someValuesFrom rdf:resource="http://sewernet.hsm.umontpellier.fr/SewerNet#Conduit"/>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="http://www.loa-cnr.it/ontologies/DOLCE-Lite.owl#generically-dependent-on"/>
+                <owl:someValuesFrom rdf:resource="http://sewernet.hsm.umontpellier.fr/SewerNet#SewerWater"/>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+        <rdfs:comment xml:lang="fr">Catégorie de la conduite selon la nature des eaux véhiculées</rdfs:comment>
+        <rdfs:comment xml:lang="en">Conduit category according to the nature of the water conveyed</rdfs:comment>
+        <rdfs:label xml:lang="fr">Catégorie canalisation assainissement</rdfs:label>
+        <rdfs:label xml:lang="en">Conduit category</rdfs:label>
+        <rdfs:seeAlso xml:lang="fr">Géostandard Réseaux d’adduction d’eau potable et d’assainissement (RAEPA) v1.2
+https://www.geoinformations.developpement-durable.gouv.fr/geostandard-reseaux-d-adduction-d-eau-potable-et-d-a3674.html</rdfs:seeAlso>
+    </owl:Class>
+    
+
+
+    <!-- http://sewernet.hsm.umontpellier.fr/SewerNet#ConduitCirculationMode -->
+
+    <owl:Class rdf:about="http://sewernet.hsm.umontpellier.fr/SewerNet#ConduitCirculationMode">
+        <rdfs:subClassOf rdf:resource="http://www.loa-cnr.it/ontologies/DOLCE-Lite.owl#quality"/>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="http://www.loa-cnr.it/ontologies/DOLCE-Lite.owl#inherent-in"/>
+                <owl:someValuesFrom rdf:resource="http://sewernet.hsm.umontpellier.fr/SewerNet#Conduit"/>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+        <rdfs:comment xml:lang="en">Fluid flow regime in the conduit</rdfs:comment>
+        <rdfs:comment xml:lang="fr">Régime d&apos;écoulement du fluide dans la canalisation</rdfs:comment>
+        <rdfs:label xml:lang="en">Conduit circulation mode</rdfs:label>
+        <rdfs:label xml:lang="fr">Mode Circulation</rdfs:label>
+        <rdfs:seeAlso xml:lang="fr">Géostandard de réseaux StaR-Eau
+https://cnig.gouv.fr/IMG/pdf/geostandard_reseaux_enterres_des_eaux_v1_0.pdf</rdfs:seeAlso>
+    </owl:Class>
+    
+
+
+    <!-- http://sewernet.hsm.umontpellier.fr/SewerNet#ConduitDefect -->
+
+    <owl:Class rdf:about="http://sewernet.hsm.umontpellier.fr/SewerNet#ConduitDefect">
+        <rdfs:subClassOf rdf:resource="http://www.loa-cnr.it/ontologies/DOLCE-Lite.owl#feature"/>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="http://www.loa-cnr.it/ontologies/DOLCE-Lite.owl#part-of"/>
+                <owl:someValuesFrom rdf:resource="http://sewernet.hsm.umontpellier.fr/SewerNet#NetworkElement"/>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="http://www.loa-cnr.it/ontologies/DOLCE-Lite.owl#participant-in"/>
+                <owl:someValuesFrom rdf:resource="http://sewernet.hsm.umontpellier.fr/SewerNet#Repair"/>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+        <rdfs:comment xml:lang="fr">Type de la défaillance ayant rendu nécessaire une réparation</rdfs:comment>
+        <rdfs:comment xml:lang="en">Type of defect that required repair</rdfs:comment>
+        <rdfs:label xml:lang="en">Conduit defect</rdfs:label>
+        <rdfs:label xml:lang="fr">Défaillance</rdfs:label>
+        <rdfs:seeAlso xml:lang="fr">Géostandard Réseaux d’adduction d’eau potable et d’assainissement (RAEPA) v1.2
+https://www.geoinformations.developpement-durable.gouv.fr/geostandard-reseaux-d-adduction-d-eau-potable-et-d-a3674.html</rdfs:seeAlso>
+    </owl:Class>
+    
+
+
+    <!-- http://sewernet.hsm.umontpellier.fr/SewerNet#ConduitFunction -->
+
+    <owl:Class rdf:about="http://sewernet.hsm.umontpellier.fr/SewerNet#ConduitFunction">
+        <rdfs:subClassOf rdf:resource="http://www.loa-cnr.it/ontologies/DOLCE-Lite.owl#non-physical-object"/>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="http://www.loa-cnr.it/ontologies/DOLCE-Lite.owl#generically-dependent-on"/>
+                <owl:someValuesFrom rdf:resource="http://sewernet.hsm.umontpellier.fr/SewerNet#Conduit"/>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+        <rdfs:comment xml:lang="fr">Fonction dans le réseau d&apos;une canalisation d&apos;assainissement collectif</rdfs:comment>
+        <rdfs:comment xml:lang="en">Function of a conduit within the collective sewer network</rdfs:comment>
+        <rdfs:label xml:lang="en">Conduit function</rdfs:label>
+        <rdfs:label xml:lang="fr">Fonction canalisation assainissement</rdfs:label>
+        <rdfs:seeAlso xml:lang="fr">Géostandard Réseaux d’adduction d’eau potable et d’assainissement (RAEPA) v1.2
+https://www.geoinformations.developpement-durable.gouv.fr/geostandard-reseaux-d-adduction-d-eau-potable-et-d-a3674.html</rdfs:seeAlso>
+    </owl:Class>
+    
+
+
+    <!-- http://sewernet.hsm.umontpellier.fr/SewerNet#ConduitPoint -->
+
+    <owl:Class rdf:about="http://sewernet.hsm.umontpellier.fr/SewerNet#ConduitPoint">
+        <rdfs:subClassOf rdf:resource="http://sewernet.hsm.umontpellier.fr/SewerNet#NetworkElementPart"/>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="http://www.loa-cnr.it/ontologies/DOLCE-Lite.owl#weak-connection"/>
+                <owl:allValuesFrom rdf:resource="http://sewernet.hsm.umontpellier.fr/SewerNet#Node"/>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+        <rdfs:comment xml:lang="en">A point on a conduit</rdfs:comment>
+        <rdfs:comment xml:lang="fr">Un point situé sur une canalisation</rdfs:comment>
+        <rdfs:label xml:lang="en">Conduit point</rdfs:label>
+        <rdfs:label xml:lang="fr">Point de conduite</rdfs:label>
+    </owl:Class>
+    
+
+
+    <!-- http://sewernet.hsm.umontpellier.fr/SewerNet#ConnectionPoint -->
+
+    <owl:Class rdf:about="http://sewernet.hsm.umontpellier.fr/SewerNet#ConnectionPoint">
+        <rdfs:subClassOf rdf:resource="http://sewernet.hsm.umontpellier.fr/SewerNet#Apparatus"/>
+        <rdfs:comment xml:lang="en">Branch pipe for individual connection</rdfs:comment>
+        <rdfs:comment xml:lang="fr">Piquage de branchement individuel</rdfs:comment>
+        <rdfs:label xml:lang="en">Connection point</rdfs:label>
+        <rdfs:label xml:lang="fr">Point de branchement</rdfs:label>
+        <rdfs:seeAlso xml:lang="fr">Géostandard Réseaux d’adduction d’eau potable et d’assainissement (RAEPA) v1.2
+https://www.geoinformations.developpement-durable.gouv.fr/geostandard-reseaux-d-adduction-d-eau-potable-et-d-a3674.html</rdfs:seeAlso>
+    </owl:Class>
+    
+
+
+    <!-- http://sewernet.hsm.umontpellier.fr/SewerNet#Coordinate -->
+
+    <owl:Class rdf:about="http://sewernet.hsm.umontpellier.fr/SewerNet#Coordinate">
+        <rdfs:subClassOf rdf:resource="http://www.loa-cnr.it/ontologies/DOLCE-Lite.owl#space-region"/>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="http://www.loa-cnr.it/ontologies/DOLCE-Lite.owl#q-location-of"/>
+                <owl:someValuesFrom rdf:resource="http://sewernet.hsm.umontpellier.fr/SewerNet#Geometry"/>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+        <rdfs:comment xml:lang="fr">La position d’un point dans l’espace peut être exprimée sous forme de coordonnées cartésiennes  géocentriques (utilisant un repère tridimensionnel ayant son origine au centre des masses de la Terre, comme intermédiaire lors de calculs), soit sous forme de  coordonnées géographiques (sous la forme : longitude, latitude et hauteur ellipsoïdale), soit en coordonnées planes (sur une représentation cartographique en projection).</rdfs:comment>
+        <rdfs:comment xml:lang="en">The position of a point in space can be expressed in the form of geocentric Cartesian coordinates (using a three-dimensional reference system with its origin at the Earth&apos;s center of mass, as an intermediate system during calculations), or in the form of geographic coordinates (in the format: longitude, latitude, and ellipsoidal height), or in planar coordinates (on a projected cartographic representation)</rdfs:comment>
+        <rdfs:label xml:lang="en">Coordinate</rdfs:label>
+        <rdfs:label xml:lang="fr">Coordonnée</rdfs:label>
+        <rdfs:seeAlso xml:lang="fr">Institut national de l&apos;information géographique et forestière
+https://geodesie.ign.fr/contenu/fichiers/coordonnees.pdf</rdfs:seeAlso>
+    </owl:Class>
+    
+
+
+    <!-- http://sewernet.hsm.umontpellier.fr/SewerNet#Crack -->
+
+    <owl:Class rdf:about="http://sewernet.hsm.umontpellier.fr/SewerNet#Crack">
+        <rdfs:subClassOf rdf:resource="http://sewernet.hsm.umontpellier.fr/SewerNet#ConduitDefect"/>
+        <rdfs:comment xml:lang="fr">Canalisation fissurée</rdfs:comment>
+        <rdfs:comment xml:lang="en">Cracked conduit</rdfs:comment>
+        <rdfs:label xml:lang="en">Crack</rdfs:label>
+        <rdfs:label xml:lang="fr">Fissure</rdfs:label>
+        <rdfs:seeAlso xml:lang="fr">Géostandard Réseaux d’adduction d’eau potable et d’assainissement (RAEPA) v1.2
+https://www.geoinformations.developpement-durable.gouv.fr/geostandard-reseaux-d-adduction-d-eau-potable-et-d-a3674.html</rdfs:seeAlso>
+    </owl:Class>
+    
+
+
+    <!-- http://sewernet.hsm.umontpellier.fr/SewerNet#Decommissioned -->
+
+    <owl:Class rdf:about="http://sewernet.hsm.umontpellier.fr/SewerNet#Decommissioned">
+        <rdfs:subClassOf rdf:resource="http://sewernet.hsm.umontpellier.fr/SewerNet#UtilityObjectStatus"/>
+        <rdfs:comment xml:lang="fr">L&apos;ouvrage n&apos;est plus utilisé et est en cours ou a fait l&apos;object d&apos;un arrêt definitif de service</rdfs:comment>
+        <rdfs:comment xml:lang="en">The facility is no longer used and is being or has been decommissioned.</rdfs:comment>
+        <rdfs:label xml:lang="fr">Arrêt définitif de service (abandon)</rdfs:label>
+        <rdfs:label xml:lang="en">Decommissionned</rdfs:label>
+        <rdfs:seeAlso xml:lang="en">Infrastructure for Spatial Information in Europe (INSPIRE)</rdfs:seeAlso>
+    </owl:Class>
+    
+
+
+    <!-- http://sewernet.hsm.umontpellier.fr/SewerNet#DefectiveJoint -->
+
+    <owl:Class rdf:about="http://sewernet.hsm.umontpellier.fr/SewerNet#DefectiveJoint">
+        <rdfs:subClassOf rdf:resource="http://sewernet.hsm.umontpellier.fr/SewerNet#ConduitDefect"/>
+        <rdfs:comment xml:lang="fr">Joint défectueux</rdfs:comment>
+        <rdfs:label xml:lang="en">Defective joint</rdfs:label>
+        <rdfs:label xml:lang="fr">Joint</rdfs:label>
+        <rdfs:seeAlso xml:lang="fr">Géostandard Réseaux d’adduction d’eau potable et d’assainissement (RAEPA) v1.2
+https://www.geoinformations.developpement-durable.gouv.fr/geostandard-reseaux-d-adduction-d-eau-potable-et-d-a3674.html</rdfs:seeAlso>
+    </owl:Class>
+    
+
+
+    <!-- http://sewernet.hsm.umontpellier.fr/SewerNet#Diameter -->
+
+    <owl:Class rdf:about="http://sewernet.hsm.umontpellier.fr/SewerNet#Diameter">
+        <rdfs:subClassOf rdf:resource="http://www.loa-cnr.it/ontologies/DOLCE-Lite.owl#physical-quality"/>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="http://www.loa-cnr.it/ontologies/DOLCE-Lite.owl#inherent-in"/>
+                <owl:someValuesFrom rdf:resource="http://sewernet.hsm.umontpellier.fr/SewerNet#Conduit"/>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="http://www.loa-cnr.it/ontologies/DOLCE-Lite.owl#inherent-in"/>
+                <owl:someValuesFrom rdf:resource="http://sewernet.hsm.umontpellier.fr/SewerNet#ManholeCover"/>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+        <rdfs:label xml:lang="en">Diameter</rdfs:label>
+        <rdfs:label xml:lang="fr">Diametre nominal</rdfs:label>
+    </owl:Class>
+    
+
+
+    <!-- http://sewernet.hsm.umontpellier.fr/SewerNet#Dimension -->
+
+    <owl:Class rdf:about="http://sewernet.hsm.umontpellier.fr/SewerNet#Dimension">
+        <rdfs:subClassOf rdf:resource="http://www.loa-cnr.it/ontologies/DOLCE-Lite.owl#physical-quality"/>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="http://www.loa-cnr.it/ontologies/DOLCE-Lite.owl#inherent-in"/>
+                <owl:someValuesFrom rdf:resource="http://sewernet.hsm.umontpellier.fr/SewerNet#Conduit"/>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+        <rdfs:comment xml:lang="fr">Dimensions d&apos;une canalisation non circulaire</rdfs:comment>
+        <rdfs:comment xml:lang="en">Dimensions of a non-circular conduit</rdfs:comment>
+        <rdfs:label xml:lang="en">Dimension</rdfs:label>
+        <rdfs:label xml:lang="fr">Dimension</rdfs:label>
+    </owl:Class>
+    
+
+
+    <!-- http://sewernet.hsm.umontpellier.fr/SewerNet#DischargeStructure -->
+
+    <owl:Class rdf:about="http://sewernet.hsm.umontpellier.fr/SewerNet#DischargeStructure">
+        <rdfs:subClassOf rdf:resource="http://sewernet.hsm.umontpellier.fr/SewerNet#Structure"/>
+        <rdfs:comment xml:lang="en">Discharge (outlet) of wastewater or stormwater into the natural environment</rdfs:comment>
+        <rdfs:comment xml:lang="fr">Rejet (exutoire) dans le milieu naturel d&apos;eaux usées ou pluviales</rdfs:comment>
+        <rdfs:label xml:lang="en">Discharge structure</rdfs:label>
+        <rdfs:label xml:lang="fr">Rejet</rdfs:label>
+        <rdfs:seeAlso xml:lang="fr">Géostandard Réseaux d’adduction d’eau potable et d’assainissement (RAEPA) v1.2
+https://www.geoinformations.developpement-durable.gouv.fr/geostandard-reseaux-d-adduction-d-eau-potable-et-d-a3674.html</rdfs:seeAlso>
+    </owl:Class>
+    
+
+
+    <!-- http://sewernet.hsm.umontpellier.fr/SewerNet#Dislocation -->
+
+    <owl:Class rdf:about="http://sewernet.hsm.umontpellier.fr/SewerNet#Dislocation">
+        <rdfs:subClassOf rdf:resource="http://sewernet.hsm.umontpellier.fr/SewerNet#ConduitDefect"/>
+        <rdfs:comment xml:lang="en">Dislocation of pipe(s) from the pipeline</rdfs:comment>
+        <rdfs:comment xml:lang="fr">Déboîtement de tuyau(x) de la canalisation</rdfs:comment>
+        <rdfs:label xml:lang="en">Dislocation</rdfs:label>
+        <rdfs:label xml:lang="fr">Déboîtement</rdfs:label>
+        <rdfs:seeAlso xml:lang="fr">Géostandard Réseaux d’adduction d’eau potable et d’assainissement (RAEPA) v1.2
+https://www.geoinformations.developpement-durable.gouv.fr/geostandard-reseaux-d-adduction-d-eau-potable-et-d-a3674.html</rdfs:seeAlso>
+    </owl:Class>
+    
+
+
+    <!-- http://sewernet.hsm.umontpellier.fr/SewerNet#Disused -->
+
+    <owl:Class rdf:about="http://sewernet.hsm.umontpellier.fr/SewerNet#Disused">
+        <rdfs:subClassOf rdf:resource="http://sewernet.hsm.umontpellier.fr/SewerNet#UtilityObjectStatus"/>
+        <rdfs:comment xml:lang="fr">L&apos;ouvrage n&apos;est plus utilisé, mais il n&apos;est pas en cours ni n&apos;a fait l&apos;object d&apos;un arrêt definitif de service</rdfs:comment>
+        <rdfs:comment xml:lang="fr">The facility is no longer used, but is not being or has not been decommissioned.</rdfs:comment>
+        <rdfs:label xml:lang="fr">Arrêt de service</rdfs:label>
+        <rdfs:label xml:lang="en">Disused</rdfs:label>
+        <rdfs:seeAlso xml:lang="en">Infrastructure for Spatial Information in Europe (INSPIRE)</rdfs:seeAlso>
+    </owl:Class>
+    
+
+
+    <!-- http://sewernet.hsm.umontpellier.fr/SewerNet#DownstreamConduitExtremity -->
+
+    <owl:Class rdf:about="http://sewernet.hsm.umontpellier.fr/SewerNet#DownstreamConduitExtremity">
+        <rdfs:subClassOf rdf:resource="http://sewernet.hsm.umontpellier.fr/SewerNet#ConduitPoint"/>
+        <rdfs:comment xml:lang="en">Final point of a conduit (terminal point)</rdfs:comment>
+        <rdfs:comment xml:lang="fr">Point final d&apos;une canalisation (extrémité aval)</rdfs:comment>
+        <rdfs:label xml:lang="en">Downstream conduit extremity</rdfs:label>
+        <rdfs:label xml:lang="fr">Extrémité du conduit aval</rdfs:label>
+    </owl:Class>
+    
+
+
+    <!-- http://sewernet.hsm.umontpellier.fr/SewerNet#Elevation -->
+
+    <owl:Class rdf:about="http://sewernet.hsm.umontpellier.fr/SewerNet#Elevation">
+        <rdfs:subClassOf rdf:resource="http://www.loa-cnr.it/ontologies/DOLCE-Lite.owl#spatial-location_q"/>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="http://www.loa-cnr.it/ontologies/DOLCE-Lite.owl#inherent-in"/>
+                <owl:someValuesFrom rdf:resource="http://sewernet.hsm.umontpellier.fr/SewerNet#NetworkElementPart"/>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="http://www.loa-cnr.it/ontologies/DOLCE-Lite.owl#inherent-in"/>
+                <owl:someValuesFrom rdf:resource="http://sewernet.hsm.umontpellier.fr/SewerNet#Node"/>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+        <rdfs:comment xml:lang="fr">L&apos;altitude d&apos;un point est la coordonnée par laquelle on exprime l&apos;écart vertical de ce point à une surface de référence proche du géoïde.</rdfs:comment>
+        <rdfs:comment xml:lang="en">The altitude of a point is the coordinate used to express the vertical difference between that point and a reference surface close to the geoid</rdfs:comment>
+        <rdfs:label xml:lang="fr">Altitude</rdfs:label>
+        <rdfs:label xml:lang="en">Elevation</rdfs:label>
+        <rdfs:seeAlso xml:lang="fr">Institut national de l&apos;information géographique et forestière
+https://geodesie.ign.fr/contenu/fichiers/coordonnees.pdf</rdfs:seeAlso>
+    </owl:Class>
+    
+
+
+    <!-- http://sewernet.hsm.umontpellier.fr/SewerNet#FlowDirection -->
+
+    <owl:Class rdf:about="http://sewernet.hsm.umontpellier.fr/SewerNet#FlowDirection">
+        <rdfs:subClassOf rdf:resource="http://www.loa-cnr.it/ontologies/DOLCE-Lite.owl#physical-quality"/>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="http://www.loa-cnr.it/ontologies/DOLCE-Lite.owl#inherent-in"/>
+                <owl:someValuesFrom rdf:resource="http://sewernet.hsm.umontpellier.fr/SewerNet#Conduit"/>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+        <rdfs:comment xml:lang="en">Direction of flow in the collective sewer pipe</rdfs:comment>
+        <rdfs:comment xml:lang="fr">Sens de l&apos;écoulement dans la canalisation d&apos;assainissement collectif</rdfs:comment>
+        <rdfs:label xml:lang="en">Flow direction</rdfs:label>
+        <rdfs:label xml:lang="fr">Sens ecoulement</rdfs:label>
+        <rdfs:seeAlso xml:lang="fr">Géostandard Réseaux d’adduction d’eau potable et d’assainissement (RAEPA) v1.2
+https://www.geoinformations.developpement-durable.gouv.fr/geostandard-reseaux-d-adduction-d-eau-potable-et-d-a3674.html</rdfs:seeAlso>
+    </owl:Class>
+    
+
+
+    <!-- http://sewernet.hsm.umontpellier.fr/SewerNet#Flowmeter -->
+
+    <owl:Class rdf:about="http://sewernet.hsm.umontpellier.fr/SewerNet#Flowmeter">
+        <rdfs:subClassOf rdf:resource="http://sewernet.hsm.umontpellier.fr/SewerNet#Apparatus"/>
+        <rdfs:comment xml:lang="fr">Appareil de mesure des débits transités</rdfs:comment>
+        <rdfs:comment xml:lang="en">Flow measurement device</rdfs:comment>
+        <rdfs:label xml:lang="fr">Débitmètre</rdfs:label>
+        <rdfs:label xml:lang="en">Flowmeter</rdfs:label>
+        <rdfs:seeAlso xml:lang="fr">Géostandard Réseaux d’adduction d’eau potable et d’assainissement (RAEPA) v1.2
+https://www.geoinformations.developpement-durable.gouv.fr/geostandard-reseaux-d-adduction-d-eau-potable-et-d-a3674.html</rdfs:seeAlso>
+    </owl:Class>
+    
+
+
+    <!-- http://sewernet.hsm.umontpellier.fr/SewerNet#ForceMain -->
+
+    <owl:Class rdf:about="http://sewernet.hsm.umontpellier.fr/SewerNet#ForceMain">
+        <rdfs:subClassOf rdf:resource="http://sewernet.hsm.umontpellier.fr/SewerNet#ConduitCirculationMode"/>
+        <rdfs:comment xml:lang="fr">L&apos;eau circule sous pression dans la canalisation grâce à un système de pompage</rdfs:comment>
+        <rdfs:comment xml:lang="en">Water flows in the conduit under pressure due to a pumping system</rdfs:comment>
+        <rdfs:label xml:lang="en">Force main</rdfs:label>
+        <rdfs:label xml:lang="fr">Forcé</rdfs:label>
+        <rdfs:seeAlso xml:lang="fr">Géostandard Réseaux d’adduction d’eau potable et d’assainissement (RAEPA) v1.2
+https://www.geoinformations.developpement-durable.gouv.fr/geostandard-reseaux-d-adduction-d-eau-potable-et-d-a3674.html</rdfs:seeAlso>
+    </owl:Class>
+    
+
+
+    <!-- http://sewernet.hsm.umontpellier.fr/SewerNet#Functional -->
+
+    <owl:Class rdf:about="http://sewernet.hsm.umontpellier.fr/SewerNet#Functional">
+        <rdfs:subClassOf rdf:resource="http://sewernet.hsm.umontpellier.fr/SewerNet#UtilityObjectStatus"/>
+        <rdfs:comment xml:lang="fr">L&apos;ouvrage est en service</rdfs:comment>
+        <rdfs:comment xml:lang="en">The facility is functional.</rdfs:comment>
+        <rdfs:label xml:lang="fr">En service</rdfs:label>
+        <rdfs:label xml:lang="en">Functional</rdfs:label>
+        <rdfs:seeAlso xml:lang="en">Infrastructure for Spatial Information in Europe (INSPIRE)</rdfs:seeAlso>
+    </owl:Class>
+    
+
+
+    <!-- http://sewernet.hsm.umontpellier.fr/SewerNet#Geolocation -->
+
+    <owl:Class rdf:about="http://sewernet.hsm.umontpellier.fr/SewerNet#Geolocation">
+        <rdfs:subClassOf rdf:resource="http://www.loa-cnr.it/ontologies/DOLCE-Lite.owl#achievement"/>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="http://www.loa-cnr.it/ontologies/DOLCE-Lite.owl#has-quality"/>
+                <owl:someValuesFrom rdf:resource="http://sewernet.hsm.umontpellier.fr/SewerNet#GeolocationQuality"/>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="http://www.loa-cnr.it/ontologies/DOLCE-Lite.owl#participant"/>
+                <owl:someValuesFrom rdf:resource="http://sewernet.hsm.umontpellier.fr/SewerNet#AttributeAuthor"/>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="http://www.loa-cnr.it/ontologies/DOLCE-Lite.owl#participant"/>
+                <owl:someValuesFrom rdf:resource="http://sewernet.hsm.umontpellier.fr/SewerNet#NetworkElement"/>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="http://www.loa-cnr.it/ontologies/DOLCE-Lite.owl#participant"/>
+                <owl:someValuesFrom rdf:resource="http://sewernet.hsm.umontpellier.fr/SewerNet#NetworkElementPart"/>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="http://www.w3.org/2006/time#hasTime"/>
+                <owl:someValuesFrom rdf:resource="http://www.w3.org/2006/time#TemporalEntity"/>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+        <rdfs:comment xml:lang="fr">L&apos;action de localiser des objets</rdfs:comment>
+        <rdfs:comment xml:lang="fr">The act of locating objects.</rdfs:comment>
+        <rdfs:label xml:lang="en">Geolocation</rdfs:label>
+        <rdfs:label xml:lang="fr">Géolocalisation</rdfs:label>
+    </owl:Class>
+    
+
+
+    <!-- http://sewernet.hsm.umontpellier.fr/SewerNet#GeolocationQuality -->
+
+    <owl:Class rdf:about="http://sewernet.hsm.umontpellier.fr/SewerNet#GeolocationQuality">
+        <rdfs:subClassOf rdf:resource="http://www.loa-cnr.it/ontologies/DOLCE-Lite.owl#temporal-quality"/>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="http://www.loa-cnr.it/ontologies/DOLCE-Lite.owl#inherent-in"/>
+                <owl:someValuesFrom rdf:resource="http://sewernet.hsm.umontpellier.fr/SewerNet#Geolocation"/>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+        <rdfs:comment xml:lang="en">Accuracy class pursuant to the amended inter-ministerial Decree of 15 February 2012
+Class A: Accuracy class of less than 40 cm
+Class B: Accuracy class greater than 40 cm and less than 1.50 m
+Class C: Accuracy class greater than 1.50 m</rdfs:comment>
+        <rdfs:comment xml:lang="fr">Classe de précision au sens de l&apos;arrêté interministériel du 15 février 2012 modifié
+Classe A : Classe de précision inférieure 40 cm
+Classe B : Classe de précision supérieure à 40 cm et inférieure à 1,50 m
+Classe C : Classe de précision supérieure à 1,50 m</rdfs:comment>
+        <rdfs:label xml:lang="en">Gelocation quality</rdfs:label>
+        <rdfs:label xml:lang="fr">Qualité Géolocalisation</rdfs:label>
+        <rdfs:seeAlso xml:lang="fr">Géostandard Réseaux d’adduction d’eau potable et d’assainissement (RAEPA) v1.2
+https://www.geoinformations.developpement-durable.gouv.fr/geostandard-reseaux-d-adduction-d-eau-potable-et-d-a3674.html</rdfs:seeAlso>
+    </owl:Class>
+    
+
+
+    <!-- http://sewernet.hsm.umontpellier.fr/SewerNet#GeolocationQualityXY -->
+
+    <owl:Class rdf:about="http://sewernet.hsm.umontpellier.fr/SewerNet#GeolocationQualityXY">
+        <rdfs:subClassOf rdf:resource="http://sewernet.hsm.umontpellier.fr/SewerNet#GeolocationQuality"/>
+        <rdfs:comment xml:lang="en">Planimetric geolocation quality</rdfs:comment>
+        <rdfs:comment xml:lang="fr">Qualité de la géolocalisation planimétrique</rdfs:comment>
+        <rdfs:label xml:lang="en">Geolocation quality XY</rdfs:label>
+        <rdfs:label xml:lang="fr">Qualité de la géolocalisation XY</rdfs:label>
+        <rdfs:seeAlso xml:lang="fr">Géostandard Réseaux d’adduction d’eau potable et d’assainissement (RAEPA) v1.2
+https://www.geoinformations.developpement-durable.gouv.fr/geostandard-reseaux-d-adduction-d-eau-potable-et-d-a3674.html</rdfs:seeAlso>
+    </owl:Class>
+    
+
+
+    <!-- http://sewernet.hsm.umontpellier.fr/SewerNet#GeolocationQualityZ -->
+
+    <owl:Class rdf:about="http://sewernet.hsm.umontpellier.fr/SewerNet#GeolocationQualityZ">
+        <rdfs:subClassOf rdf:resource="http://sewernet.hsm.umontpellier.fr/SewerNet#GeolocationQuality"/>
+        <rdfs:comment xml:lang="en">Altimetric geolocation quality</rdfs:comment>
+        <rdfs:comment xml:lang="fr">Qualité de la géolocalisation altimétrique</rdfs:comment>
+        <rdfs:label xml:lang="en">Geolocation quality Z</rdfs:label>
+        <rdfs:label xml:lang="fr">Qualité de la géolocalisation Z</rdfs:label>
+        <rdfs:seeAlso xml:lang="fr">Géostandard Réseaux d’adduction d’eau potable et d’assainissement (RAEPA) v1.2
+https://www.geoinformations.developpement-durable.gouv.fr/geostandard-reseaux-d-adduction-d-eau-potable-et-d-a3674.html</rdfs:seeAlso>
+    </owl:Class>
+    
+
+
+    <!-- http://sewernet.hsm.umontpellier.fr/SewerNet#Geometry -->
+
+    <owl:Class rdf:about="http://sewernet.hsm.umontpellier.fr/SewerNet#Geometry">
+        <rdfs:subClassOf rdf:resource="http://www.loa-cnr.it/ontologies/DOLCE-Lite.owl#spatial-location_q"/>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="http://www.loa-cnr.it/ontologies/DOLCE-Lite.owl#inherent-in"/>
+                <owl:someValuesFrom rdf:resource="http://sewernet.hsm.umontpellier.fr/SewerNet#NetworkElement"/>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="http://www.loa-cnr.it/ontologies/DOLCE-Lite.owl#inherent-in"/>
+                <owl:someValuesFrom rdf:resource="http://sewernet.hsm.umontpellier.fr/SewerNet#NetworkElementPart"/>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="http://www.loa-cnr.it/ontologies/DOLCE-Lite.owl#q-location"/>
+                <owl:someValuesFrom rdf:resource="http://sewernet.hsm.umontpellier.fr/SewerNet#Coordinate"/>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+        <rdfs:comment xml:lang="en">Geometry of an entity in vector format (point, line or polygon)</rdfs:comment>
+        <rdfs:comment xml:lang="fr">Géométrie d&apos;une entité vectorielle sous forme de point, ligne ou polygone.</rdfs:comment>
+        <rdfs:label xml:lang="fr">Géométrie</rdfs:label>
+        <rdfs:seeAlso xml:lang="en">Geometry</rdfs:seeAlso>
+    </owl:Class>
+    
+
+
+    <!-- http://sewernet.hsm.umontpellier.fr/SewerNet#Glass -->
+
+    <owl:Class rdf:about="http://sewernet.hsm.umontpellier.fr/SewerNet#Glass">
+        <rdfs:subClassOf rdf:resource="http://sewernet.hsm.umontpellier.fr/SewerNet#Material"/>
+        <rdfs:comment xml:lang="en">Manufactured mineral substance, transparent and isotropic (fibreglass)</rdfs:comment>
+        <rdfs:comment xml:lang="fr">Substance minérale fabriquée, transparente et isotrope (Fibre de verre)</rdfs:comment>
+        <rdfs:label xml:lang="en">Glass</rdfs:label>
+        <rdfs:label xml:lang="fr">Verre</rdfs:label>
+    </owl:Class>
+    
+
+
+    <!-- http://sewernet.hsm.umontpellier.fr/SewerNet#Gravity -->
+
+    <owl:Class rdf:about="http://sewernet.hsm.umontpellier.fr/SewerNet#Gravity">
+        <rdfs:subClassOf rdf:resource="http://sewernet.hsm.umontpellier.fr/SewerNet#ConduitCirculationMode"/>
+        <rdfs:comment xml:lang="fr">L&apos;eau s&apos;écoule par l&apos;effet de la pesanteur dans la canalisation en pente</rdfs:comment>
+        <rdfs:comment xml:lang="en">Water flows through the sloped conduit because of gravity</rdfs:comment>
+        <rdfs:label xml:lang="fr">Gravitaire</rdfs:label>
+        <rdfs:label xml:lang="en">Gravity</rdfs:label>
+        <rdfs:seeAlso xml:lang="fr">Géostandard Réseaux d’adduction d’eau potable et d’assainissement (RAEPA) v1.2
+https://www.geoinformations.developpement-durable.gouv.fr/geostandard-reseaux-d-adduction-d-eau-potable-et-d-a3674.html</rdfs:seeAlso>
+    </owl:Class>
+    
+
+
+    <!-- http://sewernet.hsm.umontpellier.fr/SewerNet#Hole -->
+
+    <owl:Class rdf:about="http://sewernet.hsm.umontpellier.fr/SewerNet#Hole">
+        <rdfs:subClassOf rdf:resource="http://sewernet.hsm.umontpellier.fr/SewerNet#ConduitDefect"/>
+        <rdfs:comment xml:lang="fr">Canalisation percée</rdfs:comment>
+        <rdfs:comment xml:lang="en">Perforated conduit</rdfs:comment>
+        <rdfs:label xml:lang="en">Hole</rdfs:label>
+        <rdfs:label xml:lang="fr">Percement</rdfs:label>
+        <rdfs:seeAlso xml:lang="fr">Géostandard Réseaux d’adduction d’eau potable et d’assainissement (RAEPA) v1.2
+https://www.geoinformations.developpement-durable.gouv.fr/geostandard-reseaux-d-adduction-d-eau-potable-et-d-a3674.html</rdfs:seeAlso>
+    </owl:Class>
+    
+
+
+    <!-- http://sewernet.hsm.umontpellier.fr/SewerNet#Incident -->
+
+    <owl:Class rdf:about="http://sewernet.hsm.umontpellier.fr/SewerNet#Incident">
+        <rdfs:subClassOf rdf:resource="http://www.loa-cnr.it/ontologies/DOLCE-Lite.owl#achievement"/>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="http://www.loa-cnr.it/ontologies/DOLCE-Lite.owl#participant"/>
+                <owl:someValuesFrom rdf:resource="http://sewernet.hsm.umontpellier.fr/SewerNet#NetworkElement"/>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="http://www.loa-cnr.it/ontologies/DOLCE-Lite.owl#participant"/>
+                <owl:someValuesFrom rdf:resource="http://sewernet.hsm.umontpellier.fr/SewerNet#NetworkElementPart"/>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="http://www.w3.org/2006/time#hasTime"/>
+                <owl:someValuesFrom rdf:resource="http://www.w3.org/2006/time#TemporalEntity"/>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+        <rdfs:comment xml:lang="en">Phenomena affecting conduits or equipment whose occurrence is not subject to human control (leak, pollution, overflow, failure)</rdfs:comment>
+        <rdfs:comment xml:lang="fr">Phénomènes affectant les canalisation ou les appareillages dont le déclenchement n&apos;est pas soumis à la volonté humaine (fuite, pollution, débordement, panne)</rdfs:comment>
+        <rdfs:label xml:lang="en">Incident</rdfs:label>
+        <rdfs:label xml:lang="fr">Incident</rdfs:label>
+    </owl:Class>
+    
+
+
+    <!-- http://sewernet.hsm.umontpellier.fr/SewerNet#Inlet -->
+
+    <owl:Class rdf:about="http://sewernet.hsm.umontpellier.fr/SewerNet#Inlet">
+        <rdfs:subClassOf rdf:resource="http://sewernet.hsm.umontpellier.fr/SewerNet#Structure"/>
+        <rdfs:comment xml:lang="en">An opening, often located along the sidewalk or sometimes on the roadway, designed to collect runoff water and discharge it into the sewer system</rdfs:comment>
+        <rdfs:comment xml:lang="fr">Ouverture souvent le long d&apos;un trottoir mais parfois sur la chaussée destinée à recueillir les eaux de ruissellement et à les évacuer à l&apos;égout</rdfs:comment>
+        <rdfs:label xml:lang="fr">Avaloir</rdfs:label>
+        <rdfs:label xml:lang="en">Drain</rdfs:label>
+        <rdfs:label xml:lang="en">Gully</rdfs:label>
+        <rdfs:label xml:lang="en">Inlet</rdfs:label>
+        <rdfs:seeAlso xml:lang="fr">Géostandard Réseaux d’adduction d’eau potable et d’assainissement (RAEPA) v1.2
+https://www.geoinformations.developpement-durable.gouv.fr/geostandard-reseaux-d-adduction-d-eau-potable-et-d-a3674.html</rdfs:seeAlso>
+    </owl:Class>
+    
+
+
+    <!-- http://sewernet.hsm.umontpellier.fr/SewerNet#Inspection -->
+
+    <owl:Class rdf:about="http://sewernet.hsm.umontpellier.fr/SewerNet#Inspection">
+        <rdfs:subClassOf rdf:resource="http://www.loa-cnr.it/ontologies/DOLCE-Lite.owl#accomplishment"/>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="http://www.loa-cnr.it/ontologies/DOLCE-Lite.owl#participant"/>
+                <owl:someValuesFrom rdf:resource="http://sewernet.hsm.umontpellier.fr/SewerNet#NetworkElement"/>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="http://www.loa-cnr.it/ontologies/DOLCE-Lite.owl#participant"/>
+                <owl:someValuesFrom rdf:resource="http://sewernet.hsm.umontpellier.fr/SewerNet#NetworkElementPart"/>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="http://www.w3.org/2006/time#hasTime"/>
+                <owl:someValuesFrom rdf:resource="http://www.w3.org/2006/time#TemporalEntity"/>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+        <rdfs:comment xml:lang="fr">Actions d&apos;examination et de contrôle des canalisation et des appareillages</rdfs:comment>
+        <rdfs:comment xml:lang="en">Examination and monitoring of conduits and equipment</rdfs:comment>
+        <rdfs:label xml:lang="en">Inspection</rdfs:label>
+        <rdfs:label xml:lang="fr">Inspection</rdfs:label>
+    </owl:Class>
+    
+
+
+    <!-- http://sewernet.hsm.umontpellier.fr/SewerNet#InvertElevation -->
+
+    <owl:Class rdf:about="http://sewernet.hsm.umontpellier.fr/SewerNet#InvertElevation">
+        <rdfs:subClassOf rdf:resource="http://sewernet.hsm.umontpellier.fr/SewerNet#Elevation"/>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="http://www.loa-cnr.it/ontologies/DOLCE-Lite.owl#inherent-in"/>
+                <owl:someValuesFrom rdf:resource="http://sewernet.hsm.umontpellier.fr/SewerNet#Manhole"/>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+        <rdfs:comment xml:lang="fr">Cote altimetrique du point le plus bas de la structure</rdfs:comment>
+        <rdfs:comment xml:lang="en">Elevation of the structure&apos;s invert</rdfs:comment>
+        <rdfs:label xml:lang="fr">Cote radier</rdfs:label>
+        <rdfs:label xml:lang="en">Invert elevation</rdfs:label>
+        <rdfs:seeAlso xml:lang="fr">Géostandard de réseaux StaR-Eau
+https://cnig.gouv.fr/IMG/pdf/geostandard_reseaux_enterres_des_eaux_v1_0.pdf</rdfs:seeAlso>
+    </owl:Class>
+    
+
+
+    <!-- http://sewernet.hsm.umontpellier.fr/SewerNet#Length -->
+
+    <owl:Class rdf:about="http://sewernet.hsm.umontpellier.fr/SewerNet#Length">
+        <rdfs:subClassOf rdf:resource="http://www.loa-cnr.it/ontologies/DOLCE-Lite.owl#physical-quality"/>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="http://www.loa-cnr.it/ontologies/DOLCE-Lite.owl#inherent-in"/>
+                <owl:someValuesFrom rdf:resource="http://sewernet.hsm.umontpellier.fr/SewerNet#Conduit"/>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+        <rdfs:comment xml:lang="en">Lenght of a conduit</rdfs:comment>
+        <rdfs:comment xml:lang="fr">Longueur de la canalisation</rdfs:comment>
+        <rdfs:label xml:lang="en">Length</rdfs:label>
+        <rdfs:label xml:lang="fr">Longueur</rdfs:label>
+        <rdfs:seeAlso>Géostandard Réseaux d’adduction d’eau potable et d’assainissement (RAEPA) v1.2
+https://www.geoinformations.developpement-durable.gouv.fr/geostandard-reseaux-d-adduction-d-eau-potable-et-d-a3674.html</rdfs:seeAlso>
+    </owl:Class>
+    
+
+
+    <!-- http://sewernet.hsm.umontpellier.fr/SewerNet#LongitudinalBreakage -->
+
+    <owl:Class rdf:about="http://sewernet.hsm.umontpellier.fr/SewerNet#LongitudinalBreakage">
+        <rdfs:subClassOf rdf:resource="http://sewernet.hsm.umontpellier.fr/SewerNet#ConduitDefect"/>
+        <rdfs:comment xml:lang="en">Broken conduit along its lenght</rdfs:comment>
+        <rdfs:comment xml:lang="fr">Canalisation fendue sur sa longueur</rdfs:comment>
+        <rdfs:label xml:lang="fr">Casse longitudinale</rdfs:label>
+        <rdfs:label xml:lang="en">Longitudinal breakage</rdfs:label>
+        <rdfs:seeAlso xml:lang="fr">Géostandard Réseaux d’adduction d’eau potable et d’assainissement (RAEPA) v1.2
+https://www.geoinformations.developpement-durable.gouv.fr/geostandard-reseaux-d-adduction-d-eau-potable-et-d-a3674.html</rdfs:seeAlso>
+    </owl:Class>
+    
+
+
+    <!-- http://sewernet.hsm.umontpellier.fr/SewerNet#Maintenance -->
+
+    <owl:Class rdf:about="http://sewernet.hsm.umontpellier.fr/SewerNet#Maintenance">
+        <rdfs:subClassOf rdf:resource="http://www.loa-cnr.it/ontologies/DOLCE-Lite.owl#accomplishment"/>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="http://www.loa-cnr.it/ontologies/DOLCE-Lite.owl#participant"/>
+                <owl:someValuesFrom rdf:resource="http://sewernet.hsm.umontpellier.fr/SewerNet#NetworkElement"/>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="http://www.loa-cnr.it/ontologies/DOLCE-Lite.owl#participant"/>
+                <owl:someValuesFrom rdf:resource="http://sewernet.hsm.umontpellier.fr/SewerNet#NetworkElementPart"/>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="http://www.loa-cnr.it/ontologies/DOLCE-Lite.owl#participant"/>
+                <owl:someValuesFrom>
+                    <owl:Class>
+                        <owl:unionOf rdf:parseType="Collection">
+                            <rdf:Description rdf:about="http://sewernet.hsm.umontpellier.fr/SewerNet#Operator"/>
+                            <rdf:Description rdf:about="http://sewernet.hsm.umontpellier.fr/SewerNet#ProjectOwner"/>
+                        </owl:unionOf>
+                    </owl:Class>
+                </owl:someValuesFrom>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="http://www.w3.org/2006/time#hasTime"/>
+                <owl:someValuesFrom rdf:resource="http://www.w3.org/2006/time#TemporalEntity"/>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+        <rdfs:comment xml:lang="en">All operations intended to maintain or restore a network element (replacement, repair, rehabilitation)</rdfs:comment>
+        <rdfs:comment xml:lang="fr">Ensemble des opérations permettant de maintenir ou de rétablir un élément du réseau (remplacement, réparation, réhabilitation</rdfs:comment>
+        <rdfs:label xml:lang="en">Maintenance</rdfs:label>
+        <rdfs:label xml:lang="fr">Maintenance</rdfs:label>
+    </owl:Class>
+    
+
+
+    <!-- http://sewernet.hsm.umontpellier.fr/SewerNet#Manhole -->
+
+    <owl:Class rdf:about="http://sewernet.hsm.umontpellier.fr/SewerNet#Manhole">
+        <rdfs:subClassOf rdf:resource="http://sewernet.hsm.umontpellier.fr/SewerNet#Structure"/>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="http://www.loa-cnr.it/ontologies/DOLCE-Lite.owl#has-quality"/>
+                <owl:someValuesFrom rdf:resource="http://sewernet.hsm.umontpellier.fr/SewerNet#InvertElevation"/>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="http://www.loa-cnr.it/ontologies/DOLCE-Lite.owl#has-quality"/>
+                <owl:someValuesFrom rdf:resource="http://sewernet.hsm.umontpellier.fr/SewerNet#RimElevation"/>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+        <rdfs:comment xml:lang="fr">Puits recouvert d&apos;une plaque au niveau du sol pour permettre un accès au réseaux d&apos;eau urbains (regard de visite)</rdfs:comment>
+        <rdfs:comment xml:lang="en">Wells covered with a slab at ground level providing access to urban water supply networks (inspection manhole)</rdfs:comment>
+        <rdfs:label xml:lang="en">Manhole</rdfs:label>
+        <rdfs:label xml:lang="fr">Regard</rdfs:label>
+        <rdfs:seeAlso xml:lang="fr">Géostandard Réseaux d’adduction d’eau potable et d’assainissement (RAEPA) v1.2
+https://www.geoinformations.developpement-durable.gouv.fr/geostandard-reseaux-d-adduction-d-eau-potable-et-d-a3674.html</rdfs:seeAlso>
+    </owl:Class>
+    
+
+
+    <!-- http://sewernet.hsm.umontpellier.fr/SewerNet#ManholeCover -->
+
+    <owl:Class rdf:about="http://sewernet.hsm.umontpellier.fr/SewerNet#ManholeCover">
+        <rdfs:subClassOf rdf:resource="http://sewernet.hsm.umontpellier.fr/SewerNet#NetworkElementPart"/>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="http://www.loa-cnr.it/ontologies/DOLCE-Lite.owl#has-quality"/>
+                <owl:someValuesFrom rdf:resource="http://sewernet.hsm.umontpellier.fr/SewerNet#Diameter"/>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="http://www.loa-cnr.it/ontologies/DOLCE-Lite.owl#specific-constant-constituent"/>
+                <owl:someValuesFrom rdf:resource="http://sewernet.hsm.umontpellier.fr/SewerNet#Material"/>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+        <rdfs:comment xml:lang="en">A cover placed on a manhole at ground level providing access to underground</rdfs:comment>
+        <rdfs:comment xml:lang="fr">Fermeture ronde ou carrée, d&apos;un seul tenant</rdfs:comment>
+        <rdfs:label xml:lang="en">Manhole cover</rdfs:label>
+        <rdfs:label xml:lang="fr">Tampon de regard</rdfs:label>
+        <rdfs:seeAlso xml:lang="fr">Géostandard de réseaux StaR-Eau
+https://cnig.gouv.fr/IMG/pdf/geostandard_reseaux_enterres_des_eaux_v1_0.pdf</rdfs:seeAlso>
+    </owl:Class>
+    
+
+
+    <!-- http://sewernet.hsm.umontpellier.fr/SewerNet#Masonry -->
+
+    <owl:Class rdf:about="http://sewernet.hsm.umontpellier.fr/SewerNet#Masonry">
+        <rdfs:subClassOf rdf:resource="http://sewernet.hsm.umontpellier.fr/SewerNet#Material"/>
+        <rdfs:comment xml:lang="en">Materials (large stones, blocks, bricks, etc.) bound together with a binder (lime, plaster, cement, etc.)</rdfs:comment>
+        <rdfs:comment xml:lang="fr">Matériaux (pierres de taille, moellons, briques, etc.) unis par un liant (mortier, plâtre, ciment, etc.)</rdfs:comment>
+        <rdfs:label xml:lang="en">Masonry</rdfs:label>
+        <rdfs:label xml:lang="fr">Maçonné</rdfs:label>
+    </owl:Class>
+    
+
+
+    <!-- http://sewernet.hsm.umontpellier.fr/SewerNet#Material -->
+
+    <owl:Class rdf:about="http://sewernet.hsm.umontpellier.fr/SewerNet#Material">
+        <rdfs:subClassOf rdf:resource="http://www.loa-cnr.it/ontologies/DOLCE-Lite.owl#amount-of-matter"/>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="http://www.loa-cnr.it/ontologies/DOLCE-Lite.owl#specific-constant-constituent"/>
+                <owl:someValuesFrom rdf:resource="http://sewernet.hsm.umontpellier.fr/SewerNet#Conduit"/>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="http://www.loa-cnr.it/ontologies/DOLCE-Lite.owl#specific-constant-constituent"/>
+                <owl:someValuesFrom rdf:resource="http://sewernet.hsm.umontpellier.fr/SewerNet#ManholeCover"/>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+        <rdfs:comment xml:lang="en">Material of the network elements</rdfs:comment>
+        <rdfs:comment xml:lang="fr">Matériau des éléments réseaux</rdfs:comment>
+        <rdfs:isDefinedBy xml:lang="fr">Géostandard Réseaux d’adduction d’eau potable et d’assainissement (RAEPA) v1.2
+https://www.geoinformations.developpement-durable.gouv.fr/geostandard-reseaux-d-adduction-d-eau-potable-et-d-a3674.html</rdfs:isDefinedBy>
+        <rdfs:label xml:lang="en">Material</rdfs:label>
+        <rdfs:label xml:lang="fr">Matériau</rdfs:label>
+    </owl:Class>
+    
+
+
+    <!-- http://sewernet.hsm.umontpellier.fr/SewerNet#Metallic -->
+
+    <owl:Class rdf:about="http://sewernet.hsm.umontpellier.fr/SewerNet#Metallic">
+        <rdfs:subClassOf rdf:resource="http://sewernet.hsm.umontpellier.fr/SewerNet#Material"/>
+        <rdfs:comment xml:lang="fr">(acier, cuivre, fonte ductile, fonte grise, tôle galvanisée)</rdfs:comment>
+        <rdfs:comment xml:lang="en">It includes among others: steel, galvanized steel, copper, lead, cast iron , ductile iron</rdfs:comment>
+        <rdfs:label xml:lang="en">Metallic</rdfs:label>
+        <rdfs:label xml:lang="fr">Métal</rdfs:label>
+    </owl:Class>
+    
+
+
+    <!-- http://sewernet.hsm.umontpellier.fr/SewerNet#NaturalStone -->
+
+    <owl:Class rdf:about="http://sewernet.hsm.umontpellier.fr/SewerNet#NaturalStone">
+        <rdfs:subClassOf rdf:resource="http://sewernet.hsm.umontpellier.fr/SewerNet#Material"/>
+        <rdfs:comment xml:lang="en">Building material consisting of naturally occuring mineral substance extracted from the earth (millstone, sandstone)</rdfs:comment>
+        <rdfs:comment xml:lang="fr">Matériau de construction constitué de la roche d&apos;où elle est extraite (pierre meulière, grès)</rdfs:comment>
+        <rdfs:label xml:lang="en">Natural stone</rdfs:label>
+        <rdfs:label xml:lang="fr">Pierre naturelle</rdfs:label>
+    </owl:Class>
+    
+
+
+    <!-- http://sewernet.hsm.umontpellier.fr/SewerNet#NetBreakage -->
+
+    <owl:Class rdf:about="http://sewernet.hsm.umontpellier.fr/SewerNet#NetBreakage">
+        <rdfs:subClassOf rdf:resource="http://sewernet.hsm.umontpellier.fr/SewerNet#ConduitDefect"/>
+        <rdfs:comment xml:lang="en">Broken conduit</rdfs:comment>
+        <rdfs:comment xml:lang="fr">Canalisation cassée</rdfs:comment>
+        <rdfs:label xml:lang="fr">Casse nette</rdfs:label>
+        <rdfs:label xml:lang="en">Net breakage</rdfs:label>
+        <rdfs:seeAlso xml:lang="fr">Géostandard Réseaux d’adduction d’eau potable et d’assainissement (RAEPA) v1.2
+https://www.geoinformations.developpement-durable.gouv.fr/geostandard-reseaux-d-adduction-d-eau-potable-et-d-a3674.html</rdfs:seeAlso>
+    </owl:Class>
+    
+
+
+    <!-- http://sewernet.hsm.umontpellier.fr/SewerNet#Network -->
+
+    <owl:Class rdf:about="http://sewernet.hsm.umontpellier.fr/SewerNet#Network">
+        <rdfs:subClassOf rdf:resource="http://www.loa-cnr.it/ontologies/DOLCE-Lite.owl#physical-object"/>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="http://sewernet.hsm.umontpellier.fr/SewerNet#assignedTo"/>
+                <owl:someValuesFrom rdf:resource="http://sewernet.hsm.umontpellier.fr/SewerNet#AttributeAuthor"/>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="http://sewernet.hsm.umontpellier.fr/SewerNet#assignedTo"/>
+                <owl:someValuesFrom rdf:resource="http://sewernet.hsm.umontpellier.fr/SewerNet#Operator"/>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="http://sewernet.hsm.umontpellier.fr/SewerNet#assignedTo"/>
+                <owl:someValuesFrom rdf:resource="http://sewernet.hsm.umontpellier.fr/SewerNet#ProjectOwner"/>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="http://www.loa-cnr.it/ontologies/DOLCE-Lite.owl#part"/>
+                <owl:someValuesFrom rdf:resource="http://sewernet.hsm.umontpellier.fr/SewerNet#NetworkElement"/>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="http://www.loa-cnr.it/ontologies/DOLCE-Lite.owl#part"/>
+                <owl:someValuesFrom rdf:resource="http://sewernet.hsm.umontpellier.fr/SewerNet#NetworkElementPart"/>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="http://www.loa-cnr.it/ontologies/DOLCE-Lite.owl#part-of"/>
+                <owl:someValuesFrom rdf:resource="http://sewernet.hsm.umontpellier.fr/SewerNet#Network"/>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="http://www.loa-cnr.it/ontologies/DOLCE-Lite.owl#participant-in"/>
+                <owl:someValuesFrom rdf:resource="http://sewernet.hsm.umontpellier.fr/SewerNet#Incident"/>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="http://www.loa-cnr.it/ontologies/DOLCE-Lite.owl#participant-in"/>
+                <owl:someValuesFrom rdf:resource="http://sewernet.hsm.umontpellier.fr/SewerNet#Inspection"/>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="http://www.loa-cnr.it/ontologies/DOLCE-Lite.owl#participant-in"/>
+                <owl:someValuesFrom rdf:resource="http://sewernet.hsm.umontpellier.fr/SewerNet#Maintenance"/>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="http://www.loa-cnr.it/ontologies/DOLCE-Lite.owl#participant-in"/>
+                <owl:someValuesFrom rdf:resource="http://sewernet.hsm.umontpellier.fr/SewerNet#Repair"/>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+        <rdfs:comment xml:lang="fr">Type de réseau d&apos;assainissement collectif</rdfs:comment>
+        <rdfs:comment xml:lang="en">Type of collective sewer network</rdfs:comment>
+        <rdfs:label xml:lang="en">Network</rdfs:label>
+        <rdfs:label xml:lang="fr">Type réseau assainissement</rdfs:label>
+        <rdfs:seeAlso xml:lang="fr">Géostandard Réseaux d’adduction d’eau potable et d’assainissement (RAEPA) v1.2
+https://www.geoinformations.developpement-durable.gouv.fr/geostandard-reseaux-d-adduction-d-eau-potable-et-d-a3674.html</rdfs:seeAlso>
+    </owl:Class>
+    
+
+
+    <!-- http://sewernet.hsm.umontpellier.fr/SewerNet#NetworkElement -->
+
+    <owl:Class rdf:about="http://sewernet.hsm.umontpellier.fr/SewerNet#NetworkElement">
+        <rdfs:subClassOf rdf:resource="http://www.loa-cnr.it/ontologies/DOLCE-Lite.owl#physical-object"/>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="http://sewernet.hsm.umontpellier.fr/SewerNet#assignedTo"/>
+                <owl:someValuesFrom rdf:resource="http://sewernet.hsm.umontpellier.fr/SewerNet#AttributeAuthor"/>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="http://sewernet.hsm.umontpellier.fr/SewerNet#assignedTo"/>
+                <owl:someValuesFrom rdf:resource="http://sewernet.hsm.umontpellier.fr/SewerNet#Operator"/>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="http://sewernet.hsm.umontpellier.fr/SewerNet#assignedTo"/>
+                <owl:someValuesFrom rdf:resource="http://sewernet.hsm.umontpellier.fr/SewerNet#ProjectOwner"/>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="http://www.loa-cnr.it/ontologies/DOLCE-Lite.owl#has-quality"/>
+                <owl:someValuesFrom rdf:resource="http://sewernet.hsm.umontpellier.fr/SewerNet#Geometry"/>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="http://www.loa-cnr.it/ontologies/DOLCE-Lite.owl#part"/>
+                <owl:someValuesFrom rdf:resource="http://sewernet.hsm.umontpellier.fr/SewerNet#NetworkElementPart"/>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="http://www.loa-cnr.it/ontologies/DOLCE-Lite.owl#part-of"/>
+                <owl:someValuesFrom rdf:resource="http://sewernet.hsm.umontpellier.fr/SewerNet#Network"/>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="http://www.loa-cnr.it/ontologies/DOLCE-Lite.owl#participant-in"/>
+                <owl:someValuesFrom rdf:resource="http://sewernet.hsm.umontpellier.fr/SewerNet#Geolocation"/>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="http://www.loa-cnr.it/ontologies/DOLCE-Lite.owl#participant-in"/>
+                <owl:someValuesFrom rdf:resource="http://sewernet.hsm.umontpellier.fr/SewerNet#Incident"/>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="http://www.loa-cnr.it/ontologies/DOLCE-Lite.owl#participant-in"/>
+                <owl:someValuesFrom rdf:resource="http://sewernet.hsm.umontpellier.fr/SewerNet#Inspection"/>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="http://www.loa-cnr.it/ontologies/DOLCE-Lite.owl#participant-in"/>
+                <owl:someValuesFrom rdf:resource="http://sewernet.hsm.umontpellier.fr/SewerNet#Maintenance"/>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="http://www.loa-cnr.it/ontologies/DOLCE-Lite.owl#participant-in"/>
+                <owl:someValuesFrom rdf:resource="http://sewernet.hsm.umontpellier.fr/SewerNet#Repair"/>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="http://www.loa-cnr.it/ontologies/DOLCE-Lite.owl#participant-in"/>
+                <owl:someValuesFrom rdf:resource="http://sewernet.hsm.umontpellier.fr/SewerNet#UtilityObjectStatus"/>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+        <rdfs:comment xml:lang="en">Abstract base type representing an element in a network. Every element in a network provides some function that is of interest in the network.</rdfs:comment>
+        <rdfs:comment xml:lang="fr">Toutes les pièces qui composent le réseau, quel que soit leur rôle ou nature (canalisation ou noeud)</rdfs:comment>
+        <rdfs:label xml:lang="en">Network element</rdfs:label>
+        <rdfs:label xml:lang="fr">Élément de réseau</rdfs:label>
+        <rdfs:seeAlso xml:lang="en">Infrastructure for Spatial Information in Europe (INSPIRE)</rdfs:seeAlso>
+    </owl:Class>
+    
+
+
+    <!-- http://sewernet.hsm.umontpellier.fr/SewerNet#NetworkElementPart -->
+
+    <owl:Class rdf:about="http://sewernet.hsm.umontpellier.fr/SewerNet#NetworkElementPart">
+        <rdfs:subClassOf rdf:resource="http://www.loa-cnr.it/ontologies/DOLCE-Lite.owl#physical-object"/>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="http://sewernet.hsm.umontpellier.fr/SewerNet#assignedTo"/>
+                <owl:someValuesFrom rdf:resource="http://sewernet.hsm.umontpellier.fr/SewerNet#AttributeAuthor"/>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="http://sewernet.hsm.umontpellier.fr/SewerNet#assignedTo"/>
+                <owl:someValuesFrom rdf:resource="http://sewernet.hsm.umontpellier.fr/SewerNet#Operator"/>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="http://sewernet.hsm.umontpellier.fr/SewerNet#assignedTo"/>
+                <owl:someValuesFrom rdf:resource="http://sewernet.hsm.umontpellier.fr/SewerNet#ProjectOwner"/>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="http://www.loa-cnr.it/ontologies/DOLCE-Lite.owl#has-quality"/>
+                <owl:someValuesFrom rdf:resource="http://sewernet.hsm.umontpellier.fr/SewerNet#Elevation"/>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="http://www.loa-cnr.it/ontologies/DOLCE-Lite.owl#part-of"/>
+                <owl:someValuesFrom rdf:resource="http://sewernet.hsm.umontpellier.fr/SewerNet#Network"/>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="http://www.loa-cnr.it/ontologies/DOLCE-Lite.owl#part-of"/>
+                <owl:someValuesFrom rdf:resource="http://sewernet.hsm.umontpellier.fr/SewerNet#NetworkElement"/>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="http://www.loa-cnr.it/ontologies/DOLCE-Lite.owl#participant-in"/>
+                <owl:someValuesFrom rdf:resource="http://sewernet.hsm.umontpellier.fr/SewerNet#Geolocation"/>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="http://www.loa-cnr.it/ontologies/DOLCE-Lite.owl#participant-in"/>
+                <owl:someValuesFrom rdf:resource="http://sewernet.hsm.umontpellier.fr/SewerNet#Incident"/>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="http://www.loa-cnr.it/ontologies/DOLCE-Lite.owl#participant-in"/>
+                <owl:someValuesFrom rdf:resource="http://sewernet.hsm.umontpellier.fr/SewerNet#Inspection"/>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="http://www.loa-cnr.it/ontologies/DOLCE-Lite.owl#participant-in"/>
+                <owl:someValuesFrom rdf:resource="http://sewernet.hsm.umontpellier.fr/SewerNet#Maintenance"/>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="http://www.loa-cnr.it/ontologies/DOLCE-Lite.owl#participant-in"/>
+                <owl:someValuesFrom rdf:resource="http://sewernet.hsm.umontpellier.fr/SewerNet#Repair"/>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="http://www.loa-cnr.it/ontologies/DOLCE-Lite.owl#participant-in"/>
+                <owl:someValuesFrom rdf:resource="http://sewernet.hsm.umontpellier.fr/SewerNet#UtilityObjectStatus"/>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+        <rdfs:comment xml:lang="en">Parts of Conduits and Nodes</rdfs:comment>
+        <rdfs:comment xml:lang="fr">Toute partie d&apos;un élément réseau</rdfs:comment>
+        <rdfs:label xml:lang="en">Network element part</rdfs:label>
+        <rdfs:label xml:lang="fr">Partie de l&apos;élément de réseau</rdfs:label>
+    </owl:Class>
+    
+
+
+    <!-- http://sewernet.hsm.umontpellier.fr/SewerNet#Node -->
+
+    <owl:Class rdf:about="http://sewernet.hsm.umontpellier.fr/SewerNet#Node">
+        <rdfs:subClassOf rdf:resource="http://sewernet.hsm.umontpellier.fr/SewerNet#NetworkElement"/>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="http://sewernet.hsm.umontpellier.fr/SewerNet#weakConnectionDownstream"/>
+                <owl:someValuesFrom rdf:resource="http://sewernet.hsm.umontpellier.fr/SewerNet#Conduit"/>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="http://sewernet.hsm.umontpellier.fr/SewerNet#weakConnectionUpstream"/>
+                <owl:someValuesFrom rdf:resource="http://sewernet.hsm.umontpellier.fr/SewerNet#Conduit"/>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="http://www.loa-cnr.it/ontologies/DOLCE-Lite.owl#has-quality"/>
+                <owl:someValuesFrom rdf:resource="http://sewernet.hsm.umontpellier.fr/SewerNet#Elevation"/>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="http://www.loa-cnr.it/ontologies/DOLCE-Lite.owl#weak-connection"/>
+                <owl:someValuesFrom rdf:resource="http://sewernet.hsm.umontpellier.fr/SewerNet#Conduit"/>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+        <rdfs:comment xml:lang="en">A node can either represent an apparatus or a structure, where a structure may encompass one or more apparatuses</rdfs:comment>
+        <rdfs:comment xml:lang="fr">Lieu de jonction de plusieurs tronçons de conduite ou de percement d&apos;un tronçon de conduite</rdfs:comment>
+        <rdfs:label xml:lang="en">Node</rdfs:label>
+        <rdfs:label xml:lang="fr">Nœud</rdfs:label>
+        <rdfs:seeAlso xml:lang="fr">Géostandard Réseaux d’adduction d’eau potable et d’assainissement (RAEPA) v1.2
+https://www.geoinformations.developpement-durable.gouv.fr/geostandard-reseaux-d-adduction-d-eau-potable-et-d-a3674.html</rdfs:seeAlso>
+    </owl:Class>
+    
+
+
+    <!-- http://sewernet.hsm.umontpellier.fr/SewerNet#Operator -->
+
+    <owl:Class rdf:about="http://sewernet.hsm.umontpellier.fr/SewerNet#Operator">
+        <rdfs:subClassOf rdf:resource="http://sewernet.hsm.umontpellier.fr/SewerNet#SocialObject"/>
+        <rdfs:comment xml:lang="fr">Gestionnaire exploitant du réseau</rdfs:comment>
+        <rdfs:comment xml:lang="en">Network operator</rdfs:comment>
+        <rdfs:label xml:lang="fr">Exploitant</rdfs:label>
+        <rdfs:label xml:lang="en">Operator</rdfs:label>
+        <rdfs:seeAlso xml:lang="fr">Géostandard Réseaux d’adduction d’eau potable et d’assainissement (RAEPA) v1.2
+https://www.geoinformations.developpement-durable.gouv.fr/geostandard-reseaux-d-adduction-d-eau-potable-et-d-a3674.html</rdfs:seeAlso>
+    </owl:Class>
+    
+
+
+    <!-- http://sewernet.hsm.umontpellier.fr/SewerNet#Pipe -->
+
+    <owl:Class rdf:about="http://sewernet.hsm.umontpellier.fr/SewerNet#Pipe">
+        <rdfs:subClassOf rdf:resource="http://sewernet.hsm.umontpellier.fr/SewerNet#Conduit"/>
+        <rdfs:comment xml:lang="en">A closed conduit that transports flow</rdfs:comment>
+        <rdfs:comment xml:lang="fr">Une conduit fermée qui trasporte un écoulement</rdfs:comment>
+        <rdfs:label xml:lang="en">Pipe</rdfs:label>
+        <rdfs:label xml:lang="fr">Tuyau</rdfs:label>
+    </owl:Class>
+    
+
+
+    <!-- http://sewernet.hsm.umontpellier.fr/SewerNet#Plastic -->
+
+    <owl:Class rdf:about="http://sewernet.hsm.umontpellier.fr/SewerNet#Plastic">
+        <rdfs:subClassOf rdf:resource="http://sewernet.hsm.umontpellier.fr/SewerNet#Material"/>
+        <rdfs:comment xml:lang="fr">Cela comprend, entre autres: PVC, CPVC, PB, PE, PEX, PP, FRP</rdfs:comment>
+        <rdfs:comment xml:lang="en">It includes among others: PVC, CPVC, PB, PE, PEX, PP, FRP</rdfs:comment>
+        <rdfs:label xml:lang="en">Plastic</rdfs:label>
+        <rdfs:label xml:lang="fr">Plastique</rdfs:label>
+    </owl:Class>
+    
+
+
+    <!-- http://sewernet.hsm.umontpellier.fr/SewerNet#ProjectOwner -->
+
+    <owl:Class rdf:about="http://sewernet.hsm.umontpellier.fr/SewerNet#ProjectOwner">
+        <rdfs:subClassOf rdf:resource="http://sewernet.hsm.umontpellier.fr/SewerNet#SocialObject"/>
+        <rdfs:comment xml:lang="fr">Maître d&apos;ouvrage du réseau</rdfs:comment>
+        <rdfs:comment xml:lang="en">Network owner</rdfs:comment>
+        <rdfs:label xml:lang="fr">Maitre d&apos;ouvrage</rdfs:label>
+        <rdfs:label xml:lang="en">Project owner</rdfs:label>
+        <rdfs:seeAlso xml:lang="fr">Géostandard Réseaux d’adduction d’eau potable et d’assainissement (RAEPA) v1.2
+https://www.geoinformations.developpement-durable.gouv.fr/geostandard-reseaux-d-adduction-d-eau-potable-et-d-a3674.html</rdfs:seeAlso>
+    </owl:Class>
+    
+
+
+    <!-- http://sewernet.hsm.umontpellier.fr/SewerNet#Projected -->
+
+    <owl:Class rdf:about="http://sewernet.hsm.umontpellier.fr/SewerNet#Projected">
+        <rdfs:subClassOf rdf:resource="http://sewernet.hsm.umontpellier.fr/SewerNet#UtilityObjectStatus"/>
+        <rdfs:comment xml:lang="fr">L&apos;ouvrage est en cours de conception. Les travaux de construction n&apos;ont pas encore commencé</rdfs:comment>
+        <rdfs:comment xml:lang="en">The facility is being designed. Construction has not yet started.</rdfs:comment>
+        <rdfs:label xml:lang="fr">En projet</rdfs:label>
+        <rdfs:label xml:lang="en">Projected</rdfs:label>
+        <rdfs:seeAlso xml:lang="en">Infrastructure for Spatial Information in Europe (INSPIRE)</rdfs:seeAlso>
+    </owl:Class>
+    
+
+
+    <!-- http://sewernet.hsm.umontpellier.fr/SewerNet#PumpingStation -->
+
+    <owl:Class rdf:about="http://sewernet.hsm.umontpellier.fr/SewerNet#PumpingStation">
+        <rdfs:subClassOf rdf:resource="http://sewernet.hsm.umontpellier.fr/SewerNet#Structure"/>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="http://www.loa-cnr.it/ontologies/DOLCE-Lite.owl#has-quality"/>
+                <owl:someValuesFrom rdf:resource="http://sewernet.hsm.umontpellier.fr/SewerNet#Volume"/>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+        <rdfs:comment xml:lang="fr">Station de pompage d&apos;eaux usées et/ou pluviales</rdfs:comment>
+        <rdfs:comment xml:lang="en">Wastewater and/or stormwater pumping station</rdfs:comment>
+        <rdfs:label xml:lang="en">Pumping station</rdfs:label>
+        <rdfs:label xml:lang="fr">Station de pompage</rdfs:label>
+        <rdfs:seeAlso xml:lang="fr">Géostandard Réseaux d’adduction d’eau potable et d’assainissement (RAEPA) v1.2
+https://www.geoinformations.developpement-durable.gouv.fr/geostandard-reseaux-d-adduction-d-eau-potable-et-d-a3674.html</rdfs:seeAlso>
+    </owl:Class>
+    
+
+
+    <!-- http://sewernet.hsm.umontpellier.fr/SewerNet#ReclaimedWater -->
+
+    <owl:Class rdf:about="http://sewernet.hsm.umontpellier.fr/SewerNet#ReclaimedWater">
+        <rdfs:subClassOf rdf:resource="http://sewernet.hsm.umontpellier.fr/SewerNet#SewerWater"/>
+        <rdfs:comment xml:lang="fr">L’eau de récupération, parfois appelée eau recyclée ,est une eau initialement usée qui a été traitée pour éliminer les solides et certaines impuretés, puis utilisée pour l’irrigation durable des espaces verts ou pour la recharge des nappes phréatiques</rdfs:comment>
+        <rdfs:comment xml:lang="en">Reclaimed water, sometimes called recycled water, is former wastewater (sewage) that has been treated to remove solids and certain impurities, and then used in sustainable landscaping irrigation or to recharge groundwater aquifers.</rdfs:comment>
+        <rdfs:label xml:lang="fr">Eau de récupération</rdfs:label>
+        <rdfs:label xml:lang="en">Reclaimed water</rdfs:label>
+        <rdfs:seeAlso xml:lang="en">Infrastructure for Spatial Information in Europe (INSPIRE)</rdfs:seeAlso>
+    </owl:Class>
+    
+
+
+    <!-- http://sewernet.hsm.umontpellier.fr/SewerNet#Repair -->
+
+    <owl:Class rdf:about="http://sewernet.hsm.umontpellier.fr/SewerNet#Repair">
+        <rdfs:subClassOf rdf:resource="http://www.loa-cnr.it/ontologies/DOLCE-Lite.owl#achievement"/>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="http://www.loa-cnr.it/ontologies/DOLCE-Lite.owl#participant"/>
+                <owl:someValuesFrom rdf:resource="http://sewernet.hsm.umontpellier.fr/SewerNet#ConduitDefect"/>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="http://www.loa-cnr.it/ontologies/DOLCE-Lite.owl#participant"/>
+                <owl:someValuesFrom rdf:resource="http://sewernet.hsm.umontpellier.fr/SewerNet#NetworkElement"/>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="http://www.loa-cnr.it/ontologies/DOLCE-Lite.owl#participant"/>
+                <owl:someValuesFrom rdf:resource="http://sewernet.hsm.umontpellier.fr/SewerNet#NetworkElementPart"/>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="http://www.loa-cnr.it/ontologies/DOLCE-Lite.owl#participant"/>
+                <owl:someValuesFrom>
+                    <owl:Class>
+                        <owl:unionOf rdf:parseType="Collection">
+                            <rdf:Description rdf:about="http://sewernet.hsm.umontpellier.fr/SewerNet#Operator"/>
+                            <rdf:Description rdf:about="http://sewernet.hsm.umontpellier.fr/SewerNet#ProjectOwner"/>
+                        </owl:unionOf>
+                    </owl:Class>
+                </owl:someValuesFrom>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="http://www.w3.org/2006/time#hasTime"/>
+                <owl:someValuesFrom rdf:resource="http://www.w3.org/2006/time#TemporalEntity"/>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+        <rdfs:comment xml:lang="fr">Lieu d&apos;une intervention sur le réseau effectuée suite à une défaillance dudit réseau</rdfs:comment>
+        <rdfs:comment xml:lang="en">Network intervention carried out following a failure of said network</rdfs:comment>
+        <rdfs:label xml:lang="en">Repair</rdfs:label>
+        <rdfs:label xml:lang="fr">Réparation</rdfs:label>
+        <rdfs:seeAlso xml:lang="fr">Géostandard Réseaux d’adduction d’eau potable et d’assainissement (RAEPA) v1.2
+https://www.geoinformations.developpement-durable.gouv.fr/geostandard-reseaux-d-adduction-d-eau-potable-et-d-a3674.html</rdfs:seeAlso>
+    </owl:Class>
+    
+
+
+    <!-- http://sewernet.hsm.umontpellier.fr/SewerNet#RetentionBasin -->
+
+    <owl:Class rdf:about="http://sewernet.hsm.umontpellier.fr/SewerNet#RetentionBasin">
+        <rdfs:subClassOf rdf:resource="http://sewernet.hsm.umontpellier.fr/SewerNet#Structure"/>
+        <rdfs:comment xml:lang="fr">Ouvrage de stockage d&apos;eaux usées et/ou pluviales</rdfs:comment>
+        <rdfs:comment xml:lang="en">Structure for the storage of wastewater and/or stormwater</rdfs:comment>
+        <rdfs:label xml:lang="fr">Bassin de stockage</rdfs:label>
+        <rdfs:label xml:lang="en">Detention basin</rdfs:label>
+        <rdfs:label xml:lang="en">Retention basin</rdfs:label>
+        <rdfs:seeAlso xml:lang="fr">Géostandard Réseaux d’adduction d’eau potable et d’assainissement (RAEPA) v1.2
+https://www.geoinformations.developpement-durable.gouv.fr/geostandard-reseaux-d-adduction-d-eau-potable-et-d-a3674.html</rdfs:seeAlso>
+    </owl:Class>
+    
+
+
+    <!-- http://sewernet.hsm.umontpellier.fr/SewerNet#RimElevation -->
+
+    <owl:Class rdf:about="http://sewernet.hsm.umontpellier.fr/SewerNet#RimElevation">
+        <rdfs:subClassOf rdf:resource="http://sewernet.hsm.umontpellier.fr/SewerNet#Elevation"/>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="http://www.loa-cnr.it/ontologies/DOLCE-Lite.owl#inherent-in"/>
+                <owl:someValuesFrom rdf:resource="http://sewernet.hsm.umontpellier.fr/SewerNet#Manhole"/>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+        <rdfs:comment xml:lang="fr">Cote altimétrique du dessus du tampon</rdfs:comment>
+        <rdfs:comment xml:lang="en">Elevation of the manhole cover</rdfs:comment>
+        <rdfs:label xml:lang="fr">Cote Tampon</rdfs:label>
+        <rdfs:label xml:lang="en">Rim elevation</rdfs:label>
+        <rdfs:seeAlso xml:lang="fr">Géostandard Réseaux d’adduction d’eau potable et d’assainissement (RAEPA) v1.2
+https://www.geoinformations.developpement-durable.gouv.fr/geostandard-reseaux-d-adduction-d-eau-potable-et-d-a3674.html</rdfs:seeAlso>
+    </owl:Class>
+    
+
+
+    <!-- http://sewernet.hsm.umontpellier.fr/SewerNet#SanitaryWastewater -->
+
+    <owl:Class rdf:about="http://sewernet.hsm.umontpellier.fr/SewerNet#SanitaryWastewater">
+        <rdfs:subClassOf rdf:resource="http://sewernet.hsm.umontpellier.fr/SewerNet#SewerWater"/>
+        <rdfs:comment xml:lang="fr">Les égouts sanitaires évacuent les déchets provenant des habitations et les acheminent sous terre vers une station d’épuration</rdfs:comment>
+        <rdfs:comment xml:lang="en">Sanitary sewers remove waste products from peoples&apos; home and send them underground to a treatment plant.</rdfs:comment>
+        <rdfs:label xml:lang="fr">Eaux usées</rdfs:label>
+        <rdfs:label xml:lang="en">Sanitary wastewater</rdfs:label>
+        <rdfs:seeAlso xml:lang="en">Infrastructure for Spatial Information in Europe (INSPIRE)</rdfs:seeAlso>
+    </owl:Class>
+    
+
+
+    <!-- http://sewernet.hsm.umontpellier.fr/SewerNet#SewerWater -->
+
+    <owl:Class rdf:about="http://sewernet.hsm.umontpellier.fr/SewerNet#SewerWater">
+        <rdfs:subClassOf rdf:resource="http://www.loa-cnr.it/ontologies/DOLCE-Lite.owl#amount-of-matter"/>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="http://www.loa-cnr.it/ontologies/DOLCE-Lite.owl#generic-dependent"/>
+                <owl:someValuesFrom rdf:resource="http://sewernet.hsm.umontpellier.fr/SewerNet#ConduitCategory"/>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+        <rdfs:comment xml:lang="en">Classification of sewer water types</rdfs:comment>
+        <rdfs:comment xml:lang="en">Classification of sewer water types.</rdfs:comment>
+        <rdfs:label xml:lang="en">Sewer water</rdfs:label>
+        <rdfs:label xml:lang="fr">Type d&apos;eaux usées</rdfs:label>
+        <rdfs:seeAlso xml:lang="en">Infrastructure for Spatial Information in Europe (INSPIRE)</rdfs:seeAlso>
+    </owl:Class>
+    
+
+
+    <!-- http://sewernet.hsm.umontpellier.fr/SewerNet#Shape -->
+
+    <owl:Class rdf:about="http://sewernet.hsm.umontpellier.fr/SewerNet#Shape">
+        <rdfs:subClassOf rdf:resource="http://www.loa-cnr.it/ontologies/DOLCE-Lite.owl#physical-quality"/>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="http://www.loa-cnr.it/ontologies/DOLCE-Lite.owl#inherent-in"/>
+                <owl:someValuesFrom rdf:resource="http://sewernet.hsm.umontpellier.fr/SewerNet#Conduit"/>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+        <rdfs:comment xml:lang="fr">Forme de la canalisation (circulaire, rectangulaire, trapézoidale etc...)</rdfs:comment>
+        <rdfs:comment xml:lang="en">Shape of the conduit (circular, rectangular, trapezoidal, etc.)</rdfs:comment>
+        <rdfs:label xml:lang="fr">Forme</rdfs:label>
+        <rdfs:label xml:lang="en">Shape</rdfs:label>
+    </owl:Class>
+    
+
+
+    <!-- http://sewernet.hsm.umontpellier.fr/SewerNet#Slope -->
+
+    <owl:Class rdf:about="http://sewernet.hsm.umontpellier.fr/SewerNet#Slope">
+        <rdfs:subClassOf rdf:resource="http://www.loa-cnr.it/ontologies/DOLCE-Lite.owl#physical-quality"/>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="http://www.loa-cnr.it/ontologies/DOLCE-Lite.owl#inherent-in"/>
+                <owl:someValuesFrom rdf:resource="http://sewernet.hsm.umontpellier.fr/SewerNet#Conduit"/>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+        <rdfs:comment xml:lang="fr">Pente de la canalisation</rdfs:comment>
+        <rdfs:comment xml:lang="en">Slope of the conduit</rdfs:comment>
+        <rdfs:label xml:lang="fr">Pente</rdfs:label>
+        <rdfs:label xml:lang="en">Slope</rdfs:label>
+    </owl:Class>
+    
+
+
+    <!-- http://sewernet.hsm.umontpellier.fr/SewerNet#SocialObject -->
+
+    <owl:Class rdf:about="http://sewernet.hsm.umontpellier.fr/SewerNet#SocialObject">
+        <rdfs:subClassOf rdf:resource="http://www.loa-cnr.it/ontologies/DOLCE-Lite.owl#non-physical-object"/>
+        <rdfs:comment xml:lang="fr">Activité commerciale ou civile d&apos;une société, telle que la définissent et l&apos;expriment les statuts sociaux.</rdfs:comment>
+        <rdfs:comment xml:lang="en">Commercial or civil activity of a company, as defined and stated in the articles of association</rdfs:comment>
+        <rdfs:comment xml:lang="en">Social object</rdfs:comment>
+        <rdfs:label xml:lang="fr">Objet social</rdfs:label>
+        <rdfs:seeAlso xml:lang="fr">Larousse 
+ https://www.larousse.fr/dictionnaires/francais/objet/55366#163689</rdfs:seeAlso>
+    </owl:Class>
+    
+
+
+    <!-- http://sewernet.hsm.umontpellier.fr/SewerNet#StormOverflow -->
+
+    <owl:Class rdf:about="http://sewernet.hsm.umontpellier.fr/SewerNet#StormOverflow">
+        <rdfs:subClassOf rdf:resource="http://sewernet.hsm.umontpellier.fr/SewerNet#Structure"/>
+        <rdfs:comment xml:lang="fr">Ouvrage de décharge du trop-plein d&apos;effluents d&apos;une canalisation d&apos;assainissement collectif vers un milieu naturel récepteur</rdfs:comment>
+        <rdfs:comment xml:lang="en">Structure that discharges the overflow of effluents from a collective sewer conduit into a receiving natural environment</rdfs:comment>
+        <rdfs:label xml:lang="fr">Déversoir d&apos;orage</rdfs:label>
+        <rdfs:label xml:lang="en">Spillway</rdfs:label>
+        <rdfs:label xml:lang="en">Storm overflow</rdfs:label>
+        <rdfs:label xml:lang="en">Weir</rdfs:label>
+        <rdfs:seeAlso xml:lang="fr">Géostandard Réseaux d’adduction d’eau potable et d’assainissement (RAEPA) v1.2
+https://www.geoinformations.developpement-durable.gouv.fr/geostandard-reseaux-d-adduction-d-eau-potable-et-d-a3674.html</rdfs:seeAlso>
+    </owl:Class>
+    
+
+
+    <!-- http://sewernet.hsm.umontpellier.fr/SewerNet#StormwaterConduit -->
+
+    <owl:Class rdf:about="http://sewernet.hsm.umontpellier.fr/SewerNet#StormwaterConduit">
+        <rdfs:subClassOf rdf:resource="http://sewernet.hsm.umontpellier.fr/SewerNet#ConduitCategory"/>
+        <rdfs:comment xml:lang="en">A conduit conveying stormwater</rdfs:comment>
+        <rdfs:comment xml:lang="fr">Canalisation véhiculant des eaux pluviales</rdfs:comment>
+        <rdfs:label xml:lang="fr">Canalisation eaux pluviales</rdfs:label>
+        <rdfs:label xml:lang="en">Stormwater conduit</rdfs:label>
+        <rdfs:seeAlso xml:lang="fr">Géostandard Réseaux d’adduction d’eau potable et d’assainissement (RAEPA) v1.2
+https://www.geoinformations.developpement-durable.gouv.fr/geostandard-reseaux-d-adduction-d-eau-potable-et-d-a3674.html</rdfs:seeAlso>
+    </owl:Class>
+    
+
+
+    <!-- http://sewernet.hsm.umontpellier.fr/SewerNet#StormwaterNetwork -->
+
+    <owl:Class rdf:about="http://sewernet.hsm.umontpellier.fr/SewerNet#StormwaterNetwork">
+        <rdfs:subClassOf rdf:resource="http://sewernet.hsm.umontpellier.fr/SewerNet#Network"/>
+        <rdfs:comment xml:lang="en">Collection network exclusively for stormwater</rdfs:comment>
+        <rdfs:comment xml:lang="fr">Réseau de collecte de seules eaux pluviales</rdfs:comment>
+        <rdfs:label xml:lang="fr">Réseau pluvial</rdfs:label>
+        <rdfs:label xml:lang="en">Stormwater network</rdfs:label>
+        <rdfs:seeAlso xml:lang="fr">Géostandard Réseaux d’adduction d’eau potable et d’assainissement (RAEPA) v1.2
+https://www.geoinformations.developpement-durable.gouv.fr/geostandard-reseaux-d-adduction-d-eau-potable-et-d-a3674.html</rdfs:seeAlso>
+    </owl:Class>
+    
+
+
+    <!-- http://sewernet.hsm.umontpellier.fr/SewerNet#StormwaterRunoff -->
+
+    <owl:Class rdf:about="http://sewernet.hsm.umontpellier.fr/SewerNet#StormwaterRunoff">
+        <rdfs:subClassOf rdf:resource="http://sewernet.hsm.umontpellier.fr/SewerNet#SewerWater"/>
+        <rdfs:comment xml:lang="fr">Les tuyau d’évacuation d’eaux pluviales recueillent la pluie et les eaux de ruissellement et les dirigent vers des zones humides et des lacs. Les fossés et les grilles en bordure de trottoir sont des collecteurs d&apos;eaux pluviales</rdfs:comment>
+        <rdfs:comment xml:lang="en">Storm wastewater drains gather rain and storm runoff and direct them to wetlands and lakes. Ditches and curb line grates are storm drains.</rdfs:comment>
+        <rdfs:label xml:lang="fr">Ruissellement pluvial</rdfs:label>
+        <rdfs:label xml:lang="en">Stormwater runoff</rdfs:label>
+        <rdfs:seeAlso xml:lang="en">Infrastructure for Spatial Information in Europe (INSPIRE)</rdfs:seeAlso>
+    </owl:Class>
+    
+
+
+    <!-- http://sewernet.hsm.umontpellier.fr/SewerNet#Structure -->
+
+    <owl:Class rdf:about="http://sewernet.hsm.umontpellier.fr/SewerNet#Structure">
+        <rdfs:subClassOf rdf:resource="http://sewernet.hsm.umontpellier.fr/SewerNet#Node"/>
+        <rdfs:comment xml:lang="en">Node (interrupting or not) where a masonry structure (manhole, chamber, etc.) is located, which may or may not house one or more collective sewerage devices
+Subclasses include the most common structures.</rdfs:comment>
+        <rdfs:comment xml:lang="fr">Nœud (coupant ou non) où est positionné un ouvrage en maçonnerie (regard, chambre, etc.) abritant ou non un ou plusieurs appareillages</rdfs:comment>
+        <rdfs:label xml:lang="fr">Ouvrage</rdfs:label>
+        <rdfs:label xml:lang="en">Structure</rdfs:label>
+        <rdfs:seeAlso xml:lang="fr">Géostandard Réseaux d’adduction d’eau potable et d’assainissement (RAEPA) v1.2
+https://www.geoinformations.developpement-durable.gouv.fr/geostandard-reseaux-d-adduction-d-eau-potable-et-d-a3674.html</rdfs:seeAlso>
+    </owl:Class>
+    
+
+
+    <!-- http://sewernet.hsm.umontpellier.fr/SewerNet#Transport -->
+
+    <owl:Class rdf:about="http://sewernet.hsm.umontpellier.fr/SewerNet#Transport">
+        <rdfs:subClassOf rdf:resource="http://sewernet.hsm.umontpellier.fr/SewerNet#ConduitFunction"/>
+        <rdfs:comment xml:lang="fr">Canalisation de transport</rdfs:comment>
+        <rdfs:comment xml:lang="en">Conduit mainly used for transportation of water/electr/etc over long distances to distribution points</rdfs:comment>
+        <rdfs:label xml:lang="en">Transport</rdfs:label>
+        <rdfs:label xml:lang="fr">Transport</rdfs:label>
+        <rdfs:seeAlso xml:lang="fr">Géostandard Réseaux d’adduction d’eau potable et d’assainissement (RAEPA) v1.2
+https://www.geoinformations.developpement-durable.gouv.fr/geostandard-reseaux-d-adduction-d-eau-potable-et-d-a3674.html</rdfs:seeAlso>
+        <rdfs:seeAlso xml:lang="en">Infrastructure for Spatial Information in Europe (INSPIRE)</rdfs:seeAlso>
+    </owl:Class>
+    
+
+
+    <!-- http://sewernet.hsm.umontpellier.fr/SewerNet#TreatmentPlant -->
+
+    <owl:Class rdf:about="http://sewernet.hsm.umontpellier.fr/SewerNet#TreatmentPlant">
+        <rdfs:subClassOf rdf:resource="http://sewernet.hsm.umontpellier.fr/SewerNet#Structure"/>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="http://www.loa-cnr.it/ontologies/DOLCE-Lite.owl#has-quality"/>
+                <owl:someValuesFrom rdf:resource="http://sewernet.hsm.umontpellier.fr/SewerNet#Volume"/>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+        <rdfs:comment xml:lang="fr">Station de traitement d&apos;eaux usées</rdfs:comment>
+        <rdfs:comment xml:lang="en">Wastewater treatment plant</rdfs:comment>
+        <rdfs:label xml:lang="fr">Station d&apos;épuration</rdfs:label>
+        <rdfs:label xml:lang="en">Treatment plant</rdfs:label>
+        <rdfs:seeAlso xml:lang="fr">Géostandard Réseaux d’adduction d’eau potable et d’assainissement (RAEPA) v1.2
+https://www.geoinformations.developpement-durable.gouv.fr/geostandard-reseaux-d-adduction-d-eau-potable-et-d-a3674.html</rdfs:seeAlso>
+    </owl:Class>
+    
+
+
+    <!-- http://sewernet.hsm.umontpellier.fr/SewerNet#UnderConstruction -->
+
+    <owl:Class rdf:about="http://sewernet.hsm.umontpellier.fr/SewerNet#UnderConstruction">
+        <rdfs:subClassOf rdf:resource="http://sewernet.hsm.umontpellier.fr/SewerNet#UtilityObjectStatus"/>
+        <rdfs:comment xml:lang="fr">L&apos;ouvrage est en construction et pas encore en service. Cela ne s&apos;applique qu&apos;à la construction initiale de l&apos;ouvrage, et non aux travaux de maintenance</rdfs:comment>
+        <rdfs:comment xml:lang="en">The facility is under construction and not yet functional. This applies only to the initial construction of the facility and not to maintenance work</rdfs:comment>
+        <rdfs:label xml:lang="fr">En construction</rdfs:label>
+        <rdfs:label xml:lang="en">Under construction</rdfs:label>
+        <rdfs:seeAlso xml:lang="en">Infrastructure for Spatial Information in Europe (INSPIRE)</rdfs:seeAlso>
+    </owl:Class>
+    
+
+
+    <!-- http://sewernet.hsm.umontpellier.fr/SewerNet#UpstreamConduitExtremity -->
+
+    <owl:Class rdf:about="http://sewernet.hsm.umontpellier.fr/SewerNet#UpstreamConduitExtremity">
+        <rdfs:subClassOf rdf:resource="http://sewernet.hsm.umontpellier.fr/SewerNet#ConduitPoint"/>
+        <rdfs:comment xml:lang="fr">Point initial d&apos;une canalisation (extrémité amont)</rdfs:comment>
+        <rdfs:comment xml:lang="en">Starting point of a conduit (initial point)</rdfs:comment>
+        <rdfs:label xml:lang="fr">Extrémité du conduit amont</rdfs:label>
+        <rdfs:label xml:lang="en">Upstream conduit extremity</rdfs:label>
+    </owl:Class>
+    
+
+
+    <!-- http://sewernet.hsm.umontpellier.fr/SewerNet#UtilityObjectStatus -->
+
+    <owl:Class rdf:about="http://sewernet.hsm.umontpellier.fr/SewerNet#UtilityObjectStatus">
+        <rdfs:subClassOf rdf:resource="http://www.loa-cnr.it/ontologies/DOLCE-Lite.owl#state"/>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="http://www.loa-cnr.it/ontologies/DOLCE-Lite.owl#participant"/>
+                <owl:someValuesFrom rdf:resource="http://sewernet.hsm.umontpellier.fr/SewerNet#NetworkElement"/>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="http://www.loa-cnr.it/ontologies/DOLCE-Lite.owl#participant"/>
+                <owl:someValuesFrom rdf:resource="http://sewernet.hsm.umontpellier.fr/SewerNet#NetworkElementPart"/>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+        <rdfs:comment xml:lang="fr">L&apos;état d&apos;un objet par rapport à son achèvement et à son utilisation</rdfs:comment>
+        <rdfs:comment xml:lang="en">The status of an object with regards to its completion and use</rdfs:comment>
+        <rdfs:label xml:lang="fr">Etat de service du patrimoine</rdfs:label>
+        <rdfs:label xml:lang="en">Utility object status</rdfs:label>
+        <rdfs:seeAlso xml:lang="en">Infrastructure for Spatial Information in Europe (INSPIRE)</rdfs:seeAlso>
+    </owl:Class>
+    
+
+
+    <!-- http://sewernet.hsm.umontpellier.fr/SewerNet#Vacuum -->
+
+    <owl:Class rdf:about="http://sewernet.hsm.umontpellier.fr/SewerNet#Vacuum">
+        <rdfs:subClassOf rdf:resource="http://sewernet.hsm.umontpellier.fr/SewerNet#ConduitCirculationMode"/>
+        <rdfs:comment xml:lang="fr">L&apos;eau circule par l&apos;effet de la mise sous vide de la canalisation par une centrale d&apos;aspiration</rdfs:comment>
+        <rdfs:comment xml:lang="en">Water flows due to the vacuum created in the conduit by a sunction station</rdfs:comment>
+        <rdfs:label xml:lang="fr">Sous-vide</rdfs:label>
+        <rdfs:label xml:lang="en">Vacuum</rdfs:label>
+        <rdfs:seeAlso xml:lang="fr">Géostandard Réseaux d’adduction d’eau potable et d’assainissement (RAEPA) v1.2
+https://www.geoinformations.developpement-durable.gouv.fr/geostandard-reseaux-d-adduction-d-eau-potable-et-d-a3674.html</rdfs:seeAlso>
+    </owl:Class>
+    
+
+
+    <!-- http://sewernet.hsm.umontpellier.fr/SewerNet#Valve -->
+
+    <owl:Class rdf:about="http://sewernet.hsm.umontpellier.fr/SewerNet#Valve">
+        <rdfs:subClassOf rdf:resource="http://sewernet.hsm.umontpellier.fr/SewerNet#Apparatus"/>
+        <rdfs:comment xml:lang="en">Sewer valve</rdfs:comment>
+        <rdfs:comment xml:lang="fr">Vanne d&apos;assainissement</rdfs:comment>
+        <rdfs:label xml:lang="en">Valve</rdfs:label>
+        <rdfs:label xml:lang="fr">Vanne</rdfs:label>
+        <rdfs:seeAlso xml:lang="fr">Géostandard Réseaux d’adduction d’eau potable et d’assainissement (RAEPA) v1.2
+https://www.geoinformations.developpement-durable.gouv.fr/geostandard-reseaux-d-adduction-d-eau-potable-et-d-a3674.html</rdfs:seeAlso>
+    </owl:Class>
+    
+
+
+    <!-- http://sewernet.hsm.umontpellier.fr/SewerNet#Volume -->
+
+    <owl:Class rdf:about="http://sewernet.hsm.umontpellier.fr/SewerNet#Volume">
+        <rdfs:subClassOf rdf:resource="http://www.loa-cnr.it/ontologies/DOLCE-Lite.owl#physical-quality"/>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="http://www.loa-cnr.it/ontologies/DOLCE-Lite.owl#inherent-in"/>
+                <owl:someValuesFrom rdf:resource="http://sewernet.hsm.umontpellier.fr/SewerNet#PumpingStation"/>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="http://www.loa-cnr.it/ontologies/DOLCE-Lite.owl#inherent-in"/>
+                <owl:someValuesFrom rdf:resource="http://sewernet.hsm.umontpellier.fr/SewerNet#TreatmentPlant"/>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+        <rdfs:comment xml:lang="fr">Volume de l&apos;ouvrage</rdfs:comment>
+        <rdfs:comment xml:lang="en">Volume of the structure</rdfs:comment>
+        <rdfs:label xml:lang="en">Volume</rdfs:label>
+        <rdfs:label xml:lang="fr">Volume</rdfs:label>
+    </owl:Class>
+    
+
+
+    <!-- http://sewernet.hsm.umontpellier.fr/SewerNet#WastewaterConduit -->
+
+    <owl:Class rdf:about="http://sewernet.hsm.umontpellier.fr/SewerNet#WastewaterConduit">
+        <rdfs:subClassOf rdf:resource="http://sewernet.hsm.umontpellier.fr/SewerNet#ConduitCategory"/>
+        <rdfs:comment xml:lang="en">A conduit conveying wastewater</rdfs:comment>
+        <rdfs:comment xml:lang="fr">Canalisation véhiculant des eaux usées</rdfs:comment>
+        <rdfs:label xml:lang="fr">Canalisation eaux usées</rdfs:label>
+        <rdfs:label xml:lang="en">Wastewater conduit</rdfs:label>
+        <rdfs:seeAlso xml:lang="fr">Géostandard Réseaux d’adduction d’eau potable et d’assainissement (RAEPA) v1.2
+https://www.geoinformations.developpement-durable.gouv.fr/geostandard-reseaux-d-adduction-d-eau-potable-et-d-a3674.html</rdfs:seeAlso>
+    </owl:Class>
+    
+
+
+    <!-- http://sewernet.hsm.umontpellier.fr/SewerNet#WastewaterNetwork -->
+
+    <owl:Class rdf:about="http://sewernet.hsm.umontpellier.fr/SewerNet#WastewaterNetwork">
+        <rdfs:subClassOf rdf:resource="http://sewernet.hsm.umontpellier.fr/SewerNet#Network"/>
+        <rdfs:comment xml:lang="fr">Réseau de collecte de seules eaux usées</rdfs:comment>
+        <rdfs:comment xml:lang="en">Wastewater collection network</rdfs:comment>
+        <rdfs:label xml:lang="fr">Réseau eaux usées</rdfs:label>
+        <rdfs:label xml:lang="en">Wastewater network</rdfs:label>
+        <rdfs:seeAlso xml:lang="fr">Géostandard Réseaux d’adduction d’eau potable et d’assainissement (RAEPA) v1.2
+https://www.geoinformations.developpement-durable.gouv.fr/geostandard-reseaux-d-adduction-d-eau-potable-et-d-a3674.html</rdfs:seeAlso>
+    </owl:Class>
+    
+
+
+    <!-- http://sewernet.hsm.umontpellier.fr/SewerNet#XCoordinate -->
+
+    <owl:Class rdf:about="http://sewernet.hsm.umontpellier.fr/SewerNet#XCoordinate">
+        <rdfs:subClassOf rdf:resource="http://sewernet.hsm.umontpellier.fr/SewerNet#Coordinate"/>
+        <rdfs:comment xml:lang="fr">Coordonnée X Lambert 93 (en mètres)</rdfs:comment>
+        <rdfs:comment xml:lang="en">X coordinate in Lambert 93 (in meters)</rdfs:comment>
+        <rdfs:label xml:lang="fr">Coordonnée X</rdfs:label>
+        <rdfs:label xml:lang="en">X Coordinate</rdfs:label>
+        <rdfs:seeAlso xml:lang="fr">Géostandard Réseaux d’adduction d’eau potable et d’assainissement (RAEPA) v1.2
+https://www.geoinformations.developpement-durable.gouv.fr/geostandard-reseaux-d-adduction-d-eau-potable-et-d-a3674.html</rdfs:seeAlso>
+    </owl:Class>
+    
+
+
+    <!-- http://sewernet.hsm.umontpellier.fr/SewerNet#YCoordinate -->
+
+    <owl:Class rdf:about="http://sewernet.hsm.umontpellier.fr/SewerNet#YCoordinate">
+        <rdfs:subClassOf rdf:resource="http://sewernet.hsm.umontpellier.fr/SewerNet#Coordinate"/>
+        <rdfs:comment xml:lang="fr">Coordonnée Y Lambert 93 (en mètres)</rdfs:comment>
+        <rdfs:comment xml:lang="en">Y coordinate in Lambert 93 (in meters)</rdfs:comment>
+        <rdfs:label xml:lang="fr">Coordonnée Y</rdfs:label>
+        <rdfs:label xml:lang="en">Y Coordinate</rdfs:label>
+        <rdfs:seeAlso xml:lang="fr">Géostandard Réseaux d’adduction d’eau potable et d’assainissement (RAEPA) v1.2
+https://www.geoinformations.developpement-durable.gouv.fr/geostandard-reseaux-d-adduction-d-eau-potable-et-d-a3674.html</rdfs:seeAlso>
+    </owl:Class>
+    
+
+
+    <!-- http://www.loa-cnr.it/ontologies/DOLCE-Lite.owl#accomplishment -->
+
+    <owl:Class rdf:about="http://www.loa-cnr.it/ontologies/DOLCE-Lite.owl#accomplishment"/>
+    
+
+
+    <!-- http://www.loa-cnr.it/ontologies/DOLCE-Lite.owl#achievement -->
+
+    <owl:Class rdf:about="http://www.loa-cnr.it/ontologies/DOLCE-Lite.owl#achievement"/>
+    
+
+
+    <!-- http://www.loa-cnr.it/ontologies/DOLCE-Lite.owl#amount-of-matter -->
+
+    <owl:Class rdf:about="http://www.loa-cnr.it/ontologies/DOLCE-Lite.owl#amount-of-matter"/>
+    
+
+
+    <!-- http://www.loa-cnr.it/ontologies/DOLCE-Lite.owl#feature -->
+
+    <owl:Class rdf:about="http://www.loa-cnr.it/ontologies/DOLCE-Lite.owl#feature"/>
+    
+
+
+    <!-- http://www.loa-cnr.it/ontologies/DOLCE-Lite.owl#non-physical-object -->
+
+    <owl:Class rdf:about="http://www.loa-cnr.it/ontologies/DOLCE-Lite.owl#non-physical-object"/>
+    
+
+
+    <!-- http://www.loa-cnr.it/ontologies/DOLCE-Lite.owl#physical-object -->
+
+    <owl:Class rdf:about="http://www.loa-cnr.it/ontologies/DOLCE-Lite.owl#physical-object"/>
+    
+
+
+    <!-- http://www.loa-cnr.it/ontologies/DOLCE-Lite.owl#physical-quality -->
+
+    <owl:Class rdf:about="http://www.loa-cnr.it/ontologies/DOLCE-Lite.owl#physical-quality"/>
+    
+
+
+    <!-- http://www.loa-cnr.it/ontologies/DOLCE-Lite.owl#quality -->
+
+    <owl:Class rdf:about="http://www.loa-cnr.it/ontologies/DOLCE-Lite.owl#quality"/>
+    
+
+
+    <!-- http://www.loa-cnr.it/ontologies/DOLCE-Lite.owl#space-region -->
+
+    <owl:Class rdf:about="http://www.loa-cnr.it/ontologies/DOLCE-Lite.owl#space-region"/>
+    
+
+
+    <!-- http://www.loa-cnr.it/ontologies/DOLCE-Lite.owl#spatial-location_q -->
+
+    <owl:Class rdf:about="http://www.loa-cnr.it/ontologies/DOLCE-Lite.owl#spatial-location_q"/>
+    
+
+
+    <!-- http://www.loa-cnr.it/ontologies/DOLCE-Lite.owl#state -->
+
+    <owl:Class rdf:about="http://www.loa-cnr.it/ontologies/DOLCE-Lite.owl#state"/>
+    
+
+
+    <!-- http://www.loa-cnr.it/ontologies/DOLCE-Lite.owl#temporal-quality -->
+
+    <owl:Class rdf:about="http://www.loa-cnr.it/ontologies/DOLCE-Lite.owl#temporal-quality"/>
+    
+
+
+    <!-- http://www.w3.org/2006/time#DateTimeInterval -->
+
+    <owl:Class rdf:about="http://www.w3.org/2006/time#DateTimeInterval">
+        <rdfs:subClassOf rdf:resource="http://www.w3.org/2006/time#ProperInterval"/>
+        <rdfs:comment xml:lang="es">&apos;intervalo de fecha-hora&apos; es una subclase de &apos;intervalo propio&apos;, definida utilizando el multi-elemento &apos;descripción de fecha-hora&apos;.</rdfs:comment>
+        <rdfs:comment xml:lang="en">DateTimeInterval is a subclass of ProperInterval, defined using the multi-element DateTimeDescription.</rdfs:comment>
+        <rdfs:label xml:lang="en">Date-time interval</rdfs:label>
+        <rdfs:label xml:lang="es">intervalo de fecha-hora</rdfs:label>
+        <skos:definition xml:lang="es">&apos;intervalo de fecha-hora&apos; es una subclase de &apos;intervalo propio&apos;, definida utilizando el multi-elemento &apos;descripción de fecha-hora&apos;.</skos:definition>
+        <skos:definition xml:lang="en">DateTimeInterval is a subclass of ProperInterval, defined using the multi-element DateTimeDescription.</skos:definition>
+        <skos:note xml:lang="es">&apos;intervalo de fecha-hora&apos; se puede utilizar sólo para un intervalo cuyos límites coinciden con un elemento de fecha-hora alineados con el calendario y la zona horaria indicados. Por ejemplo, aunque ambos tienen una duración de un día, el intervalo de 24 horas que empieza en la media noche del comienzo del 8 mayo en Europa Central se puede expresar como un &apos;intervalo de fecha-hora&apos;, el intervalo de 24 horas que empieza a las 1:30pm no.</skos:note>
+        <skos:note xml:lang="en">:DateTimeInterval can only be used for an interval whose limits coincide with a date-time element aligned to the calendar and timezone indicated. For example, while both have a duration of one day, the 24-hour interval beginning at midnight at the beginning of 8 May in Central Europe can be expressed as a :DateTimeInterval, but the 24-hour interval starting at 1:30pm cannot.</skos:note>
+    </owl:Class>
+    
+
+
+    <!-- http://www.w3.org/2006/time#Duration -->
+
+    <owl:Class rdf:about="http://www.w3.org/2006/time#Duration">
+        <rdfs:subClassOf rdf:resource="http://www.w3.org/2006/time#TemporalDuration"/>
+        <rdfs:comment xml:lang="es">Duración de una extensión temporal expresada como un número escalado por una unidad temporal.</rdfs:comment>
+        <rdfs:comment xml:lang="en">Duration of a temporal extent expressed as a number scaled by a temporal unit</rdfs:comment>
+        <rdfs:label xml:lang="en">Time duration</rdfs:label>
+        <rdfs:label>duración de tiempo</rdfs:label>
+        <skos:definition xml:lang="es">Duración de una extensión temporal expresada como un número escalado por una unidad temporal.</skos:definition>
+        <skos:definition xml:lang="en">Duration of a temporal extent expressed as a number scaled by a temporal unit</skos:definition>
+        <skos:note xml:lang="es">Alternativa a &apos;descripción de tiempo&apos; para proporcionar descripción soporte a una duración temporal diferente a utilizar un sistema de calendario/reloj.</skos:note>
+        <skos:note xml:lang="en">Alternative to time:DurationDescription to support description of a temporal duration other than using a calendar/clock system.</skos:note>
+    </owl:Class>
+    
+
+
+    <!-- http://www.w3.org/2006/time#DurationDescription -->
+
+    <owl:Class rdf:about="http://www.w3.org/2006/time#DurationDescription">
+        <rdfs:subClassOf rdf:resource="http://www.w3.org/2006/time#GeneralDurationDescription"/>
+        <rdfs:comment xml:lang="es">Descripción de extensión temporal estructurada con valores separados para los distintos elementos de un sistema de horario-calendario. El sistema de referencia temporal se fija al calendario gregoriano, y el intervalo de cada una de las propiedades numéricas se restringe a xsd:decimal.</rdfs:comment>
+        <rdfs:comment xml:lang="en">Description of temporal extent structured with separate values for the various elements of a calendar-clock system. The temporal reference system is fixed to Gregorian Calendar, and the range of each of the numeric properties is restricted to xsd:decimal</rdfs:comment>
+        <rdfs:label xml:lang="en">Duration description</rdfs:label>
+        <rdfs:label xml:lang="es">descripción de duración</rdfs:label>
+        <skos:definition xml:lang="es">Descripción de extensión temporal estructurada con valores separados para los distintos elementos de un sistema de horario-calendario. El sistema de referencia temporal se fija al calendario gregoriano, y el intervalo de cada una de las propiedades numéricas se restringe a xsd:decimal.</skos:definition>
+        <skos:definition xml:lang="en">Description of temporal extent structured with separate values for the various elements of a calendar-clock system. The temporal reference system is fixed to Gregorian Calendar, and the range of each of the numeric properties is restricted to xsd:decimal</skos:definition>
+        <skos:note xml:lang="es">En el calendario gregoriano la longitud de los meses no es fija. Por lo tanto, un valor como &quot;2,5 meses&quot; no se puede comparar exactamente con una duración similar expresada en términos de semanas o días.</skos:note>
+        <skos:note xml:lang="en">In the Gregorian calendar the length of the month is not fixed. Therefore, a value like &quot;2.5 months&quot; cannot be exactly compared with a similar duration expressed in terms of weeks or days.</skos:note>
+    </owl:Class>
+    
+
+
+    <!-- http://www.w3.org/2006/time#GeneralDurationDescription -->
+
+    <owl:Class rdf:about="http://www.w3.org/2006/time#GeneralDurationDescription">
+        <rdfs:subClassOf rdf:resource="http://www.w3.org/2006/time#TemporalDuration"/>
+        <rdfs:comment xml:lang="es">Descripción de extensión temporal estructurada con valores separados para los distintos elementos de un sistema de horario-calendario.</rdfs:comment>
+        <rdfs:comment xml:lang="en">Description of temporal extent structured with separate values for the various elements of a calendar-clock system.</rdfs:comment>
+        <rdfs:label xml:lang="en">Generalized duration description</rdfs:label>
+        <rdfs:label xml:lang="es">descripción de duración generalizada</rdfs:label>
+        <skos:definition xml:lang="es">Descripción de extensión temporal estructurada con valores separados para los distintos elementos de un sistema de horario-calendario.</skos:definition>
+        <skos:definition xml:lang="en">Description of temporal extent structured with separate values for the various elements of a calendar-clock system.</skos:definition>
+        <skos:note xml:lang="es">La extensión de una duración de tiempo expresada como una &apos;descripción de duración general&apos; depende del Sistema de Referencia Temporal. En algunos calendarios la longitud de la semana o del mes no es constante a lo largo del año. Por tanto, un valor como &quot;25 meses&quot; puede no ser necesariamente ser comparado con un duración similar expresada en términos de semanas o días. Cuando se consideran calendarios que no están basados en el movimiento de la Tierra, se deben tomar incluso más precauciones en la comparación de duraciones.</skos:note>
+        <skos:note xml:lang="en">The extent of a time duration expressed as a GeneralDurationDescription depends on the Temporal Reference System. In some calendars the length of the week or month is not constant within the year. Therefore, a value like &quot;2.5 months&quot; may not necessarily be exactly compared with a similar duration expressed in terms of weeks or days. When non-earth-based calendars are considered even more care must be taken in comparing durations.</skos:note>
+    </owl:Class>
+    
+
+
+    <!-- http://www.w3.org/2006/time#Instant -->
+
+    <owl:Class rdf:about="http://www.w3.org/2006/time#Instant">
+        <rdfs:subClassOf rdf:resource="http://www.w3.org/2006/time#TemporalEntity"/>
+        <owl:disjointWith rdf:resource="http://www.w3.org/2006/time#ProperInterval"/>
+        <rdfs:comment xml:lang="en">A temporal entity with zero extent or duration</rdfs:comment>
+        <rdfs:comment xml:lang="es">Una entidad temporal con una extensión o duración cero.</rdfs:comment>
+        <rdfs:label xml:lang="en">Time instant</rdfs:label>
+        <rdfs:label xml:lang="es">instante de tiempo.</rdfs:label>
+        <skos:definition xml:lang="en">A temporal entity with zero extent or duration</skos:definition>
+        <skos:definition xml:lang="es">Una entidad temporal con una extensión o duración cero.</skos:definition>
+    </owl:Class>
+    
+
+
+    <!-- http://www.w3.org/2006/time#Interval -->
+
+    <owl:Class rdf:about="http://www.w3.org/2006/time#Interval">
+        <rdfs:subClassOf rdf:resource="http://www.w3.org/2006/time#TemporalEntity"/>
+        <rdfs:comment xml:lang="en">A temporal entity with an extent or duration</rdfs:comment>
+        <rdfs:comment xml:lang="es">Una entidad temporal con una extensión o duración.</rdfs:comment>
+        <rdfs:label xml:lang="en">Time interval</rdfs:label>
+        <rdfs:label xml:lang="es">intervalo de tiempo</rdfs:label>
+        <skos:definition xml:lang="en">A temporal entity with an extent or duration</skos:definition>
+        <skos:definition xml:lang="es">Una entidad temporal con una extensión o duración.</skos:definition>
+    </owl:Class>
+    
+
+
+    <!-- http://www.w3.org/2006/time#ProperInterval -->
+
+    <owl:Class rdf:about="http://www.w3.org/2006/time#ProperInterval">
+        <rdfs:subClassOf rdf:resource="http://www.w3.org/2006/time#Interval"/>
+        <rdfs:comment xml:lang="en">A temporal entity with non-zero extent or duration, i.e. for which the value of the beginning and end are different</rdfs:comment>
+        <rdfs:comment xml:lang="es">Una entidad temporal con extensión o duración distinta de cero, es decir, para la cual los valores de principio y fin del intervalo son diferentes.</rdfs:comment>
+        <rdfs:label xml:lang="en">Proper interval</rdfs:label>
+        <rdfs:label xml:lang="es">intervalo propio</rdfs:label>
+        <skos:definition xml:lang="en">A temporal entity with non-zero extent or duration, i.e. for which the value of the beginning and end are different</skos:definition>
+        <skos:definition xml:lang="es">Una entidad temporal con extensión o duración distinta de cero, es decir, para la cual los valores de principio y fin del intervalo son diferentes.</skos:definition>
+    </owl:Class>
+    
+
+
+    <!-- http://www.w3.org/2006/time#TemporalDuration -->
+
+    <owl:Class rdf:about="http://www.w3.org/2006/time#TemporalDuration">
+        <rdfs:comment xml:lang="es">Extensión de tiempo; duración de un intervalo de tiempo independiente de su posición de inicio particular.</rdfs:comment>
+        <rdfs:comment xml:lang="en">Time extent; duration of a time interval separate from its particular start position</rdfs:comment>
+        <rdfs:label xml:lang="en">Temporal duration</rdfs:label>
+        <rdfs:label xml:lang="es">duración temporal</rdfs:label>
+        <skos:definition xml:lang="es">Extensión de tiempo; duración de un intervalo de tiempo independiente de su posición de inicio particular.</skos:definition>
+        <skos:definition xml:lang="en">Time extent; duration of a time interval separate from its particular start position</skos:definition>
+    </owl:Class>
+    
+
+
+    <!-- http://www.w3.org/2006/time#TemporalEntity -->
+
+    <owl:Class rdf:about="http://www.w3.org/2006/time#TemporalEntity">
+        <owl:equivalentClass>
+            <owl:Class>
+                <owl:unionOf rdf:parseType="Collection">
+                    <rdf:Description rdf:about="http://www.w3.org/2006/time#Instant"/>
+                    <rdf:Description rdf:about="http://www.w3.org/2006/time#Interval"/>
+                </owl:unionOf>
+            </owl:Class>
+        </owl:equivalentClass>
+        <rdfs:subClassOf rdf:resource="http://www.w3.org/2002/07/owl#Thing"/>
+        <rdfs:subClassOf>
+            <owl:Restriction>
+                <owl:onProperty rdf:resource="http://www.w3.org/2006/time#hasTemporalDuration"/>
+                <owl:someValuesFrom rdf:resource="http://www.w3.org/2006/time#TemporalDuration"/>
+            </owl:Restriction>
+        </rdfs:subClassOf>
+        <rdfs:comment xml:lang="en">A temporal interval or instant.</rdfs:comment>
+        <rdfs:comment xml:lang="es">Un intervalo temporal o un instante.</rdfs:comment>
+        <rdfs:label xml:lang="en">Temporal entity</rdfs:label>
+        <rdfs:label xml:lang="es">entidad temporal</rdfs:label>
+        <skos:definition xml:lang="en">A temporal interval or instant.</skos:definition>
+        <skos:definition xml:lang="es">Un intervalo temporal o un instante.</skos:definition>
+    </owl:Class>
+    
+
+
+    <!-- http://www.w3.org/2006/time#TemporalUnit -->
+
+    <owl:Class rdf:about="http://www.w3.org/2006/time#TemporalUnit">
+        <rdfs:subClassOf rdf:resource="http://www.w3.org/2006/time#TemporalDuration"/>
+        <rdfs:comment xml:lang="en">A standard duration, which provides a scale factor for a time extent, or the granularity or precision for a time position.</rdfs:comment>
+        <rdfs:comment xml:lang="es">Una duración estándar, que proporciona un factor de escala para una extensión de tiempo, o la granularidad o precisión para una posición de tiempo.</rdfs:comment>
+        <rdfs:label xml:lang="en">Temporal unit</rdfs:label>
+        <rdfs:label xml:lang="es">unidad de tiempo</rdfs:label>
+        <skos:changeNote xml:lang="en">Remove enumeration from definition, in order to allow other units to be used when required in other coordinate systems. 
+NOTE: existing units are still present as members of the class, but the class membership is now open. 
+
+In the original OWL-Time the following constraint appeared: 
+  owl:oneOf (
+      time:unitSecond
+      time:unitMinute
+      time:unitHour
+      time:unitDay
+      time:unitWeek
+      time:unitMonth
+      time:unitYear
+    ) ;</skos:changeNote>
+        <skos:definition xml:lang="en">A standard duration, which provides a scale factor for a time extent, or the granularity or precision for a time position.</skos:definition>
+        <skos:definition xml:lang="es">Una duración estándar, que proporciona un factor de escala para una extensión de tiempo, o la granularidad o precisión para una posición de tiempo.</skos:definition>
+        <skos:note xml:lang="es">La pertenencia de la clase &apos;unidad de tiempo&apos; está abierta, para permitir otras unidades de tiempo utilizadas en algunas aplicaciones técnicas (por ejemplo, millones de años o el mes Baha&apos;i).</skos:note>
+        <skos:note xml:lang="en">Membership of the class TemporalUnit is open, to allow for other temporal units used in some technical applications (e.g. millions of years, Baha&apos;i month).</skos:note>
+    </owl:Class>
+    
+
+
+    <!-- http://www.w3.org/2006/time#Year -->
+
+    <owl:Class rdf:about="http://www.w3.org/2006/time#Year">
+        <rdfs:subClassOf rdf:resource="http://www.w3.org/2006/time#DurationDescription"/>
+    </owl:Class>
+    
+
+
+    <!-- 
+    ///////////////////////////////////////////////////////////////////////////////////////
+    //
+    // Individuals
+    //
+    ///////////////////////////////////////////////////////////////////////////////////////
+     -->
+
+    
+
+
+    <!-- http://www.w3.org/2006/time#unitDay -->
+
+    <owl:NamedIndividual rdf:about="http://www.w3.org/2006/time#unitDay">
+        <rdf:type rdf:resource="http://www.w3.org/2006/time#TemporalUnit"/>
+    </owl:NamedIndividual>
+    
+
+
+    <!-- http://www.w3.org/2006/time#unitHour -->
+
+    <owl:NamedIndividual rdf:about="http://www.w3.org/2006/time#unitHour">
+        <rdf:type rdf:resource="http://www.w3.org/2006/time#TemporalUnit"/>
+    </owl:NamedIndividual>
+    
+
+
+    <!-- http://www.w3.org/2006/time#unitMinute -->
+
+    <owl:NamedIndividual rdf:about="http://www.w3.org/2006/time#unitMinute">
+        <rdf:type rdf:resource="http://www.w3.org/2006/time#TemporalUnit"/>
+    </owl:NamedIndividual>
+    
+
+
+    <!-- http://www.w3.org/2006/time#unitMonth -->
+
+    <owl:NamedIndividual rdf:about="http://www.w3.org/2006/time#unitMonth">
+        <rdf:type rdf:resource="http://www.w3.org/2006/time#TemporalUnit"/>
+    </owl:NamedIndividual>
+    
+
+
+    <!-- http://www.w3.org/2006/time#unitSecond -->
+
+    <owl:NamedIndividual rdf:about="http://www.w3.org/2006/time#unitSecond">
+        <rdf:type rdf:resource="http://www.w3.org/2006/time#TemporalUnit"/>
+    </owl:NamedIndividual>
+    
+
+
+    <!-- http://www.w3.org/2006/time#unitWeek -->
+
+    <owl:NamedIndividual rdf:about="http://www.w3.org/2006/time#unitWeek">
+        <rdf:type rdf:resource="http://www.w3.org/2006/time#TemporalUnit"/>
+    </owl:NamedIndividual>
+    
+
+
+    <!-- http://www.w3.org/2006/time#unitYear -->
+
+    <owl:NamedIndividual rdf:about="http://www.w3.org/2006/time#unitYear">
+        <rdf:type rdf:resource="http://www.w3.org/2006/time#TemporalUnit"/>
+    </owl:NamedIndividual>
+    
+
+
+    <!-- 
+    ///////////////////////////////////////////////////////////////////////////////////////
+    //
+    // General axioms
+    //
+    ///////////////////////////////////////////////////////////////////////////////////////
+     -->
+
+    <rdf:Description>
+        <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#AllDisjointClasses"/>
+        <owl:members rdf:parseType="Collection">
+            <rdf:Description rdf:about="http://sewernet.hsm.umontpellier.fr/SewerNet#AirValve"/>
+            <rdf:Description rdf:about="http://sewernet.hsm.umontpellier.fr/SewerNet#ConnectionPoint"/>
+            <rdf:Description rdf:about="http://sewernet.hsm.umontpellier.fr/SewerNet#Flowmeter"/>
+            <rdf:Description rdf:about="http://sewernet.hsm.umontpellier.fr/SewerNet#Valve"/>
+        </owl:members>
+    </rdf:Description>
+    <rdf:Description>
+        <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#AllDisjointClasses"/>
+        <owl:members rdf:parseType="Collection">
+            <rdf:Description rdf:about="http://sewernet.hsm.umontpellier.fr/SewerNet#Cement"/>
+            <rdf:Description rdf:about="http://sewernet.hsm.umontpellier.fr/SewerNet#Concrete"/>
+            <rdf:Description rdf:about="http://sewernet.hsm.umontpellier.fr/SewerNet#Glass"/>
+            <rdf:Description rdf:about="http://sewernet.hsm.umontpellier.fr/SewerNet#Masonry"/>
+            <rdf:Description rdf:about="http://sewernet.hsm.umontpellier.fr/SewerNet#Metallic"/>
+            <rdf:Description rdf:about="http://sewernet.hsm.umontpellier.fr/SewerNet#NaturalStone"/>
+            <rdf:Description rdf:about="http://sewernet.hsm.umontpellier.fr/SewerNet#Plastic"/>
+        </owl:members>
+    </rdf:Description>
+    <rdf:Description>
+        <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#AllDisjointClasses"/>
+        <owl:members rdf:parseType="Collection">
+            <rdf:Description rdf:about="http://sewernet.hsm.umontpellier.fr/SewerNet#CombinedConduit"/>
+            <rdf:Description rdf:about="http://sewernet.hsm.umontpellier.fr/SewerNet#StormwaterConduit"/>
+            <rdf:Description rdf:about="http://sewernet.hsm.umontpellier.fr/SewerNet#WastewaterConduit"/>
+        </owl:members>
+    </rdf:Description>
+    <rdf:Description>
+        <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#AllDisjointClasses"/>
+        <owl:members rdf:parseType="Collection">
+            <rdf:Description rdf:about="http://sewernet.hsm.umontpellier.fr/SewerNet#CombinedNetwork"/>
+            <rdf:Description rdf:about="http://sewernet.hsm.umontpellier.fr/SewerNet#StormwaterNetwork"/>
+            <rdf:Description rdf:about="http://sewernet.hsm.umontpellier.fr/SewerNet#WastewaterNetwork"/>
+        </owl:members>
+    </rdf:Description>
+    <rdf:Description>
+        <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#AllDisjointClasses"/>
+        <owl:members rdf:parseType="Collection">
+            <rdf:Description rdf:about="http://sewernet.hsm.umontpellier.fr/SewerNet#DischargeStructure"/>
+            <rdf:Description rdf:about="http://sewernet.hsm.umontpellier.fr/SewerNet#Inlet"/>
+            <rdf:Description rdf:about="http://sewernet.hsm.umontpellier.fr/SewerNet#Manhole"/>
+            <rdf:Description rdf:about="http://sewernet.hsm.umontpellier.fr/SewerNet#PumpingStation"/>
+            <rdf:Description rdf:about="http://sewernet.hsm.umontpellier.fr/SewerNet#RetentionBasin"/>
+            <rdf:Description rdf:about="http://sewernet.hsm.umontpellier.fr/SewerNet#StormOverflow"/>
+            <rdf:Description rdf:about="http://sewernet.hsm.umontpellier.fr/SewerNet#TreatmentPlant"/>
+        </owl:members>
+    </rdf:Description>
+    <rdf:Description>
+        <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#AllDisjointClasses"/>
+        <owl:members rdf:parseType="Collection">
+            <rdf:Description rdf:about="http://sewernet.hsm.umontpellier.fr/SewerNet#ForceMain"/>
+            <rdf:Description rdf:about="http://sewernet.hsm.umontpellier.fr/SewerNet#Gravity"/>
+            <rdf:Description rdf:about="http://sewernet.hsm.umontpellier.fr/SewerNet#Vacuum"/>
+        </owl:members>
+    </rdf:Description>
+</rdf:RDF>
+
+
+
+<!-- Generated by the OWL API (version 4.5.29.2024-05-13T12:11:03Z) https://github.com/owlcs/owlapi -->
+

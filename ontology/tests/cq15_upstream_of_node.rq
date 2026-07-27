@@ -1,0 +1,8 @@
+# cq: "What network elements are (transitively) upstream of the pumping station?"
+# expect: rows >= 2
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# conveysFrom = inverse of the transitive conveysTo, seeded by node/conduit
+# incidence — so this reaches the whole upstream sub-tree, not just neighbours.
+SELECT ?upstream WHERE {
+  wf:swPs1 wf:conveysFrom ?upstream .
+}

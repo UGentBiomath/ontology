@@ -86,7 +86,26 @@ flowsheet topology*, and WaterFRAME must **bridge those models to real sensor/ob
 
 ## Phase 3 — Decision-gated external adoptions (all **Tier-2: vendor + self-host** under `/ontology/imports/`; clear the gate BEFORE starting each)
 - [ ] **SAREF4WATR** — read ETSI Software License terms → vendor → adapt device/network terms
-- [ ] **SewerNet** — decide import-vs-borrow-terms; if import, build **DOLCE↔BFO bridge** (DOLCE-Lite, won't merge cleanly); CC-BY attribution
+- [x] **SewerNet** — **DECIDED (2026-07-24): borrow concepts, home-grown BFO version (strategy C)**, not import.
+      SewerNet commits to DOLCE-Lite; cross-foundational bridging into BFO is the collapse case Khan & Keet
+      document (foundational disjointness → unsatisfiable classes, 85 alignments → 43 mappings). So: read
+      SewerNet for modelling ideas, declare native `wf:` sewer terms under BFO parents, no `owl:imports` of
+      DOLCE. Drop to a narrow bridge module (strategy B) *only* at a data-exchange boundary if SewerNet-tagged
+      data ever needs ingesting. CC-BY attribution still required (concept reuse).
+      **LANDED (2026-07-24, both gates green):**
+      - `domain/sewer.ttl` — **full re-grounding of all ~90 SewerNet v1.1 classes** under BFO parents (imports
+        `core/system.ttl` only, zero DOLCE). Backbone: `SewerNetwork ⊑ wf:System`; NetworkElement/Node/Conduit/
+        Structure/Apparatus ⊑ material entity; SewerWater/Material ⊑ material entity; qualities/status/defects ⊑
+        quality; ConduitCategory ⊑ role, ConduitFunction ⊑ function; Inspection/Incident/Repair ⊑ process.
+        **Directed flow topology** = `hasUpstreamNode`/`hasDownstreamNode` seeding a transitive `conveysTo`/
+        `conveysFrom`, so "all elements upstream of X" is a reasoner query.
+      - `bridges/sewernet.ttl` — **standalone, NOT imported by index.ttl**. SKOS `closeMatch`/`broadMatch` only
+        (annotation props) → loading it adds zero logical axioms, so it can never import DOLCE disjointness. The
+        strategy-B data-exchange crosswalk.
+      - 7 CQs cq14–cq20 (topology reachability, subclass inference, occurrent↔element, negative disjoint-water
+        check) + `tests/instances_sewer.ttl`. **20/20 CQs pass; HermiT: consistent, 0 unsatisfiable.**
+      - **Deferred integrations (noted, routed not duplicated):** QUDT quantity-kind+unit on the quality classes
+        (Phase 1 QUDT); geometry classes `skos:closeMatch` GeoSPARQL (Phase 4); social-object roles → agents module.
 - [ ] **Math-model layer** — evaluate OntoCAPE vs **WRC** vs **Preisig**, pick one; source working OntoCAPE copy (official URL dead)
 - [ ] **OntoAgent / OntoDerivation** — vendor from GitHub (web URLs 403); decide reuse depth
 - [ ] **Hydrography** — vendor HY_Features snapshot, or fall back to WHOW/ENVO

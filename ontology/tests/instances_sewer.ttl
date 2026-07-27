@@ -1,0 +1,43 @@
+@prefix obo:  <http://purl.obolibrary.org/obo/> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#> .
+
+# Test ABox for domain/sewer.ttl — makes the sewer-network CQs answerable.
+# A small combined network, flow left→right:
+#   Inlet ─swC1─► Manhole ─swC2─► PumpingStation ─swC3─► DischargeStructure
+# Plus a stray stormwater conduit (swCS) to exercise the negative CQ.
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology/tests/instances_sewer.ttl>
+    a owl:Ontology ;
+    rdfs:comment "Test instances for the Sewer-network module."@en .
+
+wf:swNet1 a wf:CombinedNetwork .
+
+# Nodes (all structures), each part of the network.
+wf:swInlet1 a wf:Inlet          ; obo:BFO_0000050 wf:swNet1 .
+wf:swMh1    a wf:Manhole         ; obo:BFO_0000050 wf:swNet1 .
+wf:swPs1    a wf:PumpingStation  ; obo:BFO_0000050 wf:swNet1 .
+wf:swOut1   a wf:DischargeStructure ; obo:BFO_0000050 wf:swNet1 .
+
+# Conduits and their directed incidence to nodes.
+wf:swC1 a wf:Pipe ; obo:BFO_0000050 wf:swNet1 ;
+    wf:hasUpstreamNode wf:swInlet1 ; wf:hasDownstreamNode wf:swMh1 ;
+    wf:conveys wf:swW1 ; wf:hasCategory wf:swCatC .
+wf:swC2 a wf:Pipe ; obo:BFO_0000050 wf:swNet1 ;
+    wf:hasUpstreamNode wf:swMh1 ; wf:hasDownstreamNode wf:swPs1 ;
+    wf:hasDefect wf:swD1 .
+wf:swC3 a wf:Pipe ; obo:BFO_0000050 wf:swNet1 ;
+    wf:hasUpstreamNode wf:swPs1 ; wf:hasDownstreamNode wf:swOut1 .
+
+# A stormwater conduit conveying stormwater runoff (never sanitary — CQ20).
+wf:swCS a wf:Pipe ; obo:BFO_0000050 wf:swNet1 ;
+    wf:hasCategory wf:swCatS ; wf:conveys wf:swWS .
+
+# Water portions, categories, defect, inspection event.
+wf:swW1   a wf:CombinedWastewater .
+wf:swWS   a wf:StormwaterRunoff .
+wf:swCatC a wf:CombinedConduit .
+wf:swCatS a wf:StormwaterConduit .
+wf:swD1   a wf:Crack .
+wf:swInsp1 a wf:Inspection ; wf:targets wf:swC1 .

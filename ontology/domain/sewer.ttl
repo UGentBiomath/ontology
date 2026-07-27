@@ -1,0 +1,479 @@
+@prefix obo:  <http://purl.obolibrary.org/obo/> .
+@prefix dc:   <http://purl.org/dc/terms/> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix geo:  <http://www.opengis.net/ont/geosparql#> .
+@prefix wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#> .
+
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology/domain/sewer.ttl>
+    a owl:Ontology ;
+    owl:imports <https://ugentbiomath.github.io/WaterFRAME/ontology/core/system.ttl> ;
+    dc:title "waterFRAME: Sewer-network module"@en ;
+    dc:creator "Jean-David Therrien" ;
+    rdfs:comment "A native, BFO-2020-grounded model of the structure and functioning of wastewater/stormwater collection networks. Concepts are borrowed from SewerNet v1.1 (Haydar, Chahinian & Keet, CC-BY 4.0) but re-grounded under BFO parents"@en ;
+    rdfs:seeAlso <http://sewernet.hsm.umontpellier.fr/SewerNet#> .
+
+## ─────────────────────────────────────────────────────────────────────────
+## Reused BFO / RO / IAO terms 
+## ─────────────────────────────────────────────────────────────────────────
+
+obo:IAO_0000115 a owl:AnnotationProperty ; rdfs:label "definition"@en ;
+    rdfs:isDefinedBy <http://purl.obolibrary.org/obo/iao.owl> .
+
+obo:BFO_0000040 a owl:Class ; rdfs:label "material entity"@en ;
+    rdfs:isDefinedBy <http://purl.obolibrary.org/obo/bfo.owl> .
+obo:BFO_0000030 a owl:Class ; rdfs:subClassOf obo:BFO_0000040 ; rdfs:label "object"@en ;
+    rdfs:isDefinedBy <http://purl.obolibrary.org/obo/bfo.owl> .
+obo:BFO_0000027 a owl:Class ; rdfs:subClassOf obo:BFO_0000040 ; rdfs:label "object aggregate"@en ;
+    rdfs:isDefinedBy <http://purl.obolibrary.org/obo/bfo.owl> .
+obo:BFO_0000024 a owl:Class ; rdfs:subClassOf obo:BFO_0000040 ; rdfs:label "fiat object part"@en ;
+    rdfs:isDefinedBy <http://purl.obolibrary.org/obo/bfo.owl> .
+obo:BFO_0000019 a owl:Class ; rdfs:label "quality"@en ;
+    rdfs:isDefinedBy <http://purl.obolibrary.org/obo/bfo.owl> .
+obo:BFO_0000017 a owl:Class ; rdfs:label "realizable entity"@en ;
+    rdfs:isDefinedBy <http://purl.obolibrary.org/obo/bfo.owl> .
+obo:BFO_0000023 a owl:Class ; rdfs:subClassOf obo:BFO_0000017 ; rdfs:label "role"@en ;
+    rdfs:isDefinedBy <http://purl.obolibrary.org/obo/bfo.owl> .
+obo:BFO_0000034 a owl:Class ; rdfs:subClassOf obo:BFO_0000017 ; rdfs:label "function"@en ;
+    rdfs:isDefinedBy <http://purl.obolibrary.org/obo/bfo.owl> .
+obo:BFO_0000015 a owl:Class ; rdfs:label "process"@en ;
+    rdfs:isDefinedBy <http://purl.obolibrary.org/obo/bfo.owl> .
+obo:BFO_0000006 a owl:Class ; rdfs:label "spatial region"@en ;
+    rdfs:isDefinedBy <http://purl.obolibrary.org/obo/bfo.owl> .
+
+## part of / has part (transitive) and participation — declared in core/system.ttl,
+## restated here as stubs for standalone reading (idempotent on merge).
+obo:BFO_0000050 a owl:ObjectProperty, owl:TransitiveProperty ;
+    owl:inverseOf obo:BFO_0000051 ; rdfs:label "part of"@en ;
+    rdfs:isDefinedBy <http://purl.obolibrary.org/obo/bfo.owl> .
+obo:BFO_0000051 a owl:ObjectProperty, owl:TransitiveProperty ; rdfs:label "has part"@en ;
+    rdfs:isDefinedBy <http://purl.obolibrary.org/obo/bfo.owl> .
+obo:BFO_0000057 a owl:ObjectProperty ; rdfs:label "has participant"@en ;
+    rdfs:isDefinedBy <http://purl.obolibrary.org/obo/bfo.owl> .
+
+## RO inheres-in / bearer-of — the specifically-dependent-continuant ↔ bearer link.
+obo:RO_0000052 a owl:ObjectProperty ; owl:inverseOf obo:RO_0000053 ;
+    rdfs:label "inheres in"@en ; rdfs:isDefinedBy <http://purl.obolibrary.org/obo/ro.owl> .
+obo:RO_0000053 a owl:ObjectProperty ; rdfs:label "bearer of"@en ;
+    rdfs:isDefinedBy <http://purl.obolibrary.org/obo/ro.owl> .
+
+## ─────────────────────────────────────────────────────────────────────────
+## Physical backbone — the network and its elements (BFO material entities)
+## ─────────────────────────────────────────────────────────────────────────
+
+wf:SewerNetwork
+    a owl:Class ;
+    rdfs:subClassOf wf:System ;                            # our System = BFO object aggregate
+    rdfs:label "Sewer network"@en ;
+    obo:IAO_0000115 "A sewer network is a system of network elements that together collect and convey wastewater and/or stormwater."@en ;
+    rdfs:comment "Re-grounds SewerNet:Network under wf:System."@en .
+
+wf:CombinedNetwork   a owl:Class ; rdfs:subClassOf wf:SewerNetwork ;
+    rdfs:label "Combined network"@en ;
+    obo:IAO_0000115 "A combined network is a sewer network that conveys sanitary wastewater and stormwater together in the same conduits."@en .
+wf:WastewaterNetwork a owl:Class ; rdfs:subClassOf wf:SewerNetwork ;
+    rdfs:label "Wastewater network"@en ;
+    obo:IAO_0000115 "A wastewater network is a sewer network that is dedicated to sanitary wastewater in a system separate from stormwater."@en .
+wf:StormwaterNetwork a owl:Class ; rdfs:subClassOf wf:SewerNetwork ;
+    rdfs:label "Stormwater network"@en ;
+    obo:IAO_0000115 "A stormwater network is a sewer network that is dedicated to stormwater runoff in a system separate from sanitary wastewater."@en .
+
+wf:NetworkElement
+    a owl:Class ;
+    rdfs:subClassOf obo:BFO_0000040 ;                      # material entity
+    rdfs:subClassOf [ a owl:Restriction ;                  # every element is part of
+        owl:onProperty obo:BFO_0000050 ;                   # some sewer network
+        owl:someValuesFrom wf:SewerNetwork ] ;
+    rdfs:label "Network element"@en ;
+    obo:IAO_0000115 "A network element is a material entity that is part of a sewer network and provides a function of interest to it."@en ;
+    rdfs:comment "Re-grounds SewerNet:NetworkElement."@en .
+
+wf:Conduit
+    a owl:Class ;
+    rdfs:subClassOf wf:NetworkElement ;
+    rdfs:label "Conduit"@en ;
+    obo:IAO_0000115 "A conduit is a network element that conveys flow between two nodes along a line of pipe segments sharing identical physical characteristics (diameter, material…)."@en .
+wf:Pipe    a owl:Class ; rdfs:subClassOf wf:Conduit ;
+    rdfs:label "Pipe"@en ;
+    obo:IAO_0000115 "A pipe is a conduit that transports flow through a closed cross-section."@en .
+wf:Channel a owl:Class ; rdfs:subClassOf wf:Conduit ;
+    rdfs:label "Channel"@en ;
+    obo:IAO_0000115 "A channel is a conduit that directs flow through an open cross-section."@en .
+
+wf:Node
+    a owl:Class ;
+    rdfs:subClassOf wf:NetworkElement ;
+    rdfs:label "Node"@en ;
+    obo:IAO_0000115 "A node is a network element that sits at a junction or endpoint of conduits, realized as either an apparatus or a structure."@en .
+
+wf:Structure
+    a owl:Class ;
+    rdfs:subClassOf wf:Node ;
+    rdfs:label "Structure"@en ;
+    obo:IAO_0000115 "A structure is a node at which a masonry or equivalent construction is located, which may house collective sewerage apparatus."@en .
+wf:Manhole          a owl:Class ; rdfs:subClassOf wf:Structure ;
+    rdfs:label "Manhole"@en ;
+    obo:IAO_0000115 "A manhole is a structure that gives inspection access to the network through a slab-covered well."@en .
+wf:PumpingStation   a owl:Class ; rdfs:subClassOf wf:Structure ;
+    rdfs:label "Pumping station"@en ;
+    obo:IAO_0000115 "A pumping station is a structure that lifts wastewater and/or stormwater by pumping."@en .
+wf:StormOverflow    a owl:Class ; rdfs:subClassOf wf:Structure ;
+    rdfs:label "Storm overflow"@en ;
+    obo:IAO_0000115 "A storm overflow is a structure that discharges the overflow of a combined conduit to a receiving environment (a combined-sewer overflow)."@en .
+wf:Inlet            a owl:Class ; rdfs:subClassOf wf:Structure ;
+    rdfs:label "Inlet"@en ;
+    obo:IAO_0000115 "An inlet is a structure that collects surface runoff and discharges it into the sewer."@en .
+wf:DischargeStructure a owl:Class ; rdfs:subClassOf wf:Structure ;
+    rdfs:label "Discharge structure"@en ;
+    obo:IAO_0000115 "A discharge structure is a structure that discharges wastewater or stormwater to the natural environment as an outfall."@en .
+wf:RetentionBasin   a owl:Class ; rdfs:subClassOf wf:Structure ;
+    rdfs:label "Retention basin"@en ;
+    obo:IAO_0000115 "A retention basin is a structure that stores wastewater and/or stormwater."@en .
+wf:TreatmentPlant   a owl:Class ; rdfs:subClassOf wf:Structure ;
+    rdfs:label "Treatment plant"@en ;
+    obo:IAO_0000115 "A treatment plant is a structure that terminates the network and treats the wastewater it receives."@en ;
+    rdfs:comment "The plant's internal process model lives in core/process.ttl; here it is a network node."@en .
+
+wf:Apparatus
+    a owl:Class ;
+    rdfs:subClassOf wf:Node ;
+    rdfs:label "Apparatus"@en ;
+    obo:IAO_0000115 "An apparatus is a node at which equipment and its casing (valve + valve box, connection perforation…) is positioned, whether or not housed in a structure."@en .
+wf:Valve          a owl:Class ; rdfs:subClassOf wf:Apparatus ;
+    rdfs:label "Valve"@en ;
+    obo:IAO_0000115 "A valve is an apparatus that controls flow."@en .
+wf:AirValve       a owl:Class ; rdfs:subClassOf wf:Apparatus ;
+    rdfs:label "Air valve"@en ;
+    obo:IAO_0000115 "An air valve is an apparatus that releases air from or admits air to a conduit."@en .
+wf:Flowmeter      a owl:Class ; rdfs:subClassOf wf:Apparatus ;
+    rdfs:label "Flowmeter"@en ;
+    obo:IAO_0000115 "A flowmeter is an apparatus that measures flow on the network."@en .
+wf:ConnectionPoint a owl:Class ; rdfs:subClassOf wf:Apparatus ;
+    rdfs:label "Connection point"@en ;
+    obo:IAO_0000115 "A connection point is an apparatus that branches an individual connection onto a conduit."@en .
+
+## Fiat parts of elements (SewerNet:NetworkElementPart)
+wf:NetworkElementPart
+    a owl:Class ; rdfs:subClassOf obo:BFO_0000024 ;        # fiat object part
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty obo:BFO_0000050 ;
+        owl:someValuesFrom wf:NetworkElement ] ;
+    rdfs:label "Network element part"@en ;
+    obo:IAO_0000115 "A network element part is a fiat object part of a conduit or node (a conduit extremity, a manhole cover)."@en .
+wf:ConduitPoint a owl:Class ; rdfs:subClassOf wf:NetworkElementPart ;
+    rdfs:label "Conduit point"@en ;
+    obo:IAO_0000115 "A conduit point is a network element part that is a distinguished point on a conduit."@en .
+wf:UpstreamConduitExtremity   a owl:Class ; rdfs:subClassOf wf:ConduitPoint ;
+    rdfs:label "Upstream conduit extremity"@en ;
+    obo:IAO_0000115 "An upstream conduit extremity is a conduit point that is the starting (inflow) point of a conduit."@en .
+wf:DownstreamConduitExtremity a owl:Class ; rdfs:subClassOf wf:ConduitPoint ;
+    rdfs:label "Downstream conduit extremity"@en ;
+    obo:IAO_0000115 "A downstream conduit extremity is a conduit point that is the terminal (outflow) point of a conduit."@en .
+wf:ManholeCover a owl:Class ; rdfs:subClassOf wf:NetworkElementPart ;
+    rdfs:label "Manhole cover"@en ;
+    obo:IAO_0000115 "A manhole cover is a network element part that is the removable cover of a manhole."@en .
+
+## ─────────────────────────────────────────────────────────────────────────
+## What flows — sewer water and construction materials (BFO material entities)
+## ─────────────────────────────────────────────────────────────────────────
+
+wf:SewerWater
+    a owl:Class ; rdfs:subClassOf obo:BFO_0000040 ;        # material entity (portion of matter)
+    rdfs:label "Sewer water"@en ;
+    obo:IAO_0000115 "Sewer water is a material entity — a portion of water — that is conveyed by a sewer network and classified by type."@en .
+wf:SanitaryWastewater a owl:Class ; rdfs:subClassOf wf:SewerWater ;
+    rdfs:label "Sanitary wastewater"@en ;
+    obo:IAO_0000115 "Sanitary wastewater is sewer water that consists of domestic or industrial foul wastewater."@en .
+wf:StormwaterRunoff   a owl:Class ; rdfs:subClassOf wf:SewerWater ;
+    rdfs:label "Stormwater runoff"@en ;
+    obo:IAO_0000115 "Stormwater runoff is sewer water that consists of surface runoff collected by the network."@en .
+wf:CombinedWastewater a owl:Class ; rdfs:subClassOf wf:SewerWater ;
+    rdfs:label "Combined wastewater"@en ;
+    obo:IAO_0000115 "Combined wastewater is sewer water that consists of mixed sanitary wastewater and stormwater."@en .
+wf:ReclaimedWater     a owl:Class ; rdfs:subClassOf wf:SewerWater ;
+    rdfs:label "Reclaimed water"@en ;
+    obo:IAO_0000115 "Reclaimed water is sewer water that has been treated for reuse."@en .
+
+[] a owl:AllDisjointClasses ;
+   owl:members ( wf:SanitaryWastewater wf:StormwaterRunoff wf:CombinedWastewater wf:ReclaimedWater ) .
+
+wf:Material
+    a owl:Class ; rdfs:subClassOf obo:BFO_0000040 ;        # amount of matter → material entity
+    rdfs:label "Material"@en ;
+    obo:IAO_0000115 "A material is a material entity that a network element is constructed from."@en .
+wf:Cement      a owl:Class ; rdfs:subClassOf wf:Material ; rdfs:label "Cement"@en ;
+    obo:IAO_0000115 "Cement is a material that binds aggregates into concrete or mortar."@en .
+wf:Concrete    a owl:Class ; rdfs:subClassOf wf:Material ; rdfs:label "Concrete"@en ;
+    obo:IAO_0000115 "Concrete is a material that consists of cement, aggregate, and water cured into a solid mass."@en .
+wf:Glass       a owl:Class ; rdfs:subClassOf wf:Material ; rdfs:label "Glass"@en ;
+    obo:IAO_0000115 "Glass is a material that consists of a hard, brittle amorphous solid."@en .
+wf:Masonry     a owl:Class ; rdfs:subClassOf wf:Material ; rdfs:label "Masonry"@en ;
+    obo:IAO_0000115 "Masonry is a material that consists of units bonded together with mortar."@en .
+wf:Metallic    a owl:Class ; rdfs:subClassOf wf:Material ; rdfs:label "Metallic"@en ;
+    obo:IAO_0000115 "Metallic is a material that consists of metal."@en .
+wf:NaturalStone a owl:Class ; rdfs:subClassOf wf:Material ; rdfs:label "Natural stone"@en ;
+    obo:IAO_0000115 "Natural stone is a material that consists of quarried rock."@en .
+wf:Plastic     a owl:Class ; rdfs:subClassOf wf:Material ; rdfs:label "Plastic"@en ;
+    obo:IAO_0000115 "Plastic is a material that consists of a synthetic polymer."@en .
+
+## ─────────────────────────────────────────────────────────────────────────
+## Qualities (BFO quality) — physical properties, condition, status, defects
+## Each carries a QUDT quantity-kind + unit once the QUDT import lands (Phase 1).
+## ─────────────────────────────────────────────────────────────────────────
+
+wf:NetworkQuality a owl:Class ; rdfs:subClassOf obo:BFO_0000019 ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty obo:RO_0000052 ;
+        owl:someValuesFrom wf:NetworkElement ] ;
+    rdfs:label "Network quality"@en ;
+    obo:IAO_0000115 "A network quality is a quality that inheres in a network element."@en .
+wf:Diameter    a owl:Class ; rdfs:subClassOf wf:NetworkQuality ; rdfs:label "Diameter"@en ;
+    obo:IAO_0000115 "A diameter is a network quality that is the width of a conduit's circular cross-section."@en .
+wf:Length      a owl:Class ; rdfs:subClassOf wf:NetworkQuality ; rdfs:label "Length"@en ;
+    obo:IAO_0000115 "A length is a network quality that is the longitudinal extent of a network element."@en .
+wf:Slope       a owl:Class ; rdfs:subClassOf wf:NetworkQuality ; rdfs:label "Slope"@en ;
+    obo:IAO_0000115 "A slope is a network quality that is the gradient of a conduit along its length."@en .
+wf:Shape       a owl:Class ; rdfs:subClassOf wf:NetworkQuality ; rdfs:label "Shape"@en ;
+    obo:IAO_0000115 "A shape is a network quality that is the cross-sectional profile of a conduit."@en .
+wf:Volume      a owl:Class ; rdfs:subClassOf wf:NetworkQuality ; rdfs:label "Volume"@en ;
+    obo:IAO_0000115 "A volume is a network quality that is the capacity of a network element."@en .
+wf:Dimension   a owl:Class ; rdfs:subClassOf wf:NetworkQuality ; rdfs:label "Dimension"@en ;
+    obo:IAO_0000115 "A dimension is a network quality that is a measured spatial extent of a network element."@en .
+wf:FlowDirection a owl:Class ; rdfs:subClassOf wf:NetworkQuality ; rdfs:label "Flow direction"@en ;
+    obo:IAO_0000115 "A flow direction is a network quality that is the orientation in which a conduit conveys flow."@en .
+wf:Elevation   a owl:Class ; rdfs:subClassOf wf:NetworkQuality ; rdfs:label "Elevation"@en ;
+    obo:IAO_0000115 "An elevation is a network quality that is the height of a point on a network element above a datum."@en .
+wf:InvertElevation a owl:Class ; rdfs:subClassOf wf:Elevation ; rdfs:label "Invert elevation"@en ;
+    obo:IAO_0000115 "An invert elevation is an elevation measured at the lowest interior point of a conduit or structure."@en .
+wf:RimElevation    a owl:Class ; rdfs:subClassOf wf:Elevation ; rdfs:label "Rim elevation"@en ;
+    obo:IAO_0000115 "A rim elevation is an elevation measured at the rim of a structure."@en .
+wf:GeolocationQuality a owl:Class ; rdfs:subClassOf obo:BFO_0000019 ;
+    rdfs:label "Geolocation quality"@en ;
+    obo:IAO_0000115 "A geolocation quality is a quality that is the accuracy of a recorded geolocation."@en .
+wf:GeolocationQualityXY a owl:Class ; rdfs:subClassOf wf:GeolocationQuality ; rdfs:label "Geolocation quality XY"@en ;
+    obo:IAO_0000115 "A geolocation quality XY is a geolocation quality that is the accuracy of a recorded horizontal position."@en .
+wf:GeolocationQualityZ  a owl:Class ; rdfs:subClassOf wf:GeolocationQuality ; rdfs:label "Geolocation quality Z"@en ;
+    obo:IAO_0000115 "A geolocation quality Z is a geolocation quality that is the accuracy of a recorded vertical position."@en .
+
+wf:ConduitCirculationMode a owl:Class ; rdfs:subClassOf obo:BFO_0000019 ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty obo:RO_0000052 ;
+        owl:someValuesFrom wf:Conduit ] ;
+    rdfs:label "Conduit circulation mode"@en ;
+    obo:IAO_0000115 "A conduit circulation mode is a quality that inheres in a conduit and characterizes the regime by which fluid moves through it."@en .
+wf:Gravity   a owl:Class ; rdfs:subClassOf wf:ConduitCirculationMode ; rdfs:label "Gravity"@en ;
+    obo:IAO_0000115 "Gravity is a conduit circulation mode in which flow moves by gravity down a slope."@en .
+wf:ForceMain a owl:Class ; rdfs:subClassOf wf:ConduitCirculationMode ; rdfs:label "Force main"@en ;
+    obo:IAO_0000115 "Force main is a conduit circulation mode in which flow is driven under pressure by pumping."@en .
+wf:Vacuum    a owl:Class ; rdfs:subClassOf wf:ConduitCirculationMode ; rdfs:label "Vacuum"@en ;
+    obo:IAO_0000115 "Vacuum is a conduit circulation mode in which flow is drawn by negative pressure."@en .
+# NOTE (JD) Should the Conduit Circulation modes be named individuals or stay classes but be made disjoint?
+
+wf:UtilityObjectStatus a owl:Class ; rdfs:subClassOf obo:BFO_0000019 ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty obo:RO_0000052 ;
+        owl:someValuesFrom wf:NetworkElement ] ;
+    rdfs:label "Utility object status"@en ;
+    obo:IAO_0000115 "A utility object status is a quality that inheres in a network element and characterizes its operational state at a time."@en .
+wf:Functional       a owl:Class ; rdfs:subClassOf wf:UtilityObjectStatus ; rdfs:label "Functional"@en ;
+    obo:IAO_0000115 "Functional is a utility object status in which the element is in service and operating."@en .
+wf:Decommissioned   a owl:Class ; rdfs:subClassOf wf:UtilityObjectStatus ; rdfs:label "Decommissioned"@en ;
+    obo:IAO_0000115 "Decommissioned is a utility object status in which the element has been permanently retired from service."@en .
+wf:Disused          a owl:Class ; rdfs:subClassOf wf:UtilityObjectStatus ; rdfs:label "Disused"@en ;
+    obo:IAO_0000115 "Disused is a utility object status in which the element is no longer in use but has not been removed."@en .
+wf:Projected        a owl:Class ; rdfs:subClassOf wf:UtilityObjectStatus ; rdfs:label "Projected"@en ;
+    obo:IAO_0000115 "Projected is a utility object status in which the element is planned but not yet built."@en .
+wf:UnderConstruction a owl:Class ; rdfs:subClassOf wf:UtilityObjectStatus ; rdfs:label "Under construction"@en ;
+    obo:IAO_0000115 "Under construction is a utility object status in which the element is being built."@en .
+
+wf:ConduitDefect a owl:Class ; rdfs:subClassOf obo:BFO_0000019 ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty obo:RO_0000052 ;
+        owl:someValuesFrom wf:Conduit ] ;
+    rdfs:label "Conduit defect"@en ;
+    obo:IAO_0000115 "A conduit defect is a quality that inheres in a conduit and may require repair."@en .
+wf:Crack               a owl:Class ; rdfs:subClassOf wf:ConduitDefect ; rdfs:label "Crack"@en ;
+    obo:IAO_0000115 "A crack is a conduit defect that is a narrow fracture in the conduit wall."@en .
+wf:Hole                a owl:Class ; rdfs:subClassOf wf:ConduitDefect ; rdfs:label "Hole"@en ;
+    obo:IAO_0000115 "A hole is a conduit defect that is an opening through the conduit wall."@en .
+wf:Dislocation         a owl:Class ; rdfs:subClassOf wf:ConduitDefect ; rdfs:label "Dislocation"@en ;
+    obo:IAO_0000115 "A dislocation is a conduit defect in which conduit segments are displaced relative to one another."@en .
+wf:DefectiveJoint      a owl:Class ; rdfs:subClassOf wf:ConduitDefect ; rdfs:label "Defective joint"@en ;
+    obo:IAO_0000115 "A defective joint is a conduit defect that is a failure at a joint between segments."@en .
+wf:LongitudinalBreakage a owl:Class ; rdfs:subClassOf wf:ConduitDefect ; rdfs:label "Longitudinal breakage"@en ;
+    obo:IAO_0000115 "A longitudinal breakage is a conduit defect that is a break running along the conduit's length."@en .
+wf:NetBreakage         a owl:Class ; rdfs:subClassOf wf:ConduitDefect ; rdfs:label "Net breakage"@en ;
+    obo:IAO_0000115 "A net breakage is a conduit defect that is a fragmentation of the conduit wall into pieces."@en .
+
+## ─────────────────────────────────────────────────────────────────────────
+## Categories & functions (BFO realizable entities borne by conduits)
+## ─────────────────────────────────────────────────────────────────────────
+
+wf:ConduitCategory a owl:Class ; rdfs:subClassOf obo:BFO_0000023 ;   # role
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty obo:RO_0000052 ;
+        owl:someValuesFrom wf:Conduit ] ;
+    rdfs:label "Conduit category"@en ;
+    obo:IAO_0000115 "A conduit category is a role that a conduit bears according to the nature of the water it conveys (contrast the water portion itself, wf:SewerWater)."@en .
+wf:CombinedConduit   a owl:Class ; rdfs:subClassOf wf:ConduitCategory ; rdfs:label "Combined conduit"@en ;
+    obo:IAO_0000115 "A combined conduit is a conduit category borne by a conduit that conveys combined wastewater."@en .
+wf:StormwaterConduit a owl:Class ; rdfs:subClassOf wf:ConduitCategory ; rdfs:label "Stormwater conduit"@en ;
+    obo:IAO_0000115 "A stormwater conduit is a conduit category borne by a conduit that conveys stormwater runoff."@en .
+wf:WastewaterConduit a owl:Class ; rdfs:subClassOf wf:ConduitCategory ; rdfs:label "Wastewater conduit"@en ;
+    obo:IAO_0000115 "A wastewater conduit is a conduit category borne by a conduit that conveys sanitary wastewater."@en .
+
+wf:ConduitFunction a owl:Class ; rdfs:subClassOf obo:BFO_0000034 ;   # function
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty obo:RO_0000052 ;
+        owl:someValuesFrom wf:Conduit ] ;
+    rdfs:label "Conduit function"@en ;
+    obo:IAO_0000115 "A conduit function is a function that a conduit bears within the network."@en .
+wf:Collection a owl:Class ; rdfs:subClassOf wf:ConduitFunction ; rdfs:label "Collection"@en ;
+    obo:IAO_0000115 "Collection is a conduit function that is realized in gathering wastewater or stormwater from its sources."@en .
+wf:Transport  a owl:Class ; rdfs:subClassOf wf:ConduitFunction ; rdfs:label "Transport"@en ;
+    obo:IAO_0000115 "Transport is a conduit function that is realized in carrying flow between parts of the network."@en .
+
+## ─────────────────────────────────────────────────────────────────────────
+## Occurrents — network life-cycle events (BFO process)
+## ─────────────────────────────────────────────────────────────────────────
+
+wf:NetworkEvent a owl:Class ; rdfs:subClassOf obo:BFO_0000015 ;      # process
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty obo:BFO_0000057 ;
+        owl:someValuesFrom wf:NetworkElement ] ;
+    rdfs:label "Network event"@en ;
+    obo:IAO_0000115 "A network event is a process that has a network element as participant."@en .
+wf:Inspection  a owl:Class ; rdfs:subClassOf wf:NetworkEvent ;
+    rdfs:label "Inspection"@en ;
+    obo:IAO_0000115 "An inspection is a network event that examines or monitors conduits and equipment."@en .
+wf:Maintenance a owl:Class ; rdfs:subClassOf wf:NetworkEvent ;
+    rdfs:label "Maintenance"@en ;
+    obo:IAO_0000115 "Maintenance is a network event that maintains or restores a network element (replacement, repair, rehabilitation)."@en .
+wf:Repair      a owl:Class ; rdfs:subClassOf wf:NetworkEvent ;
+    rdfs:label "Repair"@en ;
+    obo:IAO_0000115 "A repair is a network event that is carried out following a failure of the network."@en .
+wf:Incident    a owl:Class ; rdfs:subClassOf wf:NetworkEvent ;
+    rdfs:label "Incident"@en ;
+    obo:IAO_0000115 "An incident is a network event that affects conduits or equipment outside human control (leak, overflow, failure)."@en .
+wf:Geolocation a owl:Class ; rdfs:subClassOf wf:NetworkEvent ;
+    rdfs:label "Geolocation"@en ;
+    obo:IAO_0000115 "A geolocation is a network event that records an element's spatial location."@en .
+
+## ─────────────────────────────────────────────────────────────────────────
+## Spatial (BFO spatial region) — routed to GeoSPARQL via skos:closeMatch
+## rather than duplicating GeoSPARQL geometry (Phase 4 module owns the detail).
+## ─────────────────────────────────────────────────────────────────────────
+
+wf:Geometry a owl:Class ; rdfs:subClassOf obo:BFO_0000006 ;
+    skos:closeMatch geo:Geometry ;
+    rdfs:label "Geometry"@en ;
+    obo:IAO_0000115 "A geometry is a spatial region that is the spatial extent of a network element."@en ;
+    rdfs:comment "Bridges to GeoSPARQL geo:Geometry."@en .
+wf:Coordinate  a owl:Class ; rdfs:subClassOf obo:BFO_0000006 ; rdfs:label "Coordinate"@en ;
+    obo:IAO_0000115 "A coordinate is a spatial region that locates a point along one axis."@en .
+wf:XCoordinate a owl:Class ; rdfs:subClassOf wf:Coordinate ; rdfs:label "X coordinate"@en ;
+    obo:IAO_0000115 "An X coordinate is a coordinate that locates a point along the X axis."@en .
+wf:YCoordinate a owl:Class ; rdfs:subClassOf wf:Coordinate ; rdfs:label "Y coordinate"@en ;
+    obo:IAO_0000115 "A Y coordinate is a coordinate that locates a point along the Y axis."@en .
+
+## ─────────────────────────────────────────────────────────────────────────
+## Agent roles (BFO role) — stubs routed to the future agents module.
+## ─────────────────────────────────────────────────────────────────────────
+
+wf:SewerAgentRole a owl:Class ; rdfs:subClassOf obo:BFO_0000023 ;    # role
+    rdfs:label "Sewer agent role"@en ;
+    obo:IAO_0000115 "A sewer agent role is a role that a person or organization bears with respect to the network."@en ;
+    rdfs:comment "Placeholder pending the agents module — re-grounds SewerNet:SocialObject."@en .
+wf:Operator      a owl:Class ; rdfs:subClassOf wf:SewerAgentRole ; rdfs:label "Operator"@en ;
+    obo:IAO_0000115 "An operator is a sewer agent role borne by a party that runs and maintains the network."@en .
+wf:ProjectOwner  a owl:Class ; rdfs:subClassOf wf:SewerAgentRole ; rdfs:label "Project owner"@en ;
+    obo:IAO_0000115 "A project owner is a sewer agent role borne by a party that commissions and owns network works."@en .
+wf:AttributeAuthor a owl:Class ; rdfs:subClassOf wf:SewerAgentRole ; rdfs:label "Attribute author"@en ;
+    obo:IAO_0000115 "An attribute author is a sewer agent role borne by a party that records data about a network element."@en .
+
+## ─────────────────────────────────────────────────────────────────────────
+## Disjointness of the main sibling sets (lets the reasoner catch clashes)
+## ─────────────────────────────────────────────────────────────────────────
+
+[] a owl:AllDisjointClasses ; owl:members ( wf:Node wf:Conduit ) .
+[] a owl:AllDisjointClasses ; owl:members ( wf:Structure wf:Apparatus ) .
+[] a owl:AllDisjointClasses ; owl:members ( wf:Pipe wf:Channel ) .
+[] a owl:AllDisjointClasses ; owl:members ( wf:CombinedNetwork wf:WastewaterNetwork wf:StormwaterNetwork ) .
+
+## ─────────────────────────────────────────────────────────────────────────
+## Object properties — directed flow topology + attribute links
+## ─────────────────────────────────────────────────────────────────────────
+
+## Topology: a conduit's incidence to its two bounding nodes, directed by flow.
+wf:hasUpstreamNode a owl:ObjectProperty ;
+    owl:inverseOf wf:isUpstreamNodeOf ;
+    rdfs:domain wf:Conduit ; rdfs:range wf:Node ;
+    rdfs:label "has upstream node"@en ;
+    rdfs:comment "Relates a conduit to the node at its upstream (inflow) end."@en .
+wf:isUpstreamNodeOf a owl:ObjectProperty ;
+    rdfs:subPropertyOf wf:conveysTo ;                      # node → conduit it feeds
+    rdfs:domain wf:Node ; rdfs:range wf:Conduit ;
+    rdfs:label "is upstream node of"@en .
+
+wf:hasDownstreamNode a owl:ObjectProperty ;
+    rdfs:subPropertyOf wf:conveysTo ;                      # conduit → node it feeds
+    owl:inverseOf wf:isDownstreamNodeOf ;
+    rdfs:domain wf:Conduit ; rdfs:range wf:Node ;
+    rdfs:label "has downstream node"@en ;
+    rdfs:comment "Relates a conduit to the node at its downstream (outflow) end."@en .
+wf:isDownstreamNodeOf a owl:ObjectProperty ;
+    rdfs:domain wf:Node ; rdfs:range wf:Conduit ;
+    rdfs:label "is downstream node of"@en .
+
+## Reachability: transitive closure of adjacency in the flow direction. Seeded by
+## the two subproperties above (node→conduit→node→…), so "everything upstream of X"
+## is wf:conveysFrom* from X — a reasoner query, not hand-maintained edges.
+wf:conveysTo a owl:ObjectProperty, owl:TransitiveProperty ;
+    owl:inverseOf wf:conveysFrom ;
+    rdfs:domain wf:NetworkElement ; rdfs:range wf:NetworkElement ;
+    rdfs:label "conveys to"@en ;
+    rdfs:comment "Relates a network element to one reachable downstream of it in the flow direction (transitive)."@en .
+wf:conveysFrom a owl:ObjectProperty, owl:TransitiveProperty ;
+    rdfs:domain wf:NetworkElement ; rdfs:range wf:NetworkElement ;
+    rdfs:label "conveys from"@en ;
+    rdfs:comment "Inverse of conveysTo: relates an element to one upstream of it."@en .
+
+## What a conduit conveys (a portion of sewer water).
+wf:conveys a owl:ObjectProperty ;
+    owl:inverseOf wf:conveyedBy ;
+    rdfs:domain wf:Conduit ; rdfs:range wf:SewerWater ;
+    rdfs:label "conveys"@en ;
+    rdfs:comment "Relates a conduit to a portion of sewer water flowing through it."@en .
+wf:conveyedBy a owl:ObjectProperty ;
+    rdfs:domain wf:SewerWater ; rdfs:range wf:Conduit ;
+    rdfs:label "conveyed by"@en .
+
+## Element ↔ its fiat parts (extremities, covers).
+wf:hasElementPart a owl:ObjectProperty ;
+    rdfs:subPropertyOf obo:BFO_0000051 ;                   # has part
+    rdfs:domain wf:NetworkElement ; rdfs:range wf:NetworkElementPart ;
+    rdfs:label "has element part"@en .
+
+## Element made of a material.
+wf:madeOf a owl:ObjectProperty ;
+    rdfs:domain wf:NetworkElement ; rdfs:range wf:Material ;
+    rdfs:label "made of"@en ;
+    rdfs:comment "Relates a network element to the material it is constructed from."@en .
+
+## Bearer-of links for the realizable/quality attributes (⊑ bearer of).
+wf:hasCategory a owl:ObjectProperty ; rdfs:subPropertyOf obo:RO_0000053 ;
+    rdfs:domain wf:Conduit ; rdfs:range wf:ConduitCategory ;
+    rdfs:label "has category"@en .
+wf:hasConduitFunction a owl:ObjectProperty ; rdfs:subPropertyOf obo:RO_0000053 ;
+    rdfs:domain wf:Conduit ; rdfs:range wf:ConduitFunction ;
+    rdfs:label "has conduit function"@en .
+wf:hasCirculationMode a owl:ObjectProperty ; rdfs:subPropertyOf obo:RO_0000053 ;
+    rdfs:domain wf:Conduit ; rdfs:range wf:ConduitCirculationMode ;
+    rdfs:label "has circulation mode"@en .
+wf:hasStatus a owl:ObjectProperty ; rdfs:subPropertyOf obo:RO_0000053 ;
+    rdfs:domain wf:NetworkElement ; rdfs:range wf:UtilityObjectStatus ;
+    rdfs:label "has status"@en .
+wf:hasDefect a owl:ObjectProperty ; rdfs:subPropertyOf obo:RO_0000053 ;
+    rdfs:domain wf:Conduit ; rdfs:range wf:ConduitDefect ;
+    rdfs:label "has defect"@en .
+
+## An event's target element (⊑ has participant).
+wf:targets a owl:ObjectProperty ; rdfs:subPropertyOf obo:BFO_0000057 ;
+    rdfs:domain wf:NetworkEvent ; rdfs:range wf:NetworkElement ;
+    rdfs:label "targets"@en ;
+    rdfs:comment "Relates a network event to the element it is carried out on / affects."@en .

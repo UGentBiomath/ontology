@@ -13,6 +13,12 @@
     dc:creator "Jean-David Therrien" ;
     rdfs:comment "The native, BFO-grounded core that mathematical models of treatment plants, drinking-water plants and sewer networks hang off. A ConversionProcess (nitrification, hydrolysis, precipitation) transforms constituents; a StateVariable is the modelled quantity (concentration, flow) that inheres in a material entity and that a mass/energy balance solves for. No external ontology supplies this content — it is WaterFRAME's own contribution to the modelling axis."@en .
 
+## Metadata vocabulary used in this file's own header. OWL 2 DL wants every
+## annotation property declared inside the closure that uses it, and a module
+## is its own closure when read standalone — so each declares its own.
+dc:title a owl:AnnotationProperty .
+dc:creator a owl:AnnotationProperty .
+
 ## Reused BFO / RO terms (stub-declared so this module reads standalone even
 ## against a classes-only BFO; the full BFO import refines them).
 ## obo:BFO_0000015 process, obo:BFO_0000019 quality, obo:BFO_0000040 material entity.
@@ -59,6 +65,23 @@ wf:BiologicalConversionProcess
     rdfs:label "Biological conversion process"@en ;
     rdfs:comment "A conversion process mediated by micro-organisms — growth, decay, hydrolysis, nitrification, denitrification. What a biokinetic model (ASM1, ASM2d, ADM1) is about."@en .
 
+## The two mechanism families the conversion/transport pair was missing. Together
+## with wf:ConversionProcess and wf:HydraulicTransportProcess these are the four
+## *effects on a stream* a treatment unit can have — the mechanism axis that
+## domain/treatment.ttl cross-cuts with the objective (function) axis.
+
+wf:SeparationProcess
+    a owl:Class ;
+    rdfs:subClassOf obo:BFO_0000015 ;                      # process
+    rdfs:label "Separation process"@en ;
+    rdfs:comment "A process that splits one water matrix into two streams of different composition without transforming any constituent — settling, flotation, filtration, membrane rejection, screening. What leaves is what came in, differently distributed; contrast wf:ConversionProcess, where a constituent becomes another."@en .
+
+wf:MassTransferProcess
+    a owl:Class ;
+    rdfs:subClassOf obo:BFO_0000015 ;                      # process
+    rdfs:label "Mass transfer process"@en ;
+    rdfs:comment "A process that moves a constituent across a phase boundary while leaving its chemical identity intact — adsorption onto carbon, ion exchange, gas–liquid transfer, stripping. Between separation and conversion: one phase gains what the other loses."@en .
+
 wf:HydraulicTransportProcess
     a owl:Class ;
     rdfs:subClassOf obo:BFO_0000015 ;                      # process
@@ -67,13 +90,13 @@ wf:HydraulicTransportProcess
 
 wf:GasLiquidTransferProcess
     a owl:Class ;
-    rdfs:subClassOf obo:BFO_0000015 ;                      # process
+    rdfs:subClassOf wf:MassTransferProcess ;
     rdfs:label "Gas–liquid transfer process"@en ;
     rdfs:comment "Transfer of a constituent across a gas–liquid interface — oxygen dissolution under aeration, CO2 or CH4 stripping. What a mass-transfer model (two-film) is about. A unit that enacts one of these is 'aerated' in the modeller's sense."@en .
 
 wf:SedimentationProcess
     a owl:Class ;
-    rdfs:subClassOf obo:BFO_0000015 ;                      # process
+    rdfs:subClassOf wf:SeparationProcess ;
     rdfs:label "Sedimentation process"@en ;
     rdfs:comment "Gravity separation of suspended solids from a water matrix — settling, thickening, compression. What a settling model (Takács, Bürger–Diehl) is about."@en .
 

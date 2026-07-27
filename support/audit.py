@@ -161,8 +161,10 @@ def audit(ontology, data, shapes, queries, infer, out) -> bool:
 
     shacl_ok, shacl_text = True, ""
     if shapes:
+        # shapes may be several files (one per module); merge them into one graph
+        sg = load_graph(_as_list(shapes), infer=False)
         shacl_ok, _, shacl_text = pyshacl.validate(
-            g, shacl_graph=str(shapes), inference="none", advanced=True)
+            g, shacl_graph=sg, inference="none", advanced=True)
 
     cqs = run_cqs(g, queries) if queries else []
     quality = run_quality(g)
@@ -218,7 +220,7 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--ontology", type=Path, nargs="+")
     ap.add_argument("--data", type=Path, nargs="+")
-    ap.add_argument("--shapes", type=Path)
+    ap.add_argument("--shapes", type=Path, nargs="+")
     ap.add_argument("--queries", type=Path)
     ap.add_argument("--no-infer", action="store_true")
     ap.add_argument("-o", "--out")

@@ -45,6 +45,10 @@ flowsheet topology*, and WaterFRAME must **bridge those models to real sensor/ob
 - **Landed on branch (skeletal, both gates green):** `core/process.ttl` (ConversionProcess,
   StateVariable, consumes/produces, has-state-variable) and `bridges/observation.ttl` (SOSA-core stubs
   BFO-aligned + `wf:constrains` = hasFeatureOfInterest ∘ hasStateVariable). 13/13 CQs (cq07–cq13).
+- **Modelling axis completed** by `core/model.ttl` (2026-07-27) — mathematical models as information
+  content entities *about* processes, composed by BFO parthood, coupled by first-class CBIM interfaces.
+  This is what the BFO decision was for: the quality/ICE split is what lets a sensor reading, a modelled
+  state and a coupling coefficient all refer to one quality of one bearer. 29/29 CQs.
 
 ---
 
@@ -106,7 +110,31 @@ flowsheet topology*, and WaterFRAME must **bridge those models to real sensor/ob
         check) + `tests/instances_sewer.ttl`. **20/20 CQs pass; HermiT: consistent, 0 unsatisfiable.**
       - **Deferred integrations (noted, routed not duplicated):** QUDT quantity-kind+unit on the quality classes
         (Phase 1 QUDT); geometry classes `skos:closeMatch` GeoSPARQL (Phase 4); social-object roles → agents module.
-- [ ] **Math-model layer** — evaluate OntoCAPE vs **WRC** vs **Preisig**, pick one; source working OntoCAPE copy (official URL dead)
+- [x] **Math-model layer** — evaluated OntoCAPE; **decision: map, do not import** (2026-07-27). Root metamodel
+      conflicts with BFO (`Model ⊑ System`, `ModelVariable ⊑ Property`), upper level is OWL Full and
+      reasoner-inconsistent, closure carries `file:///C:/` paths + dead host, GPL-3.0 vs WaterFRAME's CC-BY.
+      Landed `core/model.ttl` natively instead — see `docs/design notes/ontocape-mapping-decision.md`.
+      **No Tier-2 vendoring needed**; drop OntoCAPE from the Phase-3 snapshot set. WRC/Preisig not evaluated —
+      reopen only if `core/model.ttl` proves insufficient.
+      - Model (ICE/GDC) + aspects as *defined* classes over the process kind (biokinetic / hydraulic /
+        mass transfer / settling), so one unit model carries all of them at once and the reasoner types them.
+      - Discretization: `wf:ModelCell` is model-side, not a material portion — N layers exist because the
+        modeller chose N. `wf:DiscretizedModel` is defined at ≥2 cells.
+      - `wf:appliesLawDirectly` (simple) vs `wf:appliesLaw` (property chain over BFO has-part, non-simple):
+        deliberate split so cardinality never lands on the chained property. **Never put cardinality on
+        `wf:appliesLaw`** — that is precisely the bug that makes OntoCAPE OWL Full.
+      - `wf:ModelInterface` + `wf:VariableMapping` are first-class, replacing OntoCAPE's index-matched
+        `Coupling`; conversions are driven by CBIM composition over conservatives (COD, N, P, charge, TSS).
+      - 9 CQs cq21–cq29 + 3 SHACL shapes + `tests/instances_model.ttl`. **29/29 CQs pass, SHACL conforms;
+        HermiT: consistent, 0 unsatisfiable.** All four negative controls verified to fail when their
+        axiom/datum is removed.
+- [ ] **Model family taxonomy → authoritative sources.** `wf:ASM1Model`, `wf:CSTRModel`, `wf:PlugFlowModel`,
+      `wf:TwoFilmTransferModel`, `wf:TakacsSettlingModel` are a working draft sketched from OntoCAPE's
+      `process_unit_model`; each carries `wf:provisional true` (query `?t wf:provisional true` for the live
+      list). Revisit parents + structural axioms against IWA STR / BSM references. Also: 31 unmapped
+      OntoCAPE law classes listed in the comment block at the foot of `core/model.ttl`.
+- [ ] **Treatment domain module** — `wf:ProcessUnit` (added to `core/system.ttl`) is the hook;
+      `docs/design notes/treatment_processes_{ww,dw}.yaml` are staged for it.
 - [ ] **OntoAgent / OntoDerivation** — vendor from GitHub (web URLs 403); decide reuse depth
 - [ ] **Hydrography** — vendor HY_Features snapshot, or fall back to WHOW/ENVO
 - [ ] **License verification** for all "unknown — verify" (InWaterSense, WISDOM, WRC, Preisig, OntoAqua…) — hard gate; no verified license = no import

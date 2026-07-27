@@ -38,3 +38,14 @@ attribution.
 | GeoSPARQL | OGC (open) | `http://www.opengis.net/ont/geosparql#` |
 | ENVO | CC0 (public domain) | `http://purl.obolibrary.org/obo/envo.owl` |
 | OntoAgent / OntoDerivation / OntoKin | MIT (The World Avatar) | `https://www.theworldavatar.com/kg/…` |
+
+## Conceptually mapped, NOT imported
+
+Sources WaterFRAME learned from and re-expressed in its own BFO-grounded terms.
+No axioms are copied and nothing enters the import closure, so no license
+obligation is inherited — but the intellectual debt is real and recorded here.
+
+| Source | License | Mapped into | Why not imported |
+|--------|---------|-------------|------------------|
+| **OntoCAPE 2.0**, `model/` package (`mathematical_model`, `process_model`, `process_unit_model`, `laws`) | GPL-3.0 — © 2009 Andreas Wiesner; OntoCAPE by Morbach, Wiesner & Marquardt, RWTH Aachen | `core/model.ttl` | Root metamodel conflicts with BFO (`Model ⊑ System`, `ModelVariable ⊑ Property`); upper level is OWL Full and reasoner-inconsistent; import closure carries dead `file:///C:/` paths and a defunct host. GPL-3.0 copyleft in the closure of a CC-BY ontology would also be a problem. See `docs/design notes/ontocape-mapping-decision.md`. |
+| **SewerNet** v1.1 | CC-BY 4.0 | `bridges/sewernet.ttl`, `domain/sewer.ttl` | DOLCE-Lite dependency — a rival upper ontology on the core path. Kept as an optional standalone crosswalk. |

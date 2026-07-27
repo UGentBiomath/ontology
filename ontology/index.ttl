@@ -1,7 +1,19 @@
 @prefix owl: <http://www.w3.org/2002/07/owl#> .
 @prefix dc: <http://purl.org/dc/terms/> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
 @prefix wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#> .
+
+# The metadata vocabularies every module annotates with. Declared once here, at
+# the root of the closure, because OWL 2 DL requires an annotation property to
+# be typed before it is used — without these `robot validate-profile --profile
+# DL` reports the whole closure out of profile on nothing but dc:title triples.
+dc:title a owl:AnnotationProperty .
+dc:creator a owl:AnnotationProperty .
+dc:version a owl:AnnotationProperty .
+dc:source a owl:AnnotationProperty .
+skos:closeMatch a owl:AnnotationProperty .
+skos:definition a owl:AnnotationProperty .
 
 # Root ontology. Clean IRI is the citeable identifier; the document is served
 # at .../ontology/index.ttl (GitHub Pages has no content negotiation, so the
@@ -25,8 +37,10 @@
     # crosswalk (bridges/sewernet.ttl) is intentionally NOT imported here — it is
     # a standalone, optional data-exchange bridge (no DOLCE on the core path).
     # core/model.ttl transitively imports system.ttl + process.ttl.
+    # domain/treatment.ttl transitively imports system.ttl + process.ttl.
     owl:imports <https://ugentbiomath.github.io/WaterFRAME/ontology/core/system.ttl> ,
                 <https://ugentbiomath.github.io/WaterFRAME/ontology/core/process.ttl> ,
                 <https://ugentbiomath.github.io/WaterFRAME/ontology/core/model.ttl> ,
                 <https://ugentbiomath.github.io/WaterFRAME/ontology/bridges/observation.ttl> ,
-                <https://ugentbiomath.github.io/WaterFRAME/ontology/domain/sewer.ttl> .
+                <https://ugentbiomath.github.io/WaterFRAME/ontology/domain/sewer.ttl> ,
+                <https://ugentbiomath.github.io/WaterFRAME/ontology/domain/treatment.ttl> .

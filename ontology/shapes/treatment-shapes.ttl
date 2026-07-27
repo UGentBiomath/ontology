@@ -1,0 +1,57 @@
+@prefix sh:   <http://www.w3.org/ns/shacl#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#> .
+
+## Wiring rules for treatment flowsheets. SHACL and not OWL for the usual
+## reason: "you cannot pipe biogas into a filter inlet" must FAIL on bad data.
+## As an OWL axiom it would instead quietly conclude that the filter inlet does
+## accept biogas after all — the open world turns every check into a shrug.
+
+## ---------------------------------------------------------------------------
+## 1. Medium compatibility. A port that declares what it accepts must not be
+##    handed something else, at either end of the stream. Ports that declare
+##    nothing are unconstrained — this catches wiring mistakes, it does not
+##    demand that every port be annotated.
+## ---------------------------------------------------------------------------
+
+wf:StreamMediumShape
+    a sh:NodeShape ;
+    sh:targetClass wf:Stream ;
+    rdfs:label "Stream medium compatibility shape"@en ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "Stream {$this} carries {?medium} but is wired to port {?port}, which accepts only other media." ;
+        sh:prefixes wf: ;
+        sh:select """
+            SELECT $this ?medium ?port WHERE {
+              $this wf:hasMedium ?medium .
+              $this (wf:hasSourcePort|wf:hasTargetPort) ?port .
+              ?port wf:accepts ?ok .
+              FILTER NOT EXISTS { ?port wf:accepts ?medium }
+            }
+        """ ;
+    ] .
+
+## ---------------------------------------------------------------------------
+## 2. A stream leaves somewhere and arrives somewhere. Exactly one of each when
+##    present — a stream with two sources is two streams that were meant to be
+##    mixed in a unit. The train's first and last stream legitimately miss one
+##    end (the boundary), hence maxCount without minCount.
+## ---------------------------------------------------------------------------
+
+wf:StreamIncidenceShape
+    a sh:NodeShape ;
+    sh:targetClass wf:Stream ;
+    rdfs:label "Stream incidence shape"@en ;
+    sh:property [ sh:path wf:hasSourcePort ; sh:maxCount 1 ; sh:class wf:OutletPort ;
+        sh:message "A stream leaves at most one outlet port; mixing happens in a unit, not in a pipe." ] ;
+    sh:property [ sh:path wf:hasTargetPort ; sh:maxCount 1 ; sh:class wf:InletPort ;
+        sh:message "A stream feeds at most one inlet port; splitting happens at a splitter unit." ] .
+
+## sh:prefixes above points at the wf: namespace IRI; declare it as an ontology
+## carrying the prefix map SHACL-SPARQL needs to expand the queries.
+wf: a owl:Ontology ;
+    sh:declare [ sh:prefix "wf" ;  sh:namespace "https://ugentbiomath.github.io/WaterFRAME/ontology#"^^xsd:anyURI ] ;
+    sh:declare [ sh:prefix "obo" ; sh:namespace "http://purl.obolibrary.org/obo/"^^xsd:anyURI ] .

@@ -17,6 +17,7 @@ R="$(cd "$(dirname "$0")" && pwd)"
 # CQ still fails the gate while the report is both printed and saved.
 uv run "$R/support/audit.py" \
   --ontology "$R/ontology/core/system.ttl" \
+             "$R/ontology/core/units.ttl" \
              "$R/ontology/core/process.ttl" \
              "$R/ontology/core/model.ttl" \
              "$R/ontology/bridges/observation.ttl" \

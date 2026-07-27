@@ -29,8 +29,17 @@ WHERE {
         unit:PER-DAY            # 1/d  — rate constants (mu_H, kLa)
         unit:DEG_C              # temperature, the offset case
         unit:K
+        # Constituents of wf:KiloW-HR-PER-DAY (core/units.ttl). QUDT has no
+        # kWh/d, so WaterFRAME mints it — and cq46 checks the minted multiplier
+        # against the product of these two, with unit:W as the dimensional
+        # reference. Removing any of the three turns that check into a no-op.
+        unit:KiloW-HR
+        unit:PER-DAY
+        unit:W
         quantitykind:MassConcentration
         quantitykind:VolumeFlowRate
+        quantitykind:Power
+        quantitykind:Energy
     }
     ?term a ?type .
     OPTIONAL { ?term rdfs:label ?label FILTER (lang(?label) = "en" || lang(?label) = "") }

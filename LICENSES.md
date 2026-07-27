@@ -26,6 +26,13 @@ row records it — and the reason the source is not simply `owl:imports`ed.
 | `prov-core.ttl` | PROV-O (`http://www.w3.org/ns/prov-o#`) | W3C Software & Document License | `support/build-imports.sh` | PROV-O as published is **not** OWL 2 DL: it puns `prov:wasRevisionOf` and `prov:specializationOf` across property types and leaves object properties undeclared. A MIREOT star extract of the six terms actually used is in profile, so this is `owl:imports`ed by `bridges/provenance.ttl`. Signature in `support/prov-terms.txt`. |
 | `foaf-core.ttl` | FOAF (`http://xmlns.com/foaf/0.1/`) | CC-BY 1.0 — Brickley & Miller | `support/build-imports.sh` | FOAF is OWL Full: it declares `owl:InverseFunctionalProperty` on *datatype* properties (`foaf:mbox_sha1sum`, `foaf:jabberID`, …). The extract takes only the agent taxonomy, which is in profile, and is `owl:imports`ed by `bridges/provenance.ttl`. Signature in `support/foaf-terms.txt`. |
 
+`ontology/core/units.ttl` is **not** in this category: it holds WaterFRAME's own
+units, minted only where QUDT leaves a gap (currently `wf:KiloW-HR-PER-DAY`).
+No QUDT triple is copied into it — the QUDT terms it names are declared as bare
+stubs and their numeric values stay in the subset above, so it carries no
+attribution obligation beyond the `dc:source` links it already asserts. The
+minting rules are in that file's header.
+
 DL-cleanliness is a property of the **signature you chose**, not of the method —
 re-run `robot validate-profile --profile DL` on any extract whose term file
 changes. `support/build-imports.sh` does this automatically.

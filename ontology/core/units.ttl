@@ -1,0 +1,106 @@
+@prefix dc:   <http://purl.org/dc/terms/> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix qkdv: <http://qudt.org/vocab/dimensionvector/> .
+@prefix quantitykind: <http://qudt.org/vocab/quantitykind/> .
+@prefix qudt: <http://qudt.org/schema/qudt/> .
+@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix unit: <http://qudt.org/vocab/unit/> .
+@prefix wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#> .
+
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology/core/units.ttl>
+    a owl:Ontology ;
+    dc:title "waterFRAME: native units"@en ;
+    dc:creator "Jean-David Therrien" ;
+    rdfs:comment "Units the water-systems domain needs that QUDT does not define. QUDT is the unit vocabulary of record and covers nearly everything WaterFRAME uses; this module exists only for the residue, and every term in it is a debt to be repaid by an upstream QUDT contribution."@en .
+
+dc:title a owl:AnnotationProperty .
+dc:creator a owl:AnnotationProperty .
+
+## ---------------------------------------------------------------------------
+## Minting rules — read before adding a unit here
+## ---------------------------------------------------------------------------
+##
+## 1. CHECK QUDT FIRST, by IRI, against the live vocabulary. QUDT names units in
+##    a mechanical style (unit:KiloW-HR, unit:GM-PER-M3) that is easy to guess
+##    wrong — and a guessed IRI is a silent hole, not an error. The draft that
+##    preceded this module minted a native CFU unit when unit:CFU already
+##    existed, and stub-declared five QUDT terms that never existed at all.
+##
+## 2. A NATIVE UNIT IS THREE ASSERTIONS, NOT ONE:
+##      qudt:conversionMultiplier  — factor to the SI coherent unit
+##      qudt:hasDimensionVector    — what makes the multiplier checkable
+##      qudt:hasQuantityKind       — what it is a magnitude of
+##    A multiplier with no dimension vector cannot be validated by anything, and
+##    cq41 will reject it.
+##
+## 3. COMPOSE, DON'T COMPUTE. Where the unit is a product or quotient of QUDT
+##    units, its multiplier is the product of theirs and its dimension vector is
+##    the one QUDT already gives that dimension. Then a competency question can
+##    re-derive the number from upstream instead of trusting this file — see
+##    cq46. A hand-computed constant nobody can re-derive is how unit bugs
+##    survive review.
+##
+## 4. FILE THE GAP UPSTREAM. These are QUDT's to own, not ours.
+##
+## The QUDT vocabulary itself is NOT imported: its schema is not OWL 2 DL (see
+## the note in core/process.ttl). The stub declarations below are what lets this
+## module stay in profile while speaking QUDT's language.
+
+qudt:Unit a owl:Class ;
+    rdfs:label "Unit"@en ;
+    rdfs:isDefinedBy <http://qudt.org/schema/qudt/> .
+
+qudt:QuantityKind a owl:Class ;
+    rdfs:label "Quantity kind"@en ;
+    rdfs:isDefinedBy <http://qudt.org/schema/qudt/> .
+
+qudt:QuantityKindDimensionVector a owl:Class ;
+    rdfs:label "Quantity kind dimension vector"@en ;
+    rdfs:isDefinedBy <http://qudt.org/schema/qudt/> .
+
+qudt:conversionMultiplier a owl:DatatypeProperty ;
+    rdfs:domain qudt:Unit ;
+    rdfs:label "conversion multiplier"@en ;
+    rdfs:isDefinedBy <http://qudt.org/schema/qudt/> .
+
+qudt:hasDimensionVector a owl:ObjectProperty ;
+    rdfs:range qudt:QuantityKindDimensionVector ;
+    rdfs:label "has dimension vector"@en ;
+    rdfs:isDefinedBy <http://qudt.org/schema/qudt/> .
+
+qudt:hasQuantityKind a owl:ObjectProperty ;
+    rdfs:domain qudt:Unit ;
+    rdfs:range qudt:QuantityKind ;
+    rdfs:label "has quantity kind"@en ;
+    rdfs:isDefinedBy <http://qudt.org/schema/qudt/> .
+
+## Upstream individuals this module refers to, declared so the closure has no
+## undeclared entities. Their *values* come from the real QUDT vocabulary
+## (ontology/imports/qudt-units-subset.ttl); nothing numeric is restated here.
+qkdv:A0E0L2I0M1H0T-3D0 a qudt:QuantityKindDimensionVector ;
+    rdfs:label "L2 M1 T-3 — the dimension of power"@en .
+quantitykind:Power a qudt:QuantityKind .
+unit:KiloW-HR a qudt:Unit .
+unit:PER-DAY a qudt:Unit .
+unit:W a qudt:Unit .
+
+## ---------------------------------------------------------------------------
+## wf:KiloW-HR-PER-DAY — energy consumption per unit time
+## ---------------------------------------------------------------------------
+
+wf:KiloW-HR-PER-DAY a qudt:Unit ;
+    rdfs:label "Kilowatt Hour per Day"@en ;
+    qudt:symbol "kW⋅h/d" ;
+    qudt:conversionMultiplier 41.66666666666666666666666666666667 ;
+    qudt:hasDimensionVector qkdv:A0E0L2I0M1H0T-3D0 ;
+    qudt:hasQuantityKind quantitykind:Power ;
+    rdfs:comment "Energy consumed per day, the unit an aeration blower's or a pump's demand is reported and budgeted in across the water sector. Dimensionally a power — 1 kW⋅h/d = 3.6 MJ / 86400 s = 41.6̄ W — so it carries QUDT's power dimension vector and quantity kind, not an energy one. QUDT defines unit:KiloW-HR and unit:PER-DAY but not their quotient; the multiplier here is exactly their product, which cq46 re-derives rather than trusting. QUDT does the same composition for its own unit:TeraW-HR-PER-YR."@en ;
+    dc:source <http://qudt.org/vocab/unit/KiloW-HR> ,
+              <http://qudt.org/vocab/unit/PER-DAY> .
+
+dc:source a owl:AnnotationProperty .
+
+qudt:symbol a owl:AnnotationProperty ;
+    rdfs:isDefinedBy <http://qudt.org/schema/qudt/> .

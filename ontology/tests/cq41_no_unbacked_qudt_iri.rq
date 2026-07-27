@@ -1,4 +1,4 @@
-# cq: "Does any WaterFRAME triple point at a QUDT IRI that QUDT does not actually define?"
+# cq: "Is any unit or quantity kind in use unbacked by a dimension vector?"
 # expect: ask false
 PREFIX qudt: <http://qudt.org/schema/qudt/>
 PREFIX wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#>
@@ -11,12 +11,25 @@ PREFIX wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#>
 # rdfs:range qudt:Unit, so OWL-RL types *any* object of it — including a typo —
 # as a qudt:Unit. A dimension vector only comes from the real vocabulary.
 #
-# The scan covers all of qudt.org, not just vocab/: the original five fakes were
-# minted in the *schema* namespace, which is where a hand-typed IRI naturally
-# lands when you guess the prefix rather than look the term up.
+# Two patterns, because there are two ways to get this wrong:
+#
+#   1. Anything a wf: predicate points at under qudt.org. Covers all of
+#      qudt.org, not just vocab/ — the original five fakes were minted in the
+#      *schema* namespace, which is where a hand-typed IRI naturally lands when
+#      you guess the prefix rather than look the term up.
+#
+#   2. Anything used as a unit or quantity kind, whatever its namespace. This
+#      catches WaterFRAME's own minted units (core/units.ttl): wf:KiloW-HR-PER-DAY
+#      is a wf: IRI, so pattern 1 skips it, but a native unit with no dimension
+#      vector is exactly as unusable — cq42 and cq46 both go silent on it, and
+#      silence reads as success.
 ASK {
-  ?s ?p ?term .
-  FILTER (STRSTARTS(STR(?p), "https://ugentbiomath.github.io/WaterFRAME/ontology#"))
-  FILTER (isIRI(?term) && STRSTARTS(STR(?term), "http://qudt.org/"))
+  { ?s ?p ?term .
+    FILTER (STRSTARTS(STR(?p), "https://ugentbiomath.github.io/WaterFRAME/ontology#"))
+    FILTER (isIRI(?term) && STRSTARTS(STR(?term), "http://qudt.org/")) }
+  UNION
+  { ?s wf:hasUnit ?term }
+  UNION
+  { ?s wf:hasQuantityKind ?term }
   FILTER NOT EXISTS { ?term qudt:hasDimensionVector ?dv }
 }

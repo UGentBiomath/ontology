@@ -88,7 +88,7 @@ wf:tank1_o2transfer a wf:TwoFilmTransferModel ;
     rdfs:label "Two-film oxygen transfer in tank 1"@en ;
     wf:modelOfProcess wf:tank1_aeration ;
     wf:appliesLawDirectly wf:twoFilm_oxygenTransfer ;
-    wf:hasModelVariable wf:tank1_kLa .
+    wf:hasModelVariable wf:tank1_kLa, wf:tank1_aerationEnergy .
 
 ## A submodel whose family nobody has committed to — typed only as a
 ## MathematicalModel. cq22 uses it to prove the aspect classes are *inferred*
@@ -148,6 +148,15 @@ wf:tank1_mu_H a wf:ModelParameter ;
 wf:tank1_kLa a wf:ModelParameter ;
     rdfs:label "kLa (tank 1)"@en ;
     wf:hasUnit unit:PER-DAY .
+
+## The aeration blower's demand — WaterFRAME is meant to answer energy questions,
+## not only water-quality ones, and this is the first variable to carry a unit
+## WaterFRAME itself mints (wf:KiloW-HR-PER-DAY, core/units.ttl). A plain
+## wf:ModelVariable: it is solved by the model rather than supplied to it, so it
+## is not a wf:ModelParameter like kLa above.
+wf:tank1_aerationEnergy a wf:ModelVariable ;
+    rdfs:label "Aeration energy demand (tank 1)"@en ;
+    wf:hasUnit wf:KiloW-HR-PER-DAY .
 
 wf:tank1_out a wf:ModelOutletPort ;
     rdfs:label "Tank 1 outlet port"@en ;

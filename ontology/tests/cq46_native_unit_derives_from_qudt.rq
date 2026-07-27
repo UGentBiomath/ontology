@@ -1,0 +1,31 @@
+# cq: "Does WaterFRAME's own kW⋅h/d unit agree with the QUDT units it is composed from?"
+# expect: rows == 1
+PREFIX qudt: <http://qudt.org/schema/qudt/>
+PREFIX unit: <http://qudt.org/vocab/unit/>
+PREFIX wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# The soundness check on minting our own units, not just on this one unit.
+# QUDT has unit:KiloW-HR and unit:PER-DAY but not their quotient, so
+# core/units.ttl defines wf:KiloW-HR-PER-DAY — and the claim is that the number
+# in that file is not a hand-computed constant but a value re-derivable from
+# upstream. This query does the re-deriving:
+#
+#   multiplier — must equal unit:KiloW-HR × unit:PER-DAY (3.6e6 × 1/86400)
+#   dimension  — must be the one QUDT gives unit:W, because energy per time is
+#                a power. Getting this wrong (carrying an *energy* dimension) is
+#                the classic compound-unit bug, and cq42 would then wave through
+#                a flowsheet mapping from kW⋅h/d to kW⋅h.
+#
+# Tolerance rather than equality: QUDT writes 1/86400 as a truncated 38-digit
+# decimal, so the product is 41.66…652 while the exact rational is 41.66…667.
+# The two differ at the 29th decimal place. Anything sloppier than 1e-9 relative
+# would let a genuinely wrong multiplier through, and exact equality would be
+# testing QUDT's decimal truncation rather than our arithmetic.
+SELECT ?asserted ?derived WHERE {
+  wf:KiloW-HR-PER-DAY qudt:conversionMultiplier ?asserted ;
+                      qudt:hasDimensionVector   ?dimension .
+  unit:W        qudt:hasDimensionVector   ?dimension .      # power, not energy
+  unit:KiloW-HR qudt:conversionMultiplier ?energyFactor .
+  unit:PER-DAY  qudt:conversionMultiplier ?perTimeFactor .
+  BIND(?energyFactor * ?perTimeFactor AS ?derived)
+  FILTER (ABS(?asserted - ?derived) / ?derived < 0.000000001)
+}

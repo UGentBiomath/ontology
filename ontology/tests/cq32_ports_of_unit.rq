@@ -1,0 +1,9 @@
+# cq: "What ports does the secondary settler have?"
+# expect: rows >= 2
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# Only wf:hasInletPort / wf:hasOutletPort are asserted; wf:hasPort is their
+# superproperty, so the generic question is answerable without the flowsheet
+# author repeating themselves.
+SELECT ?port WHERE {
+  wf:settler1 wf:hasPort ?port .
+}

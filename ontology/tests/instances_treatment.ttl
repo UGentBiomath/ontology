@@ -1,0 +1,162 @@
+@prefix obo:  <http://purl.obolibrary.org/obo/> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix sosa: <http://www.w3.org/ns/sosa/> .
+@prefix wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#> .
+
+## Test ABox for domain/treatment.ttl. Deliberately built ON TOP of
+## instances_model.ttl rather than beside it: wf:plant1, wf:tank1, wf:settler1
+## and wf:digester1 already exist there as modelled units, and this file gives
+## the SAME individuals their world side — device type, function, ports, wiring.
+## That is the point of the module, so the test should exercise it that way.
+##
+##   sewer ─swC4─► swWWTP ──► influent ──► [tank1 aeration basin]
+##                                              │ mixed liquor
+##                                              ▼
+##                                        [settler1 clarifier] ──effluent──► outfall
+##                                              │ sludge
+##                                              ▼
+##                                        [digester1] ──► biogas
+##
+## Plus two idle solids-removal units (a DAF cell and a filter) that exist only
+## to answer "what could stand where the clarifier stands".
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology/tests/instances_treatment.ttl>
+    a owl:Ontology ;
+    rdfs:comment "Test instances for the Treatment module."@en .
+
+## ---------------------------------------------------------------------------
+## Devices — typed on the individuals the model ABox already introduced.
+## ---------------------------------------------------------------------------
+
+wf:tank1     a wf:AerationBasin .
+wf:settler1  a wf:Clarifier .
+wf:digester1 a wf:Digester .
+
+## Two more solids-removal units, parts of the same plant. Neither asserts
+## wf:enacts — their process membership must come from the function chain.
+wf:daf1 a wf:DAFUnit ;
+    rdfs:label "DAF cell 1"@en ;
+    obo:BFO_0000050 wf:plant1 .
+wf:filter1 a wf:GranularMediaFilter ;
+    rdfs:label "Sand filter 1"@en ;
+    obo:BFO_0000050 wf:plant1 .
+
+## ---------------------------------------------------------------------------
+## Functions and their realizations. wf:enacts is NOT asserted for daf1 and
+## filter1: the property chain (has function ∘ realized in) has to supply it.
+## ---------------------------------------------------------------------------
+
+wf:settler1_solidsRemoval a wf:SolidsRemovalFunction ;
+    rdfs:label "Solids removal function of settler 1"@en ;
+    obo:BFO_0000054 wf:settler1_settling .                 # realized in (a SedimentationProcess)
+wf:settler1 wf:hasFunction wf:settler1_solidsRemoval .
+
+wf:daf1_flotation a wf:SeparationProcess ; rdfs:label "Flotation in DAF cell 1"@en .
+wf:daf1_solidsRemoval a wf:SolidsRemovalFunction ;
+    rdfs:label "Solids removal function of DAF cell 1"@en ;
+    obo:BFO_0000054 wf:daf1_flotation .
+wf:daf1 wf:hasFunction wf:daf1_solidsRemoval .
+
+wf:filter1_filtration a wf:SeparationProcess ; rdfs:label "Depth filtration in sand filter 1"@en .
+wf:filter1_solidsRemoval a wf:SolidsRemovalFunction ;
+    rdfs:label "Solids removal function of sand filter 1"@en ;
+    obo:BFO_0000054 wf:filter1_filtration .
+wf:filter1 wf:hasFunction wf:filter1_solidsRemoval .
+
+wf:tank1_organicsRemoval a wf:OrganicsRemovalFunction ;
+    rdfs:label "Organics removal function of aeration tank 1"@en ;
+    obo:BFO_0000054 wf:tank1_nitrification .
+wf:tank1 wf:hasFunction wf:tank1_organicsRemoval .
+
+wf:digester1_stabilization a wf:StabilizationFunction ;
+    rdfs:label "Stabilization function of digester 1"@en ;
+    obo:BFO_0000054 wf:digester1_digestion .
+wf:digester1 wf:hasFunction wf:digester1_stabilization .
+
+## ---------------------------------------------------------------------------
+## Physical ports, and their correspondence to the model ports of
+## instances_model.ttl.
+## ---------------------------------------------------------------------------
+
+wf:tank1 wf:hasInletPort wf:tank1_p_in ; wf:hasOutletPort wf:tank1_p_out .
+wf:tank1_p_in  a wf:InletPort  ; rdfs:label "Tank 1 influent nozzle"@en ;
+    wf:accepts wf:Influent .
+wf:tank1_p_out a wf:OutletPort ; rdfs:label "Tank 1 mixed-liquor weir"@en ;
+    wf:accepts wf:Effluent ;
+    wf:portModeledBy wf:tank1_out .
+
+wf:settler1 wf:hasInletPort wf:settler1_p_in ;
+            wf:hasOutletPort wf:settler1_p_over, wf:settler1_p_under .
+wf:settler1_p_in    a wf:InletPort  ; rdfs:label "Settler 1 feed well"@en ;
+    wf:accepts wf:Effluent ;
+    wf:portModeledBy wf:settler1_in .
+wf:settler1_p_over  a wf:OutletPort ; rdfs:label "Settler 1 overflow weir"@en ;
+    wf:accepts wf:Effluent .
+wf:settler1_p_under a wf:OutletPort ; rdfs:label "Settler 1 underflow draw-off"@en ;
+    wf:accepts wf:Sludge ;
+    wf:portModeledBy wf:settler1_out .
+
+wf:digester1 wf:hasInletPort wf:digester1_p_in ; wf:hasOutletPort wf:digester1_p_gas .
+wf:digester1_p_in  a wf:InletPort  ; rdfs:label "Digester 1 sludge inlet"@en ;
+    wf:accepts wf:Sludge ;
+    wf:portModeledBy wf:digester1_in .
+wf:digester1_p_gas a wf:OutletPort ; rdfs:label "Digester 1 gas take-off"@en ;
+    wf:accepts wf:Biogas .
+
+## ---------------------------------------------------------------------------
+## Streams — the wiring. Each is a portion of matter, so it can bear state
+## variables and carry a medium.
+## ---------------------------------------------------------------------------
+
+wf:str_influent a wf:Stream ; rdfs:label "Plant 1 influent"@en ;
+    wf:hasMedium wf:Influent ;
+    wf:hasTargetPort wf:tank1_p_in .
+
+wf:str_mixedLiquor a wf:Stream ; rdfs:label "Tank 1 mixed liquor to settler 1"@en ;
+    wf:hasMedium wf:Effluent ;
+    wf:hasSourcePort wf:tank1_p_out ;
+    wf:hasTargetPort wf:settler1_p_in .
+
+wf:str_sludge a wf:Stream ; rdfs:label "Settler 1 underflow to digester 1"@en ;
+    wf:hasMedium wf:Sludge ;
+    wf:hasSourcePort wf:settler1_p_under ;
+    wf:hasTargetPort wf:digester1_p_in .
+
+wf:str_effluent a wf:Stream ; rdfs:label "Plant 1 final effluent"@en ;
+    wf:hasMedium wf:Effluent ;
+    wf:hasSourcePort wf:settler1_p_over ;
+    wf:conveysTo wf:tpOutfall .                            # boundary edge: to the river
+
+wf:tpOutfall a wf:DischargeStructure ; rdfs:label "Plant 1 outfall"@en .
+
+## ---------------------------------------------------------------------------
+## The catchment join. The sewer network of instances_sewer.ttl ends at a
+## treatment plant node; that node hands its flow to the plant's influent
+## stream. One asserted boundary edge — everything downstream of it is then
+## reachable by the same transitive wf:conveysTo the sewer already uses.
+## ---------------------------------------------------------------------------
+
+wf:swWWTP a wf:TreatmentPlant ; rdfs:label "Plant 1 as a sewer-network node"@en ;
+    obo:BFO_0000050 wf:swNet1 ;
+    wf:conveysTo wf:str_influent .
+wf:swC4 a wf:Pipe ; obo:BFO_0000050 wf:swNet1 ;
+    rdfs:label "Rising main from the pumping station to the plant"@en ;
+    wf:hasUpstreamNode wf:swPs1 ; wf:hasDownstreamNode wf:swWWTP .
+
+## ---------------------------------------------------------------------------
+## Measurement. No new machinery: an ordinary SOSA observation on the tank
+## contents, which the observation bridge already joins to the state variables
+## that material entity bears.
+## ---------------------------------------------------------------------------
+
+wf:tank1_contents a sosa:FeatureOfInterest .
+wf:Obs_NH_tank1 a sosa:Observation ;
+    rdfs:label "Ammonium reading in tank 1"@en ;
+    sosa:hasFeatureOfInterest wf:tank1_contents ;
+    sosa:observedProperty wf:AmmoniumConcentration .
+
+## Constituents: fold the loose participants of instances_process.ttl under the
+## ChEBI-aligned classes rather than leaving them bare material entities.
+wf:Ammonium a obo:CHEBI_28938 .
+wf:Nitrate  a obo:CHEBI_17632 .

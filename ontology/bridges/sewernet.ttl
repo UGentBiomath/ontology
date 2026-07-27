@@ -14,6 +14,14 @@
     rdfs:comment "A standalone, optional crosswalk from WaterFRAME's native BFO-grounded sewer terms to SewerNet v1.1 (DOLCE-Lite) terms, for ingesting/exporting SewerNet-tagged data. It is deliberately NOT imported by index.ttl and does NOT import SewerNet.owl or DOLCE: the mappings are SKOS (skos:closeMatch, an annotation), so loading this file adds zero logical axioms to a reasoner and cannot import DOLCE's disjointness — sidestepping the cross-foundational unsatisfiability that a direct DOLCE↔BFO alignment would cause (Khan & Keet). Load it only at a data-exchange boundary. closeMatch (not exactMatch) throughout: the concepts correspond but are re-grounded on a different foundation, so identity is not asserted."@en ;
     rdfs:seeAlso <http://sewernet.hsm.umontpellier.fr/SewerNet#> .
 
+## Metadata vocabulary used in this file's own header. OWL 2 DL wants every
+## annotation property declared inside the closure that uses it, and a module
+## is its own closure when read standalone — so each declares its own.
+dc:title a owl:AnnotationProperty .
+dc:creator a owl:AnnotationProperty .
+skos:closeMatch a owl:AnnotationProperty .
+skos:broadMatch a owl:AnnotationProperty .
+
 ## SKOS mapping relations as annotation properties → the crosswalk is annotation
 ## only (DL-safe between class IRIs, no punning, no entailment).
 skos:closeMatch a owl:AnnotationProperty .

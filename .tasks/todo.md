@@ -133,8 +133,35 @@ flowsheet topology*, and WaterFRAME must **bridge those models to real sensor/ob
       `process_unit_model`; each carries `wf:provisional true` (query `?t wf:provisional true` for the live
       list). Revisit parents + structural axioms against IWA STR / BSM references. Also: 31 unmapped
       OntoCAPE law classes listed in the comment block at the foot of `core/model.ttl`.
-- [ ] **Treatment domain module** — `wf:ProcessUnit` (added to `core/system.ttl`) is the hook;
-      `docs/design notes/treatment_processes_{ww,dw}.yaml` are staged for it.
+- [x] **Treatment domain module** (`domain/treatment.ttl`, 2026-07-27) — the world side of a treatment
+      train, wired to the model side. Plan of record: `.tasks/treatment-module-plan.md`.
+      - **Three orthogonal axes, cross-linked so the reasoner groups things:** objective
+        (`wf:TreatmentFunction` ⊑ BFO function — solids removal, disinfection, …), mechanism (the process
+        kinds of `core/process.ttl`, extended with `SeparationProcess` / `MassTransferProcess`), device
+        (11 flat classes under `wf:ProcessUnit`, each axiomatized `hasFunction some F` + `enacts some P`).
+        "Which units do the same job" is a query, not a branch someone had to carve.
+      - **`wf:System` redefined**: the third conjunct is now `bearer_of some wf:Function`, not
+        `enacts some process` — a unit that is off-line is still a unit. `wf:enacts` gains the property
+        chain `hasFunction ∘ realized-in`, and **lost its `propertyDisjointWith wf:supports`**: a chained
+        property is non-simple, and disjointness on it is OWL Full. Never put cardinality on it either.
+      - **Flow topology hoisted** into `core/system.ttl` (`wf:conveysTo`/`conveysFrom`, domain+range
+        material entity). Sewer incidence and treatment unit/port/stream incidence are now both seeding
+        subproperties of one transitive relation, so flow is traceable sewer → plant → outfall (cq35).
+      - **Physical ports vs model ports**: `InletPort`/`OutletPort`/`hasPort` are the world-side names;
+        `core/model.ttl`'s were **renamed** `ModelInletPort`/`ModelOutletPort`/`hasModelPort`, linked by
+        `wf:portModeledBy`. Mechanical rename — check it if an old query stops resolving.
+      - **Constituents reuse the OBO IRI directly** (CHEBI ammonium/nitrate/phosphate/dinitrogen/
+        disinfectant, ENVO organic material/waterborne particulate matter), re-parented under
+        `wf:Constituent`; only suspended solids, coagulant and pathogen are native gaps. No ENVO import.
+      - `wf:StreamKind` is seven **individuals** (Influent, Effluent, Sludge, Biogas, ChemicalDose,
+        Backwash, Air), following `wf:Conservative` — ports `wf:accepts` them, streams `wf:hasMedium` them.
+      - 10 CQs cq30–cq39 + `shapes/treatment-shapes.ttl` + `tests/instances_treatment.ttl` (which extends
+        the *same* individuals as `instances_model.ttl`). **39/39 CQs pass, SHACL conforms; HermiT:
+        consistent, 0 unsatisfiable.** Both shapes verified to fire on a deliberately mis-wired stream.
+      - Whole closure is now **in the OWL 2 DL profile** — every module declares the annotation properties
+        its own header uses (`robot validate-profile --profile DL` was failing on nothing but `dc:title`).
+      - **Deferred:** named configurations (CAS, Bardenpho) — a train is any connected `System` of units;
+        the `Stream ↔ ModelInterface` link, until a CQ needs it.
 - [ ] **OntoAgent / OntoDerivation** — vendor from GitHub (web URLs 403); decide reuse depth
 - [ ] **Hydrography** — vendor HY_Features snapshot, or fall back to WHOW/ENVO
 - [ ] **License verification** for all "unknown — verify" (InWaterSense, WISDOM, WRC, Preisig, OntoAqua…) — hard gate; no verified license = no import

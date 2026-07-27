@@ -21,13 +21,16 @@ uv run "$R/support/audit.py" \
              "$R/ontology/core/model.ttl" \
              "$R/ontology/bridges/observation.ttl" \
              "$R/ontology/domain/sewer.ttl" \
+             "$R/ontology/domain/treatment.ttl" \
   --data     "$R/ontology/tests/instances.ttl" \
              "$R/ontology/tests/instances_process.ttl" \
              "$R/ontology/tests/instances_observation.ttl" \
              "$R/ontology/tests/instances_sewer.ttl" \
              "$R/ontology/tests/instances_model.ttl" \
+             "$R/ontology/tests/instances_treatment.ttl" \
   --queries  "$R/ontology/tests/" \
   --shapes   "$R/ontology/shapes/model-shapes.ttl" \
+             "$R/ontology/shapes/treatment-shapes.ttl" \
   | tee "$R/ontology/tests/audit-report.md"
 
 echo "OK: all competency questions passed (see ontology/tests/audit-report.md)."

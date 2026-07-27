@@ -1,0 +1,524 @@
+# WaterFRAME — wastewater treatment concept bank
+#
+# Purpose: raw inventory of concepts to model. NOT yet a taxonomy — next steps
+# are (1) organise into a hierarchy, (2) assign BFO parents + axioms.
+#
+# Sources:
+#   - Metcalf & Eddy / AECOM, "Wastewater Engineering: Treatment and Resource
+#     Recovery", 5th ed. (2014) — chapter/section structure used as the domain
+#     backbone (Zotero 474RRWHA).
+#   - WaterFRAME imports survey (docs/imports_summary.md) — external vocab that
+#     already covers some axes (QUDT units, SOSA observations, SAREF4WATR devices).
+#
+# Grouping hint for the BFO pass (M&E's own split):
+#   processes_*  -> BFO process (occurrent); the transformation itself
+#   equipment    -> BFO material entity; the object the process runs in
+#   reactors     -> BFO material entity (idealised flow regime)
+#   constituents -> BFO material entity / generically dependent continuant
+#   organisms    -> BFO material entity (functional microbial groups; participants)
+#   qualities    -> BFO quality (measured/modelled state variables)
+#   rates/params -> model coefficients (not BFO domain entities — modelling axis)
+#   models       -> information content entities
+
+
+# ── PROCESSES: general phenomena (mechanism-level, reused across unit ops) ──
+processes_general:
+  - precipitation
+  - dissolution
+  - crystallization
+  - evaporation
+  - condensation
+  - volatilization
+  - coagulation
+  - flocculation
+  - aggregation
+  - destabilization
+  - sedimentation / settling
+  - flotation
+  - separation
+  - filtration
+  - mixing
+  - mass transfer
+  - gas-liquid mass transfer
+  - absorption
+  - adsorption
+  - desorption
+  - sorption
+  - diffusion
+  - reaction
+  - chemical oxidation
+  - reduction
+  - neutralization
+  - hydrolysis
+  - fermentation
+  - ion exchange
+  - photolysis
+  - advanced oxidation
+  - disinfection / inactivation
+  - consumption / uptake
+  - production / generation
+  - biological growth
+  - biological decay
+  - inhibition
+  - deactivation
+  - corrosion
+  - scaling
+  - fouling
+  - compaction
+  - thickening
+  - dewatering
+  - drying
+  - combustion / thermal oxidation
+  - gasification
+  - pyrolysis
+  - stripping
+
+
+# ── PROCESSES: physical unit operations (M&E Ch 5) ──
+processes_physical:
+  - screening (coarse / bar rack)
+  - screening (fine)
+  - microscreening
+  - comminution
+  - maceration
+  - grinding
+  - rapid mixing
+  - flocculation
+  - grit removal
+  - grit washing
+  - grit drying
+  - primary sedimentation
+  - high-rate clarification
+  - ballasted flocculation / settling
+  - dissolved-air flotation
+  - charged bubble flotation
+  - primary effluent filtration
+  - gravity separation in accelerated flow field
+  - aeration (diffused air)
+  - aeration (mechanical)
+  - post-aeration
+  - oxygen transfer
+  - depth filtration
+  - surface filtration
+
+
+# ── PROCESSES: settling regimes (M&E 5-4) ──
+processes_settling:
+  - discrete particle settling
+  - flocculent particle settling
+  - inclined plate and tube settling
+  - hindered (zone) settling
+  - compression settling
+
+
+# ── PROCESSES: chemical unit processes (M&E Ch 6, 11) ──
+processes_chemical:
+  - chemical coagulation
+  - chemical precipitation
+  - chemically enhanced primary treatment (CEPT)
+  - chemical phosphorus removal
+  - struvite formation
+  - heavy-metal precipitation
+  - conventional chemical oxidation
+  - advanced oxidation (AOP)
+  - photolysis
+  - pH adjustment / neutralization
+  - scale control
+  - chemical stabilization
+  - adsorption (activated carbon)
+  - gas stripping / air stripping
+  - steam stripping
+  - ion exchange
+  - electrodialysis
+  - electrodialysis reversal
+  - distillation
+  - membrane filtration (MF)
+  - membrane filtration (UF)
+  - nanofiltration (NF)
+  - reverse osmosis (RO)
+  - forward osmosis (FO)
+
+
+# ── PROCESSES: biological reactions (M&E Ch 7) ──
+processes_biological:
+  - aerobic oxidation (heterotrophic)
+  - nitrification
+  - nitritation (partial nitritation, AOB)
+  - nitratation (NOB)
+  - denitrification
+  - denitritation
+  - anaerobic ammonium oxidation (anammox)
+  - deammonification (partial nitritation + anammox)
+  - enhanced biological phosphorus removal (EBPR)
+  - anaerobic fermentation
+  - acidogenesis
+  - acetogenesis
+  - methanogenesis
+  - hydrolysis (particulate substrate)
+  - biomass growth (synthesis)
+  - biomass decay / endogenous respiration
+  - nitrous oxide production
+  - biological removal of trace organics
+  - biological removal of heavy metals
+
+
+# ── PROCESSES: disinfection (M&E Ch 12) ──
+processes_disinfection:
+  - chlorination
+  - chlorine dioxide disinfection
+  - dechlorination
+  - ozonation
+  - UV disinfection
+  - pasteurization / thermal disinfection
+  - peracetic acid disinfection
+  - peroxone disinfection
+  - breakpoint chlorination
+  - disinfection byproduct formation
+
+
+# ── PROCESSES: sludge / biosolids handling (M&E Ch 13-14) ──
+processes_solids:
+  - thickening (gravity)
+  - thickening (dissolved-air flotation)
+  - thickening (centrifugal / GBT)
+  - anaerobic digestion (mesophilic)
+  - anaerobic digestion (thermophilic)
+  - aerobic digestion
+  - autothermal thermophilic aerobic digestion (ATAD)
+  - alkaline / lime stabilization
+  - composting
+  - chemical conditioning
+  - dewatering (centrifugation)
+  - dewatering (belt filter press)
+  - dewatering (screw press)
+  - dewatering (filter press)
+  - dewatering (drying beds / reed beds)
+  - heat drying
+  - incineration (multiple-hearth)
+  - incineration (fluidized-bed)
+  - gasification
+  - pyrolysis
+  - codigestion
+
+
+# ── PROCESSES: resource recovery (M&E Ch 15) ──
+processes_recovery:
+  - struvite crystallization (P recovery)
+  - calcium phosphate recovery
+  - ammonia recovery (air stripping + acid absorption)
+  - ammonia recovery (steam stripping)
+  - biogas / energy recovery
+  - thermal energy recovery
+  - hydraulic energy recovery
+
+
+# ── TREATMENT CONFIGURATIONS: named process trains / technologies (M&E Ch 8-10) ──
+treatment_configurations:
+  # suspended growth
+  - conventional activated sludge (CAS)
+  - complete-mix activated sludge
+  - plug-flow activated sludge
+  - step-feed activated sludge
+  - contact stabilization
+  - extended aeration
+  - oxidation ditch
+  - sequencing batch reactor (SBR)
+  - high-purity oxygen activated sludge
+  - membrane bioreactor (MBR)
+  - aerobic granular sludge
+  # biological nutrient removal configs
+  - Modified Ludzack-Ettinger (MLE)
+  - A2O
+  - Bardenpho (4-stage)
+  - Bardenpho (5-stage)
+  - University of Cape Town (UCT)
+  - Johannesburg process
+  - step-feed BNR
+  # attached / combined growth
+  - trickling filter
+  - rotating biological contactor (RBC)
+  - trickling filter / solids contact
+  - integrated fixed-film activated sludge (IFAS)
+  - moving-bed biofilm reactor (MBBR)
+  - biological aerated filter (BAF)
+  - fluidized-bed biofilm reactor (FBBR)
+  - membrane biofilm reactor (MABR)
+  - biofilm airlift reactor
+  # anaerobic
+  - upflow anaerobic sludge blanket (UASB)
+  - expanded granular sludge bed (EGSB)
+  - anaerobic contact process
+  - anaerobic filter
+  # lagoon / natural
+  - aerated lagoon
+  - anaerobic lagoon
+  - facultative lagoon
+  - stabilization pond
+  - constructed wetland
+  # sidestream
+  - sidestream deammonification (e.g. DEMON / ANAMMOX sidestream)
+
+
+# ── REACTORS: idealised flow regimes (M&E Ch 1) ──
+reactors:
+  - batch reactor
+  - complete-mix reactor (CSTR)
+  - complete-mix reactors in series
+  - plug-flow reactor (PFR)
+  - plug-flow with axial dispersion
+  - packed-bed reactor
+  - fluidized-bed reactor
+  - sequencing batch reactor
+
+
+# ── EQUIPMENT / PROCESS UNITS (material entities; SAREF4WATR covers devices) ──
+equipment:
+  # chemical dosing
+  - dry chemical feed system
+  - liquid chemical feed system
+  - gas chemical feed system (canister)
+  - dissolution tank
+  - solution storage tank
+  - liquefied gas tank
+  - storage hopper
+  # conveyance / hydraulics
+  - gravity conveyance channel
+  - pressurized liquid conveyance channel
+  - pressurized gas conveyance channel
+  - pump
+  - RAS/WAS pump
+  - blower
+  - compressor
+  - motor
+  - valve
+  - weir
+  - baffle
+  - launder
+  # preliminary
+  - bar rack / coarse screen
+  - fine screen
+  - microscreen
+  - comminutor
+  - macerator
+  - grinder
+  - grit chamber / grit separator
+  # separation
+  - primary clarifier / sedimentation tank
+  - secondary clarifier
+  - inclined plate/tube settler
+  - dissolved-air flotation unit
+  - gravity thickener
+  # mixing / aeration
+  - rapid mixer
+  - mechanical agitator / flocculator
+  - diffuser
+  - mechanical aerator
+  # reactors / bioreactors
+  - aeration tank / basin
+  - mixed reactor
+  - anaerobic digester
+  - aerobic digester
+  - trickling filter
+  - biological disks (RBC)
+  - MBR module
+  - MBBR tank
+  - MABR module
+  - aerated lagoon
+  - anaerobic lagoon
+  - sedimentation pond
+  # advanced / tertiary
+  - granular medium filter
+  - surface / disk filter
+  - membrane module (MF/UF/NF/RO)
+  - adsorption contactor (GAC/PAC)
+  - ion exchange column
+  - stripping tower
+  - electrodialysis stack
+  # disinfection
+  - chlorinator
+  - chlorine contact basin
+  - ozone contactor
+  - UV reactor
+  # thermal / dewatering
+  - evaporator
+  - heating element
+  - heat exchanger
+  - air dryer
+  - centrifuge
+  - belt filter press
+  - screw press
+  - filter press
+  - drying bed / reed bed
+  - incinerator (multiple-hearth / fluidized-bed)
+
+
+# ── CONSTITUENTS: chemical species / matter transformed (M&E Ch 2) ──
+constituents:
+  # solids fractions
+  - total suspended solids (TSS)
+  - volatile suspended solids (VSS)
+  - total dissolved solids (TDS)
+  - colloidal matter
+  # organics
+  - biochemical oxygen demand (BOD)
+  - chemical oxygen demand (COD)
+  - soluble COD (SCOD)
+  - readily biodegradable substrate
+  - slowly biodegradable substrate
+  - inert particulate organics
+  - total organic carbon (TOC)
+  - oil and grease
+  - surfactants
+  - volatile organic compounds (VOCs)
+  - trace organic compounds
+  - priority pollutants
+  # nitrogen
+  - total Kjeldahl nitrogen (TKN)
+  - ammonia / ammonium (NH3 / NH4+)
+  - nitrite (NO2-)
+  - nitrate (NO3-)
+  - organic nitrogen
+  - dissolved nitrogen gas (N2)
+  - nitrous oxide (N2O)
+  # phosphorus
+  - orthophosphate (PO4-P)
+  - polyphosphate
+  - organic phosphorus
+  # other inorganics
+  - alkalinity
+  - dissolved oxygen (O2)
+  - carbon dioxide (CO2)
+  - methane (CH4)
+  - hydrogen sulfide (H2S)
+  - sulfate
+  - chloride
+  - heavy metals
+  # microbial / pathogens
+  - pathogens (bacteria, virus, protozoa, helminth)
+  - coliforms / indicator organisms
+  # chemicals added
+  - coagulant (alum, ferric, PACl)
+  - polymer / polyelectrolyte
+  - lime
+  - external carbon source (methanol, acetate, glycerol)
+  - chlorine / hypochlorite
+  - ozone
+  # products / residuals
+  - biogas
+  - struvite
+  - biosolids / sludge
+  - scum
+  - screenings
+  - grit
+
+
+# ── ORGANISMS: functional microbial groups (modelling participants) ──
+organisms:
+  - heterotrophic organisms (OHO)
+  - ammonia-oxidizing bacteria (AOB)
+  - nitrite-oxidizing bacteria (NOB)
+  - anammox bacteria
+  - phosphorus-accumulating organisms (PAO)
+  - glycogen-accumulating organisms (GAO)
+  - denitrifiers
+  - fermenters / acidogens
+  - acetogens
+  - methanogens
+  - filamentous bacteria
+
+
+# ── QUALITIES: measured / modelled state variables (BFO quality; carry QUDT units) ──
+qualities:
+  # ASM-style state variables
+  - mixed liquor suspended solids (MLSS)
+  - mixed liquor volatile suspended solids (MLVSS)
+  - active biomass concentration
+  - substrate concentration
+  - dissolved oxygen concentration
+  - ammonium concentration (S_NH)
+  - nitrate concentration (S_NO)
+  - phosphate concentration (S_PO4)
+  - alkalinity concentration
+  # measurable water-quality properties
+  - flowrate (Q)
+  - temperature
+  - pH
+  - oxidation-reduction potential (ORP)
+  - conductivity
+  - turbidity
+  - color
+  - UV absorbance / transmittance
+  - particle size distribution
+  - density / specific gravity
+  - sludge volume index (SVI)
+
+
+# ── RATES: process rates (modelling axis) ──
+rates:
+  - aerobic growth rate
+  - aerobic decay rate
+  - nitrifier growth rate
+  - substrate utilization rate
+  - oxygen uptake rate (OUR)
+  - specific oxygen uptake rate (SOUR)
+  - hydrolysis rate
+  - denitrification rate
+  - methane production rate
+  - nitrification rate
+
+
+# ── PARAMETERS: kinetic / stoichiometric coefficients & design/operating params ──
+parameters:
+  # kinetic
+  - maximum specific growth rate
+  - maximum aerobic growth rate
+  - maximum nitrifier growth rate
+  - half-saturation coefficient (Ks)
+  - endogenous decay coefficient
+  - temperature correction coefficient (theta)
+  # stoichiometric / yield
+  - aerobic growth yield
+  - observed yield
+  - nitrogen-COD fraction in aerobic organisms
+  - oxygen equivalent of biomass
+  # design / operating
+  - solids retention time (SRT)
+  - hydraulic retention time (HRT)
+  - food-to-microorganism ratio (F/M)
+  - organic loading rate
+  - surface overflow rate
+  - solids loading rate / flux
+  - recycle ratio
+  - CT (disinfection concentration x time)
+  - alpha / beta aeration correction factors
+  - standard oxygen transfer efficiency (SOTE)
+
+
+# ── MODELS: mathematical / information content entities ──
+models:
+  # model character (adjectival descriptors)
+  - dynamic
+  - steady-state
+  - phenomenological
+  - mechanistic
+  - data-driven
+  - empirical
+  # biokinetic model families
+  - activated sludge models (ASM family)
+  - ASM1
+  - ASM2
+  - ASM2d
+  - ASM3
+  - Anaerobic Digestion Model No.1 (ADM1)
+  - Monod kinetics
+  - Petersen / Gujer stoichiometric matrix
+  - biofilm model
+  # settling models
+  - Takács settling model
+  - Bürger-Diehl settling model
+  # reactor / transport models
+  - mass-balance model
+  - complete-mix (CSTR) model
+  - plug-flow model
+  - axial-dispersion model
+  - computational fluid dynamics (CFD)

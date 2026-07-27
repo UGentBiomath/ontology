@@ -19,6 +19,13 @@
 
 Conceptually mapped from OntoCAPE's model/ package (mathematical_model, process_model, process_unit_model, laws) — NOT imported. OntoCAPE's root metamodel puts Model under System and ModelVariable under Property, which contradicts BFO's continuant partition; its upper level is also OWL Full (transitive properties carrying cardinality restrictions) and known-inconsistent under a DL reasoner. See docs/design notes/ontocape-mapping-decision.md."""@en .
 
+## Metadata vocabulary used in this file's own header. OWL 2 DL wants every
+## annotation property declared inside the closure that uses it, and a module
+## is its own closure when read standalone — so each declares its own.
+dc:title a owl:AnnotationProperty .
+dc:creator a owl:AnnotationProperty .
+dc:source a owl:AnnotationProperty .
+
 ## ---------------------------------------------------------------------------
 ## Reused upper-ontology terms, stub-declared so this module reads standalone.
 ## ---------------------------------------------------------------------------
@@ -451,26 +458,33 @@ wf:ModelPort
     rdfs:label "Model port"@en ;
     rdfs:comment "The bundle of model variables a mathematical model exposes at one of its boundaries — its public interface, as against the variables internal to it."@en .
 
-wf:InletPort
+wf:ModelInletPort
     a owl:Class ;
     rdfs:subClassOf wf:ModelPort ;
-    owl:disjointWith wf:OutletPort ;
-    rdfs:label "Inlet port"@en ;
-    rdfs:comment "A port whose variables the model reads — the input vector."@en .
+    owl:disjointWith wf:ModelOutletPort ;
+    rdfs:label "Model inlet port"@en ;
+    rdfs:comment "A port whose variables the model reads — the input vector. Named ModelInletPort, not InletPort: the unqualified names belong to the physical nozzles in domain/treatment.ttl, which are fiat parts of a vessel. The two are related but not the same thing — one pipe connection can be one model port, several, or none — so wf:portModeledBy links them explicitly."@en .
 
-wf:OutletPort
+wf:ModelOutletPort
     a owl:Class ;
     rdfs:subClassOf wf:ModelPort ;
-    rdfs:label "Outlet port"@en ;
+    rdfs:label "Model outlet port"@en ;
     rdfs:comment "A port whose variables the model writes — the output vector."@en .
 
-wf:hasPort
+wf:hasModelPort
     a owl:ObjectProperty ;
     rdfs:subPropertyOf obo:BFO_0000051 ;                   # has part
     rdfs:domain wf:MathematicalModel ;
     rdfs:range wf:ModelPort ;
-    rdfs:label "has port"@en ;
+    rdfs:label "has model port"@en ;
     rdfs:comment "Relates a mathematical model to a boundary it exposes for coupling."@en .
+
+wf:portModeledBy
+    a owl:ObjectProperty ;
+    rdfs:subPropertyOf wf:isModeledBy ;
+    rdfs:range wf:ModelPort ;
+    rdfs:label "port modeled by"@en ;
+    rdfs:comment "Relates a physical port of a process unit (domain/treatment.ttl) to the model port that stands for it. Domain is deliberately left open, exactly as on wf:isModeledBy, so this module does not have to import the world-side one: it is the world side that reaches over to the model, never the reverse."@en .
 
 wf:portVariable
     a owl:ObjectProperty ;
@@ -493,14 +507,14 @@ wf:ModelInterface
 wf:interfaceFrom
     a owl:ObjectProperty, owl:FunctionalProperty ;
     rdfs:domain wf:ModelInterface ;
-    rdfs:range wf:OutletPort ;
+    rdfs:range wf:ModelOutletPort ;
     rdfs:label "interface from"@en ;
     rdfs:comment "Relates an interface to the upstream outlet port supplying it."@en .
 
 wf:interfaceTo
     a owl:ObjectProperty, owl:FunctionalProperty ;
     rdfs:domain wf:ModelInterface ;
-    rdfs:range wf:InletPort ;
+    rdfs:range wf:ModelInletPort ;
     rdfs:label "interface to"@en ;
     rdfs:comment "Relates an interface to the downstream inlet port it feeds."@en .
 

@@ -66,7 +66,7 @@ wf:tank1_model a wf:MathematicalModel ;
     rdfs:label "Aeration tank 1 unit model"@en ;
     wf:modelOf wf:tank1 ;
     wf:hasSubmodel wf:tank1_asm1, wf:tank1_cstr, wf:tank1_o2transfer ;
-    wf:hasPort wf:tank1_out .
+    wf:hasModelPort wf:tank1_out .
 
 ## "hosts an ASM1 process"
 wf:tank1_asm1 a wf:ASM1Model ;
@@ -148,7 +148,7 @@ wf:tank1_kLa a wf:ModelParameter ;
     rdfs:label "kLa (tank 1)"@en ;
     wf:hasUnit qudt:PerDay .
 
-wf:tank1_out a wf:OutletPort ;
+wf:tank1_out a wf:ModelOutletPort ;
     rdfs:label "Tank 1 outlet port"@en ;
     wf:portVariable wf:tank1_S_S, wf:tank1_X_BH, wf:tank1_S_NH, wf:tank1_Q .
 
@@ -181,7 +181,7 @@ wf:settler1_model a wf:TakacsSettlingModel ;
                     wf:settler1_layer4, wf:settler1_layer5, wf:settler1_layer6,
                     wf:settler1_layer7, wf:settler1_layer8, wf:settler1_layer9,
                     wf:settler1_layer10 ;
-    wf:hasPort wf:settler1_in, wf:settler1_out .
+    wf:hasModelPort wf:settler1_in, wf:settler1_out .
 
 ## Ten cells, each applying the same solids flux law, chained top to bottom.
 wf:settler1_layer1  a wf:ModelCell ; rdfs:label "Settler 1 layer 1 (top)"@en ;
@@ -242,11 +242,11 @@ wf:settler1_X_S a wf:StateModelVariable ;
         [ wf:forConservative wf:COD ; wf:coefficientValue 1.000 ] ,
         [ wf:forConservative wf:TotalNitrogen ; wf:coefficientValue 0.086 ] .
 
-wf:settler1_in a wf:InletPort ;
+wf:settler1_in a wf:ModelInletPort ;
     rdfs:label "Settler 1 inlet port"@en ;
     wf:portVariable wf:settler1_S_S, wf:settler1_X_BH, wf:settler1_S_NH, wf:settler1_Q .
 
-wf:settler1_out a wf:OutletPort ;
+wf:settler1_out a wf:ModelOutletPort ;
     rdfs:label "Settler 1 underflow port"@en ;
     wf:portVariable wf:settler1_X_BH, wf:settler1_X_S .
 
@@ -265,7 +265,7 @@ wf:digester1_model a wf:BiokineticModel ;
     rdfs:label "Digester 1 ADM1-style model"@en ;
     wf:modelOf wf:digester1 ;
     wf:modelOfProcess wf:digester1_digestion ;
-    wf:hasPort wf:digester1_in .
+    wf:hasModelPort wf:digester1_in .
 
 wf:digester1_S_su a wf:StateModelVariable ;
     rdfs:label "S_su (digester 1)"@en ;
@@ -289,7 +289,7 @@ wf:digester1_contents a obo:BFO_0000040 ;
 wf:digester1_sv_sugars   a wf:StateVariable ; rdfs:label "Monosaccharide COD of digester 1 contents"@en .
 wf:digester1_sv_inertCOD a wf:StateVariable ; rdfs:label "Inert particulate COD of digester 1 contents"@en .
 
-wf:digester1_in a wf:InletPort ;
+wf:digester1_in a wf:ModelInletPort ;
     rdfs:label "Digester 1 inlet port"@en ;
     wf:portVariable wf:digester1_S_su, wf:digester1_X_I .
 

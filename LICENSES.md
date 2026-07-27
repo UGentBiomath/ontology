@@ -23,6 +23,12 @@ row records it — and the reason the source is not simply `owl:imports`ed.
 | File | Source | License | Regenerate with | Why vendored |
 |------|--------|---------|-----------------|--------------|
 | `qudt-units-subset.ttl` | QUDT 3.x `vocab/unit`, `vocab/quantitykind` | CC-BY 4.0 — QUDT.org | `support/build-qudt-subset.sh` | The QUDT **schema** is not OWL 2 DL (undeclared classes, reserved-vocabulary annotation IRIs); importing it takes the closure out of profile and breaks `validate.sh`. Nothing is lost: unit conversion in QUDT is a decimal literal on a datatype property — arithmetic a DL reasoner never touches. Loaded as `test-cqs.sh` **data**, never as `owl:imports`. Do not "helpfully" promote it to an import. |
+| `prov-core.ttl` | PROV-O (`http://www.w3.org/ns/prov-o#`) | W3C Software & Document License | `support/build-imports.sh` | PROV-O as published is **not** OWL 2 DL: it puns `prov:wasRevisionOf` and `prov:specializationOf` across property types and leaves object properties undeclared. A MIREOT star extract of the six terms actually used is in profile, so this is `owl:imports`ed by `bridges/provenance.ttl`. Signature in `support/prov-terms.txt`. |
+| `foaf-core.ttl` | FOAF (`http://xmlns.com/foaf/0.1/`) | CC-BY 1.0 — Brickley & Miller | `support/build-imports.sh` | FOAF is OWL Full: it declares `owl:InverseFunctionalProperty` on *datatype* properties (`foaf:mbox_sha1sum`, `foaf:jabberID`, …). The extract takes only the agent taxonomy, which is in profile, and is `owl:imports`ed by `bridges/provenance.ttl`. Signature in `support/foaf-terms.txt`. |
+
+DL-cleanliness is a property of the **signature you chose**, not of the method —
+re-run `robot validate-profile --profile DL` on any extract whose term file
+changes. `support/build-imports.sh` does this automatically.
 
 ## Attribution required (CC-BY / ETSI)
 

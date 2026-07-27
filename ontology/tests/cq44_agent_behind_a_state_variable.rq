@@ -1,0 +1,28 @@
+# cq: "Which agents are responsible for a result that constrains a model state variable?"
+# expect: rows >= 3
+PREFIX obo:  <http://purl.obolibrary.org/obo/>
+PREFIX prov: <http://www.w3.org/ns/prov#>
+PREFIX wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# The end-to-end provenance walk, and the reason the two bridges are worth
+# having: from a person, a laboratory or a sensor all the way to a modelled
+# quantity. Three agents of three different kinds, hence rows >= 3.
+#
+# Written entirely in general PROV + BFO vocabulary — no sosa: term appears —
+# because that is the claim being tested: a provenance tool that knows nothing
+# about SOSA or WaterFRAME can still walk this. Two hops are bridge-owned and
+# nothing else supplies them:
+#   • prov:wasGeneratedBy, from wf:resultOfObservation ⊑ prov:wasGeneratedBy
+#   • obo:BFO_0000004, from the agent alignments in bridges/provenance.ttl
+# The last hop, wf:constrains, is a property chain over sosa:hasFeatureOfInterest
+# ∘ wf:hasStateVariable — nothing in the ABox says this observation touches
+# wf:S_NH_aer.
+#
+# Note what is NOT being tested here: ?agent a prov:Agent and ?observation a
+# prov:Activity both fall out of PROV-O's own rdfs:range on wasAssociatedWith,
+# so asserting them would make this query pass with the bridge deleted.
+SELECT ?agent ?stateVariable WHERE {
+  ?result prov:wasGeneratedBy ?observation .
+  ?observation prov:wasAssociatedWith ?agent ;
+      wf:constrains ?stateVariable .
+  ?agent a obo:BFO_0000004 .                               # independent continuant
+}

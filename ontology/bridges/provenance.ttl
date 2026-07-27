@@ -1,0 +1,108 @@
+@prefix obo:  <http://purl.obolibrary.org/obo/> .
+@prefix dc:   <http://purl.org/dc/terms/> .
+@prefix foaf: <http://xmlns.com/foaf/0.1/> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix sosa: <http://www.w3.org/ns/sosa/> .
+@prefix wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#> .
+
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology/bridges/provenance.ttl>
+    a owl:Ontology ;
+    owl:imports <https://ugentbiomath.github.io/WaterFRAME/ontology/bridges/observation.ttl> ;
+    owl:imports <https://ugentbiomath.github.io/WaterFRAME/ontology/imports/prov-core.ttl> ;
+    owl:imports <https://ugentbiomath.github.io/WaterFRAME/ontology/imports/foaf-core.ttl> ;
+    dc:title "waterFRAME: Provenance bridge (PROV-O + FOAF ↔ BFO ↔ observation)"@en ;
+    dc:creator "Jean-David Therrien" ;
+    rdfs:comment "One story: who or what produced this. Aligns PROV-O's entity/activity/agent triad and FOAF's agent taxonomy to their BFO categories, then wires them to the observation bridge — an observation is an activity, its result is an entity, and the sensor or operator behind it is an agent. Without this, a measurement is a number with no answerable question about where it came from; with it, 'which operator's sampling campaign produced the value this model state variable was calibrated against' is one SPARQL query."@en .
+
+## Metadata vocabulary used in this file's own header — declared here so the
+## module passes validate-profile read standalone. Same pattern as
+## bridges/observation.ttl.
+dc:title a owl:AnnotationProperty .
+dc:creator a owl:AnnotationProperty .
+
+## PROV-O and FOAF are imported as MIREOT star extracts under ontology/imports/,
+## NOT from their canonical hosts. Both are out of the OWL 2 DL profile as
+## published — PROV-O puns prov:wasRevisionOf and prov:specializationOf across
+## property types, FOAF declares owl:InverseFunctionalProperty on datatype
+## properties — and either would take the whole closure out of profile. An
+## extract of the signature actually used is in profile. See LICENSES.md and
+## support/build-imports.sh; do not replace these with direct imports.
+
+## ---------------------------------------------------------------------------
+## BFO alignment of the PROV triad
+## ---------------------------------------------------------------------------
+
+prov:Activity rdfs:subClassOf obo:BFO_0000015 .            # process
+
+## prov:Entity is "a physical, digital, conceptual, or other kind of thing" —
+## genuinely as broad as BFO's root, so the root is the only honest parent. It
+## is the *relations* below that do the work, not this subsumption.
+prov:Entity rdfs:subClassOf obo:BFO_0000001 .              # entity
+
+## An agent is not a kind of thing, it is a thing playing a part: agency is
+## externally conferred and can be lost without the bearer changing physically,
+## which is exactly BFO's definition of a role. So the commitment here is that
+## an agent is an independent continuant bearing an agent role — a sensor, an
+## operator and a laboratory are all agents without being one kind of object.
+prov:Agent rdfs:subClassOf obo:BFO_0000004 ,               # independent continuant
+    [ a owl:Restriction ;
+      owl:onProperty obo:RO_0000087 ;                      # has role
+      owl:someValuesFrom wf:AgentRole ] .
+
+wf:AgentRole a owl:Class ;
+    rdfs:subClassOf obo:BFO_0000023 ;                      # role
+    rdfs:label "Agent role"@en ;
+    rdfs:comment "The role in virtue of which an independent continuant counts as an agent — bearing some responsibility for an activity. Borne by sensors, operators, laboratories and organizations alike; realized in the activity the bearer is associated with."@en .
+
+obo:BFO_0000001 a owl:Class ;
+    rdfs:label "entity"@en ;
+    rdfs:isDefinedBy <http://purl.obolibrary.org/obo/bfo.owl> .
+
+obo:BFO_0000004 a owl:Class ;
+    rdfs:label "independent continuant"@en ;
+    rdfs:isDefinedBy <http://purl.obolibrary.org/obo/bfo.owl> .
+
+obo:BFO_0000023 a owl:Class ;
+    rdfs:label "role"@en ;
+    rdfs:isDefinedBy <http://purl.obolibrary.org/obo/bfo.owl> .
+
+obo:RO_0000087 a owl:ObjectProperty ;
+    rdfs:label "has role"@en ;
+    rdfs:isDefinedBy <http://purl.obolibrary.org/obo/ro.owl> .
+
+## ---------------------------------------------------------------------------
+## BFO alignment of the FOAF agent taxonomy
+## ---------------------------------------------------------------------------
+
+foaf:Agent rdfs:subClassOf prov:Agent .
+foaf:Person rdfs:subClassOf obo:BFO_0000040 .              # material entity
+foaf:Organization rdfs:subClassOf obo:BFO_0000027 .        # object aggregate
+
+obo:BFO_0000027 a owl:Class ;
+    rdfs:label "object aggregate"@en ;
+    rdfs:isDefinedBy <http://purl.obolibrary.org/obo/bfo.owl> .
+
+## ---------------------------------------------------------------------------
+## Wiring to the observation bridge
+## ---------------------------------------------------------------------------
+## An observation is something that happened (an activity), its result is the
+## thing that happening produced (an entity), and the sensor that made it is one
+## of the agents responsible. Asserting these three lets a provenance query walk
+## from an agent all the way to a model state variable through wf:constrains,
+## which is itself a property chain — nothing in the path is hand-asserted.
+
+sosa:Observation rdfs:subClassOf prov:Activity .
+sosa:Result rdfs:subClassOf prov:Entity .
+sosa:Sensor rdfs:subClassOf prov:Agent .
+
+wf:resultOfObservation
+    a owl:ObjectProperty ;
+    rdfs:subPropertyOf prov:wasGeneratedBy ;
+    rdfs:domain sosa:Result ;
+    rdfs:range sosa:Observation ;
+    rdfs:label "result of observation"@en ;
+    rdfs:comment "Relates an observation result to the observation that produced it. A sub-property of prov:wasGeneratedBy, so a result is generated by an activity in the general PROV sense and a generic provenance tool sees it without knowing anything about SOSA."@en .

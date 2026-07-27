@@ -20,11 +20,15 @@ uv run "$R/support/audit.py" \
              "$R/ontology/core/process.ttl" \
              "$R/ontology/core/model.ttl" \
              "$R/ontology/bridges/observation.ttl" \
+             "$R/ontology/bridges/provenance.ttl" \
+             "$R/ontology/imports/prov-core.ttl" \
+             "$R/ontology/imports/foaf-core.ttl" \
              "$R/ontology/domain/sewer.ttl" \
              "$R/ontology/domain/treatment.ttl" \
   --data     "$R/ontology/tests/instances.ttl" \
              "$R/ontology/tests/instances_process.ttl" \
              "$R/ontology/tests/instances_observation.ttl" \
+             "$R/ontology/tests/instances_provenance.ttl" \
              "$R/ontology/tests/instances_sewer.ttl" \
              "$R/ontology/tests/instances_model.ttl" \
              "$R/ontology/tests/instances_treatment.ttl" \

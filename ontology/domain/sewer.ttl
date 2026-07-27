@@ -16,6 +16,13 @@
     rdfs:comment "A native, BFO-2020-grounded model of the structure and functioning of wastewater/stormwater collection networks. Concepts are borrowed from SewerNet v1.1 (Haydar, Chahinian & Keet, CC-BY 4.0) but re-grounded under BFO parents"@en ;
     rdfs:seeAlso <http://sewernet.hsm.umontpellier.fr/SewerNet#> .
 
+## Metadata vocabulary used in this file's own header. OWL 2 DL wants every
+## annotation property declared inside the closure that uses it, and a module
+## is its own closure when read standalone — so each declares its own.
+dc:title a owl:AnnotationProperty .
+dc:creator a owl:AnnotationProperty .
+skos:closeMatch a owl:AnnotationProperty .
+
 ## ─────────────────────────────────────────────────────────────────────────
 ## Reused BFO / RO / IAO terms 
 ## ─────────────────────────────────────────────────────────────────────────
@@ -423,15 +430,9 @@ wf:isDownstreamNodeOf a owl:ObjectProperty ;
 ## Reachability: transitive closure of adjacency in the flow direction. Seeded by
 ## the two subproperties above (node→conduit→node→…), so "everything upstream of X"
 ## is wf:conveysFrom* from X — a reasoner query, not hand-maintained edges.
-wf:conveysTo a owl:ObjectProperty, owl:TransitiveProperty ;
-    owl:inverseOf wf:conveysFrom ;
-    rdfs:domain wf:NetworkElement ; rdfs:range wf:NetworkElement ;
-    rdfs:label "conveys to"@en ;
-    rdfs:comment "Relates a network element to one reachable downstream of it in the flow direction (transitive)."@en .
-wf:conveysFrom a owl:ObjectProperty, owl:TransitiveProperty ;
-    rdfs:domain wf:NetworkElement ; rdfs:range wf:NetworkElement ;
-    rdfs:label "conveys from"@en ;
-    rdfs:comment "Inverse of conveysTo: relates an element to one upstream of it."@en .
+## wf:conveysTo / wf:conveysFrom themselves live in core/system.ttl (domain and
+## range: material entity), so the same closure runs on across the plant fence
+## into domain/treatment.ttl's units and streams. Nothing to declare here.
 
 ## What a conduit conveys (a portion of sewer water).
 wf:conveys a owl:ObjectProperty ;

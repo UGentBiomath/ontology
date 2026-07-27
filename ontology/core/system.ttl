@@ -14,6 +14,13 @@
     dc:creator "Jean-David Therrien" ;
     rdfs:comment "Module describing the System concept, aligned to BFO."@en .
 
+## Metadata vocabulary used in this file's own header. OWL 2 DL wants every
+## annotation property declared inside the closure that uses it, and a module
+## is its own closure when read standalone — so each declares its own.
+dc:title a owl:AnnotationProperty .
+dc:creator a owl:AnnotationProperty .
+skos:closeMatch a owl:AnnotationProperty .
+
 ## Reused BFO terms (stub-declared so this module is self-contained even when
 ## imported against a classes-only BFO; the full BFO import refines them).
 ## obo:BFO_0000040 material entity, obo:BFO_0000015 process are BFO classes.
@@ -36,6 +43,18 @@ obo:BFO_0000057 a owl:ObjectProperty ;
     rdfs:label "has participant"@en ;
     rdfs:isDefinedBy <http://purl.obolibrary.org/obo/bfo.owl> .
 
+obo:BFO_0000054 a owl:ObjectProperty ;                     # realizable entity → process
+    rdfs:label "realized in"@en ;
+    rdfs:isDefinedBy <http://purl.obolibrary.org/obo/bfo.owl> .
+
+obo:BFO_0000034 a owl:Class ;
+    rdfs:label "function"@en ;
+    rdfs:isDefinedBy <http://purl.obolibrary.org/obo/bfo.owl> .
+
+obo:RO_0000053 a owl:ObjectProperty ;                      # bearer of
+    rdfs:label "bearer of"@en ;
+    rdfs:isDefinedBy <http://purl.obolibrary.org/obo/ro.owl> .
+
 ## Classes
 
 wf:System
@@ -46,12 +65,18 @@ wf:System
         owl:intersectionOf (
             obo:BFO_0000027
             [ a owl:Restriction ; owl:onProperty obo:BFO_0000051 ; owl:someValuesFrom obo:BFO_0000040 ]
-            [ a owl:Restriction ; owl:onProperty wf:enacts       ; owl:someValuesFrom obo:BFO_0000015 ]
+            [ a owl:Restriction ; owl:onProperty obo:RO_0000053  ; owl:someValuesFrom wf:Function ]
         )
     ] ;
     skos:closeMatch obo:RO_0002577 ;                       # "system" in RO
     rdfs:label "System"@en ;
-    rdfs:comment "A system is an interconnected set of elements coherently organized in a way that achieves something, consisting of elements, interconnections, and a function or purpose (Meadows, 2008)."@en .
+    rdfs:comment "A system is an interconnected set of elements coherently organized in a way that achieves something, consisting of elements, interconnections, and a function or purpose (Meadows, 2008). The third conjunct is the *function or purpose*, not the process: a settler that is off-line still is a settler, because the function it bears persists between realizations. The process it enacts follows from the function via wf:enacts' property chain."@en .
+
+wf:Function
+    a owl:Class ;
+    rdfs:subClassOf obo:BFO_0000034 ;                      # function
+    rdfs:label "Function"@en ;
+    rdfs:comment "The purpose a system is built and configured to serve, realized in the processes it enacts. The interchangeability axis of a flowsheet: two units that bear the same function are candidates to swap, whatever mechanism each uses. Domain modules subclass this (wf:TreatmentFunction in domain/treatment.ttl)."@en .
 
 wf:Component
     a owl:Class ;
@@ -68,7 +93,7 @@ wf:ProcessUnit
     a owl:Class ;
     rdfs:subClassOf wf:System ;                            # NOT wf:Component: a unit
     rdfs:label "Process unit"@en ;                         # enacts a process, and
-    rdfs:comment "A system that carries out one identifiable step of a treatment or conveyance train — an aeration tank, a secondary settler, a sand filter, a pumping station. Subclassed under System, not Component: wf:enacts has domain wf:System (a BFO object aggregate), and BFO object and object aggregate are disjoint, so a process unit that enacts a process must be the aggregate. That is also the right reading — a unit is its vessel plus contents plus internals. A unit that is part of a plant is inferred wf:Subsystem. Domain modules (treatment, sewer) subclass this."@en .
+    rdfs:comment "A system that carries out one identifiable step of a treatment or conveyance train — an aeration tank, a secondary settler, a sand filter, a pumping station. Subclassed under System, not Component: a unit bears a treatment function and is an aggregate of vessel plus contents plus internals, which is a BFO object aggregate, and BFO object and object aggregate are disjoint. A unit that is part of a plant is inferred wf:Subsystem. Domain modules (treatment, sewer) subclass this."@en .
 
 wf:Subsystem
     a owl:Class ;
@@ -85,15 +110,23 @@ wf:Subsystem
 ## Object properties (this module's contribution: a system's relationship to
 ## the processes it runs, split into an operational vs a supporting role)
 
+wf:hasFunction
+    a owl:ObjectProperty ;
+    rdfs:subPropertyOf obo:RO_0000053 ;                    # bearer of
+    rdfs:domain obo:BFO_0000040 ;                          # material entity
+    rdfs:range wf:Function ;
+    rdfs:label "has function"@en ;
+    rdfs:comment "Relates a material entity to a function it bears. On a process unit this is the objective it is there to achieve; asserting it is what makes the unit a wf:System."@en .
+
 wf:enacts
     a owl:ObjectProperty ;
     rdfs:subPropertyOf obo:BFO_0000056 ;                   # participates in
     owl:inverseOf wf:isEnactedBy ;
+    owl:propertyChainAxiom ( wf:hasFunction obo:BFO_0000054 ) ;   # has function ∘ realized in
     rdfs:domain wf:System ;
     rdfs:range obo:BFO_0000015 ;                           # process
-    rdfs:propertyDisjointWith wf:supports ;
     rdfs:label "enacts"@en ;
-    rdfs:comment "Relates a system (bearing an operational role) to the process it is responsible for."@en .
+    rdfs:comment "Relates a system (bearing an operational role) to the process it is responsible for. The property chain closes BFO's three-part story — a bearer bears a function, the function is realized in a process — so asserting the function and its realization is enough; nobody hand-maintains the unit→process edge. Non-simple because of that chain: never use it in a cardinality restriction or a property disjointness axiom (which is why the former disjointness with wf:supports is gone — it would have pushed the ontology out of OWL DL)."@en .
 
 wf:isEnactedBy
     a owl:ObjectProperty ;
@@ -119,3 +152,27 @@ wf:isSupportedBy
     rdfs:range wf:System ;
     rdfs:label "is supported by"@en ;
     rdfs:comment "Relates a process to a system that assists it."@en .
+
+## Flow topology — one reachability relation for every domain that moves water.
+## Lives here rather than in a domain module because a catchment's flow does not
+## stop at the plant fence: a sewer node conveys to a plant, a plant unit conveys
+## to a stream, a stream conveys to the next unit. Domain modules only supply the
+## *seeding* subproperties (sewer's node/conduit incidence, treatment's unit/port/
+## stream incidence); transitivity here turns those local edges into "everything
+## downstream of X" without anyone materializing the closure by hand.
+## Non-simple (transitive): keep out of cardinality restrictions.
+
+wf:conveysTo
+    a owl:ObjectProperty, owl:TransitiveProperty ;
+    owl:inverseOf wf:conveysFrom ;
+    rdfs:domain obo:BFO_0000040 ;                          # material entity
+    rdfs:range obo:BFO_0000040 ;
+    rdfs:label "conveys to"@en ;
+    rdfs:comment "Relates a material entity to one reachable downstream of it in the flow direction (transitive)."@en .
+
+wf:conveysFrom
+    a owl:ObjectProperty, owl:TransitiveProperty ;
+    rdfs:domain obo:BFO_0000040 ;
+    rdfs:range obo:BFO_0000040 ;
+    rdfs:label "conveys from"@en ;
+    rdfs:comment "Inverse of wf:conveysTo: relates a material entity to one upstream of it."@en .

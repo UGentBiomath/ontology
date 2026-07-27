@@ -2,6 +2,7 @@
 @prefix dc:   <http://purl.org/dc/terms/> .
 @prefix owl:  <http://www.w3.org/2002/07/owl#> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix qudt: <http://qudt.org/schema/qudt/> .
 @prefix wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#> .
 
 
@@ -31,6 +32,14 @@ obo:RO_0000053 a owl:ObjectProperty ;                      # bearer of (bearer �
     rdfs:label "bearer of"@en ;
     rdfs:isDefinedBy <http://purl.obolibrary.org/obo/ro.owl> .
 
+## QUDT stub — a state variable's quantity kind. Stub-declared rather than
+## imported: QUDT is a Tier-1 direct import per .tasks/todo.md, but pulling the
+## full vocabulary into every module's closure buys nothing here (see
+## bridges/observation.ttl for the same treatment of SOSA).
+qudt:QuantityKind a owl:Class ;
+    rdfs:label "Quantity kind"@en ;
+    rdfs:isDefinedBy <http://qudt.org/schema/qudt/> .
+
 ## Classes
 
 wf:ConversionProcess
@@ -38,6 +47,35 @@ wf:ConversionProcess
     rdfs:subClassOf obo:BFO_0000015 ;                      # process
     rdfs:label "Conversion process"@en ;
     rdfs:comment "A process that transforms chemical or biological constituents of a water matrix — the reaction a model's kinetic rate law drives (e.g. nitrification, hydrolysis, chemical precipitation). Its consumed/produced constituents are its BFO participants; the modelled counterpart is a column of the stoichiometric (Petersen/Gujer) matrix."@en .
+
+## The process kinds that core/model.ttl's model *aspects* are defined over: a
+## model is a biokinetic / hydraulic / mass-transfer / settling model in virtue
+## of which kind of process it is about. Keeping them here (not in model.ttl)
+## keeps the world-side and the model-side separate.
+
+wf:BiologicalConversionProcess
+    a owl:Class ;
+    rdfs:subClassOf wf:ConversionProcess ;
+    rdfs:label "Biological conversion process"@en ;
+    rdfs:comment "A conversion process mediated by micro-organisms — growth, decay, hydrolysis, nitrification, denitrification. What a biokinetic model (ASM1, ASM2d, ADM1) is about."@en .
+
+wf:HydraulicTransportProcess
+    a owl:Class ;
+    rdfs:subClassOf obo:BFO_0000015 ;                      # process
+    rdfs:label "Hydraulic transport process"@en ;
+    rdfs:comment "The bulk movement and mixing of a water matrix through a unit — advection, dispersion, mixing. What a hydraulic model (CSTR, plug flow, tanks-in-series) is about. Not a conversion: no constituent is transformed."@en .
+
+wf:GasLiquidTransferProcess
+    a owl:Class ;
+    rdfs:subClassOf obo:BFO_0000015 ;                      # process
+    rdfs:label "Gas–liquid transfer process"@en ;
+    rdfs:comment "Transfer of a constituent across a gas–liquid interface — oxygen dissolution under aeration, CO2 or CH4 stripping. What a mass-transfer model (two-film) is about. A unit that enacts one of these is 'aerated' in the modeller's sense."@en .
+
+wf:SedimentationProcess
+    a owl:Class ;
+    rdfs:subClassOf obo:BFO_0000015 ;                      # process
+    rdfs:label "Sedimentation process"@en ;
+    rdfs:comment "Gravity separation of suspended solids from a water matrix — settling, thickening, compression. What a settling model (Takács, Bürger–Diehl) is about."@en .
 
 wf:StateVariable
     a owl:Class ;
@@ -85,3 +123,10 @@ wf:isStateVariableOf
     rdfs:range obo:BFO_0000040 ;
     rdfs:label "is state variable of"@en ;
     rdfs:comment "Relates a modelled state variable to the material entity it inheres in."@en .
+
+wf:hasQuantityKind
+    a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:domain wf:StateVariable ;
+    rdfs:range qudt:QuantityKind ;
+    rdfs:label "has quantity kind"@en ;
+    rdfs:comment "Relates a state variable to its QUDT quantity kind (mass concentration, volumetric flow rate, temperature). The quantity kind belongs to the *quality* — it is what the quality is a magnitude of, independent of any model. The *unit* by contrast belongs to the representation, so it sits on wf:ModelVariable in core/model.ttl: ASM1 works in g COD/m³ while the sensor reports mg/L, but both are about one quality of one bearer."@en .

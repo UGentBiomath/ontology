@@ -64,6 +64,12 @@ wf:Component
     rdfs:label "Component"@en ;
     rdfs:comment "An object that is part of a system — an object-level part (contrast Subsystem, an aggregate-level part)."@en .
 
+wf:ProcessUnit
+    a owl:Class ;
+    rdfs:subClassOf wf:System ;                            # NOT wf:Component: a unit
+    rdfs:label "Process unit"@en ;                         # enacts a process, and
+    rdfs:comment "A system that carries out one identifiable step of a treatment or conveyance train — an aeration tank, a secondary settler, a sand filter, a pumping station. Subclassed under System, not Component: wf:enacts has domain wf:System (a BFO object aggregate), and BFO object and object aggregate are disjoint, so a process unit that enacts a process must be the aggregate. That is also the right reading — a unit is its vessel plus contents plus internals. A unit that is part of a plant is inferred wf:Subsystem. Domain modules (treatment, sewer) subclass this."@en .
+
 wf:Subsystem
     a owl:Class ;
     owl:equivalentClass [

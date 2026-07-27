@@ -1,0 +1,20 @@
+# cq: "What multiplier converts a sensor's mg/L reading into the unit the ASM1 model variable expects?"
+# expect: rows == 1
+PREFIX qudt: <http://qudt.org/schema/qudt/>
+PREFIX unit: <http://qudt.org/vocab/unit/>
+PREFIX wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# The point of carrying real QUDT: conversion is arithmetic on
+# qudt:conversionMultiplier, guarded by a shared qudt:hasDimensionVector — no
+# reasoner involved. mg/L and g/m³ are both 0.001 of the SI base, so the factor
+# is exactly 1.0, which is why an ASM1 model can read a sensor unconverted.
+#
+# The FILTER is the assertion. A row count alone would pass on the wrong number,
+# and a missing IRI would silently drop the row rather than fail — the exact bug
+# the hand-typed stubs this replaced were hiding.
+SELECT ?factor WHERE {
+  wf:tank1_S_S wf:hasUnit ?modelUnit .                     # what the model expects
+  ?modelUnit         qudt:conversionMultiplier ?to   ; qudt:hasDimensionVector ?dim .
+  unit:MilliGM-PER-L qudt:conversionMultiplier ?from ; qudt:hasDimensionVector ?dim .
+  BIND(?from / ?to AS ?factor)
+  FILTER (?factor = 1.0)
+}

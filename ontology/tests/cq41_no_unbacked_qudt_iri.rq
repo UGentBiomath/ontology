@@ -1,0 +1,22 @@
+# cq: "Does any WaterFRAME triple point at a QUDT IRI that QUDT does not actually define?"
+# expect: ask false
+PREFIX qudt: <http://qudt.org/schema/qudt/>
+PREFIX wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# The regression guard. Five invented IRIs (qudt:GramPerCubicMetre,
+# qudt:CubicMetrePerDay, qudt:PerDay, qudt:MassConcentration, qudt:VolumeFlowRate)
+# lived in the test ABox and both gates passed, because nothing checked that an
+# external IRI was backed by an external triple. This is that check.
+#
+# Backing is tested with qudt:hasDimensionVector, not rdf:type: wf:hasUnit has
+# rdfs:range qudt:Unit, so OWL-RL types *any* object of it — including a typo —
+# as a qudt:Unit. A dimension vector only comes from the real vocabulary.
+#
+# The scan covers all of qudt.org, not just vocab/: the original five fakes were
+# minted in the *schema* namespace, which is where a hand-typed IRI naturally
+# lands when you guess the prefix rather than look the term up.
+ASK {
+  ?s ?p ?term .
+  FILTER (STRSTARTS(STR(?p), "https://ugentbiomath.github.io/WaterFRAME/ontology#"))
+  FILTER (isIRI(?term) && STRSTARTS(STR(?term), "http://qudt.org/"))
+  FILTER NOT EXISTS { ?term qudt:hasDimensionVector ?dv }
+}

@@ -1,0 +1,41 @@
+## Extracts the QUDT units and quantity kinds WaterFRAME actually uses, with the
+## triples that make unit conversion computable: conversionMultiplier /
+## conversionOffset do the arithmetic, hasDimensionVector guards it (converting
+## between different dimensions is a bug, not a conversion).
+##
+## The VALUES block IS the term list — add an IRI here, re-run
+## support/build-qudt-subset.sh, and cq41 stops flagging it. Every IRI below was
+## checked against the live vocabulary; a typo yields zero triples, which cq41
+## turns into a red gate rather than a silently dropped row.
+
+PREFIX qudt:         <http://qudt.org/schema/qudt/>
+PREFIX rdfs:         <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX unit:         <http://qudt.org/vocab/unit/>
+PREFIX quantitykind: <http://qudt.org/vocab/quantitykind/>
+
+CONSTRUCT {
+    ?term a ?type ;
+        rdfs:label ?label ;
+        qudt:conversionMultiplier ?multiplier ;
+        qudt:conversionOffset ?offset ;
+        qudt:hasDimensionVector ?dimension ;
+        qudt:hasQuantityKind ?quantityKind .
+}
+WHERE {
+    VALUES ?term {
+        unit:GM-PER-M3          # g/m³ — the concentration unit ASM1 models use
+        unit:MilliGM-PER-L      # mg/L — what a sensor reports
+        unit:M3-PER-DAY         # m³/d — flow
+        unit:PER-DAY            # 1/d  — rate constants (mu_H, kLa)
+        unit:DEG_C              # temperature, the offset case
+        unit:K
+        quantitykind:MassConcentration
+        quantitykind:VolumeFlowRate
+    }
+    ?term a ?type .
+    OPTIONAL { ?term rdfs:label ?label FILTER (lang(?label) = "en" || lang(?label) = "") }
+    OPTIONAL { ?term qudt:conversionMultiplier ?multiplier }
+    OPTIONAL { ?term qudt:conversionOffset ?offset }
+    OPTIONAL { ?term qudt:hasDimensionVector ?dimension }
+    OPTIONAL { ?term qudt:hasQuantityKind ?quantityKind }
+}

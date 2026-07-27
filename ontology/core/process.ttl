@@ -38,10 +38,14 @@ obo:RO_0000053 a owl:ObjectProperty ;                      # bearer of (bearer �
     rdfs:label "bearer of"@en ;
     rdfs:isDefinedBy <http://purl.obolibrary.org/obo/ro.owl> .
 
-## QUDT stub — a state variable's quantity kind. Stub-declared rather than
-## imported: QUDT is a Tier-1 direct import per .tasks/todo.md, but pulling the
-## full vocabulary into every module's closure buys nothing here (see
-## bridges/observation.ttl for the same treatment of SOSA).
+## QUDT stub — a state variable's quantity kind. Stub-declared, and deliberately
+## never imported: the QUDT *schema* does not parse into OWL 2 DL (undeclared
+## classes, reserved-vocabulary annotation IRIs), so importing it would take the
+## whole closure out of profile and break validate.sh. There is also nothing for
+## a DL reasoner to do with it — conversion in QUDT is a decimal literal on a
+## datatype property, i.e. arithmetic, and BFO-aligning qudt:Unit buys nothing
+## for a multiplication. The unit *individuals* that matter are extracted into
+## ontology/imports/qudt-units-subset.ttl and loaded as test-cqs.sh data instead.
 qudt:QuantityKind a owl:Class ;
     rdfs:label "Quantity kind"@en ;
     rdfs:isDefinedBy <http://qudt.org/schema/qudt/> .

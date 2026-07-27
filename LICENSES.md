@@ -14,6 +14,16 @@ dereferencing on 2026-07-23.
 |--------|-----------------|---------|---------------------|
 | **BFO 2020** (Basic Formal Ontology) | `core/system.ttl` (upper ontology) | CC-BY 4.0 | Smith et al. — `http://purl.obolibrary.org/obo/bfo.owl` |
 
+## Vendored subsets (under `ontology/imports/`)
+
+Upstream triples copied verbatim into this repository, regenerable from the
+source by a checked-in script. Copying carries the license obligation, so each
+row records it — and the reason the source is not simply `owl:imports`ed.
+
+| File | Source | License | Regenerate with | Why vendored |
+|------|--------|---------|-----------------|--------------|
+| `qudt-units-subset.ttl` | QUDT 3.x `vocab/unit`, `vocab/quantitykind` | CC-BY 4.0 — QUDT.org | `support/build-qudt-subset.sh` | The QUDT **schema** is not OWL 2 DL (undeclared classes, reserved-vocabulary annotation IRIs); importing it takes the closure out of profile and breaks `validate.sh`. Nothing is lost: unit conversion in QUDT is a decimal literal on a datatype property — arithmetic a DL reasoner never touches. Loaded as `test-cqs.sh` **data**, never as `owl:imports`. Do not "helpfully" promote it to an import. |
+
 ## Attribution required (CC-BY / ETSI)
 
 Any published artifact that includes one of these sources must carry its

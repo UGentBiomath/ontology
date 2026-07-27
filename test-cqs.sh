@@ -28,6 +28,7 @@ uv run "$R/support/audit.py" \
              "$R/ontology/tests/instances_sewer.ttl" \
              "$R/ontology/tests/instances_model.ttl" \
              "$R/ontology/tests/instances_treatment.ttl" \
+             "$R/ontology/imports/qudt-units-subset.ttl" \
   --queries  "$R/ontology/tests/" \
   --shapes   "$R/ontology/shapes/model-shapes.ttl" \
              "$R/ontology/shapes/treatment-shapes.ttl" \

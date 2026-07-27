@@ -1,0 +1,16 @@
+# cq: "Does any interface variable mapping connect two model variables of different physical dimension?"
+# expect: ask false
+PREFIX qudt: <http://qudt.org/schema/qudt/>
+PREFIX wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# Dimensional sanity across a flowsheet interface. A mapping from a concentration
+# to a flow is not a conversion, it is a bug — and multiplying it by a
+# wf:mappingCoefficient would hide that behind a plausible-looking number.
+# QUDT's dimension vector is what makes this checkable at all.
+ASK {
+  ?mapping wf:mapsFrom ?source ; wf:mapsTo ?target .
+  ?source wf:hasUnit ?sourceUnit .
+  ?target wf:hasUnit ?targetUnit .
+  ?sourceUnit qudt:hasDimensionVector ?sourceDim .
+  ?targetUnit qudt:hasDimensionVector ?targetDim .
+  FILTER (?sourceDim != ?targetDim)
+}

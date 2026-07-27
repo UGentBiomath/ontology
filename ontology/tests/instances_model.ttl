@@ -3,7 +3,8 @@
 @prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
 @prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
-@prefix qudt: <http://qudt.org/schema/qudt/> .
+@prefix unit: <http://qudt.org/vocab/unit/> .
+@prefix quantitykind: <http://qudt.org/vocab/quantitykind/> .
 @prefix wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#> .
 
 ## Test ABox for core/model.ttl. Encodes the acceptance scenario directly:
@@ -50,13 +51,13 @@ wf:tank1_contents a obo:BFO_0000040 ;
     wf:hasStateVariable wf:tank1_sv_rbCOD, wf:tank1_sv_bioCOD, wf:tank1_sv_NH4, wf:tank1_sv_flow .
 
 wf:tank1_sv_rbCOD  a wf:StateVariable ; rdfs:label "Readily biodegradable COD of tank 1 contents"@en ;
-    wf:hasQuantityKind qudt:MassConcentration .
+    wf:hasQuantityKind quantitykind:MassConcentration .
 wf:tank1_sv_bioCOD a wf:StateVariable ; rdfs:label "Heterotroph biomass COD of tank 1 contents"@en ;
-    wf:hasQuantityKind qudt:MassConcentration .
+    wf:hasQuantityKind quantitykind:MassConcentration .
 wf:tank1_sv_NH4    a wf:StateVariable ; rdfs:label "Ammonium concentration of tank 1 contents"@en ;
-    wf:hasQuantityKind qudt:MassConcentration .
+    wf:hasQuantityKind quantitykind:MassConcentration .
 wf:tank1_sv_flow   a wf:StateVariable ; rdfs:label "Throughflow of tank 1 contents"@en ;
-    wf:hasQuantityKind qudt:VolumeFlowRate .
+    wf:hasQuantityKind quantitykind:VolumeFlowRate .
 
 wf:plant1_model a wf:MathematicalModel ;
     rdfs:label "Plant 1 flowsheet model"@en ;
@@ -114,7 +115,7 @@ wf:takacs_solidsFlux a wf:SolidsFluxLaw ;
 wf:tank1_S_S a wf:StateModelVariable ;
     rdfs:label "S_S (tank 1)"@en ;
     wf:representsStateVariable wf:tank1_sv_rbCOD ;
-    wf:hasUnit qudt:GramPerCubicMetre ;
+    wf:hasUnit unit:GM-PER-M3 ;
     wf:hasCompositionCoefficient
         [ wf:forConservative wf:COD ; wf:coefficientValue 1.000 ] ,
         [ wf:forConservative wf:TotalNitrogen ; wf:coefficientValue 0.086 ] .
@@ -122,7 +123,7 @@ wf:tank1_S_S a wf:StateModelVariable ;
 wf:tank1_X_BH a wf:StateModelVariable ;
     rdfs:label "X_BH (tank 1)"@en ;
     wf:representsStateVariable wf:tank1_sv_bioCOD ;
-    wf:hasUnit qudt:GramPerCubicMetre ;
+    wf:hasUnit unit:GM-PER-M3 ;
     wf:hasCompositionCoefficient
         [ wf:forConservative wf:COD ; wf:coefficientValue 1.000 ] ,
         [ wf:forConservative wf:TotalNitrogen ; wf:coefficientValue 0.086 ] .
@@ -130,7 +131,7 @@ wf:tank1_X_BH a wf:StateModelVariable ;
 wf:tank1_S_NH a wf:StateModelVariable ;
     rdfs:label "S_NH (tank 1)"@en ;
     wf:representsStateVariable wf:tank1_sv_NH4 ;
-    wf:hasUnit qudt:GramPerCubicMetre ;
+    wf:hasUnit unit:GM-PER-M3 ;
     wf:hasCompositionCoefficient
         [ wf:forConservative wf:COD ; wf:coefficientValue 0.000 ] ,
         [ wf:forConservative wf:TotalNitrogen ; wf:coefficientValue 1.000 ] .
@@ -138,15 +139,15 @@ wf:tank1_S_NH a wf:StateModelVariable ;
 wf:tank1_Q a wf:StateModelVariable ;
     rdfs:label "Q (tank 1)"@en ;
     wf:representsStateVariable wf:tank1_sv_flow ;
-    wf:hasUnit qudt:CubicMetrePerDay .
+    wf:hasUnit unit:M3-PER-DAY .
 
 wf:tank1_mu_H a wf:ModelParameter ;
     rdfs:label "mu_H (tank 1)"@en ;
-    wf:hasUnit qudt:PerDay .
+    wf:hasUnit unit:PER-DAY .
 
 wf:tank1_kLa a wf:ModelParameter ;
     rdfs:label "kLa (tank 1)"@en ;
-    wf:hasUnit qudt:PerDay .
+    wf:hasUnit unit:PER-DAY .
 
 wf:tank1_out a wf:ModelOutletPort ;
     rdfs:label "Tank 1 outlet port"@en ;
@@ -208,7 +209,7 @@ wf:settler1_layer10 a wf:ModelCell ; rdfs:label "Settler 1 layer 10 (underflow)"
 wf:settler1_S_S a wf:StateModelVariable ;
     rdfs:label "S_S (settler 1)"@en ;
     wf:representsStateVariable wf:settler1_sv_rbCOD ;
-    wf:hasUnit qudt:GramPerCubicMetre ;
+    wf:hasUnit unit:GM-PER-M3 ;
     wf:hasCompositionCoefficient
         [ wf:forConservative wf:COD ; wf:coefficientValue 1.000 ] ,
         [ wf:forConservative wf:TotalNitrogen ; wf:coefficientValue 0.086 ] .
@@ -216,7 +217,7 @@ wf:settler1_S_S a wf:StateModelVariable ;
 wf:settler1_X_BH a wf:StateModelVariable ;
     rdfs:label "X_BH (settler 1)"@en ;
     wf:representsStateVariable wf:settler1_sv_bioCOD ;
-    wf:hasUnit qudt:GramPerCubicMetre ;
+    wf:hasUnit unit:GM-PER-M3 ;
     wf:hasCompositionCoefficient
         [ wf:forConservative wf:COD ; wf:coefficientValue 1.000 ] ,
         [ wf:forConservative wf:TotalNitrogen ; wf:coefficientValue 0.086 ] .
@@ -224,7 +225,7 @@ wf:settler1_X_BH a wf:StateModelVariable ;
 wf:settler1_S_NH a wf:StateModelVariable ;
     rdfs:label "S_NH (settler 1)"@en ;
     wf:representsStateVariable wf:settler1_sv_NH4 ;
-    wf:hasUnit qudt:GramPerCubicMetre ;
+    wf:hasUnit unit:GM-PER-M3 ;
     wf:hasCompositionCoefficient
         [ wf:forConservative wf:COD ; wf:coefficientValue 0.000 ] ,
         [ wf:forConservative wf:TotalNitrogen ; wf:coefficientValue 1.000 ] .
@@ -232,12 +233,12 @@ wf:settler1_S_NH a wf:StateModelVariable ;
 wf:settler1_Q a wf:StateModelVariable ;
     rdfs:label "Q (settler 1)"@en ;
     wf:representsStateVariable wf:settler1_sv_flow ;
-    wf:hasUnit qudt:CubicMetrePerDay .
+    wf:hasUnit unit:M3-PER-DAY .
 
 wf:settler1_X_S a wf:StateModelVariable ;
     rdfs:label "X_S (settler 1 underflow)"@en ;
     wf:representsStateVariable wf:settler1_sv_bioCOD ;
-    wf:hasUnit qudt:GramPerCubicMetre ;
+    wf:hasUnit unit:GM-PER-M3 ;
     wf:hasCompositionCoefficient
         [ wf:forConservative wf:COD ; wf:coefficientValue 1.000 ] ,
         [ wf:forConservative wf:TotalNitrogen ; wf:coefficientValue 0.086 ] .
@@ -270,7 +271,7 @@ wf:digester1_model a wf:BiokineticModel ;
 wf:digester1_S_su a wf:StateModelVariable ;
     rdfs:label "S_su (digester 1)"@en ;
     wf:representsStateVariable wf:digester1_sv_sugars ;
-    wf:hasUnit qudt:GramPerCubicMetre ;
+    wf:hasUnit unit:GM-PER-M3 ;
     wf:hasCompositionCoefficient
         [ wf:forConservative wf:COD ; wf:coefficientValue 1.000 ] ,
         [ wf:forConservative wf:TotalNitrogen ; wf:coefficientValue 0.086 ] .
@@ -278,7 +279,7 @@ wf:digester1_S_su a wf:StateModelVariable ;
 wf:digester1_X_I a wf:StateModelVariable ;
     rdfs:label "X_I (digester 1)"@en ;
     wf:representsStateVariable wf:digester1_sv_inertCOD ;
-    wf:hasUnit qudt:GramPerCubicMetre ;
+    wf:hasUnit unit:GM-PER-M3 ;
     wf:hasCompositionCoefficient
         [ wf:forConservative wf:COD ; wf:coefficientValue 1.000 ] ,
         [ wf:forConservative wf:TotalNitrogen ; wf:coefficientValue 0.086 ] .
@@ -322,9 +323,9 @@ wf:if_settler1_digester1 a wf:ModelInterface ;
         [ wf:mapsFrom wf:settler1_X_BH ; wf:mapsTo wf:digester1_X_I  ; wf:mappingCoefficient 0.4 ] ,
         [ wf:mapsFrom wf:settler1_X_S  ; wf:mapsTo wf:digester1_S_su ; wf:mappingCoefficient 1.0 ] .
 
-## QUDT individuals used above, stub-declared (QUDT itself is not imported).
-qudt:MassConcentration a qudt:QuantityKind ; rdfs:label "Mass concentration"@en .
-qudt:VolumeFlowRate    a qudt:QuantityKind ; rdfs:label "Volume flow rate"@en .
-qudt:GramPerCubicMetre a qudt:Unit ; rdfs:label "g/m³"@en .
-qudt:CubicMetrePerDay  a qudt:Unit ; rdfs:label "m³/d"@en .
-qudt:PerDay            a qudt:Unit ; rdfs:label "1/d"@en .
+## The units and quantity kinds above are declared by the real QUDT vocabulary,
+## carried in ontology/imports/qudt-units-subset.ttl and loaded as test data.
+## They used to be hand-typed stubs in this file — and three of the five IRIs did
+## not exist in QUDT under any namespace. cq41 is the guard that keeps that from
+## coming back: any QUDT IRI used here with no backing triple in the subset fails
+## the gate.

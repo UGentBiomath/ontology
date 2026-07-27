@@ -1,0 +1,11 @@
+# cq: "Does any of the settler model's variables stand for a state variable that inheres in the aeration tank's contents?"
+# expect: ask false
+PREFIX obo: <http://purl.obolibrary.org/obo/>
+PREFIX wf:  <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# Negative check, mirroring cq13. A model variable is tied to one bearer through
+# the state variable it represents; coupling two unit models must not blur that.
+ASK {
+  wf:settler1_model (wf:hasModelVariable|(wf:hasPort/wf:portVariable)) ?v .
+  ?v wf:representsStateVariable ?sv .
+  ?sv wf:isStateVariableOf wf:tank1_contents .
+}

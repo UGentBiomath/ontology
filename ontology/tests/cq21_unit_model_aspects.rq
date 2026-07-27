@@ -1,0 +1,8 @@
+# cq: "Which aspects does the aeration tank's unit model decompose into — biokinetic, hydraulic, mass transfer?"
+# expect: rows >= 3
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+SELECT ?aspect ?kind WHERE {
+  wf:tank1_model wf:hasSubmodel ?aspect .
+  ?aspect a ?kind .
+  VALUES ?kind { wf:BiokineticModel wf:HydraulicModel wf:MassTransferModel }
+}

@@ -1,0 +1,97 @@
+@prefix sh:   <http://www.w3.org/ns/shacl#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#> .
+
+## Well-formedness rules for flowsheet models. These are constraints on how a
+## model is *built*, not claims about the world, which is why they are SHACL and
+## not OWL: "an aerated unit's model ought to include a gas transfer submodel"
+## is advice to the modeller. Asserted as an OWL axiom it would instead silently
+## conjure the missing submodel into existence, which is the opposite of a check.
+
+## ---------------------------------------------------------------------------
+## 1. Aerated unit ⇒ its model accounts for gas–liquid transfer.
+##    This is the acceptance scenario's "it is aerated, so two-film kinetics
+##    apply", expressed as something that can actually fail.
+## ---------------------------------------------------------------------------
+
+wf:AeratedUnitModelShape
+    a sh:NodeShape ;
+    sh:targetClass wf:ProcessUnit ;
+    rdfs:label "Aerated unit model shape"@en ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "Process unit {$this} enacts a gas–liquid transfer process (it is aerated), but its model applies no interphase transfer law — the oxygen transfer term is missing." ;
+        sh:prefixes wf: ;
+        sh:select """
+            SELECT $this WHERE {
+              $this wf:enacts ?p .
+              ?p a wf:GasLiquidTransferProcess .
+              $this wf:isModeledBy ?model .
+              FILTER NOT EXISTS {
+                ?model wf:appliesLaw ?law .
+                ?law a wf:InterphaseTransferLaw .
+              }
+            }
+        """ ;
+    ] .
+
+## ---------------------------------------------------------------------------
+## 2. A declared cell count must match the cells actually materialized.
+##    wf:cellCount is configuration a modeller writes before generating cells;
+##    once they exist the two must agree, or the model was regenerated at a
+##    different resolution than it claims.
+## ---------------------------------------------------------------------------
+
+wf:CellCountShape
+    a sh:NodeShape ;
+    sh:targetSubjectsOf wf:cellCount ;
+    rdfs:label "Cell count shape"@en ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "Model {$this} declares wf:cellCount {?declared} but has {?actual} wf:hasModelCell cells." ;
+        sh:prefixes wf: ;
+        sh:select """
+            SELECT $this ?declared ?actual WHERE {
+              {
+                SELECT $this (COUNT(DISTINCT ?c) AS ?actual) WHERE {
+                  $this wf:hasModelCell ?c .
+                } GROUP BY $this
+              }
+              $this wf:cellCount ?declared .
+              FILTER(?actual != ?declared)
+            }
+        """ ;
+    ] .
+
+## ---------------------------------------------------------------------------
+## 3. A variable mapping must not cross quantity kinds.
+##    Routing a flow into a concentration is a units error the ontology can
+##    catch, because both variables reach a quantity kind through the state
+##    variable they represent.
+## ---------------------------------------------------------------------------
+
+wf:VariableMappingKindShape
+    a sh:NodeShape ;
+    sh:targetClass wf:VariableMapping ;
+    rdfs:label "Variable mapping quantity-kind shape"@en ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "Mapping {$this} routes a variable of quantity kind {?ks} into one of quantity kind {?kt}." ;
+        sh:prefixes wf: ;
+        sh:select """
+            SELECT $this ?ks ?kt WHERE {
+              $this wf:mapsFrom ?src ; wf:mapsTo ?tgt .
+              ?src wf:representsStateVariable/wf:hasQuantityKind ?ks .
+              ?tgt wf:representsStateVariable/wf:hasQuantityKind ?kt .
+              FILTER(?ks != ?kt)
+            }
+        """ ;
+    ] .
+
+## sh:prefixes above points at the wf: namespace IRI; declare it as an ontology
+## carrying the prefix map SHACL-SPARQL needs to expand the queries.
+wf: a owl:Ontology ;
+    sh:declare [ sh:prefix "wf" ;  sh:namespace "https://ugentbiomath.github.io/WaterFRAME/ontology#"^^xsd:anyURI ] ;
+    sh:declare [ sh:prefix "obo" ; sh:namespace "http://purl.obolibrary.org/obo/"^^xsd:anyURI ] .

@@ -1,0 +1,330 @@
+@prefix obo:  <http://purl.obolibrary.org/obo/> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix qudt: <http://qudt.org/schema/qudt/> .
+@prefix wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#> .
+
+## Test ABox for core/model.ttl. Encodes the acceptance scenario directly:
+##
+##   "This process unit hosts an ASM1 process and behaves hydraulically as a
+##    CSTR. It is aerated, so two-film oxygen transfer kinetics apply. It
+##    connects to a secondary settler modelled by a Takács settling model, which
+##    contains ten model cells each applying the same equations. And the output
+##    vector of one unit converts into the input vector of the next."
+##
+## Composition coefficients are internally consistent rather than literature-
+## exact: every organic variable is given 1.0 g COD and 0.086 g N per unit, so
+## COD and nitrogen close across any split whose fractions sum to 1. That is
+## what a continuity test needs; real flowsheets carry per-fraction values.
+
+## ---------------------------------------------------------------------------
+## The plant, and the real processes its units enact
+## ---------------------------------------------------------------------------
+
+wf:plant1 a wf:System ;
+    rdfs:label "Treatment plant 1"@en ;
+    obo:BFO_0000051 wf:tank1, wf:settler1, wf:digester1 ;   # has part
+    wf:isModeledBy wf:plant1_model .
+
+wf:tank1_nitrification a wf:BiologicalConversionProcess ; rdfs:label "Nitrification in tank 1"@en .
+wf:tank1_aeration      a wf:GasLiquidTransferProcess     ; rdfs:label "Aeration of tank 1"@en .
+wf:tank1_mixing        a wf:HydraulicTransportProcess    ; rdfs:label "Mixing in tank 1"@en .
+wf:settler1_settling   a wf:SedimentationProcess         ; rdfs:label "Settling in settler 1"@en .
+wf:digester1_digestion a wf:BiologicalConversionProcess  ; rdfs:label "Anaerobic digestion in digester 1"@en .
+
+## ---------------------------------------------------------------------------
+## Unit 1 — the aeration tank: three orthogonal model aspects on one unit
+## ---------------------------------------------------------------------------
+
+wf:tank1 a wf:ProcessUnit ;
+    rdfs:label "Aeration tank 1"@en ;
+    obo:BFO_0000050 wf:plant1 ;                            # part of → inferred Subsystem
+    obo:BFO_0000051 wf:tank1_contents ;
+    wf:enacts wf:tank1_nitrification, wf:tank1_aeration, wf:tank1_mixing ;
+    wf:isModeledBy wf:tank1_model .
+
+wf:tank1_contents a obo:BFO_0000040 ;
+    rdfs:label "Contents of aeration tank 1"@en ;
+    wf:hasStateVariable wf:tank1_sv_rbCOD, wf:tank1_sv_bioCOD, wf:tank1_sv_NH4, wf:tank1_sv_flow .
+
+wf:tank1_sv_rbCOD  a wf:StateVariable ; rdfs:label "Readily biodegradable COD of tank 1 contents"@en ;
+    wf:hasQuantityKind qudt:MassConcentration .
+wf:tank1_sv_bioCOD a wf:StateVariable ; rdfs:label "Heterotroph biomass COD of tank 1 contents"@en ;
+    wf:hasQuantityKind qudt:MassConcentration .
+wf:tank1_sv_NH4    a wf:StateVariable ; rdfs:label "Ammonium concentration of tank 1 contents"@en ;
+    wf:hasQuantityKind qudt:MassConcentration .
+wf:tank1_sv_flow   a wf:StateVariable ; rdfs:label "Throughflow of tank 1 contents"@en ;
+    wf:hasQuantityKind qudt:VolumeFlowRate .
+
+wf:plant1_model a wf:MathematicalModel ;
+    rdfs:label "Plant 1 flowsheet model"@en ;
+    wf:hasSubmodel wf:tank1_model, wf:settler1_model, wf:digester1_model .
+
+wf:tank1_model a wf:MathematicalModel ;
+    rdfs:label "Aeration tank 1 unit model"@en ;
+    wf:modelOf wf:tank1 ;
+    wf:hasSubmodel wf:tank1_asm1, wf:tank1_cstr, wf:tank1_o2transfer ;
+    wf:hasPort wf:tank1_out .
+
+## "hosts an ASM1 process"
+wf:tank1_asm1 a wf:ASM1Model ;
+    rdfs:label "ASM1 biokinetics of tank 1"@en ;
+    wf:modelOfProcess wf:tank1_nitrification ;
+    wf:appliesLawDirectly wf:monod_heterotrophicGrowth ;
+    wf:hasModelVariable wf:tank1_S_S, wf:tank1_X_BH, wf:tank1_S_NH, wf:tank1_mu_H .
+
+## "behaves hydraulically as a CSTR"
+wf:tank1_cstr a wf:CSTRModel ;
+    rdfs:label "CSTR hydraulics of tank 1"@en ;
+    wf:modelOfProcess wf:tank1_mixing ;
+    wf:appliesLawDirectly wf:massBalance_tank1 ;
+    wf:hasModelVariable wf:tank1_Q .
+
+## "is aerated, so two-film oxygen transfer kinetics apply"
+wf:tank1_o2transfer a wf:TwoFilmTransferModel ;
+    rdfs:label "Two-film oxygen transfer in tank 1"@en ;
+    wf:modelOfProcess wf:tank1_aeration ;
+    wf:appliesLawDirectly wf:twoFilm_oxygenTransfer ;
+    wf:hasModelVariable wf:tank1_kLa .
+
+## A submodel whose family nobody has committed to — typed only as a
+## MathematicalModel. cq22 uses it to prove the aspect classes are *inferred*
+## from wf:modelOfProcess, not read off an asserted family type.
+wf:tank1_hydrolysis a wf:MathematicalModel ;
+    rdfs:label "Hydrolysis submodel of tank 1 (family unassigned)"@en ;
+    wf:modelOfProcess wf:tank1_nitrification .
+
+## Law individuals. Asserted rather than left to the existential axioms on the
+## model families, because an anonymous witness is not something SPARQL can find.
+wf:monod_heterotrophicGrowth a wf:MonodGrowthLaw ;
+    rdfs:label "Monod growth of heterotrophs"@en .
+wf:massBalance_tank1 a wf:MassBalanceLaw ;
+    rdfs:label "Mass balance over tank 1"@en .
+wf:twoFilm_oxygenTransfer a wf:TwoFilmTransferLaw ;
+    rdfs:label "Two-film oxygen transfer"@en .
+wf:takacs_solidsFlux a wf:SolidsFluxLaw ;
+    rdfs:label "Takács double-exponential solids flux"@en .
+
+## ---------------------------------------------------------------------------
+## Tank 1 model variables + composition
+## ---------------------------------------------------------------------------
+
+wf:tank1_S_S a wf:StateModelVariable ;
+    rdfs:label "S_S (tank 1)"@en ;
+    wf:representsStateVariable wf:tank1_sv_rbCOD ;
+    wf:hasUnit qudt:GramPerCubicMetre ;
+    wf:hasCompositionCoefficient
+        [ wf:forConservative wf:COD ; wf:coefficientValue 1.000 ] ,
+        [ wf:forConservative wf:TotalNitrogen ; wf:coefficientValue 0.086 ] .
+
+wf:tank1_X_BH a wf:StateModelVariable ;
+    rdfs:label "X_BH (tank 1)"@en ;
+    wf:representsStateVariable wf:tank1_sv_bioCOD ;
+    wf:hasUnit qudt:GramPerCubicMetre ;
+    wf:hasCompositionCoefficient
+        [ wf:forConservative wf:COD ; wf:coefficientValue 1.000 ] ,
+        [ wf:forConservative wf:TotalNitrogen ; wf:coefficientValue 0.086 ] .
+
+wf:tank1_S_NH a wf:StateModelVariable ;
+    rdfs:label "S_NH (tank 1)"@en ;
+    wf:representsStateVariable wf:tank1_sv_NH4 ;
+    wf:hasUnit qudt:GramPerCubicMetre ;
+    wf:hasCompositionCoefficient
+        [ wf:forConservative wf:COD ; wf:coefficientValue 0.000 ] ,
+        [ wf:forConservative wf:TotalNitrogen ; wf:coefficientValue 1.000 ] .
+
+wf:tank1_Q a wf:StateModelVariable ;
+    rdfs:label "Q (tank 1)"@en ;
+    wf:representsStateVariable wf:tank1_sv_flow ;
+    wf:hasUnit qudt:CubicMetrePerDay .
+
+wf:tank1_mu_H a wf:ModelParameter ;
+    rdfs:label "mu_H (tank 1)"@en ;
+    wf:hasUnit qudt:PerDay .
+
+wf:tank1_kLa a wf:ModelParameter ;
+    rdfs:label "kLa (tank 1)"@en ;
+    wf:hasUnit qudt:PerDay .
+
+wf:tank1_out a wf:OutletPort ;
+    rdfs:label "Tank 1 outlet port"@en ;
+    wf:portVariable wf:tank1_S_S, wf:tank1_X_BH, wf:tank1_S_NH, wf:tank1_Q .
+
+## ---------------------------------------------------------------------------
+## Unit 2 — the secondary settler: a Takács model of ten cells
+## ---------------------------------------------------------------------------
+
+wf:settler1 a wf:ProcessUnit ;
+    rdfs:label "Secondary settler 1"@en ;
+    obo:BFO_0000050 wf:plant1 ;
+    obo:BFO_0000051 wf:settler1_contents ;
+    wf:enacts wf:settler1_settling ;
+    wf:isModeledBy wf:settler1_model .
+
+wf:settler1_contents a obo:BFO_0000040 ;
+    rdfs:label "Contents of settler 1"@en ;
+    wf:hasStateVariable wf:settler1_sv_rbCOD, wf:settler1_sv_bioCOD, wf:settler1_sv_NH4, wf:settler1_sv_flow .
+
+wf:settler1_sv_rbCOD  a wf:StateVariable ; rdfs:label "Readily biodegradable COD of settler 1 contents"@en .
+wf:settler1_sv_bioCOD a wf:StateVariable ; rdfs:label "Heterotroph biomass COD of settler 1 contents"@en .
+wf:settler1_sv_NH4    a wf:StateVariable ; rdfs:label "Ammonium concentration of settler 1 contents"@en .
+wf:settler1_sv_flow   a wf:StateVariable ; rdfs:label "Throughflow of settler 1 contents"@en .
+
+wf:settler1_model a wf:TakacsSettlingModel ;
+    rdfs:label "Settler 1 Takács model, 10 layers"@en ;
+    wf:modelOf wf:settler1 ;
+    wf:modelOfProcess wf:settler1_settling ;
+    wf:cellCount 10 ;
+    wf:hasModelCell wf:settler1_layer1, wf:settler1_layer2, wf:settler1_layer3,
+                    wf:settler1_layer4, wf:settler1_layer5, wf:settler1_layer6,
+                    wf:settler1_layer7, wf:settler1_layer8, wf:settler1_layer9,
+                    wf:settler1_layer10 ;
+    wf:hasPort wf:settler1_in, wf:settler1_out .
+
+## Ten cells, each applying the same solids flux law, chained top to bottom.
+wf:settler1_layer1  a wf:ModelCell ; rdfs:label "Settler 1 layer 1 (top)"@en ;
+    wf:cellIndex 1  ; wf:nextCell wf:settler1_layer2  ; wf:appliesLawDirectly wf:takacs_solidsFlux .
+wf:settler1_layer2  a wf:ModelCell ; rdfs:label "Settler 1 layer 2"@en ;
+    wf:cellIndex 2  ; wf:nextCell wf:settler1_layer3  ; wf:appliesLawDirectly wf:takacs_solidsFlux .
+wf:settler1_layer3  a wf:ModelCell ; rdfs:label "Settler 1 layer 3"@en ;
+    wf:cellIndex 3  ; wf:nextCell wf:settler1_layer4  ; wf:appliesLawDirectly wf:takacs_solidsFlux .
+wf:settler1_layer4  a wf:ModelCell ; rdfs:label "Settler 1 layer 4"@en ;
+    wf:cellIndex 4  ; wf:nextCell wf:settler1_layer5  ; wf:appliesLawDirectly wf:takacs_solidsFlux .
+wf:settler1_layer5  a wf:ModelCell ; rdfs:label "Settler 1 layer 5 (feed)"@en ;
+    wf:cellIndex 5  ; wf:nextCell wf:settler1_layer6  ; wf:appliesLawDirectly wf:takacs_solidsFlux .
+wf:settler1_layer6  a wf:ModelCell ; rdfs:label "Settler 1 layer 6"@en ;
+    wf:cellIndex 6  ; wf:nextCell wf:settler1_layer7  ; wf:appliesLawDirectly wf:takacs_solidsFlux .
+wf:settler1_layer7  a wf:ModelCell ; rdfs:label "Settler 1 layer 7"@en ;
+    wf:cellIndex 7  ; wf:nextCell wf:settler1_layer8  ; wf:appliesLawDirectly wf:takacs_solidsFlux .
+wf:settler1_layer8  a wf:ModelCell ; rdfs:label "Settler 1 layer 8"@en ;
+    wf:cellIndex 8  ; wf:nextCell wf:settler1_layer9  ; wf:appliesLawDirectly wf:takacs_solidsFlux .
+wf:settler1_layer9  a wf:ModelCell ; rdfs:label "Settler 1 layer 9"@en ;
+    wf:cellIndex 9  ; wf:nextCell wf:settler1_layer10 ; wf:appliesLawDirectly wf:takacs_solidsFlux .
+wf:settler1_layer10 a wf:ModelCell ; rdfs:label "Settler 1 layer 10 (underflow)"@en ;
+    wf:cellIndex 10 ; wf:appliesLawDirectly wf:takacs_solidsFlux .
+
+wf:settler1_S_S a wf:StateModelVariable ;
+    rdfs:label "S_S (settler 1)"@en ;
+    wf:representsStateVariable wf:settler1_sv_rbCOD ;
+    wf:hasUnit qudt:GramPerCubicMetre ;
+    wf:hasCompositionCoefficient
+        [ wf:forConservative wf:COD ; wf:coefficientValue 1.000 ] ,
+        [ wf:forConservative wf:TotalNitrogen ; wf:coefficientValue 0.086 ] .
+
+wf:settler1_X_BH a wf:StateModelVariable ;
+    rdfs:label "X_BH (settler 1)"@en ;
+    wf:representsStateVariable wf:settler1_sv_bioCOD ;
+    wf:hasUnit qudt:GramPerCubicMetre ;
+    wf:hasCompositionCoefficient
+        [ wf:forConservative wf:COD ; wf:coefficientValue 1.000 ] ,
+        [ wf:forConservative wf:TotalNitrogen ; wf:coefficientValue 0.086 ] .
+
+wf:settler1_S_NH a wf:StateModelVariable ;
+    rdfs:label "S_NH (settler 1)"@en ;
+    wf:representsStateVariable wf:settler1_sv_NH4 ;
+    wf:hasUnit qudt:GramPerCubicMetre ;
+    wf:hasCompositionCoefficient
+        [ wf:forConservative wf:COD ; wf:coefficientValue 0.000 ] ,
+        [ wf:forConservative wf:TotalNitrogen ; wf:coefficientValue 1.000 ] .
+
+wf:settler1_Q a wf:StateModelVariable ;
+    rdfs:label "Q (settler 1)"@en ;
+    wf:representsStateVariable wf:settler1_sv_flow ;
+    wf:hasUnit qudt:CubicMetrePerDay .
+
+wf:settler1_X_S a wf:StateModelVariable ;
+    rdfs:label "X_S (settler 1 underflow)"@en ;
+    wf:representsStateVariable wf:settler1_sv_bioCOD ;
+    wf:hasUnit qudt:GramPerCubicMetre ;
+    wf:hasCompositionCoefficient
+        [ wf:forConservative wf:COD ; wf:coefficientValue 1.000 ] ,
+        [ wf:forConservative wf:TotalNitrogen ; wf:coefficientValue 0.086 ] .
+
+wf:settler1_in a wf:InletPort ;
+    rdfs:label "Settler 1 inlet port"@en ;
+    wf:portVariable wf:settler1_S_S, wf:settler1_X_BH, wf:settler1_S_NH, wf:settler1_Q .
+
+wf:settler1_out a wf:OutletPort ;
+    rdfs:label "Settler 1 underflow port"@en ;
+    wf:portVariable wf:settler1_X_BH, wf:settler1_X_S .
+
+## ---------------------------------------------------------------------------
+## Unit 3 — the digester, so the flowsheet contains one genuinely converting
+## interface (ASM1 state vector → ADM1 state vector), not only identity ones.
+## ---------------------------------------------------------------------------
+
+wf:digester1 a wf:ProcessUnit ;
+    rdfs:label "Anaerobic digester 1"@en ;
+    obo:BFO_0000050 wf:plant1 ;
+    wf:enacts wf:digester1_digestion ;
+    wf:isModeledBy wf:digester1_model .
+
+wf:digester1_model a wf:BiokineticModel ;
+    rdfs:label "Digester 1 ADM1-style model"@en ;
+    wf:modelOf wf:digester1 ;
+    wf:modelOfProcess wf:digester1_digestion ;
+    wf:hasPort wf:digester1_in .
+
+wf:digester1_S_su a wf:StateModelVariable ;
+    rdfs:label "S_su (digester 1)"@en ;
+    wf:representsStateVariable wf:digester1_sv_sugars ;
+    wf:hasUnit qudt:GramPerCubicMetre ;
+    wf:hasCompositionCoefficient
+        [ wf:forConservative wf:COD ; wf:coefficientValue 1.000 ] ,
+        [ wf:forConservative wf:TotalNitrogen ; wf:coefficientValue 0.086 ] .
+
+wf:digester1_X_I a wf:StateModelVariable ;
+    rdfs:label "X_I (digester 1)"@en ;
+    wf:representsStateVariable wf:digester1_sv_inertCOD ;
+    wf:hasUnit qudt:GramPerCubicMetre ;
+    wf:hasCompositionCoefficient
+        [ wf:forConservative wf:COD ; wf:coefficientValue 1.000 ] ,
+        [ wf:forConservative wf:TotalNitrogen ; wf:coefficientValue 0.086 ] .
+
+wf:digester1_contents a obo:BFO_0000040 ;
+    rdfs:label "Contents of digester 1"@en ;
+    wf:hasStateVariable wf:digester1_sv_sugars, wf:digester1_sv_inertCOD .
+wf:digester1_sv_sugars   a wf:StateVariable ; rdfs:label "Monosaccharide COD of digester 1 contents"@en .
+wf:digester1_sv_inertCOD a wf:StateVariable ; rdfs:label "Inert particulate COD of digester 1 contents"@en .
+
+wf:digester1_in a wf:InletPort ;
+    rdfs:label "Digester 1 inlet port"@en ;
+    wf:portVariable wf:digester1_S_su, wf:digester1_X_I .
+
+## ---------------------------------------------------------------------------
+## The interfaces — first-class conversions between unit models
+## ---------------------------------------------------------------------------
+
+## Identity interface: settler and aeration tank share the ASM1 state vector, as
+## in BSM1. Every split fraction is 1.0 and each conservative closes trivially.
+wf:if_tank1_settler1 a wf:ModelInterface ;
+    rdfs:label "Tank 1 outlet → settler 1 inlet"@en ;
+    wf:interfaceFrom wf:tank1_out ;
+    wf:interfaceTo wf:settler1_in ;
+    wf:hasVariableMapping
+        [ wf:mapsFrom wf:tank1_S_S  ; wf:mapsTo wf:settler1_S_S  ; wf:mappingCoefficient 1.0 ] ,
+        [ wf:mapsFrom wf:tank1_X_BH ; wf:mapsTo wf:settler1_X_BH ; wf:mappingCoefficient 1.0 ] ,
+        [ wf:mapsFrom wf:tank1_S_NH ; wf:mapsTo wf:settler1_S_NH ; wf:mappingCoefficient 1.0 ] ,
+        [ wf:mapsFrom wf:tank1_Q    ; wf:mapsTo wf:settler1_Q    ; wf:mappingCoefficient 1.0 ] .
+
+## Converting interface: two upstream particulate fractions collapse into one
+## downstream substrate pool plus an inert pool. X_BH splits 0.6/0.4 — split
+## fractions per source variable sum to 1.0, which is what keeps the balance
+## meaningful — and COD and nitrogen both close at 2.0 and 0.172 respectively.
+wf:if_settler1_digester1 a wf:ModelInterface ;
+    rdfs:label "Settler 1 underflow → digester 1 inlet"@en ;
+    wf:interfaceFrom wf:settler1_out ;
+    wf:interfaceTo wf:digester1_in ;
+    wf:hasVariableMapping
+        [ wf:mapsFrom wf:settler1_X_BH ; wf:mapsTo wf:digester1_S_su ; wf:mappingCoefficient 0.6 ] ,
+        [ wf:mapsFrom wf:settler1_X_BH ; wf:mapsTo wf:digester1_X_I  ; wf:mappingCoefficient 0.4 ] ,
+        [ wf:mapsFrom wf:settler1_X_S  ; wf:mapsTo wf:digester1_S_su ; wf:mappingCoefficient 1.0 ] .
+
+## QUDT individuals used above, stub-declared (QUDT itself is not imported).
+qudt:MassConcentration a qudt:QuantityKind ; rdfs:label "Mass concentration"@en .
+qudt:VolumeFlowRate    a qudt:QuantityKind ; rdfs:label "Volume flow rate"@en .
+qudt:GramPerCubicMetre a qudt:Unit ; rdfs:label "g/m³"@en .
+qudt:CubicMetrePerDay  a qudt:Unit ; rdfs:label "m³/d"@en .
+qudt:PerDay            a qudt:Unit ; rdfs:label "1/d"@en .

@@ -18,13 +18,16 @@ R="$(cd "$(dirname "$0")" && pwd)"
 uv run "$R/support/audit.py" \
   --ontology "$R/ontology/core/system.ttl" \
              "$R/ontology/core/process.ttl" \
+             "$R/ontology/core/model.ttl" \
              "$R/ontology/bridges/observation.ttl" \
              "$R/ontology/domain/sewer.ttl" \
   --data     "$R/ontology/tests/instances.ttl" \
              "$R/ontology/tests/instances_process.ttl" \
              "$R/ontology/tests/instances_observation.ttl" \
              "$R/ontology/tests/instances_sewer.ttl" \
+             "$R/ontology/tests/instances_model.ttl" \
   --queries  "$R/ontology/tests/" \
+  --shapes   "$R/ontology/shapes/model-shapes.ttl" \
   | tee "$R/ontology/tests/audit-report.md"
 
 echo "OK: all competency questions passed (see ontology/tests/audit-report.md)."

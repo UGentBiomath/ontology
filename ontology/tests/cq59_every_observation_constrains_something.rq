@@ -1,0 +1,20 @@
+# cq: "Is there an observation that constrains nothing at all?"
+# expect: ask false
+PREFIX sosa: <http://www.w3.org/ns/sosa/>
+PREFIX wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# The coverage half of the rebuild, and the more important one. cq58 catches the
+# rule deriving too much; this catches it deriving nothing — which is what an
+# over-tightened join looks like, and which is invisible in a SELECT because an
+# empty answer and a correct answer to a different question look identical.
+#
+# It also puts a name on the one case the design deliberately does not handle.
+# An on-line COD analyser reads a sum over five ASM1 state variables, so there
+# is no single quantity for it to constrain and wf:constrains — one-to-one in
+# every option considered — derives nothing for it. The aggregation machinery is
+# deferred until a competency question demands it, and the point of this check is
+# that the day someone adds that analyser to a test ABox, the gate goes red and
+# says so, instead of the observation quietly joining to nothing.
+ASK {
+  ?observation a sosa:Observation .
+  FILTER NOT EXISTS { ?observation wf:constrains ?quantity }
+}

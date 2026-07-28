@@ -64,8 +64,19 @@ wf:tank1_sv_rbCOD  a obo:BFO_0000019 ; rdfs:label "Readily biodegradable COD of 
     wf:hasQuantityKind quantitykind:MassConcentration .
 wf:tank1_sv_bioCOD a obo:BFO_0000019 ; rdfs:label "Heterotroph biomass COD of tank 1 contents"@en ;
     wf:hasQuantityKind quantitykind:MassConcentration .
+## The ammonium one gets the species kind, not the generic one. wf:constrains is
+## now derived by matching what was measured against what the feature bears
+## (shapes/observation-shapes.ttl), and matching on quantitykind:MassConcentration
+## would have an ammonium probe constrain the COD variables too — the same leak
+## the property chain had, one level up. The species kind is what closes it, and
+## the broaderKind chain still answers "is this a mass concentration?" for free.
+##
+## The two COD fractions stay generic: they are COD-basis mass concentrations,
+## but neither is the total COD that bridges/sensing.ttl mints a kind for, and
+## inventing wf:ReadilyBiodegradableCODConcentration to satisfy a symmetry would
+## be minting a term no competency question asks about.
 wf:tank1_sv_NH4    a obo:BFO_0000019 ; rdfs:label "Ammonium concentration of tank 1 contents"@en ;
-    wf:hasQuantityKind quantitykind:MassConcentration .
+    wf:hasQuantityKind wf:AmmoniumNitrogenConcentration .
 
 ## The flow is NOT one of them. It is a profile of the hydraulic transport the
 ## contents participate in — wf:tank1_mixing, which wf:tank1 already enacts. The

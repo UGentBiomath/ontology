@@ -38,6 +38,7 @@ uv run "$R/support/audit.py" \
              "$R/ontology/imports/qudt-units-subset.ttl" \
   --queries  "$R/ontology/tests/" \
   --shapes   "$R/ontology/shapes/model-shapes.ttl" \
+             "$R/ontology/shapes/observation-shapes.ttl" \
              "$R/ontology/shapes/treatment-shapes.ttl" \
   | tee "$R/ontology/tests/audit-report.md"
 

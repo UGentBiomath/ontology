@@ -1,4 +1,6 @@
+@prefix obo:  <http://purl.obolibrary.org/obo/> .
 @prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix quantitykind: <http://qudt.org/vocab/quantitykind/> .
 @prefix qudt: <http://qudt.org/schema/qudt/> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
 @prefix sosa: <http://www.w3.org/ns/sosa/> .
@@ -42,3 +44,29 @@ wf:Obs_NH_aer_result
     a sosa:Result, qudt:QuantityValue ;
     wf:numericValue 2.4 ;
     wf:hasUnit unit:MilliGM-PER-L .
+
+# ── What the tank's qualities are magnitudes of ────────────────────────────
+#
+# The kinds live here rather than in instances_process.ttl because they are what
+# the bridge needs: wf:constrains joins "what was measured" to "what the feature
+# of interest has", and neither side means anything until both name a kind.
+#
+# wf:S_NH_clar gets the SAME kind as wf:S_NH_aer, deliberately. cq13 asks that
+# an ammonium observation of the aeration tank not reach the clarifier's
+# ammonium, and a bridge that got that right only because the two kinds differed
+# would not be testing the bearer at all.
+wf:S_NH_aer  wf:hasQuantityKind wf:AmmoniumNitrogenConcentration .
+wf:S_NH_clar wf:hasQuantityKind wf:AmmoniumNitrogenConcentration .
+
+# The aeration tank's other qualities, and the reason wf:constrains cannot be a
+# property chain. Both are borne by the same water as the ammonium, so a bridge
+# that reads only the bearer says an ammonium observation constrains the tank's
+# temperature. It is the defect this ABox exists to keep caught (cq58).
+wf:T_aer a obo:BFO_0000019 ;                               # quality
+    wf:hasQuantityKind quantitykind:CelsiusTemperature .
+wf:DO_aer a obo:BFO_0000019 ;
+    wf:hasQuantityKind wf:DissolvedOxygenConcentration .
+wf:Turb_aer a obo:BFO_0000019 ;
+    wf:hasQuantityKind quantitykind:Turbidity .
+
+wf:AerationTankContents wf:hasStateVariable wf:T_aer, wf:DO_aer, wf:Turb_aer .

@@ -1,0 +1,15 @@
+# cq: "When the sample's own density has been measured, does the conversion use it instead of the default?"
+# expect: rows == 1
+PREFIX qudt: <http://qudt.org/schema/qudt/>
+PREFIX wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# What makes wf:defaultsTo a fallback rather than a constant. Sample A and
+# sample B differ in exactly one thing — A has a measured density — and the same
+# crossing has to resolve differently for them.
+#
+# The FILTER names the measured value node. Read with cq64, which forbids a
+# value from carrying two inputs.
+SELECT ?input WHERE {
+  wf:unSampleA_hg qudt:quantityValue ?value .
+  ?value wf:crossingInput ?input .
+  FILTER (?input = wf:unSampleA_densityValue)
+}

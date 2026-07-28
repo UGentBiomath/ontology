@@ -35,11 +35,13 @@ uv run "$R/support/audit.py" \
              "$R/ontology/tests/instances_sewer.ttl" \
              "$R/ontology/tests/instances_model.ttl" \
              "$R/ontology/tests/instances_treatment.ttl" \
+             "$R/ontology/tests/instances_units.ttl" \
              "$R/ontology/imports/qudt-units-subset.ttl" \
   --queries  "$R/ontology/tests/" \
   --shapes   "$R/ontology/shapes/model-shapes.ttl" \
              "$R/ontology/shapes/observation-shapes.ttl" \
              "$R/ontology/shapes/treatment-shapes.ttl" \
+             "$R/ontology/shapes/units-shapes.ttl" \
   | tee "$R/ontology/tests/audit-report.md"
 
 echo "OK: all competency questions passed (see ontology/tests/audit-report.md)."

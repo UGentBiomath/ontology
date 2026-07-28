@@ -1,0 +1,62 @@
+@prefix obo:  <http://purl.obolibrary.org/obo/> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix quantitykind: <http://qudt.org/vocab/quantitykind/> .
+@prefix qudt: <http://qudt.org/schema/qudt/> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix unit: <http://qudt.org/vocab/unit/> .
+@prefix wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#> .
+
+# Test ABox for core/units.ttl's defaultable crossing — two water samples, each
+# with a mercury content quoted in ppm:
+#
+#   wf:unSampleA   density measured on the sample itself, 1005.0 kg/m³
+#   wf:unSampleB   no density measured
+#
+# The pair is the test: the same crossing must resolve to a different input for
+# each.
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology/tests/instances_units.ttl>
+    a owl:Ontology ;
+    rdfs:comment "Test instances for the units module."@en .
+
+wf:unSampleA a obo:BFO_0000040 ;                           # material entity
+    rdfs:label "Sample A"@en .
+
+wf:unSampleB a obo:BFO_0000040 ;
+    rdfs:label "Sample B"@en .
+
+## The ppm side. A mass fraction, not a mass concentration: the number is a mass
+## of mercury per mass of sample.
+
+wf:unSampleA_hg a obo:BFO_0000019 ;                        # quality
+    obo:BFO_0000197 wf:unSampleA ;                         # inheres in
+    wf:hasQuantityKind quantitykind:MassFraction ;
+    qudt:quantityValue wf:unSampleA_hgValue ;
+    rdfs:label "mercury content of sample A"@en .
+
+wf:unSampleA_hgValue a qudt:QuantityValue ;
+    wf:numericValue 0.5 ;
+    wf:hasUnit unit:PPM .
+
+wf:unSampleB_hg a obo:BFO_0000019 ;
+    obo:BFO_0000197 wf:unSampleB ;
+    wf:hasQuantityKind quantitykind:MassFraction ;
+    qudt:quantityValue wf:unSampleB_hgValue ;
+    rdfs:label "mercury content of sample B"@en .
+
+wf:unSampleB_hgValue a qudt:QuantityValue ;
+    wf:numericValue 0.5 ;
+    wf:hasUnit unit:PPM .
+
+## The density side, on sample A only. 1005 kg/m³ rather than 998.2: a sample
+## that measured the same as the default would not show which one was used.
+
+wf:unSampleA_density a obo:BFO_0000019 ;
+    obo:BFO_0000197 wf:unSampleA ;
+    wf:hasQuantityKind quantitykind:MassDensity ;
+    qudt:quantityValue wf:unSampleA_densityValue ;
+    rdfs:label "density of sample A"@en .
+
+wf:unSampleA_densityValue a qudt:QuantityValue ;
+    wf:numericValue 1005.0 ;
+    wf:hasUnit unit:KiloGM-PER-M3 .

@@ -15,38 +15,25 @@
     a owl:Ontology ;
     dc:title "waterFRAME: native units"@en ;
     dc:creator "Jean-David Therrien" ;
-    rdfs:comment "Units the water-systems domain needs that QUDT does not define. QUDT is the unit vocabulary of record and covers nearly everything WaterFRAME uses; this module exists only for the residue, and every term in it is a debt to be repaid by an upstream QUDT contribution."@en .
+    rdfs:comment "Units the water-systems domain needs that QUDT does not define."@en .
 
 dc:title a owl:AnnotationProperty .
 dc:creator a owl:AnnotationProperty .
 
 ## ---------------------------------------------------------------------------
-## Minting rules — read before adding a unit here
+##  Rules for adding units — read before adding
 ## ---------------------------------------------------------------------------
 ##
-## 1. CHECK QUDT FIRST, by IRI, against the live vocabulary. QUDT names units in
-##    a mechanical style (unit:KiloW-HR, unit:GM-PER-M3) that is easy to guess
-##    wrong — and a guessed IRI is a silent hole, not an error.
+## 1. CHECK QUDT FIRST
 ##
 ## 2. A NATIVE UNIT IS THREE ASSERTIONS, NOT ONE:
 ##      qudt:conversionMultiplier  — factor to the SI coherent unit
 ##      qudt:hasDimensionVector    — what makes the multiplier checkable
 ##      qudt:hasQuantityKind       — what it is a magnitude of
-##    A multiplier with no dimension vector cannot be validated by anything, and
-##    cq41 will reject it.
-##
+##    
 ## 3. COMPOSE, DON'T COMPUTE. Where the unit is a product or quotient of QUDT
 ##    units, its multiplier is the product of theirs and its dimension vector is
-##    the one QUDT already gives that dimension. Then a competency question can
-##    re-derive the number from upstream instead of trusting this file — see
-##    cq46. A hand-computed constant nobody can re-derive is how unit bugs
-##    survive review.
-##
-## 4. FILE THE GAP UPSTREAM. These are QUDT's to own, not ours.
-##
-## The QUDT vocabulary itself is NOT imported: its schema is not OWL 2 DL (see
-## the note in core/process.ttl). The stub declarations below are what lets this
-## module stay in profile while speaking QUDT's language.
+##    the one QUDT already gives that dimension. 
 
 qudt:Unit a owl:Class ;
     rdfs:label "Unit"@en ;
@@ -77,29 +64,14 @@ qudt:hasQuantityKind a owl:ObjectProperty ;
     rdfs:isDefinedBy <http://qudt.org/schema/qudt/> .
 
 ## ---------------------------------------------------------------------------
-## wf:broaderKind — the hierarchy QUDT's quantity kinds do not have
+## wf:broaderKind — a hierarchy for QUDT quantity kinds
 ## ---------------------------------------------------------------------------
-##
-## QUDT mints kinds freely and specifically (quantitykind:Diameter alongside
-## quantitykind:Length, quantitykind:MassConcentrationOfWater alongside
-## quantitykind:MassConcentration) but relates almost none of them to each
-## other. So "is this a length?" is unanswerable upstream, and every consumer
-## re-invents a lookup table.
-##
-## This is that relation, and it is what lets WaterFRAME mint the kinds QUDT
-## lacks — an invert elevation, an ammonium concentration — without leaving them
-## stranded: a minted kind names its QUDT parent, and the unit and dimension
-## machinery keeps working through it.
-##
-## Deliberately NOT rdfs:subClassOf: kinds are individuals, not classes (D1/D3).
-## A quantity kind is a thing a magnitude can be *of*, and one kind is shared by
-## every bearer that has a magnitude of it — which is exactly what a class of
-## quality particulars is not.
+## Deliberately NOT rdfs:subClassOf: kinds are individuals, not classes.
 wf:broaderKind a owl:ObjectProperty, owl:TransitiveProperty ;
     rdfs:domain qudt:QuantityKind ;
     rdfs:range qudt:QuantityKind ;
     rdfs:label "broader kind"@en ;
-    rdfs:comment "Relates a quantity kind to a more general one it is a special case of — an invert elevation to an altitude, an ammonium concentration to a mass concentration. Transitive, and terminating at QUDT's own kinds, so a WaterFRAME-minted kind still reaches a dimension vector and a set of applicable units. Modelled on skos:broader and doing the same job for the same reason: this is a subsumption between individuals, which rdfs:subClassOf cannot express."@en .
+    rdfs:comment "Relates a quantity kind to a more general one it is a special case of — an invert elevation to an altitude, an ammonium concentration to a mass concentration. Transitive, and terminating at QUDT's own kinds, so a WaterFRAME-created kinds still reaches a dimension vector and a set of applicable units. Modelled on skos:broader."@en .
 
 ## Upstream individuals this module refers to, declared so the closure has no
 ## undeclared entities. Their *values* come from the real QUDT vocabulary
@@ -124,7 +96,7 @@ wf:KiloW-HR-PER-DAY a qudt:Unit ;
     qudt:conversionMultiplier 41.66666666666666666666666666666667 ;
     qudt:hasDimensionVector qkdv:A0E0L2I0M1H0T-3D0 ;
     qudt:hasQuantityKind quantitykind:Power ;
-    rdfs:comment "Energy consumed per day, the unit an aeration blower's or a pump's demand is reported and budgeted in across the water sector. Dimensionally a power — 1 kW⋅h/d = 3.6 MJ / 86400 s = 41.6̄ W — so it carries QUDT's power dimension vector and quantity kind, not an energy one. QUDT defines unit:KiloW-HR and unit:PER-DAY but not their quotient; the multiplier here is exactly their product, which cq46 re-derives rather than trusting. QUDT does the same composition for its own unit:TeraW-HR-PER-YR."@en ;
+    rdfs:comment "Energy consumed per day. Dimensionally a power — 1 kW⋅h/d = 3.6 MJ / 86400 s = 41.6̄ W. QUDT does the same composition for its own unit:TeraW-HR-PER-YR."@en ;
     dc:source <http://qudt.org/vocab/unit/KiloW-HR> ,
               <http://qudt.org/vocab/unit/PER-DAY> .
 
@@ -134,7 +106,7 @@ qudt:symbol a owl:AnnotationProperty ;
     rdfs:isDefinedBy <http://qudt.org/schema/qudt/> .
 
 ## ---------------------------------------------------------------------------
-## Dimensional crossings — what a conversion would need and does not have
+## Dimensional crossings 
 ## ---------------------------------------------------------------------------
 ##
 ## Some pairs of quantities look convertible and are not. ppm is a mass ratio,
@@ -142,20 +114,13 @@ qudt:symbol a owl:AnnotationProperty ;
 ## get the other is a physical assumption about the density of the fluid, not a
 ## unit conversion.
 ##
-## cq42 already refuses the crossing, which is right and not enough: "these
-## dimensions differ" does not tell anyone what is missing, so the next person
-## to need ppm→mg/L invents the constant again. A crossing records the third
-## quantity the conversion actually requires, so the refusal can carry a reason.
-##
-## Not a conversion mechanism. Nothing here computes anything, and there is
-## deliberately no property for a coefficient: supplying the density is a
-## measurement somebody has to make, and the moment this file could hold a
-## number for it, someone would put a default in.
+
+## Note (JD): Might be helpful to add a conversion mechanism here or add a property to hold default values.
 
 wf:DimensionalCrossing a owl:Class ;
     rdfs:subClassOf obo:IAO_0000030 ;                      # information content entity
     rdfs:label "Dimensional crossing"@en ;
-    rdfs:comment "A record that two quantity kinds of different dimension are related, and of the further quantity any conversion between them requires. An information artifact about a pair of kinds — it asserts nothing about any particular quantity, and licenses no arithmetic."@en .
+    rdfs:comment "A record that two quantity kinds of different dimension are related, and of the further quantity any conversion between them requires."@en .
 
 wf:crossesFrom a owl:ObjectProperty, owl:FunctionalProperty ;
     rdfs:domain wf:DimensionalCrossing ;
@@ -171,11 +136,9 @@ wf:requiresQuantityKind a owl:ObjectProperty ;
     rdfs:domain wf:DimensionalCrossing ;
     rdfs:range qudt:QuantityKind ;
     rdfs:label "requires quantity kind"@en ;
-    rdfs:comment "The quantity a crossing cannot be made without — the missing third measurement. Multi-valued: a crossing may need more than one, and a crossing that needs none is a unit conversion, which QUDT's multipliers already do."@en .
+    rdfs:comment "The quantity a crossing cannot be made without — the missing third measurement. Multi-valued: a crossing may need more than one, and a crossing that needs none is a unit conversion."@en .
 
-## The one crossing that actually arises. Others get written when they do; a
-## table of every dimensionally-related pair would be a physics textbook, and
-## unmaintained by the second entry.
+## Known required crossings. Add more as needed.
 wf:ppmToMassConcentration a wf:DimensionalCrossing ;
     wf:crossesFrom quantitykind:DimensionlessRatio ;
     wf:crossesTo quantitykind:MassConcentration ;
@@ -183,36 +146,12 @@ wf:ppmToMassConcentration a wf:DimensionalCrossing ;
     rdfs:label "ppm → mass concentration"@en ;
     rdfs:comment "A concentration in ppm is a mass of solute per mass of solution; in mg/L it is a mass per volume. Going between them is a division by the density of the solution, which for a wastewater is neither 1.000 kg/L nor constant. Water-industry practice treats them as interchangeable at ambient conditions and is usually right by less than the measurement error — but 'usually right' is not a conversion, and the assumption belongs on the record rather than in a coefficient nobody can find later."@en .
 
-## NOT recorded here, and the distinction matters: turbidity → total suspended
-## solids. It looks like the same problem — two dimensions, one wanted number —
-## but no third quantity completes it. NTU→mg/L is a regression fitted on one
-## site's particles, and it drifts with their size, shape and colour. Filing it
-## next to ppm would make "needs one more measurement" and "is not physics"
-## indistinguishable, which is the more expensive of the two to confuse.
+## Note (JD): Find a way to express crossings that rely on experimental correlations (e.g., Turbidity to TSS)
 
 ## ---------------------------------------------------------------------------
-## The value node — how a number gets into the ontology at all
+## The value node 
 ## ---------------------------------------------------------------------------
 ##
-## Before this block the only numeric literals anywhere were wf:compositionValue
-## and wf:mappingFraction: nothing could say "400 millimetres". A number and the
-## unit it is in are one fact, so they travel on one node rather than as two
-## properties of the thing measured. That buys three things at once:
-##
-##   - a quality can carry a magnitude WITHOUT carrying a unit. cq43 forbids a
-##     unit on a quality or a rate, and rightly: the unit belongs to the
-##     representation (ASM1 in g/m³, the sensor in mg/L, one quality). A value
-##     node is a representation, so it is the right place to put one.
-##   - every unit guard already written covers value nodes for free. They use
-##     wf:hasUnit, which is what cq41/cq42/cq43 read.
-##   - repeated readings of one quality are separate nodes, not a collision on a
-##     functional datatype property.
-##
-## Names verified against the real QUDT schema, not guessed: qudt:QuantityValue
-## and qudt:quantityValue exist as used here; qudt:unit does NOT exist, and
-## qudt:numericValue is an owl:AnnotationProperty upstream — see wf:numericValue
-## below.
-
 obo:IAO_0000030 a owl:Class ;
     rdfs:subClassOf obo:BFO_0000031 ;                      # generically dependent continuant
     rdfs:label "information content entity"@en ;
@@ -226,34 +165,22 @@ qudt:QuantityValue a owl:Class ;
     rdfs:subClassOf obo:IAO_0000030 ;                      # information content entity
     rdfs:label "Quantity value"@en ;
     rdfs:isDefinedBy <http://qudt.org/schema/qudt/> ;
-    rdfs:comment "A number paired with the unit it is expressed in — 400 mm, 12.35 m, 2.4 mg/L. An information artifact about a quantity, not the quantity itself: the conduit's diameter is a quality of the conduit and exists whether or not anyone wrote it down, while this is what somebody wrote down. IAO's scalar measurement datum (IAO:0000032) is the exact structural match — 'composed of two parts, numerals and a unit label' — but it sits under measurement datum, which asserts the number came out of a measurement. A diameter read off a design drawing did not, so the parent stays the general information content entity; tighten it to IAO:0000032 on the subclass that does record a measurement."@en .
+    rdfs:comment "A number paired with the unit it is expressed in — 400 mm, 12.35 m, 2.4 mg/L. An information artifact about a quantity, not the quantity itself."@en .
 
 qudt:quantityValue a owl:ObjectProperty ;
     rdfs:range qudt:QuantityValue ;
     rdfs:label "quantity value"@en ;
     rdfs:isDefinedBy <http://qudt.org/schema/qudt/> ;
-    rdfs:comment "Relates something with a magnitude to a value node recording it. Deliberately left without an rdfs:domain, matching QUDT upstream: the subject is a quality in the sewer network, a process profile for a flow, a result in an observation, and a sensor's installation depth — a domain axiom here would either be a union that has to be edited by every new module or, worse, a wrong inference on all of them."@en .
+    rdfs:comment "Relates something with a magnitude to a value node recording it."@en .
 
-## The number itself. QUDT spells this qudt:numericValue, but declares it an
-## owl:AnnotationProperty — no domain, no range, invisible to reasoners, to
-## sh:datatype and to every range check. Stub-declaring it as a datatype property
-## would misrepresent QUDT; using it as-is would put the one thing this module
-## exists to make checkable where nothing can check it. So the number is native
-## and the rest of the shape is reused.
 wf:numericValue a owl:DatatypeProperty, owl:FunctionalProperty ;
     rdfs:domain qudt:QuantityValue ;
     rdfs:range xsd:decimal ;
     rdfs:label "numeric value"@en ;
-    rdfs:comment "The number a value node carries, in the unit that node's wf:hasUnit names. Functional: one node is one reading. xsd:decimal rather than xsd:double because these are reported quantities, not floating-point computations, and 0.1 mg/L should stay 0.1."@en .
+    rdfs:comment "The number a value node carries, in the unit that node's wf:hasUnit names. Functional: one node is one reading."@en .
 
-## wf:hasUnit lives here rather than in core/model.ttl (where it was first
-## written) because value nodes need it and units.ttl sits below model.ttl in the
-## import order. Its rdfs:domain wf:ModelVariable went with the move: a domain
-## axiom would now infer every value node to be a model variable, and the honest
-## domain — "a model variable or a value node" — is a union units.ttl cannot
-## state without reaching up into model.ttl. The range is what does the work.
 wf:hasUnit
     a owl:ObjectProperty, owl:FunctionalProperty ;
     rdfs:range qudt:Unit ;
     rdfs:label "has unit"@en ;
-    rdfs:comment "Relates a model variable or a value node to the QUDT unit its number is expressed in. The unit sits on the representation, never on the world: ASM1 works in g COD/m³ while the sensor reports mg/L, yet both are about one quality of one bearer. The quantity kind, which is model-independent, sits on the quality instead (wf:hasQuantityKind). cq43 enforces the split."@en .
+    rdfs:comment "Relates a model variable or a value node to the QUDT unit its number is expressed in. The unit sits on the representation, never on the world."@en .

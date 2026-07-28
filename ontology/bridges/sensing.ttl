@@ -66,7 +66,7 @@ wf:AmmoniumNitrogenConcentration a qudt:QuantityKind, sosa:ObservableProperty ;
     wf:broaderKind quantitykind:MassConcentration ;
     qudt:hasDimensionVector qkdv:A0E0L-3I0M1H0T0D0 ;
     rdfs:label "Ammonium nitrogen concentration (as N)"@en ;
-    rdfs:comment "NH₄⁺-N plus NH₃-N, expressed as nitrogen — the basis ASM1's S_NH uses and the basis an ion-selective ammonium probe reports on. Named for the basis rather than the ion because 'ammonium concentration' in mg/L is ambiguous by a factor of 1.29 between the two."@en .
+    rdfs:comment "NH₄⁺-N plus NH₃-N, expressed as nitrogen."@en .
 
 wf:NitrateNitrogenConcentration a qudt:QuantityKind, sosa:ObservableProperty ;
     wf:broaderKind quantitykind:MassConcentration ;
@@ -78,25 +78,25 @@ wf:DissolvedOxygenConcentration a qudt:QuantityKind, sosa:ObservableProperty ;
     wf:broaderKind quantitykind:MassConcentration ;
     qudt:hasDimensionVector qkdv:A0E0L-3I0M1H0T0D0 ;
     rdfs:label "Dissolved oxygen concentration (as O₂)"@en ;
-    rdfs:comment "Dissolved O₂ in the liquid phase, the single most instrumented quantity in activated sludge and the control handle for aeration energy. A concentration, hence a quality of the water — the transfer of oxygen into it is a rate, and rates are process profiles (core/process.ttl)."@en .
+    rdfs:comment "Dissolved O₂ in the liquid phase."@en .
 
 wf:ChemicalOxygenDemandConcentration a qudt:QuantityKind, sosa:ObservableProperty ;
     wf:broaderKind quantitykind:MassConcentration ;
     qudt:hasDimensionVector qkdv:A0E0L-3I0M1H0T0D0 ;
     rdfs:label "Chemical oxygen demand concentration (as COD)"@en ;
-    rdfs:comment "Total COD, as an oxygen equivalent. An on-line COD analyser reads a sum over five ASM1 state variables, so an observation of it does not constrain any single model variable. The kind is minted; the aggregation machinery is not."@en .
+    rdfs:comment "Total COD, as an oxygen equivalent."@en .
 
 wf:TotalSuspendedSolidsConcentration a qudt:QuantityKind, sosa:ObservableProperty ;
     wf:broaderKind quantitykind:MassConcentration ;
     qudt:hasDimensionVector qkdv:A0E0L-3I0M1H0T0D0 ;
     rdfs:label "Total suspended solids concentration"@en ;
-    rdfs:comment "TSS by gravimetric filtration. Deliberately NOT equated with turbidity: an optical probe reports NTU, and NTU→TSS is a site-fitted regression that drifts with particle size and colour, not a unit conversion. Two kinds, two dimensions, and any crossing between them has to declare itself as fitted."@en .
+    rdfs:comment "Total suspended solids concentration."@en .
 
 wf:RainfallIntensity a qudt:QuantityKind, sosa:ObservableProperty ;
     wf:broaderKind quantitykind:LinearVelocity ;
     qudt:hasDimensionVector qkdv:A0E0L1I0M0H0T-1D0 ;
     rdfs:label "Rainfall intensity"@en ;
-    rdfs:comment "Depth of rainfall per unit time, the forcing that drives combined-sewer overflows. QUDT has unit:MilliM-PER-HR but no precipitation quantity kind at all, and types that unit as a velocity — which dimensionally it is, being a depth over a time. So this hangs under quantitykind:LinearVelocity rather than inventing a parent QUDT itself declined to invent."@en .
+    rdfs:comment "Depth of rainfall per unit time."@en .
 
 ## The reused QUDT kinds are observable too, but a sensor observing pH observes
 ## a QUDT individual, so the sosa:ObservableProperty typing has to be asserted
@@ -123,22 +123,16 @@ sosa:observes a owl:ObjectProperty ;
     rdfs:range sosa:ObservableProperty ;
     rdfs:label "observes"@en ;
     rdfs:isDefinedBy sosa: ;
-    rdfs:comment "Relates a sensor to a quantity kind it is capable of observing — a capability, standing whether or not it is switched on, as against sosa:observedProperty which records what one observation actually measured. The pair is what makes a reading checkable against the instrument that produced it (cq56)."@en .
+    rdfs:comment "Relates a sensor to a quantity kind it is capable of observing."@en .
 
 ## ---------------------------------------------------------------------------
-## 3. Measurement principle — the axis that predicts failure
+## 3. Measurement principle
 ## ---------------------------------------------------------------------------
-##
-## The one thing worth classifying instruments by. It is what determines how a
-## sensor fails, which is what an operator needs: an optical probe fouls and
-## needs wiping, an electrochemical membrane drifts and needs recalibration, a
-## colorimetric analyser consumes reagent and stops when the reagent does. A
-## catalogue of device types predicts none of that.
 
 wf:Sensor a owl:Class ;
     owl:equivalentClass sosa:Sensor ;
     rdfs:label "Sensor"@en ;
-    rdfs:comment "WaterFRAME's name for sosa:Sensor, so the sensing vocabulary reads in one namespace. Equivalent, not a subclass: there is no WaterFRAME sensor that is not a SOSA sensor."@en .
+    rdfs:comment "WaterFRAME's name for sosa:Sensor."@en .
 
 wf:ElectrochemicalSensor a owl:Class ;
     rdfs:subClassOf sosa:Sensor ;
@@ -155,12 +149,7 @@ wf:ColorimetricSensor a owl:Class ;
     rdfs:label "Colorimetric sensor"@en ;
     rdfs:comment "Measures by reacting a sample with a reagent and reading the colour — wet-chemistry ammonium and phosphate analysers. Accurate and slow, with a discrete sampling interval rather than a continuous signal, and it stops entirely when the reagent runs out."@en .
 
-## Disjoint: these are three ways of turning a chemical quantity into a signal,
-## and one sensing element uses one of them. A multiparameter sonde carrying an
-## optical DO spot and an electrochemical pH electrode is an assembly of sensors
-## rather than a sensor with two principles, so it is modelled with BFO parthood
-## if and when a competency question needs it. Declaring disjointness now is
-## what makes that distinction enforceable instead of a convention.
+
 [] a owl:AllDisjointClasses ;
    owl:members ( wf:ElectrochemicalSensor wf:OpticalSensor wf:ColorimetricSensor ) .
 
@@ -168,62 +157,23 @@ wf:ColorimetricSensor a owl:Class ;
 ## 4. Tag data — whether the reading can be trusted
 ## ---------------------------------------------------------------------------
 ##
-## The fields that travel with an instrument in a maintenance system. They are
-## here rather than in a device module because their whole purpose is to qualify
-## a reading: a value from a probe whose calibration lapsed six months ago is
-## data of a different kind from one calibrated last week, and nothing in the
-## number itself says so.
-
-## xsd:date is not in OWL 2's built-in datatype map — that map has xsd:dateTime
-## and xsd:dateTimeStamp but no date-only type — so it has to be declared, or
-## the whole closure drops out of the DL profile on two range axioms. Declared
-## rather than swapped for xsd:dateTime: a calibration is due on a day, and a
-## timestamp would invent a time of day nobody recorded.
 xsd:date a rdfs:Datatype .
 
 wf:assetIdentifier a owl:DatatypeProperty, owl:FunctionalProperty ;
     rdfs:domain obo:BFO_0000040 ;                          # material entity
     rdfs:range xsd:string ;
     rdfs:label "asset identifier"@en ;
-    rdfs:comment "The tag an instrument carries in the maintenance or SCADA system — the string an operator actually uses to refer to it. Domain is material entity, not sensor: pumps, blowers and conduits carry asset tags in the same register, and narrowing it to sensors would mean minting the same property again for each."@en .
+    rdfs:comment "The tag an instrument carries in the maintenance or SCADA system — the string an operator actually uses to refer to it."@en .
 
 wf:installationDate a owl:DatatypeProperty, owl:FunctionalProperty ;
     rdfs:domain obo:BFO_0000040 ;                          # material entity
     rdfs:range xsd:date ;
     rdfs:label "installation date"@en ;
-    rdfs:comment "When the instrument was put in place. The reference point for fouling and drift, both of which are functions of time in service rather than of age."@en .
-
-wf:calibrationDueDate a owl:DatatypeProperty, owl:FunctionalProperty ;
-    rdfs:domain sosa:Sensor ;
-    rdfs:range xsd:date ;
-    rdfs:label "calibration due date"@en ;
-    rdfs:comment "When the instrument is next due for calibration. Sensor-specific, unlike the two above: it is the field that decides whether a reading is trustworthy, and it is the one most often stale in practice."@en .
+    rdfs:comment "When the instrument was put in place."@en .
 
 wf:mountPointLabel a owl:DatatypeProperty ;
     rdfs:domain sosa:Sensor ;
     rdfs:range xsd:string ;
     rdfs:label "mount point label"@en ;
-    rdfs:comment "Where the instrument is mounted, as the maintenance system spells it — \"AT-1 north wall, handrail bracket\". Deliberately a string and not a relation to a structure: the ontological answer to \"what is this sensor measuring\" is the observation's sosa:hasFeatureOfInterest, which is already there and is the one that carries meaning. A parallel attachment relation would be a second, weaker answer to the same question. The string is what the CMMS holds and what a technician needs to find the thing."@en .
+    rdfs:comment "Where the instrument is mounted, as the maintenance system spells it — \"AT-1 north wall, handrail bracket\"."@en .
 
-## ---------------------------------------------------------------------------
-## 5. Where a sensor sits — no new machinery
-## ---------------------------------------------------------------------------
-##
-## Installation depth is a quality of the sensor, inhering in it, whose quantity
-## kind is quantitykind:Depth and whose magnitude is a value node. That is
-## core/process.ttl and core/units.ttl unchanged; this section adds nothing and
-## exists to say so.
-##
-##     wf:doProbe1_depth a obo:BFO_0000019 ;
-##         obo:BFO_0000197 wf:doProbe1 ;                    # inheres in
-##         wf:hasQuantityKind quantitykind:Depth ;
-##         qudt:quantityValue [ wf:numericValue 2.0 ; wf:hasUnit unit:M ] .
-##
-## Depth matters because a reactor is not ideally mixed: a DO probe at 2 m and
-## one at 0.5 m in the same tank read different numbers and both are right. The
-## datum is baked into the kind name, following domain/sewer.ttl's invert/rim
-## pattern, rather than carried by a separate property that can go missing.
-##
-## Explicitly NOT built here: modelling portions of the reactor contents as
-## separate material entities. Discretization is the model's fiction, and a
-## physical split of the water to match it would be an artifact of the numerics.

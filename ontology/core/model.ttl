@@ -471,7 +471,7 @@ wf:ModelInletPort
     rdfs:subClassOf wf:ModelPort ;
     owl:disjointWith wf:ModelOutletPort ;
     rdfs:label "Model inlet port"@en ;
-    rdfs:comment "A port whose variables the model reads — the input vector. Named ModelInletPort, not InletPort: the unqualified names belong to the physical nozzles in domain/treatment.ttl, which are fiat parts of a vessel. The two are related but not the same thing — one pipe connection can be one model port, several, or none — so wf:portModeledBy links them explicitly."@en .
+    rdfs:comment "A port whose variables the model reads — the input vector."@en .
 
 wf:ModelOutletPort
     a owl:Class ;
@@ -492,7 +492,7 @@ wf:portModeledBy
     rdfs:subPropertyOf wf:isModeledBy ;
     rdfs:range wf:ModelPort ;
     rdfs:label "port modeled by"@en ;
-    rdfs:comment "Relates a physical port of a process unit (domain/treatment.ttl) to the model port that stands for it. Domain is deliberately left open, exactly as on wf:isModeledBy, so this module does not have to import the world-side one: it is the world side that reaches over to the model, never the reverse."@en .
+    rdfs:comment "Relates a physical port of a process unit (domain/treatment.ttl) to the model port that stands for it. Domain is deliberately left open,so this module does not have to import the world-side of the ontology."@en .
 
 wf:portVariable
     a owl:ObjectProperty ;
@@ -510,7 +510,7 @@ wf:ModelInterface
     rdfs:subClassOf [ a owl:Restriction ;
         owl:onProperty wf:interfaceTo ; owl:cardinality "1"^^xsd:nonNegativeInteger ] ;
     rdfs:label "Model interface"@en ;
-    rdfs:comment "The conversion that carries one model's output vector into the next model's input vector. First-class, because between two unit models of different families the conversion is real content — it decides how ASM1's COD fractions become ADM1's substrate pools — and because it is reusable across every plant that couples the same two model families."@en .
+    rdfs:comment "The conversion that carries one model's output vector into the next model's input vector."@en .
 
 wf:interfaceFrom
     a owl:ObjectProperty, owl:FunctionalProperty ;
@@ -541,7 +541,7 @@ wf:VariableMapping
     rdfs:subClassOf [ a owl:Restriction ;
         owl:onProperty wf:mapsTo ; owl:cardinality "1"^^xsd:nonNegativeInteger ] ;
     rdfs:label "Variable mapping"@en ;
-    rdfs:comment "One term of an interface conversion: this much of that upstream variable contributes to this downstream variable. Several mappings sharing a target sum into it, which is how a set of upstream COD fractions collapses into one downstream substrate pool."@en .
+    rdfs:comment "One term of an interface conversion: this much of that upstream variable contributes to this downstream variable. Several mappings sharing a target sum into it, which is how a set of upstream COD fractions can get re-split downstream."@en .
 
 wf:mapsFrom
     a owl:ObjectProperty, owl:FunctionalProperty ;

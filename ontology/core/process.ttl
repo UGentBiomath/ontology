@@ -115,38 +115,21 @@ wf:HydraulicTransportProcess
 wf:GasLiquidTransferProcess
     a owl:Class ;
     rdfs:subClassOf wf:MassTransferProcess ;
-    rdfs:label "Gas–liquid transfer process"@en ;
-    rdfs:comment "Transfer of a constituent across a gas–liquid interface — oxygen dissolution under aeration, CO2 or CH4 stripping. What a mass-transfer model (two-film) is about. A unit that enacts one of these is 'aerated' in the modeller's sense."@en .
+    rdfs:label "Gas-liquid transfer process"@en ;
+    rdfs:comment "Transfer of a constituent across a gas-liquid interface — oxygen dissolution under aeration, CO2 or CH4 stripping. What a mass-transfer model (two-film) is about. A unit that enacts one of these is 'aerated' in the modeller's sense."@en .
 
 wf:SedimentationProcess
     a owl:Class ;
     rdfs:subClassOf wf:SeparationProcess ;
     rdfs:label "Sedimentation process"@en ;
-    rdfs:comment "Gravity separation of suspended solids from a water matrix — settling, thickening, compression. What a settling model (Takács, Bürger–Diehl) is about."@en .
-
-## ---------------------------------------------------------------------------
-## No wf:StateVariable class. "State variable" is a JOB a particular does in a
-## model, not a kind of thing, and the two kinds of thing that do that job sit
-## in different BFO branches:
-##
-##   concentration, temperature, pH, level  → obo:BFO_0000019  quality
-##   flow, growth rate, kLa, OUR, flux      → obo:BFO_0000144  process profile
-##
-## The old class asserted the first of those for both, so wf:tank1_sv_flow was
-## a quality inhering in the tank contents — a category error nothing checked,
-## because no CQ ever had to say which of the two it meant. Deleting the class
-## forces every query to name the category, which is the point.
-##
-## The model-side name survives: wf:StateModelVariable in core/model.ttl is the
-## symbol in the deck, and it is where "is a state" is properly asserted.
-## ---------------------------------------------------------------------------
+    rdfs:comment "Gravity separation of suspended solids from a water matrix — settling, thickening, compression. What a settling model (Takács, Bürger-Diehl) is about."@en .
 
 wf:MeasurableQuantity
     a owl:Class ;
     owl:equivalentClass [ a owl:Class ;
         owl:unionOf ( obo:BFO_0000019 obo:BFO_0000144 ) ] ;
     rdfs:label "Measurable quantity"@en ;
-    rdfs:comment "Anything with a magnitude a sensor can read or a balance can solve for: a quality of a material entity, or a profile of a process. Not a BFO category and not a replacement for the deleted wf:StateVariable — it asserts nothing about the two members beyond 'both carry a quantity kind', which is exactly what the four axioms that use it need (wf:hasQuantityKind's domain, wf:representsStateVariable's range, wf:StateModelVariable's restriction, wf:constrains' range). Defined once rather than written out four times, because four anonymous unions are four chances to get one subtly wrong."@en .
+    rdfs:comment "Anything with a magnitude a sensor can read or a balance can solve for: a quality of a material entity, or a profile of a process."@en .
 
 ## Object properties
 
@@ -174,7 +157,7 @@ wf:hasStateVariable
     rdfs:domain obo:BFO_0000040 ;                          # material entity
     rdfs:range obo:BFO_0000019 ;                           # quality
     rdfs:label "has state variable"@en ;
-    rdfs:comment "Relates a material entity (reactor contents, stream) to a modelled quality it bears — ammonium concentration, temperature, pH. Qualities only: a rate is not borne by the water, it profiles the process the water is in, so it is reached by wf:profileOf instead. Narrowing this property is what makes 'which state variables does this tank have?' and 'at what rate is it flowing?' two different questions."@en .
+    rdfs:comment "Relates a material entity (reactor contents, stream) to a modelled quality it bears — ammonium concentration, temperature, pH. Qualities only: a rate is not borne by the water, it profiles the process the water is in, so it is reached by wf:profileOf instead."@en .
 
 wf:isStateVariableOf
     a owl:ObjectProperty ;
@@ -190,18 +173,12 @@ wf:profileOf
     rdfs:domain obo:BFO_0000144 ;                          # process profile
     rdfs:range obo:BFO_0000015 ;                           # process
     rdfs:label "profile of"@en ;
-    rdfs:comment "Relates a rate to the process it is a profile of — a throughflow to the hydraulic transport it measures, a growth rate to the growth, an oxygen uptake rate to the transfer. BFO defines process_profile_of in prose but ships no object property for it anywhere (obo:bfo.owl has zero object properties; obo:bfo/2020/bfo-core.owl has 40 and none of them is this one), so it is minted here as a specialization of occurrent part of — which is the right parent and, bare, would carry no domain or range and catch nothing. A debt to upstream, same as core/units.ttl's."@en .
+    rdfs:comment "Relates a rate to the process it is a profile of — a throughflow to the hydraulic transport it measures, a growth rate to the growth, an oxygen uptake rate to the transfer."@en .
 
-## NOT owl:FunctionalProperty. It used to be, and the chain below is why it
-## cannot stay: an ammonium concentration has wf:AmmoniumNitrogenConcentration AND, via
-## wf:broaderKind, quantitykind:MassConcentration. Functional would make the
-## reasoner conclude those two are owl:sameAs — collapsing the hierarchy it was
-## just given. (A non-simple property, i.e. one defined by a chain, is barred
-## from being functional in OWL 2 DL anyway; this is the semantic reason.)
 wf:hasQuantityKind
     a owl:ObjectProperty ;
     owl:propertyChainAxiom ( wf:hasQuantityKind wf:broaderKind ) ;
     rdfs:domain wf:MeasurableQuantity ;
     rdfs:range qudt:QuantityKind ;
     rdfs:label "has quantity kind"@en ;
-    rdfs:comment "Relates a quality or a rate to its QUDT quantity kind (mass concentration, volumetric flow rate, temperature). The quantity kind belongs to the thing measured — it is what that thing is a magnitude of, independent of any model. The *unit* by contrast belongs to the representation, so it sits on wf:ModelVariable in core/model.ttl: ASM1 works in g COD/m³ while the sensor reports mg/L, but both are about one quality of one bearer. The domain is a union because both branches of the quality/rate split carry a kind: a concentration has one, and so does a flow. The property chain with wf:broaderKind (core/units.ttl) is what makes a specific kind still answer a general question: a magnitude of wf:AmmoniumNitrogenConcentration is thereby a magnitude of quantitykind:MassConcentration, so a query about mass concentrations does not have to enumerate every species anyone has ever minted."@en .
+    rdfs:comment "Relates a quality or a rate to its QUDT quantity kind (mass concentration, volumetric flow rate, temperature)."@en .

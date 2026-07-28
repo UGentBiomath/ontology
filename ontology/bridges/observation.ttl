@@ -13,7 +13,7 @@
     owl:imports <http://www.w3.org/ns/sosa/> ;
     dc:title "waterFRAME: Observation bridge (SOSA ↔ BFO ↔ model)"@en ;
     dc:creator "Jean-David Therrien" ;
-    rdfs:comment "Reuses SOSA-core for sensor observations, aligns each SOSA term to its BFO category, and bridges observation to model: an Observation of a FeatureOfInterest constrains the StateVariables that feature bears. This is where real sensor data meets the mathematical model — a measured ObservableProperty and a modelled StateVariable are the same BFO quality of the same material bearer, so an observation of a reactor informs the model's quantities for that reactor."@en .
+    rdfs:comment "Reuses SOSA-core for sensor observations, aligns each SOSA term to its BFO category, and bridges observation to model: an Observation of a FeatureOfInterest constrains the StateVariables that feature bears."@en .
 
 ## Metadata vocabulary used in this file's own header. OWL 2 DL wants every
 ## annotation property declared inside the closure that uses it, and a module
@@ -21,9 +21,7 @@
 dc:title a owl:AnnotationProperty .
 dc:creator a owl:AnnotationProperty .
 
-## SOSA-core terms, stub-declared with their BFO alignment. SOSA-core ONLY: the
-## SSN→DUL/DOLCE alignment module is deliberately not imported (DOLCE is a rival
-## upper ontology and clashes with BFO). Full SOSA import refines these stubs.
+## SOSA-core terms, stub-declared with their BFO alignment.
 
 sosa:Observation a owl:Class ;
     rdfs:subClassOf obo:BFO_0000015 ;                      # process
@@ -35,13 +33,8 @@ sosa:Sensor a owl:Class ;
     rdfs:label "Sensor"@en ;
     rdfs:isDefinedBy sosa: .
 
-## sosa:ObservableProperty gets NO BFO parent. A BFO quality is a particular
-## with exactly one bearer, but what a SOSA observed property names is *what
-## kind of quantity was measured* — shared across every reading of it, by every
-## tank an ammonium probe sits in. The per-bearer particular is the quality (or
-## process profile) the feature of interest has; the observed property is the
-## quantity kind it is a magnitude of (bridges/sensing.ttl). So the class is
-## left unaligned rather than aligned to the wrong branch of BFO.
+## sosa:ObservableProperty gets no BFO parent (unalignable as it spans several branches of the BFO tree). 
+
 sosa:ObservableProperty a owl:Class ;
     rdfs:label "ObservableProperty"@en ;
     rdfs:isDefinedBy sosa: .
@@ -78,12 +71,6 @@ sosa:madeBySensor a owl:ObjectProperty ;
     rdfs:label "made by sensor"@en ;
     rdfs:isDefinedBy sosa: .
 
-## What the observation actually read. Its value is a qudt:QuantityValue
-## (core/units.ttl) — number and unit on one node — but qudt:QuantityValue is
-## NOT declared a subclass of sosa:Result: being a result is a role a datum
-## plays in one observation, not something true of every value node. A conduit
-## diameter taken off a design drawing is a quantity value and no observation's
-## result. So a reading is asserted to be both, per individual.
 sosa:hasResult a owl:ObjectProperty ;
     rdfs:domain sosa:Observation ;
     rdfs:range sosa:Result ;
@@ -91,16 +78,13 @@ sosa:hasResult a owl:ObjectProperty ;
     rdfs:isDefinedBy sosa: .
 
 ## Bridge: observation → the modelled quantity it constrains.
-##
+
 ## Derived, not asserted — by a SHACL rule in shapes/observation-shapes.ttl,
 ## not by an OWL property chain. The join is "what was measured" meeting "what
-## the feature of interest has", two branches converging on one quantity kind,
-## and a property chain is a path: it walks one branch or the other and cannot
-## rejoin.
-
+## the feature of interest has".
 wf:constrains
     a owl:ObjectProperty ;
     rdfs:domain sosa:Observation ;
     rdfs:range wf:MeasurableQuantity ;
     rdfs:label "constrains"@en ;
-    rdfs:comment "Relates an observation to a quantity it informs: the quantity is borne by the observation's feature of interest AND is a magnitude of the kind the observation measured. Both conditions, which is why this is derived by a SHACL rule (shapes/observation-shapes.ttl) rather than by an OWL property chain — chains are linear and cannot express a join. A measured kind and a modelled quantity of the same material bearer are the same thing seen from two sides."@en .
+    rdfs:comment "Relates an observation to a quantity it informs: the quantity is borne by the observation's feature of interest AND is a magnitude of the kind the observation measured."@en .

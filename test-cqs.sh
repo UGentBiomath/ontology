@@ -28,6 +28,7 @@ uv run "$R/support/audit.py" \
              "$R/ontology/domain/sewer.ttl" \
              "$R/ontology/domain/treatment.ttl" \
              "$R/ontology/domain/qualities.ttl" \
+             "$R/ontology/domain/compliance.ttl" \
   --data     "$R/ontology/tests/instances.ttl" \
              "$R/ontology/tests/instances_process.ttl" \
              "$R/ontology/tests/instances_observation.ttl" \
@@ -38,12 +39,14 @@ uv run "$R/support/audit.py" \
              "$R/ontology/tests/instances_treatment.ttl" \
              "$R/ontology/tests/instances_units.ttl" \
              "$R/ontology/tests/instances_qualities.ttl" \
+             "$R/ontology/tests/instances_compliance.ttl" \
              "$R/ontology/imports/qudt-units-subset.ttl" \
   --queries  "$R/ontology/tests/" \
   --shapes   "$R/ontology/shapes/model-shapes.ttl" \
              "$R/ontology/shapes/observation-shapes.ttl" \
              "$R/ontology/shapes/treatment-shapes.ttl" \
              "$R/ontology/shapes/units-shapes.ttl" \
+             "$R/ontology/shapes/compliance-shapes.ttl" \
   | tee "$R/ontology/tests/audit-report.md"
 
 echo "OK: all competency questions passed (see ontology/tests/audit-report.md)."

@@ -1,0 +1,53 @@
+@prefix obo:  <http://purl.obolibrary.org/obo/> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix qudt: <http://qudt.org/schema/qudt/> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix unit: <http://qudt.org/vocab/unit/> .
+@prefix wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#> .
+
+## Test ABox for domain/compliance.ttl. Built ON TOP of instances_qualities.ttl:
+## wf:qaEffluentSample already carries mercury, E. coli and BOD5, and this file
+## says what it is being judged against. The three parameters land differently
+## against the four limits, which is the point of the fixture:
+##
+##   discharge   BOD5 12 mg/L against 25 mg/L        met      → fit
+##   irrigation  E. coli 120 /L against 100 /L       exceeded → unfit
+##   drinking    mercury 0.05 µg/L against 1 µg/L    met
+##               cadmium never measured              missing  → unfit
+##
+## Plus a second sample whose mercury is reported in mg/L rather than µg/L, to
+## pin that the comparison converts.
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology/tests/instances_compliance.ttl>
+    a owl:Ontology ;
+    rdfs:comment "Test instances for the compliance module."@en .
+
+wf:qaEffluentSample wf:assessedFor
+    wf:SurfaceWaterDischarge , wf:AgriculturalIrrigation , wf:DrinkingWaterSupply .
+
+## A second water, judged for drinking only. Its mercury is 2 µg/L written as
+## 0.002 mg/L — under the limit's bare number, twice the limit itself.
+
+wf:cpImportedSample a obo:BFO_0000040 ;                    # material entity
+    rdfs:label "Imported raw water sample"@en ;
+    wf:assessedFor wf:DrinkingWaterSupply .
+
+wf:cpImported_hg a obo:BFO_0000019 ;                       # quality
+    obo:BFO_0000197 wf:cpImportedSample ;                  # inheres in
+    wf:hasQuantityKind wf:MercuryConcentration ;
+    qudt:quantityValue wf:cpImported_hgValue ;
+    rdfs:label "mercury concentration of the imported sample"@en .
+
+wf:cpImported_hgValue a qudt:QuantityValue ;
+    wf:numericValue 0.002 ;
+    wf:hasUnit unit:MilliGM-PER-L .
+
+wf:cpImported_cd a obo:BFO_0000019 ;
+    obo:BFO_0000197 wf:cpImportedSample ;
+    wf:hasQuantityKind wf:CadmiumConcentration ;
+    qudt:quantityValue wf:cpImported_cdValue ;
+    rdfs:label "cadmium concentration of the imported sample"@en .
+
+wf:cpImported_cdValue a qudt:QuantityValue ;
+    wf:numericValue 0.5 ;
+    wf:hasUnit unit:MicroGM-PER-L .

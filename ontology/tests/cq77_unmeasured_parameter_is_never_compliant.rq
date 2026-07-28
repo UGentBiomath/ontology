@@ -1,0 +1,17 @@
+# cq: "Is any water treated as meeting a limit on a parameter nobody measured?"
+# expect: ask false
+PREFIX obo: <http://purl.obolibrary.org/obo/>
+PREFIX wf:  <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# The check the whole closed-world choice is for. In OWL this ASK would return
+# true for every unmeasured parameter in the graph: an open world reads a
+# missing measurement as a value that exists and is unknown, and nothing then
+# contradicts the water being fit.
+ASK {
+  ?water wf:assessedFor ?purpose .
+  ?limit wf:forPurpose  ?purpose ;
+         wf:limitOnKind ?kind .
+  FILTER NOT EXISTS {
+    ?quality obo:BFO_0000197 ?water ; wf:hasQuantityKind ?kind .
+  }
+  FILTER NOT EXISTS { ?water wf:unmetLimit ?limit }
+}

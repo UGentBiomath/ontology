@@ -1,0 +1,14 @@
+# cq: "Is a reading that sits inside its limit ever reported as unmet?"
+# expect: ask false
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# The three measured-and-compliant pairs in the fixture, held against the two
+# rules that derive wf:unmetLimit. Without this, a rule with an inverted
+# comparison or a dropped FILTER would still pass cq78 and cq79.
+ASK {
+  VALUES ( ?water ?limit ) {
+    ( wf:qaEffluentSample  wf:UWWTD_BOD5Limit  )
+    ( wf:qaEffluentSample  wf:DWD_MercuryLimit )
+    ( wf:cpImportedSample  wf:DWD_CadmiumLimit )
+  }
+  ?water wf:unmetLimit ?limit .
+}

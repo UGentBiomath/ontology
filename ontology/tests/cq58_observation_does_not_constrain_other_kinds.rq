@@ -2,15 +2,11 @@
 # expect: ask false
 PREFIX sosa: <http://www.w3.org/ns/sosa/>
 PREFIX wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#>
-# The defect this whole bridge was rebuilt for. wf:constrains used to be the
-# property chain hasFeatureOfInterest ∘ hasStateVariable, which reads only the
-# bearer: every quality of the observed tank came back, so an ammonium reading
-# "constrained" the tank's temperature and its turbidity as well.
-#
-# cq13 missed it for four modules' worth of commits because it varies the bearer
-# — an ammonium observation of the aeration tank must not reach the clarifier's
-# ammonium — and the leak is on the other axis. This one varies the kind and
-# holds the bearer fixed.
+# Reading only the observed feature's bearer, without also checking the
+# measured kind, would let an ammonium reading "constrain" the tank's
+# temperature and turbidity as well. cq13 checks the other axis — that an
+# ammonium observation of the aeration tank must not reach the clarifier's
+# ammonium; this one holds the bearer fixed and varies the kind instead.
 #
 # Written over the general shape rather than naming wf:T_aer, so it keeps
 # working as the ABox grows. A quantity is fair game only if what was measured

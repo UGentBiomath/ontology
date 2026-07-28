@@ -66,52 +66,36 @@ wf:CellCountShape
     ] .
 
 ## ---------------------------------------------------------------------------
-## 3. The two ends of a variable mapping must have a quantity kind in common.
+## 3. The two ends of a variable mapping must share a quantity kind.
 ##    Routing a flow into a concentration is a units error the ontology can
 ##    catch, because both variables reach a quantity kind through the state
 ##    variable they represent.
 ##
-##    This used to read FILTER(?ks != ?kt) — "the kinds must be equal" — and
-##    that stopped being expressible the day quantity kinds gained a hierarchy.
-##    wf:hasQuantityKind is multi-valued once wf:hasQuantityKind ∘ wf:broaderKind
-##    fires: an ammonium variable is a magnitude of BOTH
-##    wf:AmmoniumNitrogenConcentration and quantitykind:MassConcentration. An
-##    inequality over two multi-valued properties compares every value against
-##    every value, so it fired on tank1_S_NH → settler1_S_NH: same species, same
-##    variable name, ASM1 to ASM1, an identity mapping. Demonstrated, not
-##    predicted — annotating the settler's state variables took it from silence
-##    to violations on the mappings that are correct.
+##    Sharing, not equality: wf:hasQuantityKind is multi-valued once
+##    wf:hasQuantityKind ∘ wf:broaderKind fires, so an ammonium variable is a
+##    magnitude of BOTH wf:AmmoniumNitrogenConcentration and
+##    quantitykind:MassConcentration. "The kinds must be equal" compares every
+##    value on one side against every value on the other, which rejects a
+##    same-species, same-model identity mapping as often as it catches a real
+##    error. "Share at least one kind" is the same constraint stated over sets:
+##    two variables of the same species agree at species level, two of
+##    different species still agree at whatever level they genuinely do, and a
+##    concentration and a flow share nothing at any level.
 ##
-##    "Share at least one kind" is the same constraint stated over sets, and it
-##    is what the hierarchy makes cheap: specific and generic are both present on
-##    each side, so two variables of the same species agree at species level and
-##    two of different species still agree at whatever level they genuinely do.
-##    A concentration and a flow share nothing at any level, which is the error
-##    this was always for.
-##
-##    The design notes proposed comparing qudt:hasDimensionVector instead
-##    (D4, marked provisional, "evaluate before making it final"). Evaluated and
-##    not adopted: sharing a kind implies sharing a dimension, since every kind
-##    in use carries a vector (cq41), so this is the strictly stronger of the two
-##    and there is no case the dimension version catches that it misses.
+##    Comparing qudt:hasDimensionVector instead would work too, but sharing a
+##    kind implies sharing a dimension (every kind in use carries a vector,
+##    cq41), so it is the strictly stronger check.
 ##
 ##    Neither version catches a species error — a COD variable routed into an
-##    ammonium one. Both species hang under quantitykind:MassConcentration, so
-##    they share a kind and they share a dimension. Verified by trying it.
+##    ammonium one — because both species hang under
+##    quantitykind:MassConcentration. That is cq27's job: routing tank1_S_S
+##    into settler1_S_NH breaks the CBIM continuity balance, since 1.0 g COD in
+##    does not equal 0.0 g COD out. Quantity kinds say what sort of quantity;
+##    composition coefficients say what it is made of, which is the check
+##    species correctness actually needs.
 ##
-##    That is not a gap, and it is not this shape's job. cq27 catches it: routing
-##    tank1_S_S into settler1_S_NH breaks the CBIM continuity balance, because
-##    1.0 g COD in does not equal 0.0 g COD out. D4 deferred this shape on the
-##    worry that the composition check "does not exist yet" — it does, it has
-##    been in the repo since the model module landed, and it is the right place
-##    for species correctness because that is where the species information is.
-##    Quantity kinds say what sort of quantity; composition coefficients say what
-##    it is made of. Asking the first to do the second is what produced a shape
-##    that fired on an identity mapping.
-##
-##    It also now fires on an UNANNOTATED variable, deliberately: a state
-##    variable with no quantity kind shares none, and the old shape's silence on
-##    exactly that case is why it read as passing for four modules.
+##    Also fires on an UNANNOTATED variable: a state variable with no quantity
+##    kind shares none.
 ## ---------------------------------------------------------------------------
 
 wf:VariableMappingKindShape

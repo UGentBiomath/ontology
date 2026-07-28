@@ -234,8 +234,7 @@ wf:Plastic     a owl:Class ; rdfs:subClassOf wf:Material ; rdfs:label "Plastic"@
 ## ─────────────────────────────────────────────────────────────────────────
 ## Qualities (BFO quality) — physical properties, condition, status, defects
 ##
-## Two different things used to be one hierarchy of classes here, and the
-## difference is the point (D1/D2):
+## Two different things, kept apart on purpose:
 ##
 ##   • A quality PARTICULAR is per-bearer. This conduit's diameter is not that
 ##     conduit's diameter, any more than this room's temperature is that room's.
@@ -244,10 +243,6 @@ wf:Plastic     a owl:Class ; rdfs:subClassOf wf:Material ; rdfs:label "Plastic"@
 ##     population of particulars are magnitudes OF, and it is what a sensor
 ##     declares it measures and a unit declares it is a unit of. Those are
 ##     individuals, because there is exactly one of each.
-##
-## Making a kind a class forced the choice the old file quietly made: fifteen
-## quality classes with a real hierarchy, zero instances, zero CQs — because
-## there was nothing an instance of wf:Diameter could usefully be.
 ##
 ## Where QUDT already has the kind, WaterFRAME uses QUDT's (units.ttl's minting
 ## rule 1: check QUDT first). Only the sewer-specific ones are minted, and each
@@ -347,7 +342,6 @@ wf:ForceMain a owl:Class ; rdfs:subClassOf wf:ConduitCirculationMode ; rdfs:labe
     obo:IAO_0000115 "Force main is a conduit circulation mode in which flow is driven under pressure by pumping."@en .
 wf:Vacuum    a owl:Class ; rdfs:subClassOf wf:ConduitCirculationMode ; rdfs:label "Vacuum"@en ;
     obo:IAO_0000115 "Vacuum is a conduit circulation mode in which flow is drawn by negative pressure."@en .
-# NOTE (JD) Should the Conduit Circulation modes be named individuals or stay classes but be made disjoint?
 
 wf:UtilityObjectStatus a owl:Class ; rdfs:subClassOf obo:BFO_0000019 ;
     rdfs:subClassOf [ a owl:Restriction ; owl:onProperty obo:BFO_0000197 ;

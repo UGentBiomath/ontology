@@ -14,12 +14,11 @@ Four explicit passes over ONE graph, in this order:
     3. validate        — check sh:sparql / core constraints
     4. answer          — run the .rq competency questions
 
-Steps 2 and 3 used to be a single pyshacl.validate(advanced=True) call, which
-does run the rules but discards their output: 0 derived triples ever reached
-the CQs, so a rule could be written, tested by hand, committed, and quietly
-contribute nothing. Splitting them also fixes the subtler half — the shapes
-now validate against the same graph the competency questions see, rather than
-against a pre-derivation graph the tests never look at.
+Split rather than a single pyshacl.validate(advanced=True) call: that call runs
+the rules but discards their output, so a rule's derived triples never reach
+the competency questions unless the derive step runs separately and in place.
+Splitting also means the shapes validate against the same graph the
+competency questions see, rather than against a pre-derivation graph.
 
 Usage:
     uv run audit.py --ontology ont.ttl --data data.ttl --shapes shapes.ttl \
@@ -143,8 +142,7 @@ def build_report(shacl_ok: bool, shacl_text: str, cqs: list[dict],
     L = ["# Ontology Audit\n"]
     passed = sum(c["ok"] for c in cqs)
     L.append(f"- Triples (post-inference): **{n_triples}**")
-    # Reported because a rule that derives nothing is the failure mode this
-    # harness had for its whole life, and it looks exactly like success.
+    # Reported because a rule that derives nothing looks exactly like success.
     L.append(f"- Triples derived by SHACL rules: **{n_derived}**")
     L.append(f"- SHACL conformance: **{'PASS' if shacl_ok else 'FAIL'}**")
     L.append(f"- Competency questions: **{passed}/{len(cqs)} passed**")

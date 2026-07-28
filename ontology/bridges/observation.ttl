@@ -35,14 +35,13 @@ sosa:Sensor a owl:Class ;
     rdfs:label "Sensor"@en ;
     rdfs:isDefinedBy sosa: .
 
-## sosa:ObservableProperty gets NO BFO parent. It used to be a quality, and that
-## made wf:AmmoniumNitrogenConcentration — the observed property of two different tanks
-## in the test ABox — a single quality particular with two bearers, which is
-## incoherent. What a SOSA observed property actually names is *what kind of
-## quantity was measured*, shared across every reading of it; the per-bearer
-## particular is the quality (or process profile) the feature of interest has.
-## So it becomes a quantity kind (see step 3), not a quality, and the class is
-## left unaligned rather than aligned to the wrong branch.
+## sosa:ObservableProperty gets NO BFO parent. A BFO quality is a particular
+## with exactly one bearer, but what a SOSA observed property names is *what
+## kind of quantity was measured* — shared across every reading of it, by every
+## tank an ammonium probe sits in. The per-bearer particular is the quality (or
+## process profile) the feature of interest has; the observed property is the
+## quantity kind it is a magnitude of (bridges/sensing.ttl). So the class is
+## left unaligned rather than aligned to the wrong branch of BFO.
 sosa:ObservableProperty a owl:Class ;
     rdfs:label "ObservableProperty"@en ;
     rdfs:isDefinedBy sosa: .
@@ -93,17 +92,15 @@ sosa:hasResult a owl:ObjectProperty ;
 
 ## Bridge: observation → the modelled quantity it constrains.
 ##
-## Derived, not asserted — but by a SHACL rule in shapes/observation-shapes.ttl,
+## Derived, not asserted — by a SHACL rule in shapes/observation-shapes.ttl,
 ## not by an OWL property chain. The join is "what was measured" meeting "what
 ## the feature of interest has", two branches converging on one quantity kind,
 ## and a property chain is a path: it walks one branch or the other and cannot
-## rejoin. The chain that used to be here read only the feature, so an ammonium
-## observation constrained the tank's temperature too (cq58 is that leak, kept
-## as a permanent guard). The declaration stays; the derivation moved.
+## rejoin.
 
 wf:constrains
     a owl:ObjectProperty ;
     rdfs:domain sosa:Observation ;
     rdfs:range wf:MeasurableQuantity ;
     rdfs:label "constrains"@en ;
-    rdfs:comment "Relates an observation to a quantity it informs: the quantity is borne by the observation's feature of interest AND is a magnitude of the kind the observation measured. Both conditions, which is why this is derived by a SHACL rule (shapes/observation-shapes.ttl) rather than by an OWL property chain — chains are linear and cannot express a join. This is where real sensor data meets the mathematical model: a measured kind and a modelled quantity of the same material bearer are the same thing seen from two sides."@en .
+    rdfs:comment "Relates an observation to a quantity it informs: the quantity is borne by the observation's feature of interest AND is a magnitude of the kind the observation measured. Both conditions, which is why this is derived by a SHACL rule (shapes/observation-shapes.ttl) rather than by an OWL property chain — chains are linear and cannot express a join. A measured kind and a modelled quantity of the same material bearer are the same thing seen from two sides."@en .

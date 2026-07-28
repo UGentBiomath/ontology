@@ -26,9 +26,7 @@ dc:creator a owl:AnnotationProperty .
 ##
 ## 1. CHECK QUDT FIRST, by IRI, against the live vocabulary. QUDT names units in
 ##    a mechanical style (unit:KiloW-HR, unit:GM-PER-M3) that is easy to guess
-##    wrong — and a guessed IRI is a silent hole, not an error. The draft that
-##    preceded this module minted a native CFU unit when unit:CFU already
-##    existed, and stub-declared five QUDT terms that never existed at all.
+##    wrong — and a guessed IRI is a silent hole, not an error.
 ##
 ## 2. A NATIVE UNIT IS THREE ASSERTIONS, NOT ONE:
 ##      qudt:conversionMultiplier  — factor to the SI coherent unit
@@ -142,8 +140,7 @@ qudt:symbol a owl:AnnotationProperty ;
 ## Some pairs of quantities look convertible and are not. ppm is a mass ratio,
 ## dimensionless; mg/L is a mass concentration. Multiplying one by a constant to
 ## get the other is a physical assumption about the density of the fluid, not a
-## unit conversion, and the prototype that preceded this ontology made exactly
-## that assumption and was wrong by a factor of 10⁶.
+## unit conversion.
 ##
 ## cq42 already refuses the crossing, which is right and not enough: "these
 ## dimensions differ" does not tell anyone what is missing, so the next person
@@ -211,10 +208,10 @@ wf:ppmToMassConcentration a wf:DimensionalCrossing ;
 ##   - repeated readings of one quality are separate nodes, not a collision on a
 ##     functional datatype property.
 ##
-## Names verified against the real QUDT schema 2026-07-27, after two shipped bugs
-## from guessed QUDT IRIs. qudt:QuantityValue and qudt:quantityValue exist as
-## used here; qudt:unit does NOT exist, and qudt:numericValue is an
-## owl:AnnotationProperty upstream — see wf:numericValue below.
+## Names verified against the real QUDT schema, not guessed: qudt:QuantityValue
+## and qudt:quantityValue exist as used here; qudt:unit does NOT exist, and
+## qudt:numericValue is an owl:AnnotationProperty upstream — see wf:numericValue
+## below.
 
 obo:IAO_0000030 a owl:Class ;
     rdfs:subClassOf obo:BFO_0000031 ;                      # generically dependent continuant

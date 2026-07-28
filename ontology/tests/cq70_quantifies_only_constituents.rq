@@ -1,0 +1,16 @@
+# cq: "Does any parameter claim to measure something that is not a constituent?"
+# expect: ask false
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# wf:quantifies is an annotation property, so no reasoner enforces its range:
+# constituents are classes and quantity kinds are individuals, and an object
+# property between them would assert that the punned individual is itself a
+# portion of matter. The range check that the axiom cannot carry lives here.
+#
+# Passing through rdfs:subClassOf rather than naming wf:Constituent's direct
+# children keeps the taxa in scope: each is under wf:Pathogen, which is under
+# wf:Constituent.
+ASK {
+  ?kind wf:quantifies ?target .
+  FILTER NOT EXISTS { ?target rdfs:subClassOf wf:Constituent }
+}

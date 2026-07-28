@@ -1,0 +1,18 @@
+# cq: "A limit is written in µg/L and the lab reported mg/L — is the comparison a unit conversion or a dimensional crossing?"
+# expect: rows == 2
+PREFIX qkdv: <http://qudt.org/vocab/dimensionvector/>
+PREFIX qudt: <http://qudt.org/schema/qudt/>
+PREFIX unit: <http://qudt.org/vocab/unit/>
+PREFIX wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# Both units carry the mass-concentration dimension, so the comparison is
+# arithmetic on the two conversion multipliers and needs nothing else — unlike
+# ppm against mg/L, which needs a density (cq60, cq62).
+#
+# Two rows rather than one: the query fails if either unit is missing its
+# multiplier, which is what happens when a term is named in a module but never
+# added to the VALUES block in support/qudt-subset.rq.
+SELECT ?unit ?multiplier WHERE {
+  VALUES ?unit { unit:MicroGM-PER-L unit:MilliGM-PER-L }
+  ?unit qudt:hasDimensionVector   qkdv:A0E0L-3I0M1H0T0D0 ;
+        qudt:conversionMultiplier ?multiplier .
+}

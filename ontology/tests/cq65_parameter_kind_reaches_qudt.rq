@@ -1,0 +1,21 @@
+# cq: "For every parameter that measures a named substance, which QUDT quantity kind is it a special case of?"
+# expect: rows >= 50
+PREFIX qudt: <http://qudt.org/schema/qudt/>
+PREFIX wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# The condition that keeps the parameter list interoperable: a question asked in
+# QUDT's terms — "every mass concentration on this stream" — still reaches a
+# WaterFRAME parameter. cq55 checks the same property negatively, over every
+# minted kind; this one reads the answer out for the water-quality set, and so
+# fails on a bulk addition that forgot wf:broaderKind rather than only on a
+# stranded singleton.
+#
+# Relies on wf:broaderKind being transitive: dissolved organic carbon is
+# asserted under total organic carbon, and volatile suspended solids under total
+# suspended solids, so both reach quantitykind:MassConcentration only through the
+# closure.
+SELECT ?kind ?qudtKind WHERE {
+  ?kind wf:quantifies  ?substance ;
+        wf:broaderKind ?qudtKind .
+  FILTER (STRSTARTS(STR(?kind), "https://ugentbiomath.github.io/WaterFRAME/ontology#"))
+  FILTER (STRSTARTS(STR(?qudtKind), "http://qudt.org/"))
+}

@@ -329,8 +329,14 @@ wf:cellCount
 ## model, and a separate correspondsToQuantity relation reaches across to the
 ## real quantity of the modelled object. Under BFO a quality inheres in an
 ## independent continuant, so a variable of a model cannot be a quality — the
-## quality inheres in the reactor contents (wf:StateVariable, core/process.ttl),
-## and the variable is an information artifact ABOUT it.
+## quality inheres in the reactor contents, and the variable is an information
+## artifact ABOUT it.
+##
+## What it is about is one of exactly two things (core/process.ttl): a quality of
+## the water (obo:BFO_0000019 — concentration, temperature, pH) or a profile of a
+## process the water is in (obo:BFO_0000144 — flow, growth rate, kLa, solids
+## flux). wf:representsStateVariable ranges over the union, so the *model* side
+## keeps one name for the job while the *world* side keeps the categories apart.
 ## ---------------------------------------------------------------------------
 
 wf:ModelVariable
@@ -343,10 +349,10 @@ wf:StateModelVariable
     a owl:Class ;
     rdfs:subClassOf wf:ModelVariable ;
     rdfs:subClassOf [ a owl:Restriction ;
-        owl:onProperty wf:representsStateVariable ; owl:someValuesFrom wf:StateVariable ] ;
+        owl:onProperty wf:representsStateVariable ; owl:someValuesFrom wf:MeasurableQuantity ] ;
     owl:disjointWith wf:ModelParameter, wf:ModelConstant ;
     rdfs:label "State model variable"@en ;
-    rdfs:comment "A model variable the model solves for, standing for a state variable of the modelled system. Note the near-collision with wf:StateVariable (core/process.ttl) and keep them straight: wf:StateVariable is the BFO quality out in the world, inhering in the reactor contents; wf:StateModelVariable is the symbol in the deck that is about it. Every state model variable represents exactly such a quality — that is what makes it a state."@en .
+    rdfs:comment "A model variable the model solves for, standing for a quantity of the modelled system. Keep the two sides straight: out in the world sits a BFO quality inhering in the reactor contents (an ammonium concentration) or a BFO process profile of what the water is doing (a throughflow); wf:StateModelVariable is the symbol in the deck that is about it. Every state model variable represents exactly one such quantity — that is what makes it a state."@en .
 
 wf:ModelParameter
     a owl:Class ;
@@ -365,9 +371,9 @@ wf:representsStateVariable
     a owl:ObjectProperty, owl:FunctionalProperty ;
     rdfs:subPropertyOf obo:IAO_0000136 ;                   # is about
     rdfs:domain wf:ModelVariable ;
-    rdfs:range wf:StateVariable ;
+    rdfs:range wf:MeasurableQuantity ;
     rdfs:label "represents state variable"@en ;
-    rdfs:comment "Relates a model variable to the state variable it stands for — a one-to-one correspondence between symbol and quality. Because the state variable inheres in a specific material entity, this is also what ties the variable to a particular tank: it is the join that lets an observation of that tank (bridges/observation.ttl) inform this variable."@en .
+    rdfs:comment "Relates a model variable to the quantity it stands for — a one-to-one correspondence between symbol and world. Because that quantity is tied to a specific material entity (a quality inheres in it, a rate profiles a process it participates in), this is also what ties the variable to a particular tank: it is the join that lets an observation of that tank (bridges/observation.ttl) inform this variable."@en .
 
 wf:hasModelVariable
     a owl:ObjectProperty ;

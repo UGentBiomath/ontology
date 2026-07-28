@@ -11,7 +11,7 @@
     owl:imports <http://purl.obolibrary.org/obo/bfo.owl> ;
     dc:title "waterFRAME: Process / model module"@en ;
     dc:creator "Jean-David Therrien" ;
-    rdfs:comment "The native, BFO-grounded core that mathematical models of treatment plants, drinking-water plants and sewer networks hang off. A ConversionProcess (nitrification, hydrolysis, precipitation) transforms constituents; a StateVariable is the modelled quantity (concentration, flow) that inheres in a material entity and that a mass/energy balance solves for. No external ontology supplies this content — it is WaterFRAME's own contribution to the modelling axis."@en .
+    rdfs:comment "The native, BFO-grounded core that mathematical models of treatment plants, drinking-water plants and sewer networks hang off. A ConversionProcess (nitrification, hydrolysis, precipitation) transforms constituents; the quantities a mass/energy balance solves for are BFO qualities of the water when they are states (concentration, temperature, pH) and BFO process profiles of the happening when they are rates (flow, growth, kLa, flux). No external ontology supplies this content — it is WaterFRAME's own contribution to the modelling axis."@en .
 
 ## Metadata vocabulary used in this file's own header. OWL 2 DL wants every
 ## annotation property declared inside the closure that uses it, and a module
@@ -19,24 +19,43 @@
 dc:title a owl:AnnotationProperty .
 dc:creator a owl:AnnotationProperty .
 
-## Reused BFO / RO terms (stub-declared so this module reads standalone even
-## against a classes-only BFO; the full BFO import refines them).
+## Reused BFO terms (stub-declared so this module reads standalone even against
+## a classes-only BFO; the full BFO import refines them).
 ## obo:BFO_0000015 process, obo:BFO_0000019 quality, obo:BFO_0000040 material entity.
 
 obo:BFO_0000057 a owl:ObjectProperty ;
     rdfs:label "has participant"@en ;
     rdfs:isDefinedBy <http://purl.obolibrary.org/obo/bfo.owl> .
 
-## RO inheres-in / bearer-of — the quality↔bearer link (RO's relations align to
-## BFO 2020's characteristic-of/bearer-of; RO IRIs are what the OBO closure uses).
-obo:RO_0000052 a owl:ObjectProperty ;                      # inheres in (quality → bearer)
-    owl:inverseOf obo:RO_0000053 ;
+## BFO 2020 inheres-in / bearer-of — the quality↔bearer link. These replace
+## RO_0000052 / RO_0000053, which said the same thing in a second vocabulary.
+## The properties live in obo:bfo/2020/bfo-core.owl, not in the obo:bfo.owl PURL
+## the modules import (that one has classes only, zero object properties), so
+## they are stub-declared here exactly as the RO pair was.
+obo:BFO_0000197 a owl:ObjectProperty ;                     # inheres in (quality → bearer)
+    owl:inverseOf obo:BFO_0000196 ;
     rdfs:label "inheres in"@en ;
-    rdfs:isDefinedBy <http://purl.obolibrary.org/obo/ro.owl> .
+    rdfs:isDefinedBy <http://purl.obolibrary.org/obo/bfo/2020/bfo-core.owl> .
 
-obo:RO_0000053 a owl:ObjectProperty ;                      # bearer of (bearer → quality)
+obo:BFO_0000196 a owl:ObjectProperty ;                     # bearer of (bearer → quality)
     rdfs:label "bearer of"@en ;
-    rdfs:isDefinedBy <http://purl.obolibrary.org/obo/ro.owl> .
+    rdfs:isDefinedBy <http://purl.obolibrary.org/obo/bfo/2020/bfo-core.owl> .
+
+## occurrent part of — the nearest thing BFO 2020 ships to process_profile_of,
+## which has no object property of its own anywhere upstream. wf:profileOf
+## specializes it below.
+obo:BFO_0000132 a owl:ObjectProperty ;                     # occurrent part of
+    rdfs:label "occurrent part of"@en ;
+    rdfs:isDefinedBy <http://purl.obolibrary.org/obo/bfo/2020/bfo-core.owl> .
+
+## process profile — a SUBCLASS OF PROCESS (verified against the imported
+## bfo.owl: BFO_0000144 rdfs:subClassOf BFO_0000015). This is the fact that
+## deleted wf:StateVariable: a flow rate, a growth rate, a kLa, an oxygen
+## uptake rate is part of the happening it profiles, not a quality of the water.
+obo:BFO_0000144 a owl:Class ;
+    rdfs:subClassOf obo:BFO_0000015 ;
+    rdfs:label "process profile"@en ;
+    rdfs:isDefinedBy <http://purl.obolibrary.org/obo/bfo.owl> .
 
 ## QUDT stub — a state variable's quantity kind. Stub-declared, and deliberately
 ## never imported: the QUDT *schema* does not parse into OWL 2 DL (undeclared
@@ -104,16 +123,29 @@ wf:SedimentationProcess
     rdfs:label "Sedimentation process"@en ;
     rdfs:comment "Gravity separation of suspended solids from a water matrix — settling, thickening, compression. What a settling model (Takács, Bürger–Diehl) is about."@en .
 
-wf:StateVariable
+## ---------------------------------------------------------------------------
+## No wf:StateVariable class. "State variable" is a JOB a particular does in a
+## model, not a kind of thing, and the two kinds of thing that do that job sit
+## in different BFO branches:
+##
+##   concentration, temperature, pH, level  → obo:BFO_0000019  quality
+##   flow, growth rate, kLa, OUR, flux      → obo:BFO_0000144  process profile
+##
+## The old class asserted the first of those for both, so wf:tank1_sv_flow was
+## a quality inhering in the tank contents — a category error nothing checked,
+## because no CQ ever had to say which of the two it meant. Deleting the class
+## forces every query to name the category, which is the point.
+##
+## The model-side name survives: wf:StateModelVariable in core/model.ttl is the
+## symbol in the deck, and it is where "is a state" is properly asserted.
+## ---------------------------------------------------------------------------
+
+wf:MeasurableQuantity
     a owl:Class ;
-    rdfs:subClassOf obo:BFO_0000019 ;                      # quality
-    rdfs:subClassOf [                                      # a state variable always
-        a owl:Restriction ;                                # inheres in some material
-        owl:onProperty obo:RO_0000052 ;                    # entity (reactor contents,
-        owl:someValuesFrom obo:BFO_0000040                 # stream): it is a quality
-    ] ;                                                    # of a bearer, not free-floating
-    rdfs:label "State variable"@en ;
-    rdfs:comment "A modelled quantity that inheres in a material entity and whose value a mass/energy balance solves for over time (e.g. S_NH ammonium concentration, Q flow). A BFO quality, carrying a QUDT quantity kind + unit. The observable counterpart a sensor measures is the *same* quality of the *same* bearer — which is what lets the observation bridge join measurement to model."@en .
+    owl:equivalentClass [ a owl:Class ;
+        owl:unionOf ( obo:BFO_0000019 obo:BFO_0000144 ) ] ;
+    rdfs:label "Measurable quantity"@en ;
+    rdfs:comment "Anything with a magnitude a sensor can read or a balance can solve for: a quality of a material entity, or a profile of a process. Not a BFO category and not a replacement for the deleted wf:StateVariable — it asserts nothing about the two members beyond 'both carry a quantity kind', which is exactly what the four axioms that use it need (wf:hasQuantityKind's domain, wf:representsStateVariable's range, wf:StateModelVariable's restriction, wf:constrains' range). Defined once rather than written out four times, because four anonymous unions are four chances to get one subtly wrong."@en .
 
 ## Object properties
 
@@ -136,24 +168,32 @@ wf:produces
 
 wf:hasStateVariable
     a owl:ObjectProperty ;
-    rdfs:subPropertyOf obo:RO_0000053 ;                    # bearer of
+    rdfs:subPropertyOf obo:BFO_0000196 ;                   # bearer of
     owl:inverseOf wf:isStateVariableOf ;
     rdfs:domain obo:BFO_0000040 ;                          # material entity
-    rdfs:range wf:StateVariable ;
+    rdfs:range obo:BFO_0000019 ;                           # quality
     rdfs:label "has state variable"@en ;
-    rdfs:comment "Relates a material entity (reactor contents, stream) to a modelled state variable it bears."@en .
+    rdfs:comment "Relates a material entity (reactor contents, stream) to a modelled quality it bears — ammonium concentration, temperature, pH. Qualities only: a rate is not borne by the water, it profiles the process the water is in, so it is reached by wf:profileOf instead. Narrowing this property is what makes 'which state variables does this tank have?' and 'at what rate is it flowing?' two different questions."@en .
 
 wf:isStateVariableOf
     a owl:ObjectProperty ;
-    rdfs:subPropertyOf obo:RO_0000052 ;                    # inheres in
-    rdfs:domain wf:StateVariable ;
+    rdfs:subPropertyOf obo:BFO_0000197 ;                   # inheres in
+    rdfs:domain obo:BFO_0000019 ;                          # quality
     rdfs:range obo:BFO_0000040 ;
     rdfs:label "is state variable of"@en ;
-    rdfs:comment "Relates a modelled state variable to the material entity it inheres in."@en .
+    rdfs:comment "Relates a modelled quality to the material entity it inheres in."@en .
+
+wf:profileOf
+    a owl:ObjectProperty ;
+    rdfs:subPropertyOf obo:BFO_0000132 ;                   # occurrent part of
+    rdfs:domain obo:BFO_0000144 ;                          # process profile
+    rdfs:range obo:BFO_0000015 ;                           # process
+    rdfs:label "profile of"@en ;
+    rdfs:comment "Relates a rate to the process it is a profile of — a throughflow to the hydraulic transport it measures, a growth rate to the growth, an oxygen uptake rate to the transfer. BFO defines process_profile_of in prose but ships no object property for it anywhere (obo:bfo.owl has zero object properties; obo:bfo/2020/bfo-core.owl has 40 and none of them is this one), so it is minted here as a specialization of occurrent part of — which is the right parent and, bare, would carry no domain or range and catch nothing. A debt to upstream, same as core/units.ttl's."@en .
 
 wf:hasQuantityKind
     a owl:ObjectProperty, owl:FunctionalProperty ;
-    rdfs:domain wf:StateVariable ;
+    rdfs:domain wf:MeasurableQuantity ;
     rdfs:range qudt:QuantityKind ;
     rdfs:label "has quantity kind"@en ;
-    rdfs:comment "Relates a state variable to its QUDT quantity kind (mass concentration, volumetric flow rate, temperature). The quantity kind belongs to the *quality* — it is what the quality is a magnitude of, independent of any model. The *unit* by contrast belongs to the representation, so it sits on wf:ModelVariable in core/model.ttl: ASM1 works in g COD/m³ while the sensor reports mg/L, but both are about one quality of one bearer."@en .
+    rdfs:comment "Relates a quality or a rate to its QUDT quantity kind (mass concentration, volumetric flow rate, temperature). The quantity kind belongs to the thing measured — it is what that thing is a magnitude of, independent of any model. The *unit* by contrast belongs to the representation, so it sits on wf:ModelVariable in core/model.ttl: ASM1 works in g COD/m³ while the sensor reports mg/L, but both are about one quality of one bearer. The domain is a union because both branches of the quality/rate split carry a kind: a concentration has one, and so does a flow."@en .

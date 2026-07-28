@@ -35,8 +35,15 @@ sosa:Sensor a owl:Class ;
     rdfs:label "Sensor"@en ;
     rdfs:isDefinedBy sosa: .
 
+## sosa:ObservableProperty gets NO BFO parent. It used to be a quality, and that
+## made wf:AmmoniumConcentration — the observed property of two different tanks
+## in the test ABox — a single quality particular with two bearers, which is
+## incoherent. What a SOSA observed property actually names is *what kind of
+## quantity was measured*, shared across every reading of it; the per-bearer
+## particular is the quality (or process profile) the feature of interest has.
+## So it becomes a quantity kind (see step 3), not a quality, and the class is
+## left unaligned rather than aligned to the wrong branch.
 sosa:ObservableProperty a owl:Class ;
-    rdfs:subClassOf obo:BFO_0000019 ;                      # quality
     rdfs:label "ObservableProperty"@en ;
     rdfs:isDefinedBy sosa: .
 
@@ -81,6 +88,6 @@ wf:constrains
     a owl:ObjectProperty ;
     owl:propertyChainAxiom ( sosa:hasFeatureOfInterest wf:hasStateVariable ) ;
     rdfs:domain sosa:Observation ;
-    rdfs:range wf:StateVariable ;
+    rdfs:range wf:MeasurableQuantity ;
     rdfs:label "constrains"@en ;
-    rdfs:comment "Relates an observation to a model state variable it informs: the observation is of a feature of interest, and the state variable inheres in (is borne by) that same feature. hasFeatureOfInterest ∘ hasStateVariable."@en .
+    rdfs:comment "Relates an observation to a quantity it informs: the observation is of a feature of interest, and the quantity is one that feature bears. KNOWN LEAK: the chain never reads sosa:observedProperty, so an ammonium observation of a tank also 'constrains' every other quality that tank bears. Closing it needs the two branches — what was measured, and what the feature has — to meet on a common quantity kind, which is a join an OWL property chain cannot express because chains are linear. Rebuilt as a SHACL rule in a later step, at which point this axiom and its leak both go away."@en .

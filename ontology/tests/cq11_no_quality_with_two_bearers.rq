@@ -1,0 +1,25 @@
+# cq: "Does any quality inhere in more than one bearer?"
+# expect: ask false
+PREFIX obo: <http://purl.obolibrary.org/obo/>
+PREFIX wf:  <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# Replaces the old cq11, "is the observed property a BFO quality?", which passed
+# because bridges/observation.ttl asserted sosa:ObservableProperty ⊑ quality —
+# and that assertion was the bug. One wf:AmmoniumConcentration individual was
+# the sosa:observedProperty of both the aeration tank and a treatment basin
+# while being a quality, i.e. one quality particular with two bearers. A quality
+# is specifically dependent on its bearer; sharing one across two tanks is the
+# same error as sharing one temperature between two rooms.
+#
+# So this is the guard the old CQ should always have been: it does not care
+# where a quality came from, only that inherence stays one-to-one. What an
+# observed property actually names — the *kind* of quantity measured, which is
+# shared across bearers on purpose — gets its own treatment; that is why
+# sosa:ObservableProperty now has no BFO parent at all rather than a wrong one.
+#
+# Reads obo:BFO_0000197 (inheres in), which is mostly inferred: the ABox asserts
+# wf:hasStateVariable, and inheres-in comes back through bearer-of's inverse.
+ASK {
+  ?q a obo:BFO_0000019 ;
+     obo:BFO_0000197 ?bearer1, ?bearer2 .
+  FILTER (?bearer1 != ?bearer2)
+}

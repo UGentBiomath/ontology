@@ -61,11 +61,13 @@ obo:BFO_0000051 a owl:ObjectProperty, owl:TransitiveProperty ; rdfs:label "has p
 obo:BFO_0000057 a owl:ObjectProperty ; rdfs:label "has participant"@en ;
     rdfs:isDefinedBy <http://purl.obolibrary.org/obo/bfo.owl> .
 
-## RO inheres-in / bearer-of — the specifically-dependent-continuant ↔ bearer link.
-obo:RO_0000052 a owl:ObjectProperty ; owl:inverseOf obo:RO_0000053 ;
-    rdfs:label "inheres in"@en ; rdfs:isDefinedBy <http://purl.obolibrary.org/obo/ro.owl> .
-obo:RO_0000053 a owl:ObjectProperty ; rdfs:label "bearer of"@en ;
-    rdfs:isDefinedBy <http://purl.obolibrary.org/obo/ro.owl> .
+## BFO 2020 inheres-in / bearer-of — the specifically-dependent-continuant ↔
+## bearer link. Stub-declared: they live in bfo/2020/bfo-core.owl, and the
+## obo:bfo.owl PURL the modules import carries classes only.
+obo:BFO_0000197 a owl:ObjectProperty ; owl:inverseOf obo:BFO_0000196 ;
+    rdfs:label "inheres in"@en ; rdfs:isDefinedBy <http://purl.obolibrary.org/obo/bfo/2020/bfo-core.owl> .
+obo:BFO_0000196 a owl:ObjectProperty ; rdfs:label "bearer of"@en ;
+    rdfs:isDefinedBy <http://purl.obolibrary.org/obo/bfo/2020/bfo-core.owl> .
 
 ## ─────────────────────────────────────────────────────────────────────────
 ## Physical backbone — the network and its elements (BFO material entities)
@@ -231,7 +233,7 @@ wf:Plastic     a owl:Class ; rdfs:subClassOf wf:Material ; rdfs:label "Plastic"@
 ## ─────────────────────────────────────────────────────────────────────────
 
 wf:NetworkQuality a owl:Class ; rdfs:subClassOf obo:BFO_0000019 ;
-    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty obo:RO_0000052 ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty obo:BFO_0000197 ;
         owl:someValuesFrom wf:NetworkElement ] ;
     rdfs:label "Network quality"@en ;
     obo:IAO_0000115 "A network quality is a quality that inheres in a network element."@en .
@@ -264,7 +266,7 @@ wf:GeolocationQualityZ  a owl:Class ; rdfs:subClassOf wf:GeolocationQuality ; rd
     obo:IAO_0000115 "A geolocation quality Z is a geolocation quality that is the accuracy of a recorded vertical position."@en .
 
 wf:ConduitCirculationMode a owl:Class ; rdfs:subClassOf obo:BFO_0000019 ;
-    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty obo:RO_0000052 ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty obo:BFO_0000197 ;
         owl:someValuesFrom wf:Conduit ] ;
     rdfs:label "Conduit circulation mode"@en ;
     obo:IAO_0000115 "A conduit circulation mode is a quality that inheres in a conduit and characterizes the regime by which fluid moves through it."@en .
@@ -277,7 +279,7 @@ wf:Vacuum    a owl:Class ; rdfs:subClassOf wf:ConduitCirculationMode ; rdfs:labe
 # NOTE (JD) Should the Conduit Circulation modes be named individuals or stay classes but be made disjoint?
 
 wf:UtilityObjectStatus a owl:Class ; rdfs:subClassOf obo:BFO_0000019 ;
-    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty obo:RO_0000052 ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty obo:BFO_0000197 ;
         owl:someValuesFrom wf:NetworkElement ] ;
     rdfs:label "Utility object status"@en ;
     obo:IAO_0000115 "A utility object status is a quality that inheres in a network element and characterizes its operational state at a time."@en .
@@ -293,7 +295,7 @@ wf:UnderConstruction a owl:Class ; rdfs:subClassOf wf:UtilityObjectStatus ; rdfs
     obo:IAO_0000115 "Under construction is a utility object status in which the element is being built."@en .
 
 wf:ConduitDefect a owl:Class ; rdfs:subClassOf obo:BFO_0000019 ;
-    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty obo:RO_0000052 ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty obo:BFO_0000197 ;
         owl:someValuesFrom wf:Conduit ] ;
     rdfs:label "Conduit defect"@en ;
     obo:IAO_0000115 "A conduit defect is a quality that inheres in a conduit and may require repair."@en .
@@ -315,7 +317,7 @@ wf:NetBreakage         a owl:Class ; rdfs:subClassOf wf:ConduitDefect ; rdfs:lab
 ## ─────────────────────────────────────────────────────────────────────────
 
 wf:ConduitCategory a owl:Class ; rdfs:subClassOf obo:BFO_0000023 ;   # role
-    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty obo:RO_0000052 ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty obo:BFO_0000197 ;
         owl:someValuesFrom wf:Conduit ] ;
     rdfs:label "Conduit category"@en ;
     obo:IAO_0000115 "A conduit category is a role that a conduit bears according to the nature of the water it conveys (contrast the water portion itself, wf:SewerWater)."@en .
@@ -327,7 +329,7 @@ wf:WastewaterConduit a owl:Class ; rdfs:subClassOf wf:ConduitCategory ; rdfs:lab
     obo:IAO_0000115 "A wastewater conduit is a conduit category borne by a conduit that conveys sanitary wastewater."@en .
 
 wf:ConduitFunction a owl:Class ; rdfs:subClassOf obo:BFO_0000034 ;   # function
-    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty obo:RO_0000052 ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty obo:BFO_0000197 ;
         owl:someValuesFrom wf:Conduit ] ;
     rdfs:label "Conduit function"@en ;
     obo:IAO_0000115 "A conduit function is a function that a conduit bears within the network."@en .
@@ -457,19 +459,19 @@ wf:madeOf a owl:ObjectProperty ;
     rdfs:comment "Relates a network element to the material it is constructed from."@en .
 
 ## Bearer-of links for the realizable/quality attributes (⊑ bearer of).
-wf:hasCategory a owl:ObjectProperty ; rdfs:subPropertyOf obo:RO_0000053 ;
+wf:hasCategory a owl:ObjectProperty ; rdfs:subPropertyOf obo:BFO_0000196 ;
     rdfs:domain wf:Conduit ; rdfs:range wf:ConduitCategory ;
     rdfs:label "has category"@en .
-wf:hasConduitFunction a owl:ObjectProperty ; rdfs:subPropertyOf obo:RO_0000053 ;
+wf:hasConduitFunction a owl:ObjectProperty ; rdfs:subPropertyOf obo:BFO_0000196 ;
     rdfs:domain wf:Conduit ; rdfs:range wf:ConduitFunction ;
     rdfs:label "has conduit function"@en .
-wf:hasCirculationMode a owl:ObjectProperty ; rdfs:subPropertyOf obo:RO_0000053 ;
+wf:hasCirculationMode a owl:ObjectProperty ; rdfs:subPropertyOf obo:BFO_0000196 ;
     rdfs:domain wf:Conduit ; rdfs:range wf:ConduitCirculationMode ;
     rdfs:label "has circulation mode"@en .
-wf:hasStatus a owl:ObjectProperty ; rdfs:subPropertyOf obo:RO_0000053 ;
+wf:hasStatus a owl:ObjectProperty ; rdfs:subPropertyOf obo:BFO_0000196 ;
     rdfs:domain wf:NetworkElement ; rdfs:range wf:UtilityObjectStatus ;
     rdfs:label "has status"@en .
-wf:hasDefect a owl:ObjectProperty ; rdfs:subPropertyOf obo:RO_0000053 ;
+wf:hasDefect a owl:ObjectProperty ; rdfs:subPropertyOf obo:BFO_0000196 ;
     rdfs:domain wf:Conduit ; rdfs:range wf:ConduitDefect ;
     rdfs:label "has defect"@en .
 

@@ -31,8 +31,17 @@ wf:plant1 a wf:System ;
 
 wf:tank1_nitrification a wf:BiologicalConversionProcess ; rdfs:label "Nitrification in tank 1"@en .
 wf:tank1_aeration      a wf:GasLiquidTransferProcess     ; rdfs:label "Aeration of tank 1"@en .
-wf:tank1_mixing        a wf:HydraulicTransportProcess    ; rdfs:label "Mixing in tank 1"@en .
+wf:tank1_mixing        a wf:HydraulicTransportProcess    ; rdfs:label "Mixing and throughflow in tank 1"@en ;
+    obo:BFO_0000057 wf:tank1_contents .                    # has participant
 wf:settler1_settling   a wf:SedimentationProcess         ; rdfs:label "Settling in settler 1"@en .
+
+## The settler's own hydraulic transport. Before the quality/rate split the
+## settler had a throughflow variable and nothing transporting anything — the
+## flow was asserted as a quality of the water and no axiom could ask what it
+## was a flow *of*. Now the rate has to name a process, and the process has to
+## be enacted by something, which is what cq48 checks.
+wf:settler1_throughflow a wf:HydraulicTransportProcess ; rdfs:label "Throughflow of settler 1"@en ;
+    obo:BFO_0000057 wf:settler1_contents .
 wf:digester1_digestion a wf:BiologicalConversionProcess  ; rdfs:label "Anaerobic digestion in digester 1"@en .
 
 ## ---------------------------------------------------------------------------
@@ -48,15 +57,22 @@ wf:tank1 a wf:ProcessUnit ;
 
 wf:tank1_contents a obo:BFO_0000040 ;
     rdfs:label "Contents of aeration tank 1"@en ;
-    wf:hasStateVariable wf:tank1_sv_rbCOD, wf:tank1_sv_bioCOD, wf:tank1_sv_NH4, wf:tank1_sv_flow .
+    wf:hasStateVariable wf:tank1_sv_rbCOD, wf:tank1_sv_bioCOD, wf:tank1_sv_NH4 .
 
-wf:tank1_sv_rbCOD  a wf:StateVariable ; rdfs:label "Readily biodegradable COD of tank 1 contents"@en ;
+## Qualities of the water — they inhere in the contents, so the contents bear them.
+wf:tank1_sv_rbCOD  a obo:BFO_0000019 ; rdfs:label "Readily biodegradable COD of tank 1 contents"@en ;
     wf:hasQuantityKind quantitykind:MassConcentration .
-wf:tank1_sv_bioCOD a wf:StateVariable ; rdfs:label "Heterotroph biomass COD of tank 1 contents"@en ;
+wf:tank1_sv_bioCOD a obo:BFO_0000019 ; rdfs:label "Heterotroph biomass COD of tank 1 contents"@en ;
     wf:hasQuantityKind quantitykind:MassConcentration .
-wf:tank1_sv_NH4    a wf:StateVariable ; rdfs:label "Ammonium concentration of tank 1 contents"@en ;
+wf:tank1_sv_NH4    a obo:BFO_0000019 ; rdfs:label "Ammonium concentration of tank 1 contents"@en ;
     wf:hasQuantityKind quantitykind:MassConcentration .
-wf:tank1_sv_flow   a wf:StateVariable ; rdfs:label "Throughflow of tank 1 contents"@en ;
+
+## The flow is NOT one of them. It is a profile of the hydraulic transport the
+## contents participate in — wf:tank1_mixing, which wf:tank1 already enacts. The
+## water does not have a throughflow the way it has an ammonium concentration;
+## the flowing has a rate, and the water is what is flowing.
+wf:tank1_sv_flow   a obo:BFO_0000144 ; rdfs:label "Throughflow of tank 1 contents"@en ;
+    wf:profileOf wf:tank1_mixing ;
     wf:hasQuantityKind quantitykind:VolumeFlowRate .
 
 wf:plant1_model a wf:MathematicalModel ;
@@ -170,17 +186,20 @@ wf:settler1 a wf:ProcessUnit ;
     rdfs:label "Secondary settler 1"@en ;
     obo:BFO_0000050 wf:plant1 ;
     obo:BFO_0000051 wf:settler1_contents ;
-    wf:enacts wf:settler1_settling ;
+    wf:enacts wf:settler1_settling, wf:settler1_throughflow ;
     wf:isModeledBy wf:settler1_model .
 
 wf:settler1_contents a obo:BFO_0000040 ;
     rdfs:label "Contents of settler 1"@en ;
-    wf:hasStateVariable wf:settler1_sv_rbCOD, wf:settler1_sv_bioCOD, wf:settler1_sv_NH4, wf:settler1_sv_flow .
+    wf:hasStateVariable wf:settler1_sv_rbCOD, wf:settler1_sv_bioCOD, wf:settler1_sv_NH4 .
 
-wf:settler1_sv_rbCOD  a wf:StateVariable ; rdfs:label "Readily biodegradable COD of settler 1 contents"@en .
-wf:settler1_sv_bioCOD a wf:StateVariable ; rdfs:label "Heterotroph biomass COD of settler 1 contents"@en .
-wf:settler1_sv_NH4    a wf:StateVariable ; rdfs:label "Ammonium concentration of settler 1 contents"@en .
-wf:settler1_sv_flow   a wf:StateVariable ; rdfs:label "Throughflow of settler 1 contents"@en .
+wf:settler1_sv_rbCOD  a obo:BFO_0000019 ; rdfs:label "Readily biodegradable COD of settler 1 contents"@en .
+wf:settler1_sv_bioCOD a obo:BFO_0000019 ; rdfs:label "Heterotroph biomass COD of settler 1 contents"@en .
+wf:settler1_sv_NH4    a obo:BFO_0000019 ; rdfs:label "Ammonium concentration of settler 1 contents"@en .
+
+wf:settler1_sv_flow   a obo:BFO_0000144 ; rdfs:label "Throughflow of settler 1 contents"@en ;
+    wf:profileOf wf:settler1_throughflow ;
+    wf:hasQuantityKind quantitykind:VolumeFlowRate .
 
 wf:settler1_model a wf:TakacsSettlingModel ;
     rdfs:label "Settler 1 Takács model, 10 layers"@en ;
@@ -296,8 +315,8 @@ wf:digester1_X_I a wf:StateModelVariable ;
 wf:digester1_contents a obo:BFO_0000040 ;
     rdfs:label "Contents of digester 1"@en ;
     wf:hasStateVariable wf:digester1_sv_sugars, wf:digester1_sv_inertCOD .
-wf:digester1_sv_sugars   a wf:StateVariable ; rdfs:label "Monosaccharide COD of digester 1 contents"@en .
-wf:digester1_sv_inertCOD a wf:StateVariable ; rdfs:label "Inert particulate COD of digester 1 contents"@en .
+wf:digester1_sv_sugars   a obo:BFO_0000019 ; rdfs:label "Monosaccharide COD of digester 1 contents"@en .
+wf:digester1_sv_inertCOD a obo:BFO_0000019 ; rdfs:label "Inert particulate COD of digester 1 contents"@en .
 
 wf:digester1_in a wf:ModelInletPort ;
     rdfs:label "Digester 1 inlet port"@en ;

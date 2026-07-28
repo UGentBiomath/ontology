@@ -1,9 +1,18 @@
-# cq: "Does any state variable carry a unit?"
+# cq: "Does any quality or rate out in the world carry a unit?"
 # expect: ask false
-PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+PREFIX obo: <http://purl.obolibrary.org/obo/>
+PREFIX wf:  <https://ugentbiomath.github.io/WaterFRAME/ontology#>
 # Pins the split core/model.ttl argues for: the quantity kind belongs to the
-# quality (wf:StateVariable — model-independent), the unit belongs to the
-# representation (wf:ModelVariable). ASM1 works in g/m³ while the sensor reports
-# mg/L, yet both are about one quality of one bearer; putting a unit on the
-# state variable would collapse that distinction and make the two irreconcilable.
-ASK { ?v a wf:StateVariable ; wf:hasUnit ?u . }
+# thing measured (model-independent), the unit belongs to the representation
+# (wf:ModelVariable). ASM1 works in g/m³ while the sensor reports mg/L, yet both
+# are about one quantity of one bearer; putting a unit on the world side would
+# collapse that distinction and make the two irreconcilable.
+#
+# Both branches of the quality/rate split are named explicitly rather than going
+# through wf:MeasurableQuantity. A guard whose subject pattern depends on an
+# inference is a guard that passes silently the day the inference stops firing,
+# and "ASK returned false" is exactly what passing looks like here.
+ASK {
+  { ?v a obo:BFO_0000019 } UNION { ?v a obo:BFO_0000144 }
+  ?v wf:hasUnit ?u .
+}

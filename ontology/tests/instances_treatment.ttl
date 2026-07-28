@@ -160,3 +160,48 @@ wf:Obs_NH_tank1 a sosa:Observation ;
 ## ChEBI-aligned classes rather than leaving them bare material entities.
 wf:Ammonium a obo:CHEBI_28938 .
 wf:Nitrate  a obo:CHEBI_17632 .
+
+## ---------------------------------------------------------------------------
+## Stages. Each unit bears its own role instance: a role is a particular held by
+## one bearer, so two units at the same stage hold two roles, not one shared.
+## ---------------------------------------------------------------------------
+
+wf:tank1_stage a wf:SecondaryTreatmentStage ; rdfs:label "Secondary stage of tank 1"@en .
+wf:tank1 wf:hasStage wf:tank1_stage .
+
+wf:settler1_stage a wf:SecondaryTreatmentStage ; rdfs:label "Secondary stage of settler 1"@en .
+wf:settler1 wf:hasStage wf:settler1_stage .
+
+wf:filter1_stage a wf:TertiaryTreatmentStage ; rdfs:label "Tertiary stage of sand filter 1"@en .
+wf:filter1 wf:hasStage wf:filter1_stage .
+
+wf:digester1_stage a wf:SludgeLineStage ; rdfs:label "Sludge line stage of digester 1"@en .
+wf:digester1 wf:hasStage wf:digester1_stage .
+
+## wf:daf1 holds no stage: it is the idle swap candidate, installed nowhere.
+
+## ---------------------------------------------------------------------------
+## A second plant — screen, grit chamber, primary clarifier, outfall. Nothing
+## biological, so no unit of it holds a secondary stage.
+##
+## It carries a clarifier at the PRIMARY stage while plant 1 carries one at the
+## secondary stage, which is the case the role axis exists for: two individuals
+## of wf:Clarifier at two stages, neither of them a different kind of device.
+## ---------------------------------------------------------------------------
+
+wf:tp_plant2 a wf:System ; rdfs:label "Plant 2 (primary treatment only)"@en .
+
+wf:tp_p2_screen a wf:Screen ; rdfs:label "Plant 2 bar screen"@en ;
+    obo:BFO_0000050 wf:tp_plant2 ;
+    wf:hasStage wf:tp_p2_screen_stage .
+wf:tp_p2_screen_stage a wf:PreliminaryTreatmentStage ; rdfs:label "Preliminary stage of the plant 2 screen"@en .
+
+wf:tp_p2_grit a wf:GritChamber ; rdfs:label "Plant 2 grit chamber"@en ;
+    obo:BFO_0000050 wf:tp_plant2 ;
+    wf:hasStage wf:tp_p2_grit_stage .
+wf:tp_p2_grit_stage a wf:PreliminaryTreatmentStage ; rdfs:label "Preliminary stage of the plant 2 grit chamber"@en .
+
+wf:tp_p2_settler a wf:Clarifier ; rdfs:label "Plant 2 primary clarifier"@en ;
+    obo:BFO_0000050 wf:tp_plant2 ;
+    wf:hasStage wf:tp_p2_settler_stage .
+wf:tp_p2_settler_stage a wf:PrimaryTreatmentStage ; rdfs:label "Primary stage of the plant 2 clarifier"@en .

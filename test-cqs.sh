@@ -22,6 +22,7 @@ uv run "$R/support/audit.py" \
              "$R/ontology/core/model.ttl" \
              "$R/ontology/bridges/observation.ttl" \
              "$R/ontology/bridges/provenance.ttl" \
+             "$R/ontology/bridges/sensing.ttl" \
              "$R/ontology/imports/prov-core.ttl" \
              "$R/ontology/imports/foaf-core.ttl" \
              "$R/ontology/domain/sewer.ttl" \
@@ -30,6 +31,7 @@ uv run "$R/support/audit.py" \
              "$R/ontology/tests/instances_process.ttl" \
              "$R/ontology/tests/instances_observation.ttl" \
              "$R/ontology/tests/instances_provenance.ttl" \
+             "$R/ontology/tests/instances_sensing.ttl" \
              "$R/ontology/tests/instances_sewer.ttl" \
              "$R/ontology/tests/instances_model.ttl" \
              "$R/ontology/tests/instances_treatment.ttl" \

@@ -53,6 +53,24 @@ WHERE {
         quantitykind:Altitude           # what invert/rim elevations are
         quantitykind:Distance           # positional accuracy
         quantitykind:DimensionlessRatio # slope, and ppm (see the ppm bridge)
+        # Sensing (bridges/sensing.ttl). Every one of these was checked against
+        # the fetched vocabulary before being written here, and most of the
+        # sensing parameter list turned out to be reuse rather than minting —
+        # QUDT even has the awkward ones, pH and turbidity, with units.
+        unit:PH                         # pH, dimensionless
+        unit:NTU                        # nephelometric turbidity units
+        unit:MicroS-PER-CentiM          # conductivity, as the field quotes it
+        unit:MilliM-PER-HR              # rainfall intensity
+        quantitykind:Acidity            # what QUDT calls pH
+        quantitykind:Turbidity
+        quantitykind:ElectricConductivity
+        quantitykind:CelsiusTemperature
+        quantitykind:Depth              # a sensor's installation depth
+        quantitykind:LiquidLevel        # water level in a tank or channel
+        # QUDT has no precipitation kind, and types unit:MilliM-PER-HR as a
+        # velocity — which dimensionally it is. wf:RainfallIntensity terminates
+        # here rather than inventing a parent QUDT declined to invent.
+        quantitykind:LinearVelocity
         # Density: QUDT has it, so WaterFRAME does not mint it. The subset only
         # *referenced* it before (via unit:GM-PER-M3's quantity kinds) and never
         # pulled its dimension vector, which is what the ppm→mg/L crossing needs

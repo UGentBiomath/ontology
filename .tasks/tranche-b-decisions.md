@@ -103,6 +103,32 @@ into the kind name rather than carried by a separate property. QUDT has
 `quantitykind:Distance` and `Length` but no Depth, so `wf:InstallationDepth` is minted
 under D3 with `wf:broaderKind quantitykind:Distance`.
 
+**Corrected 2026-07-27**, against the fetched vocabulary (1219 quantity kinds, 2925
+units) rather than against memory: **`quantitykind:Depth` exists** — "the vertical
+measure of length from the surface of a liquid", dimension `A0E0L1I0M0H0T0D0`. That is
+the sensor's installation depth exactly. `wf:InstallationDepth` is **not** minted; the
+QUDT kind is reused, which is what `core/units.ttl`'s minting rule 1 requires and what
+the same rule caught the last two times.
+
+The same sweep changed most of the rest of the sensing parameter list from mint to
+reuse. What QUDT actually has, verified with dimension vectors:
+
+| quantity | QUDT kind | QUDT unit |
+|---|---|---|
+| pH | `quantitykind:Acidity` (D1, described in pH terms) | `unit:PH` |
+| turbidity | `quantitykind:Turbidity` (D1) | `unit:NTU` |
+| conductivity | `quantitykind:ElectricConductivity` | `unit:MicroS-PER-CentiM` |
+| temperature | `quantitykind:CelsiusTemperature` | `unit:DEG_C` |
+| installation depth | `quantitykind:Depth` | `unit:M` |
+| water level | `quantitykind:LiquidLevel` | `unit:M` |
+
+Genuinely absent, so minted under D3: the **species** concentrations (ammonium-N,
+nitrate-N, dissolved oxygen, COD, TSS — all `broaderKind quantitykind:MassConcentration`)
+and **rainfall intensity**. On the last: QUDT has `unit:MilliM-PER-HR` but types it
+`quantitykind:LinearVelocity`, with no precipitation kind at all, so `wf:RainfallIntensity`
+hangs under `quantitykind:LinearVelocity` — dimensionally what mm/h is, and the parent
+QUDT itself chose for the unit.
+
 Rationale for it being load-bearing rather than decorative: in a non-ideally-mixed
 reactor the position *is* part of what the reading means. Sensor tag data (asset ID,
 install date, mount point, calibration due) is in scope for the same reason.

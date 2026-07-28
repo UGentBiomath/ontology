@@ -1,0 +1,27 @@
+# cq: "Two probes report different dissolved oxygen for the same tank — at what depths do they sit?"
+# expect: rows == 2
+PREFIX obo:  <http://purl.obolibrary.org/obo/>
+PREFIX quantitykind: <http://qudt.org/vocab/quantitykind/>
+PREFIX qudt: <http://qudt.org/schema/qudt/>
+PREFIX sosa: <http://www.w3.org/ns/sosa/>
+PREFIX wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# The question that justifies carrying sensor position at all. Two DO probes in
+# one aeration tank read 1.8 and 3.2 mg/L. Without the depth quality that is a
+# data-quality incident and somebody goes out to recalibrate a working probe;
+# with it, it is an oxygen gradient in a tank that is not ideally mixed, which is
+# information about the plant.
+#
+# Position is an ordinary quality of the instrument — inheres in it, has a QUDT
+# quantity kind, carries a magnitude on a value node — so this query is written
+# entirely in core vocabulary. Sensing contributed the parameter and the tag
+# data; none of the machinery below is sensing-specific, which is the argument
+# for having built it in core in the first place.
+SELECT ?sensor ?reading ?depth WHERE {
+  ?observation sosa:hasFeatureOfInterest wf:AerationTankContents ;
+               sosa:observedProperty wf:DissolvedOxygenConcentration ;
+               sosa:madeBySensor ?sensor ;
+               sosa:hasResult/wf:numericValue ?reading .
+  ?quality obo:BFO_0000197 ?sensor ;                       # inheres in
+           wf:hasQuantityKind quantitykind:Depth ;
+           qudt:quantityValue/wf:numericValue ?depth .
+}

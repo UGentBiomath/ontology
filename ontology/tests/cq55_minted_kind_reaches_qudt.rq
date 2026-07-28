@@ -1,0 +1,25 @@
+# cq: "Is any WaterFRAME-minted quantity kind stranded, with no QUDT kind above it?"
+# expect: ask false
+PREFIX qudt: <http://qudt.org/schema/qudt/>
+PREFIX wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# The condition that makes minting a kind safe rather than a fork. A native kind
+# earns its place by being MORE specific than something QUDT already has — an
+# ammonium-nitrogen concentration is a mass concentration, a rainfall intensity
+# is a velocity — and by saying so, so that every question asked in QUDT's terms
+# still reaches it.
+#
+# A minted kind with no QUDT ancestor is a term only WaterFRAME can answer
+# questions about. cq41 would still pass on one, because it carries its own
+# dimension vector; nothing else would notice. This is that check.
+#
+# Deliberately not restricted to sensing: it holds for the sewer kinds too
+# (wf:Slope, wf:InvertElevation, wf:GeolocationQualityXY), and a rule that only
+# applies to the module that happened to introduce it is a convention, not a rule.
+ASK {
+  ?kind a qudt:QuantityKind .
+  FILTER (STRSTARTS(STR(?kind), "https://ugentbiomath.github.io/WaterFRAME/ontology#"))
+  FILTER NOT EXISTS {
+    ?kind wf:broaderKind ?ancestor .
+    FILTER (STRSTARTS(STR(?ancestor), "http://qudt.org/"))
+  }
+}

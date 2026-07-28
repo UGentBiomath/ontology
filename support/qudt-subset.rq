@@ -85,6 +85,16 @@ WHERE {
         # What a ppm-by-mass reading is a magnitude of. Narrower than
         # quantitykind:DimensionlessRatio, which also covers slopes.
         quantitykind:MassFraction
+        # Water quality (domain/qualities.ttl). Trace parameters are quoted in
+        # µg/L and ng/L, not mg/L — a limit and a reading meeting in different
+        # units is what the crossing machinery above exists for.
+        unit:MicroGM-PER-L
+        unit:NanoGM-PER-L
+        # Microbiology is counted, not weighed: colonies per volume. A count has
+        # no mass dimension, so these kinds cannot hang off MassConcentration.
+        quantitykind:NumberDensity
+        unit:NUM-PER-L
+        unit:NUM-PER-MilliL
     }
     ?term a ?type .
     OPTIONAL { ?term rdfs:label ?label FILTER (lang(?label) = "en" || lang(?label) = "") }

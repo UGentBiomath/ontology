@@ -82,9 +82,11 @@ quantitykind:Power a qudt:QuantityKind .
 quantitykind:DimensionlessRatio a qudt:QuantityKind .
 quantitykind:MassConcentration a qudt:QuantityKind .
 quantitykind:MassDensity a qudt:QuantityKind .
+quantitykind:MassFraction a qudt:QuantityKind .
 unit:KiloW-HR a qudt:Unit .
 unit:PER-DAY a qudt:Unit .
 unit:W a qudt:Unit .
+unit:KiloGM-PER-M3 a qudt:Unit .
 
 ## ---------------------------------------------------------------------------
 ## wf:KiloW-HR-PER-DAY — energy consumption per unit time
@@ -101,6 +103,10 @@ wf:KiloW-HR-PER-DAY a qudt:Unit ;
               <http://qudt.org/vocab/unit/PER-DAY> .
 
 dc:source a owl:AnnotationProperty .
+
+obo:IAO_0000115 a owl:AnnotationProperty ;
+    rdfs:label "definition"@en ;
+    rdfs:isDefinedBy <http://purl.obolibrary.org/obo/iao.owl> .
 
 qudt:symbol a owl:AnnotationProperty ;
     rdfs:isDefinedBy <http://qudt.org/schema/qudt/> .
@@ -138,13 +144,32 @@ wf:requiresQuantityKind a owl:ObjectProperty ;
     rdfs:label "requires quantity kind"@en ;
     rdfs:comment "The quantity a crossing cannot be made without — the missing third measurement. Multi-valued: a crossing may need more than one, and a crossing that needs none is a unit conversion."@en .
 
+wf:defaultsTo a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:domain wf:DimensionalCrossing ;
+    rdfs:range qudt:QuantityValue ;
+    rdfs:label "defaults to"@en ;
+    rdfs:comment "A stand-in value for the quantity a crossing requires, used when the thing being converted has no measurement of that quantity of its own. Functional. The conditions the stand-in holds under are stated on the value node it points at."@en .
+
+wf:crossingInput a owl:ObjectProperty ;
+    rdfs:domain qudt:QuantityValue ;
+    rdfs:range qudt:QuantityValue ;
+    rdfs:label "crossing input"@en ;
+    rdfs:comment "Relates a value that has to cross dimensions to the value supplying the quantity the crossing requires. Derived rather than asserted: ontology/shapes/units-shapes.ttl resolves it to a measurement on the same bearer where there is one, and to the crossing's wf:defaultsTo otherwise."@en .
+
 ## Known required crossings. Add more as needed.
 wf:ppmToMassConcentration a wf:DimensionalCrossing ;
-    wf:crossesFrom quantitykind:DimensionlessRatio ;
+    wf:crossesFrom quantitykind:MassFraction ;
     wf:crossesTo quantitykind:MassConcentration ;
     wf:requiresQuantityKind quantitykind:MassDensity ;
+    wf:defaultsTo wf:WaterDensity_20C ;
     rdfs:label "ppm → mass concentration"@en ;
     rdfs:comment "A concentration in ppm is a mass of solute per mass of solution; in mg/L it is a mass per volume. Going between them is a division by the density of the solution, which for a wastewater is neither 1.000 kg/L nor constant. Water-industry practice treats them as interchangeable at ambient conditions and is usually right by less than the measurement error — but 'usually right' is not a conversion, and the assumption belongs on the record rather than in a coefficient nobody can find later."@en .
+
+wf:WaterDensity_20C a qudt:QuantityValue ;
+    wf:numericValue 998.2 ;
+    wf:hasUnit unit:KiloGM-PER-M3 ;
+    rdfs:label "density of pure water at 20 °C"@en ;
+    obo:IAO_0000115 "The density of pure liquid water at 20 °C and 101.325 kPa, 998.2 kg/m³. A wastewater at another temperature, or carrying dissolved and suspended solids, has a different density."@en .
 
 ## Note (JD): Find a way to express crossings that rely on experimental correlations (e.g., Turbidity to TSS)
 

@@ -1,0 +1,32 @@
+# cq: "A reading is in ppm and the model wants mg/L — what measurement is missing?"
+# expect: rows == 1
+PREFIX qudt: <http://qudt.org/schema/qudt/>
+PREFIX unit: <http://qudt.org/vocab/unit/>
+PREFIX wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# cq42 refuses this crossing, correctly, and stops there. "The dimensions
+# differ" is true and useless: it does not say what would make the conversion
+# legitimate, so the next person to want ppm→mg/L works out a constant and puts
+# it in application code, which is how the prototype this ontology replaced
+# ended up wrong by a factor of a million.
+#
+# The query starts from the units, not from the crossing, because that is the
+# situation a consumer is actually in — a reading in one unit and a variable in
+# another — and walks through the dimensions to the record. The FILTER asserts
+# the answer: mass density, and nothing else.
+#
+# There is deliberately no coefficient to find here. The density of a given
+# wastewater is a measurement somebody has to make, and a default in this file
+# would be that measurement quietly not being made.
+SELECT ?missing WHERE {
+  unit:PPM           qudt:hasDimensionVector ?fromDimension .
+  unit:MilliGM-PER-L qudt:hasDimensionVector ?toDimension .
+  FILTER (?fromDimension != ?toDimension)
+
+  ?crossing wf:crossesFrom ?fromKind ;
+            wf:crossesTo   ?toKind ;
+            wf:requiresQuantityKind ?missing .
+  ?fromKind qudt:hasDimensionVector ?fromDimension .
+  ?toKind   qudt:hasDimensionVector ?toDimension .
+
+  FILTER (?missing = <http://qudt.org/vocab/quantitykind/MassDensity>)
+}

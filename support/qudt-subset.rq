@@ -76,6 +76,10 @@ WHERE {
         # pulled its dimension vector, which is what the ppm→mg/L crossing needs
         # to report the quantity it is missing rather than only refusing.
         quantitykind:MassDensity
+        # ppm, the crossing that has to fail loudly (core/units.ttl). QUDT types
+        # it dimensionless, which is exactly the point: no multiplier takes it
+        # to mg/L, and the record of what is missing is what cq60 reads.
+        unit:PPM
     }
     ?term a ?type .
     OPTIONAL { ?term rdfs:label ?label FILTER (lang(?label) = "en" || lang(?label) = "") }

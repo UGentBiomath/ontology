@@ -109,6 +109,9 @@ wf:broaderKind a owl:ObjectProperty, owl:TransitiveProperty ;
 qkdv:A0E0L2I0M1H0T-3D0 a qudt:QuantityKindDimensionVector ;
     rdfs:label "L2 M1 T-3 — the dimension of power"@en .
 quantitykind:Power a qudt:QuantityKind .
+quantitykind:DimensionlessRatio a qudt:QuantityKind .
+quantitykind:MassConcentration a qudt:QuantityKind .
+quantitykind:MassDensity a qudt:QuantityKind .
 unit:KiloW-HR a qudt:Unit .
 unit:PER-DAY a qudt:Unit .
 unit:W a qudt:Unit .
@@ -131,6 +134,64 @@ dc:source a owl:AnnotationProperty .
 
 qudt:symbol a owl:AnnotationProperty ;
     rdfs:isDefinedBy <http://qudt.org/schema/qudt/> .
+
+## ---------------------------------------------------------------------------
+## Dimensional crossings — what a conversion would need and does not have
+## ---------------------------------------------------------------------------
+##
+## Some pairs of quantities look convertible and are not. ppm is a mass ratio,
+## dimensionless; mg/L is a mass concentration. Multiplying one by a constant to
+## get the other is a physical assumption about the density of the fluid, not a
+## unit conversion, and the prototype that preceded this ontology made exactly
+## that assumption and was wrong by a factor of 10⁶.
+##
+## cq42 already refuses the crossing, which is right and not enough: "these
+## dimensions differ" does not tell anyone what is missing, so the next person
+## to need ppm→mg/L invents the constant again. A crossing records the third
+## quantity the conversion actually requires, so the refusal can carry a reason.
+##
+## Not a conversion mechanism. Nothing here computes anything, and there is
+## deliberately no property for a coefficient: supplying the density is a
+## measurement somebody has to make, and the moment this file could hold a
+## number for it, someone would put a default in.
+
+wf:DimensionalCrossing a owl:Class ;
+    rdfs:subClassOf obo:IAO_0000030 ;                      # information content entity
+    rdfs:label "Dimensional crossing"@en ;
+    rdfs:comment "A record that two quantity kinds of different dimension are related, and of the further quantity any conversion between them requires. An information artifact about a pair of kinds — it asserts nothing about any particular quantity, and licenses no arithmetic."@en .
+
+wf:crossesFrom a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:domain wf:DimensionalCrossing ;
+    rdfs:range qudt:QuantityKind ;
+    rdfs:label "crosses from"@en .
+
+wf:crossesTo a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:domain wf:DimensionalCrossing ;
+    rdfs:range qudt:QuantityKind ;
+    rdfs:label "crosses to"@en .
+
+wf:requiresQuantityKind a owl:ObjectProperty ;
+    rdfs:domain wf:DimensionalCrossing ;
+    rdfs:range qudt:QuantityKind ;
+    rdfs:label "requires quantity kind"@en ;
+    rdfs:comment "The quantity a crossing cannot be made without — the missing third measurement. Multi-valued: a crossing may need more than one, and a crossing that needs none is a unit conversion, which QUDT's multipliers already do."@en .
+
+## The one crossing that actually arises. Others get written when they do; a
+## table of every dimensionally-related pair would be a physics textbook, and
+## unmaintained by the second entry.
+wf:ppmToMassConcentration a wf:DimensionalCrossing ;
+    wf:crossesFrom quantitykind:DimensionlessRatio ;
+    wf:crossesTo quantitykind:MassConcentration ;
+    wf:requiresQuantityKind quantitykind:MassDensity ;
+    rdfs:label "ppm → mass concentration"@en ;
+    rdfs:comment "A concentration in ppm is a mass of solute per mass of solution; in mg/L it is a mass per volume. Going between them is a division by the density of the solution, which for a wastewater is neither 1.000 kg/L nor constant. Water-industry practice treats them as interchangeable at ambient conditions and is usually right by less than the measurement error — but 'usually right' is not a conversion, and the assumption belongs on the record rather than in a coefficient nobody can find later."@en .
+
+## NOT recorded here, and the distinction matters: turbidity → total suspended
+## solids. It looks like the same problem — two dimensions, one wanted number —
+## but no third quantity completes it. NTU→mg/L is a regression fitted on one
+## site's particles, and it drifts with their size, shape and colour. Filing it
+## next to ppm would make "needs one more measurement" and "is not physics"
+## indistinguishable, which is the more expensive of the two to confuse.
 
 ## ---------------------------------------------------------------------------
 ## The value node — how a number gets into the ontology at all

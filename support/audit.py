@@ -1,10 +1,25 @@
 #!/usr/bin/env -S uv run --script
 # /// script
 # requires-python = ">=3.11"
-# dependencies = ["rdflib>=7", "pyshacl>=0.26", "owlrl>=7"]
+# dependencies = ["rdflib>=7", "pyshacl>=0.40", "owlrl>=7"]
 # ///
-"""Ontology audit harness: load Turtle, materialize OWL-RL inferences, run SHACL
-validation, run SPARQL competency questions, and emit a markdown audit report.
+"""Ontology audit harness: load Turtle, materialize OWL-RL inferences, apply
+SHACL rules, run SHACL validation, run SPARQL competency questions, and emit a
+markdown audit report.
+
+Four explicit passes over ONE graph, in this order:
+
+    1. load + reason   — parse every module and ABox, materialize OWL-RL
+    2. derive          — apply sh:rule (SHACL-AF) IN PLACE
+    3. validate        — check sh:sparql / core constraints
+    4. answer          — run the .rq competency questions
+
+Steps 2 and 3 used to be a single pyshacl.validate(advanced=True) call, which
+does run the rules but discards their output: 0 derived triples ever reached
+the CQs, so a rule could be written, tested by hand, committed, and quietly
+contribute nothing. Splitting them also fixes the subtler half — the shapes
+now validate against the same graph the competency questions see, rather than
+against a pre-derivation graph the tests never look at.
 
 Usage:
     uv run audit.py --ontology ont.ttl --data data.ttl --shapes shapes.ttl \
@@ -26,6 +41,7 @@ from pathlib import Path
 
 import owlrl
 import pyshacl
+from pyshacl.graph_abstraction import DataGraph
 from rdflib import Graph
 
 # ponytail: OWL-RL only. Real OWL-DL consistency/classification (unsatisfiable
@@ -123,10 +139,13 @@ def run_quality(graph: Graph) -> dict[str, list[str]]:
 
 
 def build_report(shacl_ok: bool, shacl_text: str, cqs: list[dict],
-                 quality: dict, n_triples: int) -> str:
+                 quality: dict, n_triples: int, n_derived: int = 0) -> str:
     L = ["# Ontology Audit\n"]
     passed = sum(c["ok"] for c in cqs)
     L.append(f"- Triples (post-inference): **{n_triples}**")
+    # Reported because a rule that derives nothing is the failure mode this
+    # harness had for its whole life, and it looks exactly like success.
+    L.append(f"- Triples derived by SHACL rules: **{n_derived}**")
     L.append(f"- SHACL conformance: **{'PASS' if shacl_ok else 'FAIL'}**")
     L.append(f"- Competency questions: **{passed}/{len(cqs)} passed**")
     L.append(f"- Quality smells: **{sum(len(v) for v in quality.values())}**\n")
@@ -157,18 +176,34 @@ def _as_list(x) -> list:
 def audit(ontology, data, shapes, queries, infer, out) -> bool:
     # ontology/data may each be a single path or a list (multiple modules + ABoxes)
     graphs = _as_list(ontology) + _as_list(data)
+
+    # 1. load + reason
     g = load_graph(graphs, infer)
 
-    shacl_ok, shacl_text = True, ""
+    shacl_ok, shacl_text, n_derived = True, "", 0
     if shapes:
         # shapes may be several files (one per module); merge them into one graph
         sg = load_graph(_as_list(shapes), infer=False)
-        shacl_ok, _, shacl_text = pyshacl.validate(
-            g, shacl_graph=sg, inference="none", advanced=True)
 
+        # 2. derive — sh:rule, in place. RuleExpandRunner is pyshacl's rules-only
+        # entry point; the alternative (validate(advanced=True)) applies the same
+        # rules but throws the triples away unless inplace=True, and then you
+        # cannot tell derivation from validation when either one misbehaves.
+        before = len(g)
+        pyshacl.RuleExpandRunner(
+            DataGraph.from_rdflib_graph(g), shacl_graph=sg,
+            options={"inplace": True, "advanced": True}).run()
+        n_derived = len(g) - before
+
+        # 3. validate — against the post-derivation graph, which is the graph the
+        # competency questions below are about to read.
+        shacl_ok, _, shacl_text = pyshacl.validate(
+            g, shacl_graph=sg, inference="none", advanced=True, inplace=True)
+
+    # 4. answer
     cqs = run_cqs(g, queries) if queries else []
     quality = run_quality(g)
-    report = build_report(shacl_ok, shacl_text, cqs, quality, len(g))
+    report = build_report(shacl_ok, shacl_text, cqs, quality, len(g), n_derived)
 
     if out:
         Path(out).write_text(report)
@@ -192,25 +227,49 @@ DEMO_ONT = """
 DEMO_SHAPES = """
 @prefix sh: <http://www.w3.org/ns/shacl#> . @prefix : <http://ex/> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
 :DogShape a sh:NodeShape ; sh:targetClass :Dog ;
   sh:property [ sh:path rdfs:label ; sh:maxCount 1 ] .
+
+# A rule, not a constraint: derives :grandparentOf, which no OWL axiom in
+# DEMO_ONT produces. cq02 can only pass if the derived triple survives into the
+# competency-question pass -- which is the regression this demo exists to catch.
+:GrandparentRule a sh:NodeShape ; sh:targetClass :Animal ;
+  sh:rule [ a sh:SPARQLRule ;
+    sh:prefixes : ;
+    sh:construct \"\"\"
+      PREFIX : <http://ex/>
+      CONSTRUCT { $this :grandparentOf ?gc }
+      WHERE { $this :parentOf/:parentOf ?gc }
+    \"\"\" ] .
+
+: a sh:NodeShape ;
+  sh:declare [ sh:prefix "" ; sh:namespace "http://ex/"^^xsd:anyURI ] .
 """
 DEMO_CQ = """# cq: "Is fido inferred to be an Animal?"
 # expect: ask true
 PREFIX : <http://ex/>
 ASK { :fido a :Animal }
 """
+DEMO_CQ_RULE = """# cq: "Did the SHACL rule's derived triple reach the competency questions?"
+# expect: ask true
+PREFIX : <http://ex/>
+ASK { :rex :grandparentOf :pup }
+"""
 
 
 def run_demo() -> bool:
     with tempfile.TemporaryDirectory() as d:
         d = Path(d)
-        (d / "ont.ttl").write_text(DEMO_ONT)
+        # :rex -> :fido -> :pup, so the grandparent rule has something to fire on.
+        (d / "ont.ttl").write_text(DEMO_ONT + "\n:pup a :Dog . :fido :parentOf :pup .\n")
         (d / "shapes.ttl").write_text(DEMO_SHAPES)
         qdir = d / "q"; qdir.mkdir()
         (qdir / "cq01.rq").write_text(DEMO_CQ)
+        (qdir / "cq02.rq").write_text(DEMO_CQ_RULE)
         ok = audit(d / "ont.ttl", None, d / "shapes.ttl", qdir, True, None)
-        # Inference must have fired (childOf triple + fido a Animal) and CQ passed.
+        # OWL-RL must have fired (childOf triple + fido a Animal), the SHACL rule
+        # must have fired AND its output must have persisted, and both CQs passed.
         assert ok, "demo audit should pass"
         print("\n[demo] self-check OK")
         return ok

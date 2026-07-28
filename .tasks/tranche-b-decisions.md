@@ -75,6 +75,31 @@ correctness belongs to a separate check over `wf:CompositionCoefficient` /
 `wf:Conservative`, where the information actually exists. That check does not exist yet.
 If it turns out not to be writable, D4 is a net loss of coverage and should be revisited.
 
+**Evaluated 2026-07-27, and NOT adopted.** Three findings, each from running it:
+
+1. **The old shape is unusable, which the evaluation had to establish first.** It reads
+   `FILTER(?ks != ?kt)`, and `wf:hasQuantityKind` became multi-valued in step 3. Annotating
+   the settler's state variables — which had none, so the shape had been passing on them
+   vacuously — took it from 0 violations to firing on `tank1_S_NH → settler1_S_NH`: same
+   species, same variable name, ASM1 to ASM1, an identity mapping. So something had to
+   change regardless of D4.
+
+2. **The replacement is "share at least one kind", not "share a dimension".** It is the same
+   constraint stated over sets instead of over pairs, and it is strictly stronger than the
+   dimension version: every kind in use carries a dimension vector (cq41), so sharing a kind
+   implies sharing a dimension, and there is no case the dimension check catches that this
+   misses. It also fires on an unannotated variable, which the old one could not.
+
+3. **The premise of the deferral was wrong.** D4 gave up species checking on the grounds
+   that the composition check "does not exist yet". It does — **cq27**, the CBIM continuity
+   balance, has been in the repo since the model module landed. Verified by routing
+   `tank1_S_S` (1.0 g COD) into `settler1_S_NH` (0.0 g COD): SHACL still passes, and cq27
+   goes red. Neither the kind version nor the dimension version catches that swap, because
+   both species hang under `quantitykind:MassConcentration` — and neither should. Quantity
+   kinds say what sort of quantity something is; composition coefficients say what it is
+   made of. Asking the first to do the second is what produced a shape that fired on an
+   identity mapping.
+
 **D5 — Sensing gets its own file, `ontology/bridges/sensing.ttl`.** `observation.ttl`
 stays as it is: 86 lines mapping SOSA onto BFO. Devices, placement, capability and the
 parameter list are a different job and a much bigger file.

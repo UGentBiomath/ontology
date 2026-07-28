@@ -204,9 +204,16 @@ wf:settler1_contents a obo:BFO_0000040 ;
     rdfs:label "Contents of settler 1"@en ;
     wf:hasStateVariable wf:settler1_sv_rbCOD, wf:settler1_sv_bioCOD, wf:settler1_sv_NH4 .
 
-wf:settler1_sv_rbCOD  a obo:BFO_0000019 ; rdfs:label "Readily biodegradable COD of settler 1 contents"@en .
-wf:settler1_sv_bioCOD a obo:BFO_0000019 ; rdfs:label "Heterotroph biomass COD of settler 1 contents"@en .
-wf:settler1_sv_NH4    a obo:BFO_0000019 ; rdfs:label "Ammonium concentration of settler 1 contents"@en .
+## Kinds on every one of them, matching tank 1. They were unannotated until the
+## mapping shape was rewritten, and the shape passed on them vacuously — a check
+## that reads through wf:hasQuantityKind says nothing at all about a variable
+## that has none, which is the quietest way for a constraint to be useless.
+wf:settler1_sv_rbCOD  a obo:BFO_0000019 ; rdfs:label "Readily biodegradable COD of settler 1 contents"@en ;
+    wf:hasQuantityKind quantitykind:MassConcentration .
+wf:settler1_sv_bioCOD a obo:BFO_0000019 ; rdfs:label "Heterotroph biomass COD of settler 1 contents"@en ;
+    wf:hasQuantityKind quantitykind:MassConcentration .
+wf:settler1_sv_NH4    a obo:BFO_0000019 ; rdfs:label "Ammonium concentration of settler 1 contents"@en ;
+    wf:hasQuantityKind wf:AmmoniumNitrogenConcentration .
 
 wf:settler1_sv_flow   a obo:BFO_0000144 ; rdfs:label "Throughflow of settler 1 contents"@en ;
     wf:profileOf wf:settler1_throughflow ;
@@ -326,8 +333,10 @@ wf:digester1_X_I a wf:StateModelVariable ;
 wf:digester1_contents a obo:BFO_0000040 ;
     rdfs:label "Contents of digester 1"@en ;
     wf:hasStateVariable wf:digester1_sv_sugars, wf:digester1_sv_inertCOD .
-wf:digester1_sv_sugars   a obo:BFO_0000019 ; rdfs:label "Monosaccharide COD of digester 1 contents"@en .
-wf:digester1_sv_inertCOD a obo:BFO_0000019 ; rdfs:label "Inert particulate COD of digester 1 contents"@en .
+wf:digester1_sv_sugars   a obo:BFO_0000019 ; rdfs:label "Monosaccharide COD of digester 1 contents"@en ;
+    wf:hasQuantityKind quantitykind:MassConcentration .
+wf:digester1_sv_inertCOD a obo:BFO_0000019 ; rdfs:label "Inert particulate COD of digester 1 contents"@en ;
+    wf:hasQuantityKind quantitykind:MassConcentration .
 
 wf:digester1_in a wf:ModelInletPort ;
     rdfs:label "Digester 1 inlet port"@en ;

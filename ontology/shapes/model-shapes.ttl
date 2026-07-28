@@ -66,10 +66,52 @@ wf:CellCountShape
     ] .
 
 ## ---------------------------------------------------------------------------
-## 3. A variable mapping must not cross quantity kinds.
+## 3. The two ends of a variable mapping must have a quantity kind in common.
 ##    Routing a flow into a concentration is a units error the ontology can
 ##    catch, because both variables reach a quantity kind through the state
 ##    variable they represent.
+##
+##    This used to read FILTER(?ks != ?kt) — "the kinds must be equal" — and
+##    that stopped being expressible the day quantity kinds gained a hierarchy.
+##    wf:hasQuantityKind is multi-valued once wf:hasQuantityKind ∘ wf:broaderKind
+##    fires: an ammonium variable is a magnitude of BOTH
+##    wf:AmmoniumNitrogenConcentration and quantitykind:MassConcentration. An
+##    inequality over two multi-valued properties compares every value against
+##    every value, so it fired on tank1_S_NH → settler1_S_NH: same species, same
+##    variable name, ASM1 to ASM1, an identity mapping. Demonstrated, not
+##    predicted — annotating the settler's state variables took it from silence
+##    to violations on the mappings that are correct.
+##
+##    "Share at least one kind" is the same constraint stated over sets, and it
+##    is what the hierarchy makes cheap: specific and generic are both present on
+##    each side, so two variables of the same species agree at species level and
+##    two of different species still agree at whatever level they genuinely do.
+##    A concentration and a flow share nothing at any level, which is the error
+##    this was always for.
+##
+##    The design notes proposed comparing qudt:hasDimensionVector instead
+##    (D4, marked provisional, "evaluate before making it final"). Evaluated and
+##    not adopted: sharing a kind implies sharing a dimension, since every kind
+##    in use carries a vector (cq41), so this is the strictly stronger of the two
+##    and there is no case the dimension version catches that it misses.
+##
+##    Neither version catches a species error — a COD variable routed into an
+##    ammonium one. Both species hang under quantitykind:MassConcentration, so
+##    they share a kind and they share a dimension. Verified by trying it.
+##
+##    That is not a gap, and it is not this shape's job. cq27 catches it: routing
+##    tank1_S_S into settler1_S_NH breaks the CBIM continuity balance, because
+##    1.0 g COD in does not equal 0.0 g COD out. D4 deferred this shape on the
+##    worry that the composition check "does not exist yet" — it does, it has
+##    been in the repo since the model module landed, and it is the right place
+##    for species correctness because that is where the species information is.
+##    Quantity kinds say what sort of quantity; composition coefficients say what
+##    it is made of. Asking the first to do the second is what produced a shape
+##    that fired on an identity mapping.
+##
+##    It also now fires on an UNANNOTATED variable, deliberately: a state
+##    variable with no quantity kind shares none, and the old shape's silence on
+##    exactly that case is why it read as passing for four modules.
 ## ---------------------------------------------------------------------------
 
 wf:VariableMappingKindShape
@@ -78,14 +120,15 @@ wf:VariableMappingKindShape
     rdfs:label "Variable mapping quantity-kind shape"@en ;
     sh:sparql [
         a sh:SPARQLConstraint ;
-        sh:message "Mapping {$this} routes a variable of quantity kind {?ks} into one of quantity kind {?kt}." ;
+        sh:message "Mapping {$this} connects two model variables with no quantity kind in common — they are not magnitudes of the same quantity at any level of the hierarchy, or one of them names no quantity kind at all." ;
         sh:prefixes wf: ;
         sh:select """
-            SELECT $this ?ks ?kt WHERE {
+            SELECT $this WHERE {
               $this wf:mapsFrom ?src ; wf:mapsTo ?tgt .
-              ?src wf:representsStateVariable/wf:hasQuantityKind ?ks .
-              ?tgt wf:representsStateVariable/wf:hasQuantityKind ?kt .
-              FILTER(?ks != ?kt)
+              FILTER NOT EXISTS {
+                ?src wf:representsStateVariable/wf:hasQuantityKind ?kind .
+                ?tgt wf:representsStateVariable/wf:hasQuantityKind ?kind .
+              }
             }
         """ ;
     ] .

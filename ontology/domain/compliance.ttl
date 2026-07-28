@@ -1,0 +1,140 @@
+@prefix dc:   <http://purl.org/dc/terms/> .
+@prefix obo:  <http://purl.obolibrary.org/obo/> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix qudt: <http://qudt.org/schema/qudt/> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix unit: <http://qudt.org/vocab/unit/> .
+@prefix wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#> .
+
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology/domain/compliance.ttl>
+    a owl:Ontology ;
+    owl:imports <https://ugentbiomath.github.io/WaterFRAME/ontology/core/units.ttl> ;
+    owl:imports <https://ugentbiomath.github.io/WaterFRAME/ontology/domain/qualities.ttl> ;
+    dc:title "waterFRAME: quality limits and fitness for purpose"@en ;
+    dc:creator "Jean-David Therrien" ;
+    rdfs:comment """What a water has to meet, and for what use. A limit is a reified record — one quantity kind, one bounding value with its unit, one purpose, and the legal instrument it comes from — so that a new directive is new individuals rather than an ontology edit.
+
+Whether a water meets its limits is not decided here. That question is closed-world: a parameter nobody measured is a limit not met, and OWL would read the same silence as unknown. ontology/shapes/compliance-shapes.ttl derives wf:unmetLimit from the measurements a water actually carries."""@en .
+
+## Metadata vocabulary used in this file's own header. OWL 2 DL wants every
+## annotation property declared inside the closure that uses it, and a module
+## is its own closure when read standalone — so each declares its own.
+dc:title a owl:AnnotationProperty .
+dc:creator a owl:AnnotationProperty .
+dc:source a owl:AnnotationProperty .
+
+obo:IAO_0000115 a owl:AnnotationProperty ; rdfs:label "definition"@en ;
+    rdfs:isDefinedBy <http://purl.obolibrary.org/obo/iao.owl> .
+obo:BFO_0000040 a owl:Class ; rdfs:label "material entity"@en ;
+    rdfs:isDefinedBy <http://purl.obolibrary.org/obo/bfo.owl> .
+
+## ─────────────────────────────────────────────────────────────────────────
+## Purposes — what a water is being judged fit for
+## ─────────────────────────────────────────────────────────────────────────
+
+wf:WaterUsePurpose
+    a owl:Class ;
+    rdfs:subClassOf obo:IAO_0000030 ;                      # information content entity
+    rdfs:label "Water use purpose"@en ;
+    obo:IAO_0000115 "A water use purpose is an information content entity naming a use a water may be put to, against which its fitness is judged."@en ;
+    rdfs:comment "Individuals rather than classes, following wf:StreamKind: a purpose is something limits and waters both point at, and the set grows one named use at a time."@en .
+
+wf:DrinkingWaterSupply a wf:WaterUsePurpose ; rdfs:label "Drinking water supply"@en ;
+    obo:IAO_0000115 "Drinking water supply is the water use purpose of distribution for human consumption."@en .
+
+wf:SurfaceWaterDischarge a wf:WaterUsePurpose ; rdfs:label "Surface water discharge"@en ;
+    obo:IAO_0000115 "Surface water discharge is the water use purpose of release to a river, lake or coastal water."@en .
+
+wf:AgriculturalIrrigation a wf:WaterUsePurpose ; rdfs:label "Agricultural irrigation"@en ;
+    obo:IAO_0000115 "Agricultural irrigation is the water use purpose of application to food or non-food crops."@en .
+
+[] a owl:AllDifferent ; owl:distinctMembers
+   ( wf:DrinkingWaterSupply wf:SurfaceWaterDischarge wf:AgriculturalIrrigation ) .
+
+## ─────────────────────────────────────────────────────────────────────────
+## Limits
+## ─────────────────────────────────────────────────────────────────────────
+
+wf:QualityLimit
+    a owl:Class ;
+    rdfs:subClassOf obo:IAO_0000030 ;                      # information content entity
+    rdfs:label "Quality limit"@en ;
+    obo:IAO_0000115 "A quality limit is an information content entity stating the value one quantity kind of a water must not exceed for one use purpose."@en .
+
+wf:limitOnKind a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:domain wf:QualityLimit ;
+    rdfs:range qudt:QuantityKind ;
+    rdfs:label "limit on kind"@en ;
+    rdfs:comment "Relates a quality limit to the quantity kind it bounds. Functional: a directive line that bounds two parameters is two limits."@en .
+
+wf:maxValue a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:domain wf:QualityLimit ;
+    rdfs:range qudt:QuantityValue ;
+    rdfs:label "max value"@en ;
+    rdfs:comment "Relates a quality limit to the value a water must not exceed. The unit is on the value node, so a limit written in µg/L stays written in µg/L and the comparison converts."@en .
+
+wf:forPurpose a owl:ObjectProperty ;
+    rdfs:domain wf:QualityLimit ;
+    rdfs:range wf:WaterUsePurpose ;
+    rdfs:label "for purpose"@en ;
+    rdfs:comment "Relates a quality limit to a use purpose it applies to. Multi-valued: one directive value is often reused across uses."@en .
+
+wf:assessedFor a owl:ObjectProperty ;
+    rdfs:domain obo:BFO_0000040 ;                          # material entity
+    rdfs:range wf:WaterUsePurpose ;
+    rdfs:label "assessed for"@en ;
+    rdfs:comment "Relates a water to a purpose it is being judged against. Asserted, not inferred: which limits apply to a sample is a decision about the sample, and without it every limit in the ontology would be checked against every portion of matter in the graph."@en .
+
+wf:unmetLimit a owl:ObjectProperty ;
+    rdfs:domain obo:BFO_0000040 ;                          # material entity
+    rdfs:range wf:QualityLimit ;
+    rdfs:label "unmet limit"@en ;
+    rdfs:comment "Relates a water to a limit it has not been shown to meet, either because the parameter was measured and exceeds it or because the parameter was never measured. Derived by ontology/shapes/compliance-shapes.ttl; a water is fit for a purpose when no limit for that purpose is unmet."@en .
+
+## ─────────────────────────────────────────────────────────────────────────
+## Limits in force. Each carries the ELI URI of the instrument it is read from;
+## the value node carries the unit that instrument writes it in.
+## ─────────────────────────────────────────────────────────────────────────
+
+wf:DWD_MercuryLimit a wf:QualityLimit ;
+    wf:limitOnKind wf:MercuryConcentration ;
+    wf:maxValue wf:DWD_MercuryLimitValue ;
+    wf:forPurpose wf:DrinkingWaterSupply ;
+    dc:source <http://data.europa.eu/eli/dir/2020/2184/oj> ;
+    rdfs:label "Mercury, drinking water (DWD 2020/2184)"@en ;
+    obo:IAO_0000115 "Mercury, drinking water is the quality limit of 1 µg/L set on mercury concentration for water intended for human consumption."@en .
+wf:DWD_MercuryLimitValue a qudt:QuantityValue ;
+    wf:numericValue 1.0 ; wf:hasUnit unit:MicroGM-PER-L .
+
+wf:DWD_CadmiumLimit a wf:QualityLimit ;
+    wf:limitOnKind wf:CadmiumConcentration ;
+    wf:maxValue wf:DWD_CadmiumLimitValue ;
+    wf:forPurpose wf:DrinkingWaterSupply ;
+    dc:source <http://data.europa.eu/eli/dir/2020/2184/oj> ;
+    rdfs:label "Cadmium, drinking water (DWD 2020/2184)"@en ;
+    obo:IAO_0000115 "Cadmium, drinking water is the quality limit of 5 µg/L set on cadmium concentration for water intended for human consumption."@en .
+wf:DWD_CadmiumLimitValue a qudt:QuantityValue ;
+    wf:numericValue 5.0 ; wf:hasUnit unit:MicroGM-PER-L .
+
+wf:UWWTD_BOD5Limit a wf:QualityLimit ;
+    wf:limitOnKind wf:BiochemicalOxygenDemandConcentration ;
+    wf:maxValue wf:UWWTD_BOD5LimitValue ;
+    wf:forPurpose wf:SurfaceWaterDischarge ;
+    dc:source <http://data.europa.eu/eli/dir/1991/271/oj> ;
+    rdfs:label "BOD5, urban waste water discharge (UWWTD 91/271)"@en ;
+    obo:IAO_0000115 "BOD5, urban waste water discharge is the quality limit of 25 mg/L set on biochemical oxygen demand concentration for the effluent of an urban waste water treatment plant."@en ;
+    rdfs:comment "The directive gives the same requirement a second way, as a minimum percentage reduction against the influent. That form compares two waters rather than bounding one, and is not expressible as a wf:QualityLimit."@en .
+wf:UWWTD_BOD5LimitValue a qudt:QuantityValue ;
+    wf:numericValue 25.0 ; wf:hasUnit unit:MilliGM-PER-L .
+
+wf:WaterReuse_EColiLimitClassA a wf:QualityLimit ;
+    wf:limitOnKind wf:EscherichiaColiCount ;
+    wf:maxValue wf:WaterReuse_EColiLimitClassAValue ;
+    wf:forPurpose wf:AgriculturalIrrigation ;
+    dc:source <http://data.europa.eu/eli/reg/2020/741/oj> ;
+    rdfs:label "E. coli, class A reclaimed water (EU 2020/741)"@en ;
+    obo:IAO_0000115 "E. coli, class A reclaimed water is the quality limit of 10 counts per 100 mL set on Escherichia coli count for reclaimed water irrigating food crops eaten raw."@en ;
+    rdfs:comment "Written as 100 /L. The regulation quotes it per 100 mL, which is the same number density in a unit QUDT does not carry."@en .
+wf:WaterReuse_EColiLimitClassAValue a qudt:QuantityValue ;
+    wf:numericValue 100.0 ; wf:hasUnit unit:NUM-PER-L .

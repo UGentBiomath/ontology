@@ -1,6 +1,7 @@
 @prefix obo:  <http://purl.obolibrary.org/obo/> .
 @prefix owl:  <http://www.w3.org/2002/07/owl#> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix quantitykind: <http://qudt.org/vocab/quantitykind/> .
 @prefix wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#> .
 
 # Test ABox for domain/sewer.ttl — makes the sewer-network CQs answerable.
@@ -41,3 +42,29 @@ wf:swCatC a wf:CombinedConduit .
 wf:swCatS a wf:StormwaterConduit .
 wf:swD1   a wf:Crack .
 wf:swInsp1 a wf:Inspection ; wf:targets wf:swC1 .
+
+# Quality particulars, one per bearer, each a magnitude of a shared kind. Before
+# the kind split there was nothing to write here: wf:Diameter was a class and an
+# instance of it carried no information beyond "some conduit has a diameter".
+wf:swC1_diameter a wf:NetworkQuality ;
+    obo:BFO_0000197 wf:swC1 ;                    # inheres in
+    wf:hasQuantityKind quantitykind:Diameter .
+wf:swC1_slope a wf:NetworkQuality ;
+    obo:BFO_0000197 wf:swC1 ;
+    wf:hasQuantityKind wf:Slope .
+
+# The two-hop case: this is a magnitude of wf:GeolocationQualityXY, which is a
+# wf:GeolocationQuality, which is a quantitykind:Distance. Nothing below says
+# "distance"; cq49 asks for one anyway.
+wf:swMh1_xyAccuracy a wf:NetworkQuality ;
+    obo:BFO_0000197 wf:swMh1 ;
+    wf:hasQuantityKind wf:GeolocationQualityXY .
+
+# Same manhole, two elevations that differ only in their datum — which is why
+# the datum is in the kind name rather than in a property that can go missing.
+wf:swMh1_invert a wf:NetworkQuality ;
+    obo:BFO_0000197 wf:swMh1 ;
+    wf:hasQuantityKind wf:InvertElevation .
+wf:swMh1_rim a wf:NetworkQuality ;
+    obo:BFO_0000197 wf:swMh1 ;
+    wf:hasQuantityKind wf:RimElevation .

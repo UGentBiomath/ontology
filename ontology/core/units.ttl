@@ -76,6 +76,31 @@ qudt:hasQuantityKind a owl:ObjectProperty ;
     rdfs:label "has quantity kind"@en ;
     rdfs:isDefinedBy <http://qudt.org/schema/qudt/> .
 
+## ---------------------------------------------------------------------------
+## wf:broaderKind — the hierarchy QUDT's quantity kinds do not have
+## ---------------------------------------------------------------------------
+##
+## QUDT mints kinds freely and specifically (quantitykind:Diameter alongside
+## quantitykind:Length, quantitykind:MassConcentrationOfWater alongside
+## quantitykind:MassConcentration) but relates almost none of them to each
+## other. So "is this a length?" is unanswerable upstream, and every consumer
+## re-invents a lookup table.
+##
+## This is that relation, and it is what lets WaterFRAME mint the kinds QUDT
+## lacks — an invert elevation, an ammonium concentration — without leaving them
+## stranded: a minted kind names its QUDT parent, and the unit and dimension
+## machinery keeps working through it.
+##
+## Deliberately NOT rdfs:subClassOf: kinds are individuals, not classes (D1/D3).
+## A quantity kind is a thing a magnitude can be *of*, and one kind is shared by
+## every bearer that has a magnitude of it — which is exactly what a class of
+## quality particulars is not.
+wf:broaderKind a owl:ObjectProperty, owl:TransitiveProperty ;
+    rdfs:domain qudt:QuantityKind ;
+    rdfs:range qudt:QuantityKind ;
+    rdfs:label "broader kind"@en ;
+    rdfs:comment "Relates a quantity kind to a more general one it is a special case of — an invert elevation to an altitude, an ammonium concentration to a mass concentration. Transitive, and terminating at QUDT's own kinds, so a WaterFRAME-minted kind still reaches a dimension vector and a set of applicable units. Modelled on skos:broader and doing the same job for the same reason: this is a subsumption between individuals, which rdfs:subClassOf cannot express."@en .
+
 ## Upstream individuals this module refers to, declared so the closure has no
 ## undeclared entities. Their *values* come from the real QUDT vocabulary
 ## (ontology/imports/qudt-units-subset.ttl); nothing numeric is restated here.

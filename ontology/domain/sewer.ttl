@@ -5,12 +5,16 @@
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
 @prefix skos: <http://www.w3.org/2004/02/skos/core#> .
 @prefix geo:  <http://www.opengis.net/ont/geosparql#> .
+@prefix qkdv: <http://qudt.org/vocab/dimensionvector/> .
+@prefix quantitykind: <http://qudt.org/vocab/quantitykind/> .
+@prefix qudt: <http://qudt.org/schema/qudt/> .
 @prefix wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#> .
 
 
 <https://ugentbiomath.github.io/WaterFRAME/ontology/domain/sewer.ttl>
     a owl:Ontology ;
-    owl:imports <https://ugentbiomath.github.io/WaterFRAME/ontology/core/system.ttl> ;
+    owl:imports <https://ugentbiomath.github.io/WaterFRAME/ontology/core/system.ttl> ,
+                <https://ugentbiomath.github.io/WaterFRAME/ontology/core/units.ttl> ;
     dc:title "waterFRAME: Sewer-network module"@en ;
     dc:creator "Jean-David Therrien" ;
     rdfs:comment "A native, BFO-2020-grounded model of the structure and functioning of wastewater/stormwater collection networks. Concepts are borrowed from SewerNet v1.1 (Haydar, Chahinian & Keet, CC-BY 4.0) but re-grounded under BFO parents"@en ;
@@ -229,41 +233,108 @@ wf:Plastic     a owl:Class ; rdfs:subClassOf wf:Material ; rdfs:label "Plastic"@
 
 ## ─────────────────────────────────────────────────────────────────────────
 ## Qualities (BFO quality) — physical properties, condition, status, defects
-## Each carries a QUDT quantity-kind + unit once the QUDT import lands (Phase 1).
+##
+## Two different things used to be one hierarchy of classes here, and the
+## difference is the point (D1/D2):
+##
+##   • A quality PARTICULAR is per-bearer. This conduit's diameter is not that
+##     conduit's diameter, any more than this room's temperature is that room's.
+##     Those stay classes — wf:NetworkQuality and the categorical ones below.
+##   • A quantity KIND is shared on purpose. "Diameter" is what a whole
+##     population of particulars are magnitudes OF, and it is what a sensor
+##     declares it measures and a unit declares it is a unit of. Those are
+##     individuals, because there is exactly one of each.
+##
+## Making a kind a class forced the choice the old file quietly made: fifteen
+## quality classes with a real hierarchy, zero instances, zero CQs — because
+## there was nothing an instance of wf:Diameter could usefully be.
+##
+## Where QUDT already has the kind, WaterFRAME uses QUDT's (units.ttl's minting
+## rule 1: check QUDT first). Only the sewer-specific ones are minted, and each
+## names its QUDT parent through wf:broaderKind so the dimension and unit
+## machinery still reaches it.
 ## ─────────────────────────────────────────────────────────────────────────
 
 wf:NetworkQuality a owl:Class ; rdfs:subClassOf obo:BFO_0000019 ;
     rdfs:subClassOf [ a owl:Restriction ; owl:onProperty obo:BFO_0000197 ;
         owl:someValuesFrom wf:NetworkElement ] ;
     rdfs:label "Network quality"@en ;
-    obo:IAO_0000115 "A network quality is a quality that inheres in a network element."@en .
-wf:Diameter    a owl:Class ; rdfs:subClassOf wf:NetworkQuality ; rdfs:label "Diameter"@en ;
-    obo:IAO_0000115 "A diameter is a network quality that is the width of a conduit's circular cross-section."@en .
-wf:Length      a owl:Class ; rdfs:subClassOf wf:NetworkQuality ; rdfs:label "Length"@en ;
-    obo:IAO_0000115 "A length is a network quality that is the longitudinal extent of a network element."@en .
-wf:Slope       a owl:Class ; rdfs:subClassOf wf:NetworkQuality ; rdfs:label "Slope"@en ;
-    obo:IAO_0000115 "A slope is a network quality that is the gradient of a conduit along its length."@en .
+    obo:IAO_0000115 "A network quality is a quality that inheres in a network element. This is the bearer-scoped class the particulars instantiate; what kind of magnitude any one of them is, is said with wf:hasQuantityKind."@en .
+
+## Categorical qualities: a shape is circular or egg-shaped, a flow direction is
+## with or against the reference direction. Neither is a magnitude, so neither
+## has a dimension vector and neither can be a quantity kind. They stay classes.
 wf:Shape       a owl:Class ; rdfs:subClassOf wf:NetworkQuality ; rdfs:label "Shape"@en ;
     obo:IAO_0000115 "A shape is a network quality that is the cross-sectional profile of a conduit."@en .
-wf:Volume      a owl:Class ; rdfs:subClassOf wf:NetworkQuality ; rdfs:label "Volume"@en ;
-    obo:IAO_0000115 "A volume is a network quality that is the capacity of a network element."@en .
-wf:Dimension   a owl:Class ; rdfs:subClassOf wf:NetworkQuality ; rdfs:label "Dimension"@en ;
-    obo:IAO_0000115 "A dimension is a network quality that is a measured spatial extent of a network element."@en .
 wf:FlowDirection a owl:Class ; rdfs:subClassOf wf:NetworkQuality ; rdfs:label "Flow direction"@en ;
     obo:IAO_0000115 "A flow direction is a network quality that is the orientation in which a conduit conveys flow."@en .
-wf:Elevation   a owl:Class ; rdfs:subClassOf wf:NetworkQuality ; rdfs:label "Elevation"@en ;
-    obo:IAO_0000115 "An elevation is a network quality that is the height of a point on a network element above a datum."@en .
-wf:InvertElevation a owl:Class ; rdfs:subClassOf wf:Elevation ; rdfs:label "Invert elevation"@en ;
-    obo:IAO_0000115 "An invert elevation is an elevation measured at the lowest interior point of a conduit or structure."@en .
-wf:RimElevation    a owl:Class ; rdfs:subClassOf wf:Elevation ; rdfs:label "Rim elevation"@en ;
-    obo:IAO_0000115 "A rim elevation is an elevation measured at the rim of a structure."@en .
-wf:GeolocationQuality a owl:Class ; rdfs:subClassOf obo:BFO_0000019 ;
-    rdfs:label "Geolocation quality"@en ;
-    obo:IAO_0000115 "A geolocation quality is a quality that is the accuracy of a recorded geolocation."@en .
-wf:GeolocationQualityXY a owl:Class ; rdfs:subClassOf wf:GeolocationQuality ; rdfs:label "Geolocation quality XY"@en ;
-    obo:IAO_0000115 "A geolocation quality XY is a geolocation quality that is the accuracy of a recorded horizontal position."@en .
-wf:GeolocationQualityZ  a owl:Class ; rdfs:subClassOf wf:GeolocationQuality ; rdfs:label "Geolocation quality Z"@en ;
-    obo:IAO_0000115 "A geolocation quality Z is a geolocation quality that is the accuracy of a recorded vertical position."@en .
+
+## ── Quantity kinds ────────────────────────────────────────────────────────
+## Stubs for the QUDT kinds this module names. Their dimension vectors come from
+## the real vocabulary (ontology/imports/qudt-units-subset.ttl); nothing about
+## them is restated here. wf:Diameter, wf:Length, wf:Volume, wf:Dimension and
+## wf:Elevation are gone: QUDT has all five, and minting a WaterFRAME twin of a
+## term that already exists upstream is the exact debt core/units.ttl forbids.
+quantitykind:Diameter a qudt:QuantityKind ; rdfs:label "Diameter"@en ;
+    skos:closeMatch <http://sewernet.hsm.umontpellier.fr/SewerNet#Diameter> .
+quantitykind:Length   a qudt:QuantityKind ; rdfs:label "Length"@en ;
+    skos:closeMatch <http://sewernet.hsm.umontpellier.fr/SewerNet#Length> ,
+                    <http://sewernet.hsm.umontpellier.fr/SewerNet#Dimension> .
+quantitykind:Volume   a qudt:QuantityKind ; rdfs:label "Volume"@en ;
+    skos:closeMatch <http://sewernet.hsm.umontpellier.fr/SewerNet#Volume> .
+quantitykind:Altitude a qudt:QuantityKind ; rdfs:label "Altitude"@en ;
+    obo:IAO_0000115 "QUDT's altitude: a distance in the vertical direction between a reference datum and a point. That is what a sewer elevation is, so wf:Elevation is not minted."@en ;
+    skos:closeMatch <http://sewernet.hsm.umontpellier.fr/SewerNet#Elevation> .
+quantitykind:Distance a qudt:QuantityKind ; rdfs:label "Distance"@en .
+quantitykind:DimensionlessRatio a qudt:QuantityKind ; rdfs:label "Dimensionless ratio"@en .
+
+## The two QUDT dimension vectors the minted kinds below carry. Declared, never
+## defined: what they mean is upstream's business.
+qkdv:A0E0L1I0M0H0T0D0 a qudt:QuantityKindDimensionVector ; rdfs:label "L1 — the dimension of length"@en .
+qkdv:A0E0L0I0M0H0T0D1 a qudt:QuantityKindDimensionVector ; rdfs:label "D1 — dimensionless"@en .
+
+## Minted: QUDT has no Slope, and no datum-specific elevations. Each carries its
+## own dimension vector — units.ttl's minting rule 2 — and cq50 checks that
+## vector against the broader kind's rather than trusting this file.
+wf:Slope a qudt:QuantityKind ; rdfs:label "Slope"@en ;
+    wf:broaderKind quantitykind:DimensionlessRatio ;
+    qudt:hasDimensionVector qkdv:A0E0L0I0M0H0T0D1 ;
+    obo:IAO_0000115 "Slope is the gradient of a conduit along its length: a rise over a run, hence a dimensionless ratio."@en ;
+    skos:closeMatch <http://sewernet.hsm.umontpellier.fr/SewerNet#Slope> .
+
+## The datum is baked into the kind name rather than carried by a separate
+## property. An invert elevation and a rim elevation of one manhole differ by
+## nothing but where they are measured from, and that difference is the whole
+## content — a bare "elevation" plus a datum pointer says the same thing while
+## letting the pointer go missing.
+wf:InvertElevation a qudt:QuantityKind ; rdfs:label "Invert elevation"@en ;
+    wf:broaderKind quantitykind:Altitude ;
+    qudt:hasDimensionVector qkdv:A0E0L1I0M0H0T0D0 ;
+    obo:IAO_0000115 "An invert elevation is an altitude measured at the lowest interior point of a conduit or structure."@en ;
+    skos:closeMatch <http://sewernet.hsm.umontpellier.fr/SewerNet#InvertElevation> .
+wf:RimElevation a qudt:QuantityKind ; rdfs:label "Rim elevation"@en ;
+    wf:broaderKind quantitykind:Altitude ;
+    qudt:hasDimensionVector qkdv:A0E0L1I0M0H0T0D0 ;
+    obo:IAO_0000115 "A rim elevation is an altitude measured at the rim of a structure."@en ;
+    skos:closeMatch <http://sewernet.hsm.umontpellier.fr/SewerNet#RimElevation> .
+
+## Two hops of wf:broaderKind, which is what makes its transitivity load-bearing
+## rather than decorative: XY → GeolocationQuality → Distance. cq49 walks it.
+wf:GeolocationQuality a qudt:QuantityKind ; rdfs:label "Geolocation quality"@en ;
+    wf:broaderKind quantitykind:Distance ;
+    qudt:hasDimensionVector qkdv:A0E0L1I0M0H0T0D0 ;
+    obo:IAO_0000115 "A geolocation quality is the accuracy of a recorded geolocation — an uncertainty, measured as a distance."@en ;
+    skos:closeMatch <http://sewernet.hsm.umontpellier.fr/SewerNet#GeolocationQuality> .
+wf:GeolocationQualityXY a qudt:QuantityKind ; rdfs:label "Geolocation quality XY"@en ;
+    wf:broaderKind wf:GeolocationQuality ;
+    qudt:hasDimensionVector qkdv:A0E0L1I0M0H0T0D0 ;
+    obo:IAO_0000115 "The accuracy of a recorded horizontal position."@en ;
+    skos:closeMatch <http://sewernet.hsm.umontpellier.fr/SewerNet#GeolocationQualityXY> .
+wf:GeolocationQualityZ a qudt:QuantityKind ; rdfs:label "Geolocation quality Z"@en ;
+    wf:broaderKind wf:GeolocationQuality ;
+    qudt:hasDimensionVector qkdv:A0E0L1I0M0H0T0D0 ;
+    obo:IAO_0000115 "The accuracy of a recorded vertical position."@en ;
+    skos:closeMatch <http://sewernet.hsm.umontpellier.fr/SewerNet#GeolocationQualityZ> .
 
 wf:ConduitCirculationMode a owl:Class ; rdfs:subClassOf obo:BFO_0000019 ;
     rdfs:subClassOf [ a owl:Restriction ; owl:onProperty obo:BFO_0000197 ;

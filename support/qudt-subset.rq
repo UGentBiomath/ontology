@@ -40,6 +40,20 @@ WHERE {
         quantitykind:VolumeFlowRate
         quantitykind:Power
         quantitykind:Energy
+        # The kinds WaterFRAME's own minted kinds terminate at, via
+        # wf:broaderKind (core/units.ttl). Each needs its dimension vector here
+        # or cq41 rejects every native kind that reaches it.
+        quantitykind:Length             # sewer conduit length
+        quantitykind:Diameter           # sewer conduit diameter
+        quantitykind:Volume             # storage capacity
+        quantitykind:Altitude           # what invert/rim elevations are
+        quantitykind:Distance           # positional accuracy
+        quantitykind:DimensionlessRatio # slope, and ppm (see the ppm bridge)
+        # Density: QUDT has it, so WaterFRAME does not mint it. The subset only
+        # *referenced* it before (via unit:GM-PER-M3's quantity kinds) and never
+        # pulled its dimension vector, which is what the ppm→mg/L crossing needs
+        # to report the quantity it is missing rather than only refusing.
+        quantitykind:MassDensity
     }
     ?term a ?type .
     OPTIONAL { ?term rdfs:label ?label FILTER (lang(?label) = "en" || lang(?label) = "") }

@@ -127,7 +127,25 @@ the `test-cqs.sh` side of the gate seam. See `LICENSES.md`.
 - [ ] **Control** module
 - [ ] **Simulation** module
 - [ ] **Derivation / information** module (consumes PROV-O from Phase 1)
-- [ ] **Water quality** (`qualities.ttl`)
+- [x] **Water quality** (`domain/qualities.ttl`) — landed 2026-07-28 (WaWO+ tranche, phase 2). ~47 ChEBI/NCBITaxon
+      substances re-parented under `wf:Constituent`, ~55 quantity kinds, linked by `wf:quantifies`.
+      - **Filed under `domain/`, not `core/`** as the tranche doc had it: it needs `wf:Constituent` from
+        `domain/treatment.ttl` and `sosa:ObservableProperty` from the sensing bridge, so a core module would
+        have imported a domain one. Nothing shipped was refactored to make it fit.
+      - **`wf:quantifies` is an annotation property.** Constituents are classes and quantity kinds are
+        individuals; an object property between them needs punning and would assert that the punned
+        individual is itself a portion of matter. cq70 is the range check the axiom cannot carry.
+      - Microbiology hangs off `quantitykind:NumberDensity` (L-3), not `MassConcentration` (L-3 M1) — a plate
+        count weighs nothing, and filing it under mass concentration lets mg/L be compared against counts per
+        litre with every unit check passing. cq67.
+      - Aggregates (BOD, alkalinity, hardness, colour, odour…) carry a kind and **no** `wf:quantifies`; that
+        asymmetry is asserted positively by cq68 rather than left to read as an omission.
+      - QUDT subset gained `quantitykind:NumberDensity`, `unit:NUM-PER-L`, `unit:NUM-PER-MilliL`,
+        `unit:MicroGM-PER-L`, `unit:NanoGM-PER-L`. cq71 guards the µg/L ↔ mg/L comparison Phase 3 needs.
+      - `ontoread`'s index was rebuilt over ChEBI-lite + NCBITaxon taxslim first (7.6k → 276k terms); the old
+        index resolved neither mercury nor any pharmaceutical. `mercury atom` is CHEBI:25195, not CHEBI:16170.
+      - cq65–cq72, `tests/instances_qualities.ttl`. 64 → **72 CQs**; both gates and
+        `validate-profile --profile DL` green. Every new CQ verified to fail under a targeted mutation.
 - [ ] **Compliance / legislation** module
 - [ ] **Material entities** → split into facilities (WWTP/DWTP) + hydrography
 - [ ] **Agents + capabilities** (pending OntoAgent decision in Phase 3)

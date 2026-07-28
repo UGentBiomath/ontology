@@ -101,6 +101,16 @@ targeted by a treatment function has a measurable kind · dimension agrees with
 broader kind · `ask false` — no kind stranded from QUDT · `ask false` — no
 substance is also a quantity kind (guards the WaWO+ conflation).
 
+**Landed 2026-07-28** as `ontology/domain/qualities.ttl` — `domain/`, not `core/`: the module needs
+`wf:Constituent` (`domain/treatment.ttl`) and `sosa:ObservableProperty` (the sensing bridge), so a core
+module would have imported a domain one. Substance ↔ parameter is `wf:quantifies`, an annotation property,
+because constituents are classes and quantity kinds are individuals. Microbiology went to
+`quantitykind:NumberDensity`, not `MassConcentration`. cq65–cq72; 64 → 72 CQs; both gates green.
+
+The `ontoread` index was rebuilt over ChEBI-lite + NCBITaxon taxslim before any CURIE was written
+(7.6k → 276k terms) — the old index resolved neither mercury nor a single pharmaceutical, and the
+mercury term is CHEBI:25195, not the CHEBI:16170 that a guess would have produced.
+
 ## Phase 3 — treatment stages + first limits
 
 **`domain/treatment.ttl`** — a fourth axis, added to the three the header

@@ -146,7 +146,29 @@ the `test-cqs.sh` side of the gate seam. See `LICENSES.md`.
         index resolved neither mercury nor any pharmaceutical. `mercury atom` is CHEBI:25195, not CHEBI:16170.
       - cq65–cq72, `tests/instances_qualities.ttl`. 64 → **72 CQs**; both gates and
         `validate-profile --profile DL` green. Every new CQ verified to fail under a targeted mutation.
-- [ ] **Compliance / legislation** module
+- [x] **Compliance / legislation** (`domain/compliance.ttl`) — landed 2026-07-28 (WaWO+ tranche, phase 3).
+      `wf:QualityLimit` ⊑ IAO information content entity, with `wf:limitOnKind` (functional),
+      `wf:maxValue` → `qudt:QuantityValue` (functional), `wf:forPurpose` → three `wf:WaterUsePurpose`
+      individuals (drinking supply, surface discharge, agricultural irrigation). Four real limits, each with
+      the ELI URI of its instrument: DWD 2020/2184 mercury 1 µg/L and cadmium 5 µg/L, UWWTD 91/271 BOD5
+      25 mg/L, reuse Regulation 2020/741 class-A *E. coli* 100 /L.
+      - **Fitness is closed-world and derived, not asserted.** Two `sh:SPARQLRule`s in
+        `shapes/compliance-shapes.ttl` derive `wf:unmetLimit` — one for a parameter never measured, one for a
+        measurement above the bound — and a water is fit for a purpose when no limit for that purpose is
+        unmet. The missing-measurement branch is the reason none of this is OWL: an open world reads the
+        silence as a value that exists and is unknown, and classifies the water fit. cq77 pins it.
+      - **The comparison converts both sides** to the SI coherent unit through `qudt:conversionMultiplier`,
+        and only compares units sharing a dimension vector. cq80 is the case that catches a naive
+        implementation: 0.002 mg/L of mercury is twice a 1 µg/L limit and below it on the bare numbers.
+      - `wf:assessedFor` is asserted per water. Without it every limit would be checked against every portion
+        of matter in the graph, and "which purposes is this fit for" would have no scope.
+      - Only `wf:maxValue` shipped — no `wf:minValue`, and no rule branch for one, until a limit that needs
+        it lands. `wf:QualityLimitShape` is the validation side: a limit missing its kind, value or purpose,
+        or written in a unit of the wrong dimension, is a violation rather than a silent pass.
+      - The UWWTD's alternative "minimum percentage reduction against the influent" form is **not**
+        expressible as a `wf:QualityLimit`: it compares two waters rather than bounding one.
+      - cq76–cq81, `tests/instances_compliance.ttl` (extends the phase-2 effluent sample). 72 → **81 CQs**;
+        both gates green. cq78 and cq80 each verified to fail under a targeted fixture mutation.
 - [ ] **Material entities** → split into facilities (WWTP/DWTP) + hydrography
 - [ ] **Agents + capabilities** (pending OntoAgent decision in Phase 3)
 
@@ -222,6 +244,15 @@ the `test-cqs.sh` side of the gate seam. See `LICENSES.md`.
         consistent, 0 unsatisfiable.** Both shapes verified to fire on a deliberately mis-wired stream.
       - Whole closure is now **in the OWL 2 DL profile** — every module declares the annotation properties
         its own header uses (`robot validate-profile --profile DL` was failing on nothing but `dc:title`).
+      - **Fourth axis added 2026-07-28** (WaWO+ tranche, phase 3): stage. `wf:TreatmentStage` ⊑ BFO role,
+        with preliminary / primary / secondary / tertiary / sludge-line subclasses in an
+        `AllDisjointClasses`, borne via `wf:hasStage` ⊑ `bearer of`. A role and not a device subclass
+        because the same clarifier is primary in one plant and secondary in another — cq75 is that case, and
+        a `PrimaryClarifier`/`SecondaryClarifier` carve would answer it with zero rows. `dc:source` on
+        `wf:SecondaryTreatmentStage` is the UWWTD ELI URI: secondary treatment is defined there as an
+        effluent performance standard, not a position in a pipe. `wf:Screen` and `wf:GritChamber` added with
+        it — the preliminary stage had no device that could bear it. WaWO+'s other ~29 `WaterTreatmentStep`
+        leaves are unit operations, and belong to the existing function × device axes. cq73–cq75.
       - **Deferred:** named configurations (CAS, Bardenpho) — a train is any connected `System` of units;
         the `Stream ↔ ModelInterface` link, until a CQ needs it.
 - [ ] **OntoAgent / OntoDerivation** — vendor from GitHub (web URLs 403); decide reuse depth
@@ -232,6 +263,15 @@ the `test-cqs.sh` side of the gate seam. See `LICENSES.md`.
 - [ ] Jurisdictions (GeoNames — clean import when reached)
 - [ ] Urban drainage / blue-green infrastructure (no reusable candidate → native)
 - [ ] W3C Geo / GeoSPARQL (import when geographic features become active)
+- [ ] **Industrial discharger taxonomy** (~40 WaWO+ sectors) — for the fit-for-purpose work: what counts as
+      fit, per industry. Deferred out of the WaWO+ tranche so the purpose vocabulary of
+      `domain/compliance.ttl` (`wf:WaterUsePurpose`) shapes it rather than the other way round.
+- [ ] **Urban hydrology / land use / runoff coefficient** (WaWO+ concept survey) — folds into the urban
+      drainage / blue-green infrastructure item above.
+- [ ] Mark the **WaWO+ evaluation artifacts** in `drafts/research/ontologies/WaWO/` as superseded: they are a
+      previous session's output and contain verified errors (queries against a namespace that does not
+      exist; `hasConcentration` appears 0 times in the Girona ABox). WaWO+ V1.3.0 itself is cited as a
+      concept survey in `domain/qualities.ttl` and nothing is crosswalked to it.
 
 ---
 

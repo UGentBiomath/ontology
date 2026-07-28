@@ -144,6 +144,21 @@ CQs (~8): units bearing a secondary stage · plant lacking a secondary-stage uni
 for · `ask false` — unmeasured parameter never reads as compliant · limit in
 µg/L correctly compared against a reading in mg/L.
 
+**Landed 2026-07-28.** Stage axis in `domain/treatment.ttl` as planned, plus `wf:Screen` and
+`wf:GritChamber` — the preliminary stage had no device that could bear it. `domain/compliance.ttl` ships
+`wf:QualityLimit` with `wf:maxValue` only: no `wf:minValue`, because no limit in the module needs one and a
+declared property with no rule branch and no fixture is untested code.
+
+Compliance is decided by two `sh:SPARQLRule`s deriving `wf:unmetLimit` (never measured / measured and over),
+not by a validating shape reporting violations: `test-cqs.sh` requires SHACL to conform, so a deliberately
+non-compliant fixture in a validation shape turns the gate red rather than proving anything. The missing
+branch is pinned by cq77 and cq78 instead, and `wf:QualityLimitShape` keeps the validation side for a limit
+that is itself malformed. Scope is bounded by an asserted `wf:assessedFor` — without it every limit is
+checked against every portion of matter in the graph.
+
+cq73–cq81; 72 → 81 CQs; both gates green. cq78 and cq80 each verified to fail under a targeted fixture
+mutation (giving the sample its cadmium analysis; dropping the mercury reading to 0.0005 mg/L).
+
 ## Backlog → `.tasks/todo.md`
 
 - **Industrial discharger taxonomy** (~40 WaWO+ sectors). Kept for the

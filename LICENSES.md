@@ -60,6 +60,8 @@ attribution.
 | OWL-Time | W3C | `http://www.w3.org/2006/time#` |
 | GeoSPARQL | OGC (open) | `http://www.opengis.net/ont/geosparql#` |
 | ENVO | CC0 (public domain) | `http://purl.obolibrary.org/obo/envo.owl` |
+| ChEBI | CC-BY 4.0 — EMBL-EBI | `http://purl.obolibrary.org/obo/chebi.owl` |
+| NCBITaxon | CC0 (public domain) — NCBI | `http://purl.obolibrary.org/obo/ncbitaxon.owl` |
 | OntoAgent / OntoDerivation / OntoKin | MIT (The World Avatar) | `https://www.theworldavatar.com/kg/…` |
 
 ## Conceptually mapped, NOT imported

@@ -27,6 +27,7 @@ uv run "$R/support/audit.py" \
              "$R/ontology/imports/foaf-core.ttl" \
              "$R/ontology/domain/sewer.ttl" \
              "$R/ontology/domain/treatment.ttl" \
+             "$R/ontology/domain/qualities.ttl" \
   --data     "$R/ontology/tests/instances.ttl" \
              "$R/ontology/tests/instances_process.ttl" \
              "$R/ontology/tests/instances_observation.ttl" \

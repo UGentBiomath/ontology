@@ -1,0 +1,630 @@
+@prefix dc:   <http://purl.org/dc/terms/> .
+@prefix obo:  <http://purl.obolibrary.org/obo/> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix qkdv: <http://qudt.org/vocab/dimensionvector/> .
+@prefix quantitykind: <http://qudt.org/vocab/quantitykind/> .
+@prefix qudt: <http://qudt.org/schema/qudt/> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix sosa: <http://www.w3.org/ns/sosa/> .
+@prefix wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology/domain/qualities.ttl>
+    a owl:Ontology ;
+    owl:imports <https://ugentbiomath.github.io/WaterFRAME/ontology/core/units.ttl> ;
+    owl:imports <https://ugentbiomath.github.io/WaterFRAME/ontology/bridges/sensing.ttl> ;
+    owl:imports <https://ugentbiomath.github.io/WaterFRAME/ontology/domain/treatment.ttl> ;
+    dc:title "waterFRAME: water quality"@en ;
+    dc:creator "Jean-David Therrien" ;
+    dc:source "WaWO+ V1.3.0 (KEMLg-UPC / LEQUIA-UdG, 2016), used as a concept survey"@en ;
+    rdfs:comment """What a water carries, and what measures it. Two term sets, deliberately
+distinct: substances are classes of material entity under wf:Constituent, taken from ChEBI
+and NCBITaxon; parameters are quantity kinds, individuals under wf:broaderKind. wf:quantifies
+links the two where a parameter measures one substance. Parameters that measure no single
+substance — an oxygen demand, an alkalinity, a colour — carry a kind and no link."""@en .
+
+## Metadata vocabulary used in this file's own header. OWL 2 DL wants every
+## annotation property declared inside the closure that uses it, and a module
+## is its own closure when read standalone — so each declares its own.
+dc:title a owl:AnnotationProperty .
+dc:creator a owl:AnnotationProperty .
+dc:source a owl:AnnotationProperty .
+
+## ─────────────────────────────────────────────────────────────────────────
+## Reused upstream terms — stub-declared so this module reads standalone;
+## the full import refines them.
+## ─────────────────────────────────────────────────────────────────────────
+
+obo:IAO_0000115 a owl:AnnotationProperty ; rdfs:label "definition"@en ;
+    rdfs:isDefinedBy <http://purl.obolibrary.org/obo/iao.owl> .
+
+## The three QUDT dimension vectors the kinds below carry. Declared, never
+## defined: what they mean is upstream's business.
+qkdv:A0E0L-3I0M1H0T0D0 a qudt:QuantityKindDimensionVector ;
+    rdfs:label "L-3 M1 — the dimension of mass concentration"@en .
+qkdv:A0E0L-3I0M0H0T0D0 a qudt:QuantityKindDimensionVector ;
+    rdfs:label "L-3 — the dimension of number density"@en .
+qkdv:A0E0L0I0M0H0T0D1 a qudt:QuantityKindDimensionVector ;
+    rdfs:label "D1 — dimensionless"@en .
+
+quantitykind:MassConcentration a qudt:QuantityKind .
+quantitykind:NumberDensity a qudt:QuantityKind ;
+    rdfs:label "Number density"@en ;
+    rdfs:comment "A count per unit volume. What a plate count reports, and dimensionally not a mass concentration."@en .
+quantitykind:DimensionlessRatio a qudt:QuantityKind .
+
+## ─────────────────────────────────────────────────────────────────────────
+## wf:quantifies — parameter to substance
+## ─────────────────────────────────────────────────────────────────────────
+##
+## An annotation property, not an object property: constituents are classes and
+## quantity kinds are individuals, so an object property between them would
+## assert that the punned individual is itself a portion of matter.
+
+wf:quantifies a owl:AnnotationProperty ;
+    rdfs:label "quantifies"@en ;
+    obo:IAO_0000115 "Quantifies relates a quantity kind to the constituent whose amount in a water stream that kind is a magnitude of."@en .
+
+## ─────────────────────────────────────────────────────────────────────────
+## Substances — ChEBI and NCBITaxon terms re-parented under wf:Constituent,
+## following domain/treatment.ttl: the OBO term IS the class, and its
+## definition stays upstream.
+## ─────────────────────────────────────────────────────────────────────────
+
+## Metals. The atom, not an oxidation state or a salt: a limit on cadmium is a
+## limit on cadmium in every species it occurs as.
+obo:CHEBI_22977 a owl:Class ; rdfs:subClassOf wf:Constituent ; rdfs:label "cadmium atom"@en ;
+    rdfs:isDefinedBy <http://purl.obolibrary.org/obo/chebi.owl> .
+obo:CHEBI_28073 a owl:Class ; rdfs:subClassOf wf:Constituent ; rdfs:label "chromium atom"@en ;
+    rdfs:isDefinedBy <http://purl.obolibrary.org/obo/chebi.owl> .
+obo:CHEBI_28694 a owl:Class ; rdfs:subClassOf wf:Constituent ; rdfs:label "copper atom"@en ;
+    rdfs:isDefinedBy <http://purl.obolibrary.org/obo/chebi.owl> .
+obo:CHEBI_25016 a owl:Class ; rdfs:subClassOf wf:Constituent ; rdfs:label "lead atom"@en ;
+    rdfs:isDefinedBy <http://purl.obolibrary.org/obo/chebi.owl> .
+obo:CHEBI_25195 a owl:Class ; rdfs:subClassOf wf:Constituent ; rdfs:label "mercury atom"@en ;
+    rdfs:isDefinedBy <http://purl.obolibrary.org/obo/chebi.owl> .
+obo:CHEBI_28112 a owl:Class ; rdfs:subClassOf wf:Constituent ; rdfs:label "nickel atom"@en ;
+    rdfs:isDefinedBy <http://purl.obolibrary.org/obo/chebi.owl> .
+obo:CHEBI_27363 a owl:Class ; rdfs:subClassOf wf:Constituent ; rdfs:label "zinc atom"@en ;
+    rdfs:isDefinedBy <http://purl.obolibrary.org/obo/chebi.owl> .
+obo:CHEBI_28984 a owl:Class ; rdfs:subClassOf wf:Constituent ; rdfs:label "aluminium atom"@en ;
+    rdfs:isDefinedBy <http://purl.obolibrary.org/obo/chebi.owl> .
+obo:CHEBI_27563 a owl:Class ; rdfs:subClassOf wf:Constituent ; rdfs:label "arsenic atom"@en ;
+    rdfs:isDefinedBy <http://purl.obolibrary.org/obo/chebi.owl> .
+obo:CHEBI_30513 a owl:Class ; rdfs:subClassOf wf:Constituent ; rdfs:label "antimony atom"@en ;
+    rdfs:isDefinedBy <http://purl.obolibrary.org/obo/chebi.owl> .
+obo:CHEBI_27568 a owl:Class ; rdfs:subClassOf wf:Constituent ; rdfs:label "selenium atom"@en ;
+    rdfs:isDefinedBy <http://purl.obolibrary.org/obo/chebi.owl> .
+obo:CHEBI_27560 a owl:Class ; rdfs:subClassOf wf:Constituent ; rdfs:label "boron atom"@en ;
+    rdfs:isDefinedBy <http://purl.obolibrary.org/obo/chebi.owl> .
+obo:CHEBI_32594 a owl:Class ; rdfs:subClassOf wf:Constituent ; rdfs:label "barium atom"@en ;
+    rdfs:isDefinedBy <http://purl.obolibrary.org/obo/chebi.owl> .
+obo:CHEBI_18248 a owl:Class ; rdfs:subClassOf wf:Constituent ; rdfs:label "iron atom"@en ;
+    rdfs:isDefinedBy <http://purl.obolibrary.org/obo/chebi.owl> .
+obo:CHEBI_18291 a owl:Class ; rdfs:subClassOf wf:Constituent ; rdfs:label "manganese atom"@en ;
+    rdfs:isDefinedBy <http://purl.obolibrary.org/obo/chebi.owl> .
+
+## Inorganic ions and the hardness / salinity cations.
+obo:CHEBI_17996 a owl:Class ; rdfs:subClassOf wf:Constituent ; rdfs:label "chloride"@en ;
+    rdfs:isDefinedBy <http://purl.obolibrary.org/obo/chebi.owl> .
+obo:CHEBI_16189 a owl:Class ; rdfs:subClassOf wf:Constituent ; rdfs:label "sulfate"@en ;
+    rdfs:isDefinedBy <http://purl.obolibrary.org/obo/chebi.owl> .
+obo:CHEBI_17051 a owl:Class ; rdfs:subClassOf wf:Constituent ; rdfs:label "fluoride"@en ;
+    rdfs:isDefinedBy <http://purl.obolibrary.org/obo/chebi.owl> .
+obo:CHEBI_16301 a owl:Class ; rdfs:subClassOf wf:Constituent ; rdfs:label "nitrite"@en ;
+    rdfs:isDefinedBy <http://purl.obolibrary.org/obo/chebi.owl> .
+obo:CHEBI_17514 a owl:Class ; rdfs:subClassOf wf:Constituent ; rdfs:label "cyanide"@en ;
+    rdfs:isDefinedBy <http://purl.obolibrary.org/obo/chebi.owl> .
+obo:CHEBI_26708 a owl:Class ; rdfs:subClassOf wf:Constituent ; rdfs:label "sodium atom"@en ;
+    rdfs:isDefinedBy <http://purl.obolibrary.org/obo/chebi.owl> .
+obo:CHEBI_22984 a owl:Class ; rdfs:subClassOf wf:Constituent ; rdfs:label "calcium atom"@en ;
+    rdfs:isDefinedBy <http://purl.obolibrary.org/obo/chebi.owl> .
+obo:CHEBI_25107 a owl:Class ; rdfs:subClassOf wf:Constituent ; rdfs:label "magnesium atom"@en ;
+    rdfs:isDefinedBy <http://purl.obolibrary.org/obo/chebi.owl> .
+obo:CHEBI_26216 a owl:Class ; rdfs:subClassOf wf:Constituent ; rdfs:label "potassium atom"@en ;
+    rdfs:isDefinedBy <http://purl.obolibrary.org/obo/chebi.owl> .
+
+## Organic micropollutants.
+obo:CHEBI_16716 a owl:Class ; rdfs:subClassOf wf:Constituent ; rdfs:label "benzene"@en ;
+    rdfs:isDefinedBy <http://purl.obolibrary.org/obo/chebi.owl> .
+obo:CHEBI_17578 a owl:Class ; rdfs:subClassOf wf:Constituent ; rdfs:label "toluene"@en ;
+    rdfs:isDefinedBy <http://purl.obolibrary.org/obo/chebi.owl> .
+obo:CHEBI_33848 a owl:Class ; rdfs:subClassOf wf:Constituent ; rdfs:label "polycyclic arene"@en ;
+    rdfs:isDefinedBy <http://purl.obolibrary.org/obo/chebi.owl> .
+obo:CHEBI_16602 a owl:Class ; rdfs:subClassOf wf:Constituent ; rdfs:label "trichloroethene"@en ;
+    rdfs:isDefinedBy <http://purl.obolibrary.org/obo/chebi.owl> .
+obo:CHEBI_17300 a owl:Class ; rdfs:subClassOf wf:Constituent ; rdfs:label "tetrachloroethene"@en ;
+    rdfs:isDefinedBy <http://purl.obolibrary.org/obo/chebi.owl> .
+obo:CHEBI_53156 a owl:Class ; rdfs:subClassOf wf:Constituent ; rdfs:label "polychlorobiphenyl"@en ;
+    rdfs:isDefinedBy <http://purl.obolibrary.org/obo/chebi.owl> .
+obo:CHEBI_34440 a owl:Class ; rdfs:subClassOf wf:Constituent ; rdfs:label "4-nonylphenol"@en ;
+    rdfs:isDefinedBy <http://purl.obolibrary.org/obo/chebi.owl> .
+obo:CHEBI_35195 a owl:Class ; rdfs:subClassOf wf:Constituent ; rdfs:label "surfactant"@en ;
+    rdfs:isDefinedBy <http://purl.obolibrary.org/obo/chebi.owl> .
+obo:CHEBI_25944 a owl:Class ; rdfs:subClassOf wf:Constituent ; rdfs:label "pesticide"@en ;
+    rdfs:isDefinedBy <http://purl.obolibrary.org/obo/chebi.owl> .
+
+## Pharmaceuticals and other consumption markers. Present at ng/L to µg/L, below
+## every conventional treatment objective, which is why they have their own group.
+obo:CHEBI_5855 a owl:Class ; rdfs:subClassOf wf:Constituent ; rdfs:label "ibuprofen"@en ;
+    rdfs:isDefinedBy <http://purl.obolibrary.org/obo/chebi.owl> .
+obo:CHEBI_47381 a owl:Class ; rdfs:subClassOf wf:Constituent ; rdfs:label "diclofenac"@en ;
+    rdfs:isDefinedBy <http://purl.obolibrary.org/obo/chebi.owl> .
+obo:CHEBI_7476 a owl:Class ; rdfs:subClassOf wf:Constituent ; rdfs:label "naproxen"@en ;
+    rdfs:isDefinedBy <http://purl.obolibrary.org/obo/chebi.owl> .
+obo:CHEBI_3387 a owl:Class ; rdfs:subClassOf wf:Constituent ; rdfs:label "carbamazepine"@en ;
+    rdfs:isDefinedBy <http://purl.obolibrary.org/obo/chebi.owl> .
+obo:CHEBI_9332 a owl:Class ; rdfs:subClassOf wf:Constituent ; rdfs:label "sulfamethoxazole"@en ;
+    rdfs:isDefinedBy <http://purl.obolibrary.org/obo/chebi.owl> .
+obo:CHEBI_17263 a owl:Class ; rdfs:subClassOf wf:Constituent ; rdfs:label "estrone"@en ;
+    rdfs:isDefinedBy <http://purl.obolibrary.org/obo/chebi.owl> .
+obo:CHEBI_16469 a owl:Class ; rdfs:subClassOf wf:Constituent ; rdfs:label "17beta-estradiol"@en ;
+    rdfs:isDefinedBy <http://purl.obolibrary.org/obo/chebi.owl> .
+obo:CHEBI_27732 a owl:Class ; rdfs:subClassOf wf:Constituent ; rdfs:label "caffeine"@en ;
+    rdfs:isDefinedBy <http://purl.obolibrary.org/obo/chebi.owl> .
+
+## Microbiology. Each is re-parented under wf:Pathogen rather than wf:Constituent
+## directly — treatment.ttl already keeps pathogens a kind of constituent so a
+## disinfection function can target them.
+obo:NCBITaxon_562 a owl:Class ; rdfs:subClassOf wf:Pathogen ; rdfs:label "Escherichia coli"@en ;
+    rdfs:isDefinedBy <http://purl.obolibrary.org/obo/ncbitaxon.owl> .
+obo:NCBITaxon_1350 a owl:Class ; rdfs:subClassOf wf:Pathogen ; rdfs:label "Enterococcus"@en ;
+    rdfs:isDefinedBy <http://purl.obolibrary.org/obo/ncbitaxon.owl> .
+obo:NCBITaxon_1502 a owl:Class ; rdfs:subClassOf wf:Pathogen ; rdfs:label "Clostridium perfringens"@en ;
+    rdfs:isDefinedBy <http://purl.obolibrary.org/obo/ncbitaxon.owl> .
+obo:NCBITaxon_446 a owl:Class ; rdfs:subClassOf wf:Pathogen ; rdfs:label "Legionella pneumophila"@en ;
+    rdfs:isDefinedBy <http://purl.obolibrary.org/obo/ncbitaxon.owl> .
+obo:NCBITaxon_5806 a owl:Class ; rdfs:subClassOf wf:Pathogen ; rdfs:label "Cryptosporidium"@en ;
+    rdfs:isDefinedBy <http://purl.obolibrary.org/obo/ncbitaxon.owl> .
+obo:NCBITaxon_590 a owl:Class ; rdfs:subClassOf wf:Pathogen ; rdfs:label "Salmonella"@en ;
+    rdfs:isDefinedBy <http://purl.obolibrary.org/obo/ncbitaxon.owl> .
+
+## ─────────────────────────────────────────────────────────────────────────
+## Parameters, 1 — substance concentrations
+## ─────────────────────────────────────────────────────────────────────────
+##
+## All mass concentrations. A metal parameter is a limit on the element in every
+## species it occurs as, so each points at the ChEBI atom rather than at a salt.
+
+wf:CadmiumConcentration a qudt:QuantityKind, sosa:ObservableProperty ;
+    wf:broaderKind quantitykind:MassConcentration ;
+    qudt:hasDimensionVector qkdv:A0E0L-3I0M1H0T0D0 ;
+    wf:quantifies obo:CHEBI_22977 ;
+    rdfs:label "Cadmium concentration"@en ;
+    obo:IAO_0000115 "Cadmium concentration is the mass concentration of dissolved and particulate cadmium in a water stream."@en .
+
+wf:ChromiumConcentration a qudt:QuantityKind, sosa:ObservableProperty ;
+    wf:broaderKind quantitykind:MassConcentration ;
+    qudt:hasDimensionVector qkdv:A0E0L-3I0M1H0T0D0 ;
+    wf:quantifies obo:CHEBI_28073 ;
+    rdfs:label "Chromium concentration"@en ;
+    obo:IAO_0000115 "Chromium concentration is the mass concentration of dissolved and particulate chromium in a water stream, summed over its oxidation states."@en .
+
+wf:CopperConcentration a qudt:QuantityKind, sosa:ObservableProperty ;
+    wf:broaderKind quantitykind:MassConcentration ;
+    qudt:hasDimensionVector qkdv:A0E0L-3I0M1H0T0D0 ;
+    wf:quantifies obo:CHEBI_28694 ;
+    rdfs:label "Copper concentration"@en ;
+    obo:IAO_0000115 "Copper concentration is the mass concentration of dissolved and particulate copper in a water stream."@en .
+
+wf:LeadConcentration a qudt:QuantityKind, sosa:ObservableProperty ;
+    wf:broaderKind quantitykind:MassConcentration ;
+    qudt:hasDimensionVector qkdv:A0E0L-3I0M1H0T0D0 ;
+    wf:quantifies obo:CHEBI_25016 ;
+    rdfs:label "Lead concentration"@en ;
+    obo:IAO_0000115 "Lead concentration is the mass concentration of dissolved and particulate lead in a water stream."@en .
+
+wf:MercuryConcentration a qudt:QuantityKind, sosa:ObservableProperty ;
+    wf:broaderKind quantitykind:MassConcentration ;
+    qudt:hasDimensionVector qkdv:A0E0L-3I0M1H0T0D0 ;
+    wf:quantifies obo:CHEBI_25195 ;
+    rdfs:label "Mercury concentration"@en ;
+    obo:IAO_0000115 "Mercury concentration is the mass concentration of dissolved and particulate mercury in a water stream, summed over its inorganic and organic species."@en .
+
+wf:NickelConcentration a qudt:QuantityKind, sosa:ObservableProperty ;
+    wf:broaderKind quantitykind:MassConcentration ;
+    qudt:hasDimensionVector qkdv:A0E0L-3I0M1H0T0D0 ;
+    wf:quantifies obo:CHEBI_28112 ;
+    rdfs:label "Nickel concentration"@en ;
+    obo:IAO_0000115 "Nickel concentration is the mass concentration of dissolved and particulate nickel in a water stream."@en .
+
+wf:ZincConcentration a qudt:QuantityKind, sosa:ObservableProperty ;
+    wf:broaderKind quantitykind:MassConcentration ;
+    qudt:hasDimensionVector qkdv:A0E0L-3I0M1H0T0D0 ;
+    wf:quantifies obo:CHEBI_27363 ;
+    rdfs:label "Zinc concentration"@en ;
+    obo:IAO_0000115 "Zinc concentration is the mass concentration of dissolved and particulate zinc in a water stream."@en .
+
+wf:AluminiumConcentration a qudt:QuantityKind, sosa:ObservableProperty ;
+    wf:broaderKind quantitykind:MassConcentration ;
+    qudt:hasDimensionVector qkdv:A0E0L-3I0M1H0T0D0 ;
+    wf:quantifies obo:CHEBI_28984 ;
+    rdfs:label "Aluminium concentration"@en ;
+    obo:IAO_0000115 "Aluminium concentration is the mass concentration of dissolved and particulate aluminium in a water stream."@en ;
+    rdfs:comment "In a coagulated water this is partly residual coagulant, which is why it is monitored downstream of dosing as well as at the intake."@en .
+
+wf:ArsenicConcentration a qudt:QuantityKind, sosa:ObservableProperty ;
+    wf:broaderKind quantitykind:MassConcentration ;
+    qudt:hasDimensionVector qkdv:A0E0L-3I0M1H0T0D0 ;
+    wf:quantifies obo:CHEBI_27563 ;
+    rdfs:label "Arsenic concentration"@en ;
+    obo:IAO_0000115 "Arsenic concentration is the mass concentration of dissolved and particulate arsenic in a water stream."@en .
+
+wf:AntimonyConcentration a qudt:QuantityKind, sosa:ObservableProperty ;
+    wf:broaderKind quantitykind:MassConcentration ;
+    qudt:hasDimensionVector qkdv:A0E0L-3I0M1H0T0D0 ;
+    wf:quantifies obo:CHEBI_30513 ;
+    rdfs:label "Antimony concentration"@en ;
+    obo:IAO_0000115 "Antimony concentration is the mass concentration of dissolved and particulate antimony in a water stream."@en .
+
+wf:SeleniumConcentration a qudt:QuantityKind, sosa:ObservableProperty ;
+    wf:broaderKind quantitykind:MassConcentration ;
+    qudt:hasDimensionVector qkdv:A0E0L-3I0M1H0T0D0 ;
+    wf:quantifies obo:CHEBI_27568 ;
+    rdfs:label "Selenium concentration"@en ;
+    obo:IAO_0000115 "Selenium concentration is the mass concentration of dissolved and particulate selenium in a water stream."@en .
+
+wf:BoronConcentration a qudt:QuantityKind, sosa:ObservableProperty ;
+    wf:broaderKind quantitykind:MassConcentration ;
+    qudt:hasDimensionVector qkdv:A0E0L-3I0M1H0T0D0 ;
+    wf:quantifies obo:CHEBI_27560 ;
+    rdfs:label "Boron concentration"@en ;
+    obo:IAO_0000115 "Boron concentration is the mass concentration of dissolved boron in a water stream."@en .
+
+wf:BariumConcentration a qudt:QuantityKind, sosa:ObservableProperty ;
+    wf:broaderKind quantitykind:MassConcentration ;
+    qudt:hasDimensionVector qkdv:A0E0L-3I0M1H0T0D0 ;
+    wf:quantifies obo:CHEBI_32594 ;
+    rdfs:label "Barium concentration"@en ;
+    obo:IAO_0000115 "Barium concentration is the mass concentration of dissolved and particulate barium in a water stream."@en .
+
+wf:IronConcentration a qudt:QuantityKind, sosa:ObservableProperty ;
+    wf:broaderKind quantitykind:MassConcentration ;
+    qudt:hasDimensionVector qkdv:A0E0L-3I0M1H0T0D0 ;
+    wf:quantifies obo:CHEBI_18248 ;
+    rdfs:label "Iron concentration"@en ;
+    obo:IAO_0000115 "Iron concentration is the mass concentration of dissolved and particulate iron in a water stream."@en .
+
+wf:ManganeseConcentration a qudt:QuantityKind, sosa:ObservableProperty ;
+    wf:broaderKind quantitykind:MassConcentration ;
+    qudt:hasDimensionVector qkdv:A0E0L-3I0M1H0T0D0 ;
+    wf:quantifies obo:CHEBI_18291 ;
+    rdfs:label "Manganese concentration"@en ;
+    obo:IAO_0000115 "Manganese concentration is the mass concentration of dissolved and particulate manganese in a water stream."@en .
+
+wf:ChlorideConcentration a qudt:QuantityKind, sosa:ObservableProperty ;
+    wf:broaderKind quantitykind:MassConcentration ;
+    qudt:hasDimensionVector qkdv:A0E0L-3I0M1H0T0D0 ;
+    wf:quantifies obo:CHEBI_17996 ;
+    rdfs:label "Chloride concentration"@en ;
+    obo:IAO_0000115 "Chloride concentration is the mass concentration of chloride in a water stream."@en .
+
+wf:SulfateConcentration a qudt:QuantityKind, sosa:ObservableProperty ;
+    wf:broaderKind quantitykind:MassConcentration ;
+    qudt:hasDimensionVector qkdv:A0E0L-3I0M1H0T0D0 ;
+    wf:quantifies obo:CHEBI_16189 ;
+    rdfs:label "Sulfate concentration"@en ;
+    obo:IAO_0000115 "Sulfate concentration is the mass concentration of sulfate in a water stream."@en .
+
+wf:FluorideConcentration a qudt:QuantityKind, sosa:ObservableProperty ;
+    wf:broaderKind quantitykind:MassConcentration ;
+    qudt:hasDimensionVector qkdv:A0E0L-3I0M1H0T0D0 ;
+    wf:quantifies obo:CHEBI_17051 ;
+    rdfs:label "Fluoride concentration"@en ;
+    obo:IAO_0000115 "Fluoride concentration is the mass concentration of fluoride in a water stream."@en .
+
+wf:NitriteNitrogenConcentration a qudt:QuantityKind, sosa:ObservableProperty ;
+    wf:broaderKind quantitykind:MassConcentration ;
+    qudt:hasDimensionVector qkdv:A0E0L-3I0M1H0T0D0 ;
+    wf:quantifies obo:CHEBI_16301 ;
+    rdfs:label "Nitrite nitrogen concentration (as N)"@en ;
+    obo:IAO_0000115 "Nitrite nitrogen concentration is the mass concentration of nitrite in a water stream, expressed as nitrogen."@en .
+
+wf:CyanideConcentration a qudt:QuantityKind, sosa:ObservableProperty ;
+    wf:broaderKind quantitykind:MassConcentration ;
+    qudt:hasDimensionVector qkdv:A0E0L-3I0M1H0T0D0 ;
+    wf:quantifies obo:CHEBI_17514 ;
+    rdfs:label "Cyanide concentration"@en ;
+    obo:IAO_0000115 "Cyanide concentration is the mass concentration of free and complexed cyanide in a water stream."@en .
+
+wf:SodiumConcentration a qudt:QuantityKind, sosa:ObservableProperty ;
+    wf:broaderKind quantitykind:MassConcentration ;
+    qudt:hasDimensionVector qkdv:A0E0L-3I0M1H0T0D0 ;
+    wf:quantifies obo:CHEBI_26708 ;
+    rdfs:label "Sodium concentration"@en ;
+    obo:IAO_0000115 "Sodium concentration is the mass concentration of dissolved sodium in a water stream."@en .
+
+wf:CalciumConcentration a qudt:QuantityKind, sosa:ObservableProperty ;
+    wf:broaderKind quantitykind:MassConcentration ;
+    qudt:hasDimensionVector qkdv:A0E0L-3I0M1H0T0D0 ;
+    wf:quantifies obo:CHEBI_22984 ;
+    rdfs:label "Calcium concentration"@en ;
+    obo:IAO_0000115 "Calcium concentration is the mass concentration of dissolved calcium in a water stream."@en .
+
+wf:MagnesiumConcentration a qudt:QuantityKind, sosa:ObservableProperty ;
+    wf:broaderKind quantitykind:MassConcentration ;
+    qudt:hasDimensionVector qkdv:A0E0L-3I0M1H0T0D0 ;
+    wf:quantifies obo:CHEBI_25107 ;
+    rdfs:label "Magnesium concentration"@en ;
+    obo:IAO_0000115 "Magnesium concentration is the mass concentration of dissolved magnesium in a water stream."@en .
+
+wf:PotassiumConcentration a qudt:QuantityKind, sosa:ObservableProperty ;
+    wf:broaderKind quantitykind:MassConcentration ;
+    qudt:hasDimensionVector qkdv:A0E0L-3I0M1H0T0D0 ;
+    wf:quantifies obo:CHEBI_26216 ;
+    rdfs:label "Potassium concentration"@en ;
+    obo:IAO_0000115 "Potassium concentration is the mass concentration of dissolved potassium in a water stream."@en .
+
+wf:PhosphatePhosphorusConcentration a qudt:QuantityKind, sosa:ObservableProperty ;
+    wf:broaderKind quantitykind:MassConcentration ;
+    qudt:hasDimensionVector qkdv:A0E0L-3I0M1H0T0D0 ;
+    wf:quantifies obo:CHEBI_26020 ;
+    rdfs:label "Phosphate phosphorus concentration (as P)"@en ;
+    obo:IAO_0000115 "Phosphate phosphorus concentration is the mass concentration of orthophosphate in a water stream, expressed as phosphorus."@en .
+
+wf:BenzeneConcentration a qudt:QuantityKind, sosa:ObservableProperty ;
+    wf:broaderKind quantitykind:MassConcentration ;
+    qudt:hasDimensionVector qkdv:A0E0L-3I0M1H0T0D0 ;
+    wf:quantifies obo:CHEBI_16716 ;
+    rdfs:label "Benzene concentration"@en ;
+    obo:IAO_0000115 "Benzene concentration is the mass concentration of benzene in a water stream."@en .
+
+wf:TolueneConcentration a qudt:QuantityKind, sosa:ObservableProperty ;
+    wf:broaderKind quantitykind:MassConcentration ;
+    qudt:hasDimensionVector qkdv:A0E0L-3I0M1H0T0D0 ;
+    wf:quantifies obo:CHEBI_17578 ;
+    rdfs:label "Toluene concentration"@en ;
+    obo:IAO_0000115 "Toluene concentration is the mass concentration of toluene in a water stream."@en .
+
+wf:PolycyclicAromaticHydrocarbonConcentration a qudt:QuantityKind, sosa:ObservableProperty ;
+    wf:broaderKind quantitykind:MassConcentration ;
+    qudt:hasDimensionVector qkdv:A0E0L-3I0M1H0T0D0 ;
+    wf:quantifies obo:CHEBI_33848 ;
+    rdfs:label "Polycyclic aromatic hydrocarbon concentration"@en ;
+    obo:IAO_0000115 "Polycyclic aromatic hydrocarbon concentration is the mass concentration of polycyclic arenes in a water stream, summed over the congeners a directive names."@en .
+
+wf:TrichloroetheneConcentration a qudt:QuantityKind, sosa:ObservableProperty ;
+    wf:broaderKind quantitykind:MassConcentration ;
+    qudt:hasDimensionVector qkdv:A0E0L-3I0M1H0T0D0 ;
+    wf:quantifies obo:CHEBI_16602 ;
+    rdfs:label "Trichloroethene concentration"@en ;
+    obo:IAO_0000115 "Trichloroethene concentration is the mass concentration of trichloroethene in a water stream."@en .
+
+wf:TetrachloroetheneConcentration a qudt:QuantityKind, sosa:ObservableProperty ;
+    wf:broaderKind quantitykind:MassConcentration ;
+    qudt:hasDimensionVector qkdv:A0E0L-3I0M1H0T0D0 ;
+    wf:quantifies obo:CHEBI_17300 ;
+    rdfs:label "Tetrachloroethene concentration"@en ;
+    obo:IAO_0000115 "Tetrachloroethene concentration is the mass concentration of tetrachloroethene in a water stream."@en .
+
+wf:PolychlorinatedBiphenylConcentration a qudt:QuantityKind, sosa:ObservableProperty ;
+    wf:broaderKind quantitykind:MassConcentration ;
+    qudt:hasDimensionVector qkdv:A0E0L-3I0M1H0T0D0 ;
+    wf:quantifies obo:CHEBI_53156 ;
+    rdfs:label "Polychlorinated biphenyl concentration"@en ;
+    obo:IAO_0000115 "Polychlorinated biphenyl concentration is the mass concentration of polychlorobiphenyls in a water stream, summed over the congeners a directive names."@en .
+
+wf:NonylphenolConcentration a qudt:QuantityKind, sosa:ObservableProperty ;
+    wf:broaderKind quantitykind:MassConcentration ;
+    qudt:hasDimensionVector qkdv:A0E0L-3I0M1H0T0D0 ;
+    wf:quantifies obo:CHEBI_34440 ;
+    rdfs:label "Nonylphenol concentration"@en ;
+    obo:IAO_0000115 "Nonylphenol concentration is the mass concentration of 4-nonylphenol in a water stream."@en .
+
+wf:SurfactantConcentration a qudt:QuantityKind, sosa:ObservableProperty ;
+    wf:broaderKind quantitykind:MassConcentration ;
+    qudt:hasDimensionVector qkdv:A0E0L-3I0M1H0T0D0 ;
+    wf:quantifies obo:CHEBI_35195 ;
+    rdfs:label "Surfactant concentration"@en ;
+    obo:IAO_0000115 "Surfactant concentration is the mass concentration of surface-active agents in a water stream."@en .
+
+wf:PesticideConcentration a qudt:QuantityKind, sosa:ObservableProperty ;
+    wf:broaderKind quantitykind:MassConcentration ;
+    qudt:hasDimensionVector qkdv:A0E0L-3I0M1H0T0D0 ;
+    wf:quantifies obo:CHEBI_25944 ;
+    rdfs:label "Pesticide concentration"@en ;
+    obo:IAO_0000115 "Pesticide concentration is the mass concentration of a pesticide, or of a named sum of pesticides, in a water stream."@en .
+
+wf:IbuprofenConcentration a qudt:QuantityKind, sosa:ObservableProperty ;
+    wf:broaderKind quantitykind:MassConcentration ;
+    qudt:hasDimensionVector qkdv:A0E0L-3I0M1H0T0D0 ;
+    wf:quantifies obo:CHEBI_5855 ;
+    rdfs:label "Ibuprofen concentration"@en ;
+    obo:IAO_0000115 "Ibuprofen concentration is the mass concentration of ibuprofen in a water stream."@en .
+
+wf:DiclofenacConcentration a qudt:QuantityKind, sosa:ObservableProperty ;
+    wf:broaderKind quantitykind:MassConcentration ;
+    qudt:hasDimensionVector qkdv:A0E0L-3I0M1H0T0D0 ;
+    wf:quantifies obo:CHEBI_47381 ;
+    rdfs:label "Diclofenac concentration"@en ;
+    obo:IAO_0000115 "Diclofenac concentration is the mass concentration of diclofenac in a water stream."@en .
+
+wf:NaproxenConcentration a qudt:QuantityKind, sosa:ObservableProperty ;
+    wf:broaderKind quantitykind:MassConcentration ;
+    qudt:hasDimensionVector qkdv:A0E0L-3I0M1H0T0D0 ;
+    wf:quantifies obo:CHEBI_7476 ;
+    rdfs:label "Naproxen concentration"@en ;
+    obo:IAO_0000115 "Naproxen concentration is the mass concentration of naproxen in a water stream."@en .
+
+wf:CarbamazepineConcentration a qudt:QuantityKind, sosa:ObservableProperty ;
+    wf:broaderKind quantitykind:MassConcentration ;
+    qudt:hasDimensionVector qkdv:A0E0L-3I0M1H0T0D0 ;
+    wf:quantifies obo:CHEBI_3387 ;
+    rdfs:label "Carbamazepine concentration"@en ;
+    obo:IAO_0000115 "Carbamazepine concentration is the mass concentration of carbamazepine in a water stream."@en .
+
+wf:SulfamethoxazoleConcentration a qudt:QuantityKind, sosa:ObservableProperty ;
+    wf:broaderKind quantitykind:MassConcentration ;
+    qudt:hasDimensionVector qkdv:A0E0L-3I0M1H0T0D0 ;
+    wf:quantifies obo:CHEBI_9332 ;
+    rdfs:label "Sulfamethoxazole concentration"@en ;
+    obo:IAO_0000115 "Sulfamethoxazole concentration is the mass concentration of sulfamethoxazole in a water stream."@en .
+
+wf:EstroneConcentration a qudt:QuantityKind, sosa:ObservableProperty ;
+    wf:broaderKind quantitykind:MassConcentration ;
+    qudt:hasDimensionVector qkdv:A0E0L-3I0M1H0T0D0 ;
+    wf:quantifies obo:CHEBI_17263 ;
+    rdfs:label "Estrone concentration"@en ;
+    obo:IAO_0000115 "Estrone concentration is the mass concentration of estrone in a water stream."@en .
+
+wf:EstradiolConcentration a qudt:QuantityKind, sosa:ObservableProperty ;
+    wf:broaderKind quantitykind:MassConcentration ;
+    qudt:hasDimensionVector qkdv:A0E0L-3I0M1H0T0D0 ;
+    wf:quantifies obo:CHEBI_16469 ;
+    rdfs:label "17β-estradiol concentration"@en ;
+    obo:IAO_0000115 "17β-estradiol concentration is the mass concentration of 17β-estradiol in a water stream."@en .
+
+wf:CaffeineConcentration a qudt:QuantityKind, sosa:ObservableProperty ;
+    wf:broaderKind quantitykind:MassConcentration ;
+    qudt:hasDimensionVector qkdv:A0E0L-3I0M1H0T0D0 ;
+    wf:quantifies obo:CHEBI_27732 ;
+    rdfs:label "Caffeine concentration"@en ;
+    obo:IAO_0000115 "Caffeine concentration is the mass concentration of caffeine in a water stream."@en .
+
+wf:TotalOrganicCarbonConcentration a qudt:QuantityKind, sosa:ObservableProperty ;
+    wf:broaderKind quantitykind:MassConcentration ;
+    qudt:hasDimensionVector qkdv:A0E0L-3I0M1H0T0D0 ;
+    wf:quantifies obo:ENVO_01000155 ;
+    rdfs:label "Total organic carbon concentration (as C)"@en ;
+    obo:IAO_0000115 "Total organic carbon concentration is the mass concentration of dissolved and particulate organic material in a water stream, expressed as carbon."@en .
+
+wf:DissolvedOrganicCarbonConcentration a qudt:QuantityKind, sosa:ObservableProperty ;
+    wf:broaderKind wf:TotalOrganicCarbonConcentration ;
+    qudt:hasDimensionVector qkdv:A0E0L-3I0M1H0T0D0 ;
+    wf:quantifies obo:ENVO_01000155 ;
+    rdfs:label "Dissolved organic carbon concentration (as C)"@en ;
+    obo:IAO_0000115 "Dissolved organic carbon concentration is the total organic carbon concentration of the fraction of a water stream passing a 0.45 µm filter."@en .
+
+## ─────────────────────────────────────────────────────────────────────────
+## Parameters, 2 — microbiological counts
+## ─────────────────────────────────────────────────────────────────────────
+##
+## Number densities, not mass concentrations: a plate count reports colonies per
+## volume, and no mass is weighed. Quoted per 100 mL in every directive, which is
+## a unit of volume — the kind is the same.
+
+wf:EscherichiaColiCount a qudt:QuantityKind, sosa:ObservableProperty ;
+    wf:broaderKind quantitykind:NumberDensity ;
+    qudt:hasDimensionVector qkdv:A0E0L-3I0M0H0T0D0 ;
+    wf:quantifies obo:NCBITaxon_562 ;
+    rdfs:label "Escherichia coli count"@en ;
+    obo:IAO_0000115 "Escherichia coli count is the number density of culturable Escherichia coli in a water stream."@en .
+
+wf:IntestinalEnterococciCount a qudt:QuantityKind, sosa:ObservableProperty ;
+    wf:broaderKind quantitykind:NumberDensity ;
+    qudt:hasDimensionVector qkdv:A0E0L-3I0M0H0T0D0 ;
+    wf:quantifies obo:NCBITaxon_1350 ;
+    rdfs:label "Intestinal enterococci count"@en ;
+    obo:IAO_0000115 "Intestinal enterococci count is the number density of culturable enterococci in a water stream."@en .
+
+wf:ClostridiumPerfringensCount a qudt:QuantityKind, sosa:ObservableProperty ;
+    wf:broaderKind quantitykind:NumberDensity ;
+    qudt:hasDimensionVector qkdv:A0E0L-3I0M0H0T0D0 ;
+    wf:quantifies obo:NCBITaxon_1502 ;
+    rdfs:label "Clostridium perfringens count"@en ;
+    obo:IAO_0000115 "Clostridium perfringens count is the number density of Clostridium perfringens spores in a water stream."@en .
+
+wf:LegionellaCount a qudt:QuantityKind, sosa:ObservableProperty ;
+    wf:broaderKind quantitykind:NumberDensity ;
+    qudt:hasDimensionVector qkdv:A0E0L-3I0M0H0T0D0 ;
+    wf:quantifies obo:NCBITaxon_446 ;
+    rdfs:label "Legionella pneumophila count"@en ;
+    obo:IAO_0000115 "Legionella pneumophila count is the number density of culturable Legionella pneumophila in a water stream."@en .
+
+wf:CryptosporidiumCount a qudt:QuantityKind, sosa:ObservableProperty ;
+    wf:broaderKind quantitykind:NumberDensity ;
+    qudt:hasDimensionVector qkdv:A0E0L-3I0M0H0T0D0 ;
+    wf:quantifies obo:NCBITaxon_5806 ;
+    rdfs:label "Cryptosporidium count"@en ;
+    obo:IAO_0000115 "Cryptosporidium count is the number density of Cryptosporidium oocysts in a water stream."@en .
+
+wf:SalmonellaCount a qudt:QuantityKind, sosa:ObservableProperty ;
+    wf:broaderKind quantitykind:NumberDensity ;
+    qudt:hasDimensionVector qkdv:A0E0L-3I0M0H0T0D0 ;
+    wf:quantifies obo:NCBITaxon_590 ;
+    rdfs:label "Salmonella count"@en ;
+    obo:IAO_0000115 "Salmonella count is the number density of culturable Salmonella in a water stream."@en .
+
+## ─────────────────────────────────────────────────────────────────────────
+## Parameters, 3 — aggregates
+## ─────────────────────────────────────────────────────────────────────────
+##
+## Each is defined by the method that produces it rather than by a substance, so
+## none carries wf:quantifies. The "as O₂ / as CaCO₃ / as Pt" basis is in the
+## label and the definition: the unit cannot say it, and mg/L of an alkalinity as
+## CaCO₃ and as HCO₃⁻ differ by a factor of 1.22.
+
+wf:BiochemicalOxygenDemandConcentration a qudt:QuantityKind, sosa:ObservableProperty ;
+    wf:broaderKind quantitykind:MassConcentration ;
+    qudt:hasDimensionVector qkdv:A0E0L-3I0M1H0T0D0 ;
+    rdfs:label "Biochemical oxygen demand concentration (as O₂, 5 d)"@en ;
+    obo:IAO_0000115 "Biochemical oxygen demand concentration is the mass concentration of oxygen consumed by micro-organisms oxidizing a water stream's organic matter over five days at 20 °C."@en .
+
+wf:PermanganateOxidability a qudt:QuantityKind, sosa:ObservableProperty ;
+    wf:broaderKind quantitykind:MassConcentration ;
+    qudt:hasDimensionVector qkdv:A0E0L-3I0M1H0T0D0 ;
+    rdfs:label "Permanganate oxidability (as O₂)"@en ;
+    obo:IAO_0000115 "Permanganate oxidability is the mass concentration of oxygen equivalent to the permanganate a water stream consumes under standard conditions."@en .
+
+wf:TotalNitrogenConcentration a qudt:QuantityKind, sosa:ObservableProperty ;
+    wf:broaderKind quantitykind:MassConcentration ;
+    qudt:hasDimensionVector qkdv:A0E0L-3I0M1H0T0D0 ;
+    rdfs:label "Total nitrogen concentration (as N)"@en ;
+    obo:IAO_0000115 "Total nitrogen concentration is the mass concentration of nitrogen in a water stream, summed over its organic and inorganic forms."@en .
+
+wf:TotalPhosphorusConcentration a qudt:QuantityKind, sosa:ObservableProperty ;
+    wf:broaderKind quantitykind:MassConcentration ;
+    qudt:hasDimensionVector qkdv:A0E0L-3I0M1H0T0D0 ;
+    rdfs:label "Total phosphorus concentration (as P)"@en ;
+    obo:IAO_0000115 "Total phosphorus concentration is the mass concentration of phosphorus in a water stream, summed over its dissolved and particulate forms."@en .
+
+wf:Alkalinity a qudt:QuantityKind, sosa:ObservableProperty ;
+    wf:broaderKind quantitykind:MassConcentration ;
+    qudt:hasDimensionVector qkdv:A0E0L-3I0M1H0T0D0 ;
+    rdfs:label "Total alkalinity (as CaCO₃)"@en ;
+    obo:IAO_0000115 "Total alkalinity is the mass concentration of calcium carbonate equivalent to a water stream's capacity to neutralize acid to a defined end point."@en .
+
+wf:TotalHardness a qudt:QuantityKind, sosa:ObservableProperty ;
+    wf:broaderKind quantitykind:MassConcentration ;
+    qudt:hasDimensionVector qkdv:A0E0L-3I0M1H0T0D0 ;
+    rdfs:label "Total hardness (as CaCO₃)"@en ;
+    obo:IAO_0000115 "Total hardness is the mass concentration of calcium carbonate equivalent to the calcium and magnesium dissolved in a water stream."@en .
+
+wf:TotalDissolvedSolidsConcentration a qudt:QuantityKind, sosa:ObservableProperty ;
+    wf:broaderKind quantitykind:MassConcentration ;
+    qudt:hasDimensionVector qkdv:A0E0L-3I0M1H0T0D0 ;
+    rdfs:label "Total dissolved solids concentration"@en ;
+    obo:IAO_0000115 "Total dissolved solids concentration is the mass concentration of the residue left when the filtrate of a water stream is evaporated to dryness."@en .
+
+wf:VolatileSuspendedSolidsConcentration a qudt:QuantityKind, sosa:ObservableProperty ;
+    wf:broaderKind wf:TotalSuspendedSolidsConcentration ;
+    qudt:hasDimensionVector qkdv:A0E0L-3I0M1H0T0D0 ;
+    rdfs:label "Volatile suspended solids concentration"@en ;
+    obo:IAO_0000115 "Volatile suspended solids concentration is the total suspended solids concentration of the fraction lost on ignition at 550 °C, taken as the biomass and organic share of the solids."@en .
+
+wf:TrueColour a qudt:QuantityKind, sosa:ObservableProperty ;
+    wf:broaderKind quantitykind:MassConcentration ;
+    qudt:hasDimensionVector qkdv:A0E0L-3I0M1H0T0D0 ;
+    rdfs:label "True colour (as Pt)"@en ;
+    obo:IAO_0000115 "True colour is the mass concentration of platinum, in a platinum-cobalt standard, whose colour matches that of a filtered water stream."@en .
+
+wf:ThresholdOdourNumber a qudt:QuantityKind, sosa:ObservableProperty ;
+    wf:broaderKind quantitykind:DimensionlessRatio ;
+    qudt:hasDimensionVector qkdv:A0E0L0I0M0H0T0D1 ;
+    rdfs:label "Threshold odour number"@en ;
+    obo:IAO_0000115 "Threshold odour number is the dilution ratio at which the odour of a water stream ceases to be detectable to a panel."@en .
+
+wf:ThresholdTasteNumber a qudt:QuantityKind, sosa:ObservableProperty ;
+    wf:broaderKind quantitykind:DimensionlessRatio ;
+    qudt:hasDimensionVector qkdv:A0E0L0I0M0H0T0D1 ;
+    rdfs:label "Threshold taste number"@en ;
+    obo:IAO_0000115 "Threshold taste number is the dilution ratio at which the taste of a water stream ceases to be detectable to a panel."@en .
+
+## ─────────────────────────────────────────────────────────────────────────
+## The substance behind the parameters bridges/sensing.ttl already mints.
+## ─────────────────────────────────────────────────────────────────────────
+
+wf:AmmoniumNitrogenConcentration wf:quantifies obo:CHEBI_28938 .
+wf:NitrateNitrogenConcentration  wf:quantifies obo:CHEBI_17632 .
+wf:TotalSuspendedSolidsConcentration wf:quantifies wf:SuspendedSolids .

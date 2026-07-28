@@ -16,10 +16,11 @@
     dc:creator "Jean-David Therrien" ;
     rdfs:comment """The world side of a treatment train: the physical devices, what they are for, what they do to a stream, where they connect, and what flows between them. core/model.ttl says what a unit's model looks like; this module says what the unit *is*.
 
-Three orthogonal axes, deliberately not collapsed into one hierarchy:
+Four orthogonal axes, deliberately not collapsed into one hierarchy:
   objective  — wf:TreatmentFunction, the job (solids removal, disinfection…). This is the interchangeability axis: units bearing the same function are swap candidates.
   mechanism  — the process kinds of core/process.ttl (separation, mass transfer, conversion, hydraulic transport), the effect on the stream.
   device     — a flat set of named classes under wf:ProcessUnit, each axiomatized with the function it bears and the process it enacts.
+  stage      — wf:TreatmentStage, where in the train a unit sits (preliminary, primary, secondary, tertiary, sludge line). A role and not a device kind: the same clarifier is primary in one plant and secondary in another, so it is borne rather than instantiated.
 Groupings such as "every solids-removal unit" are then reasoner output, not a branch someone had to choose. A single-inheritance carve would have had to pick one axis and lose the other two.
 
 Drinking-water and wastewater units live in one module: the devices are largely the same and the differences are which trains they appear in, carried as the lightweight wf:applicability tag rather than as two parallel taxonomies. Sources: Metcalf & Eddy 5th ed. (wastewater) and Crittenden, MWH's Water Treatment (drinking water), distilled in docs/design notes/treatment_processes_{ww,dw}.yaml."""@en .
@@ -29,6 +30,7 @@ Drinking-water and wastewater units live in one module: the devices are largely 
 ## is its own closure when read standalone — so each declares its own.
 dc:title a owl:AnnotationProperty .
 dc:creator a owl:AnnotationProperty .
+dc:source a owl:AnnotationProperty .
 skos:closeMatch a owl:AnnotationProperty .
 
 ## ─────────────────────────────────────────────────────────────────────────
@@ -47,6 +49,10 @@ obo:BFO_0000024 a owl:Class ; rdfs:subClassOf obo:BFO_0000040 ; rdfs:label "fiat
     rdfs:isDefinedBy <http://purl.obolibrary.org/obo/bfo.owl> .
 obo:BFO_0000034 a owl:Class ; rdfs:label "function"@en ;
     rdfs:isDefinedBy <http://purl.obolibrary.org/obo/bfo.owl> .
+obo:BFO_0000017 a owl:Class ; rdfs:label "realizable entity"@en ;
+    rdfs:isDefinedBy <http://purl.obolibrary.org/obo/bfo.owl> .
+obo:BFO_0000023 a owl:Class ; rdfs:subClassOf obo:BFO_0000017 ; rdfs:label "role"@en ;
+    rdfs:isDefinedBy <http://purl.obolibrary.org/obo/bfo.owl> .
 obo:BFO_0000015 a owl:Class ; rdfs:label "process"@en ;
     rdfs:isDefinedBy <http://purl.obolibrary.org/obo/bfo.owl> .
 
@@ -59,6 +65,8 @@ obo:BFO_0000054 a owl:ObjectProperty ; rdfs:label "realized in"@en ;
     rdfs:isDefinedBy <http://purl.obolibrary.org/obo/bfo.owl> .
 obo:BFO_0000057 a owl:ObjectProperty ; rdfs:label "has participant"@en ;
     rdfs:isDefinedBy <http://purl.obolibrary.org/obo/bfo.owl> .
+obo:BFO_0000196 a owl:ObjectProperty ; rdfs:label "bearer of"@en ;
+    rdfs:isDefinedBy <http://purl.obolibrary.org/obo/bfo/2020/bfo-core.owl> .
 
 ## Tag for which kind of plant a device shows up in. An annotation, not a class
 ## axiom: "usually seen in drinking-water trains" is editorial guidance about
@@ -238,6 +246,69 @@ wf:UVReactor a owl:Class ; rdfs:subClassOf wf:ProcessUnit ;
     wf:applicability "wastewater", "drinking water" ;
     rdfs:label "UV reactor"@en ;
     obo:IAO_0000115 "A UV reactor is a process unit that inactivates pathogens in a water stream by exposing it to ultraviolet irradiation at a design dose."@en .
+
+wf:Screen a owl:Class ; rdfs:subClassOf wf:ProcessUnit ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty wf:hasFunction ;
+        owl:someValuesFrom wf:SolidsRemovalFunction ] ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty wf:enacts ;
+        owl:someValuesFrom wf:SeparationProcess ] ;
+    wf:applicability "wastewater", "drinking water" ;
+    rdfs:label "Screen"@en ;
+    obo:IAO_0000115 "A screen is a process unit that retains the solids of a water stream too large to pass a bar rack or perforated surface, and that is raked or otherwise cleared of them."@en .
+
+wf:GritChamber a owl:Class ; rdfs:subClassOf wf:ProcessUnit ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty wf:hasFunction ;
+        owl:someValuesFrom wf:SolidsRemovalFunction ] ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty wf:enacts ;
+        owl:someValuesFrom wf:SedimentationProcess ] ;
+    wf:applicability "wastewater" ;
+    rdfs:label "Grit chamber"@en ;
+    obo:IAO_0000115 "A grit chamber is a process unit that settles out the dense inorganic particles of a wastewater stream — sand, gravel, eggshell — at a controlled velocity that keeps the lighter organic solids in suspension."@en .
+
+## ─────────────────────────────────────────────────────────────────────────
+## Axis 4 — Stages. Where in a train a unit sits. Roles, borne by the unit:
+## a stage is held relative to one plant's sequence and is lost when the same
+## device is rebuilt into another, which is what a BFO role is for.
+## ─────────────────────────────────────────────────────────────────────────
+
+wf:TreatmentStage
+    a owl:Class ;
+    rdfs:subClassOf obo:BFO_0000023 ;                      # role
+    rdfs:label "Treatment stage"@en ;
+    obo:IAO_0000115 "A treatment stage is a role borne by a process unit in virtue of the position it occupies in the sequence of a treatment train."@en .
+
+wf:PreliminaryTreatmentStage a owl:Class ; rdfs:subClassOf wf:TreatmentStage ;
+    rdfs:label "Preliminary treatment stage"@en ;
+    obo:IAO_0000115 "A preliminary treatment stage is a treatment stage held by a unit that removes the gross solids, rags and grit which would damage or foul the units downstream of it."@en .
+
+wf:PrimaryTreatmentStage a owl:Class ; rdfs:subClassOf wf:TreatmentStage ;
+    rdfs:label "Primary treatment stage"@en ;
+    obo:IAO_0000115 "A primary treatment stage is a treatment stage held by a unit that removes settleable and floatable material from a raw stream by physical means, ahead of any biological step."@en .
+
+wf:SecondaryTreatmentStage a owl:Class ; rdfs:subClassOf wf:TreatmentStage ;
+    dc:source <http://data.europa.eu/eli/dir/1991/271/oj> ;
+    rdfs:label "Secondary treatment stage"@en ;
+    obo:IAO_0000115 "A secondary treatment stage is a treatment stage held by a unit that removes dissolved and colloidal organic matter biologically, together with the secondary separation of the biomass this produces."@en ;
+    rdfs:comment "\"Secondary treatment\" is defined in the Urban Waste Water Treatment Directive as an effluent performance standard, not as a position in a pipe: the source names the standard a plant claiming it must meet."@en .
+
+wf:TertiaryTreatmentStage a owl:Class ; rdfs:subClassOf wf:TreatmentStage ;
+    rdfs:label "Tertiary treatment stage"@en ;
+    obo:IAO_0000115 "A tertiary treatment stage is a treatment stage held by a unit that polishes a secondary effluent — removing residual solids, nutrients, micropollutants or pathogens — beyond what the secondary stage achieves."@en .
+
+wf:SludgeLineStage a owl:Class ; rdfs:subClassOf wf:TreatmentStage ;
+    rdfs:label "Sludge line stage"@en ;
+    obo:IAO_0000115 "A sludge line stage is a treatment stage held by a unit that treats the solids drawn off the water line rather than the water itself."@en .
+
+[] a owl:AllDisjointClasses ; owl:members
+   ( wf:PreliminaryTreatmentStage wf:PrimaryTreatmentStage wf:SecondaryTreatmentStage
+     wf:TertiaryTreatmentStage wf:SludgeLineStage ) .
+
+wf:hasStage a owl:ObjectProperty ;
+    rdfs:subPropertyOf obo:BFO_0000196 ;                   # bearer of
+    rdfs:domain wf:ProcessUnit ;
+    rdfs:range wf:TreatmentStage ;
+    rdfs:label "has stage"@en ;
+    rdfs:comment "Relates a process unit to the stage role it holds in the train it is part of. Not functional: a unit may hold one stage in each of two trains it is shared between."@en .
 
 ## ─────────────────────────────────────────────────────────────────────────
 ## Ports — where a unit connects. Fiat parts of the vessel: the nozzle has no

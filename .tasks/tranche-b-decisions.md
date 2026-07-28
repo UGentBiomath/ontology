@@ -140,6 +140,22 @@ fallback the decision already authorised is exactly what the facts point at):
   a datatype property would misrepresent QUDT, and leaving it an annotation property puts the
   number where no reasoner, no SHACL `sh:datatype` and no range check can see it.
 
+**Landed 2026-07-27** in `core/units.ttl`, with one consequence the shape did not anticipate:
+`wf:hasUnit` had to **move** from `core/model.ttl` down to `core/units.ttl`, because value
+nodes need it and `units.ttl` sits below `model.ttl` in the import order. Its
+`rdfs:domain wf:ModelVariable` was **dropped** in the move — with value nodes using the
+property, that domain would infer every value node to be a model variable, and the honest
+domain ("a model variable or a value node") is a union `units.ttl` cannot state without
+reaching up into `model.ttl`. Verified that the guard the domain was not providing anyway
+still holds: adding `wf:hasUnit` to a sewer quality flips cq43 red.
+
+`qudt:QuantityValue` hangs off `obo:IAO_0000030` (information content entity), not off IAO's
+`scalar measurement datum` (IAO:0000032) — whose definition, "composed of two parts, numerals
+and a unit label", is an exact structural match but sits under *measurement* datum. A conduit
+diameter read off a design drawing is a quantity value that no measurement produced. Same
+reason `qudt:QuantityValue` is not declared a subclass of `sosa:Result`: being a result is a
+role a datum plays in one observation, asserted per individual.
+
 **D9 — Skip a sensor device-type taxonomy for now.** What a sensor measures is already
 one triple (`sosa:observes` → a D3 kind). Measurement principle (electrochemical,
 optical, colorimetric) is worth classes — it drives drift, fouling and calibration.

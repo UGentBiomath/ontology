@@ -2,6 +2,8 @@
 @prefix owl:  <http://www.w3.org/2002/07/owl#> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
 @prefix quantitykind: <http://qudt.org/vocab/quantitykind/> .
+@prefix qudt: <http://qudt.org/schema/qudt/> .
+@prefix unit: <http://qudt.org/vocab/unit/> .
 @prefix wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#> .
 
 # Test ABox for domain/sewer.ttl — makes the sewer-network CQs answerable.
@@ -68,3 +70,24 @@ wf:swMh1_invert a wf:NetworkQuality ;
 wf:swMh1_rim a wf:NetworkQuality ;
     obo:BFO_0000197 wf:swMh1 ;
     wf:hasQuantityKind wf:RimElevation .
+
+# Magnitudes. The two quoted in the units a sewer utility actually quotes them
+# in — a diameter in mm, an invert level in m — which is the point of putting
+# the unit on the value node and not on the quality: neither number is wrong,
+# and nothing had to agree on a house unit first. The rim/invert pair is also
+# the case that makes the datum-in-the-kind-name choice pay off: two lengths of
+# the same manhole, in the same unit, distinguished by nothing but their kind.
+wf:swC1_diameter_val a qudt:QuantityValue ;
+    wf:numericValue 400.0 ;
+    wf:hasUnit unit:MilliM .
+wf:swC1_diameter qudt:quantityValue wf:swC1_diameter_val .
+
+wf:swMh1_invert_val a qudt:QuantityValue ;
+    wf:numericValue 12.35 ;
+    wf:hasUnit unit:M .
+wf:swMh1_invert qudt:quantityValue wf:swMh1_invert_val .
+
+wf:swMh1_rim_val a qudt:QuantityValue ;
+    wf:numericValue 14.80 ;
+    wf:hasUnit unit:M .
+wf:swMh1_rim qudt:quantityValue wf:swMh1_rim_val .

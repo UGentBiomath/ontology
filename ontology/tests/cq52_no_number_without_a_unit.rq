@@ -1,0 +1,17 @@
+# cq: "Does any value node carry a bare number, with no unit to read it in?"
+# expect: ask false
+PREFIX qudt: <http://qudt.org/schema/qudt/>
+PREFIX wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# The reason the number and the unit share a node rather than being two
+# properties of the thing measured: separated, one can go missing, and a
+# unitless 400 is indistinguishable from a wrong one. This is the guard that
+# keeps the pair a pair.
+#
+# Stated over qudt:QuantityValue rather than over "anything with a
+# wf:numericValue" because wf:numericValue's domain already makes those the same
+# set — and this way the check still bites if that domain is ever loosened.
+ASK {
+  ?node a qudt:QuantityValue ;
+        wf:numericValue ?value .
+  FILTER NOT EXISTS { ?node wf:hasUnit ?unit }
+}

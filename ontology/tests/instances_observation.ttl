@@ -1,6 +1,8 @@
 @prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix qudt: <http://qudt.org/schema/qudt/> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
 @prefix sosa: <http://www.w3.org/ns/sosa/> .
+@prefix unit: <http://qudt.org/vocab/unit/> .
 @prefix wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#> .
 
 # Test ABox for bridges/observation.ttl — makes the observation + bridge CQs
@@ -24,4 +26,19 @@ wf:Obs_NH_aer
     a sosa:Observation ;
     sosa:hasFeatureOfInterest wf:AerationTankContents ;
     sosa:observedProperty     wf:AmmoniumConcentration ;
-    sosa:madeBySensor         wf:NH4Sensor_1 .
+    sosa:madeBySensor         wf:NH4Sensor_1 ;
+    sosa:hasResult            wf:Obs_NH_aer_result .
+
+# The reading. Both a SOSA result and a QUDT quantity value: the first is the
+# role it plays in this observation, the second is what it is made of. Asserted
+# per individual rather than by subclassing qudt:QuantityValue under sosa:Result
+# — the sewer conduit diameters in instances_sewer.ttl are quantity values that
+# no observation ever produced.
+#
+# In mg/L, while the ASM1 variable it informs (wf:tank1_S_NH) is in g/m³. Same
+# quality, two units, and cq40 already knows how to cross between them: that is
+# the reason the unit rides on this node instead of on wf:S_NH_aer.
+wf:Obs_NH_aer_result
+    a sosa:Result, qudt:QuantityValue ;
+    wf:numericValue 2.4 ;
+    wf:hasUnit unit:MilliGM-PER-L .

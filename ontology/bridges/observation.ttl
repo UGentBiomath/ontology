@@ -79,6 +79,18 @@ sosa:madeBySensor a owl:ObjectProperty ;
     rdfs:label "made by sensor"@en ;
     rdfs:isDefinedBy sosa: .
 
+## What the observation actually read. Its value is a qudt:QuantityValue
+## (core/units.ttl) — number and unit on one node — but qudt:QuantityValue is
+## NOT declared a subclass of sosa:Result: being a result is a role a datum
+## plays in one observation, not something true of every value node. A conduit
+## diameter taken off a design drawing is a quantity value and no observation's
+## result. So a reading is asserted to be both, per individual.
+sosa:hasResult a owl:ObjectProperty ;
+    rdfs:domain sosa:Observation ;
+    rdfs:range sosa:Result ;
+    rdfs:label "has result"@en ;
+    rdfs:isDefinedBy sosa: .
+
 ## Bridge: observation → the model state variable(s) it constrains.
 ## Inferred by property chain, not asserted: an observation targets a feature of
 ## interest, and the state variable is one that feature bears. This is the join

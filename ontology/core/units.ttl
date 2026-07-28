@@ -1,4 +1,5 @@
 @prefix dc:   <http://purl.org/dc/terms/> .
+@prefix obo:  <http://purl.obolibrary.org/obo/> .
 @prefix owl:  <http://www.w3.org/2002/07/owl#> .
 @prefix qkdv: <http://qudt.org/vocab/dimensionvector/> .
 @prefix quantitykind: <http://qudt.org/vocab/quantitykind/> .
@@ -7,6 +8,7 @@
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
 @prefix unit: <http://qudt.org/vocab/unit/> .
 @prefix wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
 
 
 <https://ugentbiomath.github.io/WaterFRAME/ontology/core/units.ttl>
@@ -129,3 +131,71 @@ dc:source a owl:AnnotationProperty .
 
 qudt:symbol a owl:AnnotationProperty ;
     rdfs:isDefinedBy <http://qudt.org/schema/qudt/> .
+
+## ---------------------------------------------------------------------------
+## The value node — how a number gets into the ontology at all
+## ---------------------------------------------------------------------------
+##
+## Before this block the only numeric literals anywhere were wf:compositionValue
+## and wf:mappingFraction: nothing could say "400 millimetres". A number and the
+## unit it is in are one fact, so they travel on one node rather than as two
+## properties of the thing measured. That buys three things at once:
+##
+##   - a quality can carry a magnitude WITHOUT carrying a unit. cq43 forbids a
+##     unit on a quality or a rate, and rightly: the unit belongs to the
+##     representation (ASM1 in g/m³, the sensor in mg/L, one quality). A value
+##     node is a representation, so it is the right place to put one.
+##   - every unit guard already written covers value nodes for free. They use
+##     wf:hasUnit, which is what cq41/cq42/cq43 read.
+##   - repeated readings of one quality are separate nodes, not a collision on a
+##     functional datatype property.
+##
+## Names verified against the real QUDT schema 2026-07-27, after two shipped bugs
+## from guessed QUDT IRIs. qudt:QuantityValue and qudt:quantityValue exist as
+## used here; qudt:unit does NOT exist, and qudt:numericValue is an
+## owl:AnnotationProperty upstream — see wf:numericValue below.
+
+obo:IAO_0000030 a owl:Class ;
+    rdfs:subClassOf obo:BFO_0000031 ;                      # generically dependent continuant
+    rdfs:label "information content entity"@en ;
+    rdfs:isDefinedBy <http://purl.obolibrary.org/obo/iao.owl> .
+
+obo:BFO_0000031 a owl:Class ;
+    rdfs:label "generically dependent continuant"@en ;
+    rdfs:isDefinedBy <http://purl.obolibrary.org/obo/bfo.owl> .
+
+qudt:QuantityValue a owl:Class ;
+    rdfs:subClassOf obo:IAO_0000030 ;                      # information content entity
+    rdfs:label "Quantity value"@en ;
+    rdfs:isDefinedBy <http://qudt.org/schema/qudt/> ;
+    rdfs:comment "A number paired with the unit it is expressed in — 400 mm, 12.35 m, 2.4 mg/L. An information artifact about a quantity, not the quantity itself: the conduit's diameter is a quality of the conduit and exists whether or not anyone wrote it down, while this is what somebody wrote down. IAO's scalar measurement datum (IAO:0000032) is the exact structural match — 'composed of two parts, numerals and a unit label' — but it sits under measurement datum, which asserts the number came out of a measurement. A diameter read off a design drawing did not, so the parent stays the general information content entity; tighten it to IAO:0000032 on the subclass that does record a measurement."@en .
+
+qudt:quantityValue a owl:ObjectProperty ;
+    rdfs:range qudt:QuantityValue ;
+    rdfs:label "quantity value"@en ;
+    rdfs:isDefinedBy <http://qudt.org/schema/qudt/> ;
+    rdfs:comment "Relates something with a magnitude to a value node recording it. Deliberately left without an rdfs:domain, matching QUDT upstream: the subject is a quality in the sewer network, a process profile for a flow, a result in an observation, and a sensor's installation depth — a domain axiom here would either be a union that has to be edited by every new module or, worse, a wrong inference on all of them."@en .
+
+## The number itself. QUDT spells this qudt:numericValue, but declares it an
+## owl:AnnotationProperty — no domain, no range, invisible to reasoners, to
+## sh:datatype and to every range check. Stub-declaring it as a datatype property
+## would misrepresent QUDT; using it as-is would put the one thing this module
+## exists to make checkable where nothing can check it. So the number is native
+## and the rest of the shape is reused.
+wf:numericValue a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:domain qudt:QuantityValue ;
+    rdfs:range xsd:decimal ;
+    rdfs:label "numeric value"@en ;
+    rdfs:comment "The number a value node carries, in the unit that node's wf:hasUnit names. Functional: one node is one reading. xsd:decimal rather than xsd:double because these are reported quantities, not floating-point computations, and 0.1 mg/L should stay 0.1."@en .
+
+## wf:hasUnit lives here rather than in core/model.ttl (where it was first
+## written) because value nodes need it and units.ttl sits below model.ttl in the
+## import order. Its rdfs:domain wf:ModelVariable went with the move: a domain
+## axiom would now infer every value node to be a model variable, and the honest
+## domain — "a model variable or a value node" — is a union units.ttl cannot
+## state without reaching up into model.ttl. The range is what does the work.
+wf:hasUnit
+    a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:range qudt:Unit ;
+    rdfs:label "has unit"@en ;
+    rdfs:comment "Relates a model variable or a value node to the QUDT unit its number is expressed in. The unit sits on the representation, never on the world: ASM1 works in g COD/m³ while the sensor reports mg/L, yet both are about one quality of one bearer. The quantity kind, which is model-independent, sits on the quality instead (wf:hasQuantityKind). cq43 enforces the split."@en .

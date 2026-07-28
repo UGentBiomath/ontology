@@ -1,0 +1,25 @@
+# cq: "What is the diameter of conduit swC1, as a number and a unit?"
+# expect: rows == 1
+PREFIX obo:  <http://purl.obolibrary.org/obo/>
+PREFIX qudt: <http://qudt.org/schema/qudt/>
+PREFIX quantitykind: <http://qudt.org/vocab/quantitykind/>
+PREFIX unit: <http://qudt.org/vocab/unit/>
+PREFIX wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# The question the ontology could not answer at all before the value node: every
+# magnitude in the repo was a composition coefficient or a mapping fraction.
+#
+# The route is the whole design in one path — a bearer, the quality that inheres
+# in it, the kind that says what sort of magnitude it is, and only then the node
+# where the number and its unit sit together. Nothing on the quality itself says
+# "millimetre"; nothing on the value node says "diameter".
+#
+# The FILTER asserts the answer, not the row count. A silently dropped or
+# rewritten value fails the gate here instead of arriving as a plausible number.
+SELECT ?value ?unit WHERE {
+  wf:swC1 ^obo:BFO_0000197 ?quality .                 # inheres in, reversed
+  ?quality wf:hasQuantityKind quantitykind:Diameter ;
+           qudt:quantityValue ?node .
+  ?node wf:numericValue ?value ;
+        wf:hasUnit ?unit .
+  FILTER (?value = 400.0 && ?unit = unit:MilliM)
+}

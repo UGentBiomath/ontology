@@ -1,0 +1,82 @@
+@prefix obo:  <http://purl.obolibrary.org/obo/> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix sh:   <http://www.w3.org/ns/shacl#> .
+@prefix wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+
+## Derivation, not validation. Two sh:SPARQLRules resolve wf:crossingInput —
+## the quantity a dimensional crossing requires — for every value that has to
+## cross. Runs in support/audit.py's derive pass, after OWL-RL, so the rules see
+## quantity kinds materialized through wf:broaderKind.
+
+## ---------------------------------------------------------------------------
+## wf:crossingInput — the measurement a conversion needs, resolved
+## ---------------------------------------------------------------------------
+##
+## A value in ppm that has to be read as mg/L needs a density. Two places it can
+## come from, in this order:
+##
+##   1. a quality of the required kind borne by the same bearer — the density of
+##      *this* water, measured;
+##   2. the crossing's wf:defaultsTo — a stated stand-in under stated conditions.
+##
+## Two rules rather than one OPTIONAL, so a CQ can fail against one branch alone.
+
+wf:CrossingInputMeasuredShape
+    a sh:NodeShape ;
+    sh:targetClass wf:DimensionalCrossing ;
+    rdfs:label "Crossing input, measured"@en ;
+    rdfs:comment "Derives wf:crossingInput from a quality of the required kind borne by the same bearer as the value being crossed."@en ;
+    sh:rule [
+        a sh:SPARQLRule ;
+        sh:prefixes <https://ugentbiomath.github.io/WaterFRAME/ontology/shapes/units-shapes.ttl> ;
+        sh:construct """
+            CONSTRUCT { ?value wf:crossingInput ?input }
+            WHERE {
+              $this wf:crossesFrom          ?fromKind ;
+                    wf:requiresQuantityKind ?requiredKind .
+              ?crossed wf:hasQuantityKind ?fromKind ;
+                       obo:BFO_0000197   ?bearer ;
+                       qudt:quantityValue ?value .
+              ?measured wf:hasQuantityKind ?requiredKind ;
+                        obo:BFO_0000197   ?bearer ;
+                        qudt:quantityValue ?input .
+            }
+        """ ;
+    ] .
+
+wf:CrossingInputDefaultShape
+    a sh:NodeShape ;
+    sh:targetClass wf:DimensionalCrossing ;
+    rdfs:label "Crossing input, default"@en ;
+    rdfs:comment "Derives wf:crossingInput from the crossing's wf:defaultsTo, and only where the bearer has no quality of the required kind."@en ;
+    sh:rule [
+        a sh:SPARQLRule ;
+        sh:prefixes <https://ugentbiomath.github.io/WaterFRAME/ontology/shapes/units-shapes.ttl> ;
+        sh:construct """
+            CONSTRUCT { ?value wf:crossingInput ?input }
+            WHERE {
+              $this wf:crossesFrom          ?fromKind ;
+                    wf:requiresQuantityKind ?requiredKind ;
+                    wf:defaultsTo           ?input .
+              ?crossed wf:hasQuantityKind ?fromKind ;
+                       obo:BFO_0000197   ?bearer ;
+                       qudt:quantityValue ?value .
+              FILTER NOT EXISTS {
+                ?measured wf:hasQuantityKind ?requiredKind ;
+                          obo:BFO_0000197   ?bearer .
+              }
+            }
+        """ ;
+    ] .
+
+## obo:BFO_0000197 (inheres in) rather than the inverse of wf:hasStateVariable,
+## so both ways a quality reaches its bearer are covered; OWL-RL has already
+## folded wf:isStateVariableOf into it by the time these run.
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology/shapes/units-shapes.ttl>
+    a owl:Ontology ;
+    sh:declare [ sh:prefix "wf" ;   sh:namespace "https://ugentbiomath.github.io/WaterFRAME/ontology#"^^xsd:anyURI ] ;
+    sh:declare [ sh:prefix "obo" ;  sh:namespace "http://purl.obolibrary.org/obo/"^^xsd:anyURI ] ;
+    sh:declare [ sh:prefix "qudt" ; sh:namespace "http://qudt.org/schema/qudt/"^^xsd:anyURI ] .

@@ -22,13 +22,22 @@ The PDF is **not** vendored here. It carries a bare copyright notice with no lic
 grant, so it is cited rather than redistributed. A copy is in JD's Zotero library
 (item key `L2LAAKAV`, title "BSM1 spec document").
 
+A second source arrived after the first pass: the **reference implementation from Lund
+University** (Dept of Industrial Electrical Engineering and Automation, by Ulf Jeppsson and
+Christian Rosen) — the Matlab/Simulink + C MEX distribution that produced the Appendix 4 and 5
+results, sitting at `BSM1/` in this working tree. It is the executable authority where the
+document is ambiguous, and it supplied the sensor noise signal, the controller offsets and the
+actuator saturation limits, none of which the specification contains. It is **not committed**:
+20 MB under an academic-use letter with no redistribution grant (see `LICENSES.md`). Only the
+two derived artifacts below are.
+
 The three influent files were supplied by JD. Their names and column order match the
 spec exactly, and `Inf_dry_2006.txt` reproduces the published Influent Quality Index to
 all eight printed digits (see *Verification*), so they are the canonical files. Their
 licence is likewise unstated — the BSM1 distribution publishes them for the express
 purpose of implementing the benchmark, but no terms accompany them.
 
-`LICENSES.md` records both, under *Reference data*.
+`LICENSES.md` records all three, under *Reference data*.
 
 ## Files
 
@@ -38,17 +47,20 @@ purpose of implementing the benchmark, but no terms accompany them.
 | `steady_state.csv` | 13 ASM1 states plus TSS at influent, reactor inlet, reactors 1–5, settler underflow and effluent; TSS per settler layer; flows and derived plant quantities. Open and closed loop |
 | `reference_results.csv` | Published dynamic results over the evaluation window: effluent averages, IQI/EQI, sludge production, energy, OCI, 95th percentiles, violation days/percentages/counts, and closed-loop controller performance. Three weather files × open and closed loop |
 | `Inf_dry_2006.txt`, `Inf_rain_2006.txt`, `Inf_strm_2006.txt` | 14 days of influent at 15-minute resolution, 1345 rows each. Columns `t Si Ss Xi Xs Xbh Xba Xp So Sno Snh Snd Xnd Salk Q`, concentrations in g·m⁻³, flow in m³·d⁻¹, time in days |
+| `sensor_noise.csv.gz` | The two noise channels the default control strategy uses, from the reference implementation's `sensornoise.ascii`: 20161 rows, t = 0…14 d at 1-minute steps, zero-mean unit-variance. Multiply by 2.5% of the sensor's range maximum and add to the lagged signal |
+| `ring_test.csv` | Inter-implementation spread from the 2009 BSM1 ring test — WEST, FORTRAN, Matlab, SIMBA and GPS-X on the same protocol. min/max/mean/range per metric plus the Matlab column on its own, for open loop and for closed loop with both noisy and ideal sensors |
 
-Both CSVs are long-format (`…,metric,value,unit`) so a run's output can be joined
-against them directly.
+The CSVs are long-format and share metric names, so a run's output joins against them
+directly.
 
 ## Conventions
 
 **Settler layers are numbered bottom-up**, m = 1 at the bottom to m = 10 at the top,
-with the feed entering layer 6. This is the spec's own convention (§2.3.3, Tables 7–8)
-and it is what `steady_state.csv` uses. Appendices 4 and 5 print the same layers
-top-down under the heading "Settler internal (1 is top layer)"; those rows have been
-reversed on the way in.
+with the feed entering layer 6. This is the spec's own convention (§2.3.3, Tables 7–8) and
+`parameters.json` and `steady_state.csv` follow it throughout. Both of the other sources
+number top-down: Appendices 4 and 5 print "Settler internal (1 is top layer)", and the
+reference implementation sets `feedlayer = 5` with `nooflayers = 10`. Same tank, reversed
+index; those rows were flipped on the way in.
 
 **Steady-state values come from Appendices 4 and 5**, not from Tables 6–8. The tables
 are the same numbers rounded to three significant figures.
@@ -91,27 +103,70 @@ pins the influent file, the EQI weighting, the evaluation window and the integra
 rule all at once. It is the cheapest end-to-end check available and worth running first
 in any reimplementation.
 
+## What the ring test says about the numeric bar
+
+Five independent implementations run the same protocol in `ring_test.csv`. Their spread is the
+honest tolerance — matching any single column to four digits is not the target.
+
+| Quantity | Spread across implementations |
+|----------|-------------------------------|
+| Effluent quality index (EQI) | 0.8–1.5% |
+| Operational cost index (OCI) | 0.2–2.6%, with one closed-loop rain outlier at 11% |
+| Effluent average concentrations | under 1% for most states; ammonia 2–9% |
+| **Violation counts** | **30–95%** — closed-loop storm total N ranges from 4 to 8 |
+
+Violation counts are not a reproducible target. They are integer counts of threshold crossings
+on a noisy signal, so a fractional difference in the trajectory moves them by whole units. Hold
+the aggregate indices tightly and treat violation counts as order-of-magnitude agreement.
+
+Checking the published Matlab column of `reference_results.csv` against the band it belongs to:
+223 of 252 values land inside. The 29 that do not are not scattered — see the next section.
+
+## Corrections the reference implementation forced
+
+- **KLa₅ saturates at 360 d⁻¹, not 240.** Section 5.1 constrains KLa₅ to 0–10 h⁻¹, but the code
+  that produced the published results uses `KLa5_max = 360`, and the published KLa₅ range
+  exceeds 240. `parameters.json` takes 360 and records the conflict.
+- **The PI controllers carry an output offset** — 144 d⁻¹ for oxygen, 18500 m³·d⁻¹ for nitrate
+  — that the specification never mentions. Without it the controllers start far from setpoint.
+- **The nitrate anti-windup constant is 0.015 d.** Appendix 3's 1.015 d is a typo; the code
+  settles it.
+- **Reactor and settler initial conditions in the code differ from the appendix** in the fifth
+  or sixth significant figure. Both are the same steady state; the CSVs keep the published
+  values.
+
+## The open-loop storm results are stale
+
+For dry weather the two sources agree to the last printed digit — Appendix 4's Matlab column and
+the ring test's Matlab column are the same run. For **open-loop storm** they are not: effluent
+flow still matches to seven digits, so the hydraulics and the influent file are identical, but
+every water-quality number differs by 0.2–6%, and EQI by 2.2% (8197.72 published against 8021.73
+in the ring test). Open-loop rain shows the same effect on three metrics.
+
+The 2009 ring test is the later run and the one five implementations were checked against.
+Where the two disagree, prefer `ring_test.csv`. `reference_results.csv` keeps the published
+Appendix values so the document stays citable, and the `matlab` column of `ring_test.csv`
+carries the newer figure alongside the band.
+
+Closed loop is unaffected: every published closed-loop value sits inside the ring-test band.
+
 ## Gaps
 
-Sourced from the document; the following could not be:
+Sourced from the sources above; the following could not be:
 
-- **`sennoise.asc`** — the 25-column normally-distributed noise signal, 14 days at
-  1-minute sampling, linearly interpolated. The closed-loop dynamic results were
-  produced with it (oxygen sensor on column 1, nitrate on column 2). Without it the
-  published closed-loop numbers are approachable but not exactly reproducible. It is
-  distributed separately by the IWA Task Group.
 - **`First_day.txt`** — the open-loop first-day trajectory at 15-minute resolution,
   offered by the spec as an implementation check. Only the steady state it starts from
   is in the document.
 - **Effluent time series.** Only aggregates over days 7–14 are published; there is no
   reference trajectory to compare against point by point.
-- **Nitrate controller anti-windup time constant.** Appendix 3 prints τt = 1.015 d;
-  Appendix 5 prints Tt = 0.015 d in all three weather runs. `parameters.json` takes
-  0.015 d.
 - **Published rain-weather IQI is wrong.** Both appendices print 52081.3952
   kg poll.units·d⁻¹ for rain — the dry-weather value. The rain file integrates to
   52253.8005. Use the computed value; the effluent quality numbers for rain are
   unaffected.
 - **Published storm-weather IQI is 0.14% off.** 54061.497 published against 54139.400
   computed, under either rectangle convention. Unexplained; too small to be a wrong
-  file, too large to be rounding.
+  file, too large to be rounding. The ring test's storm IQI spans 54061–54139, so both
+  numbers sit inside the implementation spread.
+- **Controller performance rows are excluded from `ring_test.csv`.** The FORTRAN and SIMBA
+  entries implement different controllers (discrete PI at K = 180000 and K = 8000 against the
+  reference K = 10000), so that block measures strategy differences, not implementation spread.

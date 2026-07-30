@@ -72,11 +72,15 @@ import closure or is read by `validate.sh` / `test-cqs.sh`.
 | Source | Lives in | License | Attribution / notes |
 |--------|----------|---------|---------------------|
 | **BSM1 specification** — Pons M.N., Alex J., Benedetti L., Copp J.B., Gernaey K.V., Jeppsson U., Nopens I., Rosen C., Steyer J.P. and Vanrolleghem P.A. (2014) *Benchmark Simulation Model no. 1 (BSM1)*, IWA Task Group on Benchmarking of Control Strategies for WWTPs | `data/bsm1/parameters.json`, `steady_state.csv`, `reference_results.csv` | **None stated** — "Copyright © 2014" plus the ten author names, no licence grant | Parameter values and published results are transcribed with their section and appendix references; the PDF itself is cited, never redistributed. Cite the document in any publication using these numbers. |
+| **BSM1 reference implementation** — Matlab/Simulink + C MEX distribution by Ulf Jeppsson, Christian Rosen and others, Dept of Industrial Electrical Engineering and Automation, Lund University. The models themselves are property of the IWA Task Group | `BSM1/` (**not committed** — see `.gitignore`) | **Academic-use letter, no redistribution grant** — "provided for free in a true academic spirit", 21 May 2009, conditional on feeding back errors, sharing resulting papers, and **acknowledging the Lund work in any publication it influences** | Consulted as the executable authority behind the published results. Two derived artifacts are committed: `data/bsm1/sensor_noise.csv.gz` (two of its 25 noise channels) and `data/bsm1/ring_test.csv` (summary statistics of the 2009 ring test). The acknowledgement obligation travels with them. |
 | **BSM1 influent files** `Inf_dry_2006.txt`, `Inf_rain_2006.txt`, `Inf_strm_2006.txt` — originally Vanhooren & Nguyen (1996), adjusted by Copp (1999), distributed with BSM1 | `data/bsm1/` | **None stated** | Published by the IWA Task Group for implementing the benchmark. Verified canonical: the dry file reproduces the spec's Influent Quality Index exactly. |
 
-Neither carries a licence, so neither meets the bar for an `owl:imports` or a
-vendored ontology subset. Both are cited data, kept for the reproduction target,
-and would need a licence check before this repository is published with them.
+None of the three carries a public licence, so none meets the bar for an `owl:imports`
+or a vendored ontology subset. They are cited data kept for the reproduction target,
+and would need a licence check before this repository is published with them. The Lund
+distribution is the strictest of the three: its letter grants academic use only, so the
+directory itself stays out of git and only summary artifacts derived from it are
+committed.
 
 ## Conceptually mapped, NOT imported
 

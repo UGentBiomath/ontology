@@ -56,7 +56,11 @@ They may be read for what a problem *was*, never for a solution to reuse.
 
 <!-- one line per closed ticket -->
 
-_(none yet — the map was charted 2026-07-30)_
+- [Assemble the BSM1 reference corpus](w2-bsm1-reference-corpus.md) — Pons et al. (2014) carries
+  the whole specification and all published results; corpus landed under `data/bsm1/` as
+  `parameters.json` + two long-format CSVs, transcription verified by 60 derived-quantity
+  identities and by reproducing the dry-weather IQI exactly. No licence on the source, so it is
+  cited, not vendored. The sensor noise file is the one real gap.
 
 ## Not yet specified
 

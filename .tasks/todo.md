@@ -275,5 +275,13 @@ the `test-cqs.sh` side of the gate seam. See `LICENSES.md`.
 
 ---
 
+## Simulator work
+
+The route from `ontology/` to an executable simulation is charted separately, as a wayfinder
+map: `.tasks/wayfinder/map.md`. It carries its own tickets and its own scope boundary; this
+file stays the plan of record for module integration and imports.
+
+---
+
 ## Review
 _(to be filled as phases complete)_

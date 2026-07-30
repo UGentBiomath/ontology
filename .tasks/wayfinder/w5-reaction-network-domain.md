@@ -1,0 +1,39 @@
+# Design the reaction-network domain
+
+- **type:** `wayfinder:grilling`
+- **status:** open
+- **assignee:** _unclaimed_
+- **blocked by:** [[w1-bsm1-in-todays-vocabulary]], [[w3-numeric-grounding-domain]]
+- **map:** [[map]]
+
+## Question
+
+The locked hybrid decision puts the Petersen/Gujer matrix in RDF. Today there is nowhere to
+put it: `wf:consumes` / `wf:produces` are bare participation relations, and the comment at
+`core/process.ttl:143` promises a "negative stoichiometric coefficient" that has no home.
+
+The domain to design, whole:
+
+- **What a reaction network is.** ASM1 is eight processes over thirteen components with a
+  coefficient at each intersection. Is the network an entity in its own right, or does it
+  fall out of the processes and components already in `core/process.ttl`?
+- **Where a coefficient lives.** At the (process, component) intersection — but as what?
+  A reified cell, a property on the process, a property on the component? This is the same
+  reification choice `wf:CompositionCoefficient` already made for CBIM; decide whether
+  stoichiometry reuses that pattern, generalizes it, or is genuinely different.
+- **World side vs. model side.** `core/process.ttl` holds real conversion processes in real
+  tanks; `core/model.ttl` holds the information artifacts about them. A stoichiometric
+  coefficient is a claim of the model, not a quality of the tank. Confirm which side it sits
+  on and what relates it to the other — the quality/ICE split is what BFO was chosen for.
+- **Conservation as a checkable claim.** CBIM composition coefficients already exist so that
+  interface conversions balance. A stoichiometric column should balance over the same
+  conservatives (COD, N, P, charge). Is that one mechanism or two, and can the balance be
+  checked by SHACL rather than asserted?
+- **Rate law identity.** `core/model.ttl` has a `wf:Law` taxonomy with `wf:MonodGrowthLaw`
+  and friends. A rate law is one column's multiplier. What ties a law instance to the process
+  whose rate it is, and what distinguishes ASM1's aerobic-growth rate from ASM3's?
+- **Switching functions.** ASM1's rates are products of Monod and inhibition terms over
+  several components. The algebra stays in code, but does the graph record *which* components
+  a rate depends on? Without that, no one can ask what a process is sensitive to.
+
+Landing this domain means a module, competency questions, negative controls, both gates green.

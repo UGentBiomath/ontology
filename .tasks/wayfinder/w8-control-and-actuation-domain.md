@@ -1,0 +1,40 @@
+# Design the control-and-actuation domain
+
+- **type:** `wayfinder:grilling`
+- **status:** open
+- **assignee:** _unclaimed_
+- **blocked by:** [[w4-time-and-dynamics-domain]], [[w7-simulation-as-activity-domain]]
+- **map:** [[map]]
+
+## Question
+
+BSM1's closed loop is a dissolved-oxygen controller on reactor 5's kLa and a nitrate
+controller on the internal recycle flow. `ontology/` has no controller, no setpoint and no
+actuator — `bridges/sensing.ttl` is read-only, with `sosa:observes` and no counterpart.
+
+The domain to design, whole:
+
+- **What a controller is.** Not a device and not a model. It is something that reads a
+  quantity and sets another, continuously, to hold a target. BFO has `function` and `role`,
+  and `domain/treatment.ttl` already uses both axes for process units. Where does a control
+  function sit relative to the unit whose kLa it manipulates?
+- **Actuation as the mirror of sensing.** SOSA has `sosa:Actuator`, `sosa:ActuatableProperty`
+  and `sosa:Actuation`, and `bridges/observation.ttl` already BFO-aligns the sensing half.
+  Whether the actuation half aligns by the same moves — actuation as process, actuatable
+  property as quality — or whether setting a quality is a different relation than reading one.
+- **Controlled and manipulated variables.** The DO controller reads a real quality of real
+  water and sets a real parameter of a real blower. In a simulation it does neither: it reads
+  a state model variable and writes a model parameter. The world side and the model side of a
+  control loop are different loops. Both must be expressible, and confusing them must not be.
+- **Setpoints and tuning.** A setpoint is a target value of a quantity — a number attached to
+  something, so it answers to the numeric-grounding domain. Gains, integral times and
+  anti-windup limits are the controller's parameters; whether they are `wf:ModelParameter`
+  or something else.
+- **Actuator limits.** kLa is clamped between bounds and the recycle pump has a maximum.
+  A saturation limit is a constraint on a value. `domain/compliance.ttl` already models
+  limits on values, for regulatory purposes. Whether that machinery generalizes or whether a
+  physical bound and a legal bound are genuinely different things.
+- **When control acts.** The controller runs on an interval, not continuously — which makes
+  it an event in the solver. What the graph says about that, if anything.
+
+Landing this domain means a module, competency questions, negative controls, both gates green.

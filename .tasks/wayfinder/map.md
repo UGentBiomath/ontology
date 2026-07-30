@@ -1,0 +1,93 @@
+# [MAP] From ontology to executable simulation
+
+`wayfinder:map` · tracker: local markdown · tickets are the sibling `w*.md` files.
+
+Frontier — open, unblocked, unclaimed:
+
+```sh
+grep -l 'blocked by:\*\* —' .tasks/wayfinder/w*.md \
+  | xargs grep -l 'status:\*\* open' \
+  | xargs grep -l 'assignee:\*\* _unclaimed_'
+```
+
+## Destination
+
+A knowledge graph of a water system builds and runs an executable simulation of it,
+demonstrated by reproducing the **full BSM1 protocol** from a plant TTL: steady state,
+dry/rain/storm dynamic runs, both control loops, effluent quality index and violation
+counts checked against published BSM1 results — with results written back into the graph.
+`./validate.sh` and `./test-cqs.sh` stay green throughout.
+
+## Notes
+
+**Domain.** BFO-2020-aligned OWL ontology for water(-reuse) systems. Turtle serialization,
+OWL DL + SHACL, one flat `wf:` namespace. Both gates (`validate.sh`, `test-cqs.sh`) bind
+every change; every module ships competency questions and test instances.
+
+**Skills every session consults.** `ontology` (Stanford 7-step + rdflib/pyshacl/owlrl
+harness) for module design; `ontoread` for resolving BFO/OBO/QUDT CURIEs offline;
+`grilling` + `domain-modeling` for the design sessions themselves. Comment hygiene rules
+in `CLAUDE.md` are non-negotiable on anything that lands in `ontology/`.
+
+**This map carries execution.** Wayfinder is plan-only by default; this effort overrides
+that. The destination is a running simulation, not a specification of one — the diagnosed
+failure of the previous attempt was drafts that looked sound and could not run.
+
+**Design in domains, not concepts.** A ticket that lands a module designs the whole domain
+cohesively. Terms are not minted one at a time as the pipeline demands them.
+
+**The drafts are unsalvageable.** `drafts/ontology-draft-1`, `drafts/ontology-draft-2` and
+the `waterFRAME.simulation` test suite are history, not a starting point. Nothing is ported.
+They may be read for what a problem *was*, never for a solution to reuse.
+`docs/legacy_simulator_strategy.md/` is the same: prior context, not a plan of record.
+
+**Decisions locked while charting (2026-07-30):**
+
+- *Executable content is hybrid.* The stoichiometric (Petersen/Gujer) matrix lives in RDF —
+  it is tabular data and CBIM already needs it. Rate algebra stays in Python behind named
+  laws. Independently reached by the previous effort, and it survives the rebuild.
+- *The graph declares, code resolves.* The KG names a law or model family and its
+  configuration; a Python registry resolves the name to an implementation. Time series stay
+  as external files referenced by URI, not materialized as triples. Solver metadata is a
+  small declared hint, not OntoCAPE's full equation-system taxonomy.
+- *Numeric bar is the real BSM1 protocol*, not a reduced one. Reproduction, not plausibility.
+
+## Decisions so far
+
+<!-- one line per closed ticket -->
+
+_(none yet — the map was charted 2026-07-30)_
+
+## Not yet specified
+
+- **Pipeline architecture and stage contracts.** What stages turn a plant TTL into a run,
+  and what each hands the next. Cannot be phrased sharply until the graph's declared surface
+  is settled — the stages are determined by what there is to read.
+- **Cyclic topology.** BSM1's RAS and internal recycle make the flowsheet cyclic. Tearing,
+  simultaneous DAE solve, or something else — and whether any of that is visible in the
+  ontology or lives entirely in the solver.
+- **Results back into the graph.** `bridges/provenance.ttl` predates any notion of a run.
+  What a result *is*, at what granularity it is retained, and how it attaches.
+- **EQI and violation counts.** `domain/compliance.ttl` already carries quality limits and
+  reports readings over them (cq77–cq81). Whether BSM1's effluent quality index and violation
+  counts fall out of that machinery or need their own is an open question worth asking early.
+- **Demo surface.** Notebook and/or interactive flowsheet with matrix drill-down. In scope,
+  shape unknown until there is a pipeline to surface.
+- **`docs/imports_summary.md` is now stale.** Its 🟡 Drafted statuses point at dead drafts and
+  its integrated set is well behind `ontology/`. Needs rewriting or retiring; not yet decided which.
+- **Publishing.** GitHub Pages so document IRIs dereference is parked in `.tasks/todo.md`
+  pending repo admin. Whether the simulator path needs it resolved is unknown.
+
+## Out of scope
+
+Ruled beyond this destination. Returns only as a fresh effort, if the destination is redrawn.
+
+- **Scenario / hypothetical systems** — `CanonicalSystem`/`HypotheticalSystem`, design
+  variants, component-swap experiments. Excluded while charting: a run is not a scenario, and
+  the slice proves itself without modal machinery.
+- **Optimization** of any kind — design, calibration, operational.
+- **Model families beyond BSM1's needs** — ASM2d, ADM1, and the 31 unmapped OntoCAPE law
+  classes listed at the foot of `core/model.ttl`.
+- **Sewer-coupled or multi-plant simulation.** `domain/sewer.ttl` exists and flow is traceable
+  sewer → plant → outfall, but nothing upstream of the plant inlet is simulated here.
+- **Third-party backend adapters** — SUMO, WEST/Tornado, QSDsan.

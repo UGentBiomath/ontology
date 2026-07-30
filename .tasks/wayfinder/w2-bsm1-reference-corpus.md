@@ -63,9 +63,9 @@ simultaneously, and is the cheapest first target for any reimplementation.
 
 **Unavailable, and what it costs:**
 
-- `sennoise.asc`, the 25-column sensor noise signal. The published closed-loop dynamic
-  results were produced with it. Without it those numbers are approachable but not exactly
-  reproducible — see [[w10-bsm1-sensor-noise-signal]].
+- ~~`sennoise.asc`, the 25-column sensor noise signal.~~ **Resolved** — JD added the Lund
+  reference implementation, which carries it. See [[w10-bsm1-sensor-noise-signal]], which also
+  brought the 2009 ring test and with it a corrected view of the numeric bar.
 - `First_day.txt` and any effluent time series. Only aggregates over days 7–14 are published,
   so the numeric bar is aggregate-level; there is no reference trajectory to match point by
   point.

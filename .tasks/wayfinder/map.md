@@ -61,6 +61,12 @@ They may be read for what a problem *was*, never for a solution to reuse.
   `parameters.json` + two long-format CSVs, transcription verified by 60 derived-quantity
   identities and by reproducing the dry-weather IQI exactly. No licence on the source, so it is
   cited, not vendored. The sensor noise file is the one real gap.
+- [Settle the sensor noise signal for closed-loop reproduction](w10-bsm1-sensor-noise-signal.md) —
+  the Lund reference implementation supplied it, plus the controller offsets and the KLa5
+  saturation limit the spec omits. The 2009 ring test came with it: five implementations on the
+  same protocol, so the numeric bar is now a **band**, not a column — aggregate indices to 1–2%,
+  violation counts unreproducible at 30–95% spread. Distribution stays out of git (academic-use
+  licence).
 
 ## Not yet specified
 

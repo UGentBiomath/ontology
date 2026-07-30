@@ -14,9 +14,9 @@ grep -l 'blocked by:\*\* —' .tasks/wayfinder/w*.md \
 
 A knowledge graph of a water system builds and runs an executable simulation of it,
 demonstrated by reproducing the **full BSM1 protocol** from a plant TTL: steady state,
-dry/rain/storm dynamic runs, both control loops, effluent quality index and violation
-counts checked against published BSM1 results — with results written back into the graph.
-`./validate.sh` and `./test-cqs.sh` stay green throughout.
+dry/rain/storm dynamic runs, both control loops — with results written back into the graph
+and held to the tiered numeric bar below. `./validate.sh` and `./test-cqs.sh` stay green
+throughout.
 
 ## Notes
 
@@ -51,6 +51,30 @@ They may be read for what a problem *was*, never for a solution to reuse.
   as external files referenced by URI, not materialized as triples. Solver metadata is a
   small declared hint, not OntoCAPE's full equation-system taxonomy.
 - *Numeric bar is the real BSM1 protocol*, not a reduced one. Reproduction, not plausibility.
+  Refined 2026-07-30 once the ring test arrived: the **protocol** stays full — all three weather
+  files, both loops, every published quantity computed — but the **tolerances** are now the ones
+  the benchmark community actually achieves. See *Numeric bar* below.
+
+**Numeric bar.** The 2009 ring test in `data/bsm1/ring_test.csv` runs five independent
+implementations — WEST, FORTRAN, Matlab, SIMBA, GPS-X — through the same protocol. Their
+disagreement is the floor on what any reimplementation can honestly be held to, so it sets the
+gate per tier:
+
+| Tier | Compared | Gate |
+|------|----------|------|
+| 0 | Influent quality index, dry weather | **Exact**, to all 8 printed digits. No model is involved, so a deviation can only be the influent file, the EQI weights, the evaluation window or the integration rule |
+| 1 | Steady state — 13 states at reactor inlet, reactors 1–5, settler underflow and effluent, both loops | **≤1%** per value. Ring-test spread is 0.01% median, 0.6% worst |
+| 2 | Dynamic aggregates — effluent averages, EQI, OCI, sludge production, energy; three weather files × both loops | **Inside the ring-test min/max band**; within 3% of the Matlab column where no band exists |
+| 3 | 95th percentiles of effluent SNH, Ntot, TSS | Reported, within 25%. Ring-test spread is 6% median, 24% worst |
+| 4 | Violation counts and durations | **Reported, never gated.** Ring-test spread is 30% median, 143% worst — an integer count of threshold crossings on a noisy trajectory is not a reproducible quantity, and holding the map to one would fail a correct simulator |
+
+Tiers 0 and 1 are where correctness is actually proved: both are deterministic and tight, and a
+model error shows up there first. Tiers 2–4 confirm the dynamics and the control loops behave,
+at the only precision the benchmark itself achieves.
+
+For open-loop **storm** and **rain**, compare against `ring_test.csv` rather than
+`reference_results.csv` — the published Appendix values for those two predate the ring test and
+differ from it by up to 6% at identical flows.
 
 ## Decisions so far
 
@@ -81,6 +105,8 @@ They may be read for what a problem *was*, never for a solution to reuse.
 - **EQI and violation counts.** `domain/compliance.ttl` already carries quality limits and
   reports readings over them (cq77–cq81). Whether BSM1's effluent quality index and violation
   counts fall out of that machinery or need their own is an open question worth asking early.
+  Violation counts are tier 4 — computed and reported, never gated — so the question is what
+  the graph should *say* about a limit crossing, not how precisely it must reproduce one.
 - **Demo surface.** Notebook and/or interactive flowsheet with matrix drill-down. In scope,
   shape unknown until there is a pipeline to surface.
 - **`docs/imports_summary.md` is now stale.** Its 🟡 Drafted statuses point at dead drafts and

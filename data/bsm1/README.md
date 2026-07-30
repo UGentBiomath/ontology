@@ -48,7 +48,7 @@ purpose of implementing the benchmark, but no terms accompany them.
 | `reference_results.csv` | Published dynamic results over the evaluation window: effluent averages, IQI/EQI, sludge production, energy, OCI, 95th percentiles, violation days/percentages/counts, and closed-loop controller performance. Three weather files × open and closed loop |
 | `Inf_dry_2006.txt`, `Inf_rain_2006.txt`, `Inf_strm_2006.txt` | 14 days of influent at 15-minute resolution, 1345 rows each. Columns `t Si Ss Xi Xs Xbh Xba Xp So Sno Snh Snd Xnd Salk Q`, concentrations in g·m⁻³, flow in m³·d⁻¹, time in days |
 | `sensor_noise.csv.gz` | The two noise channels the default control strategy uses, from the reference implementation's `sensornoise.ascii`: 20161 rows, t = 0…14 d at 1-minute steps, zero-mean unit-variance. Multiply by 2.5% of the sensor's range maximum and add to the lagged signal |
-| `ring_test.csv` | Inter-implementation spread from the 2009 BSM1 ring test — WEST, FORTRAN, Matlab, SIMBA and GPS-X on the same protocol. min/max/mean/range per metric plus the Matlab column on its own, for open loop and for closed loop with both noisy and ideal sensors |
+| `ring_test.csv` | Inter-implementation spread from the 2009 BSM1 ring test — WEST, FORTRAN, Matlab, SIMBA and GPS-X on the same protocol. min/max/mean/range per metric plus the Matlab column on its own. Covers the steady state (per-location states, `weather = steady`), open loop, and closed loop with both noisy and ideal sensors |
 
 The CSVs are long-format and share metric names, so a run's output joins against them
 directly.
@@ -113,6 +113,7 @@ honest tolerance — matching any single column to four digits is not the target
 | Effluent quality index (EQI) | 0.8–1.5% |
 | Operational cost index (OCI) | 0.2–2.6%, with one closed-loop rain outlier at 11% |
 | Effluent average concentrations | under 1% for most states; ammonia 2–9% |
+| Steady-state values | 0.01% median, 0.6% worst — far tighter than anything dynamic |
 | **Violation counts** | **30–95%** — closed-loop storm total N ranges from 4 to 8 |
 
 Violation counts are not a reproducible target. They are integer counts of threshold crossings

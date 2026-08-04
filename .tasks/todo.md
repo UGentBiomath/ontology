@@ -202,8 +202,8 @@ the `test-cqs.sh` side of the gate seam. See `LICENSES.md`.
       reopen only if `core/model.ttl` proves insufficient.
       - Model (ICE/GDC) + aspects as *defined* classes over the process kind (biokinetic / hydraulic /
         mass transfer / settling), so one unit model carries all of them at once and the reasoner types them.
-      - Discretization: `wf:ModelCell` is model-side, not a material portion — N layers exist because the
-        modeller chose N. `wf:DiscretizedModel` is defined at ≥2 cells.
+      - Discretization: `wf:cellCount` only — the count is declared, the cells are not materialized.
+        Superseded the `wf:ModelCell` / `wf:DiscretizedModel` treatment (see the model-canon item below).
       - `wf:appliesLawDirectly` (simple) vs `wf:appliesLaw` (property chain over BFO has-part, non-simple):
         deliberate split so cardinality never lands on the chained property. **Never put cardinality on
         `wf:appliesLaw`** — that is precisely the bug that makes OntoCAPE OWL Full.
@@ -212,11 +212,15 @@ the `test-cqs.sh` side of the gate seam. See `LICENSES.md`.
       - 9 CQs cq21–cq29 + 3 SHACL shapes + `tests/instances_model.ttl`. **29/29 CQs pass, SHACL conforms;
         HermiT: consistent, 0 unsatisfiable.** All four negative controls verified to fail when their
         axiom/datum is removed.
-- [ ] **Model family taxonomy → authoritative sources.** `wf:ASM1Model`, `wf:CSTRModel`, `wf:PlugFlowModel`,
-      `wf:TwoFilmTransferModel`, `wf:TakacsSettlingModel` are a working draft sketched from OntoCAPE's
-      `process_unit_model`; each carries `wf:provisional true` (query `?t wf:provisional true` for the live
-      list). Revisit parents + structural axioms against IWA STR / BSM references. Also: 31 unmapped
-      OntoCAPE law classes listed in the comment block at the foot of `core/model.ttl`.
+- [x] **Model family taxonomy → authoritative sources** (2026-08-04) — resolved by
+      [[.tasks/wayfinder/w6-model-family-canon]]; the vocabulary is anchored in
+      `docs/design notes/modelling-vocabulary-anchor.md`. The five provisional family *classes* became
+      four family *individuals* (`wf:ASM1`, `wf:CSTR`, `wf:TwoFilmTransfer`, `wf:Takacs1991`);
+      `wf:PlugFlowModel`, `wf:ModelConstant`, the cell vocabulary and `wf:provisional` itself are deleted.
+      Symbols, three parameter tiers and the flowsheet/facet split are new. **86/86 CQs pass, SHACL
+      conforms; HermiT: consistent, 0 unsatisfiable.**
+      Still open: the 31 unmapped OntoCAPE law classes listed in the comment block at the foot of
+      `core/model.ttl` — out of scope for the BSM1 destination.
 - [x] **Treatment domain module** (`domain/treatment.ttl`, 2026-07-27) — the world side of a treatment
       train, wired to the model side. Plan of record: `.tasks/treatment-module-plan.md`.
       - **Three orthogonal axes, cross-linked so the reasoner groups things:** objective

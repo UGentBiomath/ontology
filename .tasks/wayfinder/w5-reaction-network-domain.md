@@ -3,7 +3,7 @@
 - **type:** `wayfinder:grilling`
 - **status:** open
 - **assignee:** _unclaimed_
-- **blocked by:** [[w1-bsm1-in-todays-vocabulary]], [[w3-numeric-grounding-domain]]
+- **blocked by:** [[w1-bsm1-in-todays-vocabulary]], [[w3-numeric-grounding-domain]], [[w6-model-family-canon]]
 - **map:** [[map]]
 
 ## Question

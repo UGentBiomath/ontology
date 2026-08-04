@@ -91,6 +91,14 @@ differ from it by up to 6% at identical flows.
   same protocol, so the numeric bar is now a **band**, not a column — aggregate indices to 1–2%,
   violation counts unreproducible at 30–95% spread. Distribution stays out of git (academic-use
   licence).
+- [Anchor the modelling vocabulary and land the model canon](w6-model-family-canon.md) — the
+  vocabulary now rests on Henze Ch. 14, Gujer Ch. 12 and Spriet & Vansteenkiste, recorded in
+  `docs/design notes/modelling-vocabulary-anchor.md`. A model family is an **individual**
+  (roster of four); the family declares the symbol and carries its unit and composition, the
+  per-unit variable points at it. State and parameter are defined over the symbol, not asserted
+  per tank. Parameter values sit in three tiers, run > instance > family, resolved in code.
+  `wf:hasSubmodel` split into flowsheet and facet edges. Cells deleted — the settler declares a
+  count, and its two aspects declare two.
 
 ## Not yet specified
 

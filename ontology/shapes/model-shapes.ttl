@@ -38,35 +38,43 @@ wf:AeratedUnitModelShape
     ] .
 
 ## ---------------------------------------------------------------------------
-## 2. A declared cell count must match the cells actually materialized.
-##    wf:cellCount is configuration a modeller writes before generating cells;
-##    once they exist the two must agree, or the model was regenerated at a
-##    different resolution than it claims.
+## 2. A declared cell count means the model is spatially resolved.
+##    A lumped model simply omits wf:cellCount; writing 1 says the modeller
+##    intended a discretization and then did not make one. The bound is SHACL
+##    rather than an OWL datatype restriction because OWL-RL does not reliably
+##    classify xsd:minInclusive facets, so an OWL version would pass silently.
 ## ---------------------------------------------------------------------------
 
 wf:CellCountShape
     a sh:NodeShape ;
     sh:targetSubjectsOf wf:cellCount ;
     rdfs:label "Cell count shape"@en ;
-    sh:sparql [
-        a sh:SPARQLConstraint ;
-        sh:message "Model {$this} declares wf:cellCount {?declared} but has {?actual} wf:hasModelCell cells." ;
-        sh:prefixes wf: ;
-        sh:select """
-            SELECT $this ?declared ?actual WHERE {
-              {
-                SELECT $this (COUNT(DISTINCT ?c) AS ?actual) WHERE {
-                  $this wf:hasModelCell ?c .
-                } GROUP BY $this
-              }
-              $this wf:cellCount ?declared .
-              FILTER(?actual != ?declared)
-            }
-        """ ;
+    sh:property [
+        sh:path wf:cellCount ;
+        sh:minInclusive 2 ;
+        sh:message "Model {$this} declares a cell count below 2 — a model resolved into one control volume is lumped, and states that by carrying no wf:cellCount at all." ;
     ] .
 
 ## ---------------------------------------------------------------------------
-## 3. The two ends of a variable mapping must share a quantity kind.
+## 3. A family default set supplies a family, not one model.
+##    The tiers only mean anything if they point at different things: defaults
+##    belong to the published family, and a value that holds for one tank is an
+##    instance parameter set however it is labelled.
+## ---------------------------------------------------------------------------
+
+wf:FamilyDefaultSetTargetShape
+    a sh:NodeShape ;
+    sh:targetClass wf:FamilyDefaultSet ;
+    rdfs:label "Family default set target shape"@en ;
+    sh:property [
+        sh:path wf:parameterSetFor ;
+        sh:minCount 1 ;
+        sh:class wf:ModelFamily ;
+        sh:message "Family default set {$this} targets something other than a model family — values that hold for one model are an instance parameter set, not a default." ;
+    ] .
+
+## ---------------------------------------------------------------------------
+## 4. The two ends of a variable mapping must share a quantity kind.
 ##    Routing a flow into a concentration is a units error the ontology can
 ##    catch, because both variables reach a quantity kind through the state
 ##    variable they represent.

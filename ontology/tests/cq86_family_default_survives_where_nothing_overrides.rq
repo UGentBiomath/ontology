@@ -1,0 +1,17 @@
+# cq: "Where no set overrides it, does the family's published value still reach the tank's model?"
+# expect: rows == 1
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# The other half of cq85. K_S is supplied only by ASM1's default set, so the
+# fallback has to walk wf:conformsTo out to the family and find it there. A
+# resolver that only ever looked at instance and run sets would pass cq85 and
+# fail here with an unparameterized model.
+SELECT ?value WHERE {
+  wf:tank1_asm1 wf:conformsTo ?family .
+  ?set a wf:FamilyDefaultSet ; wf:parameterSetFor ?family ; wf:hasParameterValue ?node .
+  ?node wf:forSymbol wf:ASM1_K_S ; wf:numericValue ?value .
+  FILTER NOT EXISTS {
+    ?other wf:parameterSetFor wf:tank1_asm1 ; wf:hasParameterValue ?otherNode .
+    ?otherNode wf:forSymbol wf:ASM1_K_S .
+  }
+  FILTER (?value = 10.0)
+}

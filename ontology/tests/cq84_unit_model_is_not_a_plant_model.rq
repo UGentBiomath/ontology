@@ -1,0 +1,12 @@
+# cq: "Does any unit model come out classified as a plant model?"
+# expect: ask false
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# The negative control for the two decompositions. A unit model has aspect
+# models under it, and an aspect model is about a process rather than a process
+# unit — so it never becomes a unit model, and its parent never becomes a plant
+# model. Were wf:hasAspectModel a subproperty of wf:hasSubmodel, or were an
+# aspect given a wf:modelOf pointing at the tank, this would start returning
+# true and the pipeline's entry point would silently move down a level.
+ASK {
+  ?m a wf:UnitModel , wf:PlantModel .
+}

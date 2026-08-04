@@ -1,0 +1,33 @@
+# cq: "Which value of mu_H does run 1 of the aeration tank's ASM1 model actually use?"
+# expect: rows == 1
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# Precedence is run > instance > family, and it is resolved here rather than by
+# the reasoner: OWL has no notion of one assertion beating another, and a shape
+# that forbade the loser would forbid the override itself. Three sets offer a
+# value for one symbol — 4.0 published, 5.0 calibrated for this tank, 6.0 for
+# this run — and exactly one survives.
+#
+# Family-tier sets target the family, the other two target the model, so the
+# UNION is what makes the three comparable at all.
+SELECT ?value WHERE {
+  VALUES (?tier ?rank) {
+    (wf:RunParameterSet 3) (wf:InstanceParameterSet 2) (wf:FamilyDefaultSet 1)
+  }
+  ?set a ?tier ; wf:hasParameterValue ?node .
+  ?node wf:forSymbol wf:ASM1_mu_H ; wf:numericValue ?value .
+  { ?set wf:parameterSetFor wf:tank1_asm1 }
+  UNION
+  { wf:tank1_asm1 wf:conformsTo ?family . ?set wf:parameterSetFor ?family }
+  FILTER NOT EXISTS {
+    VALUES (?higherTier ?higherRank) {
+      (wf:RunParameterSet 3) (wf:InstanceParameterSet 2) (wf:FamilyDefaultSet 1)
+    }
+    ?higherSet a ?higherTier ; wf:hasParameterValue ?higherNode .
+    ?higherNode wf:forSymbol wf:ASM1_mu_H .
+    { ?higherSet wf:parameterSetFor wf:tank1_asm1 }
+    UNION
+    { wf:tank1_asm1 wf:conformsTo ?f . ?higherSet wf:parameterSetFor ?f }
+    FILTER (?higherRank > ?rank)
+  }
+  FILTER (?value = 6.0)
+}

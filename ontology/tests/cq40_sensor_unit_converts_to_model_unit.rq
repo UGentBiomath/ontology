@@ -12,7 +12,7 @@ PREFIX wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#>
 # and a missing IRI would silently drop the row rather than fail — the exact bug
 # the hand-typed stubs this replaced were hiding.
 SELECT ?factor WHERE {
-  wf:tank1_S_S wf:hasUnit ?modelUnit .                     # what the model expects
+  wf:tank1_S_S wf:declaredAs/wf:hasUnit ?modelUnit .       # what the model expects
   ?modelUnit         qudt:conversionMultiplier ?to   ; qudt:hasDimensionVector ?dim .
   unit:MilliGM-PER-L qudt:conversionMultiplier ?from ; qudt:hasDimensionVector ?dim .
   BIND(?from / ?to AS ?factor)

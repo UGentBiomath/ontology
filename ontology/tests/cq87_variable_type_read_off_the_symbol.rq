@@ -1,0 +1,11 @@
+# cq: "Is a tank's kLa recognized as a model parameter without anyone typing it as one?"
+# expect: ask true
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# State and parameter are properties of the family's symbol, not of the tank.
+# wf:tank1_kLa and wf:tank1_S_NH are asserted as plain wf:ModelVariables; the
+# two defined classes read their type off wf:declaredAs. This is what stops five
+# reactors running one model from disagreeing about which symbols are solved.
+ASK {
+  wf:tank1_kLa  a wf:ModelParameter .
+  wf:tank1_S_NH a wf:StateModelVariable .
+}

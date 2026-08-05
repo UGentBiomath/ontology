@@ -158,6 +158,36 @@ wf:cellCount
     obo:IAO_0000115 "Cell count is the number of control volumes a mathematical model resolves the system it is about into."@en ;
     rdfs:comment "How many, not which: the cells themselves are the solver's business, and nothing in the graph refers to one. A settler that stratifies solids over ten layers while mixing solubles over four carries the count twice, once on each aspect model."@en .
 
+## A cell count says how many control volumes there are; it says nothing about
+## which end of them ordinal 1 sits at, and a solver needs both. Cell ordering
+## fills that one gap without describing a single cell: the roster names a
+## direction, never an index.
+
+wf:CellOrdering
+    a owl:Class ;
+    rdfs:subClassOf obo:IAO_0000030 ;                      # information content entity
+    rdfs:label "Cell ordering"@en ;
+    obo:IAO_0000115 "A cell ordering is an information content entity that fixes the direction a mathematical model's control volumes are numbered in, and where the numbering starts."@en .
+
+wf:hasCellOrdering
+    a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:domain wf:MathematicalModel ;
+    rdfs:range wf:CellOrdering ;
+    rdfs:label "has cell ordering"@en ;
+    obo:IAO_0000115 "Has cell ordering relates a mathematical model to the direction its control volumes are numbered in."@en .
+
+wf:DepthDownwardOrdering
+    a wf:CellOrdering ;
+    rdfs:label "Depth-downward ordering"@en ;
+    obo:IAO_0000115 "Depth-downward ordering is the cell ordering whose first control volume is the one nearest the surface, numbering down through increasing depth."@en .
+
+wf:AlongFlowOrdering
+    a wf:CellOrdering ;
+    rdfs:label "Along-flow ordering"@en ;
+    obo:IAO_0000115 "Along-flow ordering is the cell ordering whose first control volume is the one nearest the inlet, numbering downstream in the direction of flow."@en .
+
+[] a owl:AllDifferent ; owl:distinctMembers ( wf:DepthDownwardOrdering wf:AlongFlowOrdering ) .
+
 ## ---------------------------------------------------------------------------
 ## 2. Composition levels
 ##
@@ -446,6 +476,25 @@ wf:ParameterSymbol
     obo:IAO_0000115 "A parameter symbol is a symbol declaration whose quantity the model family is supplied with."@en ;
     rdfs:comment "Supplied, not necessarily fixed: a kLa held constant in one run and driven by a controller in the next is a parameter in both."@en .
 
+## Defined, not asserted: it falls out of a value's own symbol and parameter
+## set once both are typed, and works only because wf:StateSymbol and
+## wf:ParameterSymbol are already disjoint — the same pattern that classifies
+## wf:StateModelVariable off wf:declaredAs.
+wf:InitialCondition
+    a owl:Class ;
+    owl:equivalentClass [
+        a owl:Class ;
+        owl:intersectionOf (
+            qudt:QuantityValue
+            [ a owl:Restriction ; owl:onProperty wf:forSymbol ;
+              owl:someValuesFrom wf:StateSymbol ]
+            [ a owl:Restriction ; owl:onProperty [ owl:inverseOf wf:hasParameterValue ] ;
+              owl:someValuesFrom wf:RunParameterSet ]
+        )
+    ] ;
+    rdfs:label "Initial condition"@en ;
+    obo:IAO_0000115 "An initial condition is a quantity value for a state symbol that a run parameter set carries."@en .
+
 wf:declaresSymbol
     a owl:ObjectProperty ;
     rdfs:domain wf:ModelFamily ;
@@ -515,8 +564,33 @@ wf:hasParameterValue
     rdfs:label "has parameter value"@en ;
     obo:IAO_0000115 "Has parameter value relates a parameter set to one of the numbers it supplies."@en .
 
+## wf:valueOf is the one is-about edge every value node carries: what it is a
+## number of, whether that is a world-side quantity or a family's symbol.
+## wf:forSymbol narrows it to the symbol case, which is the only one a
+## parameter set needs. Functional in both directions once qudt:quantityValue's
+## inverse is asserted below: a value node states one number, of one thing.
+
+wf:valueOf
+    a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:subPropertyOf obo:IAO_0000136 ;                   # is about
+    rdfs:domain qudt:QuantityValue ;
+    rdfs:range [ a owl:Class ; owl:unionOf ( wf:MeasurableQuantity wf:SymbolDeclaration ) ] ;
+    rdfs:label "value of"@en ;
+    obo:IAO_0000115 "Value of relates a quantity value to the measurable quantity or symbol declaration whose magnitude it states."@en .
+
+## Stub, not a redeclaration: the full definition of this QUDT property is in
+## core/units.ttl. This module adds the one axiom that belongs to it, since
+## the other end of the inverse (wf:valueOf) is native here.
+qudt:quantityValue
+    a owl:ObjectProperty ;
+    owl:inverseOf wf:valueOf ;
+    rdfs:range qudt:QuantityValue ;
+    rdfs:label "quantity value"@en ;
+    rdfs:isDefinedBy <http://qudt.org/schema/qudt/> .
+
 wf:forSymbol
     a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:subPropertyOf wf:valueOf ;
     rdfs:domain qudt:QuantityValue ;
     rdfs:range wf:SymbolDeclaration ;
     rdfs:label "for symbol"@en ;
@@ -536,7 +610,7 @@ wf:forSymbol
 ## What it is about is one of exactly two things (core/process.ttl): a quality of
 ## the water (obo:BFO_0000019 — concentration, temperature, pH) or a profile of a
 ## process the water is in (obo:BFO_0000144 — flow, growth rate, kLa, solids
-## flux). wf:representsStateVariable ranges over the union, so the *model* side
+## flux). wf:representsQuantity ranges over the union, so the *model* side
 ## keeps one name for the job while the *world* side keeps the categories apart.
 ##
 ## State and parameter are defined classes over the symbol, not asserted per
@@ -562,7 +636,7 @@ wf:StateModelVariable
         )
     ] ;
     rdfs:subClassOf [ a owl:Restriction ;
-        owl:onProperty wf:representsStateVariable ; owl:someValuesFrom wf:MeasurableQuantity ] ;
+        owl:onProperty wf:representsQuantity ; owl:someValuesFrom wf:MeasurableQuantity ] ;
     owl:disjointWith wf:ModelParameter ;
     rdfs:label "State model variable"@en ;
     obo:IAO_0000115 "A state model variable is a model variable declared as a state symbol, which the model solves for."@en ;
@@ -582,13 +656,14 @@ wf:ModelParameter
     obo:IAO_0000115 "A model parameter is a model variable declared as a parameter symbol, which is supplied to the model rather than solved by it."@en ;
     rdfs:comment "A calibrated maximum growth rate, a kLa, a settling velocity coefficient — what a parameter set carries a value for."@en .
 
-wf:representsStateVariable
+wf:representsQuantity
     a owl:ObjectProperty, owl:FunctionalProperty ;
     rdfs:subPropertyOf obo:IAO_0000136 ;                   # is about
     rdfs:domain wf:ModelVariable ;
     rdfs:range wf:MeasurableQuantity ;
-    rdfs:label "represents state variable"@en ;
-    rdfs:comment "Relates a model variable to the quantity it stands for — a one-to-one correspondence between symbol and world. Because that quantity is tied to a specific material entity (a quality inheres in it, a rate profiles a process it participates in), this is also what ties the variable to a particular tank: it is the join that lets an observation of that tank (bridges/observation.ttl) inform this variable."@en .
+    rdfs:label "represents quantity"@en ;
+    obo:IAO_0000115 "Represents quantity relates a model variable to the world-side quantity it stands for — a one-to-one correspondence between symbol and world."@en ;
+    rdfs:comment "Because that quantity is tied to a specific material entity (a quality inheres in it, a rate profiles a process it participates in), this is also what ties the variable to a particular tank: it is the join that lets an observation of that tank (bridges/observation.ttl) inform this variable. Required on a state model variable, which the model solves for; optional on a model parameter, which may have no physical counterpart at all — a pre-construction design has no tank to bear a volume."@en .
 
 wf:hasModelVariable
     a owl:ObjectProperty ;
@@ -629,13 +704,12 @@ wf:TSS              a wf:Conservative ; rdfs:label "Total suspended solids"@en .
 
 wf:CompositionCoefficient
     a owl:Class ;
-    rdfs:subClassOf obo:IAO_0000030 ;                      # information content entity
+    rdfs:subClassOf qudt:QuantityValue ;
     rdfs:subClassOf [ a owl:Restriction ;
         owl:onProperty wf:forConservative ; owl:cardinality "1"^^xsd:nonNegativeInteger ] ;
-    rdfs:subClassOf [ a owl:Restriction ;
-        owl:onProperty wf:coefficientValue ; owl:cardinality "1"^^xsd:nonNegativeInteger ] ;
     rdfs:label "Composition coefficient"@en ;
-    rdfs:comment "How much of one conservative a unit amount of one symbol carries — one entry of the composition matrix. X_BH carries 1 g COD and 0.086 g N per g COD, so it gets one of these per conservative it touches."@en .
+    obo:IAO_0000115 "A composition coefficient is a quantity value that states how much of one conservative a unit amount of one symbol carries."@en ;
+    rdfs:comment "One entry of the composition matrix: X_BH carries 1 g COD and 0.086 g N per g COD, so it gets one of these per conservative it touches. Its number sits on the node itself (wf:numericValue, wf:hasUnit) rather than behind a separate value node, since a composition coefficient has no occasion to be local to."@en .
 
 wf:hasCompositionCoefficient
     a owl:ObjectProperty ;
@@ -650,13 +724,6 @@ wf:forConservative
     rdfs:range wf:Conservative ;
     rdfs:label "for conservative"@en ;
     rdfs:comment "Relates a composition coefficient to the conservative it quantifies."@en .
-
-wf:coefficientValue
-    a owl:DatatypeProperty, owl:FunctionalProperty ;
-    rdfs:domain wf:CompositionCoefficient ;
-    rdfs:range xsd:decimal ;
-    rdfs:label "coefficient value"@en ;
-    rdfs:comment "The amount of the conservative carried per unit of the symbol, in the conservative's own reference units (g COD per g COD, g N per g COD)."@en .
 
 ## ---------------------------------------------------------------------------
 ## 10. Ports and the interface between unit models

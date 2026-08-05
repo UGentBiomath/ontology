@@ -57,29 +57,29 @@ wf:ASM1_S_S a wf:StateSymbol ;
     rdfs:label "S_S"@en ;
     wf:hasUnit unit:GM-PER-M3 ;
     wf:hasCompositionCoefficient
-        [ wf:forConservative wf:COD ; wf:coefficientValue 1.000 ] ,
-        [ wf:forConservative wf:TotalNitrogen ; wf:coefficientValue 0.086 ] .
+        [ wf:forConservative wf:COD ; wf:numericValue 1.000 ; wf:hasUnit wf:GM-COD-PER-GM-COD ] ,
+        [ wf:forConservative wf:TotalNitrogen ; wf:numericValue 0.086 ; wf:hasUnit wf:GM-N-PER-GM-COD ] .
 
 wf:ASM1_X_S a wf:StateSymbol ;
     rdfs:label "X_S"@en ;
     wf:hasUnit unit:GM-PER-M3 ;
     wf:hasCompositionCoefficient
-        [ wf:forConservative wf:COD ; wf:coefficientValue 1.000 ] ,
-        [ wf:forConservative wf:TotalNitrogen ; wf:coefficientValue 0.086 ] .
+        [ wf:forConservative wf:COD ; wf:numericValue 1.000 ; wf:hasUnit wf:GM-COD-PER-GM-COD ] ,
+        [ wf:forConservative wf:TotalNitrogen ; wf:numericValue 0.086 ; wf:hasUnit wf:GM-N-PER-GM-COD ] .
 
 wf:ASM1_X_BH a wf:StateSymbol ;
     rdfs:label "X_BH"@en ;
     wf:hasUnit unit:GM-PER-M3 ;
     wf:hasCompositionCoefficient
-        [ wf:forConservative wf:COD ; wf:coefficientValue 1.000 ] ,
-        [ wf:forConservative wf:TotalNitrogen ; wf:coefficientValue 0.086 ] .
+        [ wf:forConservative wf:COD ; wf:numericValue 1.000 ; wf:hasUnit wf:GM-COD-PER-GM-COD ] ,
+        [ wf:forConservative wf:TotalNitrogen ; wf:numericValue 0.086 ; wf:hasUnit wf:GM-N-PER-GM-COD ] .
 
 wf:ASM1_S_NH a wf:StateSymbol ;
     rdfs:label "S_NH"@en ;
     wf:hasUnit unit:GM-PER-M3 ;
     wf:hasCompositionCoefficient
-        [ wf:forConservative wf:COD ; wf:coefficientValue 0.000 ] ,
-        [ wf:forConservative wf:TotalNitrogen ; wf:coefficientValue 1.000 ] .
+        [ wf:forConservative wf:COD ; wf:numericValue 0.000 ; wf:hasUnit wf:GM-COD-PER-GM-N ] ,
+        [ wf:forConservative wf:TotalNitrogen ; wf:numericValue 1.000 ; wf:hasUnit wf:GM-N-PER-GM-N ] .
 
 wf:ASM1_mu_H a wf:ParameterSymbol ;
     rdfs:label "mu_H"@en ;
@@ -122,15 +122,15 @@ wf:adm1_S_su a wf:StateSymbol ;
     rdfs:label "S_su"@en ;
     wf:hasUnit unit:GM-PER-M3 ;
     wf:hasCompositionCoefficient
-        [ wf:forConservative wf:COD ; wf:coefficientValue 1.000 ] ,
-        [ wf:forConservative wf:TotalNitrogen ; wf:coefficientValue 0.086 ] .
+        [ wf:forConservative wf:COD ; wf:numericValue 1.000 ; wf:hasUnit wf:GM-COD-PER-GM-COD ] ,
+        [ wf:forConservative wf:TotalNitrogen ; wf:numericValue 0.086 ; wf:hasUnit wf:GM-N-PER-GM-COD ] .
 
 wf:adm1_X_I a wf:StateSymbol ;
     rdfs:label "X_I"@en ;
     wf:hasUnit unit:GM-PER-M3 ;
     wf:hasCompositionCoefficient
-        [ wf:forConservative wf:COD ; wf:coefficientValue 1.000 ] ,
-        [ wf:forConservative wf:TotalNitrogen ; wf:coefficientValue 0.086 ] .
+        [ wf:forConservative wf:COD ; wf:numericValue 1.000 ; wf:hasUnit wf:GM-COD-PER-GM-COD ] ,
+        [ wf:forConservative wf:TotalNitrogen ; wf:numericValue 0.086 ; wf:hasUnit wf:GM-N-PER-GM-COD ] .
 
 ## ---------------------------------------------------------------------------
 ## Parameter values in three tiers, all for one symbol, so precedence is
@@ -164,6 +164,15 @@ wf:run1_tank1_asm1_params a wf:RunParameterSet ;
 
 wf:run1_mu_H_value a qudt:QuantityValue ;
     wf:forSymbol wf:ASM1_mu_H ; wf:numericValue 6.0 ; wf:hasUnit unit:PER-DAY .
+
+## Run 1 also fixes where tank 1 starts: a value for a STATE symbol, supplied
+## by the same run. Nothing types it wf:InitialCondition — the class is
+## defined, entailed from wf:forSymbol reaching a wf:StateSymbol under a
+## wf:RunParameterSet.
+wf:run1_tank1_initial_S_S a qudt:QuantityValue ;
+    wf:forSymbol wf:ASM1_S_S ; wf:numericValue 30.0 ; wf:hasUnit unit:GM-PER-M3 .
+
+wf:run1_tank1_asm1_params wf:hasParameterValue wf:run1_tank1_initial_S_S .
 
 ## ---------------------------------------------------------------------------
 ## Unit 1 — the aeration tank: three orthogonal model aspects on one unit
@@ -269,22 +278,22 @@ wf:takacs_solidsFlux a wf:SolidsFluxLaw ;
 wf:tank1_S_S a wf:ModelVariable ;
     rdfs:label "S_S (tank 1)"@en ;
     wf:declaredAs wf:ASM1_S_S ;
-    wf:representsStateVariable wf:tank1_sv_rbCOD .
+    wf:representsQuantity wf:tank1_sv_rbCOD .
 
 wf:tank1_X_BH a wf:ModelVariable ;
     rdfs:label "X_BH (tank 1)"@en ;
     wf:declaredAs wf:ASM1_X_BH ;
-    wf:representsStateVariable wf:tank1_sv_bioCOD .
+    wf:representsQuantity wf:tank1_sv_bioCOD .
 
 wf:tank1_S_NH a wf:ModelVariable ;
     rdfs:label "S_NH (tank 1)"@en ;
     wf:declaredAs wf:ASM1_S_NH ;
-    wf:representsStateVariable wf:tank1_sv_NH4 .
+    wf:representsQuantity wf:tank1_sv_NH4 .
 
 wf:tank1_Q a wf:ModelVariable ;
     rdfs:label "Q (tank 1)"@en ;
     wf:declaredAs wf:CSTR_Q ;
-    wf:representsStateVariable wf:tank1_sv_flow .
+    wf:representsQuantity wf:tank1_sv_flow .
 
 wf:tank1_mu_H a wf:ModelVariable ;
     rdfs:label "mu_H (tank 1)"@en ;
@@ -346,6 +355,7 @@ wf:settler1_solids a wf:MathematicalModel ;
     wf:modelOfProcess wf:settler1_settling ;
     wf:appliesLawDirectly wf:takacs_solidsFlux ;
     wf:cellCount 10 ;
+    wf:hasCellOrdering wf:DepthDownwardOrdering ;
     wf:hasModelVariable wf:settler1_X_t .
 
 wf:settler1_solubles a wf:MathematicalModel ;
@@ -362,27 +372,27 @@ wf:massBalance_settler1 a wf:MassBalanceLaw ;
 wf:settler1_S_S a wf:ModelVariable ;
     rdfs:label "S_S (settler 1)"@en ;
     wf:declaredAs wf:ASM1_S_S ;
-    wf:representsStateVariable wf:settler1_sv_rbCOD .
+    wf:representsQuantity wf:settler1_sv_rbCOD .
 
 wf:settler1_X_BH a wf:ModelVariable ;
     rdfs:label "X_BH (settler 1)"@en ;
     wf:declaredAs wf:ASM1_X_BH ;
-    wf:representsStateVariable wf:settler1_sv_bioCOD .
+    wf:representsQuantity wf:settler1_sv_bioCOD .
 
 wf:settler1_S_NH a wf:ModelVariable ;
     rdfs:label "S_NH (settler 1)"@en ;
     wf:declaredAs wf:ASM1_S_NH ;
-    wf:representsStateVariable wf:settler1_sv_NH4 .
+    wf:representsQuantity wf:settler1_sv_NH4 .
 
 wf:settler1_Q a wf:ModelVariable ;
     rdfs:label "Q (settler 1)"@en ;
     wf:declaredAs wf:CSTR_Q ;
-    wf:representsStateVariable wf:settler1_sv_flow .
+    wf:representsQuantity wf:settler1_sv_flow .
 
 wf:settler1_X_S a wf:ModelVariable ;
     rdfs:label "X_S (settler 1 underflow)"@en ;
     wf:declaredAs wf:ASM1_X_S ;
-    wf:representsStateVariable wf:settler1_sv_bioCOD .
+    wf:representsQuantity wf:settler1_sv_bioCOD .
 
 wf:settler1_X_t a wf:ModelVariable ;
     rdfs:label "X_t (settler 1)"@en ;
@@ -416,12 +426,12 @@ wf:digester1_model a wf:MathematicalModel ;
 wf:digester1_S_su a wf:ModelVariable ;
     rdfs:label "S_su (digester 1)"@en ;
     wf:declaredAs wf:adm1_S_su ;
-    wf:representsStateVariable wf:digester1_sv_sugars .
+    wf:representsQuantity wf:digester1_sv_sugars .
 
 wf:digester1_X_I a wf:ModelVariable ;
     rdfs:label "X_I (digester 1)"@en ;
     wf:declaredAs wf:adm1_X_I ;
-    wf:representsStateVariable wf:digester1_sv_inertCOD .
+    wf:representsQuantity wf:digester1_sv_inertCOD .
 
 wf:digester1_contents a obo:BFO_0000040 ;
     rdfs:label "Contents of digester 1"@en ;

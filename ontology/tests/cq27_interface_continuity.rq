@@ -19,9 +19,9 @@ ASK {
       ?m wf:mapsFrom ?src ; wf:mapsTo ?tgt ; wf:mappingCoefficient ?coef .
       ?cons a wf:Conservative .
       OPTIONAL { ?src wf:declaredAs/wf:hasCompositionCoefficient ?sc .
-                 ?sc wf:forConservative ?cons ; wf:coefficientValue ?sv }
+                 ?sc wf:forConservative ?cons ; wf:numericValue ?sv }
       OPTIONAL { ?tgt wf:declaredAs/wf:hasCompositionCoefficient ?tc .
-                 ?tc wf:forConservative ?cons ; wf:coefficientValue ?tv }
+                 ?tc wf:forConservative ?cons ; wf:numericValue ?tv }
       BIND(?coef * COALESCE(?sv, 0.0) AS ?inAmt)
       BIND(?coef * COALESCE(?tv, 0.0) AS ?outAmt)
     } GROUP BY ?iface ?cons

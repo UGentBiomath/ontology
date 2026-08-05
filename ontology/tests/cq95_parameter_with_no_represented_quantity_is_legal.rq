@@ -1,0 +1,11 @@
+# cq: "Is a model parameter with no represented world-side quantity still legal?"
+# expect: ask true
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# wf:tank1_mu_H is inferred wf:ModelParameter from wf:declaredAs alone
+# (wf:ASM1_mu_H is a wf:ParameterSymbol); it carries no wf:representsQuantity,
+# which is required on wf:StateModelVariable but only ever optional here — the
+# pre-construction case this decision exists for.
+ASK {
+  wf:tank1_mu_H a wf:ModelParameter .
+  FILTER NOT EXISTS { wf:tank1_mu_H wf:representsQuantity ?q }
+}

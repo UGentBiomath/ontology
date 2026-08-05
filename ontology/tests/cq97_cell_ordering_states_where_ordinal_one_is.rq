@@ -1,0 +1,11 @@
+# cq: "Does the settler's solids model state which end of its layers ordinal 1 is at?"
+# expect: ask true
+PREFIX obo: <http://purl.obolibrary.org/obo/>
+PREFIX wf:  <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# wf:cellCount alone says how many layers there are; wf:hasCellOrdering names
+# the direction, and the ordering individual's own definition is where
+# ordinal 1 sits.
+ASK {
+  wf:settler1_solids wf:hasCellOrdering ?o .
+  ?o obo:IAO_0000115 ?def .
+}

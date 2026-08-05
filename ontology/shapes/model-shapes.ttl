@@ -56,6 +56,34 @@ wf:CellCountShape
     ] .
 
 ## ---------------------------------------------------------------------------
+## 2b. A value is local to one parameter set.
+##    The run > instance > family precedence is arithmetic over the tiers
+##    (core/model.ttl), and that arithmetic is only well-defined if the tier a
+##    value sits in is unambiguous. A value node reachable from two parameter
+##    sets sits in two tiers at once. Physical constants and published limits
+##    (wf:WaterDensity_20C, wf:DWD_MercuryLimitValue) are unaffected — they
+##    have a subject and no occasion, so nothing ever reaches them through
+##    wf:hasParameterValue in the first place.
+## ---------------------------------------------------------------------------
+
+wf:ValueLocalityShape
+    a sh:NodeShape ;
+    sh:targetObjectsOf wf:hasParameterValue ;
+    rdfs:label "Value locality shape"@en ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "Value {$this} is supplied by more than one parameter set — the tier it belongs to is ambiguous." ;
+        sh:prefixes wf: ;
+        sh:select """
+            SELECT $this WHERE {
+              ?s1 wf:hasParameterValue $this .
+              ?s2 wf:hasParameterValue $this .
+              FILTER (?s1 != ?s2)
+            }
+        """ ;
+    ] .
+
+## ---------------------------------------------------------------------------
 ## 3. A family default set supplies a family, not one model.
 ##    The tiers only mean anything if they point at different things: defaults
 ##    belong to the published family, and a value that holds for one tank is an
@@ -118,8 +146,8 @@ wf:VariableMappingKindShape
             SELECT $this WHERE {
               $this wf:mapsFrom ?src ; wf:mapsTo ?tgt .
               FILTER NOT EXISTS {
-                ?src wf:representsStateVariable/wf:hasQuantityKind ?kind .
-                ?tgt wf:representsStateVariable/wf:hasQuantityKind ?kind .
+                ?src wf:representsQuantity/wf:hasQuantityKind ?kind .
+                ?tgt wf:representsQuantity/wf:hasQuantityKind ?kind .
               }
             }
         """ ;

@@ -75,8 +75,79 @@ wf:CrossingInputDefaultShape
 ## so both ways a quality reaches its bearer are covered; OWL-RL has already
 ## folded wf:isStateVariableOf into it by the time these run.
 
+## ---------------------------------------------------------------------------
+## Null-dimension kind identity — where dimension alone cannot tell two
+## numbers apart
+## ---------------------------------------------------------------------------
+##
+## Every substance-qualified ratio unit in core/units.ttl shares the one
+## dimensionless dimension vector, so a check that stops at dimension cannot
+## tell a COD-per-COD ratio from a COD-per-nitrogen one. It also cannot stop
+## at "reaches the same broader kind": every ratio in the file broadens to
+## quantitykind:MassFraction or quantitykind:MoleFraction, so that check would
+## pass a COD-per-COD value off as interchangeable with a TSS-per-COD one —
+## the exact confusion this shape exists to catch. It compares the *asserted*
+## kind on each unit, never a kind reached through wf:broaderKind.
+##
+## The two composition-coefficient values it compares are the two sides of a
+## CBIM continuity term (cq27): a mapping's source and target symbols each
+## carry a coefficient for the same conservative, and cq27's arithmetic only
+## means what it says if both coefficients are ratios of the same two things.
+
+wf:NullDimensionKindIdentityShape
+    a sh:NodeShape ;
+    sh:targetClass wf:VariableMapping ;
+    rdfs:label "Null-dimension kind identity shape"@en ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "Mapping {$this} sums a source and a target composition coefficient for the same conservative; both are dimensionless, but their quantity kinds differ — a ratio measured against one basis is being treated as interchangeable with a ratio measured against another." ;
+        sh:prefixes <https://ugentbiomath.github.io/WaterFRAME/ontology/shapes/units-shapes.ttl> ;
+        sh:select """
+            SELECT $this WHERE {
+              $this wf:mapsFrom ?src ; wf:mapsTo ?tgt .
+              ?src wf:declaredAs ?srcSym . ?tgt wf:declaredAs ?tgtSym .
+              ?srcSym wf:hasCompositionCoefficient ?sc . ?sc wf:forConservative ?cons ; wf:hasUnit ?su .
+              ?tgtSym wf:hasCompositionCoefficient ?tc . ?tc wf:forConservative ?cons ; wf:hasUnit ?tu .
+              ?su qudt:hasDimensionVector qkdv:A0E0L0I0M0H0T0D1 ; qudt:hasQuantityKind ?sk .
+              ?tu qudt:hasDimensionVector qkdv:A0E0L0I0M0H0T0D1 ; qudt:hasQuantityKind ?tk .
+              FILTER (?sk != ?tk)
+            }
+        """ ;
+    ] .
+
+## ---------------------------------------------------------------------------
+## Symbol/value unit agreement
+## ---------------------------------------------------------------------------
+##
+## wf:hasUnit sits on both a symbol declaration and on every value node
+## supplying it, and nothing before this checked that the two agree. "Share",
+## not "equal": a unit can carry more than one asserted quantity kind (QUDT's
+## own units do), so the two units are in agreement as soon as one of the
+## kinds asserted on the value's unit is also asserted on the symbol's.
+
+wf:ValueSymbolUnitAgreementShape
+    a sh:NodeShape ;
+    sh:targetSubjectsOf wf:forSymbol ;
+    rdfs:label "Value symbol unit agreement shape"@en ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "Value {$this} is expressed in a unit that names no quantity kind in common with its symbol's declared unit." ;
+        sh:prefixes <https://ugentbiomath.github.io/WaterFRAME/ontology/shapes/units-shapes.ttl> ;
+        sh:select """
+            SELECT $this WHERE {
+              $this wf:forSymbol ?symbol ; wf:hasUnit ?vu .
+              ?symbol wf:hasUnit ?su .
+              FILTER NOT EXISTS {
+                ?vu qudt:hasQuantityKind ?k .
+                ?su qudt:hasQuantityKind ?k .
+              }
+            }
+        """ ;
+    ] .
+
 <https://ugentbiomath.github.io/WaterFRAME/ontology/shapes/units-shapes.ttl>
     a owl:Ontology ;
     sh:declare [ sh:prefix "wf" ;   sh:namespace "https://ugentbiomath.github.io/WaterFRAME/ontology#"^^xsd:anyURI ] ;
     sh:declare [ sh:prefix "obo" ;  sh:namespace "http://purl.obolibrary.org/obo/"^^xsd:anyURI ] ;
-    sh:declare [ sh:prefix "qudt" ; sh:namespace "http://qudt.org/schema/qudt/"^^xsd:anyURI ] .
+    sh:declare [ sh:prefix "qudt" ; sh:namespace "http://qudt.org/schema/qudt/"^^xsd:anyURI ] ;
+    sh:declare [ sh:prefix "qkdv" ; sh:namespace "http://qudt.org/vocab/dimensionvector/"^^xsd:anyURI ] .

@@ -16,3 +16,18 @@ cp "$f" /tmp/ctl.bak ; <mutate> ; ./test-cqs.sh ; cp /tmp/ctl.bak "$f"
 `git stash`/`git checkout` are for restoring to a *commit*, and a negative
 control is not at a commit. Better still: commit the step first, then run its
 controls — a green gate is a fine thing to commit before proving it can go red.
+
+## Report findings in plain English, not in the file's own vocabulary (2026-08-04)
+
+Closed w1 and reported it back in the notation the artifact is written in —
+`wf:mappingCoefficient`, `wf:StreamKind`, "degenerate case of a flow-weighted
+mixing rule". JD's reply: "English dammit!!!". The findings were right and
+unreadable.
+
+**Rule:** the ticket file, the map and the TTL carry the precise terms — that is
+what they are for. The chat reply summarising them does not. Say what broke in
+words a plant engineer would use: "there is no word for a place where two flows
+join", not "`wf:ModelInterface` has cardinality 1 on `wf:interfaceFrom`". Name the
+term once, in parentheses, only if JD will need to grep for it.
+
+Same rule for the lead: open with what was learned, not with the commit table.

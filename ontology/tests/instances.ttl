@@ -18,27 +18,27 @@
 
 wf:Catchment
     a wf:System ;
-    obo:BFO_0000051 wf:GhentWWTP .            # has part
+    wf:hasPart wf:GhentWWTP .            # has part
 
 wf:GhentWWTP
     a wf:System ;
-    obo:BFO_0000050 wf:Catchment ;            # part of  (→ Catchment has part, transitive)
-    obo:BFO_0000051 wf:AerationTank, wf:GhentClarifier, wf:BiologicalStage ;
+    wf:partOf wf:Catchment ;            # part of  (→ Catchment has part, transitive)
+    wf:hasPart wf:AerationTank, wf:GhentClarifier, wf:BiologicalStage ;
     wf:enacts   wf:TreatmentProcess ;
     wf:supports wf:PowerSupply .
 
 wf:AerationTank
     a wf:Component ;
-    obo:BFO_0000050 wf:GhentWWTP .            # part of  (→ transitively part of Catchment)
+    wf:partOf wf:GhentWWTP .            # part of  (→ transitively part of Catchment)
 
 wf:GhentClarifier
     a wf:Component ;
-    obo:BFO_0000050 wf:GhentWWTP .
+    wf:partOf wf:GhentWWTP .
 
 # Aggregate-level part: a System that is part of another System = a Subsystem.
 wf:BiologicalStage
     a wf:Subsystem ;
-    obo:BFO_0000050 wf:GhentWWTP .
+    wf:partOf wf:GhentWWTP .
 
 wf:TreatmentProcess a obo:BFO_0000015 .        # process
 wf:PowerSupply      a obo:BFO_0000015 .        # process

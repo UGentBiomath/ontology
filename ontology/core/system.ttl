@@ -21,41 +21,27 @@ dc:title a owl:AnnotationProperty .
 dc:creator a owl:AnnotationProperty .
 skos:closeMatch a owl:AnnotationProperty .
 
-## Reused BFO terms (stub-declared so this module is self-contained even when
-## imported against a classes-only BFO; the full BFO import refines them).
-## obo:BFO_0000040 material entity, obo:BFO_0000015 process are BFO classes.
-
-obo:BFO_0000050 a owl:ObjectProperty, owl:TransitiveProperty ;
-    owl:inverseOf obo:BFO_0000051 ;
+## Native transitive parthood — BFO 2020 replaced the old generic part-of/
+## has-part pair with time-indexed continuant parthood (obo:BFO_0000176/178),
+## deliberately left non-transitive (parthood is only transitive at a fixed
+## time). WaterFRAME mints its own transitive subproperties, the same pattern
+## wf:conveysTo/wf:conveysFrom already uses below.
+wf:partOf
+    a owl:ObjectProperty, owl:TransitiveProperty ;
+    rdfs:subPropertyOf obo:BFO_0000176 ;                   # continuant part of
+    owl:inverseOf wf:hasPart ;
+    rdfs:domain obo:BFO_0000002 ;                          # continuant
+    rdfs:range obo:BFO_0000002 ;
     rdfs:label "part of"@en ;
-    rdfs:isDefinedBy <http://purl.obolibrary.org/obo/bfo.owl> .
+    rdfs:comment "Part of is a continuant part of that holds across time, not just at an instant."@en .
 
-obo:BFO_0000051 a owl:ObjectProperty, owl:TransitiveProperty ;
+wf:hasPart
+    a owl:ObjectProperty, owl:TransitiveProperty ;
+    rdfs:subPropertyOf obo:BFO_0000178 ;                   # has continuant part
+    rdfs:domain obo:BFO_0000002 ;
+    rdfs:range obo:BFO_0000002 ;
     rdfs:label "has part"@en ;
-    rdfs:isDefinedBy <http://purl.obolibrary.org/obo/bfo.owl> .
-
-obo:BFO_0000056 a owl:ObjectProperty ;
-    owl:inverseOf obo:BFO_0000057 ;
-    rdfs:label "participates in"@en ;
-    rdfs:isDefinedBy <http://purl.obolibrary.org/obo/bfo.owl> .
-
-obo:BFO_0000057 a owl:ObjectProperty ;
-    rdfs:label "has participant"@en ;
-    rdfs:isDefinedBy <http://purl.obolibrary.org/obo/bfo.owl> .
-
-obo:BFO_0000054 a owl:ObjectProperty ;                     # realizable entity → process
-    rdfs:label "realized in"@en ;
-    rdfs:isDefinedBy <http://purl.obolibrary.org/obo/bfo.owl> .
-
-obo:BFO_0000034 a owl:Class ;
-    rdfs:label "function"@en ;
-    rdfs:isDefinedBy <http://purl.obolibrary.org/obo/bfo.owl> .
-
-## bearer of — BFO 2020's own; stub-declared because the obo:bfo.owl PURL has
-## classes only.
-obo:BFO_0000196 a owl:ObjectProperty ;                      # bearer of
-    rdfs:label "bearer of"@en ;
-    rdfs:isDefinedBy <http://purl.obolibrary.org/obo/bfo/2020/bfo-core.owl> .
+    rdfs:comment "Inverse of wf:partOf."@en .
 
 ## Classes
 
@@ -66,7 +52,7 @@ wf:System
         a owl:Class ;
         owl:intersectionOf (
             obo:BFO_0000027
-            [ a owl:Restriction ; owl:onProperty obo:BFO_0000051 ; owl:someValuesFrom obo:BFO_0000040 ]
+            [ a owl:Restriction ; owl:onProperty wf:hasPart ; owl:someValuesFrom obo:BFO_0000040 ]
             [ a owl:Restriction ; owl:onProperty obo:BFO_0000196  ; owl:someValuesFrom wf:Function ]
         )
     ] ;
@@ -85,7 +71,7 @@ wf:Component
     rdfs:subClassOf obo:BFO_0000030 ;                      # object
     rdfs:subClassOf [                                      # primitive, not defined:
         a owl:Restriction ;                                # being part of a system is
-        owl:onProperty obo:BFO_0000050 ;                   # part of — necessary but not
+        owl:onProperty wf:partOf ;                         # part of — necessary but not
         owl:someValuesFrom wf:System                       # sufficient, so aggregates
     ] ;                                                    # (subsystems) aren't captured
     rdfs:label "Component"@en ;
@@ -95,7 +81,7 @@ wf:ProcessUnit
     a owl:Class ;
     rdfs:subClassOf wf:System ;                            # NOT wf:Component: a unit
     rdfs:label "Process unit"@en ;                         # enacts a process, and
-    rdfs:comment "A system that carries out one identifiable step of a treatment or conveyance train — an aeration tank, a secondary settler, a sand filter, a pumping station. Subclassed under System, not Component: a unit bears a treatment function and is an aggregate of vessel plus contents plus internals, which is a BFO object aggregate, and BFO object and object aggregate are disjoint. A unit that is part of a plant is inferred wf:Subsystem. Domain modules (treatment, sewer) subclass this."@en .
+    rdfs:comment "A system that carries out one identifiable step of a treatment or conveyance train — an aeration tank, a secondary settler, a sand filter, a pumping station. Subclassed under System, not Component: a unit bears a treatment function and is an aggregate of vessel plus contents plus internals, which is a BFO object aggregate, not a BFO object. A unit that is part of a plant is inferred wf:Subsystem. Domain modules (treatment, sewer) subclass this."@en .
 
 wf:Subsystem
     a owl:Class ;
@@ -103,7 +89,7 @@ wf:Subsystem
         a owl:Class ;
         owl:intersectionOf (
             wf:System
-            [ a owl:Restriction ; owl:onProperty obo:BFO_0000050 ; owl:someValuesFrom wf:System ]
+            [ a owl:Restriction ; owl:onProperty wf:partOf ; owl:someValuesFrom wf:System ]
         )
     ] ;
     rdfs:label "Subsystem"@en ;
@@ -124,11 +110,11 @@ wf:enacts
     a owl:ObjectProperty ;
     rdfs:subPropertyOf obo:BFO_0000056 ;                   # participates in
     owl:inverseOf wf:isEnactedBy ;
-    owl:propertyChainAxiom ( wf:hasFunction obo:BFO_0000054 ) ;   # has function ∘ realized in
+    owl:propertyChainAxiom ( wf:hasFunction obo:BFO_0000054 ) ;   # has function ∘ has realization
     rdfs:domain wf:System ;
     rdfs:range obo:BFO_0000015 ;                           # process
     rdfs:label "enacts"@en ;
-    rdfs:comment "Relates a system (bearing an operational role) to the process it is responsible for. The property chain closes BFO's three-part story — a bearer bears a function, the function is realized in a process — so asserting the function and its realization is enough; nobody hand-maintains the unit→process edge. Non-simple because of that chain: never use it in a cardinality restriction or a property disjointness axiom."@en .
+    rdfs:comment "Relates a system (bearing an operational role) to the process it is responsible for. The property chain closes BFO's three-part story — a bearer bears a function, the function has a realization in a process — so asserting the function and its realization is enough; nobody hand-maintains the unit→process edge. Non-simple because of that chain: never use it in a cardinality restriction or a property disjointness axiom."@en .
 
 wf:isEnactedBy
     a owl:ObjectProperty ;

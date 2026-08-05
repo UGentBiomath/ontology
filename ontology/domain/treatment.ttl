@@ -34,39 +34,13 @@ dc:source a owl:AnnotationProperty .
 skos:closeMatch a owl:AnnotationProperty .
 
 ## ─────────────────────────────────────────────────────────────────────────
-## Reused BFO / RO / IAO terms — stub-declared so this module reads standalone
-## against a classes-only BFO; the full import refines them.
+## Reused IAO terms (IAO is not vendored or imported)
 ## ─────────────────────────────────────────────────────────────────────────
 
 obo:IAO_0000115 a owl:AnnotationProperty ; rdfs:label "definition"@en ;
     rdfs:isDefinedBy <http://purl.obolibrary.org/obo/iao.owl> .
 obo:IAO_0000030 a owl:Class ; rdfs:label "information content entity"@en ;
     rdfs:isDefinedBy <http://purl.obolibrary.org/obo/iao.owl> .
-
-obo:BFO_0000040 a owl:Class ; rdfs:label "material entity"@en ;
-    rdfs:isDefinedBy <http://purl.obolibrary.org/obo/bfo.owl> .
-obo:BFO_0000024 a owl:Class ; rdfs:subClassOf obo:BFO_0000040 ; rdfs:label "fiat object part"@en ;
-    rdfs:isDefinedBy <http://purl.obolibrary.org/obo/bfo.owl> .
-obo:BFO_0000034 a owl:Class ; rdfs:label "function"@en ;
-    rdfs:isDefinedBy <http://purl.obolibrary.org/obo/bfo.owl> .
-obo:BFO_0000017 a owl:Class ; rdfs:label "realizable entity"@en ;
-    rdfs:isDefinedBy <http://purl.obolibrary.org/obo/bfo.owl> .
-obo:BFO_0000023 a owl:Class ; rdfs:subClassOf obo:BFO_0000017 ; rdfs:label "role"@en ;
-    rdfs:isDefinedBy <http://purl.obolibrary.org/obo/bfo.owl> .
-obo:BFO_0000015 a owl:Class ; rdfs:label "process"@en ;
-    rdfs:isDefinedBy <http://purl.obolibrary.org/obo/bfo.owl> .
-
-obo:BFO_0000050 a owl:ObjectProperty, owl:TransitiveProperty ;
-    owl:inverseOf obo:BFO_0000051 ; rdfs:label "part of"@en ;
-    rdfs:isDefinedBy <http://purl.obolibrary.org/obo/bfo.owl> .
-obo:BFO_0000051 a owl:ObjectProperty, owl:TransitiveProperty ; rdfs:label "has part"@en ;
-    rdfs:isDefinedBy <http://purl.obolibrary.org/obo/bfo.owl> .
-obo:BFO_0000054 a owl:ObjectProperty ; rdfs:label "realized in"@en ;
-    rdfs:isDefinedBy <http://purl.obolibrary.org/obo/bfo.owl> .
-obo:BFO_0000057 a owl:ObjectProperty ; rdfs:label "has participant"@en ;
-    rdfs:isDefinedBy <http://purl.obolibrary.org/obo/bfo.owl> .
-obo:BFO_0000196 a owl:ObjectProperty ; rdfs:label "bearer of"@en ;
-    rdfs:isDefinedBy <http://purl.obolibrary.org/obo/bfo/2020/bfo-core.owl> .
 
 ## Tag for which kind of plant a device shows up in. An annotation, not a class
 ## axiom: "usually seen in drinking-water trains" is editorial guidance about
@@ -319,7 +293,7 @@ wf:hasStage a owl:ObjectProperty ;
 wf:Port
     a owl:Class ;
     rdfs:subClassOf obo:BFO_0000024 ;                      # fiat object part
-    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty obo:BFO_0000050 ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty wf:partOf ;
         owl:someValuesFrom wf:ProcessUnit ] ;
     rdfs:label "Port"@en ;
     obo:IAO_0000115 "A port is a fiat object part of a process unit at which a stream enters or leaves it."@en ;
@@ -334,20 +308,20 @@ wf:OutletPort a owl:Class ; rdfs:subClassOf wf:Port ;
     rdfs:label "Outlet port"@en ;
     obo:IAO_0000115 "An outlet port is a port at which a stream leaves a process unit."@en .
 
-## The unit↔port properties are subproperties of BFO parthood AND, in the flow
+## The unit↔port properties are subproperties of wf:hasPart/wf:partOf AND, in the flow
 ## direction, of wf:conveysTo (core/system.ttl). That second membership is the
 ## whole trick: it seeds the transitive closure, so unit → outlet → stream →
 ## inlet → unit chains into "everything downstream", across module boundaries
 ## and out into the sewer. Non-simple as a result — no cardinality on these.
 
 wf:hasPort a owl:ObjectProperty ;
-    rdfs:subPropertyOf obo:BFO_0000051 ;                   # has part
+    rdfs:subPropertyOf wf:hasPart ;                   # has part
     owl:inverseOf wf:isPortOf ;
     rdfs:domain wf:ProcessUnit ; rdfs:range wf:Port ;
     rdfs:label "has port"@en ;
     rdfs:comment "Relates a process unit to one of its ports."@en .
 wf:isPortOf a owl:ObjectProperty ;
-    rdfs:subPropertyOf obo:BFO_0000050 ;                   # part of
+    rdfs:subPropertyOf wf:partOf ;                   # part of
     rdfs:domain wf:Port ; rdfs:range wf:ProcessUnit ;
     rdfs:label "is port of"@en .
 

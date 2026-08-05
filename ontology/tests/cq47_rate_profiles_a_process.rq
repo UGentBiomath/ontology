@@ -2,18 +2,18 @@
 # expect: ask false
 PREFIX obo: <http://purl.obolibrary.org/obo/>
 PREFIX wf:  <https://ugentbiomath.github.io/WaterFRAME/ontology#>
-# The whole content of the quality/rate split, in one line. BFO defines a
-# process profile as "b is a process_profile =Def. there is some process c such
-# that b process_profile_of c" — a rate with no process is not a rate, it is a
-# floating number. The old wf:StateVariable could not express this, because it
-# made a flow a quality of the water, and a quality only needs a bearer; the
-# water was always there, so nothing was ever missing.
+# The whole content of the quality/rate split, in one line. A process profile
+# is a process that is part of the process it profiles — a rate with no
+# process is not a rate, it is a floating number. The old wf:StateVariable
+# could not express this, because it made a flow a quality of the water, and a
+# quality only needs a bearer; the water was always there, so nothing was ever
+# missing.
 #
 # Not expressible as an OWL axiom that *catches* anything, either: an
-# existential restriction on obo:BFO_0000144 would leave the reasoner happily
+# existential restriction on wf:ProcessProfile would leave the reasoner happily
 # assuming an anonymous process it cannot show you. Open-world assumption makes
 # this a validation question, and validation questions are ASK-false CQs here.
 ASK {
-  ?rate a obo:BFO_0000144 .
+  ?rate a wf:ProcessProfile .
   FILTER NOT EXISTS { ?rate wf:profileOf ?process }
 }

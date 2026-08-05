@@ -28,7 +28,7 @@
 
 wf:plant1 a wf:System ;
     rdfs:label "Treatment plant 1"@en ;
-    obo:BFO_0000051 wf:tank1, wf:settler1, wf:digester1 ;   # has part
+    wf:hasPart wf:tank1, wf:settler1, wf:digester1 ;   # has part
     wf:isModeledBy wf:plant1_model .
 
 wf:tank1_nitrification a wf:BiologicalConversionProcess ; rdfs:label "Nitrification in tank 1"@en .
@@ -180,8 +180,8 @@ wf:run1_tank1_asm1_params wf:hasParameterValue wf:run1_tank1_initial_S_S .
 
 wf:tank1 a wf:ProcessUnit ;
     rdfs:label "Aeration tank 1"@en ;
-    obo:BFO_0000050 wf:plant1 ;                            # part of → inferred Subsystem
-    obo:BFO_0000051 wf:tank1_contents ;
+    wf:partOf wf:plant1 ;                            # part of → inferred Subsystem
+    wf:hasPart wf:tank1_contents ;
     wf:enacts wf:tank1_nitrification, wf:tank1_aeration, wf:tank1_mixing ;
     wf:isModeledBy wf:tank1_model .
 
@@ -210,7 +210,7 @@ wf:tank1_sv_NH4    a obo:BFO_0000019 ; rdfs:label "Ammonium concentration of tan
 ## contents participate in — wf:tank1_mixing, which wf:tank1 already enacts. The
 ## water does not have a throughflow the way it has an ammonium concentration;
 ## the flowing has a rate, and the water is what is flowing.
-wf:tank1_sv_flow   a obo:BFO_0000144 ; rdfs:label "Throughflow of tank 1 contents"@en ;
+wf:tank1_sv_flow   a wf:ProcessProfile ; rdfs:label "Throughflow of tank 1 contents"@en ;
     wf:profileOf wf:tank1_mixing ;
     wf:hasQuantityKind quantitykind:VolumeFlowRate .
 
@@ -323,8 +323,8 @@ wf:tank1_out a wf:ModelOutletPort ;
 
 wf:settler1 a wf:ProcessUnit ;
     rdfs:label "Secondary settler 1"@en ;
-    obo:BFO_0000050 wf:plant1 ;
-    obo:BFO_0000051 wf:settler1_contents ;
+    wf:partOf wf:plant1 ;
+    wf:hasPart wf:settler1_contents ;
     wf:enacts wf:settler1_settling, wf:settler1_throughflow ;
     wf:isModeledBy wf:settler1_model .
 
@@ -339,7 +339,7 @@ wf:settler1_sv_bioCOD a obo:BFO_0000019 ; rdfs:label "Heterotroph biomass COD of
 wf:settler1_sv_NH4    a obo:BFO_0000019 ; rdfs:label "Ammonium concentration of settler 1 contents"@en ;
     wf:hasQuantityKind wf:AmmoniumNitrogenConcentration .
 
-wf:settler1_sv_flow   a obo:BFO_0000144 ; rdfs:label "Throughflow of settler 1 contents"@en ;
+wf:settler1_sv_flow   a wf:ProcessProfile ; rdfs:label "Throughflow of settler 1 contents"@en ;
     wf:profileOf wf:settler1_throughflow ;
     wf:hasQuantityKind quantitykind:VolumeFlowRate .
 
@@ -413,7 +413,7 @@ wf:settler1_out a wf:ModelOutletPort ;
 
 wf:digester1 a wf:ProcessUnit ;
     rdfs:label "Anaerobic digester 1"@en ;
-    obo:BFO_0000050 wf:plant1 ;
+    wf:partOf wf:plant1 ;
     wf:enacts wf:digester1_digestion ;
     wf:isModeledBy wf:digester1_model .
 

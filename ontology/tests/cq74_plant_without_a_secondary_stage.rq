@@ -11,10 +11,10 @@ PREFIX wf:  <https://ugentbiomath.github.io/WaterFRAME/ontology#>
 # silently losing its secondary stage fails the gate rather than passing as an
 # extra row.
 SELECT DISTINCT ?plant WHERE {
-  ?plant obo:BFO_0000051 ?unit .
+  ?plant wf:hasPart ?unit .
   ?unit a wf:ProcessUnit .
   FILTER NOT EXISTS {
-    ?plant obo:BFO_0000051 ?other .
+    ?plant wf:hasPart ?other .
     ?other wf:hasStage [ a wf:SecondaryTreatmentStage ] .
   }
   FILTER (?plant = wf:tp_plant2)

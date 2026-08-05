@@ -17,7 +17,7 @@
     dc:source <http://www.thewaternetwork.com/ontocape/OntoCAPE/model/mathematical_model.owl> ;
     rdfs:comment """What goes on *inside* a treatment or conveyance unit, and how unit models compose at their boundaries.
 
-A process unit enacts real processes; a MathematicalModel is *about* those processes. Two decompositions run at right angles to each other and are kept apart by two properties. A plant model has unit models as submodels (wf:hasSubmodel) — that is the flowsheet. A unit model has aspect models (wf:hasAspectModel) — biokinetic, hydraulic, mass transfer, settling — which are orthogonal views of the same tank rather than pieces of it. Both compose under BFO parthood, so a law applied deep in either tree is reachable from the top.
+A process unit enacts real processes; a MathematicalModel is *about* those processes. Two decompositions run at right angles to each other and are kept apart by two properties. A plant model has unit models as submodels (wf:hasSubmodel) — that is the flowsheet. A unit model has aspect models (wf:hasAspectModel) — biokinetic, hydraulic, mass transfer, settling — which are orthogonal views of the same tank rather than pieces of it. Both compose under wf:hasPart/wf:partOf, so a law applied deep in either tree is reachable from the top.
 
 A model family — ASM1, the CSTR, two-film transfer, Takács 1991 — is a published, citable structure, and is an individual here rather than a class. The family declares the symbols; a particular tank's model conforms to the family and its variables point back at the declarations. Units and composition over the conservatives (COD, N, P, charge, TSS) therefore sit once on the declaration rather than once per tank, and an interface conversion between two unit models stays checkable rather than merely asserted.
 
@@ -39,7 +39,7 @@ obo:IAO_0000115 a owl:AnnotationProperty ; rdfs:label "definition"@en ;
     rdfs:isDefinedBy <http://purl.obolibrary.org/obo/iao.owl> .
 
 ## ---------------------------------------------------------------------------
-## Reused upper-ontology terms, stub-declared so this module reads standalone.
+## Reused IAO terms, stub-declared (IAO is not vendored or imported).
 ## ---------------------------------------------------------------------------
 
 ## Everything this module introduces is an information artifact: a model, a law,
@@ -50,10 +50,6 @@ obo:IAO_0000030 a owl:Class ;
     rdfs:subClassOf obo:BFO_0000031 ;                      # generically dependent continuant
     rdfs:label "information content entity"@en ;
     rdfs:isDefinedBy <http://purl.obolibrary.org/obo/iao.owl> .
-
-obo:BFO_0000031 a owl:Class ;
-    rdfs:label "generically dependent continuant"@en ;
-    rdfs:isDefinedBy <http://purl.obolibrary.org/obo/bfo.owl> .
 
 obo:IAO_0000136 a owl:ObjectProperty ;                     # is about
     rdfs:label "is about"@en ;
@@ -110,13 +106,13 @@ wf:isModeledBy
 ## The two decompositions. wf:hasSubmodel walks the flowsheet — a plant model
 ## down to its unit models. wf:hasAspectModel walks into a single unit — a unit
 ## model down to the biokinetic, hydraulic and mass-transfer views of the same
-## tank. They are siblings under BFO parthood, deliberately not nested: an
+## tank. They are siblings under wf:hasPart, deliberately not nested: an
 ## aspect model is not a smaller flowsheet, and making one a subproperty of the
 ## other would let a model of a tank's aeration count as a model of a unit.
 
 wf:hasSubmodel
     a owl:ObjectProperty ;
-    rdfs:subPropertyOf obo:BFO_0000051 ;                   # has part (transitive)
+    rdfs:subPropertyOf wf:hasPart ;                   # has part (transitive)
     owl:inverseOf wf:isSubmodelOf ;
     rdfs:domain wf:MathematicalModel ;
     rdfs:range wf:MathematicalModel ;
@@ -126,7 +122,7 @@ wf:hasSubmodel
 
 wf:isSubmodelOf
     a owl:ObjectProperty ;
-    rdfs:subPropertyOf obo:BFO_0000050 ;                   # part of (transitive)
+    rdfs:subPropertyOf wf:partOf ;                   # part of (transitive)
     rdfs:domain wf:MathematicalModel ;
     rdfs:range wf:MathematicalModel ;
     rdfs:label "is submodel of"@en ;
@@ -134,7 +130,7 @@ wf:isSubmodelOf
 
 wf:hasAspectModel
     a owl:ObjectProperty ;
-    rdfs:subPropertyOf obo:BFO_0000051 ;                   # has part (transitive)
+    rdfs:subPropertyOf wf:hasPart ;                   # has part (transitive)
     owl:inverseOf wf:isAspectModelOf ;
     rdfs:domain wf:MathematicalModel ;
     rdfs:range wf:MathematicalModel ;
@@ -144,7 +140,7 @@ wf:hasAspectModel
 
 wf:isAspectModelOf
     a owl:ObjectProperty ;
-    rdfs:subPropertyOf obo:BFO_0000050 ;                   # part of (transitive)
+    rdfs:subPropertyOf wf:partOf ;                   # part of (transitive)
     rdfs:domain wf:MathematicalModel ;
     rdfs:range wf:MathematicalModel ;
     rdfs:label "is aspect model of"@en ;
@@ -376,7 +372,7 @@ wf:appliesLawDirectly
 
 wf:appliesLaw
     a owl:ObjectProperty ;
-    owl:propertyChainAxiom ( obo:BFO_0000051 wf:appliesLaw ) ;
+    owl:propertyChainAxiom ( wf:hasPart wf:appliesLaw ) ;
     rdfs:domain wf:MathematicalModel ;
     rdfs:range wf:Law ;
     rdfs:label "applies law"@en ;
@@ -609,7 +605,7 @@ wf:forSymbol
 ##
 ## What it is about is one of exactly two things (core/process.ttl): a quality of
 ## the water (obo:BFO_0000019 — concentration, temperature, pH) or a profile of a
-## process the water is in (obo:BFO_0000144 — flow, growth rate, kLa, solids
+## process the water is in (wf:ProcessProfile — flow, growth rate, kLa, solids
 ## flux). wf:representsQuantity ranges over the union, so the *model* side
 ## keeps one name for the job while the *world* side keeps the categories apart.
 ##
@@ -667,7 +663,7 @@ wf:representsQuantity
 
 wf:hasModelVariable
     a owl:ObjectProperty ;
-    rdfs:subPropertyOf obo:BFO_0000051 ;                   # has part
+    rdfs:subPropertyOf wf:hasPart ;                   # has part
     rdfs:domain wf:MathematicalModel ;
     rdfs:range wf:ModelVariable ;
     rdfs:label "has model variable"@en ;
@@ -763,7 +759,7 @@ wf:ModelOutletPort
 
 wf:hasModelPort
     a owl:ObjectProperty ;
-    rdfs:subPropertyOf obo:BFO_0000051 ;                   # has part
+    rdfs:subPropertyOf wf:hasPart ;                   # has part
     rdfs:domain wf:MathematicalModel ;
     rdfs:range wf:ModelPort ;
     rdfs:label "has model port"@en ;
@@ -778,7 +774,7 @@ wf:portModeledBy
 
 wf:portVariable
     a owl:ObjectProperty ;
-    rdfs:subPropertyOf obo:BFO_0000051 ;                   # has part
+    rdfs:subPropertyOf wf:hasPart ;                   # has part
     rdfs:domain wf:ModelPort ;
     rdfs:range wf:ModelVariable ;
     rdfs:label "port variable"@en ;

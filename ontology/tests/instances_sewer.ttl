@@ -18,23 +18,23 @@
 wf:swNet1 a wf:CombinedNetwork .
 
 # Nodes (all structures), each part of the network.
-wf:swInlet1 a wf:Inlet          ; obo:BFO_0000050 wf:swNet1 .
-wf:swMh1    a wf:Manhole         ; obo:BFO_0000050 wf:swNet1 .
-wf:swPs1    a wf:PumpingStation  ; obo:BFO_0000050 wf:swNet1 .
-wf:swOut1   a wf:DischargeStructure ; obo:BFO_0000050 wf:swNet1 .
+wf:swInlet1 a wf:Inlet          ; wf:partOf wf:swNet1 .
+wf:swMh1    a wf:Manhole         ; wf:partOf wf:swNet1 .
+wf:swPs1    a wf:PumpingStation  ; wf:partOf wf:swNet1 .
+wf:swOut1   a wf:DischargeStructure ; wf:partOf wf:swNet1 .
 
 # Conduits and their directed incidence to nodes.
-wf:swC1 a wf:Pipe ; obo:BFO_0000050 wf:swNet1 ;
+wf:swC1 a wf:Pipe ; wf:partOf wf:swNet1 ;
     wf:hasUpstreamNode wf:swInlet1 ; wf:hasDownstreamNode wf:swMh1 ;
     wf:conveys wf:swW1 ; wf:hasCategory wf:swCatC .
-wf:swC2 a wf:Pipe ; obo:BFO_0000050 wf:swNet1 ;
+wf:swC2 a wf:Pipe ; wf:partOf wf:swNet1 ;
     wf:hasUpstreamNode wf:swMh1 ; wf:hasDownstreamNode wf:swPs1 ;
     wf:hasDefect wf:swD1 .
-wf:swC3 a wf:Pipe ; obo:BFO_0000050 wf:swNet1 ;
+wf:swC3 a wf:Pipe ; wf:partOf wf:swNet1 ;
     wf:hasUpstreamNode wf:swPs1 ; wf:hasDownstreamNode wf:swOut1 .
 
 # A stormwater conduit conveying stormwater runoff (never sanitary — CQ20).
-wf:swCS a wf:Pipe ; obo:BFO_0000050 wf:swNet1 ;
+wf:swCS a wf:Pipe ; wf:partOf wf:swNet1 ;
     wf:hasCategory wf:swCatS ; wf:conveys wf:swWS .
 
 # Water portions, categories, defect, inspection event.

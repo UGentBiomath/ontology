@@ -1,7 +1,7 @@
 # Ground WaterFRAME in real BFO
 
 - **type:** `wayfinder:task`
-- **status:** open
+- **status:** closed
 - **assignee:** _unclaimed_
 - **blocked by:** —
 - **map:** [[map]]
@@ -82,3 +82,43 @@ Both gates green, zero hand-typed BFO axioms left in `ontology/`,
 `robot validate-profile --profile DL` green, and the CLAUDE.md flag raised.
 [[w4-time-and-dynamics-domain]] unblocks and builds `core/time.ttl` against the real
 BFO with zero stubs.
+
+### Shipped (2026-08-05)
+
+- `ontology/imports/bfo-core.ttl` vendored verbatim (commit `9f0f663`, CC-BY 4.0),
+  mapped in `catalog-v001.xml` under its own ontology IRI, attributed in
+  `LICENSES.md`. No `owl:imports` changed anywhere — every existing import already
+  pointed at that IRI.
+- Every hand-typed BFO stub deleted. Two fictitious IDs surfaced and were retired
+  rather than repaired: `BFO_0000144` ("process profile") does not exist in real
+  BFO — minted honestly as native `wf:ProcessProfile ⊑ BFO_0000015`.
+  `BFO_0000050`/`BFO_0000051` ("part of"/"has part") also don't exist — replaced
+  with native `wf:partOf`/`wf:hasPart`, transitive subproperties of the real,
+  time-indexed `BFO_0000176`/`BFO_0000178`, so every existing reachability
+  guarantee survives, now honestly attributed to WaterFRAME rather than BFO.
+  `BFO_0000054`'s stub had the label backwards ("realized in" vs. real "has
+  realization") — corrected in place, no rename.
+- Found and fixed a live but previously-inert bug while re-parenting `core/units.ttl`:
+  `wf:consumes`/`wf:produces` had `rdfs:propertyDisjointWith`, not valid RDF/OWL —
+  ROBOT silently dropped the triple every prior run, so the disjointness was never
+  actually asserted. Now `owl:propertyDisjointWith`, live for the first time;
+  cq09 still passes.
+- `core/units.ttl` had zero `owl:imports` of its own and relied on its now-deleted
+  local stub for `BFO_0000031` — ROBOT/OWLAPI's DL profile checker validates each
+  axiom against its *declaring sub-ontology's own* imports closure, not the merged
+  top-level one, so the module needed its own `owl:imports` of `bfo.owl` once the
+  stub was gone.
+- Same class of gap existed one level down: `bridges/provenance.ttl`'s
+  `obo:RO_0000087` ("has role") stub carried no domain/range either. Real RO
+  defines it as a sub-property of BFO's own "bearer of" (`BFO_0000196`), so it's
+  now `rdfs:subPropertyOf obo:BFO_0000196` with domain/range restated to match —
+  no RO vendor needed, the newly-vendored BFO term supplies the typing.
+- The three named bearer-of/inheres-in uses audited clean against real
+  domain/range: `wf:hasStateVariable` (material entity → quality),
+  `wf:AgentRole`/`RO_0000087` (independent continuant → role),
+  `wf:hasStage`/`wf:TreatmentStage` (process unit → role).
+- Gates: `robot validate-profile --profile DL` green on the full closure,
+  `./validate.sh` consistent/satisfiable, `./test-cqs.sh` all 97 CQs pass, SHACL
+  conforms.
+- CLAUDE.md's "stub declaration + label" convention line is now stale — flagged
+  to JD, not edited.

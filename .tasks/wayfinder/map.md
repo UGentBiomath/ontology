@@ -125,6 +125,14 @@ differ from it by up to 6% at identical flows.
   null-dimension kind-identity shape that must never walk `wf:broaderKind` upward. Value
   identity is subject + occasion; an initial condition is a defined class. No new module.
   Two pieces routed to w5; the harness gap became [[w13-shape-regression-harness]].
+- [Ground WaterFRAME in real BFO](w14-ground-waterframe-in-real-bfo.md) — `bfo-core.ttl`
+  vendored verbatim; every hand-typed stub deleted. Two IDs turned out fictitious —
+  `BFO_0000144` and `BFO_0000050`/`051` don't exist in real BFO — retired as native
+  `wf:ProcessProfile`/`wf:partOf`/`wf:hasPart` rather than repaired. Incidentally found
+  a live `propertyDisjointWith` typo (silently dropped by ROBOT since it shipped) and
+  the same naked-stub gap one level down in `RO_0000087`, closed by sub-propertying it
+  off the newly-real `BFO_0000196` instead of vendoring RO. Both gates green,
+  [[w4-time-and-dynamics-domain]] now unblocked.
 
 ## Not yet specified
 

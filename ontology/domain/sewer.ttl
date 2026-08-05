@@ -28,50 +28,11 @@ dc:creator a owl:AnnotationProperty .
 skos:closeMatch a owl:AnnotationProperty .
 
 ## ─────────────────────────────────────────────────────────────────────────
-## Reused BFO / RO / IAO terms 
+## Reused IAO terms (IAO is not vendored or imported)
 ## ─────────────────────────────────────────────────────────────────────────
 
 obo:IAO_0000115 a owl:AnnotationProperty ; rdfs:label "definition"@en ;
     rdfs:isDefinedBy <http://purl.obolibrary.org/obo/iao.owl> .
-
-obo:BFO_0000040 a owl:Class ; rdfs:label "material entity"@en ;
-    rdfs:isDefinedBy <http://purl.obolibrary.org/obo/bfo.owl> .
-obo:BFO_0000030 a owl:Class ; rdfs:subClassOf obo:BFO_0000040 ; rdfs:label "object"@en ;
-    rdfs:isDefinedBy <http://purl.obolibrary.org/obo/bfo.owl> .
-obo:BFO_0000027 a owl:Class ; rdfs:subClassOf obo:BFO_0000040 ; rdfs:label "object aggregate"@en ;
-    rdfs:isDefinedBy <http://purl.obolibrary.org/obo/bfo.owl> .
-obo:BFO_0000024 a owl:Class ; rdfs:subClassOf obo:BFO_0000040 ; rdfs:label "fiat object part"@en ;
-    rdfs:isDefinedBy <http://purl.obolibrary.org/obo/bfo.owl> .
-obo:BFO_0000019 a owl:Class ; rdfs:label "quality"@en ;
-    rdfs:isDefinedBy <http://purl.obolibrary.org/obo/bfo.owl> .
-obo:BFO_0000017 a owl:Class ; rdfs:label "realizable entity"@en ;
-    rdfs:isDefinedBy <http://purl.obolibrary.org/obo/bfo.owl> .
-obo:BFO_0000023 a owl:Class ; rdfs:subClassOf obo:BFO_0000017 ; rdfs:label "role"@en ;
-    rdfs:isDefinedBy <http://purl.obolibrary.org/obo/bfo.owl> .
-obo:BFO_0000034 a owl:Class ; rdfs:subClassOf obo:BFO_0000017 ; rdfs:label "function"@en ;
-    rdfs:isDefinedBy <http://purl.obolibrary.org/obo/bfo.owl> .
-obo:BFO_0000015 a owl:Class ; rdfs:label "process"@en ;
-    rdfs:isDefinedBy <http://purl.obolibrary.org/obo/bfo.owl> .
-obo:BFO_0000006 a owl:Class ; rdfs:label "spatial region"@en ;
-    rdfs:isDefinedBy <http://purl.obolibrary.org/obo/bfo.owl> .
-
-## part of / has part (transitive) and participation — declared in core/system.ttl,
-## restated here as stubs for standalone reading (idempotent on merge).
-obo:BFO_0000050 a owl:ObjectProperty, owl:TransitiveProperty ;
-    owl:inverseOf obo:BFO_0000051 ; rdfs:label "part of"@en ;
-    rdfs:isDefinedBy <http://purl.obolibrary.org/obo/bfo.owl> .
-obo:BFO_0000051 a owl:ObjectProperty, owl:TransitiveProperty ; rdfs:label "has part"@en ;
-    rdfs:isDefinedBy <http://purl.obolibrary.org/obo/bfo.owl> .
-obo:BFO_0000057 a owl:ObjectProperty ; rdfs:label "has participant"@en ;
-    rdfs:isDefinedBy <http://purl.obolibrary.org/obo/bfo.owl> .
-
-## BFO 2020 inheres-in / bearer-of — the specifically-dependent-continuant ↔
-## bearer link. Stub-declared: they live in bfo/2020/bfo-core.owl, and the
-## obo:bfo.owl PURL the modules import carries classes only.
-obo:BFO_0000197 a owl:ObjectProperty ; owl:inverseOf obo:BFO_0000196 ;
-    rdfs:label "inheres in"@en ; rdfs:isDefinedBy <http://purl.obolibrary.org/obo/bfo/2020/bfo-core.owl> .
-obo:BFO_0000196 a owl:ObjectProperty ; rdfs:label "bearer of"@en ;
-    rdfs:isDefinedBy <http://purl.obolibrary.org/obo/bfo/2020/bfo-core.owl> .
 
 ## ─────────────────────────────────────────────────────────────────────────
 ## Physical backbone — the network and its elements (BFO material entities)
@@ -98,7 +59,7 @@ wf:NetworkElement
     a owl:Class ;
     rdfs:subClassOf obo:BFO_0000040 ;                      # material entity
     rdfs:subClassOf [ a owl:Restriction ;                  # every element is part of
-        owl:onProperty obo:BFO_0000050 ;                   # some sewer network
+        owl:onProperty wf:partOf ;                   # some sewer network
         owl:someValuesFrom wf:SewerNetwork ] ;
     rdfs:label "Network element"@en ;
     obo:IAO_0000115 "A network element is a material entity that is part of a sewer network and provides a function of interest to it."@en ;
@@ -171,7 +132,7 @@ wf:ConnectionPoint a owl:Class ; rdfs:subClassOf wf:Apparatus ;
 ## Fiat parts of elements (SewerNet:NetworkElementPart)
 wf:NetworkElementPart
     a owl:Class ; rdfs:subClassOf obo:BFO_0000024 ;        # fiat object part
-    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty obo:BFO_0000050 ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty wf:partOf ;
         owl:someValuesFrom wf:NetworkElement ] ;
     rdfs:label "Network element part"@en ;
     obo:IAO_0000115 "A network element part is a fiat object part of a conduit or node (a conduit extremity, a manhole cover)."@en .
@@ -513,7 +474,7 @@ wf:conveyedBy a owl:ObjectProperty ;
 
 ## Element ↔ its fiat parts (extremities, covers).
 wf:hasElementPart a owl:ObjectProperty ;
-    rdfs:subPropertyOf obo:BFO_0000051 ;                   # has part
+    rdfs:subPropertyOf wf:hasPart ;                   # has part
     rdfs:domain wf:NetworkElement ; rdfs:range wf:NetworkElementPart ;
     rdfs:label "has element part"@en .
 

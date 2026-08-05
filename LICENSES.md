@@ -12,7 +12,9 @@ dereferencing on 2026-07-23.
 
 | Source | Module using it | License | Attribution / notes |
 |--------|-----------------|---------|---------------------|
-| **BFO 2020** (Basic Formal Ontology) | `core/system.ttl` (upper ontology) | CC-BY 4.0 | Smith et al. — `http://purl.obolibrary.org/obo/bfo.owl` |
+
+BFO 2020 moved to the vendored table below — the canonical PURL 404s, so it is
+no longer fetched live.
 
 ## Vendored subsets (under `ontology/imports/`)
 
@@ -25,6 +27,7 @@ row records it — and the reason the source is not simply `owl:imports`ed.
 | `qudt-units-subset.ttl` | QUDT 3.x `vocab/unit`, `vocab/quantitykind` | CC-BY 4.0 — QUDT.org | `support/build-qudt-subset.sh` | The QUDT **schema** is not OWL 2 DL (undeclared classes, reserved-vocabulary annotation IRIs); importing it takes the closure out of profile and breaks `validate.sh`. Nothing is lost: unit conversion in QUDT is a decimal literal on a datatype property — arithmetic a DL reasoner never touches. Loaded as `test-cqs.sh` **data**, never as `owl:imports`. Do not "helpfully" promote it to an import. |
 | `prov-core.ttl` | PROV-O (`http://www.w3.org/ns/prov-o#`) | W3C Software & Document License | `support/build-imports.sh` | PROV-O as published is **not** OWL 2 DL: it puns `prov:wasRevisionOf` and `prov:specializationOf` across property types and leaves object properties undeclared. A MIREOT star extract of the six terms actually used is in profile, so this is `owl:imports`ed by `bridges/provenance.ttl`. Signature in `support/prov-terms.txt`. |
 | `foaf-core.ttl` | FOAF (`http://xmlns.com/foaf/0.1/`) | CC-BY 1.0 — Brickley & Miller | `support/build-imports.sh` | FOAF is OWL Full: it declares `owl:InverseFunctionalProperty` on *datatype* properties (`foaf:mbox_sha1sum`, `foaf:jabberID`, …). The extract takes only the agent taxonomy, which is in profile, and is `owl:imports`ed by `bridges/provenance.ttl`. Signature in `support/foaf-terms.txt`. |
+| `bfo-core.ttl` | BFO 2020 (`http://purl.obolibrary.org/obo/bfo.owl`), BFO-ontology/BFO-2020 commit `9f0f663` (2025-09-12) | CC-BY 4.0 — Smith et al. | Re-fetch from `https://raw.githubusercontent.com/BFO-ontology/BFO-2020/9f0f663052b082e92088a28e18ee266fb30e0f1b/21838-2/owl/bfo-core.ttl` | Vendored **verbatim** under its own ontology IRI (not a MIREOT extract like PROV-O/FOAF) — the canonical PURL `http://purl.obolibrary.org/obo/bfo/2020` 404s, and raw GitHub is the only host, so this is Tier-2 (fragile-host, self-hosted snapshot). Already OWL 2 DL clean as published. Resolved offline via `catalog-v001.xml`; every WaterFRAME module's `owl:imports` and stub already named this IRI, so no import statement changed. |
 
 `ontology/core/units.ttl` is **not** in this category: it holds WaterFRAME's own
 units, minted only where QUDT leaves a gap (currently `wf:KiloW-HR-PER-DAY`).

@@ -114,6 +114,17 @@ differ from it by up to 6% at identical flows.
   **flow-weighted mixing rule**, not a constant coefficient, and a split is the same thing
   reversed. That hole is now [[w12-flowsheet-joins-domain]]. The remaining walls were routed to
   w3, w4, w5, w8, w9 and w11, each of which now names a concrete BSM1 demand.
+- [Design the numeric-grounding domain](w3-numeric-grounding-domain.md) — one value node, one
+  functional `wf:valueOf` naming its subject (a world quantity or a model symbol), `wf:forSymbol`
+  a subproperty and `qudt:quantityValue` the inverse. World-side and model-side numbers are
+  **never** the same assertion — both sides keep their own, `wf:representsQuantity` links them,
+  nothing forces equality, which is what keeps optimization runs and pre-construction designs
+  legal. The graph states a discretization's *shape* and never its contents: count, ordering
+  roster, no per-cell values, cell individuals permitted but never load-bearing. Ratio
+  quantities got seven substance-qualified units and minted kinds, made checkable by a
+  null-dimension kind-identity shape that must never walk `wf:broaderKind` upward. Value
+  identity is subject + occasion; an initial condition is a defined class. No new module.
+  Two pieces routed to w5; the harness gap became [[w13-shape-regression-harness]].
 
 ## Not yet specified
 

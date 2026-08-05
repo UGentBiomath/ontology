@@ -1,8 +1,8 @@
 # Design the numeric-grounding domain
 
 - **type:** `wayfinder:grilling`
-- **status:** open
-- **assignee:** _unclaimed_
+- **status:** closed
+- **assignee:** Jean-David Therrien
 - **blocked by:** —
 - **map:** [[map]]
 
@@ -42,3 +42,79 @@ component standing for ten layer values, with `wf:cellCount 10` the only hint th
 Nothing says the variable is indexed, in what order, or that the count and the variable are
 related at all. Whether that stays outside the graph is this domain's call; that it is
 currently *unstated rather than excluded* is the finding.
+
+## Resolution
+
+Landed in `ontology/core/units.ttl`, `ontology/core/model.ttl` and the two shape files — no new
+module, since every piece has a natural existing home and a wrapper would have split the domain
+anyway. Both gates green: HermiT consistent with all classes satisfiable, 95 CQs passing, SHACL
+conforming, 12787 triples post-inference.
+
+**A number attaches to one subject, named once.** `wf:valueOf` is functional, a subproperty of
+`is about`, with domain `qudt:QuantityValue` and range `wf:MeasurableQuantity` ⊔
+`wf:SymbolDeclaration`. `wf:forSymbol` is now a subproperty of it and `qudt:quantityValue` its
+inverse, so the world-side path `compliance-shapes.ttl` already used keeps working unchanged.
+Because `wf:valueOf` is functional, `qudt:quantityValue` is inverse-functional — one value node
+belongs to one quality, which is the identity rule made axiomatic rather than documented.
+
+**World-side and model-side numbers are never the same assertion.** Both sides carry their own
+value; nothing forces them equal. A run that optimizes a tank volume moves the model's number on
+purpose, and a pre-construction design has no tank to bear a volume at all. The link between
+them is `wf:representsQuantity` — the widened rename of `wf:representsStateVariable` — required
+on state model variables and *optional* on model parameters. The optionality is the load-bearing
+part: it is what makes a model with no physical counterpart legal (cq95).
+
+**The graph states a discretization's shape, never its contents.** `wf:cellCount` keeps saying
+how many; new `wf:hasCellOrdering` says along what axis and where ordinal 1 sits, over a closed
+roster of two individuals (depth downward, along flow). No per-cell value nodes, no ordered
+collections. Cell individuals stay permitted and never load-bearing — cq93 pins the invariant
+that a model with a count and no cells still answers everything. A cell is model-side, not a
+fiat part of the tank, because two models carve one settler differently.
+
+**Ratio quantities are substance-qualified.** Seven units and seven minted quantity kinds,
+derived from the exact 24 composition coefficients in `assets/w1-bsm1-plant.ttl` — COD/COD,
+TSS/COD, N/COD, COD/N, N/N, charge/N, charge/charge. All seven share the one dimensionless
+vector and are told apart only by kind, so `units-shapes.ttl` gained a null-dimension
+kind-identity check that compares *asserted* kinds and never walks `wf:broaderKind` upward — the
+transitive walk would pass g N/g COD against g P/g COD, which is the confusion the shape exists
+to catch. `wf:CompositionCoefficient` is now a `qudt:QuantityValue` subclass carrying
+`wf:numericValue` and a ratio unit natively; `wf:coefficientValue` is deleted. `unit:UNITLESS`
+needed no retiring — it was never declared in `ontology/`, only in the w1 prototype asset.
+
+**Value identity is subject plus occasion.** Local when supplied to an occasion, shared when it
+*is* the fact. `wf:ValueLocalityShape` rejects a value reachable from two parameter sets, which
+is what would otherwise make run > instance > family precedence ambiguous, since the tier lives
+on the set and not on the value. Physical constants and published limits are deliberately
+outside that rule and keep validating. A second new shape closes the previously unchecked
+duplication of `wf:hasUnit` across a symbol and the values supplying it.
+
+**An initial condition is a defined class** — a value node whose symbol is a `wf:StateSymbol`,
+carried by a `wf:RunParameterSet`. It works only because the symbol types are already disjoint,
+so it adds a definition and no terms (cq91, cq92). Nothing temporal is asserted; w4 owns when
+"the start" is.
+
+Nine CQs, cq89–cq97, six of them negative controls.
+
+### Two pieces deliberately not landed here
+
+**The `i_XB` consistency check could not be written as specified, and the reason is a real
+finding.** The spec assumed a link between `i_XB` the ASM1 parameter and X_BH's nitrogen
+composition coefficient. No such link exists — both are 0.08 by domain convention and nothing
+in the graph connects them. Writing the check would mean either hardcoding symbol IRIs, which
+breaks the family-agnostic pattern every other shape follows, or minting a property saying a
+composition coefficient's number is supplied by a parameter symbol. That property is the
+statement that a composition matrix is *parameterized*, which is the Petersen-matrix question,
+so it moved to [[w5-reaction-network-domain]] as a named demand rather than being guessed here.
+
+**`wf:mappingCoefficient` is still a bare decimal**, the one number in the ontology not reaching
+its meaning the way every other one now does. Converting it was specified as last and
+deferrable; it was deferred. Also routed to w5, which already owns the question of whether
+stoichiometry reuses the `wf:CompositionCoefficient` reification.
+
+### What this exposed about the harness
+
+The two new SHACL shapes have **no committed regression test.** `support/audit.py` requires the
+persisted graph to conform, so data that trips a shape cannot be committed; the shapes were
+verified with a throwaway script that was then discarded. This is not specific to w3 — it is why
+all 33 existing `ask false` CQs test entailment rather than shape firing, and it means no gate
+catches a shape that silently stops working. Ticketed as [[w13-shape-regression-harness]].

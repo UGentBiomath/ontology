@@ -38,6 +38,24 @@ The domain to design, whole:
 
 Landing this domain means a module, competency questions, negative controls, both gates green.
 
+## What [[w3-numeric-grounding-domain]] routed here
+
+Two numeric-grounding pieces turned out to be this ticket's, not w3's:
+
+- **A composition matrix is parameterized, and nothing says so.** ASM1's `i_XB` is 0.08 as a
+  rate-expression parameter and 0.08 as X_BH's nitrogen composition coefficient. The two are
+  numerically coincidental by domain convention and no property connects them, so overriding
+  `i_XB` in a run leaves the composition stale and the CBIM continuity check runs on the old
+  number. The fix is a property saying a composition coefficient's value is supplied by a
+  parameter symbol — which is a claim about how a Petersen matrix is built, hence this ticket.
+  Once it exists, the consistency check is trivial and belongs with it.
+- **`wf:mappingCoefficient` is still a bare `xsd:decimal`** — the one number in the ontology
+  that does not reach its meaning through a value node and a substance-qualified unit, now that
+  `wf:CompositionCoefficient` does. Its unit is *derivable* from the source and target symbols'
+  declared units, so a stated unit that contradicts the derivable one would be a detectable
+  error. Fold it in when deciding whether stoichiometry reuses the `wf:CompositionCoefficient`
+  reification.
+
 ## What [[w1-bsm1-in-todays-vocabulary]] hit
 
 **The composition matrix worked.** With 0.75 g SS/g COD declared on each of the five ASM1

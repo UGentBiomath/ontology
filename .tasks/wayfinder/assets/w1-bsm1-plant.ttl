@@ -1,0 +1,754 @@
+@prefix obo:  <http://purl.obolibrary.org/obo/> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix qudt: <http://qudt.org/schema/qudt/> .
+@prefix unit: <http://qudt.org/vocab/unit/> .
+@prefix quantitykind: <http://qudt.org/vocab/quantitykind/> .
+@prefix wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#> .
+
+## PROTOTYPE — wayfinder ticket w1. Not part of the shipped ontology, not loaded
+## by test-cqs.sh. Numbers from data/bsm1/parameters.json (Pons et al. 2014).
+##
+## BSM1's physical plant written with nothing but the terms ontology/ ships
+## today: core/system.ttl, core/process.ttl, core/model.ttl, domain/treatment.ttl.
+## No new class, property or annotation is minted. Where the vocabulary runs
+## out the attempt stops at a `## WALL n` marker naming what was reached for;
+## the markers are collected in the ticket's resolution.
+##
+## Reactors 1-5 in series, reactors 1-2 anoxic and 3-5 aerated; a 10-layer
+## non-reactive Takács settler; sludge recycle from the settler underflow and
+## nitrate recycle from reactor 5, both to reactor 1.
+
+## ---------------------------------------------------------------------------
+## The plant
+## ---------------------------------------------------------------------------
+
+wf:bsm1 a wf:System ;
+    rdfs:label "BSM1 plant"@en ;
+    wf:hasFunction wf:bsm1_organicsRemoval, wf:bsm1_nutrientRemoval ;
+    obo:BFO_0000051 wf:bsm1_r1, wf:bsm1_r2, wf:bsm1_r3, wf:bsm1_r4, wf:bsm1_r5,
+                    wf:bsm1_settler ;
+    wf:isModeledBy wf:bsm1_model .
+
+wf:bsm1_organicsRemoval a wf:OrganicsRemovalFunction ;
+    rdfs:label "Organics removal of the BSM1 plant"@en .
+wf:bsm1_nutrientRemoval a wf:NutrientRemovalFunction ;
+    rdfs:label "Nitrogen removal of the BSM1 plant"@en .
+
+## ---------------------------------------------------------------------------
+## Reactors 1-2 — anoxic, mixed, unaerated
+##
+## WALL 1 — the device axis has no unaerated bioreactor.
+## wf:AerationBasin is the only activated-sludge device treatment.ttl ships, and
+## it carries `wf:enacts some wf:GasLiquidTransferProcess` as a class axiom.
+## Typing an anoxic compartment with it asserts an oxygen transfer that does not
+## happen, and trips shapes/model-shapes.ttl's AeratedUnitModelShape into
+## demanding an interphase transfer law the tank has no business applying. The
+## fallback below is bare wf:ProcessUnit with the function and the processes
+## asserted by hand — which works, and gives up the device axis entirely: no
+## class says what an anoxic compartment is, so nothing groups the two of them.
+## ---------------------------------------------------------------------------
+
+wf:bsm1_r1 a wf:ProcessUnit ;
+    rdfs:label "Reactor 1 (anoxic)"@en ;
+    obo:BFO_0000050 wf:bsm1 ;
+    obo:BFO_0000051 wf:bsm1_r1_contents ;
+    wf:hasFunction wf:bsm1_r1_denitrification_function ;
+    wf:hasStage wf:bsm1_r1_stage ;
+    wf:enacts wf:bsm1_r1_denitrification, wf:bsm1_r1_mixing ;
+    wf:hasInletPort wf:bsm1_r1_inlet ;
+    wf:hasOutletPort wf:bsm1_r1_outlet ;
+    wf:isModeledBy wf:bsm1_r1_model .
+
+wf:bsm1_r1_denitrification_function a wf:NutrientRemovalFunction ;
+    rdfs:label "Denitrification in reactor 1"@en .
+wf:bsm1_r1_stage a wf:SecondaryTreatmentStage ; rdfs:label "Reactor 1 stage"@en .
+
+wf:bsm1_r1_denitrification a wf:BiologicalConversionProcess ;
+    rdfs:label "Anoxic conversion in reactor 1"@en ;
+    obo:BFO_0000057 wf:bsm1_r1_contents .
+wf:bsm1_r1_mixing a wf:HydraulicTransportProcess ;
+    rdfs:label "Mixing and throughflow in reactor 1"@en ;
+    obo:BFO_0000057 wf:bsm1_r1_contents .
+
+wf:bsm1_r1_contents a obo:BFO_0000040 ;
+    rdfs:label "Contents of reactor 1"@en ;
+    wf:hasStateVariable wf:bsm1_r1_q_S_S, wf:bsm1_r1_q_X_BH, wf:bsm1_r1_q_S_NH,
+                        wf:bsm1_r1_q_S_NO, wf:bsm1_r1_q_S_O .
+
+wf:bsm1_r1_q_S_S  a obo:BFO_0000019 ; rdfs:label "Readily biodegradable COD, reactor 1"@en ;
+    wf:hasQuantityKind quantitykind:MassConcentration .
+wf:bsm1_r1_q_X_BH a obo:BFO_0000019 ; rdfs:label "Heterotroph COD, reactor 1"@en ;
+    wf:hasQuantityKind quantitykind:MassConcentration .
+wf:bsm1_r1_q_S_NH a obo:BFO_0000019 ; rdfs:label "Ammonium, reactor 1"@en ;
+    wf:hasQuantityKind wf:AmmoniumNitrogenConcentration .
+wf:bsm1_r1_q_S_NO a obo:BFO_0000019 ; rdfs:label "Nitrate, reactor 1"@en ;
+    wf:hasQuantityKind quantitykind:MassConcentration .
+wf:bsm1_r1_q_S_O  a obo:BFO_0000019 ; rdfs:label "Dissolved oxygen, reactor 1"@en ;
+    wf:hasQuantityKind quantitykind:MassConcentration .
+
+wf:bsm1_r1_q_flow a obo:BFO_0000144 ; rdfs:label "Throughflow of reactor 1"@en ;
+    wf:profileOf wf:bsm1_r1_mixing ;
+    wf:hasQuantityKind quantitykind:VolumeFlowRate .
+
+wf:bsm1_r2 a wf:ProcessUnit ;
+    rdfs:label "Reactor 2 (anoxic)"@en ;
+    obo:BFO_0000050 wf:bsm1 ;
+    obo:BFO_0000051 wf:bsm1_r2_contents ;
+    wf:hasFunction wf:bsm1_r2_denitrification_function ;
+    wf:hasStage wf:bsm1_r2_stage ;
+    wf:enacts wf:bsm1_r2_denitrification, wf:bsm1_r2_mixing ;
+    wf:hasInletPort wf:bsm1_r2_inlet ;
+    wf:hasOutletPort wf:bsm1_r2_outlet ;
+    wf:isModeledBy wf:bsm1_r2_model .
+
+wf:bsm1_r2_denitrification_function a wf:NutrientRemovalFunction ;
+    rdfs:label "Denitrification in reactor 2"@en .
+wf:bsm1_r2_stage a wf:SecondaryTreatmentStage ; rdfs:label "Reactor 2 stage"@en .
+wf:bsm1_r2_denitrification a wf:BiologicalConversionProcess ;
+    rdfs:label "Anoxic conversion in reactor 2"@en ;
+    obo:BFO_0000057 wf:bsm1_r2_contents .
+wf:bsm1_r2_mixing a wf:HydraulicTransportProcess ;
+    rdfs:label "Mixing and throughflow in reactor 2"@en ;
+    obo:BFO_0000057 wf:bsm1_r2_contents .
+
+wf:bsm1_r2_contents a obo:BFO_0000040 ; rdfs:label "Contents of reactor 2"@en ;
+    wf:hasStateVariable wf:bsm1_r2_q_S_NO .
+## The nitrate controller's controlled variable.
+wf:bsm1_r2_q_S_NO a obo:BFO_0000019 ; rdfs:label "Nitrate, reactor 2"@en ;
+    wf:hasQuantityKind quantitykind:MassConcentration .
+
+## ---------------------------------------------------------------------------
+## Reactors 3-5 — aerated. wf:AerationBasin fits: the class already asserts both
+## the biological conversion and the gas-liquid transfer, which is exactly an
+## aerated CSTR. No wall on the device axis here.
+## ---------------------------------------------------------------------------
+
+wf:bsm1_r3 a wf:AerationBasin ;
+    rdfs:label "Reactor 3 (aerated)"@en ;
+    obo:BFO_0000050 wf:bsm1 ;
+    wf:hasStage wf:bsm1_r3_stage ;
+    wf:enacts wf:bsm1_r3_nitrification, wf:bsm1_r3_aeration, wf:bsm1_r3_mixing ;
+    wf:hasInletPort wf:bsm1_r3_inlet ;
+    wf:hasOutletPort wf:bsm1_r3_outlet ;
+    wf:isModeledBy wf:bsm1_r3_model .
+wf:bsm1_r3_stage a wf:SecondaryTreatmentStage ; rdfs:label "Reactor 3 stage"@en .
+wf:bsm1_r3_nitrification a wf:BiologicalConversionProcess ; rdfs:label "Nitrification in reactor 3"@en .
+wf:bsm1_r3_aeration a wf:GasLiquidTransferProcess ; rdfs:label "Aeration of reactor 3"@en .
+wf:bsm1_r3_mixing a wf:HydraulicTransportProcess ; rdfs:label "Mixing and throughflow in reactor 3"@en .
+
+wf:bsm1_r4 a wf:AerationBasin ;
+    rdfs:label "Reactor 4 (aerated)"@en ;
+    obo:BFO_0000050 wf:bsm1 ;
+    wf:hasStage wf:bsm1_r4_stage ;
+    wf:enacts wf:bsm1_r4_nitrification, wf:bsm1_r4_aeration, wf:bsm1_r4_mixing ;
+    wf:hasInletPort wf:bsm1_r4_inlet ;
+    wf:hasOutletPort wf:bsm1_r4_outlet ;
+    wf:isModeledBy wf:bsm1_r4_model .
+wf:bsm1_r4_stage a wf:SecondaryTreatmentStage ; rdfs:label "Reactor 4 stage"@en .
+wf:bsm1_r4_nitrification a wf:BiologicalConversionProcess ; rdfs:label "Nitrification in reactor 4"@en .
+wf:bsm1_r4_aeration a wf:GasLiquidTransferProcess ; rdfs:label "Aeration of reactor 4"@en .
+wf:bsm1_r4_mixing a wf:HydraulicTransportProcess ; rdfs:label "Mixing and throughflow in reactor 4"@en .
+
+## WALL 2 — reactor 5 has two withdrawals from one vessel: the flow onward to
+## the settler and the nitrate recycle back to reactor 1. Two wf:OutletPort
+## individuals carry the topology, and nothing carries the split. See WALL 5.
+wf:bsm1_r5 a wf:AerationBasin ;
+    rdfs:label "Reactor 5 (aerated)"@en ;
+    obo:BFO_0000050 wf:bsm1 ;
+    obo:BFO_0000051 wf:bsm1_r5_contents ;
+    wf:hasStage wf:bsm1_r5_stage ;
+    wf:enacts wf:bsm1_r5_nitrification, wf:bsm1_r5_aeration, wf:bsm1_r5_mixing ;
+    wf:hasInletPort wf:bsm1_r5_inlet ;
+    wf:hasOutletPort wf:bsm1_r5_outlet, wf:bsm1_r5_recycle_outlet ;
+    wf:isModeledBy wf:bsm1_r5_model .
+wf:bsm1_r5_stage a wf:SecondaryTreatmentStage ; rdfs:label "Reactor 5 stage"@en .
+wf:bsm1_r5_nitrification a wf:BiologicalConversionProcess ; rdfs:label "Nitrification in reactor 5"@en .
+wf:bsm1_r5_aeration a wf:GasLiquidTransferProcess ; rdfs:label "Aeration of reactor 5"@en ;
+    obo:BFO_0000057 wf:bsm1_r5_contents .
+wf:bsm1_r5_mixing a wf:HydraulicTransportProcess ; rdfs:label "Mixing and throughflow in reactor 5"@en .
+
+wf:bsm1_r5_contents a obo:BFO_0000040 ; rdfs:label "Contents of reactor 5"@en ;
+    wf:hasStateVariable wf:bsm1_r5_q_S_O .
+## The oxygen controller's controlled variable.
+wf:bsm1_r5_q_S_O a obo:BFO_0000019 ; rdfs:label "Dissolved oxygen, reactor 5"@en ;
+    wf:hasQuantityKind quantitykind:MassConcentration .
+
+## ---------------------------------------------------------------------------
+## The secondary settler. wf:Clarifier fits — solids removal by sedimentation,
+## a clarified overflow and a thickened underflow. No wall on the device axis.
+##
+## WALL 3 — the underflow divides into return sludge and waste sludge. As with
+## reactor 5, two outlet ports carry it and nothing carries the ratio;
+## shapes/treatment-shapes.ttl already says "splitting happens at a splitter
+## unit" and treatment.ttl has no splitter unit to point at.
+## ---------------------------------------------------------------------------
+
+wf:bsm1_settler a wf:Clarifier ;
+    rdfs:label "Secondary settler"@en ;
+    obo:BFO_0000050 wf:bsm1 ;
+    obo:BFO_0000051 wf:bsm1_settler_contents ;
+    wf:hasStage wf:bsm1_settler_stage ;
+    wf:enacts wf:bsm1_settling, wf:bsm1_settler_throughflow ;
+    wf:hasInletPort wf:bsm1_settler_inlet ;
+    wf:hasOutletPort wf:bsm1_settler_overflow, wf:bsm1_settler_ras_outlet,
+                     wf:bsm1_settler_was_outlet ;
+    wf:isModeledBy wf:bsm1_settler_model .
+
+wf:bsm1_settler_stage a wf:SecondaryTreatmentStage ; rdfs:label "Settler stage"@en .
+wf:bsm1_settling a wf:SedimentationProcess ; rdfs:label "Settling in the secondary settler"@en ;
+    obo:BFO_0000057 wf:bsm1_settler_contents .
+wf:bsm1_settler_throughflow a wf:HydraulicTransportProcess ;
+    rdfs:label "Throughflow of the secondary settler"@en ;
+    obo:BFO_0000057 wf:bsm1_settler_contents .
+wf:bsm1_settler_contents a obo:BFO_0000040 ; rdfs:label "Contents of the secondary settler"@en .
+
+## ---------------------------------------------------------------------------
+## Ports
+##
+## Every reactor inlet and outlet, plus the three settler outlets. Reactor 1's
+## single inlet takes three streams: influent, return sludge and nitrate
+## recycle. That much the vocabulary carries; what it cannot carry is on the
+## model side (WALL 6).
+## ---------------------------------------------------------------------------
+
+wf:bsm1_r1_inlet  a wf:InletPort  ; rdfs:label "Reactor 1 inlet"@en .
+wf:bsm1_r1_outlet a wf:OutletPort ; rdfs:label "Reactor 1 outlet"@en .
+wf:bsm1_r2_inlet  a wf:InletPort  ; rdfs:label "Reactor 2 inlet"@en .
+wf:bsm1_r2_outlet a wf:OutletPort ; rdfs:label "Reactor 2 outlet"@en .
+wf:bsm1_r3_inlet  a wf:InletPort  ; rdfs:label "Reactor 3 inlet"@en .
+wf:bsm1_r3_outlet a wf:OutletPort ; rdfs:label "Reactor 3 outlet"@en .
+wf:bsm1_r4_inlet  a wf:InletPort  ; rdfs:label "Reactor 4 inlet"@en .
+wf:bsm1_r4_outlet a wf:OutletPort ; rdfs:label "Reactor 4 outlet"@en .
+wf:bsm1_r5_inlet  a wf:InletPort  ; rdfs:label "Reactor 5 inlet"@en .
+wf:bsm1_r5_outlet a wf:OutletPort ; rdfs:label "Reactor 5 outlet to the settler"@en .
+wf:bsm1_r5_recycle_outlet a wf:OutletPort ; rdfs:label "Reactor 5 nitrate recycle withdrawal"@en .
+
+wf:bsm1_settler_inlet      a wf:InletPort  ; rdfs:label "Settler feed"@en .
+wf:bsm1_settler_overflow   a wf:OutletPort ; rdfs:label "Settler overflow"@en ;
+    wf:accepts wf:Effluent .
+wf:bsm1_settler_ras_outlet a wf:OutletPort ; rdfs:label "Settler underflow to return sludge"@en ;
+    wf:accepts wf:Sludge .
+wf:bsm1_settler_was_outlet a wf:OutletPort ; rdfs:label "Settler underflow to waste sludge"@en ;
+    wf:accepts wf:Sludge .
+
+## ---------------------------------------------------------------------------
+## Streams
+##
+## WALL 4 — wf:StreamKind has no mixed liquor. The roster is Influent, Effluent,
+## Sludge, Biogas, ChemicalDose, Backwash, Air, declared owl:AllDifferent, and
+## every stream inside the reactor train is none of them: reactor-to-reactor
+## flow and the nitrate recycle are mixed liquor. wf:hasMedium is functional, so
+## Sludge is not a second-best answer for them, it is a wrong one. Those five
+## streams are left with no medium below, which also silences the medium
+## compatibility shape on exactly the connections most worth checking.
+##
+## Return sludge is tagged wf:Sludge, which is defensible; waste sludge is
+## plainly wf:Sludge.
+## ---------------------------------------------------------------------------
+
+wf:bsm1_influent a wf:Stream ;
+    rdfs:label "Plant influent"@en ;
+    wf:hasMedium wf:Influent ;
+    wf:hasTargetPort wf:bsm1_r1_inlet .
+
+wf:bsm1_s_r1_r2 a wf:Stream ; rdfs:label "Reactor 1 to reactor 2"@en ;
+    wf:hasSourcePort wf:bsm1_r1_outlet ; wf:hasTargetPort wf:bsm1_r2_inlet .
+wf:bsm1_s_r2_r3 a wf:Stream ; rdfs:label "Reactor 2 to reactor 3"@en ;
+    wf:hasSourcePort wf:bsm1_r2_outlet ; wf:hasTargetPort wf:bsm1_r3_inlet .
+wf:bsm1_s_r3_r4 a wf:Stream ; rdfs:label "Reactor 3 to reactor 4"@en ;
+    wf:hasSourcePort wf:bsm1_r3_outlet ; wf:hasTargetPort wf:bsm1_r4_inlet .
+wf:bsm1_s_r4_r5 a wf:Stream ; rdfs:label "Reactor 4 to reactor 5"@en ;
+    wf:hasSourcePort wf:bsm1_r4_outlet ; wf:hasTargetPort wf:bsm1_r5_inlet .
+wf:bsm1_s_r5_settler a wf:Stream ; rdfs:label "Reactor 5 to the settler"@en ;
+    wf:hasSourcePort wf:bsm1_r5_outlet ; wf:hasTargetPort wf:bsm1_settler_inlet .
+
+wf:bsm1_s_internal_recycle a wf:Stream ;
+    rdfs:label "Nitrate recycle, reactor 5 to reactor 1"@en ;
+    wf:hasSourcePort wf:bsm1_r5_recycle_outlet ; wf:hasTargetPort wf:bsm1_r1_inlet .
+
+wf:bsm1_s_ras a wf:Stream ;
+    rdfs:label "Return activated sludge, settler to reactor 1"@en ;
+    wf:hasMedium wf:Sludge ;
+    wf:hasSourcePort wf:bsm1_settler_ras_outlet ; wf:hasTargetPort wf:bsm1_r1_inlet .
+
+wf:bsm1_s_was a wf:Stream ;
+    rdfs:label "Waste activated sludge"@en ;
+    wf:hasMedium wf:Sludge ;
+    wf:hasSourcePort wf:bsm1_settler_was_outlet .
+
+wf:bsm1_s_effluent a wf:Stream ;
+    rdfs:label "Plant effluent"@en ;
+    wf:hasMedium wf:Effluent ;
+    wf:hasSourcePort wf:bsm1_settler_overflow .
+
+## ---------------------------------------------------------------------------
+## The symbols the families declare
+##
+## ASM1's thirteen states plus the four kinetic parameters the walls below need.
+## Composition is the published one: i_XB = 0.08 g N/g COD, i_XP = 0.06,
+## COD-to-TSS 0.75 on the five particulates, and S_O carrying negative COD.
+## Every one of these sits once on the family, which is what w6 landed.
+## ---------------------------------------------------------------------------
+
+wf:ASM1 wf:declaresSymbol
+    wf:ASM1_S_I, wf:ASM1_S_S, wf:ASM1_X_I, wf:ASM1_X_S, wf:ASM1_X_BH,
+    wf:ASM1_X_BA, wf:ASM1_X_P, wf:ASM1_S_O, wf:ASM1_S_NO, wf:ASM1_S_NH,
+    wf:ASM1_S_ND, wf:ASM1_X_ND, wf:ASM1_S_ALK,
+    wf:ASM1_mu_H, wf:ASM1_K_S, wf:ASM1_Y_H, wf:ASM1_i_XB .
+
+wf:ASM1_S_I a wf:StateSymbol ; rdfs:label "S_I"@en ; wf:hasUnit unit:GM-PER-M3 ;
+    wf:hasCompositionCoefficient [ wf:forConservative wf:COD ; wf:coefficientValue 1.00 ] .
+wf:ASM1_S_S a wf:StateSymbol ; rdfs:label "S_S"@en ; wf:hasUnit unit:GM-PER-M3 ;
+    wf:hasCompositionCoefficient [ wf:forConservative wf:COD ; wf:coefficientValue 1.00 ] .
+
+## The five particulates. Each carries a TSS composition of 0.75 g SS per g COD
+## — the 4/3 factor of parameters.json read the other way round. This is the
+## first thing that worked better than expected: the settler needs the total
+## solids of the five fractions, and the composition matrix already holds it, so
+## no interface conversion has to be written for it. See WALL 7 for what is
+## still missing.
+wf:ASM1_X_I a wf:StateSymbol ; rdfs:label "X_I"@en ; wf:hasUnit unit:GM-PER-M3 ;
+    wf:hasCompositionCoefficient
+        [ wf:forConservative wf:COD ; wf:coefficientValue 1.00 ] ,
+        [ wf:forConservative wf:TSS ; wf:coefficientValue 0.75 ] .
+wf:ASM1_X_S a wf:StateSymbol ; rdfs:label "X_S"@en ; wf:hasUnit unit:GM-PER-M3 ;
+    wf:hasCompositionCoefficient
+        [ wf:forConservative wf:COD ; wf:coefficientValue 1.00 ] ,
+        [ wf:forConservative wf:TSS ; wf:coefficientValue 0.75 ] .
+wf:ASM1_X_BH a wf:StateSymbol ; rdfs:label "X_BH"@en ; wf:hasUnit unit:GM-PER-M3 ;
+    wf:hasCompositionCoefficient
+        [ wf:forConservative wf:COD ; wf:coefficientValue 1.00 ] ,
+        [ wf:forConservative wf:TotalNitrogen ; wf:coefficientValue 0.08 ] ,
+        [ wf:forConservative wf:TSS ; wf:coefficientValue 0.75 ] .
+wf:ASM1_X_BA a wf:StateSymbol ; rdfs:label "X_BA"@en ; wf:hasUnit unit:GM-PER-M3 ;
+    wf:hasCompositionCoefficient
+        [ wf:forConservative wf:COD ; wf:coefficientValue 1.00 ] ,
+        [ wf:forConservative wf:TotalNitrogen ; wf:coefficientValue 0.08 ] ,
+        [ wf:forConservative wf:TSS ; wf:coefficientValue 0.75 ] .
+wf:ASM1_X_P a wf:StateSymbol ; rdfs:label "X_P"@en ; wf:hasUnit unit:GM-PER-M3 ;
+    wf:hasCompositionCoefficient
+        [ wf:forConservative wf:COD ; wf:coefficientValue 1.00 ] ,
+        [ wf:forConservative wf:TotalNitrogen ; wf:coefficientValue 0.06 ] ,
+        [ wf:forConservative wf:TSS ; wf:coefficientValue 0.75 ] .
+
+## Negative COD: oxygen is the electron sink the COD balance is written against.
+wf:ASM1_S_O a wf:StateSymbol ; rdfs:label "S_O"@en ; wf:hasUnit unit:GM-PER-M3 ;
+    wf:hasCompositionCoefficient [ wf:forConservative wf:COD ; wf:coefficientValue -1.00 ] .
+
+wf:ASM1_S_NO a wf:StateSymbol ; rdfs:label "S_NO"@en ; wf:hasUnit unit:GM-PER-M3 ;
+    wf:hasCompositionCoefficient
+        [ wf:forConservative wf:COD ; wf:coefficientValue -4.57 ] ,
+        [ wf:forConservative wf:TotalNitrogen ; wf:coefficientValue 1.00 ] ,
+        [ wf:forConservative wf:Charge ; wf:coefficientValue -0.0714 ] .
+wf:ASM1_S_NH a wf:StateSymbol ; rdfs:label "S_NH"@en ; wf:hasUnit unit:GM-PER-M3 ;
+    wf:hasCompositionCoefficient
+        [ wf:forConservative wf:TotalNitrogen ; wf:coefficientValue 1.00 ] ,
+        [ wf:forConservative wf:Charge ; wf:coefficientValue 0.0714 ] .
+wf:ASM1_S_ND a wf:StateSymbol ; rdfs:label "S_ND"@en ; wf:hasUnit unit:GM-PER-M3 ;
+    wf:hasCompositionCoefficient [ wf:forConservative wf:TotalNitrogen ; wf:coefficientValue 1.00 ] .
+wf:ASM1_X_ND a wf:StateSymbol ; rdfs:label "X_ND"@en ; wf:hasUnit unit:GM-PER-M3 ;
+    wf:hasCompositionCoefficient [ wf:forConservative wf:TotalNitrogen ; wf:coefficientValue 1.00 ] .
+wf:ASM1_S_ALK a wf:StateSymbol ; rdfs:label "S_ALK"@en ; wf:hasUnit unit:MOL-PER-M3 ;
+    wf:hasCompositionCoefficient [ wf:forConservative wf:Charge ; wf:coefficientValue -1.00 ] .
+
+wf:ASM1_mu_H a wf:ParameterSymbol ; rdfs:label "mu_H"@en ; wf:hasUnit unit:PER-DAY .
+wf:ASM1_K_S  a wf:ParameterSymbol ; rdfs:label "K_S"@en  ; wf:hasUnit unit:GM-PER-M3 .
+wf:ASM1_Y_H  a wf:ParameterSymbol ; rdfs:label "Y_H"@en  ; wf:hasUnit unit:UNITLESS .
+wf:ASM1_i_XB a wf:ParameterSymbol ; rdfs:label "i_XB"@en ; wf:hasUnit unit:UNITLESS .
+
+## The CSTR family. Volume is a parameter of the family's symbol set, and each
+## tank's own value sits in an instance parameter set — this worked with no
+## friction at all.
+wf:CSTR wf:declaresSymbol wf:CSTR_Q, wf:CSTR_V .
+wf:CSTR_Q a wf:StateSymbol     ; rdfs:label "Q"@en ; wf:hasUnit unit:M3-PER-DAY .
+wf:CSTR_V a wf:ParameterSymbol ; rdfs:label "V"@en ; wf:hasUnit unit:M3 .
+
+wf:TwoFilmTransfer wf:declaresSymbol wf:TFT_kLa, wf:TFT_S_O_sat .
+wf:TFT_kLa     a wf:ParameterSymbol ; rdfs:label "kLa"@en ; wf:hasUnit unit:PER-DAY .
+wf:TFT_S_O_sat a wf:ParameterSymbol ; rdfs:label "S_O_sat"@en ; wf:hasUnit unit:GM-PER-M3 .
+
+wf:Takacs1991 wf:declaresSymbol
+    wf:Takacs_X_TSS, wf:Takacs_v0, wf:Takacs_v0_max, wf:Takacs_r_h,
+    wf:Takacs_r_p, wf:Takacs_f_ns, wf:Takacs_X_t, wf:Takacs_A .
+
+## WALL 7 — X_TSS is neither solved for nor supplied: it is 0.75 times the sum
+## of the five particulate states, computed before the flux law is evaluated.
+## wf:SymbolDeclaration takes it as a bare symbol (as core/model.ttl's test ABox
+## already does for aeration energy), so it has a home. What has no home is the
+## relation itself. The composition coefficients above hold every number the sum
+## needs, and nothing states that this symbol IS that sum — a reader, or a
+## pipeline, has to know it by convention. There is no link from a symbol to the
+## conservative it aggregates, and no way to say a symbol is derived from others.
+wf:Takacs_X_TSS a wf:SymbolDeclaration ; rdfs:label "X_TSS"@en ; wf:hasUnit unit:GM-PER-M3 .
+
+wf:Takacs_v0     a wf:ParameterSymbol ; rdfs:label "v0"@en ; wf:hasUnit unit:M-PER-DAY .
+wf:Takacs_v0_max a wf:ParameterSymbol ; rdfs:label "v0_max"@en ; wf:hasUnit unit:M-PER-DAY .
+wf:Takacs_r_h    a wf:ParameterSymbol ; rdfs:label "r_h"@en ; wf:hasUnit unit:M3-PER-GM .
+wf:Takacs_r_p    a wf:ParameterSymbol ; rdfs:label "r_p"@en ; wf:hasUnit unit:M3-PER-GM .
+wf:Takacs_f_ns   a wf:ParameterSymbol ; rdfs:label "f_ns"@en ; wf:hasUnit unit:UNITLESS .
+wf:Takacs_X_t    a wf:ParameterSymbol ; rdfs:label "X_t"@en ; wf:hasUnit unit:GM-PER-M3 .
+wf:Takacs_A      a wf:ParameterSymbol ; rdfs:label "A"@en ; wf:hasUnit unit:M2 .
+
+## ---------------------------------------------------------------------------
+## WALL 5 — the flowsheet handles have symbols but no declarer.
+##
+## Q_int, Q_r and Q_w are the three numbers an operator turns, and they belong
+## to no unit and no model family: the internal recycle is a flow between two
+## tanks, not a property of either. wf:ParameterSymbol takes them, so they can be
+## written down and given values through the tier machinery. What cannot be
+## written is where they come from: wf:declaresSymbol has domain wf:ModelFamily,
+## so the plant model cannot declare its own symbols, and there is no flowsheet
+## family to declare them instead. They dangle — nothing in the graph connects
+## Q_int to the recycle stream it is the flow of, and nothing would notice if the
+## pipeline never read them.
+## ---------------------------------------------------------------------------
+
+wf:bsm1_Q_int a wf:ParameterSymbol ; rdfs:label "Q_int"@en ; wf:hasUnit unit:M3-PER-DAY .
+wf:bsm1_Q_r   a wf:ParameterSymbol ; rdfs:label "Q_r"@en   ; wf:hasUnit unit:M3-PER-DAY .
+wf:bsm1_Q_w   a wf:ParameterSymbol ; rdfs:label "Q_w"@en   ; wf:hasUnit unit:M3-PER-DAY .
+
+## ---------------------------------------------------------------------------
+## Parameter values
+## ---------------------------------------------------------------------------
+
+wf:bsm1_asm1_defaults a wf:FamilyDefaultSet ;
+    rdfs:label "ASM1 published defaults at 15 degC"@en ;
+    wf:parameterSetFor wf:ASM1 ;
+    wf:hasParameterValue wf:bsm1_v_mu_H, wf:bsm1_v_K_S, wf:bsm1_v_Y_H, wf:bsm1_v_i_XB .
+
+wf:bsm1_v_mu_H a qudt:QuantityValue ; wf:forSymbol wf:ASM1_mu_H ;
+    wf:numericValue 4.0 ; wf:hasUnit unit:PER-DAY .
+wf:bsm1_v_K_S  a qudt:QuantityValue ; wf:forSymbol wf:ASM1_K_S ;
+    wf:numericValue 10.0 ; wf:hasUnit unit:GM-PER-M3 .
+wf:bsm1_v_Y_H  a qudt:QuantityValue ; wf:forSymbol wf:ASM1_Y_H ;
+    wf:numericValue 0.67 ; wf:hasUnit unit:UNITLESS .
+wf:bsm1_v_i_XB a qudt:QuantityValue ; wf:forSymbol wf:ASM1_i_XB ;
+    wf:numericValue 0.08 ; wf:hasUnit unit:UNITLESS .
+
+## Per-tank volumes — the tier machinery handling exactly what it was built for.
+wf:bsm1_r1_hydraulic_params a wf:InstanceParameterSet ;
+    rdfs:label "Reactor 1 hydraulic parameters"@en ;
+    wf:parameterSetFor wf:bsm1_r1_cstr ;
+    wf:hasParameterValue [ a qudt:QuantityValue ;
+        wf:forSymbol wf:CSTR_V ; wf:numericValue 1000 ; wf:hasUnit unit:M3 ] .
+
+wf:bsm1_r5_hydraulic_params a wf:InstanceParameterSet ;
+    rdfs:label "Reactor 5 hydraulic parameters"@en ;
+    wf:parameterSetFor wf:bsm1_r5_cstr ;
+    wf:hasParameterValue [ a qudt:QuantityValue ;
+        wf:forSymbol wf:CSTR_V ; wf:numericValue 1333 ; wf:hasUnit unit:M3 ] .
+
+## WALL 8 — kLa_5 is not a number in the closed-loop protocol; it is whatever the
+## oxygen controller writes each step, bounded at 360 1/d. The open-loop value
+## below is a legitimate run parameter. The closed-loop one has no expression at
+## all: nothing relates a parameter to a controller, a setpoint, a measurement,
+## or a saturation bound. Reaching this wall is expected — it is the
+## control-and-actuation domain, still unbuilt — and it is recorded because the
+## open-loop and closed-loop runs of one plant differ *only* here, so the graph
+## as it stands cannot tell the two protocols apart.
+wf:bsm1_openloop_aeration a wf:RunParameterSet ;
+    rdfs:label "Open-loop aeration setting"@en ;
+    wf:parameterSetFor wf:bsm1_r5_o2transfer ;
+    wf:hasParameterValue [ a qudt:QuantityValue ;
+        wf:forSymbol wf:TFT_kLa ; wf:numericValue 84 ; wf:hasUnit unit:PER-DAY ] .
+
+wf:bsm1_takacs_params a wf:InstanceParameterSet ;
+    rdfs:label "Settler settling parameters"@en ;
+    wf:parameterSetFor wf:bsm1_settler_solids ;
+    wf:hasParameterValue
+        [ a qudt:QuantityValue ; wf:forSymbol wf:Takacs_v0 ;
+          wf:numericValue 474 ; wf:hasUnit unit:M-PER-DAY ] ,
+        [ a qudt:QuantityValue ; wf:forSymbol wf:Takacs_v0_max ;
+          wf:numericValue 250.0 ; wf:hasUnit unit:M-PER-DAY ] ,
+        [ a qudt:QuantityValue ; wf:forSymbol wf:Takacs_r_h ;
+          wf:numericValue 0.000576 ; wf:hasUnit unit:M3-PER-GM ] ,
+        [ a qudt:QuantityValue ; wf:forSymbol wf:Takacs_r_p ;
+          wf:numericValue 0.00286 ; wf:hasUnit unit:M3-PER-GM ] ,
+        [ a qudt:QuantityValue ; wf:forSymbol wf:Takacs_f_ns ;
+          wf:numericValue 0.00228 ; wf:hasUnit unit:UNITLESS ] ,
+        [ a qudt:QuantityValue ; wf:forSymbol wf:Takacs_X_t ;
+          wf:numericValue 3000 ; wf:hasUnit unit:GM-PER-M3 ] ,
+        [ a qudt:QuantityValue ; wf:forSymbol wf:Takacs_A ;
+          wf:numericValue 1500 ; wf:hasUnit unit:M2 ] .
+
+## ---------------------------------------------------------------------------
+## Models
+## ---------------------------------------------------------------------------
+
+wf:bsm1_model a wf:MathematicalModel ;
+    rdfs:label "BSM1 flowsheet model"@en ;
+    wf:hasSubmodel wf:bsm1_r1_model, wf:bsm1_r2_model, wf:bsm1_r3_model,
+                   wf:bsm1_r4_model, wf:bsm1_r5_model, wf:bsm1_settler_model .
+
+wf:bsm1_r1_model a wf:MathematicalModel ;
+    rdfs:label "Reactor 1 unit model"@en ;
+    wf:modelOf wf:bsm1_r1 ;
+    wf:hasAspectModel wf:bsm1_r1_asm1, wf:bsm1_r1_cstr ;
+    wf:hasModelPort wf:bsm1_r1_model_in, wf:bsm1_r1_model_out .
+
+wf:bsm1_r1_asm1 a wf:MathematicalModel ;
+    rdfs:label "ASM1 biokinetics of reactor 1"@en ;
+    wf:conformsTo wf:ASM1 ;
+    wf:modelOfProcess wf:bsm1_r1_denitrification ;
+    wf:appliesLawDirectly wf:bsm1_monod ;
+    wf:hasModelVariable wf:bsm1_r1_S_S, wf:bsm1_r1_X_BH, wf:bsm1_r1_S_NH,
+                        wf:bsm1_r1_S_NO, wf:bsm1_r1_S_O .
+
+wf:bsm1_r1_cstr a wf:MathematicalModel ;
+    rdfs:label "CSTR hydraulics of reactor 1"@en ;
+    wf:conformsTo wf:CSTR ;
+    wf:modelOfProcess wf:bsm1_r1_mixing ;
+    wf:appliesLawDirectly wf:bsm1_massBalance_r1 ;
+    wf:hasModelVariable wf:bsm1_r1_Q .
+
+wf:bsm1_monod a wf:MonodGrowthLaw ; rdfs:label "Monod growth, ASM1"@en .
+wf:bsm1_massBalance_r1 a wf:MassBalanceLaw ; rdfs:label "Mass balance over reactor 1"@en .
+wf:bsm1_twoFilm a wf:TwoFilmTransferLaw ; rdfs:label "Two-film oxygen transfer"@en .
+wf:bsm1_takacsFlux a wf:SolidsFluxLaw ; rdfs:label "Takács double-exponential solids flux"@en .
+wf:bsm1_massBalance_settler a wf:MassBalanceLaw ; rdfs:label "Solids balance over the settler layers"@en .
+
+## Reactors 2-4 carry the same three-aspect shape as reactor 1 (5 for the aerated
+## ones); only the structure is written here, since repeating thirteen variables
+## four more times demonstrates nothing the first pass did not.
+wf:bsm1_r2_model a wf:MathematicalModel ; rdfs:label "Reactor 2 unit model"@en ;
+    wf:modelOf wf:bsm1_r2 ; wf:hasAspectModel wf:bsm1_r2_asm1, wf:bsm1_r2_cstr .
+wf:bsm1_r2_asm1 a wf:MathematicalModel ; rdfs:label "ASM1 biokinetics of reactor 2"@en ;
+    wf:conformsTo wf:ASM1 ; wf:modelOfProcess wf:bsm1_r2_denitrification ;
+    wf:appliesLawDirectly wf:bsm1_monod .
+wf:bsm1_r2_cstr a wf:MathematicalModel ; rdfs:label "CSTR hydraulics of reactor 2"@en ;
+    wf:conformsTo wf:CSTR ; wf:modelOfProcess wf:bsm1_r2_mixing ;
+    wf:appliesLawDirectly wf:bsm1_massBalance_r1 .
+
+wf:bsm1_r3_model a wf:MathematicalModel ; rdfs:label "Reactor 3 unit model"@en ;
+    wf:modelOf wf:bsm1_r3 ;
+    wf:hasAspectModel wf:bsm1_r3_asm1, wf:bsm1_r3_cstr, wf:bsm1_r3_o2transfer .
+wf:bsm1_r3_asm1 a wf:MathematicalModel ; rdfs:label "ASM1 biokinetics of reactor 3"@en ;
+    wf:conformsTo wf:ASM1 ; wf:modelOfProcess wf:bsm1_r3_nitrification ;
+    wf:appliesLawDirectly wf:bsm1_monod .
+wf:bsm1_r3_cstr a wf:MathematicalModel ; rdfs:label "CSTR hydraulics of reactor 3"@en ;
+    wf:conformsTo wf:CSTR ; wf:modelOfProcess wf:bsm1_r3_mixing ;
+    wf:appliesLawDirectly wf:bsm1_massBalance_r1 .
+wf:bsm1_r3_o2transfer a wf:MathematicalModel ; rdfs:label "Two-film transfer in reactor 3"@en ;
+    wf:conformsTo wf:TwoFilmTransfer ; wf:modelOfProcess wf:bsm1_r3_aeration ;
+    wf:appliesLawDirectly wf:bsm1_twoFilm .
+
+wf:bsm1_r4_model a wf:MathematicalModel ; rdfs:label "Reactor 4 unit model"@en ;
+    wf:modelOf wf:bsm1_r4 ;
+    wf:hasAspectModel wf:bsm1_r4_asm1, wf:bsm1_r4_cstr, wf:bsm1_r4_o2transfer .
+wf:bsm1_r4_asm1 a wf:MathematicalModel ; rdfs:label "ASM1 biokinetics of reactor 4"@en ;
+    wf:conformsTo wf:ASM1 ; wf:modelOfProcess wf:bsm1_r4_nitrification ;
+    wf:appliesLawDirectly wf:bsm1_monod .
+wf:bsm1_r4_cstr a wf:MathematicalModel ; rdfs:label "CSTR hydraulics of reactor 4"@en ;
+    wf:conformsTo wf:CSTR ; wf:modelOfProcess wf:bsm1_r4_mixing ;
+    wf:appliesLawDirectly wf:bsm1_massBalance_r1 .
+wf:bsm1_r4_o2transfer a wf:MathematicalModel ; rdfs:label "Two-film transfer in reactor 4"@en ;
+    wf:conformsTo wf:TwoFilmTransfer ; wf:modelOfProcess wf:bsm1_r4_aeration ;
+    wf:appliesLawDirectly wf:bsm1_twoFilm .
+
+wf:bsm1_r5_model a wf:MathematicalModel ; rdfs:label "Reactor 5 unit model"@en ;
+    wf:modelOf wf:bsm1_r5 ;
+    wf:hasAspectModel wf:bsm1_r5_asm1, wf:bsm1_r5_cstr, wf:bsm1_r5_o2transfer ;
+    wf:hasModelPort wf:bsm1_r5_model_out .
+wf:bsm1_r5_asm1 a wf:MathematicalModel ; rdfs:label "ASM1 biokinetics of reactor 5"@en ;
+    wf:conformsTo wf:ASM1 ; wf:modelOfProcess wf:bsm1_r5_nitrification ;
+    wf:appliesLawDirectly wf:bsm1_monod ;
+    wf:hasModelVariable wf:bsm1_r5_S_S, wf:bsm1_r5_X_BH, wf:bsm1_r5_S_NH,
+                        wf:bsm1_r5_S_NO, wf:bsm1_r5_S_O .
+wf:bsm1_r5_cstr a wf:MathematicalModel ; rdfs:label "CSTR hydraulics of reactor 5"@en ;
+    wf:conformsTo wf:CSTR ; wf:modelOfProcess wf:bsm1_r5_mixing ;
+    wf:appliesLawDirectly wf:bsm1_massBalance_r1 ;
+    wf:hasModelVariable wf:bsm1_r5_Q .
+wf:bsm1_r5_o2transfer a wf:MathematicalModel ; rdfs:label "Two-film transfer in reactor 5"@en ;
+    wf:conformsTo wf:TwoFilmTransfer ; wf:modelOfProcess wf:bsm1_r5_aeration ;
+    wf:appliesLawDirectly wf:bsm1_twoFilm ;
+    wf:hasModelVariable wf:bsm1_r5_kLa .
+
+## The settler. Two aspects with independent resolutions, which is what w6's
+## cell-count decision was for: solids over ten layers, solubles over ten.
+wf:bsm1_settler_model a wf:MathematicalModel ;
+    rdfs:label "Settler unit model"@en ;
+    wf:modelOf wf:bsm1_settler ;
+    wf:hasAspectModel wf:bsm1_settler_solids, wf:bsm1_settler_solubles ;
+    wf:hasModelPort wf:bsm1_settler_model_in, wf:bsm1_settler_model_overflow,
+                    wf:bsm1_settler_model_underflow .
+
+wf:bsm1_settler_solids a wf:MathematicalModel ;
+    rdfs:label "Takács solids stratification, 10 layers"@en ;
+    wf:conformsTo wf:Takacs1991 ;
+    wf:modelOfProcess wf:bsm1_settling ;
+    wf:appliesLawDirectly wf:bsm1_takacsFlux ;
+    wf:cellCount 10 ;
+    wf:hasModelVariable wf:bsm1_settler_X_TSS .
+
+wf:bsm1_settler_solubles a wf:MathematicalModel ;
+    rdfs:label "Soluble transport in the settler, 10 layers"@en ;
+    wf:conformsTo wf:CSTR ;
+    wf:modelOfProcess wf:bsm1_settler_throughflow ;
+    wf:appliesLawDirectly wf:bsm1_massBalance_settler ;
+    wf:cellCount 10 .
+
+## ---------------------------------------------------------------------------
+## Model variables and ports
+##
+## WALL 9 — a layered model's states are one variable standing for ten numbers.
+## wf:cellCount 10 says how many control volumes there are and core/model.ttl is
+## explicit that nothing refers to one, so wf:bsm1_settler_X_TSS is a single
+## variable whose value is a vector. Nothing in the graph says so: its unit is a
+## scalar mass concentration and its wf:representsStateVariable would have to
+## point at one quality of one material entity. The pipeline has to know from
+## wf:cellCount alone that this symbol is ten-dimensional, and the same is true
+## of every soluble in the settler. Recorded because it is a contract between
+## the graph and the pipeline that neither side currently states.
+## ---------------------------------------------------------------------------
+
+wf:bsm1_r1_S_S  a wf:ModelVariable ; rdfs:label "S_S (reactor 1)"@en ;
+    wf:declaredAs wf:ASM1_S_S ; wf:representsStateVariable wf:bsm1_r1_q_S_S .
+wf:bsm1_r1_X_BH a wf:ModelVariable ; rdfs:label "X_BH (reactor 1)"@en ;
+    wf:declaredAs wf:ASM1_X_BH ; wf:representsStateVariable wf:bsm1_r1_q_X_BH .
+wf:bsm1_r1_S_NH a wf:ModelVariable ; rdfs:label "S_NH (reactor 1)"@en ;
+    wf:declaredAs wf:ASM1_S_NH ; wf:representsStateVariable wf:bsm1_r1_q_S_NH .
+wf:bsm1_r1_S_NO a wf:ModelVariable ; rdfs:label "S_NO (reactor 1)"@en ;
+    wf:declaredAs wf:ASM1_S_NO ; wf:representsStateVariable wf:bsm1_r1_q_S_NO .
+wf:bsm1_r1_S_O  a wf:ModelVariable ; rdfs:label "S_O (reactor 1)"@en ;
+    wf:declaredAs wf:ASM1_S_O ; wf:representsStateVariable wf:bsm1_r1_q_S_O .
+wf:bsm1_r1_Q    a wf:ModelVariable ; rdfs:label "Q (reactor 1)"@en ;
+    wf:declaredAs wf:CSTR_Q ; wf:representsStateVariable wf:bsm1_r1_q_flow .
+
+wf:bsm1_r5_S_S  a wf:ModelVariable ; rdfs:label "S_S (reactor 5)"@en ;
+    wf:declaredAs wf:ASM1_S_S .
+wf:bsm1_r5_X_BH a wf:ModelVariable ; rdfs:label "X_BH (reactor 5)"@en ;
+    wf:declaredAs wf:ASM1_X_BH .
+wf:bsm1_r5_S_NH a wf:ModelVariable ; rdfs:label "S_NH (reactor 5)"@en ;
+    wf:declaredAs wf:ASM1_S_NH .
+wf:bsm1_r5_S_NO a wf:ModelVariable ; rdfs:label "S_NO (reactor 5)"@en ;
+    wf:declaredAs wf:ASM1_S_NO .
+wf:bsm1_r5_S_O  a wf:ModelVariable ; rdfs:label "S_O (reactor 5)"@en ;
+    wf:declaredAs wf:ASM1_S_O ; wf:representsStateVariable wf:bsm1_r5_q_S_O .
+wf:bsm1_r5_Q    a wf:ModelVariable ; rdfs:label "Q (reactor 5)"@en ;
+    wf:declaredAs wf:CSTR_Q .
+wf:bsm1_r5_kLa  a wf:ModelVariable ; rdfs:label "kLa (reactor 5)"@en ;
+    wf:declaredAs wf:TFT_kLa .
+
+wf:bsm1_settler_X_TSS a wf:ModelVariable ; rdfs:label "X_TSS (settler)"@en ;
+    wf:declaredAs wf:Takacs_X_TSS .
+
+## The settler carries the ASM1 state vector unchanged — it is non-reactive — so
+## its port variables are declared as ASM1's symbols, one occurrence per port.
+wf:bsm1_settler_in_S_S  a wf:ModelVariable ; rdfs:label "S_S (settler feed)"@en ;
+    wf:declaredAs wf:ASM1_S_S .
+wf:bsm1_settler_in_X_BH a wf:ModelVariable ; rdfs:label "X_BH (settler feed)"@en ;
+    wf:declaredAs wf:ASM1_X_BH .
+wf:bsm1_settler_in_S_NH a wf:ModelVariable ; rdfs:label "S_NH (settler feed)"@en ;
+    wf:declaredAs wf:ASM1_S_NH .
+wf:bsm1_settler_in_S_NO a wf:ModelVariable ; rdfs:label "S_NO (settler feed)"@en ;
+    wf:declaredAs wf:ASM1_S_NO .
+wf:bsm1_settler_in_S_O  a wf:ModelVariable ; rdfs:label "S_O (settler feed)"@en ;
+    wf:declaredAs wf:ASM1_S_O .
+wf:bsm1_settler_in_Q    a wf:ModelVariable ; rdfs:label "Q (settler feed)"@en ;
+    wf:declaredAs wf:CSTR_Q .
+
+wf:bsm1_settler_uf_X_BH a wf:ModelVariable ; rdfs:label "X_BH (settler underflow)"@en ;
+    wf:declaredAs wf:ASM1_X_BH .
+wf:bsm1_settler_uf_S_NH a wf:ModelVariable ; rdfs:label "S_NH (settler underflow)"@en ;
+    wf:declaredAs wf:ASM1_S_NH .
+wf:bsm1_settler_uf_Q    a wf:ModelVariable ; rdfs:label "Q (settler underflow)"@en ;
+    wf:declaredAs wf:CSTR_Q .
+
+wf:bsm1_r1_model_in a wf:ModelInletPort ; rdfs:label "Reactor 1 model inlet"@en ;
+    wf:portVariable wf:bsm1_r1_S_S, wf:bsm1_r1_X_BH, wf:bsm1_r1_S_NH,
+                    wf:bsm1_r1_S_NO, wf:bsm1_r1_S_O, wf:bsm1_r1_Q .
+wf:bsm1_r1_model_out a wf:ModelOutletPort ; rdfs:label "Reactor 1 model outlet"@en ;
+    wf:portVariable wf:bsm1_r1_S_S, wf:bsm1_r1_X_BH, wf:bsm1_r1_S_NH,
+                    wf:bsm1_r1_S_NO, wf:bsm1_r1_S_O, wf:bsm1_r1_Q .
+
+wf:bsm1_r5_model_out a wf:ModelOutletPort ; rdfs:label "Reactor 5 model outlet"@en ;
+    wf:portVariable wf:bsm1_r5_S_S, wf:bsm1_r5_X_BH, wf:bsm1_r5_S_NH,
+                    wf:bsm1_r5_S_NO, wf:bsm1_r5_S_O, wf:bsm1_r5_Q .
+
+wf:bsm1_settler_model_in a wf:ModelInletPort ; rdfs:label "Settler model inlet"@en ;
+    wf:portVariable wf:bsm1_settler_in_S_S, wf:bsm1_settler_in_X_BH,
+                    wf:bsm1_settler_in_S_NH, wf:bsm1_settler_in_S_NO,
+                    wf:bsm1_settler_in_S_O, wf:bsm1_settler_in_Q .
+wf:bsm1_settler_model_overflow a wf:ModelOutletPort ; rdfs:label "Settler model overflow"@en .
+wf:bsm1_settler_model_underflow a wf:ModelOutletPort ; rdfs:label "Settler model underflow"@en ;
+    wf:portVariable wf:bsm1_settler_uf_X_BH, wf:bsm1_settler_uf_S_NH,
+                    wf:bsm1_settler_uf_Q .
+
+## ---------------------------------------------------------------------------
+## Interfaces
+##
+## WALL 6 — three streams arrive at reactor 1 and the interface vocabulary can
+## only add them.
+##
+## wf:ModelInterface is one outlet port to one inlet port, so the merge is three
+## interfaces landing on wf:bsm1_r1_model_in. Each carries wf:VariableMapping
+## triples, and wf:mappingCoefficient is a fixed xsd:decimal. The three below say
+## "add the settler underflow's S_NH to reactor 5's S_NH to the influent's S_NH",
+## which is arithmetic nobody wants: concentrations mix flow-weighted, so the
+## coefficient on each term is Q_source / (Q_influent + Q_r + Q_int), and two of
+## those three flows are the operating handles of WALL 5 while the third comes
+## from a time series. The coefficient is not a constant and cannot be one.
+##
+## The same root shows up at every split — the settler underflow divides between
+## return and waste in the ratio Q_r : Q_w, and the composition of both is the
+## same, so the split is a flow split with no constant to write. Merge and split
+## are the same missing thing: a flow-weighted mixing rule, of which a constant
+## linear combination is only the degenerate case.
+##
+## Coefficients of 1.0 are written below to keep the file loadable. They are
+## wrong, and cq27's continuity check passing on them is a demonstration of the
+## wall rather than a reassurance.
+## ---------------------------------------------------------------------------
+
+wf:bsm1_if_r5_settler a wf:ModelInterface ;
+    rdfs:label "Reactor 5 outlet → settler feed"@en ;
+    wf:interfaceFrom wf:bsm1_r5_model_out ;
+    wf:interfaceTo wf:bsm1_settler_model_in ;
+    wf:hasVariableMapping
+        [ wf:mapsFrom wf:bsm1_r5_S_S  ; wf:mapsTo wf:bsm1_settler_in_S_S  ; wf:mappingCoefficient 1.0 ] ,
+        [ wf:mapsFrom wf:bsm1_r5_X_BH ; wf:mapsTo wf:bsm1_settler_in_X_BH ; wf:mappingCoefficient 1.0 ] ,
+        [ wf:mapsFrom wf:bsm1_r5_S_NH ; wf:mapsTo wf:bsm1_settler_in_S_NH ; wf:mappingCoefficient 1.0 ] ,
+        [ wf:mapsFrom wf:bsm1_r5_S_NO ; wf:mapsTo wf:bsm1_settler_in_S_NO ; wf:mappingCoefficient 1.0 ] ,
+        [ wf:mapsFrom wf:bsm1_r5_S_O  ; wf:mapsTo wf:bsm1_settler_in_S_O  ; wf:mappingCoefficient 1.0 ] ,
+        [ wf:mapsFrom wf:bsm1_r5_Q    ; wf:mapsTo wf:bsm1_settler_in_Q    ; wf:mappingCoefficient 1.0 ] .
+
+## Merge leg 1 of 3 — the nitrate recycle.
+wf:bsm1_if_r5_r1 a wf:ModelInterface ;
+    rdfs:label "Reactor 5 outlet → reactor 1 inlet (nitrate recycle)"@en ;
+    wf:interfaceFrom wf:bsm1_r5_model_out ;
+    wf:interfaceTo wf:bsm1_r1_model_in ;
+    wf:hasVariableMapping
+        [ wf:mapsFrom wf:bsm1_r5_S_S  ; wf:mapsTo wf:bsm1_r1_S_S  ; wf:mappingCoefficient 1.0 ] ,
+        [ wf:mapsFrom wf:bsm1_r5_X_BH ; wf:mapsTo wf:bsm1_r1_X_BH ; wf:mappingCoefficient 1.0 ] ,
+        [ wf:mapsFrom wf:bsm1_r5_S_NH ; wf:mapsTo wf:bsm1_r1_S_NH ; wf:mappingCoefficient 1.0 ] ,
+        [ wf:mapsFrom wf:bsm1_r5_S_NO ; wf:mapsTo wf:bsm1_r1_S_NO ; wf:mappingCoefficient 1.0 ] ,
+        [ wf:mapsFrom wf:bsm1_r5_S_O  ; wf:mapsTo wf:bsm1_r1_S_O  ; wf:mappingCoefficient 1.0 ] ,
+        [ wf:mapsFrom wf:bsm1_r5_Q    ; wf:mapsTo wf:bsm1_r1_Q    ; wf:mappingCoefficient 1.0 ] .
+
+## Merge leg 2 of 3 — the return sludge. Note that it lands on the same three
+## target variables as leg 1, and nothing anywhere says the two contributions sum
+## rather than one overwriting the other.
+wf:bsm1_if_settler_r1 a wf:ModelInterface ;
+    rdfs:label "Settler underflow → reactor 1 inlet (return sludge)"@en ;
+    wf:interfaceFrom wf:bsm1_settler_model_underflow ;
+    wf:interfaceTo wf:bsm1_r1_model_in ;
+    wf:hasVariableMapping
+        [ wf:mapsFrom wf:bsm1_settler_uf_X_BH ; wf:mapsTo wf:bsm1_r1_X_BH ; wf:mappingCoefficient 1.0 ] ,
+        [ wf:mapsFrom wf:bsm1_settler_uf_S_NH ; wf:mapsTo wf:bsm1_r1_S_NH ; wf:mappingCoefficient 1.0 ] ,
+        [ wf:mapsFrom wf:bsm1_settler_uf_Q    ; wf:mapsTo wf:bsm1_r1_Q    ; wf:mappingCoefficient 1.0 ] .
+
+## Merge leg 3 of 3 — the influent — has no upstream outlet port to interface
+## from. wf:ModelInterface requires exactly one wf:interfaceFrom pointing at a
+## wf:ModelOutletPort, and the plant boundary is a time series in a file, not a
+## model with an outlet.
+##
+## WALL 10 — the plant boundary has no representation. The map's charting
+## decisions keep time series as external files referenced by URI, and no term
+## anywhere holds that URI or attaches it to reactor 1's inlet. The influent
+## stream above exists and has a target port; what it does not have is a source,
+## a flow, or a composition, so nothing connects wf:bsm1_influent to
+## data/bsm1/Inf_dry_2006.txt. Written here as a gap rather than as triples,
+## because there is nothing to write it with.

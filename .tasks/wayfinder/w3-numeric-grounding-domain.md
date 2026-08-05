@@ -34,3 +34,11 @@ The domain to design, whole:
 
 Landing this domain means a module, competency questions that exercise inference rather than
 lookup, negative controls, and both gates green.
+
+## What [[w1-bsm1-in-todays-vocabulary]] hit
+
+The vector question is not hypothetical: BSM1's settler is one `wf:StateModelVariable` per
+component standing for ten layer values, with `wf:cellCount 10` the only hint that it does.
+Nothing says the variable is indexed, in what order, or that the count and the variable are
+related at all. Whether that stays outside the graph is this domain's call; that it is
+currently *unstated rather than excluded* is the finding.

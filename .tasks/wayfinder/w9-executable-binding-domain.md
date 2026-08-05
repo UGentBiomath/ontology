@@ -37,3 +37,16 @@ The domain to design, whole:
 
 Landing this domain means a module, competency questions that catch a mismatch rather than
 merely record a name, negative controls, both gates green.
+
+## What [[w1-bsm1-in-todays-vocabulary]] hit
+
+**Two unstated contracts, both between graph and pipeline.**
+
+The settler's `wf:cellCount 10` and its per-component state variables are related only by a
+convention nobody has written down — the pipeline must know to expand one variable into ten.
+That is exactly the mismatch this ticket's verification section exists to catch.
+
+Separately: the transitive closure over `wf:conveysTo` is consistent under a recycle but
+useless for ordering. All 26 nodes inside BSM1's loop convey to themselves. The graph will
+never say what to compute first, so the tear (or the simultaneous solve) is the pipeline's,
+and the binding has to be honest about that being outside what the graph declares.

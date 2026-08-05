@@ -37,3 +37,15 @@ The domain to design, whole:
   a rate depends on? Without that, no one can ask what a process is sensitive to.
 
 Landing this domain means a module, competency questions, negative controls, both gates green.
+
+## What [[w1-bsm1-in-todays-vocabulary]] hit
+
+**The composition matrix worked.** With 0.75 g SS/g COD declared on each of the five ASM1
+particulates, the ASM1 → Takács boundary needs no interface conversion: the numbers are
+already in the graph. That is a positive result for reusing `wf:CompositionCoefficient` for
+stoichiometry.
+
+**But X_TSS has no home.** It is neither solved for nor supplied — it is the sum, and nothing
+in the vocabulary states that a symbol *is* an aggregate over a conservative. A derived symbol
+is a third kind alongside state and parameter, or it is a relation between symbols; either
+way it is missing, and the settler cannot be fed without it.

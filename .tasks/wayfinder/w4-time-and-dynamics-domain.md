@@ -31,3 +31,11 @@ The domain to design, whole:
   output step. Which of these are temporal entities and which are just configuration numbers.
 
 Landing this domain means a module, competency questions, negative controls, both gates green.
+
+## What [[w1-bsm1-in-todays-vocabulary]] hit
+
+The plant boundary has no representation. `wf:ModelInterface` requires exactly one
+`wf:interfaceFrom` at a `wf:ModelOutletPort`, and BSM1's influent is a file — so reactor 1's
+inlet is fed by nothing the graph can name. A forcing is not just a series with a URI; it is
+a series standing where an upstream model port would be, and it has to satisfy whatever a
+port satisfies. The attaching end belongs to [[w12-flowsheet-joins-domain]].

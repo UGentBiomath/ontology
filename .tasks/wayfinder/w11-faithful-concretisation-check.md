@@ -33,3 +33,12 @@ The domain to design, whole:
   that the rule is documented and not implemented — in which case say so and close.
 - **The relationship to `wf:portModeledBy`.** A physical port already matches a model port
   (cq37). Does the concretisation rule generalise that, or is it a separate axis?
+
+## What [[w1-bsm1-in-todays-vocabulary]] hit
+
+Every SHACL violation the prototype produced — 14, all one shape — is
+`wf:VariableMappingKindShape` failing on the settler's variables, because the check reaches a
+model variable's quantity kind only through `wf:representsStateVariable`, i.e. through a
+world-side quality. A per-layer variable has no world-side quality to point at. **A model
+variable that stands for nothing physical is unverifiable**, and a concretisation that adds
+detail adds exactly such variables — which is this ticket's subject seen from the check side.

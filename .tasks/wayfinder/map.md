@@ -99,15 +99,26 @@ differ from it by up to 6% at identical flows.
   per tank. Parameter values sit in three tiers, run > instance > family, resolved in code.
   `wf:hasSubmodel` split into flowsheet and facet edges. Cells deleted — the settler declares a
   count, and its two aspects declare two.
+- [Express BSM1's plant in today's vocabulary](w1-bsm1-in-todays-vocabulary.md) — 754 lines of
+  plant TTL at `.tasks/wayfinder/assets/w1-bsm1-plant.ttl`, no new terms, ten walls. Devices,
+  cell counts and the parameter tiers held; the CBIM matrix absorbs COD→TSS so the ASM1 →
+  Takács boundary needs **no** interface conversion. Four walls are one hole — no mixer, no
+  splitter, no unaerated reactor, no mixed liquor — and under them the root wall: a merge is a
+  **flow-weighted mixing rule**, not a constant coefficient, and a split is the same thing
+  reversed. That hole is now [[w12-flowsheet-joins-domain]]. The remaining walls were routed to
+  w3, w4, w5, w8, w9 and w11, each of which now names a concrete BSM1 demand.
 
 ## Not yet specified
 
 - **Pipeline architecture and stage contracts.** What stages turn a plant TTL into a run,
   and what each hands the next. Cannot be phrased sharply until the graph's declared surface
   is settled — the stages are determined by what there is to read.
-- **Cyclic topology.** BSM1's RAS and internal recycle make the flowsheet cyclic. Tearing,
-  simultaneous DAE solve, or something else — and whether any of that is visible in the
-  ontology or lives entirely in the solver.
+- **Cyclic topology.** Half answered by w1: a recycle costs the reasoner nothing — no
+  irreflexivity or asymmetry axiom exists, so the closure stays consistent — but it costs the
+  *query* everything. All 26 nodes inside BSM1's loop convey to themselves, so `wf:conveysTo`
+  cannot order the flowsheet and nothing else in the graph can either. What remains open is
+  the solver's half: tearing versus simultaneous DAE solve, and whether a tear is ever
+  declared in the graph or is purely the pipeline's business ([[w9-executable-binding-domain]]).
 - **Results back into the graph.** `bridges/provenance.ttl` predates any notion of a run.
   What a result *is*, at what granularity it is retained, and how it attaches.
 - **EQI and violation counts.** `domain/compliance.ttl` already carries quality limits and

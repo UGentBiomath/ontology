@@ -38,3 +38,10 @@ The domain to design, whole:
   it an event in the solver. What the graph says about that, if anything.
 
 Landing this domain means a module, competency questions, negative controls, both gates green.
+
+## What [[w1-bsm1-in-todays-vocabulary]] hit
+
+Written out in today's vocabulary, the open-loop and closed-loop BSM1 plants are the **same
+graph**. They differ only in kLa_5 and Q_int, which the parameter tiers can value but which
+nothing can mark as *held by a controller* rather than supplied. Whatever this domain lands
+has to make those two protocols distinguishable in the TTL, not just in the run config.

@@ -2,12 +2,19 @@
 
 `wayfinder:map` · tracker: local markdown · tickets are the sibling `w*.md` files.
 
-Frontier — open, unblocked, unclaimed:
+Frontier — open, unblocked, unclaimed (a ticket is unblocked when every ticket it
+lists is closed):
 
 ```sh
-grep -l 'blocked by:\*\* —' .tasks/wayfinder/w*.md \
-  | xargs grep -l 'status:\*\* open' \
-  | xargs grep -l 'assignee:\*\* _unclaimed_'
+for f in .tasks/wayfinder/w*.md; do
+  grep -q 'status:\*\* open' "$f" || continue
+  grep -q 'assignee:\*\* _unclaimed_' "$f" || continue
+  unblocked=1
+  for b in $(grep 'blocked by:' "$f" | grep -o '\[\[[^]]*\]\]' | tr -d '[]'); do
+    grep -q 'status:\*\* closed' ".tasks/wayfinder/$b.md" || unblocked=0
+  done
+  [ "$unblocked" = 1 ] && echo "$f"
+done
 ```
 
 ## Destination

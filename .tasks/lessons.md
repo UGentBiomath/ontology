@@ -31,3 +31,16 @@ join", not "`wf:ModelInterface` has cardinality 1 on `wf:interfaceFrom`". Name t
 term once, in parentheses, only if JD will need to grep for it.
 
 Same rule for the lead: open with what was learned, not with the commit table.
+
+## A stub that omits the axiom is pretending (2026-08-05)
+
+Designed a forcing role borne by a time series on top of hand-typed BFO stubs
+that carried labels and transitivity but no domains, ranges or disjointness.
+JD's reply: "we're pretending to be BFO while not being BFO." Real BFO's
+*bearer of* has range specifically-dependent-continuant, so an information
+artifact can bear nothing — the design died one fact too late.
+
+**Rule:** before designing on a stubbed external term, check the upstream
+file for the axioms the stub omits — domain, range, disjointness — and treat
+what's missing as unknown, not as permission. Better: import the real thing
+when it's in profile (bfo-core was DL-clean all along) instead of stubbing.

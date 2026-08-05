@@ -33,7 +33,16 @@ dc:creator a owl:AnnotationProperty .
 ##    
 ## 3. COMPOSE, DON'T COMPUTE. Where the unit is a product or quotient of QUDT
 ##    units, its multiplier is the product of theirs and its dimension vector is
-##    the one QUDT already gives that dimension. 
+##    the one QUDT already gives that dimension.
+##
+## 4. SUBSTANCE-QUALIFIED RATIO UNITS. QUDT's own unit-naming grammar has no
+##    slot for what a ratio's numerator and denominator are made of, so these
+##    are native. Name them wf:<AMOUNT>-<SUBSTANCE>-PER-<AMOUNT>-<SUBSTANCE>,
+##    amount GM or MOL and substance one of COD, TSS, N, CHG — wf:GM-N-PER-GM-COD
+##    for grams of nitrogen per gram of COD. The quantity kind the ratio is a
+##    magnitude of gets its own minted individual, reached from QUDT through
+##    wf:broaderKind rather than left to the ratio's dimension vector alone —
+##    two ratios of different substances still share that vector.
 
 qudt:Unit a owl:Class ;
     rdfs:label "Unit"@en ;
@@ -78,11 +87,14 @@ wf:broaderKind a owl:ObjectProperty, owl:TransitiveProperty ;
 ## (ontology/imports/qudt-units-subset.ttl); nothing numeric is restated here.
 qkdv:A0E0L2I0M1H0T-3D0 a qudt:QuantityKindDimensionVector ;
     rdfs:label "L2 M1 T-3 — the dimension of power"@en .
+qkdv:A0E0L0I0M0H0T0D1 a qudt:QuantityKindDimensionVector ;
+    rdfs:label "D1 — dimensionless"@en .
 quantitykind:Power a qudt:QuantityKind .
 quantitykind:DimensionlessRatio a qudt:QuantityKind .
 quantitykind:MassConcentration a qudt:QuantityKind .
 quantitykind:MassDensity a qudt:QuantityKind .
 quantitykind:MassFraction a qudt:QuantityKind .
+quantitykind:MoleFraction a qudt:QuantityKind .
 unit:KiloW-HR a qudt:Unit .
 unit:PER-DAY a qudt:Unit .
 unit:W a qudt:Unit .
@@ -103,6 +115,118 @@ wf:KiloW-HR-PER-DAY a qudt:Unit ;
               <http://qudt.org/vocab/unit/PER-DAY> .
 
 dc:source a owl:AnnotationProperty .
+
+## ---------------------------------------------------------------------------
+## Substance-qualified ratio units and kinds
+## ---------------------------------------------------------------------------
+##
+## Every composition coefficient in the ontology (core/model.ttl,
+## wf:CompositionCoefficient) is a ratio of two conservatives — COD, total
+## nitrogen, TSS, ionic charge — one carried per unit of the other. The pairs
+## below are the exact set BSM1's ASM1 composition matrix uses; a different
+## model family may need more, minted the same way. Each ratio is genuinely
+## dimensionless (mass over mass, or mole over mole), so all seven share the
+## one dimensionless dimension vector and are told apart only by quantity
+## kind — which is exactly what shapes/units-shapes.ttl's null-dimension
+## check exists to enforce.
+
+wf:CODPerCODRatio a qudt:QuantityKind ;
+    wf:broaderKind quantitykind:MassFraction ;
+    qudt:hasDimensionVector qkdv:A0E0L0I0M0H0T0D1 ;
+    rdfs:label "COD per COD ratio"@en ;
+    obo:IAO_0000115 "COD per COD ratio is a mass fraction that relates an amount of chemical oxygen demand to a reference amount of chemical oxygen demand."@en .
+
+wf:TSSPerCODRatio a qudt:QuantityKind ;
+    wf:broaderKind quantitykind:MassFraction ;
+    qudt:hasDimensionVector qkdv:A0E0L0I0M0H0T0D1 ;
+    rdfs:label "TSS per COD ratio"@en ;
+    obo:IAO_0000115 "TSS per COD ratio is a mass fraction that relates an amount of total suspended solids to a reference amount of chemical oxygen demand."@en .
+
+wf:NitrogenPerCODRatio a qudt:QuantityKind ;
+    wf:broaderKind quantitykind:MassFraction ;
+    qudt:hasDimensionVector qkdv:A0E0L0I0M0H0T0D1 ;
+    rdfs:label "Nitrogen per COD ratio"@en ;
+    obo:IAO_0000115 "Nitrogen per COD ratio is a mass fraction that relates an amount of nitrogen to a reference amount of chemical oxygen demand."@en .
+
+wf:CODPerNitrogenRatio a qudt:QuantityKind ;
+    wf:broaderKind quantitykind:MassFraction ;
+    qudt:hasDimensionVector qkdv:A0E0L0I0M0H0T0D1 ;
+    rdfs:label "COD per nitrogen ratio"@en ;
+    obo:IAO_0000115 "COD per nitrogen ratio is a mass fraction that relates an amount of chemical oxygen demand to a reference amount of nitrogen."@en .
+
+wf:NitrogenPerNitrogenRatio a qudt:QuantityKind ;
+    wf:broaderKind quantitykind:MassFraction ;
+    qudt:hasDimensionVector qkdv:A0E0L0I0M0H0T0D1 ;
+    rdfs:label "Nitrogen per nitrogen ratio"@en ;
+    obo:IAO_0000115 "Nitrogen per nitrogen ratio is a mass fraction that relates an amount of nitrogen to a reference amount of nitrogen."@en .
+
+wf:ChargePerNitrogenRatio a qudt:QuantityKind ;
+    wf:broaderKind quantitykind:MoleFraction ;
+    qudt:hasDimensionVector qkdv:A0E0L0I0M0H0T0D1 ;
+    rdfs:label "Charge per nitrogen ratio"@en ;
+    obo:IAO_0000115 "Charge per nitrogen ratio is a mole fraction that relates an amount of ionic charge to a reference amount of nitrogen."@en .
+
+wf:ChargePerChargeRatio a qudt:QuantityKind ;
+    wf:broaderKind quantitykind:MoleFraction ;
+    qudt:hasDimensionVector qkdv:A0E0L0I0M0H0T0D1 ;
+    rdfs:label "Charge per charge ratio"@en ;
+    obo:IAO_0000115 "Charge per charge ratio is a mole fraction that relates an amount of ionic charge to a reference amount of ionic charge."@en .
+
+wf:GM-COD-PER-GM-COD a qudt:Unit ;
+    rdfs:label "Gram COD per Gram COD"@en ;
+    qudt:symbol "g COD/g COD" ;
+    qudt:conversionMultiplier 1.0 ;
+    qudt:hasDimensionVector qkdv:A0E0L0I0M0H0T0D1 ;
+    qudt:hasQuantityKind wf:CODPerCODRatio ;
+    obo:IAO_0000115 "Gram COD per gram COD is the unit that expresses a COD per COD ratio as grams of chemical oxygen demand per gram of chemical oxygen demand."@en .
+
+wf:GM-TSS-PER-GM-COD a qudt:Unit ;
+    rdfs:label "Gram TSS per Gram COD"@en ;
+    qudt:symbol "g TSS/g COD" ;
+    qudt:conversionMultiplier 1.0 ;
+    qudt:hasDimensionVector qkdv:A0E0L0I0M0H0T0D1 ;
+    qudt:hasQuantityKind wf:TSSPerCODRatio ;
+    obo:IAO_0000115 "Gram TSS per gram COD is the unit that expresses a TSS per COD ratio as grams of total suspended solids per gram of chemical oxygen demand."@en .
+
+wf:GM-N-PER-GM-COD a qudt:Unit ;
+    rdfs:label "Gram N per Gram COD"@en ;
+    qudt:symbol "g N/g COD" ;
+    qudt:conversionMultiplier 1.0 ;
+    qudt:hasDimensionVector qkdv:A0E0L0I0M0H0T0D1 ;
+    qudt:hasQuantityKind wf:NitrogenPerCODRatio ;
+    obo:IAO_0000115 "Gram N per gram COD is the unit that expresses a nitrogen per COD ratio as grams of nitrogen per gram of chemical oxygen demand."@en .
+
+wf:GM-COD-PER-GM-N a qudt:Unit ;
+    rdfs:label "Gram COD per Gram N"@en ;
+    qudt:symbol "g COD/g N" ;
+    qudt:conversionMultiplier 1.0 ;
+    qudt:hasDimensionVector qkdv:A0E0L0I0M0H0T0D1 ;
+    qudt:hasQuantityKind wf:CODPerNitrogenRatio ;
+    obo:IAO_0000115 "Gram COD per gram N is the unit that expresses a COD per nitrogen ratio as grams of chemical oxygen demand per gram of nitrogen."@en .
+
+wf:GM-N-PER-GM-N a qudt:Unit ;
+    rdfs:label "Gram N per Gram N"@en ;
+    qudt:symbol "g N/g N" ;
+    qudt:conversionMultiplier 1.0 ;
+    qudt:hasDimensionVector qkdv:A0E0L0I0M0H0T0D1 ;
+    qudt:hasQuantityKind wf:NitrogenPerNitrogenRatio ;
+    obo:IAO_0000115 "Gram N per gram N is the unit that expresses a nitrogen per nitrogen ratio as grams of nitrogen per gram of nitrogen."@en .
+
+wf:MOL-CHG-PER-GM-N a qudt:Unit ;
+    rdfs:label "Mole charge per Gram N"@en ;
+    qudt:symbol "mol CHG/g N" ;
+    qudt:conversionMultiplier 1.0 ;
+    qudt:hasDimensionVector qkdv:A0E0L0I0M0H0T0D1 ;
+    qudt:hasQuantityKind wf:ChargePerNitrogenRatio ;
+    obo:IAO_0000115 "Mole charge per gram N is the unit that expresses a charge per nitrogen ratio as moles of ionic charge per gram of nitrogen."@en .
+
+wf:MOL-CHG-PER-MOL-CHG a qudt:Unit ;
+    rdfs:label "Mole charge per Mole charge"@en ;
+    qudt:symbol "mol CHG/mol CHG" ;
+    qudt:conversionMultiplier 1.0 ;
+    qudt:hasDimensionVector qkdv:A0E0L0I0M0H0T0D1 ;
+    qudt:hasQuantityKind wf:ChargePerChargeRatio ;
+    obo:IAO_0000115 "Mole charge per mole charge is the unit that expresses a charge per charge ratio as moles of ionic charge per mole of ionic charge."@en .
 
 obo:IAO_0000115 a owl:AnnotationProperty ;
     rdfs:label "definition"@en ;

@@ -192,6 +192,28 @@ differ from it by up to 6% at identical flows.
   QUDT vector stays identical. Ten CQs (`cq116`–`cq125`), six shapes each verified by mutation,
   both gates green.
 
+- [Design the reaction-network domain](w5-reaction-network-domain.md) — `core/reaction.ttl`
+  landed. A stoichiometric coefficient is a **sibling** of `wf:CompositionCoefficient`, not a
+  reuse: same owner/target/content shape, every slot different, and not a value node at all
+  since its content is a tree. What generalises is the content slot — `wf:definedBy`'s range
+  widened to `wf:operand`'s union, so composition, stoichiometric and mapping coefficients all
+  state an expression, a bare symbol or a literal, which is the fix for the `i_XB` drift
+  [[w3-numeric-grounding-domain]] routed here. A row's rate is a **symbol** (ASM1's rho_j), so
+  it has a unit and a column becomes dimensionally checkable; `wf:DerivedSymbol` widened to
+  *computed rather than solved for or supplied*, with X_TSS the aggregate case. No property
+  records what a rate reads — `wf:operand` rides parthood and the closure already is the
+  dependency set. `wf:mappingCoefficient` retired onto `wf:definedBy`. `S_N2` became
+  `wf:UntrackedSymbol`, a fourth disjoint kind: dropping it misses anoxic COD by 19.7%.
+  Continuity runs in `support/continuity.py` at 0.5% of the row's largest term, because the
+  published matrix is rounded — the anoxic row closes to 0.033%, all of it ASM1's 2.86 standing
+  in for 40/14, and authoring the exact ratio would move the model *away* from every ring-test
+  implementation. Three of ASM1's eight rows are in the test ABox by design; the rest is
+  authoring. Ten CQs (`cq126`–`cq135`), five shapes verified by mutation, both gates green.
+  Incidentally found a fabricated `quantitykind:MassDensityRate` shipped in `core/units.ttl`,
+  a vendored QUDT subset that had drifted from the query generating it, and an OWL 2 DL profile
+  check that had been failing on 16 axioms — all three repaired.
+  [[w9-executable-binding-domain]] now unblocked.
+
 ## Not yet specified
 
 - **Pipeline architecture and stage contracts.** What stages turn a plant TTL into a run,
@@ -220,9 +242,20 @@ differ from it by up to 6% at identical flows.
   across it. The graph now carries what makes the event function derivable; whether the runner
   uses it, and what a chattering controller costs, is [[w9-executable-binding-domain]]'s and
   [[w8-control-and-actuation-domain]]'s to settle between them.
-- **Substance qualification is half-retrofitted.** Concentrations and ratios now carry it;
-  rate units (`g COD/m³/d`) do not, and the checker computes those rather than reading them.
-  Nothing needs it yet — it becomes real the moment something *declares* a rate's unit.
+- **Substance qualification is three-quarters retrofitted.** Concentrations, ratios and now
+  COD-basis rates carry it — [[w5-reaction-network-domain]] declared the first rate unit, which
+  forced `wf:CODConversionRate` and its substance-neutral parent. Nitrogen-, TSS- and
+  charge-basis rates still have no unit; each becomes real the moment a model family states a
+  rate on that scale, which ASM1's ammonification row will be the first to do.
+- **The QUDT-IRI guard has a hole, and the vendored subset is generated from a query it had
+  drifted from.** `cq41` inspects `wf:` predicates and `wf:hasQuantityKind`, never
+  `qudt:hasQuantityKind` — which is how a fabricated `quantitykind:MassDensityRate` survived in
+  `core/units.ttl`. Both the fabrication and the drift are repaired, but widening the guard was
+  not attempted: it would flag further pre-existing references, and re-vendoring against today's
+  QUDT churns terms QUDT has since renamed. Worth a pass of its own.
+- **`validate.sh` does not run `robot validate-profile`.** The OWL 2 DL profile check was
+  failing on 16 axioms and no gate said so. Fixed at the source, but the gate still does not
+  cover it, so the next one will be just as quiet.
 - **Demo surface.** Notebook and/or interactive flowsheet with matrix drill-down. In scope,
   shape unknown until there is a pipeline to surface.
 - **`docs/imports_summary.md` is now stale.** Its 🟡 Drafted statuses point at dead drafts and

@@ -1,8 +1,8 @@
 # Design the reaction-network domain
 
 - **type:** `wayfinder:grilling`
-- **status:** open
-- **assignee:** _unclaimed_
+- **status:** closed
+- **assignee:** claude (session 2026-08-06b)
 - **blocked by:** [[w1-bsm1-in-todays-vocabulary]], [[w3-numeric-grounding-domain]], [[w6-model-family-canon]], [[w15-model-expression-domain]]
 - **map:** [[map]]
 
@@ -131,10 +131,78 @@ content is one triple (`wf:aggregatesConservative wf:TSS`) and every coefficient
 the composition matrix — writing 0.75 out five times as variable mappings is exactly the drift
 w6 deleted cells to avoid.
 
-**Still open. [[w15-model-expression-domain]] closed 2026-08-06, so the expression vocabulary
-(`wf:Expression`, `wf:operand`, the closed operator roster, `wf:definedBy`) now exists and this
-ticket is unblocked:** whether stoichiometry
-reuses the `wf:CompositionCoefficient` reification or gets its own; what ties a rate law
-instance to its process declaration and whether a law records the symbols it reads;
-`wf:mappingCoefficient`'s missing unit; whether `S_N2` is a symbol or something weaker; the
-CQ set.
+## Resolution
+
+Grilling, 2026-08-06 (JD). The five remaining questions settled and the module landed.
+
+**A stoichiometric coefficient is a sibling of `wf:CompositionCoefficient`, not a reuse.**
+Same shape — owner, target, content — and every slot differs: the owner is a process
+declaration, the target is a component symbol (`wf:forComponent`, deliberately *not* a
+subproperty of `wf:valueOf`, since a cell is a ratio between two scales and not a number of
+the component), and the content is a tree. Not a `qudt:QuantityValue` for that last reason.
+What generalises instead is the *content slot*: `wf:definedBy`'s range widened to the union
+`wf:operand` already ranges over, so all three coefficient kinds — composition,
+stoichiometric, mapping — state their value as an expression, a bare symbol, or a literal.
+That one amendment is the fix for the `i_XB` drift [[w3-numeric-grounding-domain]] routed
+here.
+
+**A row's rate is a symbol.** `wf:ProcessDeclaration` carries `wf:hasRateSymbol` to a
+`wf:DerivedSymbol`, which is `wf:definedBy` the tree. Naming ASM1's rho_j gives the rate a
+unit, which is what makes a column dimensionally checkable — cell times rate has to land in
+the component's own unit per day. `wf:DerivedSymbol` therefore widened past its earlier
+X_TSS scoping to its real genus, *computed rather than solved for or supplied*, with the
+aggregate case shorthanded by `wf:aggregatesConservative`.
+
+**A law records the symbols it reads for free.** No new property: `wf:operand` rides
+`wf:hasPart`, so a rate expression's parthood closure already is its dependency set. Adding
+a `readsSymbol` would be a second home that can disagree with the first.
+
+**`wf:mappingCoefficient` retired.** A `wf:VariableMapping` states `wf:definedBy` like the
+other two, so it inherits the parameterisation and the bare `xsd:decimal` is gone. Its value
+node carries a unit after all — not because the unit is needed (it is derivable from the
+source and target symbols) but because `cq52` makes every value node carry one, and an
+exception for this one would be the only bare number in the ontology.
+
+**`S_N2` is a fourth kind of symbol.** `wf:UntrackedSymbol` — neither solved for, supplied,
+nor computed, declared so its composition enters the balances. Verified by mutation: dropping
+its cell from anoxic growth misses COD by 19.7% and nitrogen entirely. The four symbol kinds
+are pairwise disjoint, no covering axiom.
+
+**Continuity runs in Python.** `support/continuity.py`, a sibling of `dimcheck.py`, gated by
+`test-cqs.sh`. SHACL keeps the structural half. Tolerance is 0.5% of the row's largest term,
+because the published matrix is rounded — the anoxic COD row closes to 0.033%, which is
+entirely ASM1's 2.86 standing in for 40/14.
+
+**Published numbers stay published.** Authoring 2.86 as the exact ratio would close the
+balance and move the model 0.1% away from every ring-test implementation, all of which used
+the printed number. Unit conversions are the exception and go exact.
+
+### What landed
+
+`core/reaction.ttl` (new, six terms), plus `wf:DerivedSymbol`/`wf:UntrackedSymbol`/
+`wf:aggregatesConservative`/`wf:ReactionConservative` in `core/model.ttl`, the `wf:definedBy`
+widening in `core/expression.ttl`, and the struck stoichiometry promises in
+`core/process.ttl`. Ten CQs (`cq126`–`cq135`), five shapes each verified by mutation, both
+gates green and the OWL 2 DL profile check passing.
+
+Test ABox carries three of ASM1's eight rows — aerobic growth, anoxic growth, decay — chosen
+so that between them they exercise a cell that is an expression over a parameter, a cell that
+is a bare parameter reference, a cell that is a literal, a column that closes exactly and a
+column that closes only to the published rounding. The other five rows are authoring, not
+design, and belong with the plant TTL.
+
+### Found on the way
+
+- **A fabricated QUDT IRI shipped in `core/units.ttl`.** `quantitykind:MassDensityRate` does
+  not exist in QUDT; `wf:GM-PER-M3-DAY` had pointed at it since the unit was minted. `cq41`
+  missed it because the guard only inspects `wf:` predicates and `wf:hasQuantityKind`, never
+  `qudt:hasQuantityKind`. Replaced by a native `wf:VolumetricConversionRate` terminating at
+  the real `quantitykind:MassConcentrationRateOfChange`.
+- **The vendored QUDT subset had drifted from the query that generates it.** Six terms lived
+  in the file and not in `support/qudt-subset.rq`'s VALUES block, so a rebuild would have
+  silently dropped them; one of those, `quantitykind:AmountOfSubstancePerUnitVolume`, QUDT has
+  since renamed. Both repaired, and the subset rebuilt.
+- **The OWL 2 DL profile check was failing before this ticket**, on 16 uses of
+  `wf:forConservative` in `core/units.ttl`, which declares it nowhere and imports only BFO.
+  One stub declaration fixes all of them. `validate.sh` runs `robot reason` and not
+  `robot validate-profile`, which is why nothing caught it.

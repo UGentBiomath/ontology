@@ -21,6 +21,7 @@ uv run "$R/support/audit.py" \
              "$R/ontology/core/units.ttl" \
              "$R/ontology/core/process.ttl" \
              "$R/ontology/core/model.ttl" \
+             "$R/ontology/core/expression.ttl" \
              "$R/ontology/core/time.ttl" \
              "$R/ontology/core/simulation.ttl" \
              "$R/ontology/bridges/observation.ttl" \
@@ -39,6 +40,7 @@ uv run "$R/support/audit.py" \
              "$R/ontology/tests/instances_sensing.ttl" \
              "$R/ontology/tests/instances_sewer.ttl" \
              "$R/ontology/tests/instances_model.ttl" \
+             "$R/ontology/tests/instances_expression.ttl" \
              "$R/ontology/tests/instances_time.ttl" \
              "$R/ontology/tests/instances_simulation.ttl" \
              "$R/ontology/tests/instances_treatment.ttl" \
@@ -48,6 +50,7 @@ uv run "$R/support/audit.py" \
              "$R/ontology/imports/qudt-units-subset.ttl" \
   --queries  "$R/ontology/tests/" \
   --shapes   "$R/ontology/shapes/model-shapes.ttl" \
+             "$R/ontology/shapes/expression-shapes.ttl" \
              "$R/ontology/shapes/observation-shapes.ttl" \
              "$R/ontology/shapes/treatment-shapes.ttl" \
              "$R/ontology/shapes/units-shapes.ttl" \
@@ -55,5 +58,16 @@ uv run "$R/support/audit.py" \
              "$R/ontology/shapes/time-shapes.ttl" \
              "$R/ontology/shapes/simulation-shapes.ttl" \
   | tee "$R/ontology/tests/audit-report.md"
+
+# Dimensional soundness is arithmetic over dimension and substance exponents,
+# not entailment and not a shape, so it runs as its own pass over the same
+# graph. The shapes above check the structure it depends on.
+uv run "$R/support/dimcheck.py" \
+  "$R/ontology/core/units.ttl" \
+  "$R/ontology/core/expression.ttl" \
+  "$R/ontology/imports/qudt-units-subset.ttl" \
+  "$R/ontology/tests/instances_model.ttl" \
+  "$R/ontology/tests/instances_expression.ttl" \
+  | tee -a "$R/ontology/tests/audit-report.md"
 
 echo "OK: all competency questions passed (see ontology/tests/audit-report.md)."

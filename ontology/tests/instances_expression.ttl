@@ -1,0 +1,304 @@
+@prefix obo:  <http://purl.obolibrary.org/obo/> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix qudt: <http://qudt.org/schema/qudt/> .
+@prefix unit: <http://qudt.org/vocab/unit/> .
+@prefix wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#> .
+
+## Test instances for core/expression.ttl.
+##
+## Four expressions and one conditional, each chosen for what it exercises:
+## ASM1's aerobic heterotrophic growth rate for the operand closure and the
+## substance check, the CSTR mass balance for the derivative and the generic
+## component, Takács's settling velocity for the non-smooth operators, and an
+## aeration switch for the boolean sort and the event seam.
+##
+## The models applying these laws live in instances_model.ttl; the law
+## individuals named there are defined here.
+
+## ---------------------------------------------------------------------------
+## Symbols the expressions read, beyond those instances_model.ttl declares
+## ---------------------------------------------------------------------------
+
+wf:ASM1 wf:declaresSymbol wf:ASM1_S_O, wf:ASM1_K_OH .
+
+## Dissolved oxygen enters ASM1 as negative COD, so it is stated on the COD
+## scale like the rest of the family's electron-equivalent state variables.
+wf:ASM1_S_O a wf:StateSymbol ;
+    rdfs:label "S_O"@en ;
+    obo:IAO_0000115 "S_O is the state symbol of ASM1 standing for the dissolved oxygen concentration of a water matrix, carried on the negative COD scale."@en ;
+    wf:hasUnit wf:GM-COD-PER-M3 .
+
+wf:ASM1_K_OH a wf:ParameterSymbol ;
+    rdfs:label "K_OH"@en ;
+    obo:IAO_0000115 "K_OH is the parameter symbol of ASM1 standing for the oxygen half-saturation coefficient of heterotrophic growth."@en ;
+    wf:hasUnit wf:GM-COD-PER-M3 .
+
+## The CSTR's symbols stand for a generic transported component, which is why
+## its concentrations carry a substance-neutral unit: the balance is
+## dimensionally sound for any component, and which component it is applied to
+## is fixed when the hydraulic aspect model is bound to a biokinetic one.
+wf:CSTR wf:declaresSymbol wf:CSTR_C, wf:CSTR_C_in, wf:CSTR_V, wf:CSTR_r .
+
+wf:CSTR_C a wf:StateSymbol ;
+    rdfs:label "C"@en ;
+    obo:IAO_0000115 "C is the state symbol of the CSTR family standing for the bulk concentration of the transported component in a control volume."@en ;
+    wf:hasUnit unit:GM-PER-M3 .
+
+wf:CSTR_C_in a wf:ParameterSymbol ;
+    rdfs:label "C_in"@en ;
+    obo:IAO_0000115 "C_in is the parameter symbol of the CSTR family standing for the concentration of the transported component in the stream entering a control volume."@en ;
+    wf:hasUnit unit:GM-PER-M3 .
+
+wf:CSTR_V a wf:ParameterSymbol ;
+    rdfs:label "V"@en ;
+    obo:IAO_0000115 "V is the parameter symbol of the CSTR family standing for the volume of a control volume."@en ;
+    wf:hasUnit wf:M3 .
+
+wf:CSTR_r a wf:ParameterSymbol ;
+    rdfs:label "r"@en ;
+    obo:IAO_0000115 "r is the parameter symbol of the CSTR family standing for the net rate at which the transported component is produced within a control volume."@en ;
+    wf:hasUnit wf:GM-PER-M3-DAY .
+
+wf:TwoFilmTransfer wf:declaresSymbol wf:TFT_S_O, wf:TFT_S_O_sat .
+
+wf:TFT_S_O a wf:StateSymbol ;
+    rdfs:label "S_O (two-film)"@en ;
+    obo:IAO_0000115 "S_O is the state symbol of the two-film transfer family standing for the dissolved oxygen concentration of the liquid phase."@en ;
+    wf:hasUnit wf:GM-COD-PER-M3 .
+
+wf:TFT_S_O_sat a wf:ParameterSymbol ;
+    rdfs:label "S_O,sat"@en ;
+    obo:IAO_0000115 "S_O,sat is the parameter symbol of the two-film transfer family standing for the dissolved oxygen concentration the liquid phase reaches at equilibrium with the gas phase."@en ;
+    wf:hasUnit wf:GM-COD-PER-M3 .
+
+wf:Takacs1991 wf:declaresSymbol wf:Takacs_v0, wf:Takacs_v0_prime, wf:Takacs_r_h, wf:Takacs_r_p .
+
+wf:Takacs_v0 a wf:ParameterSymbol ;
+    rdfs:label "v_0"@en ;
+    obo:IAO_0000115 "v_0 is the parameter symbol of Takács 1991 standing for the maximum theoretical settling velocity of a solids suspension."@en ;
+    wf:hasUnit wf:M-PER-DAY .
+
+wf:Takacs_v0_prime a wf:ParameterSymbol ;
+    rdfs:label "v_0'"@en ;
+    obo:IAO_0000115 "v_0' is the parameter symbol of Takács 1991 standing for the maximum practical settling velocity a suspension is allowed to reach."@en ;
+    wf:hasUnit wf:M-PER-DAY .
+
+wf:Takacs_r_h a wf:ParameterSymbol ;
+    rdfs:label "r_h"@en ;
+    obo:IAO_0000115 "r_h is the parameter symbol of Takács 1991 standing for the settling parameter governing the hindered settling zone."@en ;
+    wf:hasUnit wf:M3-PER-GM-TSS .
+
+wf:Takacs_r_p a wf:ParameterSymbol ;
+    rdfs:label "r_p"@en ;
+    obo:IAO_0000115 "r_p is the parameter symbol of Takács 1991 standing for the settling parameter governing the low-concentration slowly-settling zone."@en ;
+    wf:hasUnit wf:M3-PER-GM-TSS .
+
+## ---------------------------------------------------------------------------
+## ASM1 process 1 — aerobic growth of heterotrophs
+##
+##   mu_H * (S_S / (K_S + S_S)) * (S_O / (K_OH + S_O)) * X_BH
+##
+## Each saturation term divides a concentration by a sum of concentrations, and
+## the sum balances only because both its terms are on the COD scale. Putting
+## S_NH in one of them adds a gram of nitrogen to a gram of COD, which the
+## dimensional check reports even though the QUDT dimension vector is identical.
+## ---------------------------------------------------------------------------
+
+wf:ASM1 wf:declaresExpression wf:monod_heterotrophicGrowth .
+
+wf:monod_heterotrophicGrowth a wf:Expression, wf:MonodGrowthLaw ;
+    rdfs:label "Monod growth of heterotrophs"@en ;
+    wf:hasOperator wf:Multiplication ;
+    wf:operand wf:ASM1_mu_H, wf:asm1_substrateSaturation,
+               wf:asm1_oxygenSaturation, wf:ASM1_X_BH .
+
+wf:asm1_substrateSaturation a wf:Expression ;
+    rdfs:label "S_S / (K_S + S_S)"@en ;
+    wf:hasOperator wf:Division ;
+    wf:leftOperand wf:ASM1_S_S ;
+    wf:rightOperand wf:asm1_substrateHalfSaturationSum .
+
+wf:asm1_substrateHalfSaturationSum a wf:Expression ;
+    rdfs:label "K_S + S_S"@en ;
+    wf:hasOperator wf:Addition ;
+    wf:operand wf:ASM1_K_S, wf:ASM1_S_S .
+
+wf:asm1_oxygenSaturation a wf:Expression ;
+    rdfs:label "S_O / (K_OH + S_O)"@en ;
+    wf:hasOperator wf:Division ;
+    wf:leftOperand wf:ASM1_S_O ;
+    wf:rightOperand wf:asm1_oxygenHalfSaturationSum .
+
+wf:asm1_oxygenHalfSaturationSum a wf:Expression ;
+    rdfs:label "K_OH + S_O"@en ;
+    wf:hasOperator wf:Addition ;
+    wf:operand wf:ASM1_K_OH, wf:ASM1_S_O .
+
+## ---------------------------------------------------------------------------
+## The CSTR mass balance
+##
+##   dC/dt = (Q / V) * (C_in - C) + r
+##
+## One equation on the family, over the family's own generic symbols. Nothing
+## is written per tank and nothing is written per component: binding C to a
+## particular biokinetic family's state roster is a relation between two aspect
+## models, and belongs to the executable-binding layer rather than here.
+## ---------------------------------------------------------------------------
+
+wf:CSTR wf:declaresDerivative wf:cstr_massBalance .
+
+wf:cstr_massBalance a wf:TimeDerivative, wf:MassBalanceLaw ;
+    rdfs:label "dC/dt over a completely mixed control volume"@en ;
+    wf:derivativeOf wf:CSTR_C ;
+    wf:definedBy wf:cstr_balanceRHS .
+
+wf:cstr_balanceRHS a wf:Expression ;
+    rdfs:label "(Q/V)(C_in - C) + r"@en ;
+    wf:hasOperator wf:Addition ;
+    wf:operand wf:cstr_convectiveTerm, wf:CSTR_r .
+
+wf:cstr_convectiveTerm a wf:Expression ;
+    rdfs:label "(Q/V)(C_in - C)"@en ;
+    wf:hasOperator wf:Multiplication ;
+    wf:operand wf:cstr_dilutionRate, wf:cstr_concentrationDifference .
+
+wf:cstr_dilutionRate a wf:Expression ;
+    rdfs:label "Q/V"@en ;
+    wf:hasOperator wf:Division ;
+    wf:leftOperand wf:CSTR_Q ;
+    wf:rightOperand wf:CSTR_V .
+
+wf:cstr_concentrationDifference a wf:Expression ;
+    rdfs:label "C_in - C"@en ;
+    wf:hasOperator wf:Subtraction ;
+    wf:leftOperand wf:CSTR_C_in ;
+    wf:rightOperand wf:CSTR_C .
+
+## ---------------------------------------------------------------------------
+## Two-film oxygen transfer
+##
+##   kLa * (S_O,sat - S_O)
+## ---------------------------------------------------------------------------
+
+wf:TwoFilmTransfer wf:declaresExpression wf:twoFilm_oxygenTransfer .
+
+wf:twoFilm_oxygenTransfer a wf:Expression, wf:TwoFilmTransferLaw ;
+    rdfs:label "Two-film oxygen transfer"@en ;
+    wf:hasOperator wf:Multiplication ;
+    wf:operand wf:TFT_kLa, wf:twoFilm_saturationDeficit .
+
+wf:twoFilm_saturationDeficit a wf:Expression ;
+    rdfs:label "S_O,sat - S_O"@en ;
+    wf:hasOperator wf:Subtraction ;
+    wf:leftOperand wf:TFT_S_O_sat ;
+    wf:rightOperand wf:TFT_S_O .
+
+## ---------------------------------------------------------------------------
+## Takács settling velocity
+##
+##   max(0, min(v_0', v_0 * (exp(-r_h * X_t) - exp(-r_p * X_t))))
+##
+## The one expression carrying both non-smooth operators. Its literal zero is a
+## velocity rather than a bare number, because max compares its operands.
+## ---------------------------------------------------------------------------
+
+wf:Takacs1991 wf:declaresExpression wf:takacs_solidsFlux .
+
+wf:takacs_solidsFlux a wf:Expression, wf:SolidsFluxLaw ;
+    rdfs:label "Takács double-exponential settling velocity"@en ;
+    wf:hasOperator wf:Maximum ;
+    wf:operand wf:takacs_zeroVelocity, wf:takacs_clippedVelocity .
+
+wf:takacs_zeroVelocity a qudt:QuantityValue ;
+    rdfs:label "0 m/d"@en ;
+    wf:numericValue 0.0 ;
+    wf:hasUnit wf:M-PER-DAY .
+
+wf:takacs_clippedVelocity a wf:Expression ;
+    rdfs:label "min(v_0', v_0(exp(-r_h X) - exp(-r_p X)))"@en ;
+    wf:hasOperator wf:Minimum ;
+    wf:operand wf:Takacs_v0_prime, wf:takacs_doubleExponential .
+
+wf:takacs_doubleExponential a wf:Expression ;
+    rdfs:label "v_0(exp(-r_h X) - exp(-r_p X))"@en ;
+    wf:hasOperator wf:Multiplication ;
+    wf:operand wf:Takacs_v0, wf:takacs_exponentialDifference .
+
+wf:takacs_exponentialDifference a wf:Expression ;
+    rdfs:label "exp(-r_h X) - exp(-r_p X)"@en ;
+    wf:hasOperator wf:Subtraction ;
+    wf:leftOperand wf:takacs_hinderedTerm ;
+    wf:rightOperand wf:takacs_flocculentTerm .
+
+wf:takacs_hinderedTerm a wf:Expression ;
+    rdfs:label "exp(-r_h X)"@en ;
+    wf:hasOperator wf:Exponential ;
+    wf:operand wf:takacs_hinderedExponent .
+
+wf:takacs_hinderedExponent a wf:Expression ;
+    rdfs:label "-r_h X"@en ;
+    wf:hasOperator wf:Multiplication ;
+    wf:operand wf:takacs_minusOne, wf:Takacs_r_h, wf:Takacs_X_t .
+
+wf:takacs_flocculentTerm a wf:Expression ;
+    rdfs:label "exp(-r_p X)"@en ;
+    wf:hasOperator wf:Exponential ;
+    wf:operand wf:takacs_flocculentExponent .
+
+wf:takacs_flocculentExponent a wf:Expression ;
+    rdfs:label "-r_p X"@en ;
+    wf:hasOperator wf:Multiplication ;
+    wf:operand wf:takacs_minusOne, wf:Takacs_r_p, wf:Takacs_X_t .
+
+## A literal operand is a number with no subject: it carries wf:numericValue and
+## wf:hasUnit and no wf:valueOf, because there is nothing in the world or in a
+## family's symbol set whose magnitude it states.
+wf:takacs_minusOne a qudt:QuantityValue ;
+    rdfs:label "-1"@en ;
+    wf:numericValue -1.0 ;
+    wf:hasUnit wf:UNITLESS .
+
+## ---------------------------------------------------------------------------
+## An aeration switch — the boolean sort and the event seam
+##
+##   kLa = if (S_O < S_O,setpoint) then kLa_on else 0
+##
+## The condition reaches a relational operator, so the crossing has a root
+## function without anything further being declared: the compiler subtracts the
+## comparison's two sides and hands the difference to the integrator as an event
+## to stop at. Hysteresis and dwell time are not stated, and are not the
+## algebra's to state.
+## ---------------------------------------------------------------------------
+
+wf:TwoFilmTransfer wf:declaresExpression wf:aeration_onOffControl ;
+                   wf:declaresSymbol wf:TFT_S_O_setpoint, wf:TFT_kLa_on .
+
+wf:TFT_S_O_setpoint a wf:ParameterSymbol ;
+    rdfs:label "S_O,setpoint"@en ;
+    obo:IAO_0000115 "S_O,setpoint is the parameter symbol of the two-film transfer family standing for the dissolved oxygen concentration below which aeration is called for."@en ;
+    wf:hasUnit wf:GM-COD-PER-M3 .
+
+wf:TFT_kLa_on a wf:ParameterSymbol ;
+    rdfs:label "kLa_on"@en ;
+    obo:IAO_0000115 "kLa_on is the parameter symbol of the two-film transfer family standing for the oxygen transfer coefficient a blower delivers while it is running."@en ;
+    wf:hasUnit unit:PER-DAY .
+
+wf:aeration_onOffControl a wf:Expression ;
+    rdfs:label "kLa under on/off aeration control"@en ;
+    wf:hasOperator wf:Conditional ;
+    wf:condition wf:aeration_oxygenBelowSetpoint ;
+    wf:leftOperand wf:TFT_kLa_on ;
+    wf:rightOperand wf:aeration_zeroTransfer .
+
+wf:aeration_oxygenBelowSetpoint a wf:BooleanExpression ;
+    rdfs:label "S_O < S_O,setpoint"@en ;
+    wf:hasOperator wf:LessThan ;
+    wf:leftOperand wf:TFT_S_O ;
+    wf:rightOperand wf:TFT_S_O_setpoint .
+
+wf:aeration_zeroTransfer a qudt:QuantityValue ;
+    rdfs:label "0 /d"@en ;
+    wf:numericValue 0.0 ;
+    wf:hasUnit unit:PER-DAY .

@@ -1,0 +1,11 @@
+# cq: "Does the plant-level model apply the two-film transfer law, now that the law is the expression itself?"
+# expect: ask true
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# Asserted only as wf:tank1_o2transfer wf:appliesLawDirectly
+# wf:twoFilm_oxygenTransfer, two parthood hops below the plant model. The law is
+# an expression, so reaching it exercises the demotion and the property chain
+# together.
+ASK {
+  wf:plant1_model wf:appliesLaw wf:twoFilm_oxygenTransfer .
+  wf:twoFilm_oxygenTransfer a wf:Expression .
+}

@@ -1,0 +1,10 @@
+# cq: "Does any literal appearing in an expression claim to be the value of something?"
+# expect: ask false
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# A literal operand is a number with no subject. One that named a subject would
+# be a reading of a quantity, which is a different entity entirely.
+ASK {
+  ?e wf:operand ?lit .
+  ?lit wf:numericValue ?n ;
+       wf:valueOf ?subject .
+}

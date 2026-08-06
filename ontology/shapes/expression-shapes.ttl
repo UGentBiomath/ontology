@@ -1,0 +1,185 @@
+@prefix sh:   <http://www.w3.org/ns/shacl#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix qudt: <http://qudt.org/schema/qudt/> .
+@prefix wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#> .
+
+## Structural constraints on expression trees.
+##
+## What is checked here is shape: that an expression has an operator, that its
+## operands attach the way its operator's arity and ordering require, that the
+## two sorts do not mix, and that every leaf reaches a unit. What is NOT checked
+## here is whether the units compose — that is arithmetic over dimension and
+## substance exponents, and it lives in support/dimcheck.py.
+
+wf:ExpressionHasOperatorShape
+    a sh:NodeShape ;
+    sh:targetClass wf:Expression ;
+    sh:property [
+        sh:path wf:hasOperator ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:message "An expression states exactly one operator." ;
+    ] .
+
+wf:BooleanExpressionHasOperatorShape
+    a sh:NodeShape ;
+    sh:targetClass wf:BooleanExpression ;
+    sh:property [
+        sh:path wf:hasOperator ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:message "A boolean expression states exactly one operator." ;
+    ] .
+
+## Ordering. An operator whose result depends on which operand comes first must
+## have both roles filled and nothing attached by the unordered property; one
+## whose result does not must use the unordered property alone. Stated as SPARQL
+## because the constraint is a relation between an expression and a property of
+## its operator, which a property shape cannot reach.
+
+wf:OrderedOperatorShape
+    a sh:NodeShape ;
+    sh:target [ a sh:SPARQLTarget ;
+        sh:select """
+            SELECT ?this WHERE {
+              ?this wf:hasOperator ?op .
+              ?op wf:isOrdered true .
+            }""" ] ;
+    sh:sparql [
+        sh:message "An expression under an ordered operator states a left operand and a right operand." ;
+        sh:prefixes wf: ;
+        sh:select """
+            SELECT $this WHERE {
+              FILTER NOT EXISTS { $this wf:leftOperand ?l . $this wf:rightOperand ?r }
+            }""" ;
+    ] .
+
+wf:UnorderedOperatorShape
+    a sh:NodeShape ;
+    sh:target [ a sh:SPARQLTarget ;
+        sh:select """
+            SELECT ?this WHERE {
+              ?this wf:hasOperator ?op .
+              ?op wf:isOrdered false .
+            }""" ] ;
+    sh:sparql [
+        sh:message "An expression under an unordered operator attaches its terms with wf:operand, not by position." ;
+        sh:prefixes wf: ;
+        sh:select """
+            SELECT $this WHERE {
+              { $this wf:leftOperand ?l } UNION { $this wf:rightOperand ?r }
+            }""" ;
+    ] .
+
+## Sorts. A relational operator's operands are magnitudes and a logical
+## operator's are truth values; getting this wrong is what would let a
+## dimensional check meet a boolean where it expected a number.
+
+wf:BooleanOperandSortShape
+    a sh:NodeShape ;
+    sh:target [ a sh:SPARQLTarget ;
+        sh:select """
+            SELECT ?this WHERE {
+              ?this wf:hasOperator ?op .
+              ?op wf:operandSort <https://ugentbiomath.github.io/WaterFRAME/ontology#BooleanSort> .
+              ?op wf:resultSort <https://ugentbiomath.github.io/WaterFRAME/ontology#BooleanSort> .
+            }""" ] ;
+    sh:sparql [
+        sh:message "A logical operator combines boolean expressions." ;
+        sh:prefixes wf: ;
+        sh:select """
+            SELECT $this WHERE {
+              $this wf:operand ?o .
+              FILTER NOT EXISTS { ?o a wf:BooleanExpression }
+            }""" ;
+    ] .
+
+wf:RelationalOperandSortShape
+    a sh:NodeShape ;
+    sh:target [ a sh:SPARQLTarget ;
+        sh:select """
+            SELECT ?this WHERE {
+              ?this wf:hasOperator ?op .
+              ?op wf:operandSort <https://ugentbiomath.github.io/WaterFRAME/ontology#NumericSort> .
+              ?op wf:resultSort <https://ugentbiomath.github.io/WaterFRAME/ontology#BooleanSort> .
+            }""" ] ;
+    sh:sparql [
+        sh:message "A relational operator compares magnitudes, so no operand of it is a boolean expression." ;
+        sh:prefixes wf: ;
+        sh:select """
+            SELECT $this WHERE {
+              $this wf:operand ?o .
+              ?o a wf:BooleanExpression .
+            }""" ;
+    ] .
+
+## The event seam. A conditional's condition must reach a relational operator,
+## because that is what gives the compiler a root function to hand the
+## integrator — the difference between the comparison's two sides vanishes
+## exactly at the crossing. A condition built only from logical operators still
+## bottoms out in relationals, so the check walks through them.
+
+wf:ConditionalShape
+    a sh:NodeShape ;
+    sh:target [ a sh:SPARQLTarget ;
+        sh:select """
+            SELECT ?this WHERE {
+              ?this wf:hasOperator <https://ugentbiomath.github.io/WaterFRAME/ontology#Conditional> .
+            }""" ] ;
+    sh:sparql [
+        sh:message "A conditional expression states a condition reaching a relational operator, and two branches." ;
+        sh:prefixes wf: ;
+        sh:select """
+            SELECT $this WHERE {
+              FILTER NOT EXISTS {
+                $this wf:condition ?c .
+                $this wf:leftOperand ?t .
+                $this wf:rightOperand ?f .
+                ?c wf:operand*/wf:hasOperator ?op .
+                ?op wf:resultSort <https://ugentbiomath.github.io/WaterFRAME/ontology#BooleanSort> ;
+                    wf:operandSort <https://ugentbiomath.github.io/WaterFRAME/ontology#NumericSort> .
+              }
+            }""" ;
+    ] .
+
+## Every leaf reaches a unit — the precondition that makes the propagation in
+## support/dimcheck.py total. A symbol carries its unit on its declaration, a
+## literal on the value node itself.
+
+wf:OperandReachesUnitShape
+    a sh:NodeShape ;
+    sh:target [ a sh:SPARQLTarget ;
+        sh:select """
+            SELECT ?this WHERE {
+              ?e wf:operand ?this .
+              FILTER NOT EXISTS { ?this wf:hasOperator ?op }
+            }""" ] ;
+    sh:sparql [
+        sh:message "A leaf operand states a unit, on its symbol declaration or on itself." ;
+        sh:prefixes wf: ;
+        sh:select """
+            SELECT $this WHERE {
+              FILTER NOT EXISTS { $this wf:hasUnit ?u }
+            }""" ;
+    ] .
+
+## A literal operand is a number with no subject. Stating what it is a value of
+## would make it a reading of something, which is a different entity: two
+## occurrences of 0.5 in two expressions are not one measurement.
+
+wf:LiteralOperandShape
+    a sh:NodeShape ;
+    sh:target [ a sh:SPARQLTarget ;
+        sh:select """
+            SELECT ?this WHERE {
+              ?e wf:operand ?this .
+              ?this wf:numericValue ?n .
+            }""" ] ;
+    sh:sparql [
+        sh:message "A literal operand states no subject: it is a number appearing in an expression, not a value of anything." ;
+        sh:prefixes wf: ;
+        sh:select """
+            SELECT $this WHERE {
+              $this wf:valueOf ?s .
+            }""" ;
+    ] .

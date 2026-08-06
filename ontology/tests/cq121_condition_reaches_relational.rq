@@ -1,0 +1,12 @@
+# cq: "Which conditional expressions have a condition the solver can turn into a root function?"
+# expect: rows >= 1
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# A relational operator's two sides differ by zero exactly at the crossing, so a
+# condition reaching one is a condition the integrator can be stopped at.
+SELECT ?conditional WHERE {
+  ?conditional wf:hasOperator wf:Conditional ;
+               wf:condition ?c .
+  ?c wf:hasOperator ?op .
+  ?op wf:resultSort wf:BooleanSort ;
+      wf:operandSort wf:NumericSort .
+}

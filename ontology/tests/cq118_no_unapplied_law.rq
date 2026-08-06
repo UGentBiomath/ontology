@@ -1,0 +1,9 @@
+# cq: "Does the aeration tank's biokinetic model apply the settler's solids flux law?"
+# expect: ask false
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# The guard on wf:appliesLaw's property chain now that operands ride BFO
+# has-part. The chain must reach downward only: the flowsheet root reaches every
+# law beneath it, but a leaf aspect model reaches nothing outside its own tree.
+# A parthood assertion in the wrong direction, or a subtree shared between two
+# families, would show up here first.
+ASK { wf:tank1_asm1 wf:appliesLaw wf:takacs_solidsFlux }

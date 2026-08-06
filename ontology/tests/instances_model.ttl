@@ -17,10 +17,11 @@
 ##    this tank, and overridden again for one run. And the output vector of one
 ##    unit converts into the input vector of the next."
 ##
-## Composition coefficients are internally consistent rather than literature-
-## exact: every organic symbol is given 1.0 g COD and 0.086 g N per unit, so
-## COD and nitrogen close across any split whose fractions sum to 1. That is
-## what a continuity test needs; real flowsheets carry per-fraction values.
+## ASM1's own composition coefficients are literature values, since the
+## reaction network below is checked for continuity against them. The ADM1
+## symbols across the converting interface carry the nitrogen content that
+## makes that conversion close, which is what an interface test needs; real
+## flowsheets carry per-fraction values.
 
 ## ---------------------------------------------------------------------------
 ## The plant, and the real processes its units enact
@@ -51,28 +52,35 @@ wf:digester1_digestion a wf:BiologicalConversionProcess  ; rdfs:label "Anaerobic
 ## ---------------------------------------------------------------------------
 
 wf:ASM1 wf:declaresSymbol wf:ASM1_S_S, wf:ASM1_X_S, wf:ASM1_X_BH, wf:ASM1_S_NH,
-                          wf:ASM1_mu_H, wf:ASM1_K_S .
+                          wf:ASM1_S_NO, wf:ASM1_S_N2, wf:ASM1_X_P, wf:ASM1_X_ND,
+                          wf:ASM1_X_TSS,
+                          wf:ASM1_mu_H, wf:ASM1_K_S, wf:ASM1_Y_H, wf:ASM1_i_XB,
+                          wf:ASM1_i_XP, wf:ASM1_f_P, wf:ASM1_b_H, wf:ASM1_eta_g,
+                          wf:ASM1_K_NO .
 
 wf:ASM1_S_S a wf:StateSymbol ;
     rdfs:label "S_S"@en ;
     wf:hasUnit wf:GM-COD-PER-M3 ;
     wf:hasCompositionCoefficient
         [ wf:forConservative wf:COD ; wf:numericValue 1.000 ; wf:hasUnit wf:GM-COD-PER-GM-COD ] ,
-        [ wf:forConservative wf:TotalNitrogen ; wf:numericValue 0.086 ; wf:hasUnit wf:GM-N-PER-GM-COD ] .
+        [ wf:forConservative wf:TotalNitrogen ; wf:numericValue 0.000 ; wf:hasUnit wf:GM-N-PER-GM-COD ] .
 
 wf:ASM1_X_S a wf:StateSymbol ;
     rdfs:label "X_S"@en ;
     wf:hasUnit wf:GM-COD-PER-M3 ;
     wf:hasCompositionCoefficient
         [ wf:forConservative wf:COD ; wf:numericValue 1.000 ; wf:hasUnit wf:GM-COD-PER-GM-COD ] ,
-        [ wf:forConservative wf:TotalNitrogen ; wf:numericValue 0.086 ; wf:hasUnit wf:GM-N-PER-GM-COD ] .
+        [ wf:forConservative wf:TotalNitrogen ; wf:numericValue 0.000 ; wf:hasUnit wf:GM-N-PER-GM-COD ] .
 
+## The nitrogen content of biomass is i_XB, the same quantity the rate
+## expressions read — so the coefficient names the parameter instead of copying
+## its number. Overriding i_XB in a run moves the composition matrix with it.
 wf:ASM1_X_BH a wf:StateSymbol ;
     rdfs:label "X_BH"@en ;
     wf:hasUnit wf:GM-COD-PER-M3 ;
     wf:hasCompositionCoefficient
         [ wf:forConservative wf:COD ; wf:numericValue 1.000 ; wf:hasUnit wf:GM-COD-PER-GM-COD ] ,
-        [ wf:forConservative wf:TotalNitrogen ; wf:numericValue 0.086 ; wf:hasUnit wf:GM-N-PER-GM-COD ] .
+        [ wf:forConservative wf:TotalNitrogen ; wf:definedBy wf:ASM1_i_XB ; wf:hasUnit wf:GM-N-PER-GM-COD ] .
 
 wf:ASM1_S_NH a wf:StateSymbol ;
     rdfs:label "S_NH"@en ;
@@ -81,6 +89,47 @@ wf:ASM1_S_NH a wf:StateSymbol ;
         [ wf:forConservative wf:COD ; wf:numericValue 0.000 ; wf:hasUnit wf:GM-COD-PER-GM-N ] ,
         [ wf:forConservative wf:TotalNitrogen ; wf:numericValue 1.000 ; wf:hasUnit wf:GM-N-PER-GM-N ] .
 
+## Nitrate is negative COD: reducing one gram of nitrate nitrogen accepts the
+## electrons of 64/14 grams of oxygen demand.
+wf:ASM1_S_NO a wf:StateSymbol ;
+    rdfs:label "S_NO"@en ;
+    wf:hasUnit wf:GM-N-PER-M3 ;
+    wf:hasCompositionCoefficient
+        [ wf:forConservative wf:COD ; wf:numericValue -4.5714286 ; wf:hasUnit wf:GM-COD-PER-GM-N ] ,
+        [ wf:forConservative wf:TotalNitrogen ; wf:numericValue 1.000 ; wf:hasUnit wf:GM-N-PER-GM-N ] .
+
+## Dinitrogen: neither solved for nor supplied. ASM1 does not carry it in the
+## state vector, but anoxic growth produces it, and a COD balance over that
+## process without it closes on 4.57 where the published matrix says 2.86.
+wf:ASM1_S_N2 a wf:UntrackedSymbol ;
+    rdfs:label "S_N2"@en ;
+    wf:hasUnit wf:GM-N-PER-M3 ;
+    wf:hasCompositionCoefficient
+        [ wf:forConservative wf:COD ; wf:numericValue -1.7142857 ; wf:hasUnit wf:GM-COD-PER-GM-N ] ,
+        [ wf:forConservative wf:TotalNitrogen ; wf:numericValue 1.000 ; wf:hasUnit wf:GM-N-PER-GM-N ] .
+
+wf:ASM1_X_P a wf:StateSymbol ;
+    rdfs:label "X_P"@en ;
+    wf:hasUnit wf:GM-COD-PER-M3 ;
+    wf:hasCompositionCoefficient
+        [ wf:forConservative wf:COD ; wf:numericValue 1.000 ; wf:hasUnit wf:GM-COD-PER-GM-COD ] ,
+        [ wf:forConservative wf:TotalNitrogen ; wf:definedBy wf:ASM1_i_XP ; wf:hasUnit wf:GM-N-PER-GM-COD ] .
+
+wf:ASM1_X_ND a wf:StateSymbol ;
+    rdfs:label "X_ND"@en ;
+    wf:hasUnit wf:GM-N-PER-M3 ;
+    wf:hasCompositionCoefficient
+        [ wf:forConservative wf:COD ; wf:numericValue 0.000 ; wf:hasUnit wf:GM-COD-PER-GM-N ] ,
+        [ wf:forConservative wf:TotalNitrogen ; wf:numericValue 1.000 ; wf:hasUnit wf:GM-N-PER-GM-N ] .
+
+## The aggregate case of a derived symbol: its whole content is which
+## conservative it totals. Every coefficient of the sum is already a
+## composition coefficient of the family's other symbols.
+wf:ASM1_X_TSS a wf:DerivedSymbol ;
+    rdfs:label "X_TSS"@en ;
+    wf:hasUnit wf:GM-TSS-PER-M3 ;
+    wf:aggregatesConservative wf:TSS .
+
 wf:ASM1_mu_H a wf:ParameterSymbol ;
     rdfs:label "mu_H"@en ;
     wf:hasUnit unit:PER-DAY .
@@ -88,6 +137,34 @@ wf:ASM1_mu_H a wf:ParameterSymbol ;
 wf:ASM1_K_S a wf:ParameterSymbol ;
     rdfs:label "K_S"@en ;
     wf:hasUnit wf:GM-COD-PER-M3 .
+
+wf:ASM1_Y_H a wf:ParameterSymbol ;
+    rdfs:label "Y_H"@en ;
+    wf:hasUnit wf:GM-COD-PER-GM-COD .
+
+wf:ASM1_i_XB a wf:ParameterSymbol ;
+    rdfs:label "i_XB"@en ;
+    wf:hasUnit wf:GM-N-PER-GM-COD .
+
+wf:ASM1_i_XP a wf:ParameterSymbol ;
+    rdfs:label "i_XP"@en ;
+    wf:hasUnit wf:GM-N-PER-GM-COD .
+
+wf:ASM1_f_P a wf:ParameterSymbol ;
+    rdfs:label "f_P"@en ;
+    wf:hasUnit wf:GM-COD-PER-GM-COD .
+
+wf:ASM1_b_H a wf:ParameterSymbol ;
+    rdfs:label "b_H"@en ;
+    wf:hasUnit unit:PER-DAY .
+
+wf:ASM1_eta_g a wf:ParameterSymbol ;
+    rdfs:label "eta_g"@en ;
+    wf:hasUnit wf:UNITLESS .
+
+wf:ASM1_K_NO a wf:ParameterSymbol ;
+    rdfs:label "K_NO"@en ;
+    wf:hasUnit wf:GM-N-PER-M3 .
 
 wf:CSTR wf:declaresSymbol wf:CSTR_Q .
 
@@ -123,14 +200,14 @@ wf:adm1_S_su a wf:StateSymbol ;
     wf:hasUnit wf:GM-COD-PER-M3 ;
     wf:hasCompositionCoefficient
         [ wf:forConservative wf:COD ; wf:numericValue 1.000 ; wf:hasUnit wf:GM-COD-PER-GM-COD ] ,
-        [ wf:forConservative wf:TotalNitrogen ; wf:numericValue 0.086 ; wf:hasUnit wf:GM-N-PER-GM-COD ] .
+        [ wf:forConservative wf:TotalNitrogen ; wf:numericValue 0.040 ; wf:hasUnit wf:GM-N-PER-GM-COD ] .
 
 wf:adm1_X_I a wf:StateSymbol ;
     rdfs:label "X_I"@en ;
     wf:hasUnit wf:GM-COD-PER-M3 ;
     wf:hasCompositionCoefficient
         [ wf:forConservative wf:COD ; wf:numericValue 1.000 ; wf:hasUnit wf:GM-COD-PER-GM-COD ] ,
-        [ wf:forConservative wf:TotalNitrogen ; wf:numericValue 0.086 ; wf:hasUnit wf:GM-N-PER-GM-COD ] .
+        [ wf:forConservative wf:TotalNitrogen ; wf:numericValue 0.040 ; wf:hasUnit wf:GM-N-PER-GM-COD ] .
 
 ## ---------------------------------------------------------------------------
 ## Parameter values in three tiers, all for one symbol, so precedence is
@@ -142,12 +219,32 @@ wf:adm1_X_I a wf:StateSymbol ;
 wf:asm1_defaults a wf:FamilyDefaultSet ;
     rdfs:label "ASM1 published defaults"@en ;
     wf:parameterSetFor wf:ASM1 ;
-    wf:hasParameterValue wf:asm1_default_mu_H, wf:asm1_default_K_S .
+    wf:hasParameterValue wf:asm1_default_mu_H, wf:asm1_default_K_S,
+        wf:asm1_default_Y_H, wf:asm1_default_i_XB, wf:asm1_default_i_XP,
+        wf:asm1_default_f_P, wf:asm1_default_b_H, wf:asm1_default_eta_g,
+        wf:asm1_default_K_NO .
 
 wf:asm1_default_mu_H a qudt:QuantityValue ;
     wf:forSymbol wf:ASM1_mu_H ; wf:numericValue 4.0 ; wf:hasUnit unit:PER-DAY .
 wf:asm1_default_K_S a qudt:QuantityValue ;
     wf:forSymbol wf:ASM1_K_S ; wf:numericValue 10.0 ; wf:hasUnit wf:GM-COD-PER-M3 .
+
+## The stoichiometric parameters. Every cell of the matrix below is written over
+## these, so the continuity check evaluates the same numbers a run would.
+wf:asm1_default_Y_H a qudt:QuantityValue ;
+    wf:forSymbol wf:ASM1_Y_H ; wf:numericValue 0.67 ; wf:hasUnit wf:GM-COD-PER-GM-COD .
+wf:asm1_default_i_XB a qudt:QuantityValue ;
+    wf:forSymbol wf:ASM1_i_XB ; wf:numericValue 0.08 ; wf:hasUnit wf:GM-N-PER-GM-COD .
+wf:asm1_default_i_XP a qudt:QuantityValue ;
+    wf:forSymbol wf:ASM1_i_XP ; wf:numericValue 0.06 ; wf:hasUnit wf:GM-N-PER-GM-COD .
+wf:asm1_default_f_P a qudt:QuantityValue ;
+    wf:forSymbol wf:ASM1_f_P ; wf:numericValue 0.08 ; wf:hasUnit wf:GM-COD-PER-GM-COD .
+wf:asm1_default_b_H a qudt:QuantityValue ;
+    wf:forSymbol wf:ASM1_b_H ; wf:numericValue 0.3 ; wf:hasUnit unit:PER-DAY .
+wf:asm1_default_eta_g a qudt:QuantityValue ;
+    wf:forSymbol wf:ASM1_eta_g ; wf:numericValue 0.8 ; wf:hasUnit wf:UNITLESS .
+wf:asm1_default_K_NO a qudt:QuantityValue ;
+    wf:forSymbol wf:ASM1_K_NO ; wf:numericValue 0.5 ; wf:hasUnit wf:GM-N-PER-M3 .
 
 wf:tank1_asm1_params a wf:InstanceParameterSet ;
     rdfs:label "Tank 1 ASM1 calibration"@en ;
@@ -445,23 +542,39 @@ wf:if_tank1_settler1 a wf:ModelInterface ;
     wf:interfaceFrom wf:tank1_out ;
     wf:interfaceTo wf:settler1_in ;
     wf:hasVariableMapping
-        [ wf:mapsFrom wf:tank1_S_S  ; wf:mapsTo wf:settler1_S_S  ; wf:mappingCoefficient 1.0 ] ,
-        [ wf:mapsFrom wf:tank1_X_BH ; wf:mapsTo wf:settler1_X_BH ; wf:mappingCoefficient 1.0 ] ,
-        [ wf:mapsFrom wf:tank1_S_NH ; wf:mapsTo wf:settler1_S_NH ; wf:mappingCoefficient 1.0 ] ,
-        [ wf:mapsFrom wf:tank1_Q    ; wf:mapsTo wf:settler1_Q    ; wf:mappingCoefficient 1.0 ] .
+        [ wf:mapsFrom wf:tank1_S_S ; wf:mapsTo wf:settler1_S_S ;
+          wf:definedBy [ a qudt:QuantityValue ; wf:numericValue 1.0 ;
+                         wf:hasUnit wf:GM-COD-PER-GM-COD ] ] ,
+        [ wf:mapsFrom wf:tank1_X_BH ; wf:mapsTo wf:settler1_X_BH ;
+          wf:definedBy [ a qudt:QuantityValue ; wf:numericValue 1.0 ;
+                         wf:hasUnit wf:GM-COD-PER-GM-COD ] ] ,
+        [ wf:mapsFrom wf:tank1_S_NH ; wf:mapsTo wf:settler1_S_NH ;
+          wf:definedBy [ a qudt:QuantityValue ; wf:numericValue 1.0 ;
+                         wf:hasUnit wf:GM-N-PER-GM-N ] ] ,
+        [ wf:mapsFrom wf:tank1_Q ; wf:mapsTo wf:settler1_Q ;
+          wf:definedBy [ a qudt:QuantityValue ; wf:numericValue 1.0 ;
+                         wf:hasUnit wf:UNITLESS ] ] .
 
 ## Converting interface: two upstream particulate fractions collapse into one
 ## downstream substrate pool plus an inert pool. X_BH splits 0.6/0.4 — split
 ## fractions per source variable sum to 1.0, which is what keeps the balance
-## meaningful — and COD and nitrogen both close at 2.0 and 0.172 respectively.
+## meaningful — and COD and nitrogen close at 2.0 and 0.08 respectively. The
+## nitrogen side only balances once X_BH's composition is resolved through the
+## parameter it names.
 wf:if_settler1_digester1 a wf:ModelInterface ;
     rdfs:label "Settler 1 underflow → digester 1 inlet"@en ;
     wf:interfaceFrom wf:settler1_out ;
     wf:interfaceTo wf:digester1_in ;
     wf:hasVariableMapping
-        [ wf:mapsFrom wf:settler1_X_BH ; wf:mapsTo wf:digester1_S_su ; wf:mappingCoefficient 0.6 ] ,
-        [ wf:mapsFrom wf:settler1_X_BH ; wf:mapsTo wf:digester1_X_I  ; wf:mappingCoefficient 0.4 ] ,
-        [ wf:mapsFrom wf:settler1_X_S  ; wf:mapsTo wf:digester1_S_su ; wf:mappingCoefficient 1.0 ] .
+        [ wf:mapsFrom wf:settler1_X_BH ; wf:mapsTo wf:digester1_S_su ;
+          wf:definedBy [ a qudt:QuantityValue ; wf:numericValue 0.6 ;
+                         wf:hasUnit wf:GM-COD-PER-GM-COD ] ] ,
+        [ wf:mapsFrom wf:settler1_X_BH ; wf:mapsTo wf:digester1_X_I ;
+          wf:definedBy [ a qudt:QuantityValue ; wf:numericValue 0.4 ;
+                         wf:hasUnit wf:GM-COD-PER-GM-COD ] ] ,
+        [ wf:mapsFrom wf:settler1_X_S ; wf:mapsTo wf:digester1_S_su ;
+          wf:definedBy [ a qudt:QuantityValue ; wf:numericValue 1.0 ;
+                         wf:hasUnit wf:GM-COD-PER-GM-COD ] ] .
 
 ## The units and quantity kinds above are declared by the real QUDT vocabulary,
 ## carried in ontology/imports/qudt-units-subset.ttl and loaded as test data.

@@ -28,7 +28,10 @@ wf:ASM1 wf:declaresSymbol wf:ASM1_S_O, wf:ASM1_K_OH .
 wf:ASM1_S_O a wf:StateSymbol ;
     rdfs:label "S_O"@en ;
     obo:IAO_0000115 "S_O is the state symbol of ASM1 standing for the dissolved oxygen concentration of a water matrix, carried on the negative COD scale."@en ;
-    wf:hasUnit wf:GM-COD-PER-M3 .
+    wf:hasUnit wf:GM-COD-PER-M3 ;
+    wf:hasCompositionCoefficient
+        [ wf:forConservative wf:COD ; wf:numericValue -1.000 ; wf:hasUnit wf:GM-COD-PER-GM-COD ] ,
+        [ wf:forConservative wf:TotalNitrogen ; wf:numericValue 0.000 ; wf:hasUnit wf:GM-N-PER-GM-COD ] .
 
 wf:ASM1_K_OH a wf:ParameterSymbol ;
     rdfs:label "K_OH"@en ;
@@ -302,3 +305,274 @@ wf:aeration_zeroTransfer a qudt:QuantityValue ;
     rdfs:label "0 /d"@en ;
     wf:numericValue 0.0 ;
     wf:hasUnit unit:PER-DAY .
+
+## ---------------------------------------------------------------------------
+## ASM1's reaction network — three of its eight rows
+##
+## Aerobic growth of heterotrophs, anoxic growth of heterotrophs, and decay of
+## heterotrophs. The three between them exercise every mechanism the network
+## needs: a cell that is an expression over a parameter, a cell that is a bare
+## parameter reference, a cell that is a literal, a column that closes exactly,
+## and a column that closes only to the precision the published 2.86 carries.
+## The remaining five rows are the plant TTL's to author.
+##
+## Each row's rate is a derived symbol, so a coefficient times that rate lands
+## in the component's own unit per day and support/dimcheck.py can say so.
+## ---------------------------------------------------------------------------
+
+wf:ASM1 wf:declaresSymbol wf:ASM1_rho_1, wf:ASM1_rho_2, wf:ASM1_rho_4 ;
+        wf:declaresProcess wf:asm1_aerobicGrowthH, wf:asm1_anoxicGrowthH,
+                           wf:asm1_decayH .
+
+## The literals the matrix is written over. Numbers appearing in an expression,
+## with no subject.
+wf:asm1_minusOne a qudt:QuantityValue ;
+    rdfs:label "-1"@en ; wf:numericValue -1.0 ; wf:hasUnit wf:UNITLESS .
+
+wf:asm1_one a qudt:QuantityValue ;
+    rdfs:label "1"@en ; wf:numericValue 1.0 ; wf:hasUnit wf:UNITLESS .
+
+wf:asm1_unityCODYield a qudt:QuantityValue ;
+    rdfs:label "1 g COD/g COD"@en ; wf:numericValue 1.0 ; wf:hasUnit wf:GM-COD-PER-GM-COD .
+
+## 2.86 g COD per g N is the COD an oxidised nitrogen atom carries down to
+## dinitrogen — 64/14 less 24/14. Authored as ASM1 prints it, since the
+## implementations this is reproduced against all used the rounded number.
+wf:asm1_nitrateCODEquivalent a qudt:QuantityValue ;
+    rdfs:label "2.86 g COD/g N"@en ; wf:numericValue 2.86 ; wf:hasUnit wf:GM-COD-PER-GM-N .
+
+## Terms more than one row is written over.
+wf:asm1_negativeInverseYH a wf:Expression ;
+    rdfs:label "-1/Y_H"@en ;
+    wf:hasOperator wf:Division ;
+    wf:leftOperand wf:asm1_minusOne ;
+    wf:rightOperand wf:ASM1_Y_H .
+
+wf:asm1_oneMinusYH a wf:Expression ;
+    rdfs:label "1 - Y_H"@en ;
+    wf:hasOperator wf:Subtraction ;
+    wf:leftOperand wf:asm1_one ;
+    wf:rightOperand wf:ASM1_Y_H .
+
+wf:asm1_negativeOneMinusYH a wf:Expression ;
+    rdfs:label "-(1 - Y_H)"@en ;
+    wf:hasOperator wf:Multiplication ;
+    wf:operand wf:asm1_minusOne, wf:asm1_oneMinusYH .
+
+wf:asm1_negativeIXB a wf:Expression ;
+    rdfs:label "-i_XB"@en ;
+    wf:hasOperator wf:Multiplication ;
+    wf:operand wf:asm1_minusOne, wf:ASM1_i_XB .
+
+## ---------------------------------------------------------------------------
+## Row 1 — aerobic growth of heterotrophs
+##
+##   rho_1 = mu_H (S_S/(K_S+S_S)) (S_O/(K_OH+S_O)) X_BH
+##   S_S: -1/Y_H    X_BH: +1    S_O: -(1-Y_H)/Y_H    S_NH: -i_XB
+##
+## COD and nitrogen both close exactly: the oxygen term is negative COD, and
+## the nitrogen taken up as ammonium is the nitrogen the new biomass carries.
+## ---------------------------------------------------------------------------
+
+wf:ASM1_rho_1 a wf:DerivedSymbol ;
+    rdfs:label "rho_1"@en ;
+    obo:IAO_0000115 "rho_1 is the derived symbol of ASM1 standing for the rate at which heterotrophs grow aerobically in a water matrix."@en ;
+    wf:hasUnit wf:GM-COD-PER-M3-DAY ;
+    wf:definedBy wf:monod_heterotrophicGrowth .
+
+wf:asm1_aerobicGrowthH a wf:ProcessDeclaration ;
+    rdfs:label "Aerobic growth of heterotrophs"@en ;
+    obo:IAO_0000115 "Aerobic growth of heterotrophs is the process declaration of ASM1 stating that heterotrophic biomass is formed from readily biodegradable substrate with oxygen as the electron acceptor."@en ;
+    wf:hasRateSymbol wf:ASM1_rho_1 ;
+    wf:hasStoichiometricCoefficient
+        wf:asm1_p1_S_S, wf:asm1_p1_X_BH, wf:asm1_p1_S_O, wf:asm1_p1_S_NH .
+
+wf:asm1_p1_S_S a wf:StoichiometricCoefficient ;
+    rdfs:label "S_S in aerobic growth of heterotrophs"@en ;
+    wf:forComponent wf:ASM1_S_S ;
+    wf:definedBy wf:asm1_negativeInverseYH .
+
+wf:asm1_p1_X_BH a wf:StoichiometricCoefficient ;
+    rdfs:label "X_BH in aerobic growth of heterotrophs"@en ;
+    wf:forComponent wf:ASM1_X_BH ;
+    wf:definedBy wf:asm1_unityCODYield .
+
+wf:asm1_p1_S_O a wf:StoichiometricCoefficient ;
+    rdfs:label "S_O in aerobic growth of heterotrophs"@en ;
+    wf:forComponent wf:ASM1_S_O ;
+    wf:definedBy wf:asm1_oxygenYield .
+
+wf:asm1_oxygenYield a wf:Expression ;
+    rdfs:label "-(1 - Y_H)/Y_H"@en ;
+    wf:hasOperator wf:Division ;
+    wf:leftOperand wf:asm1_negativeOneMinusYH ;
+    wf:rightOperand wf:ASM1_Y_H .
+
+wf:asm1_p1_S_NH a wf:StoichiometricCoefficient ;
+    rdfs:label "S_NH in aerobic growth of heterotrophs"@en ;
+    wf:forComponent wf:ASM1_S_NH ;
+    wf:definedBy wf:asm1_negativeIXB .
+
+## ---------------------------------------------------------------------------
+## Row 2 — anoxic growth of heterotrophs
+##
+##   rho_2 = mu_H (S_S/(K_S+S_S)) (K_OH/(K_OH+S_O)) (S_NO/(K_NO+S_NO)) eta_g X_BH
+##   S_S: -1/Y_H   X_BH: +1   S_NO: -(1-Y_H)/(2.86 Y_H)   S_N2: +(1-Y_H)/(2.86 Y_H)
+##   S_NH: -i_XB
+##
+## The row that needs dinitrogen. Nitrogen closes exactly; COD closes to the
+## precision 2.86 carries, since the exact difference between nitrate and
+## dinitrogen on the COD scale is 40/14.
+## ---------------------------------------------------------------------------
+
+wf:ASM1_rho_2 a wf:DerivedSymbol ;
+    rdfs:label "rho_2"@en ;
+    obo:IAO_0000115 "rho_2 is the derived symbol of ASM1 standing for the rate at which heterotrophs grow anoxically in a water matrix."@en ;
+    wf:hasUnit wf:GM-COD-PER-M3-DAY ;
+    wf:definedBy wf:asm1_anoxicHeterotrophicGrowth .
+
+wf:asm1_anoxicHeterotrophicGrowth a wf:Expression, wf:MonodGrowthLaw ;
+    rdfs:label "Anoxic growth of heterotrophs"@en ;
+    wf:hasOperator wf:Multiplication ;
+    wf:operand wf:ASM1_mu_H, wf:asm1_substrateSaturation, wf:asm1_oxygenInhibition,
+               wf:asm1_nitrateSaturation, wf:ASM1_eta_g, wf:ASM1_X_BH .
+
+wf:ASM1 wf:declaresExpression wf:asm1_anoxicHeterotrophicGrowth .
+
+wf:asm1_oxygenInhibition a wf:Expression ;
+    rdfs:label "K_OH / (K_OH + S_O)"@en ;
+    wf:hasOperator wf:Division ;
+    wf:leftOperand wf:ASM1_K_OH ;
+    wf:rightOperand wf:asm1_oxygenHalfSaturationSum .
+
+wf:asm1_nitrateSaturation a wf:Expression ;
+    rdfs:label "S_NO / (K_NO + S_NO)"@en ;
+    wf:hasOperator wf:Division ;
+    wf:leftOperand wf:ASM1_S_NO ;
+    wf:rightOperand wf:asm1_nitrateHalfSaturationSum .
+
+wf:asm1_nitrateHalfSaturationSum a wf:Expression ;
+    rdfs:label "K_NO + S_NO"@en ;
+    wf:hasOperator wf:Addition ;
+    wf:operand wf:ASM1_K_NO, wf:ASM1_S_NO .
+
+wf:asm1_anoxicGrowthH a wf:ProcessDeclaration ;
+    rdfs:label "Anoxic growth of heterotrophs"@en ;
+    obo:IAO_0000115 "Anoxic growth of heterotrophs is the process declaration of ASM1 stating that heterotrophic biomass is formed from readily biodegradable substrate with nitrate as the electron acceptor."@en ;
+    wf:hasRateSymbol wf:ASM1_rho_2 ;
+    wf:hasStoichiometricCoefficient
+        wf:asm1_p2_S_S, wf:asm1_p2_X_BH, wf:asm1_p2_S_NO, wf:asm1_p2_S_N2,
+        wf:asm1_p2_S_NH .
+
+wf:asm1_p2_S_S a wf:StoichiometricCoefficient ;
+    rdfs:label "S_S in anoxic growth of heterotrophs"@en ;
+    wf:forComponent wf:ASM1_S_S ;
+    wf:definedBy wf:asm1_negativeInverseYH .
+
+wf:asm1_p2_X_BH a wf:StoichiometricCoefficient ;
+    rdfs:label "X_BH in anoxic growth of heterotrophs"@en ;
+    wf:forComponent wf:ASM1_X_BH ;
+    wf:definedBy wf:asm1_unityCODYield .
+
+wf:asm1_anoxicDenominator a wf:Expression ;
+    rdfs:label "2.86 Y_H"@en ;
+    wf:hasOperator wf:Multiplication ;
+    wf:operand wf:asm1_nitrateCODEquivalent, wf:ASM1_Y_H .
+
+wf:asm1_p2_S_NO a wf:StoichiometricCoefficient ;
+    rdfs:label "S_NO in anoxic growth of heterotrophs"@en ;
+    wf:forComponent wf:ASM1_S_NO ;
+    wf:definedBy wf:asm1_nitrateReduced .
+
+wf:asm1_nitrateReduced a wf:Expression ;
+    rdfs:label "-(1 - Y_H)/(2.86 Y_H)"@en ;
+    wf:hasOperator wf:Division ;
+    wf:leftOperand wf:asm1_negativeOneMinusYH ;
+    wf:rightOperand wf:asm1_anoxicDenominator .
+
+wf:asm1_p2_S_N2 a wf:StoichiometricCoefficient ;
+    rdfs:label "S_N2 in anoxic growth of heterotrophs"@en ;
+    wf:forComponent wf:ASM1_S_N2 ;
+    wf:definedBy wf:asm1_dinitrogenFormed .
+
+wf:asm1_dinitrogenFormed a wf:Expression ;
+    rdfs:label "(1 - Y_H)/(2.86 Y_H)"@en ;
+    wf:hasOperator wf:Division ;
+    wf:leftOperand wf:asm1_oneMinusYH ;
+    wf:rightOperand wf:asm1_anoxicDenominator .
+
+wf:asm1_p2_S_NH a wf:StoichiometricCoefficient ;
+    rdfs:label "S_NH in anoxic growth of heterotrophs"@en ;
+    wf:forComponent wf:ASM1_S_NH ;
+    wf:definedBy wf:asm1_negativeIXB .
+
+## ---------------------------------------------------------------------------
+## Row 4 — decay of heterotrophs
+##
+##   rho_4 = b_H X_BH
+##   X_S: 1-f_P    X_BH: -1    X_P: f_P    X_ND: i_XB - f_P i_XP
+##
+## The row whose X_P cell is a bare parameter reference: its whole definition is
+## f_P, so it names the symbol rather than wrapping it in a one-term expression.
+## ---------------------------------------------------------------------------
+
+wf:ASM1_rho_4 a wf:DerivedSymbol ;
+    rdfs:label "rho_4"@en ;
+    obo:IAO_0000115 "rho_4 is the derived symbol of ASM1 standing for the rate at which heterotrophic biomass decays in a water matrix."@en ;
+    wf:hasUnit wf:GM-COD-PER-M3-DAY ;
+    wf:definedBy wf:asm1_heterotrophDecay .
+
+wf:asm1_heterotrophDecay a wf:Expression ;
+    rdfs:label "b_H X_BH"@en ;
+    wf:hasOperator wf:Multiplication ;
+    wf:operand wf:ASM1_b_H, wf:ASM1_X_BH .
+
+wf:ASM1 wf:declaresExpression wf:asm1_heterotrophDecay .
+
+wf:asm1_decayH a wf:ProcessDeclaration ;
+    rdfs:label "Decay of heterotrophs"@en ;
+    obo:IAO_0000115 "Decay of heterotrophs is the process declaration of ASM1 stating that heterotrophic biomass is converted to slowly biodegradable substrate and inert particulate products."@en ;
+    wf:hasRateSymbol wf:ASM1_rho_4 ;
+    wf:hasStoichiometricCoefficient
+        wf:asm1_p4_X_S, wf:asm1_p4_X_BH, wf:asm1_p4_X_P, wf:asm1_p4_X_ND .
+
+wf:asm1_p4_X_S a wf:StoichiometricCoefficient ;
+    rdfs:label "X_S in decay of heterotrophs"@en ;
+    wf:forComponent wf:ASM1_X_S ;
+    wf:definedBy wf:asm1_oneMinusFP .
+
+wf:asm1_oneMinusFP a wf:Expression ;
+    rdfs:label "1 - f_P"@en ;
+    wf:hasOperator wf:Subtraction ;
+    wf:leftOperand wf:asm1_one ;
+    wf:rightOperand wf:ASM1_f_P .
+
+wf:asm1_p4_X_BH a wf:StoichiometricCoefficient ;
+    rdfs:label "X_BH in decay of heterotrophs"@en ;
+    wf:forComponent wf:ASM1_X_BH ;
+    wf:definedBy wf:asm1_minusOne .
+
+wf:asm1_p4_X_P a wf:StoichiometricCoefficient ;
+    rdfs:label "X_P in decay of heterotrophs"@en ;
+    wf:forComponent wf:ASM1_X_P ;
+    wf:definedBy wf:ASM1_f_P .
+
+wf:asm1_p4_X_ND a wf:StoichiometricCoefficient ;
+    rdfs:label "X_ND in decay of heterotrophs"@en ;
+    wf:forComponent wf:ASM1_X_ND ;
+    wf:definedBy wf:asm1_decayOrganicNitrogen .
+
+wf:asm1_decayOrganicNitrogen a wf:Expression ;
+    rdfs:label "i_XB - f_P i_XP"@en ;
+    wf:hasOperator wf:Subtraction ;
+    wf:leftOperand wf:ASM1_i_XB ;
+    wf:rightOperand wf:asm1_inertNitrogen .
+
+wf:asm1_inertNitrogen a wf:Expression ;
+    rdfs:label "f_P i_XP"@en ;
+    wf:hasOperator wf:Multiplication ;
+    wf:operand wf:ASM1_f_P, wf:ASM1_i_XP .
+
+## The tank's ASM1 model is the model of a real conversion, and that conversion
+## reaches its numbers through the declaration rather than carrying a copy.
+wf:tank1_nitrification wf:declaredBy wf:asm1_aerobicGrowthH .

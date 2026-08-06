@@ -1,0 +1,104 @@
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix sh:   <http://www.w3.org/ns/shacl#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#> .
+
+## Structural constraints on a reaction network.
+##
+## What is checked here is that a row is complete and that its cells point at
+## components the family actually declares. What is NOT checked here is whether
+## the row balances — that is arithmetic over evaluated expressions, and it
+## lives in support/continuity.py.
+
+wf:StoichiometricCoefficientShape
+    a sh:NodeShape ;
+    sh:targetClass wf:StoichiometricCoefficient ;
+    rdfs:label "Stoichiometric coefficient shape"@en ;
+    sh:property [
+        sh:path wf:forComponent ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:message "A stoichiometric coefficient names exactly one component." ;
+    ] ;
+    sh:property [
+        sh:path wf:definedBy ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:message "A stoichiometric coefficient states exactly one definition — an expression, a symbol, or a literal number." ;
+    ] .
+
+## A cell reaches a component of the same family as the row it belongs to.
+## Crossing families is how a matrix acquires a coefficient for a component the
+## model never carries, which then closes nothing and is invisible to the
+## arithmetic because the missing composition reads as zero.
+
+wf:CoefficientComponentInFamilyShape
+    a sh:NodeShape ;
+    sh:targetClass wf:StoichiometricCoefficient ;
+    rdfs:label "Coefficient component in family shape"@en ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "Coefficient {$this} names a component that the family declaring its process does not declare as a symbol." ;
+        sh:prefixes <https://ugentbiomath.github.io/WaterFRAME/ontology/shapes/reaction-shapes.ttl> ;
+        sh:select """
+            SELECT $this WHERE {
+              ?family wf:declaresProcess ?process .
+              ?process wf:hasStoichiometricCoefficient $this .
+              $this wf:forComponent ?component .
+              FILTER NOT EXISTS { ?family wf:declaresSymbol ?component }
+            }
+        """ ;
+    ] .
+
+## A process's rate is a derived symbol with a definition. A rate declared and
+## never defined is a row whose column headers exist and whose multiplier does
+## not, which no compiler can turn into a term.
+
+wf:RateSymbolDefinedShape
+    a sh:NodeShape ;
+    sh:targetObjectsOf wf:hasRateSymbol ;
+    rdfs:label "Rate symbol defined shape"@en ;
+    sh:property [
+        sh:path wf:definedBy ;
+        sh:minCount 1 ;
+        sh:message "A process declaration's rate symbol states the expression giving its value." ;
+    ] .
+
+## A derived symbol says which of the two ways it is computed. Neither is a
+## symbol nothing can evaluate; both would be two definitions that can disagree.
+
+wf:DerivedSymbolShape
+    a sh:NodeShape ;
+    sh:targetClass wf:DerivedSymbol ;
+    rdfs:label "Derived symbol shape"@en ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "Derived symbol {$this} states either an expression or a conservative it aggregates, and not both." ;
+        sh:prefixes <https://ugentbiomath.github.io/WaterFRAME/ontology/shapes/reaction-shapes.ttl> ;
+        sh:select """
+            SELECT $this WHERE {
+              OPTIONAL { $this wf:definedBy ?e }
+              OPTIONAL { $this wf:aggregatesConservative ?c }
+              FILTER (BOUND(?e) = BOUND(?c))
+            }
+        """ ;
+    ] .
+
+## An untracked symbol earns its place by carrying a composition. Without one it
+## contributes nothing to any balance, and declaring it says only that the
+## family knows a substance exists.
+
+wf:UntrackedSymbolShape
+    a sh:NodeShape ;
+    sh:targetClass wf:UntrackedSymbol ;
+    rdfs:label "Untracked symbol shape"@en ;
+    sh:property [
+        sh:path wf:hasCompositionCoefficient ;
+        sh:minCount 1 ;
+        sh:message "An untracked symbol states at least one composition coefficient — its composition is the only reason it is declared." ;
+    ] .
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology/shapes/reaction-shapes.ttl>
+    a owl:Ontology ;
+    sh:declare [ sh:prefix "wf" ; sh:namespace "https://ugentbiomath.github.io/WaterFRAME/ontology#"^^xsd:anyURI ] .

@@ -1,0 +1,117 @@
+@prefix obo:  <http://purl.obolibrary.org/obo/> .
+@prefix dc:   <http://purl.org/dc/terms/> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix qudt: <http://qudt.org/schema/qudt/> .
+@prefix wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#> .
+
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology/core/reaction.ttl>
+    a owl:Ontology ;
+    owl:imports <https://ugentbiomath.github.io/WaterFRAME/ontology/core/expression.ttl> ;
+    owl:imports <http://purl.obolibrary.org/obo/bfo.owl> ;
+    dc:title "waterFRAME: Reaction network module"@en ;
+    dc:creator "Jean-David Therrien" ;
+    dc:source "Henze, Grady, Gujer, Marais & Matsuo (1987), Activated Sludge Model No. 1, IAWPRC Scientific and Technical Report No. 1." ;
+    rdfs:comment """What a model family claims about the conversions it describes.
+
+A reaction network is eight processes over thirteen components with a coefficient at each intersection — the Petersen matrix. There is no class for the network itself: it is the closure of a family's symbol roster and its process roster, so a family that declares both has declared a network.
+
+A process declaration is a row. It names a rate — a derived symbol whose expression the family carries — and one stoichiometric coefficient per component the row touches. Both are model-side without exception: the same nitrification in the same vessel gets one set of numbers from ASM1 and another from ASM3, so the numbers belong to the claim and not to the tank. A conversion process happening in a tank reaches its declaration the way a model variable reaches its symbol, which is what stops five reactors running eight processes from carrying forty copies of one matrix.
+
+A coefficient is stated as an expression, not as a number. ASM1 prints -1/Y_H, and a run that overrides Y_H must move the cell with it; a frozen decimal leaves the matrix silently wrong, off by tens of percent, while every dimensional and structural check still passes. The same reasoning covers the composition matrix, where a nitrogen content and a rate-expression parameter are the same quantity written twice.
+
+Continuity is a check, not a generator. A row's coefficients could be derived from the composition matrix by closing each conservative, but the published matrices are what implementations reproduce, so the matrix is authored and the closure verifies it. It runs in support/continuity.py: the arithmetic is over evaluated expressions, which is not something SHACL can reach."""@en .
+
+dc:title a owl:AnnotationProperty .
+dc:creator a owl:AnnotationProperty .
+dc:source a owl:AnnotationProperty .
+
+obo:IAO_0000115 a owl:AnnotationProperty ; rdfs:label "definition"@en ;
+    rdfs:isDefinedBy <http://purl.obolibrary.org/obo/iao.owl> .
+
+## ---------------------------------------------------------------------------
+## 1. The row
+##
+## The family declares processes the way it declares symbols. Nothing here
+## names a tank, a volume or an occasion: a process declaration is the
+## published claim, and every vessel running that conversion points back at it.
+## ---------------------------------------------------------------------------
+
+wf:ProcessDeclaration
+    a owl:Class ;
+    rdfs:subClassOf obo:IAO_0000030 ;                      # information content entity
+    rdfs:subClassOf [ a owl:Restriction ;
+        owl:onProperty wf:hasRateSymbol ; owl:cardinality "1"^^xsd:nonNegativeInteger ] ;
+    rdfs:label "Process declaration"@en ;
+    obo:IAO_0000115 "A process declaration is an information content entity that states one conversion a model family describes, by naming the rate at which it proceeds and how much of each component it consumes or produces per unit of that rate."@en .
+
+wf:declaresProcess
+    a owl:ObjectProperty ;
+    rdfs:domain wf:ModelFamily ;
+    rdfs:range wf:ProcessDeclaration ;
+    rdfs:label "declares process"@en ;
+    obo:IAO_0000115 "Declares process relates a model family to one of the conversions making up its reaction network."@en .
+
+## The rate is a symbol, not a bare expression hung on the row. ASM1 writes it
+## as rho_j and it has a unit, which is what makes a column dimensionally
+## checkable: a coefficient times the rate must land in the component's own
+## unit per unit time.
+wf:hasRateSymbol
+    a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:domain wf:ProcessDeclaration ;
+    rdfs:range wf:DerivedSymbol ;
+    rdfs:label "has rate symbol"@en ;
+    obo:IAO_0000115 "Has rate symbol relates a process declaration to the derived symbol standing for the rate at which the conversion proceeds."@en .
+
+## What a declaration is a declaration *of*, on the world side. A conversion
+## process in a tank reaches its numbers here rather than carrying them.
+wf:declaredBy
+    a owl:ObjectProperty ;
+    rdfs:domain wf:ConversionProcess ;
+    rdfs:range wf:ProcessDeclaration ;
+    rdfs:label "declared by"@en ;
+    obo:IAO_0000115 "Declared by relates a conversion process to a process declaration stating what a model family claims about it."@en ;
+    rdfs:comment "Not functional: one nitrification is described by ASM1 and by ASM3 at once, and the two disagree about its numbers without either being a different process."@en .
+
+## ---------------------------------------------------------------------------
+## 2. The cell
+##
+## The reification decision. A stoichiometric coefficient sits at a (process,
+## component) intersection, which is the same shape wf:CompositionCoefficient
+## already uses for a (symbol, conservative) intersection — owner, target,
+## content — but every slot differs, so it is a sibling rather than a reuse.
+##
+## It is not a qudt:QuantityValue. A value node states a number of something on
+## an occasion; a cell states an algebraic relation between two of the family's
+## symbols, and its content is a tree.
+## ---------------------------------------------------------------------------
+
+wf:StoichiometricCoefficient
+    a owl:Class ;
+    rdfs:subClassOf obo:IAO_0000030 ;                      # information content entity
+    rdfs:subClassOf [ a owl:Restriction ;
+        owl:onProperty wf:forComponent ; owl:cardinality "1"^^xsd:nonNegativeInteger ] ;
+    rdfs:label "Stoichiometric coefficient"@en ;
+    obo:IAO_0000115 "A stoichiometric coefficient is an information content entity that states how much of one component a model family claims is consumed or produced per unit of one process's rate."@en ;
+    rdfs:comment "Signed by convention: negative consumes, positive produces."@en .
+
+wf:hasStoichiometricCoefficient
+    a owl:ObjectProperty ;
+    rdfs:domain wf:ProcessDeclaration ;
+    rdfs:range wf:StoichiometricCoefficient ;
+    rdfs:label "has stoichiometric coefficient"@en ;
+    obo:IAO_0000115 "Has stoichiometric coefficient relates a process declaration to one entry of its row of the stoichiometric matrix."@en .
+
+## Deliberately not a subproperty of wf:valueOf. A cell is not a number *of*
+## the component — it is a ratio between the component and the process's
+## reference scale, so the functional "one value node, one subject" reading
+## that wf:forSymbol carries would be the wrong claim here.
+wf:forComponent
+    a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:domain wf:StoichiometricCoefficient ;
+    rdfs:range wf:SymbolDeclaration ;
+    rdfs:label "for component"@en ;
+    obo:IAO_0000115 "For component relates a stoichiometric coefficient to the symbol declaration standing for the component it quantifies."@en .

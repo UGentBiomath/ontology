@@ -281,10 +281,10 @@ wf:MathematicalOperator owl:equivalentClass [ a owl:Class ; owl:oneOf (
 
 wf:definedBy
     a owl:ObjectProperty, owl:FunctionalProperty ;
-    rdfs:range wf:Expression ;
+    rdfs:range [ a owl:Class ; owl:unionOf ( wf:Expression wf:SymbolDeclaration qudt:QuantityValue ) ] ;
     rdfs:label "defined by"@en ;
-    obo:IAO_0000115 "Defined by relates a quantity a model family computes to the expression giving its value."@en ;
-    rdfs:comment "Domain is deliberately open: a symbol declaration, a time derivative and a stoichiometric coefficient are all defined this way, and the last of those is minted in another module."@en .
+    obo:IAO_0000115 "Defined by relates a quantity a model family computes to the expression, symbol or number giving its value."@en ;
+    rdfs:comment "Domain is deliberately open: a symbol declaration, a time derivative and a stoichiometric coefficient are all defined this way, and the last of those is minted in another module. Range is the same union wf:operand ranges over, so a quantity whose whole definition is one parameter needs no single-operand expression wrapped around it — the same reason a symbol is an operand rather than a leaf class."@en .
 
 ## A derivative is not a symbol — it is what a balance equation computes, and
 ## naming it lets a balance be attached the way everything else is. Named for

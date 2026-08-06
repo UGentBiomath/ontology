@@ -225,10 +225,15 @@ def _dimensionless(node, dim: Dim, what: str) -> Dim:
 
 
 def roots(g: Graph) -> list:
-    """Trees nothing else contains, plus every derivative — what a report is about."""
+    """Trees nothing else contains, plus every derivative and every defined
+    symbol — what a report is about. The last of those is where a process rate
+    is checked: its declared unit has to be what its expression computes."""
     contained = set(g.objects(None, WF.operand)) | set(g.objects(None, WF.condition))
     tops = [e for e in g.subjects(RDF.type, WF.Expression) if e not in contained]
-    return sorted(set(tops) | set(g.subjects(RDF.type, WF.TimeDerivative)), key=str)
+    defined = [s for s in g.subjects(RDF.type, WF.DerivedSymbol)
+               if g.value(s, WF.definedBy) is not None]
+    return sorted(set(tops) | set(g.subjects(RDF.type, WF.TimeDerivative)) | set(defined),
+                  key=str)
 
 
 def check(g: Graph) -> tuple[list[str], list[str]]:
@@ -236,14 +241,14 @@ def check(g: Graph) -> tuple[list[str], list[str]]:
     for root in roots(g):
         label = g.value(root, RDFS.label) or _short(root)
         try:
-            if (root, RDF.type, WF.TimeDerivative) in g:
-                defined = g.value(root, WF.definedBy)
-                if defined is None:
-                    raise Failure(root, f"{_short(root)} is defined by no expression")
+            defined = g.value(root, WF.definedBy)
+            if defined is not None:
                 left, right = dimension(g, root), dimension(g, defined)
                 if left != right:
                     raise Failure(root, f"{_short(root)} is {left} but its right-hand side is {right}")
                 passed.append(f"{label} — both sides {left}")
+            elif (root, RDF.type, WF.TimeDerivative) in g:
+                raise Failure(root, f"{_short(root)} is defined by no expression")
             else:
                 passed.append(f"{label} — {dimension(g, root)}")
         except Failure as f:

@@ -472,6 +472,34 @@ wf:ParameterSymbol
     obo:IAO_0000115 "A parameter symbol is a symbol declaration whose quantity the model family is supplied with."@en ;
     rdfs:comment "Supplied, not necessarily fixed: a kLa held constant in one run and driven by a controller in the next is a parameter in both."@en .
 
+## Two further kinds, so the four together cover every column a Petersen matrix
+## has. Solved for, supplied, computed, or accounted for without being carried.
+
+wf:DerivedSymbol
+    a owl:Class ;
+    rdfs:subClassOf wf:SymbolDeclaration ;
+    rdfs:label "Derived symbol"@en ;
+    obo:IAO_0000115 "A derived symbol is a symbol declaration whose quantity the model family computes from its other symbols."@en ;
+    rdfs:comment "Two ways of saying what it computes. The general case states an expression with wf:definedBy — a process rate is one. The aggregate case states wf:aggregatesConservative instead, where every coefficient of the sum is already in the composition matrix and writing it out as an expression would be a second copy that can drift."@en .
+
+wf:UntrackedSymbol
+    a owl:Class ;
+    rdfs:subClassOf wf:SymbolDeclaration ;
+    rdfs:label "Untracked symbol"@en ;
+    obo:IAO_0000115 "An untracked symbol is a symbol declaration whose quantity the model family neither solves for, is supplied with, nor computes, and which it carries only so the substance the symbol stands for enters its balances."@en ;
+    rdfs:comment "ASM1's dinitrogen is the case: no state is integrated for it and no run supplies it, but a continuity check over anoxic growth that omits it closes COD on the wrong number."@en .
+
+[] a owl:AllDisjointClasses ; owl:members
+    ( wf:StateSymbol wf:ParameterSymbol wf:DerivedSymbol wf:UntrackedSymbol ) .
+
+wf:aggregatesConservative
+    a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:domain wf:DerivedSymbol ;
+    rdfs:range wf:Conservative ;
+    rdfs:label "aggregates conservative"@en ;
+    obo:IAO_0000115 "Aggregates conservative relates a derived symbol to the conservative it totals over the model family's other symbols."@en ;
+    rdfs:comment "The whole content of a symbol like X_TSS: its value is each symbol's composition coefficient for that conservative times that symbol's own value, summed."@en .
+
 ## Defined, not asserted: it falls out of a value's own symbol and parameter
 ## set once both are typed, and works only because wf:StateSymbol and
 ## wf:ParameterSymbol are already disjoint — the same pattern that classifies
@@ -691,12 +719,27 @@ wf:Conservative
     rdfs:label "Conservative"@en ;
     rdfs:comment "A quantity that must balance across a model interface — chemical oxygen demand, total nitrogen, total phosphorus, ionic charge, total suspended solids. Left open rather than enumerated so that domains can add their own (metals, a specific micropollutant)."@en .
 
-wf:COD              a wf:Conservative ; rdfs:label "COD"@en ;
+## Not every conservative closes across every kind of boundary. One that closes
+## across a chemical or biological conversion as well as across a mixing or an
+## interface is a reaction conservative; one that closes only across the latter
+## is not. Total suspended solids is the case that forces the split: growth
+## makes biomass at 0.75 g TSS per g COD out of a soluble substrate carrying
+## none, so a continuity check that expects TSS to close over a reaction column
+## reports correct ASM1 as broken.
+
+wf:ReactionConservative
+    a owl:Class ;
+    rdfs:subClassOf wf:Conservative ;
+    rdfs:label "Reaction conservative"@en ;
+    obo:IAO_0000115 "A reaction conservative is a conservative that must balance across a chemical or biological conversion as well as across a model interface."@en .
+
+wf:COD              a wf:ReactionConservative ; rdfs:label "COD"@en ;
     rdfs:comment "Chemical oxygen demand — the electron-equivalent currency the ASM/ADM families balance in."@en .
-wf:TotalNitrogen    a wf:Conservative ; rdfs:label "Total nitrogen"@en .
-wf:TotalPhosphorus  a wf:Conservative ; rdfs:label "Total phosphorus"@en .
-wf:Charge           a wf:Conservative ; rdfs:label "Ionic charge"@en .
-wf:TSS              a wf:Conservative ; rdfs:label "Total suspended solids"@en .
+wf:TotalNitrogen    a wf:ReactionConservative ; rdfs:label "Total nitrogen"@en .
+wf:TotalPhosphorus  a wf:ReactionConservative ; rdfs:label "Total phosphorus"@en .
+wf:Charge           a wf:ReactionConservative ; rdfs:label "Ionic charge"@en .
+wf:TSS              a wf:Conservative ; rdfs:label "Total suspended solids"@en ;
+    rdfs:comment "A conservative and not a reaction one: solids are made and destroyed by conversion, and only conserved across mixing, splitting and interface conversion."@en .
 
 wf:CompositionCoefficient
     a owl:Class ;
@@ -835,12 +878,14 @@ wf:mapsTo
     rdfs:label "maps to"@en ;
     rdfs:comment "Relates a mapping to the downstream model variable it contributes to."@en .
 
-wf:mappingCoefficient
-    a owl:DatatypeProperty, owl:FunctionalProperty ;
-    rdfs:domain wf:VariableMapping ;
-    rdfs:range xsd:decimal ;
-    rdfs:label "mapping coefficient"@en ;
-    rdfs:comment "The fraction of the source variable routed to the target — the matrix entry. Together with the two symbols' composition coefficients this is what a continuity check evaluates: summed over an interface, each conservative must come out the same on both sides."@en .
+## A mapping's coefficient is stated with wf:definedBy (core/expression.ttl),
+## the same hook a composition coefficient and a stoichiometric coefficient use:
+## the matrix entry can then be a parameter of the family rather than a frozen
+## number, and it needs no unit of its own — the unit follows from the source
+## and target symbols' declared units, so a stated one could only agree or
+## contradict. Together with the two symbols' composition coefficients this is
+## what a continuity check evaluates: summed over an interface, each
+## conservative must come out the same on both sides.
 
 ## ---------------------------------------------------------------------------
 ## Still to map from OntoCAPE laws.ttl (31 classes). Each needs a water-domain

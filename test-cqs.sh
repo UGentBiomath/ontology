@@ -22,6 +22,7 @@ uv run "$R/support/audit.py" \
              "$R/ontology/core/process.ttl" \
              "$R/ontology/core/model.ttl" \
              "$R/ontology/core/expression.ttl" \
+             "$R/ontology/core/reaction.ttl" \
              "$R/ontology/core/time.ttl" \
              "$R/ontology/core/simulation.ttl" \
              "$R/ontology/bridges/observation.ttl" \
@@ -51,6 +52,7 @@ uv run "$R/support/audit.py" \
   --queries  "$R/ontology/tests/" \
   --shapes   "$R/ontology/shapes/model-shapes.ttl" \
              "$R/ontology/shapes/expression-shapes.ttl" \
+             "$R/ontology/shapes/reaction-shapes.ttl" \
              "$R/ontology/shapes/observation-shapes.ttl" \
              "$R/ontology/shapes/treatment-shapes.ttl" \
              "$R/ontology/shapes/units-shapes.ttl" \
@@ -66,6 +68,16 @@ uv run "$R/support/dimcheck.py" \
   "$R/ontology/core/units.ttl" \
   "$R/ontology/core/expression.ttl" \
   "$R/ontology/imports/qudt-units-subset.ttl" \
+  "$R/ontology/tests/instances_model.ttl" \
+  "$R/ontology/tests/instances_expression.ttl" \
+  | tee -a "$R/ontology/tests/audit-report.md"
+
+# Continuity is arithmetic over evaluated expressions — a cell is -1/Y_H, not a
+# number — so it is neither entailment nor a shape either. Same pass structure
+# as the dimensional check above.
+uv run "$R/support/continuity.py" \
+  "$R/ontology/core/model.ttl" \
+  "$R/ontology/core/reaction.ttl" \
   "$R/ontology/tests/instances_model.ttl" \
   "$R/ontology/tests/instances_expression.ttl" \
   | tee -a "$R/ontology/tests/audit-report.md"

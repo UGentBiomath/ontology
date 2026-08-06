@@ -10,18 +10,31 @@ PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
 # This is the query that makes "the conversion relies on semantic properties of
 # the variables" verifiable instead of merely asserted.
 #
-# ponytail: SPARQL aggregate over the test ABox. Promote to a SHACL-SPARQL
-# constraint when it must run over user flowsheets, not just this gate.
+# A coefficient is either a literal or a reference to a parameter symbol, and
+# both are resolved here — a composition stated as i_XB has to weigh the same as
+# one stated as 0.08, or overriding the parameter would silently unbalance the
+# flowsheet.
+#
+# ponytail: SPARQL aggregate over the test ABox, and it reads a parameter value
+# from whatever set supplies one. support/continuity.py resolves the tiers
+# properly and evaluates whole expressions; this stays as the entailment-side
+# witness.
 ASK {
   {
     SELECT ?iface ?cons (SUM(?inAmt) AS ?tin) (SUM(?outAmt) AS ?tout) WHERE {
       ?iface a wf:ModelInterface ; wf:hasVariableMapping ?m .
-      ?m wf:mapsFrom ?src ; wf:mapsTo ?tgt ; wf:mappingCoefficient ?coef .
+      ?m wf:mapsFrom ?src ; wf:mapsTo ?tgt ; wf:definedBy/wf:numericValue ?coef .
       ?cons a wf:Conservative .
       OPTIONAL { ?src wf:declaredAs/wf:hasCompositionCoefficient ?sc .
-                 ?sc wf:forConservative ?cons ; wf:numericValue ?sv }
+                 ?sc wf:forConservative ?cons .
+                 OPTIONAL { ?sc wf:numericValue ?scLiteral }
+                 OPTIONAL { ?sc wf:definedBy/^wf:forSymbol/wf:numericValue ?scParameter }
+                 BIND(COALESCE(?scLiteral, ?scParameter) AS ?sv) }
       OPTIONAL { ?tgt wf:declaredAs/wf:hasCompositionCoefficient ?tc .
-                 ?tc wf:forConservative ?cons ; wf:numericValue ?tv }
+                 ?tc wf:forConservative ?cons .
+                 OPTIONAL { ?tc wf:numericValue ?tcLiteral }
+                 OPTIONAL { ?tc wf:definedBy/^wf:forSymbol/wf:numericValue ?tcParameter }
+                 BIND(COALESCE(?tcLiteral, ?tcParameter) AS ?tv) }
       BIND(?coef * COALESCE(?sv, 0.0) AS ?inAmt)
       BIND(?coef * COALESCE(?tv, 0.0) AS ?outAmt)
     } GROUP BY ?iface ?cons

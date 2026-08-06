@@ -1,0 +1,10 @@
+# cq: "Which conversions does ASM1 declare, and what is the rate of each?"
+# expect: rows == 3
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# The row roster. A family declares processes the way it declares symbols, and
+# each row names the derived symbol standing for its rate.
+# The test ABox carries three of ASM1's eight rows; the rest are the plant's.
+SELECT ?process ?rate WHERE {
+  wf:ASM1 wf:declaresProcess ?process .
+  ?process wf:hasRateSymbol ?rate .
+}

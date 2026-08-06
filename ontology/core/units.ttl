@@ -90,12 +90,29 @@ qkdv:A0E0L2I0M1H0T-3D0 a qudt:QuantityKindDimensionVector ;
     rdfs:label "L2 M1 T-3 — the dimension of power"@en .
 qkdv:A0E0L0I0M0H0T0D1 a qudt:QuantityKindDimensionVector ;
     rdfs:label "D1 — dimensionless"@en .
+qkdv:A0E0L-3I0M1H0T0D0 a qudt:QuantityKindDimensionVector ;
+    rdfs:label "L-3 M1 — the dimension of mass concentration"@en .
+qkdv:A1E0L-3I0M0H0T0D0 a qudt:QuantityKindDimensionVector ;
+    rdfs:label "A1 L-3 — the dimension of molar concentration"@en .
+qkdv:A0E0L3I0M-1H0T0D0 a qudt:QuantityKindDimensionVector ;
+    rdfs:label "L3 M-1 — the dimension of specific volume"@en .
+qkdv:A0E0L3I0M0H0T0D0 a qudt:QuantityKindDimensionVector ;
+    rdfs:label "L3 — the dimension of volume"@en .
+qkdv:A0E0L1I0M0H0T-1D0 a qudt:QuantityKindDimensionVector ;
+    rdfs:label "L1 T-1 — the dimension of velocity"@en .
+qkdv:A0E0L-3I0M1H0T-1D0 a qudt:QuantityKindDimensionVector ;
+    rdfs:label "L-3 M1 T-1 — the dimension of a volumetric conversion rate"@en .
 quantitykind:Power a qudt:QuantityKind .
 quantitykind:DimensionlessRatio a qudt:QuantityKind .
 quantitykind:MassConcentration a qudt:QuantityKind .
 quantitykind:MassDensity a qudt:QuantityKind .
 quantitykind:MassFraction a qudt:QuantityKind .
 quantitykind:MoleFraction a qudt:QuantityKind .
+quantitykind:AmountOfSubstancePerUnitVolume a qudt:QuantityKind .
+quantitykind:Volume a qudt:QuantityKind .
+quantitykind:Velocity a qudt:QuantityKind .
+quantitykind:MassDensityRate a qudt:QuantityKind .
+quantitykind:SpecificVolume a qudt:QuantityKind .
 unit:KiloW-HR a qudt:Unit .
 unit:PER-DAY a qudt:Unit .
 unit:W a qudt:Unit .
@@ -228,6 +245,175 @@ wf:MOL-CHG-PER-MOL-CHG a qudt:Unit ;
     qudt:hasDimensionVector qkdv:A0E0L0I0M0H0T0D1 ;
     qudt:hasQuantityKind wf:ChargePerChargeRatio ;
     obo:IAO_0000115 "Mole charge per mole charge is the unit that expresses a charge per charge ratio as moles of ionic charge per mole of ionic charge."@en .
+
+## ---------------------------------------------------------------------------
+## Substance-qualified concentration units and kinds
+## ---------------------------------------------------------------------------
+##
+## The ratio units above are told apart by quantity kind because their
+## dimension vector is null. Concentrations have the opposite problem: their
+## dimension vector is real and identical across substances. An activated
+## sludge model states solubles and particulates on the COD scale, ammonium and
+## nitrate on the nitrogen scale and alkalinity on the mole-charge scale, and
+## unit:GM-PER-M3 cannot tell any of them apart — so a check that compares only
+## dimensions accepts an ammonium concentration wherever a substrate
+## concentration belongs.
+##
+## Qualifying the unit by substance closes that: substance becomes an axis of
+## its own alongside the eight QUDT exponents, and one arithmetic then serves
+## both the expression dimension check and the continuity check over an
+## interface.
+
+wf:CODConcentration a qudt:QuantityKind ;
+    wf:broaderKind quantitykind:MassDensity ;
+    qudt:hasDimensionVector qkdv:A0E0L-3I0M1H0T0D0 ;
+    rdfs:label "COD concentration"@en ;
+    obo:IAO_0000115 "COD concentration is a mass density that states an amount of chemical oxygen demand per unit volume of a water matrix."@en .
+
+wf:NitrogenConcentration a qudt:QuantityKind ;
+    wf:broaderKind quantitykind:MassDensity ;
+    qudt:hasDimensionVector qkdv:A0E0L-3I0M1H0T0D0 ;
+    rdfs:label "Nitrogen concentration"@en ;
+    obo:IAO_0000115 "Nitrogen concentration is a mass density that states an amount of nitrogen per unit volume of a water matrix."@en .
+
+wf:TSSConcentration a qudt:QuantityKind ;
+    wf:broaderKind quantitykind:MassDensity ;
+    qudt:hasDimensionVector qkdv:A0E0L-3I0M1H0T0D0 ;
+    rdfs:label "TSS concentration"@en ;
+    obo:IAO_0000115 "TSS concentration is a mass density that states an amount of total suspended solids per unit volume of a water matrix."@en .
+
+wf:ChargeConcentration a qudt:QuantityKind ;
+    wf:broaderKind quantitykind:AmountOfSubstancePerUnitVolume ;
+    qudt:hasDimensionVector qkdv:A1E0L-3I0M0H0T0D0 ;
+    rdfs:label "Charge concentration"@en ;
+    obo:IAO_0000115 "Charge concentration is an amount of substance per unit volume that states an amount of ionic charge per unit volume of a water matrix."@en .
+
+## Substance as a ninth axis
+##
+## QUDT's dimension vector has eight exponents and none of them is "which
+## substance". A kind that qualifies its magnitude by a conservative says so
+## here, as an exponent per conservative, so that a dimensional check can carry
+## substance through a division or a product the same way it carries mass and
+## length. A kind with no substance exponents is substance-neutral, which is the
+## right reading for a generic concentration.
+
+wf:SubstanceExponent
+    a owl:Class ;
+    rdfs:subClassOf obo:IAO_0000030 ;                      # information content entity
+    rdfs:label "Substance exponent"@en ;
+    obo:IAO_0000115 "A substance exponent is an information content entity that states the power to which one conservative enters a quantity kind."@en .
+
+wf:qualifiedBySubstance
+    a owl:ObjectProperty ;
+    rdfs:domain qudt:QuantityKind ;
+    rdfs:range wf:SubstanceExponent ;
+    rdfs:label "qualified by substance"@en ;
+    obo:IAO_0000115 "Qualified by substance relates a quantity kind to the power of one conservative entering it."@en .
+
+wf:substanceExponent
+    a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:domain wf:SubstanceExponent ;
+    rdfs:range xsd:integer ;
+    rdfs:label "substance exponent"@en ;
+    obo:IAO_0000115 "Substance exponent is the power to which its conservative enters the quantity kind it qualifies."@en .
+
+wf:CODPerCODRatio        wf:qualifiedBySubstance [ wf:forConservative wf:COD ; wf:substanceExponent 0 ] .
+wf:TSSPerCODRatio        wf:qualifiedBySubstance [ wf:forConservative wf:TSS ; wf:substanceExponent 1 ] ,
+                                                 [ wf:forConservative wf:COD ; wf:substanceExponent -1 ] .
+wf:NitrogenPerCODRatio   wf:qualifiedBySubstance [ wf:forConservative wf:TotalNitrogen ; wf:substanceExponent 1 ] ,
+                                                 [ wf:forConservative wf:COD ; wf:substanceExponent -1 ] .
+wf:CODPerNitrogenRatio   wf:qualifiedBySubstance [ wf:forConservative wf:COD ; wf:substanceExponent 1 ] ,
+                                                 [ wf:forConservative wf:TotalNitrogen ; wf:substanceExponent -1 ] .
+wf:NitrogenPerNitrogenRatio wf:qualifiedBySubstance [ wf:forConservative wf:TotalNitrogen ; wf:substanceExponent 0 ] .
+wf:ChargePerNitrogenRatio   wf:qualifiedBySubstance [ wf:forConservative wf:Charge ; wf:substanceExponent 1 ] ,
+                                                    [ wf:forConservative wf:TotalNitrogen ; wf:substanceExponent -1 ] .
+wf:ChargePerChargeRatio     wf:qualifiedBySubstance [ wf:forConservative wf:Charge ; wf:substanceExponent 0 ] .
+
+wf:CODConcentration      wf:qualifiedBySubstance [ wf:forConservative wf:COD ; wf:substanceExponent 1 ] .
+wf:NitrogenConcentration wf:qualifiedBySubstance [ wf:forConservative wf:TotalNitrogen ; wf:substanceExponent 1 ] .
+wf:TSSConcentration      wf:qualifiedBySubstance [ wf:forConservative wf:TSS ; wf:substanceExponent 1 ] .
+wf:ChargeConcentration   wf:qualifiedBySubstance [ wf:forConservative wf:Charge ; wf:substanceExponent 1 ] .
+wf:InverseTSSConcentration wf:qualifiedBySubstance [ wf:forConservative wf:TSS ; wf:substanceExponent -1 ] .
+
+wf:InverseTSSConcentration a qudt:QuantityKind ;
+    wf:broaderKind quantitykind:SpecificVolume ;
+    qudt:hasDimensionVector qkdv:A0E0L3I0M-1H0T0D0 ;
+    rdfs:label "Inverse TSS concentration"@en ;
+    obo:IAO_0000115 "Inverse TSS concentration is a quantity kind that states a volume of water matrix per unit amount of total suspended solids."@en .
+
+## Units the model layer needs and the vendored QUDT subset does not carry.
+
+wf:UNITLESS a qudt:Unit ;
+    rdfs:label "Unitless"@en ;
+    qudt:symbol "1" ;
+    qudt:conversionMultiplier 1.0 ;
+    qudt:hasDimensionVector qkdv:A0E0L0I0M0H0T0D1 ;
+    qudt:hasQuantityKind quantitykind:DimensionlessRatio ;
+    obo:IAO_0000115 "Unitless is the unit that expresses a pure number, carrying neither a dimension nor a substance."@en .
+
+wf:M3 a qudt:Unit ;
+    rdfs:label "Cubic Metre"@en ;
+    qudt:symbol "m3" ;
+    qudt:conversionMultiplier 1.0 ;
+    qudt:hasDimensionVector qkdv:A0E0L3I0M0H0T0D0 ;
+    qudt:hasQuantityKind quantitykind:Volume ;
+    obo:IAO_0000115 "Cubic metre is the unit that expresses a volume as the volume of a cube one metre on each edge."@en .
+
+wf:M-PER-DAY a qudt:Unit ;
+    rdfs:label "Metre per Day"@en ;
+    qudt:symbol "m/d" ;
+    qudt:conversionMultiplier 1.1574074074074073e-5 ;
+    qudt:hasDimensionVector qkdv:A0E0L1I0M0H0T-1D0 ;
+    qudt:hasQuantityKind quantitykind:Velocity ;
+    obo:IAO_0000115 "Metre per day is the unit that expresses a velocity as a distance in metres travelled in one day."@en .
+
+wf:GM-PER-M3-DAY a qudt:Unit ;
+    rdfs:label "Gram per Cubic Metre per Day"@en ;
+    qudt:symbol "g/m3/d" ;
+    qudt:conversionMultiplier 1.1574074074074074e-8 ;
+    qudt:hasDimensionVector qkdv:A0E0L-3I0M1H0T-1D0 ;
+    qudt:hasQuantityKind quantitykind:MassDensityRate ;
+    obo:IAO_0000115 "Gram per cubic metre per day is the unit that expresses a volumetric conversion rate as grams gained or lost per cubic metre in one day."@en .
+
+wf:M3-PER-GM-TSS a qudt:Unit ;
+    rdfs:label "Cubic Metre per Gram TSS"@en ;
+    qudt:symbol "m3/g TSS" ;
+    qudt:conversionMultiplier 1000.0 ;
+    qudt:hasDimensionVector qkdv:A0E0L3I0M-1H0T0D0 ;
+    qudt:hasQuantityKind wf:InverseTSSConcentration ;
+    obo:IAO_0000115 "Cubic metre per gram TSS is the unit that expresses an inverse TSS concentration as cubic metres of water matrix per gram of total suspended solids."@en .
+
+wf:GM-COD-PER-M3 a qudt:Unit ;
+    rdfs:label "Gram COD per Cubic Metre"@en ;
+    qudt:symbol "g COD/m3" ;
+    qudt:conversionMultiplier 0.001 ;
+    qudt:hasDimensionVector qkdv:A0E0L-3I0M1H0T0D0 ;
+    qudt:hasQuantityKind wf:CODConcentration ;
+    obo:IAO_0000115 "Gram COD per cubic metre is the unit that expresses a COD concentration as grams of chemical oxygen demand per cubic metre."@en .
+
+wf:GM-N-PER-M3 a qudt:Unit ;
+    rdfs:label "Gram N per Cubic Metre"@en ;
+    qudt:symbol "g N/m3" ;
+    qudt:conversionMultiplier 0.001 ;
+    qudt:hasDimensionVector qkdv:A0E0L-3I0M1H0T0D0 ;
+    qudt:hasQuantityKind wf:NitrogenConcentration ;
+    obo:IAO_0000115 "Gram N per cubic metre is the unit that expresses a nitrogen concentration as grams of nitrogen per cubic metre."@en .
+
+wf:GM-TSS-PER-M3 a qudt:Unit ;
+    rdfs:label "Gram TSS per Cubic Metre"@en ;
+    qudt:symbol "g TSS/m3" ;
+    qudt:conversionMultiplier 0.001 ;
+    qudt:hasDimensionVector qkdv:A0E0L-3I0M1H0T0D0 ;
+    qudt:hasQuantityKind wf:TSSConcentration ;
+    obo:IAO_0000115 "Gram TSS per cubic metre is the unit that expresses a TSS concentration as grams of total suspended solids per cubic metre."@en .
+
+wf:MOL-CHG-PER-M3 a qudt:Unit ;
+    rdfs:label "Mole charge per Cubic Metre"@en ;
+    qudt:symbol "mol CHG/m3" ;
+    qudt:conversionMultiplier 1.0 ;
+    qudt:hasDimensionVector qkdv:A1E0L-3I0M0H0T0D0 ;
+    qudt:hasQuantityKind wf:ChargeConcentration ;
+    obo:IAO_0000115 "Mole charge per cubic metre is the unit that expresses a charge concentration as moles of ionic charge per cubic metre."@en .
 
 obo:IAO_0000115 a owl:AnnotationProperty ;
     rdfs:label "definition"@en ;

@@ -51,12 +51,21 @@ They may be read for what a problem *was*, never for a solution to reuse.
 **Decisions locked while charting (2026-07-30):**
 
 - *Executable content is hybrid.* The stoichiometric (Petersen/Gujer) matrix lives in RDF —
-  it is tabular data and CBIM already needs it. Rate algebra stays in Python behind named
-  laws. Independently reached by the previous effort, and it survives the rebuild.
+  it is tabular data and CBIM already needs it. Independently reached by the previous effort,
+  and it survives the rebuild. **Amended 2026-08-06** by
+  [[w5-reaction-network-domain]]: the boundary moved. Balances and rate laws are declared in
+  RDF as expression trees; only the solver stays in Python. A tree says what an equation is;
+  the integrator, the tear strategy and the linear algebra that consume it are code. Two
+  facts moved it — declared per family rather than per tank, all of BSM1 is roughly fifteen
+  trees, and OntoCAPE's expression modules pass an OWL 2 DL profile check once their import
+  chain is dropped. See [[w15-model-expression-domain]].
 - *The graph declares, code resolves.* The KG names a law or model family and its
   configuration; a Python registry resolves the name to an implementation. Time series stay
   as external files referenced by URI, not materialized as triples. Solver metadata is a
-  small declared hint, not OntoCAPE's full equation-system taxonomy.
+  small declared hint, not OntoCAPE's full equation-system taxonomy. **Narrowed 2026-08-06**
+  to the solver: a rate law's algebra is now in the graph, so what code resolves is how to
+  integrate an equation, not what the equation says. The graph builds the simulation rather
+  than configuring one, which is what the destination claims.
 - *Numeric bar is the real BSM1 protocol*, not a reduced one. Reproduction, not plausibility.
   Refined 2026-07-30 once the ring test arrived: the **protocol** stays full — all three weather
   files, both loops, every published quantity computed — but the **tolerances** are now the ones

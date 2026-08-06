@@ -1,0 +1,13 @@
+# cq: "Which process units does a simulation run compute the behaviour of?"
+# expect: rows >= 1
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# Four hops and two of them inferred: wf:hasSubmodel rides wf:hasPart, which is
+# transitive, so a plant-level configuration reaches a tank nobody linked it to.
+SELECT ?run ?unit WHERE {
+  ?run a wf:SimulationRun ;
+       wf:hasRunConfiguration ?config .
+  ?config wf:configuredModel ?plantModel .
+  ?plantModel wf:hasPart ?unitModel .
+  ?unitModel wf:modelOf ?unit .
+  ?unit a wf:ProcessUnit .
+}

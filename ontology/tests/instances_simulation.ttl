@@ -1,0 +1,120 @@
+@prefix obo:  <http://purl.obolibrary.org/obo/> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix qudt: <http://qudt.org/schema/qudt/> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix unit: <http://qudt.org/vocab/unit/> .
+@prefix wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+
+# Test ABox for core/simulation.ttl. Walks BSM1's own protocol in miniature:
+# a steady-state run settles the plant, then a dynamic run starts from where it
+# stopped and is driven by the dry-weather forcing already declared in
+# instances_time.ttl. The models, symbols and parameter tiers come from
+# instances_model.ttl, so one scenario carries through all three modules.
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology/tests/instances_simulation.ttl>
+    a owl:Ontology ;
+    rdfs:comment "Test instances for the Simulation module."@en .
+
+## ---------------------------------------------------------------------------
+## Solvers and the runner
+## ---------------------------------------------------------------------------
+
+wf:cvode a wf:Solver ; rdfs:label "CVODE"@en .
+wf:rk4   a wf:Solver ; rdfs:label "Runge-Kutta 4"@en .
+
+wf:waterframe_runner a prov:SoftwareAgent ;
+    rdfs:label "WaterFRAME simulation runner"@en ;
+    wf:softwareVersion "0.4.1" .
+
+## ---------------------------------------------------------------------------
+## The steady-state run: no forcing, and its output is a state vector
+## ---------------------------------------------------------------------------
+
+wf:bsm1_steady_config a wf:RunConfiguration ;
+    rdfs:label "BSM1 steady-state configuration"@en ;
+    wf:configuredModel wf:plant1_model ;
+    wf:solver wf:cvode ;
+    wf:relativeTolerance 1e-8 ;
+    wf:absoluteTolerance 1e-10 .
+
+wf:bsm1_steady_run a wf:SteadyStateRun ;
+    rdfs:label "BSM1 steady-state run"@en ;
+    wf:hasRunConfiguration wf:bsm1_steady_config ;
+    prov:wasAssociatedWith wf:waterframe_runner ;
+    prov:startedAtTime "2026-08-06T09:00:00Z"^^xsd:dateTime ;
+    prov:endedAtTime   "2026-08-06T09:02:11Z"^^xsd:dateTime .
+
+## What the steady-state run left behind, and what the dynamic run starts from —
+## one parameter set, output of the first and input to the second. Nothing types
+## these values wf:InitialCondition; that is entailed from wf:forSymbol reaching
+## a state symbol inside a run-tier set.
+wf:bsm1_steady_state a wf:RunParameterSet ;
+    rdfs:label "BSM1 steady state"@en ;
+    wf:parameterSetFor wf:tank1_asm1 ;
+    wf:producedParameterSet wf:bsm1_steady_run ;
+    wf:hasParameterValue wf:bsm1_ss_S_NH, wf:bsm1_ss_S_S .
+
+wf:bsm1_ss_S_NH a qudt:QuantityValue ;
+    wf:forSymbol wf:ASM1_S_NH ; wf:numericValue 1.733 ; wf:hasUnit unit:GM-PER-M3 .
+
+wf:bsm1_ss_S_S a qudt:QuantityValue ;
+    wf:forSymbol wf:ASM1_S_S ; wf:numericValue 2.808 ; wf:hasUnit unit:GM-PER-M3 .
+
+## ---------------------------------------------------------------------------
+## The dynamic run: a forcing, a horizon and an evaluation window
+## ---------------------------------------------------------------------------
+##
+## Nothing types either run below as wf:DynamicRun — that is entailed from the
+## configuration declaring a forcing.
+
+wf:bsm1_dry_config a wf:RunConfiguration ;
+    rdfs:label "BSM1 dry-weather open-loop configuration"@en ;
+    wf:configuredModel wf:plant1_model ;
+    wf:configuredParameterSet wf:bsm1_steady_state ;
+    wf:hasForcing wf:DryWeatherForcing ;
+    wf:hasSimulatedHorizon wf:BSM1_SimulatedHorizon ;
+    wf:hasEvaluationWindow wf:BSM1_EvalWindow ;
+    wf:hasOutputStep wf:bsm1_dry_output_step ;
+    wf:solver wf:cvode ;
+    wf:relativeTolerance 1e-6 ;
+    wf:absoluteTolerance 1e-8 .
+
+wf:bsm1_dry_output_step a qudt:QuantityValue ;
+    wf:numericValue 15 ; wf:hasUnit unit:MIN .
+
+wf:bsm1_dry_run a wf:SimulationRun ;
+    rdfs:label "BSM1 dry-weather run"@en ;
+    wf:hasRunConfiguration wf:bsm1_dry_config ;
+    prov:wasAssociatedWith wf:waterframe_runner ;
+    prov:startedAtTime "2026-08-06T09:05:00Z"^^xsd:dateTime ;
+    prov:endedAtTime   "2026-08-06T09:08:47Z"^^xsd:dateTime .
+
+## A second run on the same configuration — a rerun, and a distinct process.
+wf:bsm1_dry_rerun a wf:SimulationRun ;
+    rdfs:label "BSM1 dry-weather run, repeated"@en ;
+    wf:hasRunConfiguration wf:bsm1_dry_config ;
+    prov:wasAssociatedWith wf:waterframe_runner ;
+    prov:startedAtTime "2026-08-06T14:30:00Z"^^xsd:dateTime ;
+    prov:endedAtTime   "2026-08-06T14:33:52Z"^^xsd:dateTime .
+
+## The forcing gets its pin here rather than in instances_time.ttl, which
+## declares the file's shape and knows nothing about running against it.
+wf:DryWeatherForcing wf:contentHash "sha256:6b1f0e2c8a4d7e93f5c0b28e1a7d46f8c39be5027a41d8b6e0f92c374a5d8e10" .
+
+## ---------------------------------------------------------------------------
+## The trajectory: external, and reaching its run through PROV
+## ---------------------------------------------------------------------------
+
+wf:bsm1_dry_effluent_trajectory a wf:TimeSeries ;
+    rdfs:label "BSM1 dry-weather effluent trajectory"@en ;
+    wf:samplesLocation "file:///data/bsm1/runs/dry_openloop_effluent.csv"^^xsd:anyURI ;
+    wf:hasResolution wf:bsm1_dry_output_step ;
+    wf:hasColumn wf:bsm1_dry_S_NH_column ;
+    prov:wasGeneratedBy wf:bsm1_dry_run .
+
+wf:bsm1_dry_S_NH_column a wf:SeriesColumn ;
+    wf:columnHeader "S_NH" ;
+    wf:hasUnit unit:GM-PER-M3 ;
+    wf:columnTarget wf:ASM1_S_NH .

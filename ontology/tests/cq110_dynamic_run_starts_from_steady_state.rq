@@ -1,0 +1,16 @@
+# cq: "Which of a dynamic run's initial conditions were computed by a steady-state run?"
+# expect: rows >= 1
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# The chain the retention line exists for: one wf:RunParameterSet is the
+# steady-state run's output and the dynamic run's configured input, so what a
+# run began from is an edge rather than a transcription. wf:InitialCondition is
+# entailed, never asserted.
+SELECT ?run ?initialCondition WHERE {
+  ?run a wf:DynamicRun ;
+       wf:hasRunConfiguration ?config .
+  ?config wf:configuredParameterSet ?params .
+  ?params wf:producedParameterSet ?steadyRun ;
+          wf:hasParameterValue ?initialCondition .
+  ?steadyRun a wf:SteadyStateRun .
+  ?initialCondition a wf:InitialCondition .
+}

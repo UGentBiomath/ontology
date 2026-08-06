@@ -1,0 +1,19 @@
+# cq: "Does a run's trajectory carry any sample value in the graph?"
+# expect: ask false
+PREFIX prov: <http://www.w3.org/ns/prov#>
+PREFIX qudt: <http://qudt.org/schema/qudt/>
+PREFIX wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# Negative control on retention, and the sharp edge between the two result
+# shapes. A run generates both a trajectory and a parameter set, and only the
+# second may carry numbers — so this asks after the time series specifically.
+# The only quantity values a trajectory may hold state its shape, resolution and
+# span; anything else hanging off it is a sample that leaked in from the file it
+# should have stayed in.
+ASK {
+  ?series a wf:TimeSeries ;
+          prov:wasGeneratedBy ?run .
+  ?run a wf:SimulationRun .
+  ?series ?p ?value .
+  ?value a qudt:QuantityValue .
+  FILTER (?p != wf:hasResolution && ?p != wf:hasSpan)
+}

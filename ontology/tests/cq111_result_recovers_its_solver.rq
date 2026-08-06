@@ -1,0 +1,13 @@
+# cq: "Starting from a result, which solver produced it?"
+# expect: rows >= 1
+PREFIX prov: <http://www.w3.org/ns/prov#>
+PREFIX wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# Walks prov:used, never wf:hasRunConfiguration: the hop exists only because
+# wf:hasRunConfiguration is a sub-property of it, which is what lets a generic
+# provenance tool traverse a WaterFRAME run without knowing the vocabulary.
+SELECT ?result ?solver WHERE {
+  ?result prov:wasGeneratedBy ?run .
+  ?run a wf:SimulationRun ;
+       prov:used ?config .
+  ?config wf:solver ?solver .
+}

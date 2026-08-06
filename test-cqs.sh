@@ -22,6 +22,7 @@ uv run "$R/support/audit.py" \
              "$R/ontology/core/process.ttl" \
              "$R/ontology/core/model.ttl" \
              "$R/ontology/core/time.ttl" \
+             "$R/ontology/core/simulation.ttl" \
              "$R/ontology/bridges/observation.ttl" \
              "$R/ontology/bridges/provenance.ttl" \
              "$R/ontology/bridges/sensing.ttl" \
@@ -39,6 +40,7 @@ uv run "$R/support/audit.py" \
              "$R/ontology/tests/instances_sewer.ttl" \
              "$R/ontology/tests/instances_model.ttl" \
              "$R/ontology/tests/instances_time.ttl" \
+             "$R/ontology/tests/instances_simulation.ttl" \
              "$R/ontology/tests/instances_treatment.ttl" \
              "$R/ontology/tests/instances_units.ttl" \
              "$R/ontology/tests/instances_qualities.ttl" \
@@ -51,6 +53,7 @@ uv run "$R/support/audit.py" \
              "$R/ontology/shapes/units-shapes.ttl" \
              "$R/ontology/shapes/compliance-shapes.ttl" \
              "$R/ontology/shapes/time-shapes.ttl" \
+             "$R/ontology/shapes/simulation-shapes.ttl" \
   | tee "$R/ontology/tests/audit-report.md"
 
 echo "OK: all competency questions passed (see ontology/tests/audit-report.md)."

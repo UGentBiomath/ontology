@@ -50,3 +50,17 @@ Separately: the transitive closure over `wf:conveysTo` is consistent under a rec
 useless for ordering. All 26 nodes inside BSM1's loop convey to themselves. The graph will
 never say what to compute first, so the tear (or the simultaneous solve) is the pipeline's,
 and the binding has to be honest about that being outside what the graph declares.
+
+## Seam handed over by [[w7-simulation-as-activity-domain]]
+
+Solver **selection** is declared: `wf:RunConfiguration` carries `wf:solver` pointing at an
+individual of `wf:Solver`, plus `wf:relativeTolerance`/`wf:absoluteTolerance` and
+`wf:hasOutputStep`. Solver **characterization** — differential index, stiffness, linearity,
+the DAE/ODE/PDE taxonomy still noted unmapped at the foot of `core/model.ttl` — was
+deliberately not built, on the grounds that a graph naming its solver never needs one
+inferred from stiffness.
+
+The one thing that could reopen it is tearing. If deciding whether an algebraic loop must be
+torn turns out to need a declared DAE flag, it attaches to `wf:Solver`'s neighbourhood in
+`core/simulation.ttl` — as a property of the *model* rather than of the run — and nothing
+w7 decided has to move.

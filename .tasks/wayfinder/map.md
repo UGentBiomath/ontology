@@ -145,6 +145,19 @@ differ from it by up to 6% at identical flows.
   `prov:wasGeneratedBy`/`wasDerivedFrom`, reusing the vendored PROV extract as-is. Nine
   CQs (`cq98`–`cq106`), both gates green. [[w7-simulation-as-activity-domain]] now
   unblocked.
+- [Design the simulation-as-activity domain](w7-simulation-as-activity-domain.md) —
+  `core/simulation.ttl` landed. A run is a BFO process and a `prov:Activity`, explicitly
+  **disjoint** with `sosa:Observation`: the analogy breaks on causation, and the two meet
+  at `wf:representsQuantity` without needing subsumption. Identity moves off the run and
+  onto `wf:RunConfiguration` — every execution is a distinct process, so the recipe is
+  what has an identity, and the run never names a model itself. Retention got its line:
+  **the graph holds what one run hands another, files hold what only people and plots
+  consume** — a trajectory stays external, a steady-state result is in-graph parameter
+  values because BSM1 starts every dynamic run from it. One correction to w4: the
+  evaluation window is a temporal part of the **simulated horizon**, not of the run's
+  wall-clock interval. Solver selection declared, characterization skipped. No index term
+  minted — EQI and OCI turn out not to be compliance's business either. Nine CQs
+  (`cq107`–`cq115`), four shapes verified by mutation, both gates green.
 
 ## Not yet specified
 
@@ -157,13 +170,18 @@ differ from it by up to 6% at identical flows.
   cannot order the flowsheet and nothing else in the graph can either. What remains open is
   the solver's half: tearing versus simultaneous DAE solve, and whether a tear is ever
   declared in the graph or is purely the pipeline's business ([[w9-executable-binding-domain]]).
-- **Results back into the graph.** `bridges/provenance.ttl` predates any notion of a run.
-  What a result *is*, at what granularity it is retained, and how it attaches.
-- **EQI and violation counts.** `domain/compliance.ttl` already carries quality limits and
-  reports readings over them (cq77–cq81). Whether BSM1's effluent quality index and violation
-  counts fall out of that machinery or need their own is an open question worth asking early.
-  Violation counts are tier 4 — computed and reported, never gated — so the question is what
-  the graph should *say* about a limit crossing, not how precisely it must reproduce one.
+- **Performance indices.** Closed by [[w7-simulation-as-activity-domain]] on one side —
+  a result is a trajectory or a value node, both reaching their run by `prov:wasGeneratedBy`,
+  and the evaluation window an index is computed over is now declared. What remains is what
+  an index is a value *of*. The patch also split in two on inspection: **violation counts**
+  really are `domain/compliance.ttl`'s `wf:QualityLimit`/`wf:unmetLimit` machinery (tier 4,
+  reported never gated, so the question is what the graph should say about a limit crossing),
+  but **EQI and OCI** are weighted aggregates over a window and are neither limits nor
+  crossings — they may want a home neither module currently offers.
+- **Trajectories in the graph.** w7 kept run output external behind `wf:samplesLocation`,
+  on the line that the graph holds only what one run hands another. Whether a trajectory
+  should later be materialized — for querying a run's behaviour rather than plotting it —
+  is open; `wf:samplesLocation` can gain a sibling without reshaping what w7 decided.
 - **Demo surface.** Notebook and/or interactive flowsheet with matrix drill-down. In scope,
   shape unknown until there is a pipeline to surface.
 - **`docs/imports_summary.md` is now stale.** Its 🟡 Drafted statuses point at dead drafts and

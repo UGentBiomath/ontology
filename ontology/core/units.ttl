@@ -108,15 +108,21 @@ quantitykind:MassConcentration a qudt:QuantityKind .
 quantitykind:MassDensity a qudt:QuantityKind .
 quantitykind:MassFraction a qudt:QuantityKind .
 quantitykind:MoleFraction a qudt:QuantityKind .
-quantitykind:AmountOfSubstancePerUnitVolume a qudt:QuantityKind .
+quantitykind:AmountOfSubstancePerVolume a qudt:QuantityKind .
+quantitykind:MassConcentrationRateOfChange a qudt:QuantityKind .
 quantitykind:Volume a qudt:QuantityKind .
 quantitykind:Velocity a qudt:QuantityKind .
-quantitykind:MassDensityRate a qudt:QuantityKind .
 quantitykind:SpecificVolume a qudt:QuantityKind .
 unit:KiloW-HR a qudt:Unit .
 unit:PER-DAY a qudt:Unit .
 unit:W a qudt:Unit .
 unit:KiloGM-PER-M3 a qudt:Unit .
+
+## Stub, not a redeclaration: wf:forConservative is defined in core/model.ttl,
+## which sits above this module. The substance qualifications below are axioms
+## of *this* document, and OWL 2 DL checks each axiom against its own module's
+## imports closure, so the property has to be declared where it is used.
+wf:forConservative a owl:ObjectProperty .
 
 ## ---------------------------------------------------------------------------
 ## wf:KiloW-HR-PER-DAY — energy consumption per unit time
@@ -283,10 +289,31 @@ wf:TSSConcentration a qudt:QuantityKind ;
     obo:IAO_0000115 "TSS concentration is a mass density that states an amount of total suspended solids per unit volume of a water matrix."@en .
 
 wf:ChargeConcentration a qudt:QuantityKind ;
-    wf:broaderKind quantitykind:AmountOfSubstancePerUnitVolume ;
+    wf:broaderKind quantitykind:AmountOfSubstancePerVolume ;
     qudt:hasDimensionVector qkdv:A1E0L-3I0M0H0T0D0 ;
     rdfs:label "Charge concentration"@en ;
     obo:IAO_0000115 "Charge concentration is an amount of substance per unit volume that states an amount of ionic charge per unit volume of a water matrix."@en .
+
+## QUDT has no kind for a mass gained or lost per unit volume per unit time, so
+## this terminates at no external parent. Substance-neutral, and the parent of
+## the substance-qualified rates below.
+
+wf:VolumetricConversionRate a qudt:QuantityKind ;
+    wf:broaderKind quantitykind:MassConcentrationRateOfChange ;
+    qudt:hasDimensionVector qkdv:A0E0L-3I0M1H0T-1D0 ;
+    rdfs:label "Volumetric conversion rate"@en ;
+    obo:IAO_0000115 "Volumetric conversion rate is a quantity kind that states a mass gained or lost per unit volume of a water matrix per unit time."@en .
+
+## A conversion rate carries the same substance qualification as the
+## concentration it changes: the rate of a reaction network's process is stated
+## on the scale of whichever conservative that process is written in, and a
+## stoichiometric coefficient multiplying it is a ratio between two such scales.
+
+wf:CODConversionRate a qudt:QuantityKind ;
+    wf:broaderKind wf:VolumetricConversionRate ;
+    qudt:hasDimensionVector qkdv:A0E0L-3I0M1H0T-1D0 ;
+    rdfs:label "COD conversion rate"@en ;
+    obo:IAO_0000115 "COD conversion rate is a mass density rate that states an amount of chemical oxygen demand gained or lost per unit volume of a water matrix per unit time."@en .
 
 ## Substance as a ninth axis
 ##
@@ -333,6 +360,7 @@ wf:CODConcentration      wf:qualifiedBySubstance [ wf:forConservative wf:COD ; w
 wf:NitrogenConcentration wf:qualifiedBySubstance [ wf:forConservative wf:TotalNitrogen ; wf:substanceExponent 1 ] .
 wf:TSSConcentration      wf:qualifiedBySubstance [ wf:forConservative wf:TSS ; wf:substanceExponent 1 ] .
 wf:ChargeConcentration   wf:qualifiedBySubstance [ wf:forConservative wf:Charge ; wf:substanceExponent 1 ] .
+wf:CODConversionRate     wf:qualifiedBySubstance [ wf:forConservative wf:COD ; wf:substanceExponent 1 ] .
 wf:InverseTSSConcentration wf:qualifiedBySubstance [ wf:forConservative wf:TSS ; wf:substanceExponent -1 ] .
 
 wf:InverseTSSConcentration a qudt:QuantityKind ;
@@ -372,8 +400,16 @@ wf:GM-PER-M3-DAY a qudt:Unit ;
     qudt:symbol "g/m3/d" ;
     qudt:conversionMultiplier 1.1574074074074074e-8 ;
     qudt:hasDimensionVector qkdv:A0E0L-3I0M1H0T-1D0 ;
-    qudt:hasQuantityKind quantitykind:MassDensityRate ;
+    qudt:hasQuantityKind wf:VolumetricConversionRate ;
     obo:IAO_0000115 "Gram per cubic metre per day is the unit that expresses a volumetric conversion rate as grams gained or lost per cubic metre in one day."@en .
+
+wf:GM-COD-PER-M3-DAY a qudt:Unit ;
+    rdfs:label "Gram COD per Cubic Metre per Day"@en ;
+    qudt:symbol "g COD/m3/d" ;
+    qudt:conversionMultiplier 1.1574074074074074e-8 ;
+    qudt:hasDimensionVector qkdv:A0E0L-3I0M1H0T-1D0 ;
+    qudt:hasQuantityKind wf:CODConversionRate ;
+    obo:IAO_0000115 "Gram COD per cubic metre per day is the unit that expresses a COD conversion rate as grams of chemical oxygen demand gained or lost per cubic metre in one day."@en .
 
 wf:M3-PER-GM-TSS a qudt:Unit ;
     rdfs:label "Cubic Metre per Gram TSS"@en ;

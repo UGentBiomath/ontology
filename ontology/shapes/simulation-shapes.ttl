@@ -1,0 +1,87 @@
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix sh:   <http://www.w3.org/ns/shacl#> .
+@prefix wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+
+## ---------------------------------------------------------------------------
+## A steady-state run carries no forcing
+## ---------------------------------------------------------------------------
+##
+## wf:DynamicRun is defined by a forcing being present, which is the direction
+## OWL-RL derives. Absence is the other direction and no OWL axiom expresses it,
+## so the check that a steady-state run really has no forcing lands here.
+
+wf:SteadyStateRunHasNoForcingShape
+    a sh:NodeShape ;
+    sh:targetClass wf:SteadyStateRun ;
+    rdfs:label "Steady-state run has no forcing shape"@en ;
+    sh:property [
+        sh:path ( wf:hasRunConfiguration wf:hasForcing ) ;
+        sh:maxCount 0 ;
+        sh:message "Steady-state run {$this} is configured with a forcing — a run driven by a time series is a dynamic run." ;
+    ] .
+
+## ---------------------------------------------------------------------------
+## A configuration names exactly one model
+## ---------------------------------------------------------------------------
+##
+## wf:configuredModel is functional, so the reasoner merges two asserted models
+## into one individual rather than complaining. What it cannot supply is the
+## lower bound: a configuration naming no model configures nothing.
+
+wf:RunConfigurationHasModelShape
+    a sh:NodeShape ;
+    sh:targetClass wf:RunConfiguration ;
+    rdfs:label "Run configuration has model shape"@en ;
+    sh:property [
+        sh:path wf:configuredModel ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:message "Run configuration {$this} does not name exactly one model." ;
+    ] .
+
+## ---------------------------------------------------------------------------
+## A dynamic run is bounded in simulated time
+## ---------------------------------------------------------------------------
+##
+## A forcing alone does not say how far to integrate or which stretch to report
+## over. Without both, a run has nothing to compare against a reference result.
+
+wf:DynamicRunIsBoundedShape
+    a sh:NodeShape ;
+    sh:targetClass wf:DynamicRun ;
+    rdfs:label "Dynamic run is bounded shape"@en ;
+    sh:property [
+        sh:path ( wf:hasRunConfiguration wf:hasSimulatedHorizon ) ;
+        sh:minCount 1 ;
+        sh:message "Dynamic run {$this} declares no simulated horizon." ;
+    ] ;
+    sh:property [
+        sh:path ( wf:hasRunConfiguration wf:hasEvaluationWindow ) ;
+        sh:minCount 1 ;
+        sh:message "Dynamic run {$this} declares no evaluation window." ;
+    ] .
+
+## ---------------------------------------------------------------------------
+## A forcing is pinned
+## ---------------------------------------------------------------------------
+##
+## A warning, not a violation. An unhashed forcing is a run nobody can reproduce
+## byte-for-byte, which is worth saying out loud — but exploring a model against
+## a file still being edited is legitimate, and refusing it would be ceremony.
+
+wf:ForcingIsPinnedShape
+    a sh:NodeShape ;
+    sh:targetObjectsOf wf:hasForcing ;
+    rdfs:label "Forcing is pinned shape"@en ;
+    sh:property [
+        sh:path wf:contentHash ;
+        sh:minCount 1 ;
+        sh:severity sh:Warning ;
+        sh:message "Forcing {$this} carries no content hash, so a rerun cannot prove it used the same file." ;
+    ] .
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology/shapes/simulation-shapes.ttl>
+    a owl:Ontology ;
+    sh:declare [ sh:prefix "wf" ; sh:namespace "https://ugentbiomath.github.io/WaterFRAME/ontology#"^^xsd:anyURI ] .

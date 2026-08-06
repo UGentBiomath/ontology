@@ -1,0 +1,241 @@
+@prefix obo:  <http://purl.obolibrary.org/obo/> .
+@prefix dc:   <http://purl.org/dc/terms/> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix qudt: <http://qudt.org/schema/qudt/> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix sosa: <http://www.w3.org/ns/sosa/> .
+@prefix wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology/core/simulation.ttl>
+    a owl:Ontology ;
+    owl:imports <http://purl.obolibrary.org/obo/bfo.owl> ;
+    owl:imports <https://ugentbiomath.github.io/WaterFRAME/ontology/core/time.ttl> ;
+    dc:title "waterFRAME: Simulation module"@en ;
+    dc:creator "Jean-David Therrien" ;
+    rdfs:comment """Running a model: what a run is, what configures it, and what it produces.
+
+A simulation run is an occurrent — a computation that happened, with a start, an end and an agent behind it. Its configuration is a continuant: the recipe of model, parameter set, forcing, solver and windows, which exists before any run and can be reused by several. Every execution is a distinct process, so two runs are never the same run; what has an identity worth arguing about is the configuration, and that identity is its declared content.
+
+A run is not an observation. Both are processes that produce numbers about the same world quantities, and the two meet at wf:representsQuantity, but an observation's result is caused by its feature of interest while a simulation's is caused by the model and the solver. The disjointness axiom below keeps a query for what is known about a tank able to tell measurement from output.
+
+Retention follows one line: the graph holds what one run hands another, and files hold what only people and plots consume. A steady-state result is in the graph as parameter values, because a dynamic run starts from it. A trajectory stays external behind wf:samplesLocation, because nothing downstream reads it as input."""@en .
+
+## Metadata vocabulary used in this file's own header. OWL 2 DL wants every
+## annotation property declared inside the closure that uses it, and a module
+## is its own closure when read standalone — so each declares its own.
+dc:title a owl:AnnotationProperty .
+dc:creator a owl:AnnotationProperty .
+
+## ---------------------------------------------------------------------------
+## 1. The run
+## ---------------------------------------------------------------------------
+
+wf:SimulationRun
+    a owl:Class ;
+    rdfs:subClassOf obo:BFO_0000015 ,                      # process
+        prov:Activity ;
+    owl:disjointWith sosa:Observation ;
+    rdfs:label "Simulation run"@en ;
+    obo:IAO_0000115 "A simulation run is a process that computes the trajectory or steady state a mathematical model implies under one configuration."@en .
+
+wf:hasRunConfiguration
+    a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:subPropertyOf prov:used ;
+    rdfs:domain wf:SimulationRun ;
+    rdfs:range wf:RunConfiguration ;
+    rdfs:label "has run configuration"@en ;
+    obo:IAO_0000115 "Has run configuration relates a simulation run to the configuration it was executed under."@en ;
+    rdfs:comment "A sub-property of prov:used, so a generic provenance tool sees the dependency without knowing anything about WaterFRAME."@en .
+
+## The runner is a prov:SoftwareAgent associated with the run, and carries the
+## version string. Wall-clock start and end ride prov:startedAtTime and
+## prov:endedAtTime directly — metadata about when a run happened, not part of
+## what makes it reproducible.
+
+wf:softwareVersion
+    a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:domain prov:SoftwareAgent ;
+    rdfs:range xsd:string ;
+    rdfs:label "software version"@en ;
+    obo:IAO_0000115 "Software version relates a software agent to the version identifier of the code it ran."@en .
+
+## ---------------------------------------------------------------------------
+## 2. The configuration
+## ---------------------------------------------------------------------------
+
+wf:RunConfiguration
+    a owl:Class ;
+    rdfs:subClassOf obo:IAO_0000030 ,                      # information content entity
+        prov:Entity ;
+    rdfs:label "Run configuration"@en ;
+    obo:IAO_0000115 "A run configuration is an information content entity that states everything a simulation run needs beyond the model itself: which parameter values, which forcing, which solver, and over what stretch of simulated time."@en .
+
+wf:configuredModel
+    a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:domain wf:RunConfiguration ;
+    rdfs:range wf:MathematicalModel ;
+    rdfs:label "configured model"@en ;
+    obo:IAO_0000115 "Configured model relates a run configuration to the mathematical model it configures."@en ;
+    rdfs:comment "The run never names a model itself, so two runs sharing a configuration are about one model by construction. The plant is reached from here through wf:modelOf."@en .
+
+wf:configuredParameterSet
+    a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:domain wf:RunConfiguration ;
+    rdfs:range wf:RunParameterSet ;
+    rdfs:label "configured parameter set"@en ;
+    obo:IAO_0000115 "Configured parameter set relates a run configuration to the run-tier parameter set supplying its values."@en ;
+    rdfs:comment "The top tier of the three in core/model.ttl. Its state-symbol values are what wf:InitialCondition is defined over."@en .
+
+wf:hasForcing
+    a owl:ObjectProperty ;
+    rdfs:domain wf:RunConfiguration ;
+    rdfs:range wf:Forcing ;
+    rdfs:label "has forcing"@en ;
+    obo:IAO_0000115 "Has forcing relates a run configuration to a time series driving the run from outside."@en .
+
+wf:hasSimulatedHorizon
+    a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:domain wf:RunConfiguration ;
+    rdfs:range obo:BFO_0000202 ;                           # temporal interval
+    rdfs:label "has simulated horizon"@en ;
+    obo:IAO_0000115 "Has simulated horizon relates a run configuration to the temporal interval its integration covers."@en ;
+    rdfs:comment "Simulated time, not wall-clock time: fourteen days of plant behaviour computed in three minutes on a laptop are two different intervals, and the evaluation window is a temporal part of the former."@en .
+
+wf:hasEvaluationWindow
+    a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:domain wf:RunConfiguration ;
+    rdfs:range obo:BFO_0000202 ;                           # temporal interval
+    rdfs:label "has evaluation window"@en ;
+    obo:IAO_0000115 "Has evaluation window relates a run configuration to the stretch of its simulated horizon over which results are reported."@en ;
+    rdfs:comment "Positioned within the horizon by wf:startOffset and wf:endOffset (core/time.ttl); the stretch before it is what the run needs to shed its initial transient."@en .
+
+wf:hasOutputStep
+    a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:domain wf:RunConfiguration ;
+    rdfs:range qudt:QuantityValue ;
+    rdfs:label "has output step"@en ;
+    obo:IAO_0000115 "Has output step relates a run configuration to the quantity value stating the interval at which the run records its state."@en ;
+    rdfs:comment "A duration, and therefore a value node with a unit — the same discipline wf:hasResolution keeps for a time series. Distinct from whatever internal step the solver takes."@en .
+
+## ---------------------------------------------------------------------------
+## 3. Solver
+##
+## Selection is declared; characterization is not. The graph names a solver and
+## a Python registry resolves the name to an implementation, the same way a
+## model family's name resolves to its rate algebra. What a model is to solve —
+## differential index, stiffness, linearity, the DAE/ODE taxonomy noted at the
+## foot of core/model.ttl — has no term here, and gains one only if declaring a
+## tear ever needs it.
+## ---------------------------------------------------------------------------
+
+wf:Solver
+    a owl:Class ;
+    rdfs:subClassOf obo:IAO_0000030 ;                      # information content entity
+    rdfs:label "Solver"@en ;
+    obo:IAO_0000115 "A solver is an information content entity naming a numerical integration method a run may be executed with."@en .
+
+wf:solver
+    a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:domain wf:RunConfiguration ;
+    rdfs:range wf:Solver ;
+    rdfs:label "solver"@en ;
+    obo:IAO_0000115 "Solver relates a run configuration to the numerical method its integration is carried out by."@en .
+
+## Tolerances are bare literals, not value nodes: a relative tolerance is a
+## property of a numerical method rather than a quantity of anything in the
+## world, and it has no unit and no quantity kind to reach through.
+
+wf:relativeTolerance
+    a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:domain wf:RunConfiguration ;
+    rdfs:range xsd:double ;
+    rdfs:label "relative tolerance"@en ;
+    obo:IAO_0000115 "Relative tolerance relates a run configuration to the fractional local error its solver is permitted."@en .
+
+wf:absoluteTolerance
+    a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:domain wf:RunConfiguration ;
+    rdfs:range xsd:double ;
+    rdfs:label "absolute tolerance"@en ;
+    obo:IAO_0000115 "Absolute tolerance relates a run configuration to the unscaled local error its solver is permitted."@en .
+
+## ---------------------------------------------------------------------------
+## 4. Steady-state and dynamic runs
+##
+## Dynamic is defined and steady-state is primitive, because the difference is
+## a forcing being present or absent and OWL-RL forward-derives the presence
+## only. A steady-state run carrying a forcing is caught by a shape in
+## shapes/simulation-shapes.ttl instead.
+## ---------------------------------------------------------------------------
+
+wf:DynamicRun
+    a owl:Class ;
+    owl:equivalentClass [
+        a owl:Class ;
+        owl:intersectionOf (
+            wf:SimulationRun
+            [ a owl:Restriction ; owl:onProperty wf:hasRunConfiguration ;
+              owl:someValuesFrom [
+                  a owl:Class ;
+                  owl:intersectionOf (
+                      wf:RunConfiguration
+                      [ a owl:Restriction ; owl:onProperty wf:hasForcing ;
+                        owl:someValuesFrom wf:Forcing ]
+                  )
+              ] ]
+        )
+    ] ;
+    owl:disjointWith wf:SteadyStateRun ;
+    rdfs:label "Dynamic run"@en ;
+    obo:IAO_0000115 "A dynamic run is a simulation run whose configuration declares a forcing."@en .
+
+wf:SteadyStateRun
+    a owl:Class ;
+    rdfs:subClassOf wf:SimulationRun ;
+    rdfs:label "Steady-state run"@en ;
+    obo:IAO_0000115 "A steady-state run is a simulation run that integrates to the state a model settles at under constant input."@en ;
+    rdfs:comment "Its results are the parameter values a dynamic run then starts from, which is why they sit in the graph rather than behind a file pointer."@en .
+
+## ---------------------------------------------------------------------------
+## 5. Results
+##
+## Two shapes, one edge. A trajectory is a wf:ModelSeries (core/time.ttl) whose
+## samples stay external; a steady state is the parameter values it leaves
+## behind. Both reach their run by prov:wasGeneratedBy, so no result class is
+## minted here — what a result is, is what generated it.
+## ---------------------------------------------------------------------------
+
+wf:producedParameterSet
+    a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:subPropertyOf prov:wasGeneratedBy ;
+    owl:inverseOf wf:producesParameterSet ;
+    rdfs:domain wf:RunParameterSet ;
+    rdfs:range wf:SimulationRun ;
+    rdfs:label "produced parameter set"@en ;
+    obo:IAO_0000115 "Produced parameter set relates a run parameter set to the simulation run that computed its values."@en ;
+    rdfs:comment "The chain that lets a dynamic run start where a steady-state run stopped: the same parameter set is this run's output and the next run's configured input, so what a run began from is a graph edge rather than a transcription."@en .
+
+wf:producesParameterSet
+    a owl:ObjectProperty ;
+    rdfs:domain wf:SimulationRun ;
+    rdfs:range wf:RunParameterSet ;
+    rdfs:label "produces parameter set"@en ;
+    obo:IAO_0000115 "Produces parameter set relates a simulation run to the parameter set carrying the values it computed."@en .
+
+## ---------------------------------------------------------------------------
+## 6. Pinning an input
+##
+## A file's contents can change under a fixed URI, and the whole numeric bar
+## rests on the influent file being byte-identical. A hash makes a changed file
+## a different entity, which is what PROV would say anyway.
+## ---------------------------------------------------------------------------
+
+wf:contentHash
+    a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:domain wf:TimeSeries ;
+    rdfs:range xsd:string ;
+    rdfs:label "content hash"@en ;
+    obo:IAO_0000115 "Content hash relates a time series to a digest of the external file holding its samples."@en .

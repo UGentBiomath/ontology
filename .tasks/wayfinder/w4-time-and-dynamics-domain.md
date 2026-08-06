@@ -1,7 +1,7 @@
 # Design the time-and-dynamics domain
 
 - **type:** `wayfinder:grilling`
-- **status:** open
+- **status:** closed
 - **assignee:** Jean-David Therrien
 - **blocked by:** [[w14-ground-waterframe-in-real-bfo]]
 - **map:** [[map]]
@@ -112,3 +112,63 @@ shape regressions remain uncommitted, [[w13-shape-regression-harness]] owns that
 **Inheritance.** w7 gets intervals, *occupies*, positions and the forcing class; w8
 gets instants for control events; w12 gets the forcing class and owes the supply edge
 plus the completeness check — a forcing must supply every symbol the inlet demands.
+
+### Shipped (2026-08-05)
+
+- `ontology/core/time.ttl` landed against real BFO with zero stubs — every temporal
+  IRI (`BFO_0000008/038/148/202/203/121/139/199/062/063`) used directly, no
+  declaration, matching the post-[[w14-ground-waterframe-in-real-bfo]] convention.
+  `wf:TimeSeries` (an information content entity, also aligned to `prov:Entity`),
+  `wf:SeriesColumn` (header, unit — reusing `core/units.ttl`'s existing
+  `wf:hasUnit` rather than minting a second one — and a functional `wf:columnTarget`
+  over the union of `wf:MeasurableQuantity`/`wf:SymbolDeclaration`), `wf:hasResolution`
+  and `wf:hasSpan` as functional quantity values, `wf:Forcing` left primitive under
+  `wf:TimeSeries` exactly as the grilling specced it. `wf:startOffset`/`wf:endOffset`
+  are the two new WaterFRAME-native properties, functional and domain-restricted to
+  `BFO_0000202` (temporal interval) — BFO has no notion of "how far into a
+  containing interval," so this is genuinely new vocabulary, not a stub.
+- `wf:SensorSeries`/`wf:ModelSeries` are defined with `someValuesFrom` only, not
+  `allValuesFrom` — the same pattern `core/model.ttl`'s `StateModelVariable`/
+  `ModelParameter` already use — because `test-cqs.sh`'s OWL-RL harness cannot
+  forward-derive class membership through a universal restriction. One correction
+  to the grilling's own wording surfaced during the build: a series that mixes a
+  world-side-targeted column and a symbol-targeted column does **not** classify as
+  neither kind under `someValuesFrom` semantics — it classifies as **both** at
+  once, since the two existentials are independently satisfiable across different
+  columns. `owl:disjointWith` between the two classes is asserted for documentation
+  but doesn't catch this under OWL-RL either. The homogeneity check that actually
+  fires is `ontology/shapes/time-shapes.ttl`'s
+  `wf:SeriesColumnTargetHomogeneityShape` — verified by mutation (a temporary mixed
+  series inserted into `instances_time.ttl`, `test-cqs.sh` run to confirm the shape
+  reports `Conforms: False` with a violation naming the series, then reverted before
+  committing). A second shape, `wf:SeriesColumnUnitAgreementShape`, hoists the
+  dimension check from `units-shapes.ttl`'s value/symbol pattern to columns, handling
+  both target sides (`wf:hasQuantityKind` directly for a `MeasurableQuantity`,
+  `wf:hasUnit`/`qudt:hasQuantityKind` for a `SymbolDeclaration`) — verified the same
+  way, with a column carrying a time unit against a flow-rate target.
+- The sensor-seam chain rides `prov:wasGeneratedBy` (sensor series ← its SOSA
+  observation) and `prov:wasDerivedFrom` (model series ← the sensor series it was
+  extracted from), both reused as-is from the vendored PROV extract — no new
+  subproperties, per the grilling's "provenance rides PROV edges, not subclasses."
+  The one alignment axiom needed was `wf:TimeSeries rdfs:subClassOf prov:Entity`.
+  Column-to-column correspondence between a sensor series and what's extracted from
+  it stayed fog, as specced — not built.
+- `quantitykind:Time` and `unit:SEC`/`MIN`/`HR`/`DAY` added to
+  `ontology/imports/qudt-units-subset.ttl` (dimension vector `A0E0L0I0M0H0T1D0`,
+  multipliers 1/60/3600/86400 relative to the second). `ontology/imports/bfo-core.ttl`
+  added to `test-cqs.sh`'s `--ontology` list — it was missing there even before this
+  ticket, so OWL-RL had never been materializing BFO's transitive/inverse temporal
+  axioms for any prior module either; the gap only became visible once a CQ
+  (transitivity of *temporal part of*, of *precedes*) needed it.
+- Nine CQs, `cq98`–`cq106`: positive classification of a sensor series and a model
+  series from their column targets; no series with two resolutions; every forcing a
+  time series; the evaluation window's two offsets; a column's unit reaching its
+  target's kind through `wf:broaderKind`'s property chain; transitivity of *temporal
+  part of* and of *precedes* (each via a three-level chain where only the two
+  adjacent links are asserted); the full derivation chain from a model series back
+  through its sensor series and observation to the feature of interest.
+  `ontology/tests/instances_time.ttl` reuses the existing ammonium sensor scenario
+  (`wf:Obs_NH_aer`, `wf:S_NH_aer`, `wf:ASM1_S_NH`) rather than inventing a second
+  one, so the whole chain walks one coherent story.
+- Both gates green: `./validate.sh` consistent and satisfiable; `./test-cqs.sh`
+  104/104 CQs pass, SHACL conforms.

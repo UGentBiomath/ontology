@@ -133,6 +133,18 @@ differ from it by up to 6% at identical flows.
   the same naked-stub gap one level down in `RO_0000087`, closed by sub-propertying it
   off the newly-real `BFO_0000196` instead of vendoring RO. Both gates green,
   [[w4-time-and-dynamics-domain]] now unblocked.
+- [Design the time-and-dynamics domain](w4-time-and-dynamics-domain.md) — `core/time.ttl`
+  landed against real BFO's temporal layer with zero stubs: a time series states its
+  shape (resolution, span, reified columns) and never materializes a sample, sensor
+  series and model series are told apart by column target and classified with
+  `someValuesFrom` only (the OWL-RL harness can't see through `allValuesFrom`), a
+  forcing stays a primitive subclass of time series rather than a role. One correction
+  to the grilling: a mixed-target series classifies as **both** kinds under
+  `someValuesFrom`, not neither — homogeneity is enforced by a SHACL shape, verified by
+  mutation, not by the OWL definition. Sensor-to-model provenance rides
+  `prov:wasGeneratedBy`/`wasDerivedFrom`, reusing the vendored PROV extract as-is. Nine
+  CQs (`cq98`–`cq106`), both gates green. [[w7-simulation-as-activity-domain]] now
+  unblocked.
 
 ## Not yet specified
 
@@ -158,6 +170,11 @@ differ from it by up to 6% at identical flows.
   its integrated set is well behind `ontology/`. Needs rewriting or retiring; not yet decided which.
 - **Publishing.** GitHub Pages so document IRIs dereference is parked in `.tasks/todo.md`
   pending repo admin. Whether the simulator path needs it resolved is unknown.
+- **Sensor-series extraction detail.** Surfaced by [[w4-time-and-dynamics-domain]]:
+  resampling and gap handling, calendar-to-offset alignment as a declared relation, and
+  column-to-column correspondence between a sensor series and what a model series
+  extracts from it. All three need a real dataset to design against rather than the one
+  ammonium column `core/time.ttl`'s own test instances exercise.
 
 ## Out of scope
 

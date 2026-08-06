@@ -168,6 +168,30 @@ differ from it by up to 6% at identical flows.
   minted — EQI and OCI turn out not to be compliance's business either. Nine CQs
   (`cq107`–`cq115`), four shapes verified by mutation, both gates green.
 
+- [Design the model-expression domain](w15-model-expression-domain.md) — `core/expression.ttl`
+  landed. OntoCAPE's binary AST is adopted as an idea and not as a structure: no
+  `Node`/`Leaf`/`RootNode`/`hasParent`, n-ary operands for the commutative operators (the CSTR
+  balance's RHS is one node instead of ten nested `+`), and a **symbol is the leaf** — no wrapper
+  class, with a literal riding the existing subjectless value-node pattern. `wf:operand` is a
+  subproperty of `wf:hasPart`, so the dependency closure materializes and `wf:appliesLaw`'s chain
+  reaches into a tree; the standing hazard is that no OWL cardinality may ever go on it. **The
+  definiendum is the RDF subject** — no equation entity. The CSTR became a family with five
+  generic symbols and one equation, which is how a balance generic over thirteen components stays
+  one tree; `wf:TimeDerivative` is its left-hand side and the per-component binding is
+  [[w9-executable-binding-domain]]'s hook. `wf:Law` demoted to a classifier *of* expressions.
+  Roster closed at sixteen: JD overruled cutting `^` (three triples and three compiler lines is
+  an argument to implement, not to defer), which then set the real boundary — cost to
+  **integrate**, not to compile. `if` is in by JD's call for an on/off controller, making the
+  language two-sorted; the mode-switching cost is answered by requiring a condition to bottom out
+  in relationals, so `lhs − rhs` is a root function the compiler derives for free. Hysteresis and
+  dwell are marked as [[w8-control-and-actuation-domain]]'s seam at `wf:MathematicalOperator`'s
+  conditional. The dimensional check found w3's substance qualification stopped at the *ratio*
+  units, so `S_S` and `S_NH` were both `unit:GM-PER-M3` and a check would have accepted either
+  where the other belonged; substance-qualified concentration units are minted and substance is
+  now a declared ninth axis, verified by mutation — swapping the two fails on substance while the
+  QUDT vector stays identical. Ten CQs (`cq116`–`cq125`), six shapes each verified by mutation,
+  both gates green.
+
 ## Not yet specified
 
 - **Pipeline architecture and stage contracts.** What stages turn a plant TTL into a run,
@@ -191,6 +215,14 @@ differ from it by up to 6% at identical flows.
   on the line that the graph holds only what one run hands another. Whether a trajectory
   should later be materialized — for querying a run's behaviour rather than plotting it —
   is open; `wf:samplesLocation` can gain a sibling without reshaping what w7 decided.
+- **Hybrid-system integration.** New, and owed to `if` being in the roster: a mode switch needs
+  event detection — halt at the crossing, switch, restart — rather than a stepper that averages
+  across it. The graph now carries what makes the event function derivable; whether the runner
+  uses it, and what a chattering controller costs, is [[w9-executable-binding-domain]]'s and
+  [[w8-control-and-actuation-domain]]'s to settle between them.
+- **Substance qualification is half-retrofitted.** Concentrations and ratios now carry it;
+  rate units (`g COD/m³/d`) do not, and the checker computes those rather than reading them.
+  Nothing needs it yet — it becomes real the moment something *declares* a rate's unit.
 - **Demo surface.** Notebook and/or interactive flowsheet with matrix drill-down. In scope,
   shape unknown until there is a pipeline to surface.
 - **`docs/imports_summary.md` is now stale.** Its 🟡 Drafted statuses point at dead drafts and

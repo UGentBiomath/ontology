@@ -45,3 +45,16 @@ Written out in today's vocabulary, the open-loop and closed-loop BSM1 plants are
 graph**. They differ only in kLa_5 and Q_int, which the parameter tiers can value but which
 nothing can mark as *held by a controller* rather than supplied. Whatever this domain lands
 has to make those two protocols distinguishable in the TTL, not just in the run config.
+
+## Seam left by [[w15-model-expression-domain]] (2026-08-06)
+
+`core/expression.ttl` carries `wf:Conditional` and the relational operators, so an on/off
+controller's switching logic is expressible as an expression tree today, and its condition is
+required to bottom out in a relational operator — which gives the compiler a root function
+(`lhs − rhs`) to hand the integrator as an event to stop at.
+
+What w15 deliberately did **not** mint, because they are properties of a controller rather than
+of the algebra: hysteresis band, minimum dwell time, initial mode. Without them a real on/off
+controller chatters around its threshold, and no amount of event detection fixes that — the
+crossings are genuine. Whatever this ticket mints for them attaches to a conditional expression;
+the comment at `wf:Conditional` in `core/expression.ttl` marks the join.

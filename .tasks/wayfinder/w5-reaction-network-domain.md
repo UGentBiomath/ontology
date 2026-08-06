@@ -131,7 +131,9 @@ content is one triple (`wf:aggregatesConservative wf:TSS`) and every coefficient
 the composition matrix — writing 0.75 out five times as variable mappings is exactly the drift
 w6 deleted cells to avoid.
 
-**Still open, and now downstream of [[w15-model-expression-domain]]:** whether stoichiometry
+**Still open. [[w15-model-expression-domain]] closed 2026-08-06, so the expression vocabulary
+(`wf:Expression`, `wf:operand`, the closed operator roster, `wf:definedBy`) now exists and this
+ticket is unblocked:** whether stoichiometry
 reuses the `wf:CompositionCoefficient` reification or gets its own; what ties a rate law
 instance to its process declaration and whether a law records the symbols it reads;
 `wf:mappingCoefficient`'s missing unit; whether `S_N2` is a symbol or something weaker; the

@@ -123,6 +123,15 @@ the `test-cqs.sh` side of the gate seam. See `LICENSES.md`.
 - [~] **Observation bridge** (`bridges/observation.ttl`) — SOSA↔BFO↔model. Skeletal landed: `wf:constrains`
       (observation → state variable of its feature of interest). **Remaining:** Result/quantity-value carrying
       the QUDT value, sensor↔component attachment, tie observed value ↔ modelled value at the same instant.
+- [x] **Model expression module** (`core/expression.ttl`) — landed 2026-08-06 (wayfinder w15). The algebra a
+  family's equations are made of: `wf:Expression` + `wf:BooleanExpression` (disjoint, two-sorted),
+  a closed roster of sixteen operators, and `wf:operand`/`wf:leftOperand`/`wf:rightOperand` riding
+  BFO parthood so the dependency closure materializes and `wf:appliesLaw` reaches into a tree. No
+  equation entity — the definiendum is the RDF subject; `wf:TimeDerivative` gives a balance its
+  left-hand side. `wf:Law` demoted from container to classifier. Substance-qualified concentration
+  units added to `core/units.ttl` with substance as a declared ninth axis, and `support/dimcheck.py`
+  propagates dimension **and** substance bottom-up over every tree (wired into `test-cqs.sh`).
+  cq116–cq125; six shapes in `shapes/expression-shapes.ttl`, all mutation-verified.
 - [ ] Scenarios / **factuality** module (native — confirmed nothing importable; TWA parallel-worlds is infrastructural, not a vocabulary)
 - [ ] **Control** module
 - [ ] **Simulation** module

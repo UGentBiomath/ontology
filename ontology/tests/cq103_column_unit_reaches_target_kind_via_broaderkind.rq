@@ -1,0 +1,12 @@
+# cq: "Does the ammonium sensor column's unit share a quantity kind with its target's kind once wf:broaderKind is walked?"
+# expect: ask true
+PREFIX qudt: <http://qudt.org/schema/qudt/>
+PREFIX wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# wf:S_NH_aer only ever gets wf:AmmoniumNitrogenConcentration asserted directly;
+# reaching quantitykind:MassConcentration — what unit:MilliGM-PER-L actually
+# names — is entirely the property chain on wf:hasQuantityKind doing its job.
+ASK {
+  wf:NH4Column wf:hasUnit ?cu ; wf:columnTarget ?t .
+  ?cu qudt:hasQuantityKind ?k .
+  ?t wf:hasQuantityKind ?k .
+}

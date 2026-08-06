@@ -1,0 +1,11 @@
+# cq: "Does any time series in the test data carry two different sampling resolutions?"
+# expect: ask false
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# wf:hasResolution is functional, so well-formed data never triggers this —
+# the check that matters lives on the property declaration; this just proves
+# the test data respects it.
+ASK {
+  ?series wf:hasResolution ?r1 , ?r2 .
+  ?r1 wf:numericValue ?v1 . ?r2 wf:numericValue ?v2 .
+  FILTER (?r1 != ?r2 && ?v1 != ?v2)
+}

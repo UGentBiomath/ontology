@@ -1,0 +1,126 @@
+@prefix obo:  <http://purl.obolibrary.org/obo/> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix qudt: <http://qudt.org/schema/qudt/> .
+@prefix quantitykind: <http://qudt.org/vocab/quantitykind/> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix unit: <http://qudt.org/vocab/unit/> .
+@prefix wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+
+# Test ABox for core/time.ttl. Reuses the ammonium sensor-seam already in
+# instances_observation.ttl (wf:Obs_NH_aer) and instances_provenance.ttl,
+# and the ASM1 state symbol already in instances_model.ttl (wf:ASM1_S_NH), so
+# the whole chain — observation, sensor series, model series — walks one
+# coherent scenario instead of a second invented one.
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology/tests/instances_time.ttl>
+    a owl:Ontology ;
+    rdfs:comment "Test instances for the Time and dynamics module."@en .
+
+## ---------------------------------------------------------------------------
+## The sensor seam: observation -> sensor series -> model series
+## ---------------------------------------------------------------------------
+
+wf:NH4SensorSeries
+    a wf:TimeSeries ;
+    rdfs:label "Ammonium sensor series (aeration tank)"@en ;
+    wf:samplesLocation "file:///data/bsm1/sensors/nh4_aer.csv"^^xsd:anyURI ;
+    wf:hasResolution wf:NH4SensorSeries_Resolution ;
+    wf:hasColumn wf:NH4Column ;
+    prov:wasGeneratedBy wf:Obs_NH_aer .
+
+wf:NH4SensorSeries_Resolution
+    a qudt:QuantityValue ;
+    wf:numericValue 5 ;
+    wf:hasUnit unit:MIN .
+
+wf:NH4Column
+    a wf:SeriesColumn ;
+    wf:columnHeader "S_NH_aer_mgL" ;
+    wf:hasUnit unit:MilliGM-PER-L ;
+    wf:columnTarget wf:S_NH_aer .
+
+wf:ASM1_NH_ModelSeries
+    a wf:TimeSeries ;
+    rdfs:label "ASM1 ammonium model series (tank 1)"@en ;
+    wf:samplesLocation "file:///data/bsm1/extracted/asm1_s_nh.csv"^^xsd:anyURI ;
+    wf:hasResolution wf:ASM1_NH_ModelSeries_Resolution ;
+    wf:hasColumn wf:ASM1_NH_Column ;
+    prov:wasDerivedFrom wf:NH4SensorSeries .
+
+wf:ASM1_NH_ModelSeries_Resolution
+    a qudt:QuantityValue ;
+    wf:numericValue 15 ;
+    wf:hasUnit unit:MIN .
+
+wf:ASM1_NH_Column
+    a wf:SeriesColumn ;
+    wf:columnHeader "S_NH" ;
+    wf:hasUnit unit:GM-PER-M3 ;
+    wf:columnTarget wf:ASM1_S_NH .
+
+## ---------------------------------------------------------------------------
+## A forcing
+## ---------------------------------------------------------------------------
+
+wf:InfluentFlowRate
+    a wf:ProcessProfile ;
+    rdfs:label "Influent flow rate"@en ;
+    wf:hasQuantityKind quantitykind:VolumeFlowRate ;
+    wf:profileOf wf:TreatmentProcess .
+
+wf:DryWeatherForcing
+    a wf:Forcing ;
+    rdfs:label "BSM1 dry-weather influent forcing"@en ;
+    wf:samplesLocation "file:///data/bsm1/Inf_dry_2006.txt"^^xsd:anyURI ;
+    wf:hasResolution wf:DryWeatherForcing_Resolution ;
+    wf:hasSpan wf:DryWeatherForcing_Span ;
+    wf:hasColumn wf:DryWeatherFlowColumn .
+
+wf:DryWeatherForcing_Resolution
+    a qudt:QuantityValue ;
+    wf:numericValue 15 ;
+    wf:hasUnit unit:MIN .
+
+wf:DryWeatherForcing_Span
+    a qudt:QuantityValue ;
+    wf:numericValue 14 ;
+    wf:hasUnit unit:DAY .
+
+wf:DryWeatherFlowColumn
+    a wf:SeriesColumn ;
+    wf:columnHeader "Q" ;
+    wf:hasUnit unit:M3-PER-DAY ;
+    wf:columnTarget wf:InfluentFlowRate .
+
+## ---------------------------------------------------------------------------
+## Intervals: an evaluation window nested inside a run, and a phase chain for
+## precedes
+## ---------------------------------------------------------------------------
+
+wf:BSM1_RunInterval a obo:BFO_0000202 ;                    # temporal interval
+    rdfs:label "BSM1 run interval"@en .
+
+wf:BSM1_EvalWindow a obo:BFO_0000202 ;                     # temporal interval
+    rdfs:label "BSM1 evaluation window"@en ;
+    obo:BFO_0000139 wf:BSM1_RunInterval ;                  # temporal part of
+    wf:startOffset wf:BSM1_EvalStart_Offset ;
+    wf:endOffset wf:BSM1_EvalEnd_Offset .
+
+wf:BSM1_EvalStart_Offset a qudt:QuantityValue ;
+    wf:numericValue 7 ; wf:hasUnit unit:DAY .
+
+wf:BSM1_EvalEnd_Offset a qudt:QuantityValue ;
+    wf:numericValue 14 ; wf:hasUnit unit:DAY .
+
+wf:BSM1_SamplingWindow a obo:BFO_0000202 ;                 # temporal interval
+    rdfs:label "One sampling interval inside the evaluation window"@en ;
+    obo:BFO_0000139 wf:BSM1_EvalWindow .                   # temporal part of
+
+wf:PhaseStabilisation a obo:BFO_0000202 ; rdfs:label "Stabilisation phase"@en .
+wf:PhaseWarmup        a obo:BFO_0000202 ; rdfs:label "Warm-up phase"@en .
+wf:PhaseEvaluation    a obo:BFO_0000202 ; rdfs:label "Evaluation phase"@en .
+
+wf:PhaseStabilisation obo:BFO_0000063 wf:PhaseWarmup .     # precedes
+wf:PhaseWarmup        obo:BFO_0000063 wf:PhaseEvaluation . # precedes

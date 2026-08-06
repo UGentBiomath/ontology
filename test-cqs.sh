@@ -16,10 +16,12 @@ R="$(cd "$(dirname "$0")" && pwd)"
 # pipefail (set above) keeps audit.py's exit status through the tee, so a failed
 # CQ still fails the gate while the report is both printed and saved.
 uv run "$R/support/audit.py" \
-  --ontology "$R/ontology/core/system.ttl" \
+  --ontology "$R/ontology/imports/bfo-core.ttl" \
+             "$R/ontology/core/system.ttl" \
              "$R/ontology/core/units.ttl" \
              "$R/ontology/core/process.ttl" \
              "$R/ontology/core/model.ttl" \
+             "$R/ontology/core/time.ttl" \
              "$R/ontology/bridges/observation.ttl" \
              "$R/ontology/bridges/provenance.ttl" \
              "$R/ontology/bridges/sensing.ttl" \
@@ -36,6 +38,7 @@ uv run "$R/support/audit.py" \
              "$R/ontology/tests/instances_sensing.ttl" \
              "$R/ontology/tests/instances_sewer.ttl" \
              "$R/ontology/tests/instances_model.ttl" \
+             "$R/ontology/tests/instances_time.ttl" \
              "$R/ontology/tests/instances_treatment.ttl" \
              "$R/ontology/tests/instances_units.ttl" \
              "$R/ontology/tests/instances_qualities.ttl" \
@@ -47,6 +50,7 @@ uv run "$R/support/audit.py" \
              "$R/ontology/shapes/treatment-shapes.ttl" \
              "$R/ontology/shapes/units-shapes.ttl" \
              "$R/ontology/shapes/compliance-shapes.ttl" \
+             "$R/ontology/shapes/time-shapes.ttl" \
   | tee "$R/ontology/tests/audit-report.md"
 
 echo "OK: all competency questions passed (see ontology/tests/audit-report.md)."

@@ -1,0 +1,10 @@
+# cq: "Does the stabilisation phase come out as preceding the evaluation phase, without that link being asserted directly?"
+# expect: ask true
+PREFIX obo: <http://purl.obolibrary.org/obo/>
+PREFIX wf:  <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# Only wf:PhaseStabilisation -> wf:PhaseWarmup and wf:PhaseWarmup ->
+# wf:PhaseEvaluation are asserted; this triple exists only if BFO's precedes
+# (obo:BFO_0000063) is materialized as transitive.
+ASK {
+  wf:PhaseStabilisation obo:BFO_0000063 wf:PhaseEvaluation .
+}

@@ -204,11 +204,8 @@ wf:AerationBasin a owl:Class ; rdfs:subClassOf wf:Bioreactor ;
     obo:IAO_0000115 "An aeration basin is a bioreactor to which oxygen is supplied, so that the conversions it hosts proceed aerobically."@en ;
     rdfs:comment "The biology and the oxygen transfer are separate processes happening in the same vessel, and a unit model needs a submodel for each. This is the class-level counterpart of the SHACL rule that an aerated unit's model must carry an interphase transfer law."@en .
 
-## Not disjoint with wf:AerationBasin. Simultaneous nitrification-denitrification
-## is a real operating mode, so a basin that is both aerated and denitrifying is
-## a plant and not a contradiction. Primitive rather than defined for the same
-## reason: an aerated basin with an anoxic zone should not be reclassified by a
-## reasoner on the strength of one enacts axiom.
+## Primitive rather than defined: a vessel is not to be reclassified as anoxic
+## by a reasoner on the strength of one enacts axiom.
 wf:AnoxicBasin a owl:Class ; rdfs:subClassOf wf:Bioreactor ;
     rdfs:subClassOf [ a owl:Restriction ; owl:onProperty wf:hasFunction ;
         owl:someValuesFrom wf:NutrientRemovalFunction ] ;
@@ -218,6 +215,11 @@ wf:AnoxicBasin a owl:Class ; rdfs:subClassOf wf:Bioreactor ;
     rdfs:label "Anoxic basin"@en ;
     obo:IAO_0000115 "An anoxic basin is a bioreactor in which nitrate rather than oxygen is the terminal electron acceptor, so that the nitrogen it receives is reduced to dinitrogen."@en ;
     rdfs:comment "Anoxia is stated through the process the vessel enacts, not as an absence: what makes the tank anoxic is that denitrification happens in it, and the vessel itself is built no differently from an aerated one running without its blowers."@en .
+
+## A tank supplied with oxygen is not one whose electron acceptor is nitrate.
+## The two are alternatives, so a vessel typed as both is a modelling error and
+## not a plant with an unusual operating mode.
+[] a owl:AllDisjointClasses ; owl:members ( wf:AerationBasin wf:AnoxicBasin ) .
 
 wf:ContactBasin a owl:Class ; rdfs:subClassOf wf:ProcessUnit ;
     rdfs:subClassOf [ a owl:Restriction ; owl:onProperty wf:hasFunction ;

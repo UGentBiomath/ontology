@@ -231,9 +231,10 @@ differ from it by up to 6% at identical flows.
   parameter symbols of those families, valued through the existing three tiers, so
   `wf:declaresSymbol` did not widen. `wf:Bioreactor` split out as the parent of
   `wf:AerationBasin`, with `wf:AnoxicBasin` axiomatized on a new
-  `wf:DenitrificationProcess` — anoxia is what the vessel *enacts*, not an absence, and the
-  two are deliberately **not disjoint** because simultaneous nitrification–denitrification is
-  a real operating mode. `wf:MixedLiquor` joins the stream-kind roster. One correction to the
+  `wf:DenitrificationProcess` — anoxia is what the vessel *enacts*, not an absence. The two
+  are **disjoint**, JD's call against the grilling: a tank is aerobic or anoxic, and one typed
+  as both is a modelling error rather than a plant running simultaneous
+  nitrification–denitrification. `wf:MixedLiquor` joins the stream-kind roster. One correction to the
   grilling, JD's: a boundary entity in the plant graph would obstruct simulating a subgroup of
   a plant, which is a design goal — so no boundary class was minted, and `wf:forcesModelPort`
   puts the cut on the **run configuration** instead. The plant graph is boundary-free by

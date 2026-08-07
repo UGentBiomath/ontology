@@ -44,3 +44,20 @@ artifact can bear nothing — the design died one fact too late.
 file for the axioms the stub omits — domain, range, disjointness — and treat
 what's missing as unknown, not as permission. Better: import the real thing
 when it's in profile (bfo-core was DL-clean all along) instead of stubbing.
+
+## Physical edge cases don't override the modeller's convention (2026-08-07)
+
+Proposed making `wf:AerationBasin` and `wf:AnoxicBasin` disjoint, then dropped
+the axiom during the grilling on the grounds that simultaneous
+nitrification–denitrification is a real operating mode. JD, after the ticket
+shipped: "a tank should be either aerobic *or* anoxic at any given time."
+
+The biology was right and the design was wrong. SND happens inside a floc; the
+class is about how a vessel is operated, and in a flowsheet that is a choice
+between two alternatives. An axiom that admits every physically observable case
+constrains nothing.
+
+**Rule:** when a real-world edge case argues against an axiom, say so once and
+still default to the domain convention — the constraint is what earns its keep,
+and JD is the one who knows which exceptions a model has to represent. Applies
+with double force when the edge case is one I raised rather than one he did.

@@ -244,6 +244,26 @@ differ from it by up to 6% at identical flows.
   ordinary case of one symbol standing for another.
   [[w9-executable-binding-domain]] now unblocked.
 
+- [Close the two quiet gates](w16-close-the-quiet-gates.md) — `validate.sh` now runs
+  `robot validate-profile --profile DL` after the reasoner, and the two checks are independent:
+  the mutation that reinstates the original 16-axiom defect leaves the ontology consistent and
+  out of profile at once. **One invocation, not a per-module loop** — ROBOT attributes each
+  violation to the module that *declares* the axiom and checks it against that module's own
+  imports, so `index.ttl` alone reports a `core/units.ttl` violation even though
+  `core/model.ttl` in the same closure declares the property. The loop is also worse: eighteen
+  invocations refetch the external imports and earn an HTTP 429 from w3.org, and a gate that
+  fails on the network is not a gate. `bridges/sewernet.ttl` gets its own invocation because
+  nothing imports it by design. `cq41` gains a fourth pattern for `qudt:hasQuantityKind` —
+  QUDT's own predicate, which `core/units.ttl` uses on all 18 native-unit declarations and
+  which the other three patterns skip — **scoped to `wf:` subjects**, because unscoped it
+  reports 45 unbacked kinds that are all QUDT's own assertions about vendored terms
+  (`unit:SEC` alone brings 14, the subset vendors one). Closing the subset under those was
+  rejected: it grows the snapshot to serve a guard. Three mutations verified — the missing
+  `wf:forConservative` stub, an undeclared property in the orphan bridge, and
+  `quantitykind:MassDensityRate` reinstated. One correction to the ticket: the QUDT subset's
+  generating query was never missing — `support/qudt-subset.rq` and `build-qudt-subset.sh` are
+  both present, and the file is in sync at 50 terms. Both gates green, 144 CQs.
+
 ## Not yet specified
 
 - **Pipeline architecture and stage contracts.** What stages turn a plant TTL into a run,
@@ -277,15 +297,6 @@ differ from it by up to 6% at identical flows.
   forced `wf:CODConversionRate` and its substance-neutral parent. Nitrogen-, TSS- and
   charge-basis rates still have no unit; each becomes real the moment a model family states a
   rate on that scale, which ASM1's ammonification row will be the first to do.
-- **The QUDT-IRI guard has a hole, and the vendored subset is generated from a query it had
-  drifted from.** `cq41` inspects `wf:` predicates and `wf:hasQuantityKind`, never
-  `qudt:hasQuantityKind` — which is how a fabricated `quantitykind:MassDensityRate` survived in
-  `core/units.ttl`. Both the fabrication and the drift are repaired, but widening the guard was
-  not attempted: it would flag further pre-existing references, and re-vendoring against today's
-  QUDT churns terms QUDT has since renamed. Worth a pass of its own.
-- **`validate.sh` does not run `robot validate-profile`.** The OWL 2 DL profile check was
-  failing on 16 axioms and no gate said so. Fixed at the source, but the gate still does not
-  cover it, so the next one will be just as quiet.
 - **Demo surface.** Notebook and/or interactive flowsheet with matrix drill-down. In scope,
   shape unknown until there is a pipeline to surface.
 - **`docs/imports_summary.md` is now stale.** Its 🟡 Drafted statuses point at dead drafts and

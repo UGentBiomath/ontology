@@ -182,17 +182,42 @@ wf:Digester a owl:Class ; rdfs:subClassOf wf:ProcessUnit ;
     rdfs:label "Digester"@en ;
     obo:IAO_0000115 "A digester is a process unit that stabilizes sludge by microbial degradation of its biodegradable organic content, anaerobically producing biogas or aerobically consuming oxygen."@en .
 
-wf:AerationBasin a owl:Class ; rdfs:subClassOf wf:ProcessUnit ;
+## The bioreactor branch. Every device below holds a suspended microbial
+## culture; they differ by what else happens in the same vessel, which is the
+## mechanism axis and not a second function. An unqualified wf:Bioreactor is a
+## vessel whose electron acceptor nobody has stated.
+
+wf:Bioreactor a owl:Class ; rdfs:subClassOf wf:ProcessUnit ;
     rdfs:subClassOf [ a owl:Restriction ; owl:onProperty wf:hasFunction ;
         owl:someValuesFrom wf:OrganicsRemovalFunction ] ;
     rdfs:subClassOf [ a owl:Restriction ; owl:onProperty wf:enacts ;
         owl:someValuesFrom wf:BiologicalConversionProcess ] ;
+    wf:applicability "wastewater" ;
+    rdfs:label "Bioreactor"@en ;
+    obo:IAO_0000115 "A bioreactor is a process unit that holds a suspended microbial culture in contact with a water stream so that its organic matter and nutrients are converted."@en .
+
+wf:AerationBasin a owl:Class ; rdfs:subClassOf wf:Bioreactor ;
     rdfs:subClassOf [ a owl:Restriction ; owl:onProperty wf:enacts ;
         owl:someValuesFrom wf:GasLiquidTransferProcess ] ;
     wf:applicability "wastewater" ;
     rdfs:label "Aeration basin"@en ;
-    obo:IAO_0000115 "An aeration basin is a process unit that holds a suspended microbial culture in contact with a wastewater stream while oxygen is supplied, so that organic matter and nutrients are converted."@en ;
-    rdfs:comment "Two enacts axioms, not one: the biology and the oxygen transfer are separate processes happening in the same vessel, and a unit model needs a submodel for each. This is the class-level counterpart of the SHACL rule that an aerated unit's model must carry an interphase transfer law."@en .
+    obo:IAO_0000115 "An aeration basin is a bioreactor to which oxygen is supplied, so that the conversions it hosts proceed aerobically."@en ;
+    rdfs:comment "The biology and the oxygen transfer are separate processes happening in the same vessel, and a unit model needs a submodel for each. This is the class-level counterpart of the SHACL rule that an aerated unit's model must carry an interphase transfer law."@en .
+
+## Not disjoint with wf:AerationBasin. Simultaneous nitrification-denitrification
+## is a real operating mode, so a basin that is both aerated and denitrifying is
+## a plant and not a contradiction. Primitive rather than defined for the same
+## reason: an aerated basin with an anoxic zone should not be reclassified by a
+## reasoner on the strength of one enacts axiom.
+wf:AnoxicBasin a owl:Class ; rdfs:subClassOf wf:Bioreactor ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty wf:hasFunction ;
+        owl:someValuesFrom wf:NutrientRemovalFunction ] ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty wf:enacts ;
+        owl:someValuesFrom wf:DenitrificationProcess ] ;
+    wf:applicability "wastewater" ;
+    rdfs:label "Anoxic basin"@en ;
+    obo:IAO_0000115 "An anoxic basin is a bioreactor in which nitrate rather than oxygen is the terminal electron acceptor, so that the nitrogen it receives is reduced to dinitrogen."@en ;
+    rdfs:comment "Anoxia is stated through the process the vessel enacts, not as an absence: what makes the tank anoxic is that denitrification happens in it, and the vessel itself is built no differently from an aerated one running without its blowers."@en .
 
 wf:ContactBasin a owl:Class ; rdfs:subClassOf wf:ProcessUnit ;
     rdfs:subClassOf [ a owl:Restriction ; owl:onProperty wf:hasFunction ;
@@ -387,9 +412,13 @@ wf:Backwash     a wf:StreamKind ; rdfs:label "Backwash"@en ;
     obo:IAO_0000115 "Backwash is the stream kind of the reverse-flow water used to clean a filter bed, and of the spent water it returns."@en .
 wf:Air          a wf:StreamKind ; rdfs:label "Air"@en ;
     obo:IAO_0000115 "Air is the stream kind of the gas supplied to an aerated unit or drawn through a stripping tower."@en .
+wf:MixedLiquor  a wf:StreamKind ; rdfs:label "Mixed liquor"@en ;
+    obo:IAO_0000115 "Mixed liquor is the stream kind of the suspension of water and microbial floc circulating inside a biological treatment train, before its solids have been separated."@en ;
+    rdfs:comment "Distinct from sludge, which is drawn from a separation unit and concentrated. The internal streams of an activated sludge train and its nitrate recycle carry this."@en .
 
 [] a owl:AllDifferent ; owl:distinctMembers
-   ( wf:Influent wf:Effluent wf:Sludge wf:Biogas wf:ChemicalDose wf:Backwash wf:Air ) .
+   ( wf:Influent wf:Effluent wf:Sludge wf:Biogas wf:ChemicalDose wf:Backwash wf:Air
+     wf:MixedLiquor ) .
 
 wf:hasMedium a owl:ObjectProperty, owl:FunctionalProperty ;
     rdfs:domain wf:Stream ; rdfs:range wf:StreamKind ;

@@ -212,6 +212,35 @@ differ from it by up to 6% at identical flows.
   Incidentally found a fabricated `quantitykind:MassDensityRate` shipped in `core/units.ttl`,
   a vendored QUDT subset that had drifted from the query generating it, and an OWL 2 DL profile
   check that had been failing on 16 axioms — all three repaired.
+
+- [Design the flowsheet-joins domain](w12-flowsheet-joins-domain.md) — `domain/flowsheet.ttl`
+  landed, and with it the four walls that were one hole. **A join is a process unit**: a mixer
+  bears a hydraulic function and enacts a hydraulic transport process, so it takes ports,
+  carries streams and is modelled like anything else — which is what dissolves the root wall,
+  because the flow-weighted mixing rule becomes its model's balance, `(Q_a C_a + Q_b C_b) /
+  (Q_a + Q_b)`, and every `wf:ModelInterface` stays one port to one port. `wf:VariableMapping`
+  is untouched. Joins are **binary at the model and unbounded in the world**: a junction with
+  three pipes is one mixer, but a three-way merge is two mixer models in series, exact rather
+  than approximate because flow-weighted mixing is associative — so the expression language
+  needed no indexed-sum binder. The two splitter families exist because a split is either
+  demand-driven (both branches pumped, inlet derived — BSM1's settler underflow) or
+  supply-driven (inlet from upstream, one branch set, other the remainder — reactor 5), and
+  since symbol typing is a property of the family, that is two families on one device class.
+  The flowsheet declares **flows and never fractions**; a ratio is a `wf:Division` over two
+  flow symbols for anyone who wants one. Q_int, Q_r and Q_w stop dangling as ordinary
+  parameter symbols of those families, valued through the existing three tiers, so
+  `wf:declaresSymbol` did not widen. `wf:Bioreactor` split out as the parent of
+  `wf:AerationBasin`, with `wf:AnoxicBasin` axiomatized on a new
+  `wf:DenitrificationProcess` — anoxia is what the vessel *enacts*, not an absence, and the
+  two are deliberately **not disjoint** because simultaneous nitrification–denitrification is
+  a real operating mode. `wf:MixedLiquor` joins the stream-kind roster. One correction to the
+  grilling, JD's: a boundary entity in the plant graph would obstruct simulating a subgroup of
+  a plant, which is a design goal — so no boundary class was minted, and `wf:forcesModelPort`
+  puts the cut on the **run configuration** instead. The plant graph is boundary-free by
+  construction and nothing in it marks a unit as first or last. Ten CQs (`cq136`–`cq145`),
+  seven shapes verified by mutation, both gates green. Incidentally narrowed `cq131`, whose
+  dangling-coefficient check was written against `wf:definedBy` unscoped and so also caught the
+  ordinary case of one symbol standing for another.
   [[w9-executable-binding-domain]] now unblocked.
 
 ## Not yet specified

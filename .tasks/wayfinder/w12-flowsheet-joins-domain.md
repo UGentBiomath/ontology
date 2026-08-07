@@ -1,8 +1,8 @@
 # Design the flowsheet-joins domain
 
 - **type:** `wayfinder:grilling`
-- **status:** open
-- **assignee:** _unclaimed_
+- **status:** closed
+- **assignee:** Claude (closed 2026-08-07)
 - **blocked by:** —
 - **map:** [[map]]
 

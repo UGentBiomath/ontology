@@ -1,0 +1,10 @@
+# cq: "Which of a plant's bioreactors are not aeration basins?"
+# expect: rows == 2
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# The anoxic compartments are asserted only as wf:AnoxicBasin; that they are
+# bioreactors at all is subsumption. A modeller asking "which tanks hold a
+# culture" gets the anoxic ones without anybody listing them twice.
+SELECT ?unit WHERE {
+  ?unit a wf:Bioreactor .
+  FILTER NOT EXISTS { ?unit a wf:AerationBasin }
+}

@@ -1,0 +1,10 @@
+# cq: "Which symbols does a mixer's flow-weighted mixing rule depend on?"
+# expect: rows == 4
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# (Q_a C_a + Q_b C_b) / (Q_a + Q_b) is four levels of tree, and no symbol in it
+# is an operand of the root. wf:operand rides transitive wf:hasPart, so the
+# whole dependency set falls out of one triple pattern.
+SELECT DISTINCT ?symbol WHERE {
+  wf:mix_flowWeightedMean wf:hasPart ?symbol .
+  ?symbol a wf:SymbolDeclaration .
+}

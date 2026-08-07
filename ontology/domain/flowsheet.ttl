@@ -1,0 +1,92 @@
+@prefix obo:  <http://purl.obolibrary.org/obo/> .
+@prefix dc:   <http://purl.org/dc/terms/> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#> .
+
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology/domain/flowsheet.ttl>
+    a owl:Ontology ;
+    owl:imports <https://ugentbiomath.github.io/WaterFRAME/ontology/domain/treatment.ttl> ;
+    owl:imports <https://ugentbiomath.github.io/WaterFRAME/ontology/core/time.ttl> ;
+    dc:title "waterFRAME: Flowsheet module"@en ;
+    dc:creator "Jean-David Therrien" ;
+    rdfs:comment """Where streams meet, where they divide, and where a train is fed from outside it.
+
+A join is a process unit. It bears a hydraulic function and enacts a hydraulic transport process, so it takes ports, carries streams and is modelled like any other unit — the mixing rule is its model's balance rather than a special property of a connection. That is what a merge needed: three streams landing on one inlet with nothing saying they sum is a flowsheet with a hole in it, while three streams landing on a mixer is a unit with an equation.
+
+The plant graph has no boundary. A forcing is held by a run configuration, not by the plant, and states which model inlet port it plugs into — so a run cuts the flowsheet wherever it likes and the same plant serves a whole-train run and a three-reactor one without being rewritten. Nothing here marks a unit as the first or the last."""@en .
+
+## Metadata vocabulary used in this file's own header. OWL 2 DL wants every
+## annotation property declared inside the closure that uses it, and a module
+## is its own closure when read standalone — so each declares its own.
+dc:title a owl:AnnotationProperty .
+dc:creator a owl:AnnotationProperty .
+
+obo:IAO_0000115 a owl:AnnotationProperty ; rdfs:label "definition"@en ;
+    rdfs:isDefinedBy <http://purl.obolibrary.org/obo/iao.owl> .
+
+## ─────────────────────────────────────────────────────────────────────────
+## 1. The function a join bears
+##
+## wf:TreatmentFunction was the only function in the ontology, and a mixer
+## treats nothing: it targets no constituent and improves no stream. The
+## objective axis needs a second branch for the units that move water about
+## rather than clean it.
+## ─────────────────────────────────────────────────────────────────────────
+
+wf:HydraulicFunction
+    a owl:Class ;
+    rdfs:subClassOf wf:Function ;
+    rdfs:label "Hydraulic function"@en ;
+    obo:IAO_0000115 "A hydraulic function is a function borne by a process unit, whose realization is the routing of water between the units of a train without change to its composition."@en .
+
+## ─────────────────────────────────────────────────────────────────────────
+## 2. Joins
+##
+## Both are devices on the world side and say nothing about arity: a junction
+## chamber with three pipes into it is one mixer. How many streams one model
+## may take is a property of the model family, and the shapes enforce it there.
+## ─────────────────────────────────────────────────────────────────────────
+
+wf:Mixer a owl:Class ; rdfs:subClassOf wf:ProcessUnit ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty wf:hasFunction ;
+        owl:someValuesFrom wf:HydraulicFunction ] ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty wf:enacts ;
+        owl:someValuesFrom wf:HydraulicTransportProcess ] ;
+    rdfs:label "Mixer"@en ;
+    obo:IAO_0000115 "A mixer is a process unit at which two or more streams combine into one, whose composition is theirs averaged in proportion to their flows."@en .
+
+wf:Splitter a owl:Class ; rdfs:subClassOf wf:ProcessUnit ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty wf:hasFunction ;
+        owl:someValuesFrom wf:HydraulicFunction ] ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty wf:enacts ;
+        owl:someValuesFrom wf:HydraulicTransportProcess ] ;
+    rdfs:label "Splitter"@en ;
+    obo:IAO_0000115 "A splitter is a process unit at which one stream divides into two or more, each carrying the composition of the stream it came from."@en ;
+    rdfs:comment "Composition is unchanged on every branch, which is what distinguishes a splitter from a separation unit: a clarifier also has one inlet and two outlets, but it concentrates."@en .
+
+[] a owl:AllDisjointClasses ; owl:members ( wf:Mixer wf:Splitter ) .
+
+## ─────────────────────────────────────────────────────────────────────────
+## 3. The supply edge
+##
+## Where a forcing plugs in. core/time.ttl says what a forcing is and
+## core/simulation.ttl hangs it off the run configuration; this is the third
+## side, and it names a model port rather than a physical one because what a
+## forcing has to supply is symbols.
+##
+## Not functional. One measured profile can drive two ports of a train fed from
+## a common header, and forcing two ports from one file should not require two
+## individuals differing in nothing.
+## ─────────────────────────────────────────────────────────────────────────
+
+wf:forcesModelPort
+    a owl:ObjectProperty ;
+    rdfs:domain wf:Forcing ;
+    rdfs:range wf:ModelInletPort ;
+    rdfs:label "forces model port"@en ;
+    obo:IAO_0000115 "Forces model port relates a forcing to the model inlet port whose variables it supplies, standing where an upstream model's outlet port would."@en ;
+    rdfs:comment "The cut, and the only statement of one. A forcing belongs to a run configuration, so which ports are a run's boundary is a fact about that run and never about the plant — the same plant is simulated whole or in part with nothing in it changed."@en .

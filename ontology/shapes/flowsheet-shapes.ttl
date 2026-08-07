@@ -1,0 +1,200 @@
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix sh:   <http://www.w3.org/ns/shacl#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix qudt: <http://qudt.org/schema/qudt/> .
+@prefix quantitykind: <http://qudt.org/vocab/quantitykind/> .
+@prefix wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#> .
+
+## Constraints on the joins of a flowsheet and on where a run cuts it.
+##
+## The split between the two arities is the point of this file. A junction with
+## three pipes into it is one device and is fine; a model that claims to mix
+## three streams with a two-inlet balance is wrong, because the third inlet is
+## read by nothing. So the world side is checked for being wired sensibly and
+## the model side is checked for arity, and neither check is imposed on the
+## other's subject.
+
+## ---------------------------------------------------------------------------
+## 1. World-side wiring. A mixer takes several streams and emits one; a
+##    splitter is the same relation reversed. Catches a join wired backwards,
+##    which is otherwise a silent error — both are ports on a process unit and
+##    nothing else distinguishes them.
+## ---------------------------------------------------------------------------
+
+wf:MixerWiringShape
+    a sh:NodeShape ;
+    sh:targetClass wf:Mixer ;
+    rdfs:label "Mixer wiring shape"@en ;
+    sh:property [
+        sh:path wf:hasPort ;
+        sh:qualifiedValueShape [ sh:class wf:InletPort ] ;
+        sh:qualifiedMinCount 2 ;
+        sh:message "A mixer takes at least two inlet ports; with one it is a pipe." ] ;
+    sh:property [
+        sh:path wf:hasPort ;
+        sh:qualifiedValueShape [ sh:class wf:OutletPort ] ;
+        sh:qualifiedMinCount 1 ;
+        sh:qualifiedMaxCount 1 ;
+        sh:message "A mixer emits exactly one stream; a unit that both combines and divides is a mixer followed by a splitter." ] .
+
+wf:SplitterWiringShape
+    a sh:NodeShape ;
+    sh:targetClass wf:Splitter ;
+    rdfs:label "Splitter wiring shape"@en ;
+    sh:property [
+        sh:path wf:hasPort ;
+        sh:qualifiedValueShape [ sh:class wf:OutletPort ] ;
+        sh:qualifiedMinCount 2 ;
+        sh:message "A splitter emits at least two outlet ports; with one it is a pipe." ] ;
+    sh:property [
+        sh:path wf:hasPort ;
+        sh:qualifiedValueShape [ sh:class wf:InletPort ] ;
+        sh:qualifiedMinCount 1 ;
+        sh:qualifiedMaxCount 1 ;
+        sh:message "A splitter takes exactly one stream; a unit that both combines and divides is a mixer followed by a splitter." ] .
+
+## ---------------------------------------------------------------------------
+## 2. Model-side arity. The join families are binary, so a merge of three
+##    streams is two mixer models in series — exact rather than approximate,
+##    because flow-weighted mixing is associative. A model carrying a third
+##    inlet port has a stream nothing reads.
+## ---------------------------------------------------------------------------
+
+wf:MixerModelArityShape
+    a sh:NodeShape ;
+    sh:target [ a sh:SPARQLTarget ;
+        sh:select """
+            SELECT ?this WHERE {
+              ?this wf:conformsTo wf:FlowMixer .
+            }""" ] ;
+    rdfs:label "Mixer model arity shape"@en ;
+    sh:property [
+        sh:path wf:hasModelPort ;
+        sh:qualifiedValueShape [ sh:class wf:ModelInletPort ] ;
+        sh:qualifiedMinCount 2 ;
+        sh:qualifiedMaxCount 2 ;
+        sh:message "A flow mixer model takes exactly two model inlet ports; a three-way merge is two of them in series." ] .
+
+wf:SplitterModelArityShape
+    a sh:NodeShape ;
+    sh:target [ a sh:SPARQLTarget ;
+        sh:select """
+            SELECT ?this WHERE {
+              { ?this wf:conformsTo wf:FlowSplitter }
+              UNION
+              { ?this wf:conformsTo wf:DrawoffSplitter }
+            }""" ] ;
+    rdfs:label "Splitter model arity shape"@en ;
+    sh:property [
+        sh:path wf:hasModelPort ;
+        sh:qualifiedValueShape [ sh:class wf:ModelOutletPort ] ;
+        sh:qualifiedMinCount 2 ;
+        sh:qualifiedMaxCount 2 ;
+        sh:message "A splitter model emits exactly two model outlet ports; a three-way split is two of them in series." ] ;
+    sh:property [
+        sh:path wf:hasModelPort ;
+        sh:qualifiedValueShape [ sh:class wf:ModelInletPort ] ;
+        sh:qualifiedMinCount 1 ;
+        sh:qualifiedMaxCount 1 ;
+        sh:message "A splitter model takes exactly one model inlet port." ] .
+
+## ---------------------------------------------------------------------------
+## 3. Which branch flows are supplied. The two splitter families exist because
+##    a split is either demand-driven or supply-driven, and the difference is
+##    which flows are given. A model that gets this wrong is not detectably
+##    wrong anywhere else: it solves, and it solves for the wrong variable.
+##
+##    A branch's flow is found by quantity kind rather than by a marker
+##    property — the symbol already carries a unit, and a second way of saying
+##    "this one is the flow" could only agree or contradict.
+## ---------------------------------------------------------------------------
+
+wf:DrawoffSplitterSupplyShape
+    a sh:NodeShape ;
+    sh:target [ a sh:SPARQLTarget ;
+        sh:select """
+            SELECT ?this WHERE {
+              ?this wf:conformsTo wf:DrawoffSplitter .
+            }""" ] ;
+    rdfs:label "Drawoff splitter supply shape"@en ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "Drawoff splitter model {$this} derives the flow of branch {?port} rather than being supplied it; a drawoff sets every branch and lets the inlet follow." ;
+        sh:prefixes wf: ;
+        sh:select """
+            SELECT $this ?port WHERE {
+              $this wf:hasModelPort ?port .
+              ?port a wf:ModelOutletPort ;
+                    wf:portVariable ?variable .
+              ?variable wf:declaredAs ?symbol .
+              ?symbol wf:hasUnit ?unit .
+              ?unit qudt:hasQuantityKind quantitykind:VolumeFlowRate .
+              FILTER NOT EXISTS { ?symbol a wf:ParameterSymbol }
+            }
+        """ ;
+    ] .
+
+wf:FlowSplitterRemainderShape
+    a sh:NodeShape ;
+    sh:target [ a sh:SPARQLTarget ;
+        sh:select """
+            SELECT ?this WHERE {
+              ?this wf:conformsTo wf:FlowSplitter .
+            }""" ] ;
+    rdfs:label "Flow splitter remainder shape"@en ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "Flow splitter model {$this} is supplied both branch flows ({?portA} and {?portB}), which over-determines it against its inlet; one branch must be the remainder." ;
+        sh:prefixes wf: ;
+        sh:select """
+            SELECT $this ?portA ?portB WHERE {
+              $this wf:hasModelPort ?portA, ?portB .
+              FILTER ( STR(?portA) < STR(?portB) )
+              ?portA a wf:ModelOutletPort ; wf:portVariable ?variableA .
+              ?portB a wf:ModelOutletPort ; wf:portVariable ?variableB .
+              ?variableA wf:declaredAs ?symbolA .
+              ?variableB wf:declaredAs ?symbolB .
+              ?symbolA wf:hasUnit ?unitA . ?unitA qudt:hasQuantityKind quantitykind:VolumeFlowRate .
+              ?symbolB wf:hasUnit ?unitB . ?unitB qudt:hasQuantityKind quantitykind:VolumeFlowRate .
+              ?symbolA a wf:ParameterSymbol .
+              ?symbolB a wf:ParameterSymbol .
+            }
+        """ ;
+    ] .
+
+## ---------------------------------------------------------------------------
+## 4. Forcing completeness. A forcing stands where an upstream model's outlet
+##    port would, so it owes the downstream inlet every symbol that port
+##    exposes. A missing column is the failure this catches: the run starts,
+##    the variable holds whatever the integrator last left in it, and the
+##    trajectory is wrong from the first step with nothing reporting it.
+## ---------------------------------------------------------------------------
+
+wf:ForcingCompletenessShape
+    a sh:NodeShape ;
+    sh:targetClass wf:Forcing ;
+    rdfs:label "Forcing completeness shape"@en ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "Forcing {$this} drives port {?port} but supplies no column for symbol {?symbol}, which that port exposes." ;
+        sh:prefixes wf: ;
+        sh:select """
+            SELECT $this ?port ?symbol WHERE {
+              $this wf:forcesModelPort ?port .
+              ?port wf:portVariable ?variable .
+              ?variable wf:declaredAs ?symbol .
+              FILTER NOT EXISTS {
+                $this wf:hasColumn ?column .
+                ?column wf:columnTarget ?symbol .
+              }
+            }
+        """ ;
+    ] .
+
+## sh:prefixes above points at the wf: namespace IRI; declare it as an ontology
+## carrying the prefix map SHACL-SPARQL needs to expand the queries.
+wf: a owl:Ontology ;
+    sh:declare [ sh:prefix "wf" ;  sh:namespace "https://ugentbiomath.github.io/WaterFRAME/ontology#"^^xsd:anyURI ] ;
+    sh:declare [ sh:prefix "qudt" ; sh:namespace "http://qudt.org/schema/qudt/"^^xsd:anyURI ] ;
+    sh:declare [ sh:prefix "quantitykind" ; sh:namespace "http://qudt.org/vocab/quantitykind/"^^xsd:anyURI ] .

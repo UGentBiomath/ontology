@@ -1,0 +1,11 @@
+# cq: "What process does each mixer of a train enact?"
+# expect: rows == 2
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# No wf:enacts is asserted anywhere in the flowsheet ABox. Each mixer bears a
+# hydraulic function, that function is realized in a process, and the property
+# chain wf:enacts ⊒ wf:hasFunction ∘ realized-in closes the gap.
+SELECT ?unit ?process WHERE {
+  ?unit a wf:Mixer ;
+        wf:enacts ?process .
+  ?process a wf:HydraulicTransportProcess .
+}

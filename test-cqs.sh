@@ -34,6 +34,7 @@ uv run "$R/support/audit.py" \
              "$R/ontology/domain/treatment.ttl" \
              "$R/ontology/domain/qualities.ttl" \
              "$R/ontology/domain/compliance.ttl" \
+             "$R/ontology/domain/flowsheet.ttl" \
   --data     "$R/ontology/tests/instances.ttl" \
              "$R/ontology/tests/instances_process.ttl" \
              "$R/ontology/tests/instances_observation.ttl" \
@@ -48,6 +49,7 @@ uv run "$R/support/audit.py" \
              "$R/ontology/tests/instances_units.ttl" \
              "$R/ontology/tests/instances_qualities.ttl" \
              "$R/ontology/tests/instances_compliance.ttl" \
+             "$R/ontology/tests/instances_flowsheet.ttl" \
              "$R/ontology/imports/qudt-units-subset.ttl" \
   --queries  "$R/ontology/tests/" \
   --shapes   "$R/ontology/shapes/model-shapes.ttl" \
@@ -59,6 +61,7 @@ uv run "$R/support/audit.py" \
              "$R/ontology/shapes/compliance-shapes.ttl" \
              "$R/ontology/shapes/time-shapes.ttl" \
              "$R/ontology/shapes/simulation-shapes.ttl" \
+             "$R/ontology/shapes/flowsheet-shapes.ttl" \
   | tee "$R/ontology/tests/audit-report.md"
 
 # Dimensional soundness is arithmetic over dimension and substance exponents,
@@ -70,6 +73,7 @@ uv run "$R/support/dimcheck.py" \
   "$R/ontology/imports/qudt-units-subset.ttl" \
   "$R/ontology/tests/instances_model.ttl" \
   "$R/ontology/tests/instances_expression.ttl" \
+  "$R/ontology/tests/instances_flowsheet.ttl" \
   | tee -a "$R/ontology/tests/audit-report.md"
 
 # Continuity is arithmetic over evaluated expressions — a cell is -1/Y_H, not a

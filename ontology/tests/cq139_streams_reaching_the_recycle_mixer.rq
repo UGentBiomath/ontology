@@ -1,0 +1,12 @@
+# cq: "Which streams reach the internal-recycle mixer, directly or through the mixer upstream of it?"
+# expect: rows == 3
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# The three-way merge feeding reactor 1, walked as the two binary mixers it
+# actually is. The ABox asserts wf:hasInletPort and wf:hasOutletPort; the walk
+# is written against their common parent wf:hasPort, which only the subproperty
+# closure supplies.
+SELECT DISTINCT ?stream WHERE {
+  ?stream wf:hasTargetPort ?port .
+  ?unit wf:hasPort ?port .
+  ?unit ( wf:hasPort / ^wf:hasSourcePort / wf:hasTargetPort / ^wf:hasPort )* wf:bsm1_intMixer .
+}

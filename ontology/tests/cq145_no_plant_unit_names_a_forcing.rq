@@ -1,0 +1,11 @@
+# cq: "Does any process unit in the plant graph name the forcing that drives it?"
+# expect: ask false
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# The plant graph is boundary-free. If a unit could point at a forcing, the
+# extent of a simulation would be a property of the plant, and simulating part
+# of a train would mean editing it.
+ASK {
+  ?unit a wf:ProcessUnit .
+  ?unit ?relation ?forcing .
+  ?forcing a wf:Forcing .
+}

@@ -1,0 +1,10 @@
+# cq: "Which model inlet ports does a run configuration supply from outside the flowsheet?"
+# expect: rows == 1
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# The cut is a fact about the run. Asking the same question of a second
+# configuration, forcing a port further down the train, returns that port
+# instead, with nothing in the plant graph rewritten.
+SELECT ?port WHERE {
+  wf:bsm1_dryOpenLoopConfiguration wf:hasForcing ?forcing .
+  ?forcing wf:forcesModelPort ?port .
+}

@@ -431,6 +431,29 @@ wf:TwoFilmTransfer a wf:ModelFamily ;
     dc:date "1923" ;
     dc:source "The two-film theory of gas absorption, Chemical and Metallurgical Engineering 29, 146–148." .
 
+## The flowsheet's joins. Each is binary: flow-weighted mixing is associative,
+## so a three-way merge is two mixers in series and the result is exact rather
+## than approximate. Fixed arity is what keeps the balance one tree over a fixed
+## symbol roster, the same factoring every other family here uses.
+
+wf:FlowMixer a wf:ModelFamily ;
+    rdfs:label "Flow mixer"@en ;
+    obo:IAO_0000115 "Flow mixer is the model family that combines two streams into one, summing their flows and averaging their compositions in proportion to those flows."@en .
+
+## The two splitters differ in what is supplied and what is computed, which is a
+## property of the symbol and therefore of the family. A pumped drawoff sets
+## every branch and leaves the inlet to follow; a split off a gravity main takes
+## the inlet from upstream and leaves one branch as the remainder.
+
+wf:FlowSplitter a wf:ModelFamily ;
+    rdfs:label "Flow splitter"@en ;
+    obo:IAO_0000115 "Flow splitter is the model family that divides one stream into two of unchanged composition, where the inlet flow and one branch flow are supplied and the other branch is their difference."@en .
+
+wf:DrawoffSplitter a wf:ModelFamily ;
+    rdfs:label "Drawoff splitter"@en ;
+    obo:IAO_0000115 "Drawoff splitter is the model family that divides one stream into two of unchanged composition, where both branch flows are supplied and the inlet flow is their sum."@en ;
+    rdfs:comment "BSM1's settler underflow is the case: the return and wastage pumps each set a flow, and what the settler must pass down is whatever those two take."@en .
+
 wf:Takacs1991 a wf:ModelFamily ;
     rdfs:label "Takács 1991"@en ;
     obo:IAO_0000115 "Takács 1991 is the model family that resolves a secondary settler over depth into layers, each balancing solids against a double-exponential settling flux."@en ;

@@ -1,0 +1,498 @@
+@prefix obo:  <http://purl.obolibrary.org/obo/> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix qudt: <http://qudt.org/schema/qudt/> .
+@prefix unit: <http://qudt.org/vocab/unit/> .
+@prefix quantitykind: <http://qudt.org/vocab/quantitykind/> .
+@prefix wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#> .
+
+## Test instances for domain/flowsheet.ttl.
+##
+## BSM1's own joins, with its own numbers: the three-way merge feeding reactor 1
+## as two mixers in series, the internal-recycle split off reactor 5, and the
+## pumped division of the settler underflow into return and wastage. Nothing
+## here is invented — the flows are the benchmark's (data/bsm1/parameters.json)
+## and the topology is the one its figure draws.
+##
+## The five reactors appear only as far as the bioreactor branch needs them:
+## they carry no model, because an aeration basin that carries one owes an
+## interphase transfer law and this file is not about aeration.
+
+## ---------------------------------------------------------------------------
+## 1. The join families
+##
+## Three families, each binary. Their symbols are generic in the transported
+## component for the same reason the CSTR's are: a mixing rule is the same
+## arithmetic whatever is being mixed, and which component a variable stands for
+## is fixed when the join model is bound to a biokinetic one.
+## ---------------------------------------------------------------------------
+
+wf:FlowMixer wf:declaresSymbol
+    wf:MIX_Q_a, wf:MIX_Q_b, wf:MIX_C_a, wf:MIX_C_b, wf:MIX_Q_out, wf:MIX_C_out .
+
+wf:MIX_Q_a a wf:ParameterSymbol ;
+    rdfs:label "Q_a"@en ;
+    obo:IAO_0000115 "Q_a is the parameter symbol of the flow mixer family standing for the volumetric flow of the first stream entering a mixer."@en ;
+    wf:hasUnit unit:M3-PER-DAY .
+
+wf:MIX_Q_b a wf:ParameterSymbol ;
+    rdfs:label "Q_b"@en ;
+    obo:IAO_0000115 "Q_b is the parameter symbol of the flow mixer family standing for the volumetric flow of the second stream entering a mixer."@en ;
+    wf:hasUnit unit:M3-PER-DAY .
+
+wf:MIX_C_a a wf:ParameterSymbol ;
+    rdfs:label "C_a"@en ;
+    obo:IAO_0000115 "C_a is the parameter symbol of the flow mixer family standing for the concentration of the transported component in the first stream entering a mixer."@en ;
+    wf:hasUnit unit:GM-PER-M3 .
+
+wf:MIX_C_b a wf:ParameterSymbol ;
+    rdfs:label "C_b"@en ;
+    obo:IAO_0000115 "C_b is the parameter symbol of the flow mixer family standing for the concentration of the transported component in the second stream entering a mixer."@en ;
+    wf:hasUnit unit:GM-PER-M3 .
+
+wf:MIX_Q_out a wf:DerivedSymbol ;
+    rdfs:label "Q_out"@en ;
+    obo:IAO_0000115 "Q_out is the derived symbol of the flow mixer family standing for the volumetric flow of the combined stream leaving a mixer."@en ;
+    wf:hasUnit unit:M3-PER-DAY ;
+    wf:definedBy wf:mix_flowSum .
+
+wf:MIX_C_out a wf:DerivedSymbol ;
+    rdfs:label "C_out"@en ;
+    obo:IAO_0000115 "C_out is the derived symbol of the flow mixer family standing for the concentration of the transported component in the combined stream leaving a mixer."@en ;
+    wf:hasUnit unit:GM-PER-M3 ;
+    wf:definedBy wf:mix_flowWeightedMean .
+
+## Q_out = Q_a + Q_b
+wf:mix_flowSum a wf:Expression, wf:MassBalanceLaw ;
+    rdfs:label "Q_a + Q_b"@en ;
+    wf:hasOperator wf:Addition ;
+    wf:operand wf:MIX_Q_a, wf:MIX_Q_b .
+
+## C_out = (Q_a C_a + Q_b C_b) / (Q_a + Q_b)
+##
+## The root wall of the flowsheet, and the whole reason a merge needed a unit: a
+## constant coefficient is only the degenerate case of this, holding when the
+## two flows never change relative to each other. In BSM1 one of them arrives
+## from a file and another is written by a controller.
+wf:mix_flowWeightedMean a wf:Expression, wf:MassBalanceLaw ;
+    rdfs:label "(Q_a C_a + Q_b C_b) / (Q_a + Q_b)"@en ;
+    wf:hasOperator wf:Division ;
+    wf:leftOperand wf:mix_loadSum ;
+    wf:rightOperand wf:mix_flowSumDenominator .
+
+wf:mix_loadSum a wf:Expression ;
+    rdfs:label "Q_a C_a + Q_b C_b"@en ;
+    wf:hasOperator wf:Addition ;
+    wf:operand wf:mix_loadA, wf:mix_loadB .
+
+wf:mix_loadA a wf:Expression ;
+    rdfs:label "Q_a C_a"@en ;
+    wf:hasOperator wf:Multiplication ;
+    wf:operand wf:MIX_Q_a, wf:MIX_C_a .
+
+wf:mix_loadB a wf:Expression ;
+    rdfs:label "Q_b C_b"@en ;
+    wf:hasOperator wf:Multiplication ;
+    wf:operand wf:MIX_Q_b, wf:MIX_C_b .
+
+## Written out a second time rather than pointing at wf:mix_flowSum: an operand
+## is a part, and parthood of a tree is what the dependency closure walks, so a
+## node reused in two places would make one tree a part of the other.
+wf:mix_flowSumDenominator a wf:Expression ;
+    rdfs:label "Q_a + Q_b"@en ;
+    wf:hasOperator wf:Addition ;
+    wf:operand wf:MIX_Q_a, wf:MIX_Q_b .
+
+## ---------------------------------------------------------------------------
+## The supply-driven splitter: the inlet arrives from upstream, one branch is
+## drawn at a set flow, and the other takes what is left.
+## ---------------------------------------------------------------------------
+
+wf:FlowSplitter wf:declaresSymbol
+    wf:SPL_Q_in, wf:SPL_Q_branch, wf:SPL_Q_remainder, wf:SPL_C,
+    wf:SPL_C_branch, wf:SPL_C_remainder .
+
+wf:SPL_Q_in a wf:ParameterSymbol ;
+    rdfs:label "Q_in"@en ;
+    obo:IAO_0000115 "Q_in is the parameter symbol of the flow splitter family standing for the volumetric flow of the stream entering a splitter."@en ;
+    wf:hasUnit unit:M3-PER-DAY .
+
+wf:SPL_Q_branch a wf:ParameterSymbol ;
+    rdfs:label "Q_branch"@en ;
+    obo:IAO_0000115 "Q_branch is the parameter symbol of the flow splitter family standing for the volumetric flow drawn off into the set branch."@en ;
+    wf:hasUnit unit:M3-PER-DAY .
+
+wf:SPL_Q_remainder a wf:DerivedSymbol ;
+    rdfs:label "Q_remainder"@en ;
+    obo:IAO_0000115 "Q_remainder is the derived symbol of the flow splitter family standing for the volumetric flow left to the unset branch."@en ;
+    wf:hasUnit unit:M3-PER-DAY ;
+    wf:definedBy wf:spl_remainder .
+
+wf:SPL_C a wf:ParameterSymbol ;
+    rdfs:label "C"@en ;
+    obo:IAO_0000115 "C is the parameter symbol of the flow splitter family standing for the concentration of the transported component in the stream entering a splitter."@en ;
+    wf:hasUnit unit:GM-PER-M3 .
+
+## Both branches carry the inlet composition unchanged, which is what makes a
+## splitter a splitter rather than a separation unit. Stated with wf:definedBy
+## naming the symbol directly — a definition that is one symbol needs no
+## expression wrapped around it.
+wf:SPL_C_branch a wf:DerivedSymbol ;
+    rdfs:label "C_branch"@en ;
+    obo:IAO_0000115 "C_branch is the derived symbol of the flow splitter family standing for the concentration of the transported component in the set branch."@en ;
+    wf:hasUnit unit:GM-PER-M3 ;
+    wf:definedBy wf:SPL_C .
+
+wf:SPL_C_remainder a wf:DerivedSymbol ;
+    rdfs:label "C_remainder"@en ;
+    obo:IAO_0000115 "C_remainder is the derived symbol of the flow splitter family standing for the concentration of the transported component in the unset branch."@en ;
+    wf:hasUnit unit:GM-PER-M3 ;
+    wf:definedBy wf:SPL_C .
+
+wf:spl_remainder a wf:Expression, wf:MassBalanceLaw ;
+    rdfs:label "Q_in - Q_branch"@en ;
+    wf:hasOperator wf:Subtraction ;
+    wf:leftOperand wf:SPL_Q_in ;
+    wf:rightOperand wf:SPL_Q_branch .
+
+## ---------------------------------------------------------------------------
+## The demand-driven splitter: both branches are pumped, and the inlet is
+## whatever those pumps between them take.
+## ---------------------------------------------------------------------------
+
+wf:DrawoffSplitter wf:declaresSymbol
+    wf:DRW_Q_a, wf:DRW_Q_b, wf:DRW_Q_in, wf:DRW_C, wf:DRW_C_a, wf:DRW_C_b .
+
+wf:DRW_Q_a a wf:ParameterSymbol ;
+    rdfs:label "Q_a"@en ;
+    obo:IAO_0000115 "Q_a is the parameter symbol of the drawoff splitter family standing for the volumetric flow pumped into the first branch."@en ;
+    wf:hasUnit unit:M3-PER-DAY .
+
+wf:DRW_Q_b a wf:ParameterSymbol ;
+    rdfs:label "Q_b"@en ;
+    obo:IAO_0000115 "Q_b is the parameter symbol of the drawoff splitter family standing for the volumetric flow pumped into the second branch."@en ;
+    wf:hasUnit unit:M3-PER-DAY .
+
+wf:DRW_Q_in a wf:DerivedSymbol ;
+    rdfs:label "Q_in"@en ;
+    obo:IAO_0000115 "Q_in is the derived symbol of the drawoff splitter family standing for the volumetric flow the branches together draw from upstream."@en ;
+    wf:hasUnit unit:M3-PER-DAY ;
+    wf:definedBy wf:drw_inletSum .
+
+wf:DRW_C a wf:ParameterSymbol ;
+    rdfs:label "C"@en ;
+    obo:IAO_0000115 "C is the parameter symbol of the drawoff splitter family standing for the concentration of the transported component in the stream entering a drawoff splitter."@en ;
+    wf:hasUnit unit:GM-PER-M3 .
+
+wf:DRW_C_a a wf:DerivedSymbol ;
+    rdfs:label "C_a"@en ;
+    obo:IAO_0000115 "C_a is the derived symbol of the drawoff splitter family standing for the concentration of the transported component in the first branch."@en ;
+    wf:hasUnit unit:GM-PER-M3 ;
+    wf:definedBy wf:DRW_C .
+
+wf:DRW_C_b a wf:DerivedSymbol ;
+    rdfs:label "C_b"@en ;
+    obo:IAO_0000115 "C_b is the derived symbol of the drawoff splitter family standing for the concentration of the transported component in the second branch."@en ;
+    wf:hasUnit unit:GM-PER-M3 ;
+    wf:definedBy wf:DRW_C .
+
+wf:drw_inletSum a wf:Expression, wf:MassBalanceLaw ;
+    rdfs:label "Q_a + Q_b"@en ;
+    wf:hasOperator wf:Addition ;
+    wf:operand wf:DRW_Q_a, wf:DRW_Q_b .
+
+## ---------------------------------------------------------------------------
+## 2. BSM1's units
+##
+## Two anoxic compartments, three aerated, one settler, and the four joins that
+## wire them. Reactors 1 and 2 are the wall this module closed: before the
+## bioreactor branch existed they were bare process units and the two of them
+## were not a kind.
+## ---------------------------------------------------------------------------
+
+wf:bsm1_r1 a wf:AnoxicBasin ; rdfs:label "BSM1 reactor 1"@en .
+wf:bsm1_r2 a wf:AnoxicBasin ; rdfs:label "BSM1 reactor 2"@en .
+wf:bsm1_r3 a wf:AerationBasin ; rdfs:label "BSM1 reactor 3"@en .
+wf:bsm1_r4 a wf:AerationBasin ; rdfs:label "BSM1 reactor 4"@en .
+wf:bsm1_r5 a wf:AerationBasin ; rdfs:label "BSM1 reactor 5"@en .
+wf:bsm1_settler a wf:Clarifier ; rdfs:label "BSM1 secondary settler"@en .
+
+## The three-way merge, as two mixers. Flow-weighted mixing is associative, so
+## combining the influent with the return sludge and then combining that with
+## the internal recycle gives the same composition as one three-way rule would.
+wf:bsm1_rasMixer a wf:Mixer ;
+    rdfs:label "BSM1 influent/return-sludge mixer"@en ;
+    wf:hasFunction wf:bsm1_rasMixer_routing ;
+    wf:hasInletPort wf:bsm1_rasMixer_inInfluent, wf:bsm1_rasMixer_inRas ;
+    wf:hasOutletPort wf:bsm1_rasMixer_out .
+
+wf:bsm1_intMixer a wf:Mixer ;
+    rdfs:label "BSM1 internal-recycle mixer"@en ;
+    wf:hasFunction wf:bsm1_intMixer_routing ;
+    wf:hasInletPort wf:bsm1_intMixer_inCombined, wf:bsm1_intMixer_inRecycle ;
+    wf:hasOutletPort wf:bsm1_intMixer_out .
+
+wf:bsm1_r5Splitter a wf:Splitter ;
+    rdfs:label "BSM1 reactor 5 outflow splitter"@en ;
+    wf:hasFunction wf:bsm1_r5Splitter_routing ;
+    wf:hasInletPort wf:bsm1_r5Splitter_in ;
+    wf:hasOutletPort wf:bsm1_r5Splitter_outRecycle, wf:bsm1_r5Splitter_outSettler .
+
+wf:bsm1_underflowSplitter a wf:Splitter ;
+    rdfs:label "BSM1 settler underflow splitter"@en ;
+    wf:hasFunction wf:bsm1_underflowSplitter_routing ;
+    wf:hasInletPort wf:bsm1_underflowSplitter_in ;
+    wf:hasOutletPort wf:bsm1_underflowSplitter_outReturn, wf:bsm1_underflowSplitter_outWastage .
+
+## The function and its realization. wf:enacts is a property chain over these
+## two, so the unit-to-process edge is inferred rather than asserted.
+wf:bsm1_rasMixer_routing a wf:HydraulicFunction ;
+    rdfs:label "Routing function of the influent/return-sludge mixer"@en ;
+    obo:BFO_0000054 wf:bsm1_rasMixer_mixing .
+wf:bsm1_intMixer_routing a wf:HydraulicFunction ;
+    rdfs:label "Routing function of the internal-recycle mixer"@en ;
+    obo:BFO_0000054 wf:bsm1_intMixer_mixing .
+wf:bsm1_r5Splitter_routing a wf:HydraulicFunction ;
+    rdfs:label "Routing function of the reactor 5 splitter"@en ;
+    obo:BFO_0000054 wf:bsm1_r5Splitter_dividing .
+wf:bsm1_underflowSplitter_routing a wf:HydraulicFunction ;
+    rdfs:label "Routing function of the underflow splitter"@en ;
+    obo:BFO_0000054 wf:bsm1_underflowSplitter_dividing .
+
+wf:bsm1_rasMixer_mixing a wf:HydraulicTransportProcess ;
+    rdfs:label "Combining of influent and return sludge"@en .
+wf:bsm1_intMixer_mixing a wf:HydraulicTransportProcess ;
+    rdfs:label "Combining of the anoxic feed and the internal recycle"@en .
+wf:bsm1_r5Splitter_dividing a wf:HydraulicTransportProcess ;
+    rdfs:label "Division of the reactor 5 outflow"@en .
+wf:bsm1_underflowSplitter_dividing a wf:HydraulicTransportProcess ;
+    rdfs:label "Division of the settler underflow"@en .
+
+wf:bsm1_rasMixer_inInfluent a wf:InletPort ; rdfs:label "Influent inlet of the RAS mixer"@en ;
+    wf:accepts wf:Influent .
+wf:bsm1_rasMixer_inRas a wf:InletPort ; rdfs:label "Return-sludge inlet of the RAS mixer"@en ;
+    wf:accepts wf:Sludge .
+wf:bsm1_rasMixer_out a wf:OutletPort ; rdfs:label "Outlet of the RAS mixer"@en ;
+    wf:accepts wf:MixedLiquor .
+wf:bsm1_intMixer_inCombined a wf:InletPort ; rdfs:label "Combined-feed inlet of the recycle mixer"@en ;
+    wf:accepts wf:MixedLiquor .
+wf:bsm1_intMixer_inRecycle a wf:InletPort ; rdfs:label "Internal-recycle inlet of the recycle mixer"@en ;
+    wf:accepts wf:MixedLiquor .
+wf:bsm1_intMixer_out a wf:OutletPort ; rdfs:label "Outlet of the recycle mixer"@en ;
+    wf:accepts wf:MixedLiquor .
+wf:bsm1_r5Splitter_in a wf:InletPort ; rdfs:label "Inlet of the reactor 5 splitter"@en ;
+    wf:accepts wf:MixedLiquor .
+wf:bsm1_r5Splitter_outRecycle a wf:OutletPort ; rdfs:label "Internal-recycle outlet of the reactor 5 splitter"@en ;
+    wf:accepts wf:MixedLiquor .
+wf:bsm1_r5Splitter_outSettler a wf:OutletPort ; rdfs:label "Settler-feed outlet of the reactor 5 splitter"@en ;
+    wf:accepts wf:MixedLiquor .
+wf:bsm1_underflowSplitter_in a wf:InletPort ; rdfs:label "Inlet of the underflow splitter"@en ;
+    wf:accepts wf:Sludge .
+wf:bsm1_underflowSplitter_outReturn a wf:OutletPort ; rdfs:label "Return outlet of the underflow splitter"@en ;
+    wf:accepts wf:Sludge .
+wf:bsm1_underflowSplitter_outWastage a wf:OutletPort ; rdfs:label "Wastage outlet of the underflow splitter"@en ;
+    wf:accepts wf:Sludge .
+
+## The internal recycle, carrying the medium that had no name: not influent, not
+## effluent and not sludge, so before wf:MixedLiquor existed the wiring check
+## was silent on exactly the connection most worth checking.
+wf:bsm1_internalRecycleStream a wf:Stream ;
+    rdfs:label "BSM1 internal nitrate recycle"@en ;
+    wf:hasMedium wf:MixedLiquor ;
+    wf:hasSourcePort wf:bsm1_r5Splitter_outRecycle ;
+    wf:hasTargetPort wf:bsm1_intMixer_inRecycle .
+
+wf:bsm1_returnSludgeStream a wf:Stream ;
+    rdfs:label "BSM1 return activated sludge"@en ;
+    wf:hasMedium wf:Sludge ;
+    wf:hasSourcePort wf:bsm1_underflowSplitter_outReturn ;
+    wf:hasTargetPort wf:bsm1_rasMixer_inRas .
+
+wf:bsm1_combinedFeedStream a wf:Stream ;
+    rdfs:label "BSM1 combined influent and return sludge"@en ;
+    wf:hasMedium wf:MixedLiquor ;
+    wf:hasSourcePort wf:bsm1_rasMixer_out ;
+    wf:hasTargetPort wf:bsm1_intMixer_inCombined .
+
+## ---------------------------------------------------------------------------
+## 3. The join models
+##
+## Each conforms to one of the three families and exposes its symbols at the
+## ports that carry them. Which branch a flow belongs to is stated by nothing
+## but the port the variable hangs on — there is no slot index anywhere.
+## ---------------------------------------------------------------------------
+
+wf:bsm1_rasMixer_model a wf:MathematicalModel ;
+    rdfs:label "RAS mixer model"@en ;
+    wf:conformsTo wf:FlowMixer ;
+    wf:modelOf wf:bsm1_rasMixer ;
+    wf:appliesLawDirectly wf:mix_flowWeightedMean ;
+    wf:hasModelPort wf:bsm1_rasMixer_mInA, wf:bsm1_rasMixer_mInB, wf:bsm1_rasMixer_mOut ;
+    wf:hasModelVariable wf:bsm1_rasMixer_Qa, wf:bsm1_rasMixer_Ca,
+                        wf:bsm1_rasMixer_Qb, wf:bsm1_rasMixer_Cb,
+                        wf:bsm1_rasMixer_Qout, wf:bsm1_rasMixer_Cout .
+
+wf:bsm1_rasMixer_mInA a wf:ModelInletPort ; rdfs:label "Influent-side model inlet"@en ;
+    wf:portVariable wf:bsm1_rasMixer_Qa, wf:bsm1_rasMixer_Ca .
+wf:bsm1_rasMixer_mInB a wf:ModelInletPort ; rdfs:label "Return-sludge-side model inlet"@en ;
+    wf:portVariable wf:bsm1_rasMixer_Qb, wf:bsm1_rasMixer_Cb .
+wf:bsm1_rasMixer_mOut a wf:ModelOutletPort ; rdfs:label "Combined model outlet"@en ;
+    wf:portVariable wf:bsm1_rasMixer_Qout, wf:bsm1_rasMixer_Cout .
+
+wf:bsm1_rasMixer_Qa a wf:ModelVariable ; rdfs:label "Q_a of the RAS mixer"@en ;
+    wf:declaredAs wf:MIX_Q_a .
+wf:bsm1_rasMixer_Ca a wf:ModelVariable ; rdfs:label "C_a of the RAS mixer"@en ;
+    wf:declaredAs wf:MIX_C_a .
+wf:bsm1_rasMixer_Qb a wf:ModelVariable ; rdfs:label "Q_b of the RAS mixer"@en ;
+    wf:declaredAs wf:MIX_Q_b .
+wf:bsm1_rasMixer_Cb a wf:ModelVariable ; rdfs:label "C_b of the RAS mixer"@en ;
+    wf:declaredAs wf:MIX_C_b .
+wf:bsm1_rasMixer_Qout a wf:ModelVariable ; rdfs:label "Q_out of the RAS mixer"@en ;
+    wf:declaredAs wf:MIX_Q_out .
+wf:bsm1_rasMixer_Cout a wf:ModelVariable ; rdfs:label "C_out of the RAS mixer"@en ;
+    wf:declaredAs wf:MIX_C_out .
+
+wf:bsm1_intMixer_model a wf:MathematicalModel ;
+    rdfs:label "Internal-recycle mixer model"@en ;
+    wf:conformsTo wf:FlowMixer ;
+    wf:modelOf wf:bsm1_intMixer ;
+    wf:appliesLawDirectly wf:mix_flowWeightedMean ;
+    wf:hasModelPort wf:bsm1_intMixer_mInA, wf:bsm1_intMixer_mInB, wf:bsm1_intMixer_mOut ;
+    wf:hasModelVariable wf:bsm1_intMixer_Qa, wf:bsm1_intMixer_Ca,
+                        wf:bsm1_intMixer_Qb, wf:bsm1_intMixer_Cb,
+                        wf:bsm1_intMixer_Qout, wf:bsm1_intMixer_Cout .
+
+wf:bsm1_intMixer_mInA a wf:ModelInletPort ; rdfs:label "Combined-feed model inlet"@en ;
+    wf:portVariable wf:bsm1_intMixer_Qa, wf:bsm1_intMixer_Ca .
+wf:bsm1_intMixer_mInB a wf:ModelInletPort ; rdfs:label "Recycle-side model inlet"@en ;
+    wf:portVariable wf:bsm1_intMixer_Qb, wf:bsm1_intMixer_Cb .
+wf:bsm1_intMixer_mOut a wf:ModelOutletPort ; rdfs:label "Reactor 1 feed model outlet"@en ;
+    wf:portVariable wf:bsm1_intMixer_Qout, wf:bsm1_intMixer_Cout .
+
+wf:bsm1_intMixer_Qa a wf:ModelVariable ; wf:declaredAs wf:MIX_Q_a ; rdfs:label "Q_a of the recycle mixer"@en .
+wf:bsm1_intMixer_Ca a wf:ModelVariable ; wf:declaredAs wf:MIX_C_a ; rdfs:label "C_a of the recycle mixer"@en .
+wf:bsm1_intMixer_Qb a wf:ModelVariable ; wf:declaredAs wf:MIX_Q_b ; rdfs:label "Q_b of the recycle mixer"@en .
+wf:bsm1_intMixer_Cb a wf:ModelVariable ; wf:declaredAs wf:MIX_C_b ; rdfs:label "C_b of the recycle mixer"@en .
+wf:bsm1_intMixer_Qout a wf:ModelVariable ; wf:declaredAs wf:MIX_Q_out ; rdfs:label "Q_out of the recycle mixer"@en .
+wf:bsm1_intMixer_Cout a wf:ModelVariable ; wf:declaredAs wf:MIX_C_out ; rdfs:label "C_out of the recycle mixer"@en .
+
+## Reactor 5's split is supply-driven: the total comes from upstream, the pumped
+## internal recycle is set, and the settler feed is the remainder.
+wf:bsm1_r5Splitter_model a wf:MathematicalModel ;
+    rdfs:label "Reactor 5 splitter model"@en ;
+    wf:conformsTo wf:FlowSplitter ;
+    wf:modelOf wf:bsm1_r5Splitter ;
+    wf:appliesLawDirectly wf:spl_remainder ;
+    wf:hasModelPort wf:bsm1_r5Splitter_mIn, wf:bsm1_r5Splitter_mOutRecycle, wf:bsm1_r5Splitter_mOutSettler ;
+    wf:hasModelVariable wf:bsm1_r5Splitter_Qin, wf:bsm1_r5Splitter_C,
+                        wf:bsm1_r5Splitter_Qrecycle, wf:bsm1_r5Splitter_Crecycle,
+                        wf:bsm1_r5Splitter_Qsettler, wf:bsm1_r5Splitter_Csettler .
+
+wf:bsm1_r5Splitter_mIn a wf:ModelInletPort ; rdfs:label "Reactor 5 outflow model inlet"@en ;
+    wf:portVariable wf:bsm1_r5Splitter_Qin, wf:bsm1_r5Splitter_C .
+wf:bsm1_r5Splitter_mOutRecycle a wf:ModelOutletPort ; rdfs:label "Internal-recycle model outlet"@en ;
+    wf:portVariable wf:bsm1_r5Splitter_Qrecycle, wf:bsm1_r5Splitter_Crecycle .
+wf:bsm1_r5Splitter_mOutSettler a wf:ModelOutletPort ; rdfs:label "Settler-feed model outlet"@en ;
+    wf:portVariable wf:bsm1_r5Splitter_Qsettler, wf:bsm1_r5Splitter_Csettler .
+
+wf:bsm1_r5Splitter_Qin a wf:ModelVariable ; wf:declaredAs wf:SPL_Q_in ; rdfs:label "Q_in of the reactor 5 splitter"@en .
+wf:bsm1_r5Splitter_C a wf:ModelVariable ; wf:declaredAs wf:SPL_C ; rdfs:label "C of the reactor 5 splitter"@en .
+wf:bsm1_r5Splitter_Qrecycle a wf:ModelVariable ; wf:declaredAs wf:SPL_Q_branch ; rdfs:label "Q_int"@en .
+wf:bsm1_r5Splitter_Crecycle a wf:ModelVariable ; wf:declaredAs wf:SPL_C_branch ; rdfs:label "C of the internal recycle"@en .
+wf:bsm1_r5Splitter_Qsettler a wf:ModelVariable ; wf:declaredAs wf:SPL_Q_remainder ; rdfs:label "Q to the settler"@en .
+wf:bsm1_r5Splitter_Csettler a wf:ModelVariable ; wf:declaredAs wf:SPL_C_remainder ; rdfs:label "C of the settler feed"@en .
+
+## The underflow split is demand-driven: the return and wastage pumps each set a
+## flow, and what the settler passes down is their sum.
+wf:bsm1_underflowSplitter_model a wf:MathematicalModel ;
+    rdfs:label "Settler underflow splitter model"@en ;
+    wf:conformsTo wf:DrawoffSplitter ;
+    wf:modelOf wf:bsm1_underflowSplitter ;
+    wf:appliesLawDirectly wf:drw_inletSum ;
+    wf:hasModelPort wf:bsm1_underflowSplitter_mIn, wf:bsm1_underflowSplitter_mOutReturn, wf:bsm1_underflowSplitter_mOutWastage ;
+    wf:hasModelVariable wf:bsm1_underflowSplitter_Qin, wf:bsm1_underflowSplitter_C,
+                        wf:bsm1_underflowSplitter_Qreturn, wf:bsm1_underflowSplitter_Creturn,
+                        wf:bsm1_underflowSplitter_Qwastage, wf:bsm1_underflowSplitter_Cwastage .
+
+wf:bsm1_underflowSplitter_mIn a wf:ModelInletPort ; rdfs:label "Underflow model inlet"@en ;
+    wf:portVariable wf:bsm1_underflowSplitter_Qin, wf:bsm1_underflowSplitter_C .
+wf:bsm1_underflowSplitter_mOutReturn a wf:ModelOutletPort ; rdfs:label "Return model outlet"@en ;
+    wf:portVariable wf:bsm1_underflowSplitter_Qreturn, wf:bsm1_underflowSplitter_Creturn .
+wf:bsm1_underflowSplitter_mOutWastage a wf:ModelOutletPort ; rdfs:label "Wastage model outlet"@en ;
+    wf:portVariable wf:bsm1_underflowSplitter_Qwastage, wf:bsm1_underflowSplitter_Cwastage .
+
+wf:bsm1_underflowSplitter_Qin a wf:ModelVariable ; wf:declaredAs wf:DRW_Q_in ; rdfs:label "Q_u"@en .
+wf:bsm1_underflowSplitter_C a wf:ModelVariable ; wf:declaredAs wf:DRW_C ; rdfs:label "C of the underflow"@en .
+wf:bsm1_underflowSplitter_Qreturn a wf:ModelVariable ; wf:declaredAs wf:DRW_Q_a ; rdfs:label "Q_r"@en .
+wf:bsm1_underflowSplitter_Creturn a wf:ModelVariable ; wf:declaredAs wf:DRW_C_a ; rdfs:label "C of the return sludge"@en .
+wf:bsm1_underflowSplitter_Qwastage a wf:ModelVariable ; wf:declaredAs wf:DRW_Q_b ; rdfs:label "Q_w"@en .
+wf:bsm1_underflowSplitter_Cwastage a wf:ModelVariable ; wf:declaredAs wf:DRW_C_b ; rdfs:label "C of the wastage"@en .
+
+## ---------------------------------------------------------------------------
+## 4. BSM1's flows
+##
+## Instance-tier values, because these are properties of this plant and not of
+## the join families. The numbers are the benchmark's own.
+## ---------------------------------------------------------------------------
+
+wf:bsm1_r5Splitter_parameters a wf:InstanceParameterSet ;
+    rdfs:label "Reactor 5 splitter parameters"@en ;
+    wf:parameterSetFor wf:bsm1_r5Splitter_model ;
+    wf:hasParameterValue wf:bsm1_Q_int_value .
+
+wf:bsm1_Q_int_value a qudt:QuantityValue ;
+    rdfs:label "Q_int = 55338 m3/d"@en ;
+    wf:forSymbol wf:SPL_Q_branch ;
+    wf:numericValue 55338.0 ;
+    wf:hasUnit unit:M3-PER-DAY .
+
+wf:bsm1_underflowSplitter_parameters a wf:InstanceParameterSet ;
+    rdfs:label "Settler underflow splitter parameters"@en ;
+    wf:parameterSetFor wf:bsm1_underflowSplitter_model ;
+    wf:hasParameterValue wf:bsm1_Q_r_value, wf:bsm1_Q_w_value .
+
+wf:bsm1_Q_r_value a qudt:QuantityValue ;
+    rdfs:label "Q_r = 18446 m3/d"@en ;
+    wf:forSymbol wf:DRW_Q_a ;
+    wf:numericValue 18446.0 ;
+    wf:hasUnit unit:M3-PER-DAY .
+
+wf:bsm1_Q_w_value a qudt:QuantityValue ;
+    rdfs:label "Q_w = 385 m3/d"@en ;
+    wf:forSymbol wf:DRW_Q_b ;
+    wf:numericValue 385.0 ;
+    wf:hasUnit unit:M3-PER-DAY .
+
+## ---------------------------------------------------------------------------
+## 5. Where this run cuts the flowsheet
+##
+## The forcing names the model inlet port it plugs into, and it belongs to a run
+## configuration rather than to the plant. Nothing above marks the RAS mixer as
+## the head of the train: a second configuration forcing reactor 3's inlet would
+## simulate the last three reactors off the same plant, unchanged.
+## ---------------------------------------------------------------------------
+
+wf:bsm1_dryWeatherInfluent a wf:Forcing ;
+    rdfs:label "BSM1 dry weather influent"@en ;
+    wf:samplesLocation "file:///data/bsm1/Inf_dry_2006.txt"^^xsd:anyURI ;
+    wf:contentHash "sha256:2a3776651012d004835870dde73857acec36202efb86ba69f589d6b4fb7601e0" ;
+    wf:forcesModelPort wf:bsm1_rasMixer_mInA ;
+    wf:hasColumn wf:bsm1_influentFlowColumn, wf:bsm1_influentConcentrationColumn .
+
+wf:bsm1_influentFlowColumn a wf:SeriesColumn ;
+    rdfs:label "Influent flow column"@en ;
+    wf:columnHeader "Q" ;
+    wf:columnTarget wf:MIX_Q_a ;
+    wf:hasUnit unit:M3-PER-DAY .
+
+wf:bsm1_influentConcentrationColumn a wf:SeriesColumn ;
+    rdfs:label "Influent concentration column"@en ;
+    wf:columnHeader "C" ;
+    wf:columnTarget wf:MIX_C_a ;
+    wf:hasUnit unit:GM-PER-M3 .
+
+wf:bsm1_dryOpenLoopConfiguration a wf:RunConfiguration ;
+    rdfs:label "BSM1 dry weather open-loop configuration"@en ;
+    wf:configuredModel wf:bsm1_rasMixer_model ;
+    wf:hasForcing wf:bsm1_dryWeatherInfluent .

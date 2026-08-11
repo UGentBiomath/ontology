@@ -328,6 +328,13 @@ wf:EquilibriumConstraint
     rdfs:label "Equilibrium constraint"@en ;
     rdfs:comment "An algebraic condition that holds when a driving force vanishes — chemical, phase, thermal or mechanical equilibrium. A constraint rather than a rate: it fixes a relation among state variables instead of a derivative."@en .
 
+wf:ControlLaw
+    a owl:Class ;
+    rdfs:subClassOf wf:Law ;
+    rdfs:label "Control law"@en ;
+    obo:IAO_0000115 "A control law is a law that gives the value a manipulated quantity is set to from the departure of a controlled quantity from its target."@en ;
+    rdfs:comment "States a regularity of how a plant is operated rather than of its physics — the only law here that a person chose."@en .
+
 ## Named leaves the current scenarios need.
 
 wf:MassBalanceLaw
@@ -460,6 +467,30 @@ wf:Takacs1991 a wf:ModelFamily ;
     dc:creator "Takács, Patry & Nolasco" ;
     dc:date "1991" ;
     dc:source "A dynamic model of the clarification-thickening process, Water Research 25(10), 1263–1271." .
+
+## The controllers. A controller is a family like the rest: a state vector, a
+## symbol set and a published structure. Its integrator is a state symbol with a
+## derivative of its own, so a plant under closed-loop control carries more
+## states than the same plant open-loop.
+##
+## Two of them for one structure, because a family fixes the units of its
+## symbols and a gain carries the dimension of what is set over the dimension of
+## what is read. The proportional-integral structure they share is stated once,
+## as the wf:ControlLaw typing on their expressions.
+
+wf:DissolvedOxygenPIController a wf:ModelFamily ;
+    rdfs:label "Dissolved oxygen PI controller"@en ;
+    obo:IAO_0000115 "Dissolved oxygen PI controller is the model family that sets an oxygen transfer coefficient from a gain on the dissolved-oxygen error plus an integral of past error, clamps it between two bounds, and returns the clamped difference to the integrator so it stops accumulating while the output is saturated."@en ;
+    dc:creator "Åström & Hägglund" ;
+    dc:date "2006" ;
+    dc:source "Advanced PID Control, ISA, Ch. 3." .
+
+wf:NitratePIController a wf:ModelFamily ;
+    rdfs:label "Nitrate PI controller"@en ;
+    obo:IAO_0000115 "Nitrate PI controller is the model family that sets a volumetric recycle flow from a gain on the nitrate-nitrogen error plus an integral of past error, clamps it between two bounds, and returns the clamped difference to the integrator so it stops accumulating while the output is saturated."@en ;
+    dc:creator "Åström & Hägglund" ;
+    dc:date "2006" ;
+    dc:source "Advanced PID Control, ISA, Ch. 3." .
 
 ## ---------------------------------------------------------------------------
 ## 6. Symbols

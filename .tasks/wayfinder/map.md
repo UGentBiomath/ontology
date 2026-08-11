@@ -264,6 +264,45 @@ differ from it by up to 6% at identical flows.
   generating query was never missing — `support/qudt-subset.rq` and `build-qudt-subset.sh` are
   both present, and the file is in sync at 50 terms. Both gates green, 144 CQs.
 
+- [Design the control-and-actuation domain](w8-control-and-actuation-domain.md) —
+  `domain/control.ttl` landed, and with it w1's WALL 8. **A controller is a device and a model
+  family, and its law is an expression tree** — not a rules engine (draft-1, and Katsiri's
+  DiHydro), not a block diagram (OntoCAPE), not a device holding a named algorithm and three
+  bare gains (the legacy PRD). All three put the control law outside the equations, which
+  [[w15-model-expression-domain]] made unnecessary and which BSM1's own spec makes insufficient:
+  both loops are PI *with anti-windup and a tracking time constant*, an equation with an
+  integrator state rather than a name with three numbers. The integrator is a `wf:StateSymbol`
+  with a `wf:TimeDerivative`, so closing the loop **enlarges the plant's state vector by two** —
+  exactly what the reference implementation has — and the open-loop and closed-loop BSM1 graphs
+  are now structurally different rather than one graph valued twice. Saturation is
+  `min(max(u, u_min), u_max)` over two parameter symbols; JD's call that a physical bound and a
+  legal one are different things, so `domain/compliance.ttl`'s machinery does not generalize.
+  **Signals bind variable to variable** — `wf:readsVariable`/`wf:writesVariable`, both functional
+  — rather than through minted signal ports: what a controller reads is internal to another
+  model, and a port for it would make a reactor differ between a plant that controls on oxygen
+  and one that does not. WEST mints a top-level variable with its own ports; the cost of not
+  doing so lands on the builder, which re-resolves an edge from (unit, symbol) after a family
+  swap. **No control-loop class** — a loop is the closure of the edges and a loop entity can
+  disagree with them, the argument w7 used against a result class — and no controlled- or
+  manipulated-variable class either, those being the objects of the two relations. The label a
+  person points at is the **controller**, one per loop by construction; a cascade is two.
+  Actuation mirrors sensing and stops where sensing stops: `wf:Actuator ≡ sosa:Actuator`,
+  `wf:sets` mirroring `sosa:observes`, `wf:ControlFunction` as the third branch of the objective
+  axis, and no actuator taxonomy. A controller reaches the unit it acts on **through its
+  actuator's `wf:partOf`**, never directly; what a blower sets is an air flow, and kLa is the
+  model's parameter for it. `wf:hysteresisBand`, `wf:minimumDwell` and `wf:initiallyHolds` close
+  w15's seam on the conditional, with the latch kept as runner state; `wf:executionInterval` is
+  optional and absent means continuous, so BSM1 pays nothing. Source preference is
+  `wf:supplyRank` on the **stream** — a fact about the plumbing, true whether a run realizes it
+  as a blend or as a valve — authored once and compiled into the selection tree, JD having
+  pushed back on deriving it from arithmetic alone. One thing the ticket could not have:
+  a controller gain's dimension is what is set over what is read, QUDT has **no kind at that
+  dimension**, and minting one would strand it against `cq41`/`cq55` — so a gain is quoted
+  against a reference-error symbol, which also means a family fixes its signal units and BSM1's
+  two loops are two families. Fourteen CQs (`cq147`–`cq160`), five shapes verified by mutation,
+  both gates green, 158 CQs. Two tickets raised: [[w17-buffered-storage-domain]] and
+  [[w18-named-situations]].
+
 ## Not yet specified
 
 - **Pipeline architecture and stage contracts.** What stages turn a plant TTL into a run,
@@ -287,11 +326,11 @@ differ from it by up to 6% at identical flows.
   on the line that the graph holds only what one run hands another. Whether a trajectory
   should later be materialized — for querying a run's behaviour rather than plotting it —
   is open; `wf:samplesLocation` can gain a sibling without reshaping what w7 decided.
-- **Hybrid-system integration.** New, and owed to `if` being in the roster: a mode switch needs
-  event detection — halt at the crossing, switch, restart — rather than a stepper that averages
-  across it. The graph now carries what makes the event function derivable; whether the runner
-  uses it, and what a chattering controller costs, is [[w9-executable-binding-domain]]'s and
-  [[w8-control-and-actuation-domain]]'s to settle between them.
+- **Hybrid-system integration.** Half closed by [[w8-control-and-actuation-domain]]: the graph
+  now states the band, the dwell and the branch in force at time zero, so what a switch must do
+  to stop chattering is declared rather than left to the stepper. What remains is the runner's
+  half — halt at the crossing, switch, restart — and where the latch that carries the held
+  branch between steps lives in the pipeline, which is [[w9-executable-binding-domain]]'s.
 - **Substance qualification is three-quarters retrofitted.** Concentrations, ratios and now
   COD-basis rates carry it — [[w5-reaction-network-domain]] declared the first rate unit, which
   forced `wf:CODConversionRate` and its substance-neutral parent. Nitrogen-, TSS- and

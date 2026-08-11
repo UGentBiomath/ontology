@@ -1,0 +1,13 @@
+# cq: "In what order does an appliance draw on the supplies feeding it?"
+# expect: rows == 3
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# The whole statement of a preference, on the world side where it holds however
+# the run is modelled. The unit each stream comes from is reached through the
+# inverse of wf:hasOutletPort, which is not asserted anywhere.
+SELECT ?rank ?source WHERE {
+  ?stream wf:hasTargetPort wf:house_washingMachine_in ;
+          wf:supplyRank ?rank ;
+          wf:hasSourcePort ?port .
+  ?port wf:isOutletPortOf ?source .
+}
+ORDER BY ?rank

@@ -1,0 +1,7 @@
+# cq: "Does a PI controller's integrator rate depend on its clamped output?"
+# expect: ask true
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# What distinguishes anti-windup from plain PI, in one triple. Without this
+# dependency the integrator climbs against a bound the output cannot pass, and
+# the loop overshoots for as long as it takes to unwind.
+ASK { wf:dopi_integratorSum wf:hasPart wf:DOPI_u }

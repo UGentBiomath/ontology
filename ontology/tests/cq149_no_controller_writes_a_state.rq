@@ -1,0 +1,10 @@
+# cq: "Does any controller write a variable its model solves for?"
+# expect: ask false
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# Nothing marks a target as a state; wf:StateModelVariable is defined over the
+# symbol its variable is declared as, so the check runs off the family's own
+# roster rather than off anything the loop was asked to assert.
+ASK {
+  ?output wf:writesVariable ?target .
+  ?target a wf:StateModelVariable .
+}

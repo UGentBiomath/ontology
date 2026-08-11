@@ -1,0 +1,12 @@
+# cq: "Which states does closing the loop add to a plant?"
+# expect: rows == 2
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# An integrator is an ODE state like any other, so a controller is not a recipe
+# applied to a plant but a model that enlarges its state vector. Nothing here is
+# typed as a state variable: the classification comes off wf:declaredAs.
+SELECT ?variable WHERE {
+  ?model wf:modelOf ?controller ;
+         wf:hasModelVariable ?variable .
+  ?controller a wf:Controller .
+  ?variable a wf:StateModelVariable .
+}

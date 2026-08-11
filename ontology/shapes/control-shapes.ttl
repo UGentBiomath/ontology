@@ -1,0 +1,126 @@
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix sh:   <http://www.w3.org/ns/shacl#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#> .
+
+## Constraints on a control loop's bindings and on a switching threshold.
+##
+## Every one of these catches a graph that solves. A parameter with two writers
+## integrates against whichever value the compiler happened to emit last; a
+## write onto a state contradicts the integrator instead of feeding it; a
+## hysteresis band on an expression with no branches is read by nothing. None of
+## them is visible to a reasoner, because none of them is a contradiction in the
+## logic — they are contradictions in the arithmetic the graph compiles to.
+
+## ---------------------------------------------------------------------------
+## 1. One writer per parameter. Two controllers writing one variable is an
+##    over-determined system, and it is silent: both edges are well-formed and
+##    the model runs on one of the two values.
+## ---------------------------------------------------------------------------
+
+wf:SingleWriterShape
+    a sh:NodeShape ;
+    sh:targetObjectsOf wf:writesVariable ;
+    rdfs:label "Single writer shape"@en ;
+    sh:property [
+        sh:path [ sh:inversePath wf:writesVariable ] ;
+        sh:maxCount 1 ;
+        sh:message "A model variable is written by at most one controller output; two writers over-determine it." ] .
+
+## ---------------------------------------------------------------------------
+## 2. What may be written, and what may be read. A controller supplies a
+##    parameter — a state is solved for, and a derived symbol is computed from
+##    the family's own symbols, so writing either replaces an equation rather
+##    than feeding one. Reading an untracked symbol reads a quantity no run
+##    carries a value for.
+## ---------------------------------------------------------------------------
+
+wf:WriteTargetIsParameterShape
+    a sh:NodeShape ;
+    sh:targetSubjectsOf wf:writesVariable ;
+    rdfs:label "Write target is a parameter shape"@en ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "Controller output {$this} writes {?target}, which is declared as {?symbol} rather than as a parameter symbol; a controller supplies a parameter and nothing else." ;
+        sh:prefixes wf: ;
+        sh:select """
+            SELECT $this ?target ?symbol WHERE {
+              $this wf:writesVariable ?target .
+              ?target wf:declaredAs ?symbol .
+              FILTER NOT EXISTS { ?symbol a wf:ParameterSymbol }
+            }
+        """ ;
+    ] .
+
+wf:ReadSourceIsTrackedShape
+    a sh:NodeShape ;
+    sh:targetSubjectsOf wf:readsVariable ;
+    rdfs:label "Read source is tracked shape"@en ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "Controller input {$this} reads {?target}, declared as an untracked symbol — a quantity no run carries a value for." ;
+        sh:prefixes wf: ;
+        sh:select """
+            SELECT $this ?target WHERE {
+              $this wf:readsVariable ?target .
+              ?target wf:declaredAs ?symbol .
+              ?symbol a wf:UntrackedSymbol .
+            }
+        """ ;
+    ] .
+
+## ---------------------------------------------------------------------------
+## 3. Switching properties belong on a conditional. A band, a dwell or an
+##    initial branch on an expression with no branches to choose between is a
+##    statement about nothing, and the compiler drops it without a word.
+## ---------------------------------------------------------------------------
+
+wf:SwitchingOnConditionalShape
+    a sh:NodeShape ;
+    sh:target [ a sh:SPARQLTarget ;
+        sh:select """
+            SELECT ?this WHERE {
+              { ?this wf:hysteresisBand ?b } UNION
+              { ?this wf:minimumDwell ?d }   UNION
+              { ?this wf:initiallyHolds ?i }
+            }""" ] ;
+    rdfs:label "Switching on a conditional shape"@en ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "Expression {$this} carries a hysteresis band, a minimum dwell or an initial branch but is not a conditional, so it has no branches for them to govern." ;
+        sh:prefixes wf: ;
+        sh:select """
+            SELECT $this WHERE {
+              FILTER NOT EXISTS { $this wf:hasOperator wf:Conditional }
+            }
+        """ ;
+    ] .
+
+## ---------------------------------------------------------------------------
+## 4. Ranks are distinct among the supplies of one inlet. A rank is an ordering
+##    and a tie is not one: two sources sharing a rank leave the compiler to
+##    pick, and which it picks is not stated anywhere.
+## ---------------------------------------------------------------------------
+
+wf:DistinctSupplyRankShape
+    a sh:NodeShape ;
+    sh:targetSubjectsOf wf:supplyRank ;
+    rdfs:label "Distinct supply rank shape"@en ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "Streams {$this} and {?other} both feed port {?port} at rank {?rank}, which states no order between them." ;
+        sh:prefixes wf: ;
+        sh:select """
+            SELECT $this ?other ?port ?rank WHERE {
+              $this wf:supplyRank ?rank ; wf:hasTargetPort ?port .
+              ?other wf:supplyRank ?rank ; wf:hasTargetPort ?port .
+              FILTER ( STR($this) < STR(?other) )
+            }
+        """ ;
+    ] .
+
+## sh:prefixes above points at the wf: namespace IRI; declare it as an ontology
+## carrying the prefix map SHACL-SPARQL needs to expand the queries.
+wf: a owl:Ontology ;
+    sh:declare [ sh:prefix "wf" ; sh:namespace "https://ugentbiomath.github.io/WaterFRAME/ontology#"^^xsd:anyURI ] .

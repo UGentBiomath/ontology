@@ -1,0 +1,13 @@
+# cq: "Which process units do the controllers of a closed-loop run act on?"
+# expect: rows == 2
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# No controller states which unit it acts on. The path runs through the actuator,
+# which is a part of that unit, and it is the only path there is.
+SELECT ?controller ?unit WHERE {
+  wf:bsm1_dryClosedLoopConfiguration wf:configuredModel ?plant .
+  ?plant wf:hasSubmodel ?model .
+  ?model wf:modelOf ?controller .
+  ?controller wf:drivesActuator ?actuator .
+  ?actuator wf:partOf ?unit .
+  ?unit a wf:ProcessUnit .
+}

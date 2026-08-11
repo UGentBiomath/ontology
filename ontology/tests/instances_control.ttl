@@ -1,0 +1,666 @@
+@prefix obo:  <http://purl.obolibrary.org/obo/> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix qudt: <http://qudt.org/schema/qudt/> .
+@prefix unit: <http://qudt.org/vocab/unit/> .
+@prefix quantitykind: <http://qudt.org/vocab/quantitykind/> .
+@prefix sosa: <http://www.w3.org/ns/sosa/> .
+@prefix wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#> .
+
+## Test instances for domain/control.ttl.
+##
+## BSM1's closed loop, both controllers, with the benchmark's own tuning
+## (data/bsm1/parameters.json): dissolved oxygen in reactor 5 setting the
+## transfer coefficient there, and nitrate nitrogen in reactor 2 setting the
+## internal recycle flow reactor 5's splitter draws. Alongside them, an on/off
+## aeration switch carrying the band and dwell that stop it chattering, and a
+## three-source supply ranked by preference.
+
+## ---------------------------------------------------------------------------
+## 1. The dissolved-oxygen family
+##
+## Eleven symbols and one integrator state. The clamp is a min over a max over
+## two parameter symbols, so a saturation bound is supplied like any other
+## parameter — no limit entity and nothing shared with the regulatory limits in
+## domain/compliance.ttl, which bound a water rather than a device.
+## ---------------------------------------------------------------------------
+
+wf:DissolvedOxygenPIController wf:declaresSymbol
+    wf:DOPI_y, wf:DOPI_sp, wf:DOPI_e, wf:DOPI_e_ref, wf:DOPI_K, wf:DOPI_Ti, wf:DOPI_Tt,
+    wf:DOPI_I, wf:DOPI_u_raw, wf:DOPI_u_min, wf:DOPI_u_max, wf:DOPI_u ;
+  wf:declaresExpression wf:dopi_error, wf:dopi_unsaturated, wf:dopi_saturated ;
+  wf:declaresDerivative wf:dopi_integratorRate .
+
+wf:DOPI_y a wf:ParameterSymbol ;
+    rdfs:label "y"@en ;
+    obo:IAO_0000115 "y is the parameter symbol of the dissolved oxygen PI controller family standing for the oxygen concentration the controller reads."@en ;
+    wf:hasUnit wf:GM-COD-PER-M3 .
+
+wf:DOPI_sp a wf:ParameterSymbol ;
+    rdfs:label "y_sp"@en ;
+    obo:IAO_0000115 "y_sp is the parameter symbol of the dissolved oxygen PI controller family standing for the oxygen concentration the controller holds its reading at."@en ;
+    wf:hasUnit wf:GM-COD-PER-M3 .
+
+wf:DOPI_e a wf:DerivedSymbol ;
+    rdfs:label "e"@en ;
+    obo:IAO_0000115 "e is the derived symbol of the dissolved oxygen PI controller family standing for the amount by which the reading falls short of the setpoint."@en ;
+    wf:hasUnit wf:GM-COD-PER-M3 ;
+    wf:definedBy wf:dopi_error .
+
+## The gain is quoted against a reference error rather than read straight onto
+## the error, so it carries the unit of what it sets: 25 per day of transfer
+## coefficient for each gram of oxygen per cubic metre the reading falls short.
+wf:DOPI_K a wf:ParameterSymbol ;
+    rdfs:label "K"@en ;
+    obo:IAO_0000115 "K is the parameter symbol of the dissolved oxygen PI controller family standing for the transfer coefficient added for a full reference error."@en ;
+    wf:hasUnit unit:PER-DAY .
+
+wf:DOPI_e_ref a wf:ParameterSymbol ;
+    rdfs:label "e_ref"@en ;
+    obo:IAO_0000115 "e_ref is the parameter symbol of the dissolved oxygen PI controller family standing for the oxygen error the gain is quoted against."@en ;
+    wf:hasUnit wf:GM-COD-PER-M3 .
+
+wf:DOPI_Ti a wf:ParameterSymbol ;
+    rdfs:label "T_i"@en ;
+    obo:IAO_0000115 "T_i is the parameter symbol of the dissolved oxygen PI controller family standing for the time over which a standing error is integrated into the output."@en ;
+    wf:hasUnit unit:DAY .
+
+wf:DOPI_Tt a wf:ParameterSymbol ;
+    rdfs:label "T_t"@en ;
+    obo:IAO_0000115 "T_t is the parameter symbol of the dissolved oxygen PI controller family standing for the time over which a saturated output is fed back into the integrator."@en ;
+    wf:hasUnit unit:DAY .
+
+wf:DOPI_I a wf:StateSymbol ;
+    rdfs:label "I"@en ;
+    obo:IAO_0000115 "I is the state symbol of the dissolved oxygen PI controller family standing for the accumulated contribution of past error to the output."@en ;
+    wf:hasUnit unit:PER-DAY .
+
+wf:DOPI_u_raw a wf:DerivedSymbol ;
+    rdfs:label "u_raw"@en ;
+    obo:IAO_0000115 "u_raw is the derived symbol of the dissolved oxygen PI controller family standing for the output the law calls for before it is clamped."@en ;
+    wf:hasUnit unit:PER-DAY ;
+    wf:definedBy wf:dopi_unsaturated .
+
+wf:DOPI_u_min a wf:ParameterSymbol ;
+    rdfs:label "u_min"@en ;
+    obo:IAO_0000115 "u_min is the parameter symbol of the dissolved oxygen PI controller family standing for the lowest transfer coefficient the aeration equipment can deliver."@en ;
+    wf:hasUnit unit:PER-DAY .
+
+wf:DOPI_u_max a wf:ParameterSymbol ;
+    rdfs:label "u_max"@en ;
+    obo:IAO_0000115 "u_max is the parameter symbol of the dissolved oxygen PI controller family standing for the highest transfer coefficient the aeration equipment can deliver."@en ;
+    wf:hasUnit unit:PER-DAY .
+
+wf:DOPI_u a wf:DerivedSymbol ;
+    rdfs:label "u"@en ;
+    obo:IAO_0000115 "u is the derived symbol of the dissolved oxygen PI controller family standing for the transfer coefficient the controller sets, after clamping."@en ;
+    wf:hasUnit unit:PER-DAY ;
+    wf:definedBy wf:dopi_saturated .
+
+## e = y_sp - y
+wf:dopi_error a wf:Expression, wf:ControlLaw ;
+    rdfs:label "y_sp - y"@en ;
+    wf:hasOperator wf:Subtraction ;
+    wf:leftOperand wf:DOPI_sp ;
+    wf:rightOperand wf:DOPI_y .
+
+wf:dopi_relativeError a wf:Expression ;
+    rdfs:label "e / e_ref"@en ;
+    wf:hasOperator wf:Division ;
+    wf:leftOperand wf:DOPI_e ;
+    wf:rightOperand wf:DOPI_e_ref .
+
+wf:dopi_proportional a wf:Expression ;
+    rdfs:label "K e / e_ref"@en ;
+    wf:hasOperator wf:Multiplication ;
+    wf:operand wf:DOPI_K, wf:dopi_relativeError .
+
+## u_raw = K e / e_ref + I
+wf:dopi_unsaturated a wf:Expression, wf:ControlLaw ;
+    rdfs:label "K e / e_ref + I"@en ;
+    wf:hasOperator wf:Addition ;
+    wf:operand wf:dopi_proportional, wf:DOPI_I .
+
+wf:dopi_lowerClamped a wf:Expression ;
+    rdfs:label "max(u_raw, u_min)"@en ;
+    wf:hasOperator wf:Maximum ;
+    wf:operand wf:DOPI_u_raw, wf:DOPI_u_min .
+
+## u = min(max(u_raw, u_min), u_max)
+wf:dopi_saturated a wf:Expression, wf:ControlLaw ;
+    rdfs:label "min(max(u_raw, u_min), u_max)"@en ;
+    wf:hasOperator wf:Minimum ;
+    wf:operand wf:dopi_lowerClamped, wf:DOPI_u_max .
+
+## dI/dt = K e / (e_ref T_i) + (u - u_raw) / T_t
+##
+## The second term is what anti-windup is. While the output is clamped it is
+## non-zero and opposes the first, so the integrator stops climbing against a
+## bound it cannot move past; while the output is inside its bounds it vanishes
+## and the law is an ordinary PI.
+wf:dopi_integratorRate a wf:TimeDerivative, wf:ControlLaw ;
+    rdfs:label "dI/dt"@en ;
+    wf:derivativeOf wf:DOPI_I ;
+    wf:definedBy wf:dopi_integratorSum .
+
+wf:dopi_integratorSum a wf:Expression ;
+    rdfs:label "K e / (e_ref T_i) + (u - u_raw) / T_t"@en ;
+    wf:hasOperator wf:Addition ;
+    wf:operand wf:dopi_integralTerm, wf:dopi_trackingTerm .
+
+wf:dopi_integralTerm a wf:Expression ;
+    rdfs:label "K e / (e_ref T_i)"@en ;
+    wf:hasOperator wf:Division ;
+    wf:leftOperand wf:dopi_proportionalAgain ;
+    wf:rightOperand wf:DOPI_Ti .
+
+## Written out a second time rather than pointing at wf:dopi_proportional: an
+## operand is a part, and a node reused in two places would make one tree a part
+## of the other.
+wf:dopi_proportionalAgain a wf:Expression ;
+    rdfs:label "K e / e_ref"@en ;
+    wf:hasOperator wf:Multiplication ;
+    wf:operand wf:DOPI_K, wf:dopi_relativeErrorAgain .
+
+wf:dopi_relativeErrorAgain a wf:Expression ;
+    rdfs:label "e / e_ref"@en ;
+    wf:hasOperator wf:Division ;
+    wf:leftOperand wf:DOPI_e ;
+    wf:rightOperand wf:DOPI_e_ref .
+
+wf:dopi_trackingTerm a wf:Expression ;
+    rdfs:label "(u - u_raw) / T_t"@en ;
+    wf:hasOperator wf:Division ;
+    wf:leftOperand wf:dopi_windupError ;
+    wf:rightOperand wf:DOPI_Tt .
+
+wf:dopi_windupError a wf:Expression ;
+    rdfs:label "u - u_raw"@en ;
+    wf:hasOperator wf:Subtraction ;
+    wf:leftOperand wf:DOPI_u ;
+    wf:rightOperand wf:DOPI_u_raw .
+
+## ---------------------------------------------------------------------------
+## 2. The nitrate family
+##
+## Same structure, different dimensions: a gain here is a volumetric flow per
+## unit of nitrogen concentration, where the oxygen family's is a transfer
+## coefficient per unit of COD-scale concentration.
+## ---------------------------------------------------------------------------
+
+wf:NitratePIController wf:declaresSymbol
+    wf:NOPI_y, wf:NOPI_sp, wf:NOPI_e, wf:NOPI_e_ref, wf:NOPI_K, wf:NOPI_Ti, wf:NOPI_Tt,
+    wf:NOPI_I, wf:NOPI_u_raw, wf:NOPI_u_min, wf:NOPI_u_max, wf:NOPI_u ;
+  wf:declaresExpression wf:nopi_error, wf:nopi_unsaturated, wf:nopi_saturated ;
+  wf:declaresDerivative wf:nopi_integratorRate .
+
+wf:NOPI_y a wf:ParameterSymbol ;
+    rdfs:label "y"@en ;
+    obo:IAO_0000115 "y is the parameter symbol of the nitrate PI controller family standing for the nitrate nitrogen concentration the controller reads."@en ;
+    wf:hasUnit wf:GM-N-PER-M3 .
+
+wf:NOPI_sp a wf:ParameterSymbol ;
+    rdfs:label "y_sp"@en ;
+    obo:IAO_0000115 "y_sp is the parameter symbol of the nitrate PI controller family standing for the nitrate nitrogen concentration the controller holds its reading at."@en ;
+    wf:hasUnit wf:GM-N-PER-M3 .
+
+wf:NOPI_e a wf:DerivedSymbol ;
+    rdfs:label "e"@en ;
+    obo:IAO_0000115 "e is the derived symbol of the nitrate PI controller family standing for the amount by which the reading falls short of the setpoint."@en ;
+    wf:hasUnit wf:GM-N-PER-M3 ;
+    wf:definedBy wf:nopi_error .
+
+wf:NOPI_K a wf:ParameterSymbol ;
+    rdfs:label "K"@en ;
+    obo:IAO_0000115 "K is the parameter symbol of the nitrate PI controller family standing for the recycle flow added for a full reference error."@en ;
+    wf:hasUnit unit:M3-PER-DAY .
+
+wf:NOPI_e_ref a wf:ParameterSymbol ;
+    rdfs:label "e_ref"@en ;
+    obo:IAO_0000115 "e_ref is the parameter symbol of the nitrate PI controller family standing for the nitrate error the gain is quoted against."@en ;
+    wf:hasUnit wf:GM-N-PER-M3 .
+
+wf:NOPI_Ti a wf:ParameterSymbol ;
+    rdfs:label "T_i"@en ;
+    obo:IAO_0000115 "T_i is the parameter symbol of the nitrate PI controller family standing for the time over which a standing error is integrated into the output."@en ;
+    wf:hasUnit unit:DAY .
+
+wf:NOPI_Tt a wf:ParameterSymbol ;
+    rdfs:label "T_t"@en ;
+    obo:IAO_0000115 "T_t is the parameter symbol of the nitrate PI controller family standing for the time over which a saturated output is fed back into the integrator."@en ;
+    wf:hasUnit unit:DAY .
+
+wf:NOPI_I a wf:StateSymbol ;
+    rdfs:label "I"@en ;
+    obo:IAO_0000115 "I is the state symbol of the nitrate PI controller family standing for the accumulated contribution of past error to the output."@en ;
+    wf:hasUnit unit:M3-PER-DAY .
+
+wf:NOPI_u_raw a wf:DerivedSymbol ;
+    rdfs:label "u_raw"@en ;
+    obo:IAO_0000115 "u_raw is the derived symbol of the nitrate PI controller family standing for the recycle flow the law calls for before it is clamped."@en ;
+    wf:hasUnit unit:M3-PER-DAY ;
+    wf:definedBy wf:nopi_unsaturated .
+
+wf:NOPI_u_min a wf:ParameterSymbol ;
+    rdfs:label "u_min"@en ;
+    obo:IAO_0000115 "u_min is the parameter symbol of the nitrate PI controller family standing for the lowest flow the recycle pump can deliver."@en ;
+    wf:hasUnit unit:M3-PER-DAY .
+
+wf:NOPI_u_max a wf:ParameterSymbol ;
+    rdfs:label "u_max"@en ;
+    obo:IAO_0000115 "u_max is the parameter symbol of the nitrate PI controller family standing for the highest flow the recycle pump can deliver."@en ;
+    wf:hasUnit unit:M3-PER-DAY .
+
+wf:NOPI_u a wf:DerivedSymbol ;
+    rdfs:label "u"@en ;
+    obo:IAO_0000115 "u is the derived symbol of the nitrate PI controller family standing for the recycle flow the controller sets, after clamping."@en ;
+    wf:hasUnit unit:M3-PER-DAY ;
+    wf:definedBy wf:nopi_saturated .
+
+wf:nopi_error a wf:Expression, wf:ControlLaw ;
+    rdfs:label "y_sp - y"@en ;
+    wf:hasOperator wf:Subtraction ;
+    wf:leftOperand wf:NOPI_sp ;
+    wf:rightOperand wf:NOPI_y .
+
+wf:nopi_relativeError a wf:Expression ;
+    rdfs:label "e / e_ref"@en ;
+    wf:hasOperator wf:Division ;
+    wf:leftOperand wf:NOPI_e ;
+    wf:rightOperand wf:NOPI_e_ref .
+
+wf:nopi_proportional a wf:Expression ;
+    rdfs:label "K e / e_ref"@en ;
+    wf:hasOperator wf:Multiplication ;
+    wf:operand wf:NOPI_K, wf:nopi_relativeError .
+
+wf:nopi_unsaturated a wf:Expression, wf:ControlLaw ;
+    rdfs:label "K e / e_ref + I"@en ;
+    wf:hasOperator wf:Addition ;
+    wf:operand wf:nopi_proportional, wf:NOPI_I .
+
+wf:nopi_lowerClamped a wf:Expression ;
+    rdfs:label "max(u_raw, u_min)"@en ;
+    wf:hasOperator wf:Maximum ;
+    wf:operand wf:NOPI_u_raw, wf:NOPI_u_min .
+
+wf:nopi_saturated a wf:Expression, wf:ControlLaw ;
+    rdfs:label "min(max(u_raw, u_min), u_max)"@en ;
+    wf:hasOperator wf:Minimum ;
+    wf:operand wf:nopi_lowerClamped, wf:NOPI_u_max .
+
+wf:nopi_integratorRate a wf:TimeDerivative, wf:ControlLaw ;
+    rdfs:label "dI/dt"@en ;
+    wf:derivativeOf wf:NOPI_I ;
+    wf:definedBy wf:nopi_integratorSum .
+
+wf:nopi_integratorSum a wf:Expression ;
+    rdfs:label "K e / (e_ref T_i) + (u - u_raw) / T_t"@en ;
+    wf:hasOperator wf:Addition ;
+    wf:operand wf:nopi_integralTerm, wf:nopi_trackingTerm .
+
+wf:nopi_integralTerm a wf:Expression ;
+    rdfs:label "K e / (e_ref T_i)"@en ;
+    wf:hasOperator wf:Division ;
+    wf:leftOperand wf:nopi_proportionalAgain ;
+    wf:rightOperand wf:NOPI_Ti .
+
+wf:nopi_proportionalAgain a wf:Expression ;
+    rdfs:label "K e / e_ref"@en ;
+    wf:hasOperator wf:Multiplication ;
+    wf:operand wf:NOPI_K, wf:nopi_relativeErrorAgain .
+
+wf:nopi_relativeErrorAgain a wf:Expression ;
+    rdfs:label "e / e_ref"@en ;
+    wf:hasOperator wf:Division ;
+    wf:leftOperand wf:NOPI_e ;
+    wf:rightOperand wf:NOPI_e_ref .
+
+wf:nopi_trackingTerm a wf:Expression ;
+    rdfs:label "(u - u_raw) / T_t"@en ;
+    wf:hasOperator wf:Division ;
+    wf:leftOperand wf:nopi_windupError ;
+    wf:rightOperand wf:NOPI_Tt .
+
+wf:nopi_windupError a wf:Expression ;
+    rdfs:label "u - u_raw"@en ;
+    wf:hasOperator wf:Subtraction ;
+    wf:leftOperand wf:NOPI_u ;
+    wf:rightOperand wf:NOPI_u_raw .
+
+## ---------------------------------------------------------------------------
+## 3. The instruments and the equipment
+##
+## A sensor observes a quantity kind and an actuator sets one, and each is part
+## of the unit it acts in. Nothing states which unit a controller acts on: the
+## hop through the actuator is the only path there is.
+##
+## What a blower sets is an air flow, not a transfer coefficient. The transfer
+## coefficient is the model's parameter for it, and the two are joined by the
+## controller's output variable rather than by an identity between them.
+## ---------------------------------------------------------------------------
+
+wf:bsm1_r5_oxygenProbe a wf:OpticalSensor ;
+    rdfs:label "Reactor 5 dissolved-oxygen probe"@en ;
+    sosa:observes wf:DissolvedOxygenConcentration ;
+    wf:partOf wf:bsm1_r5 .
+
+wf:bsm1_r5_blower a wf:Actuator ;
+    rdfs:label "Reactor 5 blower"@en ;
+    wf:sets quantitykind:VolumeFlowRate ;
+    wf:partOf wf:bsm1_r5 .
+
+wf:bsm1_r2_nitrateProbe a wf:OpticalSensor ;
+    rdfs:label "Reactor 2 nitrate probe"@en ;
+    sosa:observes wf:NitrateNitrogenConcentration ;
+    wf:partOf wf:bsm1_r2 .
+
+wf:bsm1_recyclePump a wf:Actuator ;
+    rdfs:label "Internal recycle pump"@en ;
+    wf:sets quantitykind:VolumeFlowRate ;
+    wf:partOf wf:bsm1_r5Splitter .
+
+wf:bsm1_r3_blower a wf:Actuator ;
+    rdfs:label "Reactor 3 blower"@en ;
+    wf:sets quantitykind:VolumeFlowRate ;
+    wf:partOf wf:bsm1_r3 .
+
+wf:bsm1_r3_oxygenProbe a wf:ElectrochemicalSensor ;
+    rdfs:label "Reactor 3 dissolved-oxygen probe"@en ;
+    sosa:observes wf:DissolvedOxygenConcentration ;
+    wf:partOf wf:bsm1_r3 .
+
+## ---------------------------------------------------------------------------
+## 4. The controllers
+## ---------------------------------------------------------------------------
+
+wf:bsm1_oxygenController a wf:Controller ;
+    rdfs:label "Reactor 5 dissolved-oxygen controller"@en ;
+    wf:hasFunction wf:bsm1_oxygenControlFunction ;
+    wf:partOf wf:bsm1_r5 ;
+    wf:readsSensor wf:bsm1_r5_oxygenProbe ;
+    wf:drivesActuator wf:bsm1_r5_blower .
+
+wf:bsm1_oxygenControlFunction a wf:ControlFunction ;
+    rdfs:label "Dissolved-oxygen control function of reactor 5"@en .
+
+wf:bsm1_nitrateController a wf:Controller ;
+    rdfs:label "Reactor 2 nitrate controller"@en ;
+    wf:hasFunction wf:bsm1_nitrateControlFunction ;
+    wf:partOf wf:bsm1_r5Splitter ;
+    wf:readsSensor wf:bsm1_r2_nitrateProbe ;
+    wf:drivesActuator wf:bsm1_recyclePump .
+
+wf:bsm1_nitrateControlFunction a wf:ControlFunction ;
+    rdfs:label "Nitrate control function of the internal recycle"@en .
+
+wf:bsm1_r3_aerationSwitch a wf:Controller ;
+    rdfs:label "Reactor 3 on/off aeration switch"@en ;
+    wf:hasFunction wf:bsm1_r3_aerationControlFunction ;
+    wf:partOf wf:bsm1_r3 ;
+    wf:readsSensor wf:bsm1_r3_oxygenProbe ;
+    wf:drivesActuator wf:bsm1_r3_blower .
+
+wf:bsm1_r3_aerationControlFunction a wf:ControlFunction ;
+    rdfs:label "Aeration control function of reactor 3"@en .
+
+## ---------------------------------------------------------------------------
+## 5. What the controllers read and write
+##
+## The oxygen loop reads a state variable of reactor 5's transfer model and
+## writes that model's transfer coefficient; the nitrate loop reads a state
+## variable of reactor 2's biokinetic model and writes the branch flow of
+## reactor 5's splitter, three units away. Neither target is exposed at a port,
+## and neither model gained one.
+## ---------------------------------------------------------------------------
+
+wf:ASM1 wf:declaresSymbol wf:ASM1_S_NO .
+
+wf:ASM1_S_NO a wf:StateSymbol ;
+    rdfs:label "S_NO"@en ;
+    obo:IAO_0000115 "S_NO is the state symbol of ASM1 standing for the nitrate and nitrite nitrogen concentration of a water matrix."@en ;
+    wf:hasUnit wf:GM-N-PER-M3 .
+
+wf:bsm1_r5_aeration a wf:MathematicalModel ;
+    rdfs:label "Two-film oxygen transfer in reactor 5"@en ;
+    wf:conformsTo wf:TwoFilmTransfer ;
+    wf:modelOf wf:bsm1_r5 ;
+    wf:hasModelVariable wf:bsm1_r5_S_O, wf:bsm1_r5_kLa .
+
+wf:bsm1_r5_S_O a wf:ModelVariable ; rdfs:label "S_O (reactor 5)"@en ;
+    wf:declaredAs wf:TFT_S_O .
+wf:bsm1_r5_kLa a wf:ModelVariable ; rdfs:label "kLa (reactor 5)"@en ;
+    wf:declaredAs wf:TFT_kLa .
+
+wf:bsm1_r3_aeration a wf:MathematicalModel ;
+    rdfs:label "Two-film oxygen transfer in reactor 3"@en ;
+    wf:conformsTo wf:TwoFilmTransfer ;
+    wf:modelOf wf:bsm1_r3 ;
+    wf:hasModelVariable wf:bsm1_r3_kLa .
+
+wf:bsm1_r3_kLa a wf:ModelVariable ; rdfs:label "kLa (reactor 3)"@en ;
+    wf:declaredAs wf:TFT_kLa .
+
+wf:bsm1_r2_biokinetics a wf:MathematicalModel ;
+    rdfs:label "ASM1 in reactor 2"@en ;
+    wf:conformsTo wf:ASM1 ;
+    wf:modelOf wf:bsm1_r2 ;
+    wf:hasModelVariable wf:bsm1_r2_S_NO .
+
+wf:bsm1_r2_S_NO a wf:ModelVariable ; rdfs:label "S_NO (reactor 2)"@en ;
+    wf:declaredAs wf:ASM1_S_NO .
+
+wf:bsm1_oxygenController_model a wf:MathematicalModel ;
+    rdfs:label "Reactor 5 dissolved-oxygen controller model"@en ;
+    wf:conformsTo wf:DissolvedOxygenPIController ;
+    wf:modelOf wf:bsm1_oxygenController ;
+    wf:appliesLawDirectly wf:dopi_saturated ;
+    wf:hasModelVariable wf:bsm1_o2_y, wf:bsm1_o2_sp, wf:bsm1_o2_e, wf:bsm1_o2_K,
+                        wf:bsm1_o2_eref, wf:bsm1_o2_Ti, wf:bsm1_o2_Tt, wf:bsm1_o2_I,
+                        wf:bsm1_o2_uraw, wf:bsm1_o2_umin, wf:bsm1_o2_umax, wf:bsm1_o2_u .
+
+wf:bsm1_o2_y a wf:ModelVariable ; rdfs:label "y of the oxygen controller"@en ;
+    wf:declaredAs wf:DOPI_y ;
+    wf:readsVariable wf:bsm1_r5_S_O .
+wf:bsm1_o2_sp a wf:ModelVariable ; wf:declaredAs wf:DOPI_sp ; rdfs:label "y_sp of the oxygen controller"@en .
+wf:bsm1_o2_e a wf:ModelVariable ; wf:declaredAs wf:DOPI_e ; rdfs:label "e of the oxygen controller"@en .
+wf:bsm1_o2_K a wf:ModelVariable ; wf:declaredAs wf:DOPI_K ; rdfs:label "K of the oxygen controller"@en .
+wf:bsm1_o2_eref a wf:ModelVariable ; wf:declaredAs wf:DOPI_e_ref ; rdfs:label "e_ref of the oxygen controller"@en .
+wf:bsm1_o2_Ti a wf:ModelVariable ; wf:declaredAs wf:DOPI_Ti ; rdfs:label "T_i of the oxygen controller"@en .
+wf:bsm1_o2_Tt a wf:ModelVariable ; wf:declaredAs wf:DOPI_Tt ; rdfs:label "T_t of the oxygen controller"@en .
+wf:bsm1_o2_I a wf:ModelVariable ; wf:declaredAs wf:DOPI_I ; rdfs:label "I of the oxygen controller"@en .
+wf:bsm1_o2_uraw a wf:ModelVariable ; wf:declaredAs wf:DOPI_u_raw ; rdfs:label "u_raw of the oxygen controller"@en .
+wf:bsm1_o2_umin a wf:ModelVariable ; wf:declaredAs wf:DOPI_u_min ; rdfs:label "u_min of the oxygen controller"@en .
+wf:bsm1_o2_umax a wf:ModelVariable ; wf:declaredAs wf:DOPI_u_max ; rdfs:label "u_max of the oxygen controller"@en .
+wf:bsm1_o2_u a wf:ModelVariable ; rdfs:label "u of the oxygen controller"@en ;
+    wf:declaredAs wf:DOPI_u ;
+    wf:writesVariable wf:bsm1_r5_kLa .
+
+wf:bsm1_nitrateController_model a wf:MathematicalModel ;
+    rdfs:label "Reactor 2 nitrate controller model"@en ;
+    wf:conformsTo wf:NitratePIController ;
+    wf:modelOf wf:bsm1_nitrateController ;
+    wf:appliesLawDirectly wf:nopi_saturated ;
+    wf:hasModelVariable wf:bsm1_no_y, wf:bsm1_no_sp, wf:bsm1_no_e, wf:bsm1_no_K,
+                        wf:bsm1_no_eref, wf:bsm1_no_Ti, wf:bsm1_no_Tt, wf:bsm1_no_I,
+                        wf:bsm1_no_uraw, wf:bsm1_no_umin, wf:bsm1_no_umax, wf:bsm1_no_u .
+
+wf:bsm1_no_y a wf:ModelVariable ; rdfs:label "y of the nitrate controller"@en ;
+    wf:declaredAs wf:NOPI_y ;
+    wf:readsVariable wf:bsm1_r2_S_NO .
+wf:bsm1_no_sp a wf:ModelVariable ; wf:declaredAs wf:NOPI_sp ; rdfs:label "y_sp of the nitrate controller"@en .
+wf:bsm1_no_e a wf:ModelVariable ; wf:declaredAs wf:NOPI_e ; rdfs:label "e of the nitrate controller"@en .
+wf:bsm1_no_K a wf:ModelVariable ; wf:declaredAs wf:NOPI_K ; rdfs:label "K of the nitrate controller"@en .
+wf:bsm1_no_eref a wf:ModelVariable ; wf:declaredAs wf:NOPI_e_ref ; rdfs:label "e_ref of the nitrate controller"@en .
+wf:bsm1_no_Ti a wf:ModelVariable ; wf:declaredAs wf:NOPI_Ti ; rdfs:label "T_i of the nitrate controller"@en .
+wf:bsm1_no_Tt a wf:ModelVariable ; wf:declaredAs wf:NOPI_Tt ; rdfs:label "T_t of the nitrate controller"@en .
+wf:bsm1_no_I a wf:ModelVariable ; wf:declaredAs wf:NOPI_I ; rdfs:label "I of the nitrate controller"@en .
+wf:bsm1_no_uraw a wf:ModelVariable ; wf:declaredAs wf:NOPI_u_raw ; rdfs:label "u_raw of the nitrate controller"@en .
+wf:bsm1_no_umin a wf:ModelVariable ; wf:declaredAs wf:NOPI_u_min ; rdfs:label "u_min of the nitrate controller"@en .
+wf:bsm1_no_umax a wf:ModelVariable ; wf:declaredAs wf:NOPI_u_max ; rdfs:label "u_max of the nitrate controller"@en .
+wf:bsm1_no_u a wf:ModelVariable ; rdfs:label "u of the nitrate controller"@en ;
+    wf:declaredAs wf:NOPI_u ;
+    wf:writesVariable wf:bsm1_r5Splitter_Qrecycle .
+
+## ---------------------------------------------------------------------------
+## 6. The benchmark's tuning
+##
+## Instance tier, because a gain is a property of this installation and not of
+## the family. The oxygen loop's upper bound is 360 /d, which is what the
+## reference implementation used and what the published results were produced
+## with; the specification text gives 240.
+## ---------------------------------------------------------------------------
+
+wf:bsm1_oxygenController_parameters a wf:InstanceParameterSet ;
+    rdfs:label "Reactor 5 oxygen controller tuning"@en ;
+    wf:parameterSetFor wf:bsm1_oxygenController_model ;
+    wf:hasParameterValue wf:bsm1_o2_sp_value, wf:bsm1_o2_K_value, wf:bsm1_o2_eref_value,
+                         wf:bsm1_o2_Ti_value, wf:bsm1_o2_Tt_value,
+                         wf:bsm1_o2_umin_value, wf:bsm1_o2_umax_value .
+
+wf:bsm1_o2_sp_value a qudt:QuantityValue ; rdfs:label "S_O setpoint = 2 g/m3"@en ;
+    wf:forSymbol wf:DOPI_sp ; wf:numericValue 2.0 ; wf:hasUnit wf:GM-COD-PER-M3 .
+wf:bsm1_o2_K_value a qudt:QuantityValue ; rdfs:label "K = 25 /d"@en ;
+    wf:forSymbol wf:DOPI_K ; wf:numericValue 25.0 ; wf:hasUnit unit:PER-DAY .
+wf:bsm1_o2_eref_value a qudt:QuantityValue ; rdfs:label "e_ref = 1 g/m3"@en ;
+    wf:forSymbol wf:DOPI_e_ref ; wf:numericValue 1.0 ; wf:hasUnit wf:GM-COD-PER-M3 .
+wf:bsm1_o2_Ti_value a qudt:QuantityValue ; rdfs:label "T_i = 0.002 d"@en ;
+    wf:forSymbol wf:DOPI_Ti ; wf:numericValue 0.002 ; wf:hasUnit unit:DAY .
+wf:bsm1_o2_Tt_value a qudt:QuantityValue ; rdfs:label "T_t = 0.001 d"@en ;
+    wf:forSymbol wf:DOPI_Tt ; wf:numericValue 0.001 ; wf:hasUnit unit:DAY .
+wf:bsm1_o2_umin_value a qudt:QuantityValue ; rdfs:label "kLa_min = 0 /d"@en ;
+    wf:forSymbol wf:DOPI_u_min ; wf:numericValue 0.0 ; wf:hasUnit unit:PER-DAY .
+wf:bsm1_o2_umax_value a qudt:QuantityValue ; rdfs:label "kLa_max = 360 /d"@en ;
+    wf:forSymbol wf:DOPI_u_max ; wf:numericValue 360.0 ; wf:hasUnit unit:PER-DAY .
+
+wf:bsm1_nitrateController_parameters a wf:InstanceParameterSet ;
+    rdfs:label "Reactor 2 nitrate controller tuning"@en ;
+    wf:parameterSetFor wf:bsm1_nitrateController_model ;
+    wf:hasParameterValue wf:bsm1_no_sp_value, wf:bsm1_no_K_value, wf:bsm1_no_eref_value,
+                         wf:bsm1_no_Ti_value, wf:bsm1_no_Tt_value,
+                         wf:bsm1_no_umin_value, wf:bsm1_no_umax_value .
+
+wf:bsm1_no_sp_value a qudt:QuantityValue ; rdfs:label "S_NO setpoint = 1 g N/m3"@en ;
+    wf:forSymbol wf:NOPI_sp ; wf:numericValue 1.0 ; wf:hasUnit wf:GM-N-PER-M3 .
+wf:bsm1_no_K_value a qudt:QuantityValue ; rdfs:label "K = 10000 m3/d"@en ;
+    wf:forSymbol wf:NOPI_K ; wf:numericValue 10000.0 ; wf:hasUnit unit:M3-PER-DAY .
+wf:bsm1_no_eref_value a qudt:QuantityValue ; rdfs:label "e_ref = 1 g N/m3"@en ;
+    wf:forSymbol wf:NOPI_e_ref ; wf:numericValue 1.0 ; wf:hasUnit wf:GM-N-PER-M3 .
+wf:bsm1_no_Ti_value a qudt:QuantityValue ; rdfs:label "T_i = 0.025 d"@en ;
+    wf:forSymbol wf:NOPI_Ti ; wf:numericValue 0.025 ; wf:hasUnit unit:DAY .
+wf:bsm1_no_Tt_value a qudt:QuantityValue ; rdfs:label "T_t = 0.015 d"@en ;
+    wf:forSymbol wf:NOPI_Tt ; wf:numericValue 0.015 ; wf:hasUnit unit:DAY .
+wf:bsm1_no_umin_value a qudt:QuantityValue ; rdfs:label "Q_int,min = 0 m3/d"@en ;
+    wf:forSymbol wf:NOPI_u_min ; wf:numericValue 0.0 ; wf:hasUnit unit:M3-PER-DAY .
+wf:bsm1_no_umax_value a qudt:QuantityValue ; rdfs:label "Q_int,max = 92230 m3/d"@en ;
+    wf:forSymbol wf:NOPI_u_max ; wf:numericValue 92230.0 ; wf:hasUnit unit:M3-PER-DAY .
+
+## ---------------------------------------------------------------------------
+## 7. Switching, on the conditional core/expression.ttl already carries
+##
+## wf:aeration_onOffControl is "kLa = if S_O < S_O,setpoint then kLa_on else 0".
+## The band and the dwell are what keep a blower from restarting every few
+## seconds as the reading crosses back and forth over the setpoint: the reading
+## has to fall a further 0.2 g/m3 before aeration comes back on, and once the
+## blower has started it runs ten minutes whatever the reading does.
+##
+## The initial branch is stated because a band makes the branch in force depend
+## on the branch that was in force, and at the first step there is not one.
+## ---------------------------------------------------------------------------
+
+wf:aeration_onOffControl
+    wf:hysteresisBand wf:bsm1_r3_aerationBand ;
+    wf:minimumDwell wf:bsm1_r3_aerationDwell ;
+    wf:initiallyHolds false .
+
+wf:bsm1_r3_aerationBand a qudt:QuantityValue ;
+    rdfs:label "0.2 g/m3"@en ;
+    wf:numericValue 0.2 ; wf:hasUnit wf:GM-COD-PER-M3 .
+
+wf:bsm1_r3_aerationDwell a qudt:QuantityValue ;
+    rdfs:label "10 min"@en ;
+    wf:numericValue 10.0 ; wf:hasUnit unit:MIN .
+
+## The switch runs on a scan, not continuously — one evaluation a minute. The
+## two PI loops above state no interval, which is what makes them continuous.
+wf:bsm1_r3_aerationSwitch_model a wf:MathematicalModel ;
+    rdfs:label "Reactor 3 on/off aeration switch model"@en ;
+    wf:modelOf wf:bsm1_r3_aerationSwitch ;
+    wf:appliesLawDirectly wf:aeration_onOffControl ;
+    wf:executionInterval wf:bsm1_r3_aerationScan ;
+    wf:hasModelVariable wf:bsm1_r3_switch_u .
+
+wf:bsm1_r3_aerationScan a qudt:QuantityValue ;
+    rdfs:label "1 min"@en ;
+    wf:numericValue 1.0 ; wf:hasUnit unit:MIN .
+
+wf:bsm1_r3_switch_u a wf:ModelVariable ;
+    rdfs:label "kLa called for by the reactor 3 switch"@en ;
+    wf:declaredAs wf:TFT_kLa_on ;
+    wf:writesVariable wf:bsm1_r3_kLa .
+
+## ---------------------------------------------------------------------------
+## 8. A ranked supply
+##
+## Three sources feeding one appliance, in the order it draws on them. The rank
+## is the whole statement of the preference; whether a run realizes it as a
+## blend or as a valve on one source at a time is the model's business, and both
+## are compiled from these three numbers.
+## ---------------------------------------------------------------------------
+
+wf:house_greywaterSupply a wf:ProcessUnit ; rdfs:label "Greywater supply"@en ;
+    wf:hasOutletPort wf:house_greywaterSupply_out .
+wf:house_reclaimedSupply a wf:ProcessUnit ; rdfs:label "Reclaimed water supply"@en ;
+    wf:hasOutletPort wf:house_reclaimedSupply_out .
+wf:house_potableSupply a wf:ProcessUnit ; rdfs:label "Potable water supply"@en ;
+    wf:hasOutletPort wf:house_potableSupply_out .
+wf:house_washingMachine a wf:ProcessUnit ; rdfs:label "Washing machine"@en ;
+    wf:hasInletPort wf:house_washingMachine_in .
+
+wf:house_greywaterSupply_out a wf:OutletPort ; rdfs:label "Greywater supply outlet"@en ;
+    wf:accepts wf:Effluent .
+wf:house_reclaimedSupply_out a wf:OutletPort ; rdfs:label "Reclaimed water supply outlet"@en ;
+    wf:accepts wf:Effluent .
+wf:house_potableSupply_out a wf:OutletPort ; rdfs:label "Potable water supply outlet"@en ;
+    wf:accepts wf:Effluent .
+wf:house_washingMachine_in a wf:InletPort ; rdfs:label "Washing machine supply inlet"@en ;
+    wf:accepts wf:Effluent .
+
+wf:house_greywaterFeed a wf:Stream ;
+    rdfs:label "Greywater feed to the washing machine"@en ;
+    wf:hasMedium wf:Effluent ;
+    wf:hasSourcePort wf:house_greywaterSupply_out ;
+    wf:hasTargetPort wf:house_washingMachine_in ;
+    wf:supplyRank 1 .
+
+wf:house_reclaimedFeed a wf:Stream ;
+    rdfs:label "Reclaimed water feed to the washing machine"@en ;
+    wf:hasMedium wf:Effluent ;
+    wf:hasSourcePort wf:house_reclaimedSupply_out ;
+    wf:hasTargetPort wf:house_washingMachine_in ;
+    wf:supplyRank 2 .
+
+wf:house_potableFeed a wf:Stream ;
+    rdfs:label "Potable water feed to the washing machine"@en ;
+    wf:hasMedium wf:Effluent ;
+    wf:hasSourcePort wf:house_potableSupply_out ;
+    wf:hasTargetPort wf:house_washingMachine_in ;
+    wf:supplyRank 3 .
+
+## ---------------------------------------------------------------------------
+## 9. Which run is which
+##
+## The open-loop configuration is the one instances_flowsheet.ttl already
+## carries; this is its closed-loop counterpart, and the two differ in the
+## controller models the second configures.
+## ---------------------------------------------------------------------------
+
+wf:bsm1_closedLoop_model a wf:MathematicalModel ;
+    rdfs:label "BSM1 plant under closed-loop control"@en ;
+    wf:hasSubmodel wf:bsm1_oxygenController_model, wf:bsm1_nitrateController_model .
+
+wf:bsm1_dryClosedLoopConfiguration a wf:RunConfiguration ;
+    rdfs:label "BSM1 dry weather closed-loop configuration"@en ;
+    wf:configuredModel wf:bsm1_closedLoop_model ;
+    wf:hasForcing wf:bsm1_dryWeatherInfluent .

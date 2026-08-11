@@ -1,0 +1,12 @@
+# cq: "Which model variable does each of a plant's controllers manipulate?"
+# expect: rows == 3
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# The wall w1 hit: nothing related a parameter to a controller, so the open-loop
+# and closed-loop plants were the same graph. This is the edge that separates
+# them, and it needs no port on either side of it.
+SELECT ?controller ?target WHERE {
+  ?controller a wf:Controller .
+  ?model wf:modelOf ?controller ;
+         wf:hasModelVariable ?output .
+  ?output wf:writesVariable ?target .
+}

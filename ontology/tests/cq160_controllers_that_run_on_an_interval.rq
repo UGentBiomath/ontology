@@ -1,0 +1,10 @@
+# cq: "Which controllers evaluate on an interval rather than continuously?"
+# expect: rows == 1
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# Absence is the statement here: the two PI loops declare no interval, which is
+# what makes them continuous, and BSM1 needs nothing else.
+SELECT ?controller ?interval WHERE {
+  ?model wf:modelOf ?controller ;
+         wf:executionInterval ?interval .
+  ?controller a wf:Controller .
+}

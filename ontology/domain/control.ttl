@@ -1,0 +1,203 @@
+@prefix dc:   <http://purl.org/dc/terms/> .
+@prefix obo:  <http://purl.obolibrary.org/obo/> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix qudt: <http://qudt.org/schema/qudt/> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix sosa: <http://www.w3.org/ns/sosa/> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#> .
+
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology/domain/control.ttl>
+    a owl:Ontology ;
+    owl:imports <https://ugentbiomath.github.io/WaterFRAME/ontology/domain/flowsheet.ttl> ;
+    owl:imports <https://ugentbiomath.github.io/WaterFRAME/ontology/core/expression.ttl> ;
+    owl:imports <https://ugentbiomath.github.io/WaterFRAME/ontology/bridges/sensing.ttl> ;
+    owl:imports <http://purl.obolibrary.org/obo/bfo.owl> ;
+    dc:title "waterFRAME: control and actuation"@en ;
+    dc:creator "Jean-David Therrien" ;
+    rdfs:comment """What holds a quantity at a target, and what it moves to do it.
+
+A controller is a device on the world side and a model family on the model side, like every other unit of a plant. Its law is an expression tree over the operators core/expression.ttl already carries: a proportional term, an integrator that is a state symbol with a derivative of its own, and a clamp between two parameters. So a plant under closed-loop control carries more states than the same plant open-loop, and the two protocols are different graphs rather than one graph with different numbers.
+
+Signals bind variable to variable. What a controller reads is usually not exposed at a port — the dissolved oxygen of a reactor is internal to that reactor's model — so the controller's own measured-value variable points at the variable it reads and its output variable at the parameter it writes. No signal port is minted, and adding a loop to a plant leaves the flowsheet untouched.
+
+Nothing is minted for a control loop. A loop is the closure of those edges, and the controller is the individual an operator names. Nothing is minted for a controlled or a manipulated variable either: those are the objects of the two binding relations, and a class for them would restate a triple as a name.
+
+Actuation mirrors sensing and stops where sensing stops — one class equated to sosa:Actuator, one relation saying what an actuator can set, and no device-type taxonomy. A controller reaches the unit it acts on through its actuator, never directly."""@en .
+
+## Metadata vocabulary used in this file's own header. OWL 2 DL wants every
+## annotation property declared inside the closure that uses it, and a module
+## is its own closure when read standalone — so each declares its own.
+dc:title a owl:AnnotationProperty .
+dc:creator a owl:AnnotationProperty .
+
+obo:IAO_0000115 a owl:AnnotationProperty ; rdfs:label "definition"@en ;
+    rdfs:isDefinedBy <http://purl.obolibrary.org/obo/iao.owl> .
+
+## ─────────────────────────────────────────────────────────────────────────
+## 1. The function a controller bears
+##
+## The third branch of the objective axis, after wf:TreatmentFunction and
+## wf:HydraulicFunction. A controller cleans nothing and routes nothing.
+## ─────────────────────────────────────────────────────────────────────────
+
+wf:ControlFunction
+    a owl:Class ;
+    rdfs:subClassOf wf:Function ;
+    rdfs:label "Control function"@en ;
+    obo:IAO_0000115 "A control function is a function borne by a device, whose realization is the holding of one quantity of a plant at a target by setting another."@en .
+
+## ─────────────────────────────────────────────────────────────────────────
+## 2. The devices
+##
+## Both are components rather than process units: neither takes a port nor
+## carries a stream, and a plant whose controller appeared in the flowsheet
+## would have a node with nothing flowing through it.
+## ─────────────────────────────────────────────────────────────────────────
+
+wf:Controller
+    a owl:Class ;
+    rdfs:subClassOf wf:Component ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty wf:hasFunction ;
+        owl:someValuesFrom wf:ControlFunction ] ;
+    rdfs:label "Controller"@en ;
+    obo:IAO_0000115 "A controller is a component that reads a quantity of a plant and sets another so as to hold the first at a target."@en ;
+    rdfs:comment "One controller, one loop. A cascade, where one controller's output is another's target, is two of them."@en .
+
+## The BFO alignment SOSA's actuation half needs, mirroring the sensing half in
+## bridges/observation.ttl.
+sosa:Actuator a owl:Class ;
+    rdfs:subClassOf obo:BFO_0000040 ;                      # material entity
+    rdfs:label "Actuator"@en ;
+    rdfs:isDefinedBy sosa: .
+
+wf:Actuator a owl:Class ;
+    owl:equivalentClass sosa:Actuator ;
+    rdfs:label "Actuator"@en ;
+    obo:IAO_0000115 "An actuator is a material entity that sets a quantity of a plant to a value it is given."@en ;
+    rdfs:comment "WaterFRAME's name for sosa:Actuator. No subclasses: a blower, a dosing pump and a valve are told apart by what they set and what they are part of, and a device-type taxonomy would be those two facts restated as a name."@en .
+
+wf:sets
+    a owl:ObjectProperty ;
+    rdfs:domain sosa:Actuator ;
+    rdfs:range qudt:QuantityKind ;
+    rdfs:label "sets"@en ;
+    obo:IAO_0000115 "Sets relates an actuator to a quantity kind it is capable of setting."@en ;
+    rdfs:comment "The mirror of sosa:observes, and used the same way: one triple per device per quantity."@en .
+
+wf:readsSensor
+    a owl:ObjectProperty ;
+    rdfs:domain wf:Controller ;
+    rdfs:range sosa:Sensor ;
+    rdfs:label "reads sensor"@en ;
+    obo:IAO_0000115 "Reads sensor relates a controller to an instrument whose readings it acts on."@en .
+
+wf:drivesActuator
+    a owl:ObjectProperty ;
+    rdfs:domain wf:Controller ;
+    rdfs:range wf:Actuator ;
+    rdfs:label "drives actuator"@en ;
+    obo:IAO_0000115 "Drives actuator relates a controller to an actuator it sets the output of."@en ;
+    rdfs:comment "How a controller reaches the unit it acts on: the actuator is part of that unit, and the hop through it is the only path there is. A cascade's outer controller drives none."@en .
+
+## ─────────────────────────────────────────────────────────────────────────
+## 3. Signal binding
+##
+## Between model variables, not between models and ports. A controller reading
+## the dissolved oxygen of a reactor is reading a variable that reactor's model
+## solves for and exposes nowhere; a port would have to be minted for it, and
+## the reactor would then differ between a plant that controls on oxygen and one
+## that does not.
+##
+## Both functional. One measured-value variable stands for one signal, and one
+## output variable writes one parameter — a controller with two inputs has two
+## measured-value variables. What forbids two controllers writing one parameter
+## is a shape, not this: the arithmetic is fine and the model is over-determined.
+## ─────────────────────────────────────────────────────────────────────────
+
+wf:readsVariable
+    a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:domain wf:ModelVariable ;
+    rdfs:range wf:ModelVariable ;
+    rdfs:label "reads variable"@en ;
+    obo:IAO_0000115 "Reads variable relates a controller model's measured-value variable to the variable of another model whose value it takes."@en .
+
+wf:writesVariable
+    a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:domain wf:ModelVariable ;
+    rdfs:range wf:ModelVariable ;
+    rdfs:label "writes variable"@en ;
+    obo:IAO_0000115 "Writes variable relates a controller model's output variable to the parameter of another model it supplies the value of."@en ;
+    rdfs:comment "The target is a parameter, never a state: a state is what an integrator solves for, and a second source for it is not an over-specified equation but a contradiction. Checked in shapes/control-shapes.ttl."@en .
+
+## ─────────────────────────────────────────────────────────────────────────
+## 4. When a controller acts
+##
+## Optional, and absent means continuous. A loop that executes every quarter
+## hour follows a different trajectory from one that executes continuously, and
+## it is a property of the installed control system rather than of the run.
+## ─────────────────────────────────────────────────────────────────────────
+
+wf:executionInterval
+    a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:domain wf:MathematicalModel ;
+    rdfs:range qudt:QuantityValue ;
+    rdfs:label "execution interval"@en ;
+    obo:IAO_0000115 "Execution interval relates a controller model to the time between successive evaluations of its law."@en .
+
+## ─────────────────────────────────────────────────────────────────────────
+## 5. Switching
+##
+## The three properties core/expression.ttl left for this module, all on a
+## conditional expression. Without them a two-state controller chatters around
+## its threshold: the crossings are genuine, so no amount of event detection in
+## the solver removes them, and the equipment that opens and closes is real.
+##
+## The latch — which branch is currently held — is not here. It is state the
+## runner carries between steps, on the same line that keeps a trajectory's
+## samples out of the graph.
+## ─────────────────────────────────────────────────────────────────────────
+
+wf:hysteresisBand
+    a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:domain wf:Expression ;
+    rdfs:range qudt:QuantityValue ;
+    rdfs:label "hysteresis band"@en ;
+    obo:IAO_0000115 "Hysteresis band relates a conditional expression to the margin by which its condition must be crossed back before the branch in force changes again."@en ;
+    rdfs:comment "In the units the condition's two sides are compared in, and applied on whichever side of the threshold the held branch is not."@en .
+
+wf:minimumDwell
+    a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:domain wf:Expression ;
+    rdfs:range qudt:QuantityValue ;
+    rdfs:label "minimum dwell"@en ;
+    obo:IAO_0000115 "Minimum dwell relates a conditional expression to the shortest time a branch is held before another may take force."@en .
+
+wf:initiallyHolds
+    a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:domain wf:Expression ;
+    rdfs:range xsd:boolean ;
+    rdfs:label "initially holds"@en ;
+    obo:IAO_0000115 "Initially holds states whether a conditional expression's condition is taken to be satisfied at the start of a run."@en ;
+    rdfs:comment "Needed because a band and a dwell make the branch in force depend on the branch that was in force, which at the first step there is not one of."@en .
+
+## ─────────────────────────────────────────────────────────────────────────
+## 6. Which source is preferred
+##
+## On the stream, because a preference among the supplies feeding one inlet is a
+## fact about the plumbing and holds however the run is modelled — as a blend
+## drawing what each source can give, or as a valve on one source at a time.
+## The selection is compiled from the ranks; nothing else states it, so the
+## ranks and the tree it becomes cannot disagree.
+##
+## Meaningful only among the streams feeding one inlet port, where the ranks are
+## distinct; shapes/control-shapes.ttl checks that.
+## ─────────────────────────────────────────────────────────────────────────
+
+wf:supplyRank
+    a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:domain wf:Stream ;
+    rdfs:range xsd:positiveInteger ;
+    rdfs:label "supply rank"@en ;
+    obo:IAO_0000115 "Supply rank states the order of preference in which a stream is drawn on among those feeding one inlet port, one being drawn first."@en .

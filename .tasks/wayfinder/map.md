@@ -333,6 +333,40 @@ differ from it by up to 6% at identical flows.
   derivative into its tree. Both gates green, 168 CQs.
   [[w19-pipeline-stage-contracts]] graduates from the fog.
 
+- [Design the pipeline's stages and what each hands the next](w19-pipeline-stage-contracts.md) —
+  **four stages, three intermediates**: `extract` → Extract → `build` → System → `run` →
+  Trajectory → `record`, with a `check` between the first two that the ticket had not named.
+  The seam that fixes the count is that **`extract` and `record` are translations and only
+  `build` and `run` decide anything** — every item on `core/simulation.ttl` §7's list of what
+  the graph does not declare falls in one of those two, so §7 is their job description rather
+  than a list of caveats. The graph is read once and never after; `run` is a pure function, which
+  is what makes "the pipeline reads the graph correctly" testable at all. **No tear was built**,
+  and the reason is not that BSM1 lacks a loop but that the vocabulary cannot express one: a
+  tank's outlet composition *is* a state, so the integrator cuts the composition cycle, and w12's
+  flows-and-never-fractions stops the flow cycle. A hand-authored tree can still make one, so the
+  topological sort — which is the detector, free — stops and prints it. No steady-state stage
+  either: BSM1's own protocol makes steady state a run with constant forcing and a 100-day
+  horizon. Hybrid integration is refused rather than built, back in scope directly after BSM1.
+  `check` exists because neither gate asks whether a *particular plant graph says enough to
+  build from*, and most of what it asks is run-relative and so cannot be a SHACL shape; blocking
+  findings are exactly those absences that would otherwise be an exception inside `build`.
+  Expression trees compile to plain closures — no sympy, nothing needing a symbolic Jacobian once
+  the algebraic solves are gone — keeping both a per-symbol closure and the assembled whole-vector
+  function, because tracing a wrong number back to a triple is where tier 1's time goes. The
+  registry never generates ontology content: the pipeline emits its provider roster as Turtle and
+  it is merged in before `extract`. Contracts at `docs/simulation-pipeline.md` in the superproject.
+  Landed here: `ontology/examples/minimal-plant.ttl` — aeration tank, three-volume tank in series,
+  point settler, recycle, PI controller, nine states — authored with **no new class or property**,
+  which is the first evidence that the declared surface really is closed. JD's point settler is
+  the fixture's sharpest part: the only unit with no state, without which the dependency sort is
+  a no-op. Six CQs (`cq171`–`cq176`), each verified by mutation, one of which caught `cq172`
+  counting balances instead of distinct regions. `cq138` and `cq152` had to be scoped — unscoped
+  `rows == N` counts break the moment a second plant shares the flat namespace. Both gates green,
+  174 CQs. Four tickets raised: [[w20-ci-and-submodule-staleness]], [[w21-build-the-pipeline]],
+  [[w22-bsm1-plant-in-current-vocabulary]], [[w23-per-model-run-tier-values]] — the last being a
+  gap this ticket found: a run configuration reaches exactly one parameter set and a value names
+  only its symbol, so BSM1's five reactors cannot be given five different steady states.
+
 ## Not yet specified
 
 - **Performance indices.** Closed by [[w7-simulation-as-activity-domain]] on one side —
@@ -354,6 +388,12 @@ differ from it by up to 6% at identical flows.
   rate on that scale, which ASM1's ammonification row will be the first to do.
 - **Demo surface.** Notebook and/or interactive flowsheet with matrix drill-down. In scope,
   shape unknown until there is a pipeline to surface.
+- **Model families live in test ABoxes.** `wf:ASM1`, `wf:CSTR`, `wf:Takacs1991`, the join
+  families and both BSM1 controllers are declared as individuals in `ontology/tests/instances_*.ttl`,
+  not in a module. A family is not plant content and a deployment would ship it as one, so a plant
+  graph is not self-contained today: `ontology/examples/minimal-plant.ttl` declares its own four
+  families and reuses three from the test ABoxes it is loaded beside. Whether families get a module
+  of their own, and what that does to the roster in `core/model.ttl`, is undecided.
 - **`docs/imports_summary.md` is now stale.** Its 🟡 Drafted statuses point at dead drafts and
   its integrated set is well behind `ontology/`. Needs rewriting or retiring; not yet decided which.
 - **Publishing.** GitHub Pages so document IRIs dereference is parked in `.tasks/todo.md`

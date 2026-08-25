@@ -56,6 +56,38 @@ wf:hasSpan
     rdfs:label "has span"@en ;
     obo:IAO_0000115 "Has span relates a time series to the quantity value stating the total duration it covers."@en .
 
+## What a series states about the moments between its samples. A solver asks for
+## a value at an arbitrary instant and a file holds values at a resolution, so
+## the rule joining the two decides what the data means — and an integral over
+## the signal, which is what an influent quality index is, differs by more than
+## rounding depending on which rule is in force. A property of the series, not
+## of the run that reads it.
+
+wf:InterpolationRule
+    a owl:Class ;
+    rdfs:subClassOf obo:IAO_0000030 ;                      # information content entity
+    rdfs:label "Interpolation rule"@en ;
+    obo:IAO_0000115 "An interpolation rule is an information content entity that fixes what value a time series takes between two of its samples."@en .
+
+wf:ZeroOrderHold
+    a wf:InterpolationRule ;
+    rdfs:label "Zero-order hold"@en ;
+    obo:IAO_0000115 "Zero-order hold is the interpolation rule under which a series keeps each sample's value until the next sample."@en .
+
+wf:LinearInterpolation
+    a wf:InterpolationRule ;
+    rdfs:label "Linear interpolation"@en ;
+    obo:IAO_0000115 "Linear interpolation is the interpolation rule under which a series runs straight between consecutive samples."@en .
+
+[] a owl:AllDifferent ; owl:distinctMembers ( wf:ZeroOrderHold wf:LinearInterpolation ) .
+
+wf:hasInterpolationRule
+    a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:domain wf:TimeSeries ;
+    rdfs:range wf:InterpolationRule ;
+    rdfs:label "has interpolation rule"@en ;
+    obo:IAO_0000115 "Has interpolation rule relates a time series to what its value is between samples."@en .
+
 ## ---------------------------------------------------------------------------
 ## 2. Columns
 ## ---------------------------------------------------------------------------

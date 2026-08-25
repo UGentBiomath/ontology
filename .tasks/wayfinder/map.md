@@ -303,17 +303,38 @@ differ from it by up to 6% at identical flows.
   both gates green, 158 CQs. Two tickets raised: [[w17-buffered-storage-domain]] and
   [[w18-named-situations]].
 
+- [Design the executable-binding domain](w9-executable-binding-domain.md) — the ticket's premise
+  had moved: with algebra and stoichiometry in the graph, the eighteen-operator roster expresses
+  everything BSM1 needs, so **the solver is the only thing a name resolves to in code**. A solver
+  is the method and a `wf:SolverProvider` is a deployment of one at a `wf:locator` with a version
+  — the type/token split that makes the eventual HTTP surface a substitution rather than a
+  reshape, and that finally gives the version a home, since a **run** records the provider it
+  resolved to on `prov:used` while its configuration names only the method. One capability is
+  declared, event detection, because a conditional stepped over by a fixed-step integrator is the
+  only mismatch that is silent; the rest of w7's solver characterization stays unbuilt. The audit
+  found what the roster could *not* say: **Takács' layer balance reads its neighbours**, and w1's
+  unstated `wf:cellCount 10` was hiding it. Binding the settler to Python was rejected — it puts
+  the escape hatch where tier 1 and tier 2 are most sensitive — as were ten authored trees and
+  ten real units. What landed is `wf:PreviousCell`/`wf:NextCell` plus a **partition** of the
+  control volumes: first/interior/last, refined into before-feed/feed/after-feed where a feed is
+  declared, because bulk flow runs one way above it and the other below. Disjoint and exhaustive,
+  so no precedence rule exists to get wrong; absent means every volume, so the CSTR pays nothing.
+  Index arithmetic was the alternative and would have made the language integer-sorted one ticket
+  after w15 made it boolean-sorted. A **recycle stays derived, never declared** — the third use of
+  w7's argument that an entity restating the closure of the edges can disagree with it — so the
+  tear is code's and w7's DAE flag stays unbuilt. Interpolation between forcing samples is a
+  property of the **time series**, tier 0 being an integral over exactly that signal. No new
+  module: four extended, and the boundary of what the graph does not declare is `core/simulation.ttl`
+  §7. The manifest is a hand-authored fixture, so the demand-against-supply queries are proved
+  before a registry exists to generate one. Ten CQs (`cq161`–`cq170`), six shapes verified by
+  mutation, both detection CQs verified by mutating the fixture the other way, and the neighbour
+  rule added to `dimcheck.py` verified by removing it. One correction to my own work, caught by
+  mutation: the first-region shape did not walk `wf:definedBy` and so never descended from a
+  derivative into its tree. Both gates green, 168 CQs.
+  [[w19-pipeline-stage-contracts]] graduates from the fog.
+
 ## Not yet specified
 
-- **Pipeline architecture and stage contracts.** What stages turn a plant TTL into a run,
-  and what each hands the next. Cannot be phrased sharply until the graph's declared surface
-  is settled — the stages are determined by what there is to read.
-- **Cyclic topology.** Half answered by w1: a recycle costs the reasoner nothing — no
-  irreflexivity or asymmetry axiom exists, so the closure stays consistent — but it costs the
-  *query* everything. All 26 nodes inside BSM1's loop convey to themselves, so `wf:conveysTo`
-  cannot order the flowsheet and nothing else in the graph can either. What remains open is
-  the solver's half: tearing versus simultaneous DAE solve, and whether a tear is ever
-  declared in the graph or is purely the pipeline's business ([[w9-executable-binding-domain]]).
 - **Performance indices.** Closed by [[w7-simulation-as-activity-domain]] on one side —
   a result is a trajectory or a value node, both reaching their run by `prov:wasGeneratedBy`,
   and the evaluation window an index is computed over is now declared. What remains is what
@@ -326,11 +347,6 @@ differ from it by up to 6% at identical flows.
   on the line that the graph holds only what one run hands another. Whether a trajectory
   should later be materialized — for querying a run's behaviour rather than plotting it —
   is open; `wf:samplesLocation` can gain a sibling without reshaping what w7 decided.
-- **Hybrid-system integration.** Half closed by [[w8-control-and-actuation-domain]]: the graph
-  now states the band, the dwell and the branch in force at time zero, so what a switch must do
-  to stop chattering is declared rather than left to the stepper. What remains is the runner's
-  half — halt at the crossing, switch, restart — and where the latch that carries the held
-  branch between steps lives in the pipeline, which is [[w9-executable-binding-domain]]'s.
 - **Substance qualification is three-quarters retrofitted.** Concentrations, ratios and now
   COD-basis rates carry it — [[w5-reaction-network-domain]] declared the first rate unit, which
   forced `wf:CODConversionRate` and its substance-neutral parent. Nitrogen-, TSS- and
@@ -360,4 +376,8 @@ Ruled beyond this destination. Returns only as a fresh effort, if the destinatio
   classes listed at the foot of `core/model.ttl`.
 - **Sewer-coupled or multi-plant simulation.** `domain/sewer.ttl` exists and flow is traceable
   sewer → plant → outfall, but nothing upstream of the plant inlet is simulated here.
+- **Models served over the network.** A solver reached at a URI is in; a model whose equations
+  live behind one is not — the graph would name a black box and stop building the simulation it
+  claims to. Ruled out by [[w9-executable-binding-domain]]; the solver-provider split is the hook
+  it would hang off as a fresh effort.
 - **Third-party backend adapters** — SUMO, WEST/Tornado, QSDsan.

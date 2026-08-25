@@ -82,12 +82,12 @@ wf:configuredModel
     rdfs:comment "The run never names a model itself, so two runs sharing a configuration are about one model by construction. The plant is reached from here through wf:modelOf."@en .
 
 wf:configuredParameterSet
-    a owl:ObjectProperty, owl:FunctionalProperty ;
+    a owl:ObjectProperty ;
     rdfs:domain wf:RunConfiguration ;
     rdfs:range wf:RunParameterSet ;
     rdfs:label "configured parameter set"@en ;
-    obo:IAO_0000115 "Configured parameter set relates a run configuration to the run-tier parameter set supplying its values."@en ;
-    rdfs:comment "The top tier of the three in core/model.ttl. Its state-symbol values are what wf:InitialCondition is defined over."@en .
+    obo:IAO_0000115 "Configured parameter set relates a run configuration to a run-tier parameter set supplying its values."@en ;
+    rdfs:comment "The top tier of the three in core/model.ttl; its state-symbol values are what wf:InitialCondition is defined over. Not functional, because a run starts every model of the plant from its own numbers: five reactors conforming to one family hold five different states, and a set reaches the model it is for through wf:parameterSetFor."@en .
 
 wf:hasForcing
     a owl:ObjectProperty ;
@@ -320,6 +320,11 @@ wf:contentHash
 ##   - The latch a switching controller carries between steps — the branch held
 ##     under a hysteresis band or a minimum dwell. The graph states the band and
 ##     the dwell; what remembers the branch is the runner.
+##   - Which of several offers of one number applies. The graph records what
+##     each parameter set offers and how tightly each offer is aimed — a tier, a
+##     component, a control volume, and the models the set serves. Ranking those
+##     and picking a winner is arithmetic over the record, the way precedence
+##     across the three tiers already is.
 ##   - Solver internals: step-size control, Jacobians, linear algebra.
 ##   - The strategy a steady state is found by.
 ##   - Models served over the network. A provider provides a solver; the

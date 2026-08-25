@@ -737,6 +737,30 @@ wf:forSymbol
     rdfs:label "for symbol"@en ;
     obo:IAO_0000115 "For symbol relates a value node to the symbol declaration whose quantity it supplies a number for."@en .
 
+## A symbol names what a number is a number of, and for a lumped model whose
+## symbols are all substance-specific that is the whole address. Two things a
+## model family is generic in are not covered by it. A family declares one
+## symbol for a control volume's contents and a model resolves the vessel into
+## ten of them, so ten different numbers answer to that symbol at once; and a
+## family declares one symbol for the transported component and a plant carries
+## thirteen. Both coordinates are optional and both mean "every one of them"
+## when absent, which is what leaves a lumped, single-component model paying
+## nothing for either.
+##
+## The component coordinate is wf:forComponent, declared in core/reaction.ttl
+## where a stoichiometric coefficient already uses it for the same purpose.
+##
+## Neither coordinate is a subproperty of wf:valueOf: what the number is a value
+## *of* stays the symbol. These say which occurrence of it.
+
+wf:forCellOrdinal
+    a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:domain qudt:QuantityValue ;
+    rdfs:range xsd:positiveInteger ;
+    rdfs:label "for cell ordinal"@en ;
+    obo:IAO_0000115 "For cell ordinal is the position, in a model's control-volume numbering, of the one volume a value node supplies its number for."@en ;
+    rdfs:comment "Which end ordinal 1 sits at is wf:hasCellOrdering's answer, so the same integer means the same volume to everyone reading the model. This is a coordinate on a number and not a description of a volume: no control volume is named, and a model still carries a count and no cells."@en .
+
 ## ---------------------------------------------------------------------------
 ## 8. Model variables
 ##

@@ -109,9 +109,15 @@ wf:hasStoichiometricCoefficient
 ## the component — it is a ratio between the component and the process's
 ## reference scale, so the functional "one value node, one subject" reading
 ## that wf:forSymbol carries would be the wrong claim here.
+##
+## Two kinds of thing carry it. A stoichiometric coefficient sits at one
+## (process, component) intersection. A value node supplying a number for a
+## symbol its family declares generically — one symbol for whatever the vessel
+## transports — says with it which of the plant's components the number is for.
+## Both name a component and neither is a number of one, so it is one property.
 wf:forComponent
     a owl:ObjectProperty, owl:FunctionalProperty ;
-    rdfs:domain wf:StoichiometricCoefficient ;
+    rdfs:domain [ a owl:Class ; owl:unionOf ( wf:StoichiometricCoefficient qudt:QuantityValue ) ] ;
     rdfs:range wf:SymbolDeclaration ;
     rdfs:label "for component"@en ;
-    obo:IAO_0000115 "For component relates a stoichiometric coefficient to the symbol declaration standing for the component it quantifies."@en .
+    obo:IAO_0000115 "For component relates a stoichiometric coefficient or a value node to the symbol declaration standing for the component it is for."@en .

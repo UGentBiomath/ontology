@@ -400,6 +400,38 @@ differ from it by up to 6% at identical flows.
   both halves at once, so per-model and per-cell are one gap. Fifteen tests, a golden Extract
   fixture, both gates green, 174 CQs.
 
+- [A run cannot give two models of one family different values](w23-per-model-run-tier-values.md)
+  — **a number now carries three coordinates beyond its symbol**, and a run reaches a
+  parameter set per model. `wf:configuredParameterSet` lost its functionality, which was a
+  one-word deletion the rest of the stack had already assumed: the extractor read the edge
+  as many-valued, `cq85`'s union already keyed run-tier precedence on `wf:parameterSetFor`,
+  and `wf:producesParameterSet` was never functional, so the two directions come back into
+  symmetry rather than out of it. Per-model and per-cell turned out to be **two gaps**,
+  against what w21 reported — the model coordinate existed and was unreachable, the cell
+  coordinate did not exist — and `wf:forCellOrdinal` closes the second without reopening
+  [[w3-numeric-grounding-domain]], because `wf:feedCellOrdinal` already names a volume by
+  ordinal: the ban is on expressions naming a cell, not on the graph stating one. Absent
+  means every volume, so a lumped model pays nothing. JD overruled deferring the third
+  coordinate, so `wf:forComponent` widened from stoichiometric coefficients to value nodes
+  — a domain union, not a second property — for the hydraulic model with a state and no
+  biokinetic aspect to canonicalise onto, which BSM1 never has. **A set may still serve
+  several models, for settings only**, JD's call: a growth rate is one number and five
+  copies drift, a state is never shared, and a shape refuses the mixture. What falls out is
+  **narrower beats broader** inside the run tier — coordinate first, then reach — the tier
+  rule one level down rather than a new one, with an equal-reach disagreement a `check`
+  finding because nothing ranks it. No name for the plant's settled condition: the fifth
+  use of the argument against an entity that restates the closure of the edges. None of
+  `cq85`, `cq91`, `cq92` or `cq96` had to change, because each was already written over the
+  coordinate rather than over the single-set shape. **The handoff round-trips**, which is
+  what w21 could not do, verified by mutating both halves. One real bug on the way: `build`
+  read every run-tier set in the graph rather than the ones the configuration names, which
+  is harmless until a second run is recorded and then mixes two runs' states. Incidentally
+  found a settler aspect with four control volumes and no cell ordering, and the minimal
+  plant carrying its cell count on one aspect of two. Eight CQs (`cq177`–`cq184`), five
+  shape branches verified by mutation, both gates green, 182 CQs, seventeen pipeline tests.
+  The superproject's submodule pointer still lags — [[w20-ci-and-submodule-staleness]].
+  [[w22-bsm1-plant-in-current-vocabulary]] now unblocked.
+
 ## Not yet specified
 
 - **Performance indices.** Closed by [[w7-simulation-as-activity-domain]] on one side —

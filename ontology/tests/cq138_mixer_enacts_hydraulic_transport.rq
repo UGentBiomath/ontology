@@ -4,7 +4,11 @@ PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
 # No wf:enacts is asserted anywhere in the flowsheet ABox. Each mixer bears a
 # hydraulic function, that function is realized in a process, and the property
 # chain wf:enacts ⊒ wf:hasFunction ∘ realized-in closes the gap.
+#
+# Scoped to one train's mixers: the count is what makes the chain's coverage
+# checkable, and an unscoped count changes whenever another plant is loaded.
 SELECT ?unit ?process WHERE {
+  VALUES ?unit { wf:bsm1_rasMixer wf:bsm1_intMixer }
   ?unit a wf:Mixer ;
         wf:enacts ?process .
   ?process a wf:HydraulicTransportProcess .

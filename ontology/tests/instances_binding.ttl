@@ -1,0 +1,77 @@
+@prefix obo:  <http://purl.obolibrary.org/obo/> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+
+# The supply side of the binding: which solvers an implementation actually
+# offers, where each is reached and what it can do. A registry generates this
+# from the code it exposes; the copy here is authored, so the queries checking
+# demand against supply can be written and proved before there is a registry to
+# generate from.
+#
+# The demand side is every wf:solver a run configuration names. A solver named
+# with no provider behind it is a finding, not a shape violation: a plant graph
+# is legitimately authored before any implementation is in hand, and only a
+# query run over both sides can tell the two situations apart.
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology/tests/instances_binding.ttl>
+    a owl:Ontology ;
+    rdfs:comment "Test instances for the solver binding."@en .
+
+## ---------------------------------------------------------------------------
+## What is provided
+## ---------------------------------------------------------------------------
+
+wf:cvodeProvider a wf:SolverProvider ;
+    rdfs:label "CVODE via SUNDIALS"@en ;
+    wf:providesSolver wf:cvode ;
+    wf:locator "python:waterframe.solvers.cvode"^^xsd:anyURI ;
+    wf:implementationVersion "6.7.0" ;
+    wf:detectsEvents true .
+
+wf:rk4Provider a wf:SolverProvider ;
+    rdfs:label "Fixed-step Runge-Kutta 4"@en ;
+    wf:providesSolver wf:rk4 ;
+    wf:locator "python:waterframe.solvers.rk4"^^xsd:anyURI ;
+    wf:implementationVersion "0.4.1" ;
+    wf:detectsEvents false .
+
+## Named by a configuration below and provided by nobody.
+wf:dassl a wf:Solver ; rdfs:label "DASSL"@en .
+
+## ---------------------------------------------------------------------------
+## Configurations the checks run against
+##
+## One naming a solver nothing provides. One pairing a switching model with a
+## provider that does not halt at a crossing — an integrator that steps over the
+## flip returns a plausible wrong answer rather than an error, so nothing else
+## catches it. One pairing the same provider with a model containing no
+## conditional, which is legal and must stay legal.
+## ---------------------------------------------------------------------------
+
+wf:unprovided_config a wf:RunConfiguration ;
+    rdfs:label "Configuration naming an unprovided solver"@en ;
+    wf:configuredModel wf:plant1_model ;
+    wf:solver wf:dassl .
+
+wf:switching_config a wf:RunConfiguration ;
+    rdfs:label "Switching model on a fixed-step solver"@en ;
+    wf:configuredModel wf:plant1_model ;
+    wf:solver wf:rk4 .
+
+wf:digester_config a wf:RunConfiguration ;
+    rdfs:label "Digester alone on a fixed-step solver"@en ;
+    wf:configuredModel wf:digester1_model ;
+    wf:solver wf:rk4 .
+
+## ---------------------------------------------------------------------------
+## What a run records
+##
+## The configuration names the method, which is stable enough to compare runs
+## years apart. The run records the provider it was resolved to, which is the
+## thing that moves.
+## ---------------------------------------------------------------------------
+
+wf:bsm1_steady_run prov:used wf:cvodeProvider .

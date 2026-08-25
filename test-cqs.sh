@@ -52,6 +52,7 @@ uv run "$R/support/audit.py" \
              "$R/ontology/tests/instances_compliance.ttl" \
              "$R/ontology/tests/instances_flowsheet.ttl" \
              "$R/ontology/tests/instances_control.ttl" \
+             "$R/ontology/tests/instances_binding.ttl" \
              "$R/ontology/imports/qudt-units-subset.ttl" \
   --queries  "$R/ontology/tests/" \
   --shapes   "$R/ontology/shapes/model-shapes.ttl" \

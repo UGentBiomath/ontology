@@ -121,14 +121,19 @@ wf:hasOutputStep
     rdfs:comment "A duration, and therefore a value node with a unit — the same discipline wf:hasResolution keeps for a time series. Distinct from whatever internal step the solver takes."@en .
 
 ## ---------------------------------------------------------------------------
-## 3. Solver
+## 3. Solver and solver provider
 ##
-## Selection is declared; characterization is not. The graph names a solver and
-## a Python registry resolves the name to an implementation, the same way a
-## model family's name resolves to its rate algebra. What a model is to solve —
+## Selection is declared; characterization is not. What a model is to solve —
 ## differential index, stiffness, linearity, the DAE/ODE taxonomy noted at the
 ## foot of core/model.ttl — has no term here, and gains one only if declaring a
 ## tear ever needs it.
+##
+## A solver and a provider of one are separate entities. A solver is a method:
+## CVODE is the same method this year and next, and naming it is what makes two
+## runs a decade apart comparable. A provider is a deployment of a method at a
+## locator, with a version and a roster of what it can do — and it is the thing
+## that moves. A run configuration names the method; the run records the
+## provider it was resolved to.
 ## ---------------------------------------------------------------------------
 
 wf:Solver
@@ -161,6 +166,55 @@ wf:absoluteTolerance
     rdfs:range xsd:double ;
     rdfs:label "absolute tolerance"@en ;
     obo:IAO_0000115 "Absolute tolerance relates a run configuration to the unscaled local error its solver is permitted."@en .
+
+## What a provider claims it can do stops at event detection, which is the one
+## capability a mismatch is silent about. A model whose expressions contain a
+## conditional follows one branch until the condition flips; an integrator that
+## steps across the flip without halting at it returns a plausible wrong answer
+## rather than an error. Every other property of a method — order, step control,
+## stiffness range — narrows nothing a graph can check, so none is declared.
+
+wf:SolverProvider
+    a owl:Class ;
+    rdfs:subClassOf obo:IAO_0000030 ,                      # information content entity
+        prov:Entity ;
+    rdfs:label "Solver provider"@en ;
+    obo:IAO_0000115 "A solver provider is an information content entity that declares one implementation of a solver, where it is reached and what it can do."@en .
+
+wf:providesSolver
+    a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:domain wf:SolverProvider ;
+    rdfs:range wf:Solver ;
+    rdfs:label "provides solver"@en ;
+    obo:IAO_0000115 "Provides solver relates a solver provider to the numerical method it implements."@en .
+
+wf:locator
+    a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:domain wf:SolverProvider ;
+    rdfs:range xsd:anyURI ;
+    rdfs:label "locator"@en ;
+    obo:IAO_0000115 "Locator relates a solver provider to the URI its implementation is reached at."@en ;
+    rdfs:comment "A URI whether the implementation is a module in this process or a service over the network, so the two are the same statement in different schemes."@en .
+
+wf:implementationVersion
+    a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:domain wf:SolverProvider ;
+    rdfs:range xsd:string ;
+    rdfs:label "implementation version"@en ;
+    obo:IAO_0000115 "Implementation version relates a solver provider to the version identifier of the code behind its locator."@en .
+
+wf:detectsEvents
+    a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:domain wf:SolverProvider ;
+    rdfs:range xsd:boolean ;
+    rdfs:label "detects events"@en ;
+    obo:IAO_0000115 "Detects events states whether a solver provider halts integration at the instant a declared condition changes value."@en .
+
+## A run records the provider it was resolved to on prov:used, which
+## bridges/provenance.ttl already carries. Not on the configuration: a
+## configuration exists before any run of it, and two runs of the same
+## configuration a year apart may resolve the same method to different
+## providers. When their numbers differ, this is where the difference is.
 
 ## ---------------------------------------------------------------------------
 ## 4. Steady-state and dynamic runs
@@ -239,3 +293,30 @@ wf:contentHash
     rdfs:range xsd:string ;
     rdfs:label "content hash"@en ;
     obo:IAO_0000115 "Content hash relates a time series to a digest of the external file holding its samples."@en .
+
+## ---------------------------------------------------------------------------
+## 7. What the graph does not declare
+##
+## The binding above is the whole of what a name in this ontology resolves to in
+## code: a solver, reached at a locator. Everything else a running simulation
+## needs is either declared elsewhere in the graph or belongs to the pipeline,
+## and the list of what belongs to the pipeline is closed:
+##
+##   - Computation order, tear placement and recycle detection. A recycle is the
+##     closure of wf:conveysTo and nothing marks one; which edge of a cycle to
+##     tear has no plant-side truth to record.
+##   - The expansion of a cell count into a state vector. The graph states how
+##     many volumes there are, which way they are numbered, where the inflow
+##     enters and which balance holds in which region; multiplying that out is
+##     code's.
+##   - The latch a switching controller carries between steps — the branch held
+##     under a hysteresis band or a minimum dwell. The graph states the band and
+##     the dwell; what remembers the branch is the runner.
+##   - Solver internals: step-size control, Jacobians, linear algebra.
+##   - The strategy a steady state is found by.
+##   - Models served over the network. A provider provides a solver; the
+##     equations stay in the graph.
+##
+## Anything on this list that later wants a term reopens the boundary rather
+## than extending a property.
+## ---------------------------------------------------------------------------

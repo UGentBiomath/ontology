@@ -1,0 +1,25 @@
+# cq: "Is a configuration whose model contains no conditional ever flagged as a solver mismatch?"
+# expect: ask false
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# Negative control on cq147. A fixed-step solver is the right choice for a model
+# with nothing to switch, and a check that flagged it would be a check nobody
+# leaves turned on. Written as the detection pattern restricted to models where
+# no conditional is reachable — so a path matching too broadly shows up here.
+ASK {
+  ?config wf:configuredModel ?model ;
+          wf:solver ?solver .
+  ?provider wf:providesSolver ?solver ;
+            wf:detectsEvents false .
+  FILTER NOT EXISTS {
+    ?model wf:hasPart* ?sub .
+    ?sub wf:conformsTo ?family .
+    ?family ?declares ?root .
+    ?root (wf:definedBy|wf:operand|wf:condition)* ?node .
+    ?node wf:hasOperator wf:Conditional .
+  }
+  ?model wf:hasPart* ?sub2 .
+  ?sub2 wf:conformsTo ?family2 .
+  ?family2 ?declares2 ?root2 .
+  ?root2 (wf:definedBy|wf:operand|wf:condition)* ?node2 .
+  ?node2 wf:hasOperator wf:Conditional .
+}

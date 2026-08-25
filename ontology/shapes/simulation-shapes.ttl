@@ -85,3 +85,25 @@ wf:ForcingIsPinnedShape
 <https://ugentbiomath.github.io/WaterFRAME/ontology/shapes/simulation-shapes.ttl>
     a owl:Ontology ;
     sh:declare [ sh:prefix "wf" ; sh:namespace "https://ugentbiomath.github.io/WaterFRAME/ontology#"^^xsd:anyURI ] .
+
+## A provider that states no locator and no version is a name, not a binding:
+## nothing can be reached through it and no drift in what it reaches is visible.
+
+wf:SolverProviderIsReachableShape
+    a sh:NodeShape ;
+    sh:targetClass wf:SolverProvider ;
+    sh:property [
+        sh:path wf:providesSolver ;
+        sh:minCount 1 ;
+        sh:message "A solver provider states the solver it implements." ;
+    ] ;
+    sh:property [
+        sh:path wf:locator ;
+        sh:minCount 1 ;
+        sh:message "A solver provider states the URI its implementation is reached at." ;
+    ] ;
+    sh:property [
+        sh:path wf:implementationVersion ;
+        sh:minCount 1 ;
+        sh:message "A solver provider states the version of the code behind its locator." ;
+    ] .

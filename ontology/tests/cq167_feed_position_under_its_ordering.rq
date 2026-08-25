@@ -1,0 +1,12 @@
+# cq: "At which ordinal, and counting from which end, does a stratified model take its feed?"
+# expect: rows == 1
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# The one position the graph states. It is meaningless without the ordering it
+# is counted under, so the two are read together or not at all — an ordinal six
+# is the sixth volume from the surface here and would be the sixth from the
+# inlet under the other ordering.
+SELECT ?model ?ordinal ?ordering ?count WHERE {
+  ?model wf:feedCellOrdinal ?ordinal ;
+         wf:hasCellOrdering ?ordering ;
+         wf:cellCount ?count .
+}

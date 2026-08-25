@@ -158,3 +158,24 @@ wf:VariableMappingKindShape
 wf: a owl:Ontology ;
     sh:declare [ sh:prefix "wf" ;  sh:namespace "https://ugentbiomath.github.io/WaterFRAME/ontology#"^^xsd:anyURI ] ;
     sh:declare [ sh:prefix "obo" ; sh:namespace "http://purl.obolibrary.org/obo/"^^xsd:anyURI ] .
+
+## The feed volume is interior. A model whose inflow enters its first or last
+## control volume has no before-feed or after-feed region to declare a balance
+## for, and the partition it is using is the wrong one.
+
+wf:FeedCellIsInteriorShape
+    a sh:NodeShape ;
+    sh:target [ a sh:SPARQLTarget ;
+        sh:select """
+            SELECT ?this WHERE {
+              ?this wf:feedCellOrdinal ?ordinal .
+            }""" ] ;
+    sh:sparql [
+        sh:message "A model's feed cell ordinal lies strictly between one and its cell count." ;
+        sh:prefixes wf: ;
+        sh:select """
+            SELECT $this WHERE {
+              $this wf:feedCellOrdinal ?ordinal ; wf:cellCount ?count .
+              FILTER (?ordinal <= 1 || ?ordinal >= ?count)
+            }""" ;
+    ] .

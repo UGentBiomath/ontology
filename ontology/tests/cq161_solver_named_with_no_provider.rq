@@ -1,0 +1,11 @@
+# cq: "Which solvers does a run configuration name that no implementation provides?"
+# expect: rows == 1
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# Demand against supply. A configuration names a method; a provider says a
+# method is implemented somewhere. A name with nothing behind it fails at
+# launch, and this is what turns that into a finding beforehand.
+SELECT DISTINCT ?config ?solver WHERE {
+  ?config a wf:RunConfiguration ;
+          wf:solver ?solver .
+  FILTER NOT EXISTS { ?provider wf:providesSolver ?solver }
+}

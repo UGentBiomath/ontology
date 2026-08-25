@@ -183,3 +183,61 @@ wf:LiteralOperandShape
               $this wf:valueOf ?s .
             }""" ;
     ] .
+
+## Neighbour reach. A balance holding in the first cell region has no volume at
+## a lower ordinal to read, and one holding in the last has none at a higher.
+## The tree may be several levels deep, so the check walks the operand closure
+## and the condition edge rather than the root's own operator.
+
+wf:FirstRegionHasNoPreviousShape
+    a sh:NodeShape ;
+    sh:target [ a sh:SPARQLTarget ;
+        sh:select """
+            SELECT ?this WHERE {
+              ?this wf:appliesToCellRegion wf:FirstCell .
+            }""" ] ;
+    sh:sparql [
+        sh:message "A balance holding in the first cell region reads no previous control volume." ;
+        sh:prefixes wf: ;
+        sh:select """
+            SELECT $this WHERE {
+              $this (wf:definedBy|wf:operand|wf:leftOperand|wf:rightOperand|wf:condition)* ?node .
+              ?node wf:hasOperator wf:PreviousCell .
+            }""" ;
+    ] .
+
+wf:LastRegionHasNoNextShape
+    a sh:NodeShape ;
+    sh:target [ a sh:SPARQLTarget ;
+        sh:select """
+            SELECT ?this WHERE {
+              ?this wf:appliesToCellRegion wf:LastCell .
+            }""" ] ;
+    sh:sparql [
+        sh:message "A balance holding in the last cell region reads no next control volume." ;
+        sh:prefixes wf: ;
+        sh:select """
+            SELECT $this WHERE {
+              $this (wf:definedBy|wf:operand|wf:leftOperand|wf:rightOperand|wf:condition)* ?node .
+              ?node wf:hasOperator wf:NextCell .
+            }""" ;
+    ] .
+
+## The neighbour operators are unary. wf:UnorderedOperatorShape already requires
+## them to attach their term by wf:operand; this fixes the count at one, which
+## no property of an operator says.
+
+wf:NeighbourOperatorIsUnaryShape
+    a sh:NodeShape ;
+    sh:target [ a sh:SPARQLTarget ;
+        sh:select """
+            SELECT ?this WHERE {
+              VALUES ?op { wf:PreviousCell wf:NextCell }
+              ?this wf:hasOperator ?op .
+            }""" ] ;
+    sh:property [
+        sh:path wf:operand ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:message "A previous-cell or next-cell expression states exactly one operand." ;
+    ] .

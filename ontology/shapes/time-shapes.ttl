@@ -70,3 +70,17 @@ wf:SeriesColumnUnitAgreementShape
     a owl:Ontology ;
     sh:declare [ sh:prefix "wf" ;   sh:namespace "https://ugentbiomath.github.io/WaterFRAME/ontology#"^^xsd:anyURI ] ;
     sh:declare [ sh:prefix "qudt" ; sh:namespace "http://qudt.org/schema/qudt/"^^xsd:anyURI ] .
+
+## A forcing is read at instants its file has no sample at, so what it is worth
+## between samples decides what the run integrates. Required on a forcing and
+## optional elsewhere: a series nothing interpolates needs no rule.
+
+wf:ForcingStatesInterpolationShape
+    a sh:NodeShape ;
+    sh:targetClass wf:Forcing ;
+    sh:property [
+        sh:path wf:hasInterpolationRule ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:message "A forcing states exactly one interpolation rule." ;
+    ] .

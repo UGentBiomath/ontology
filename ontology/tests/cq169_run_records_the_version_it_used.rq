@@ -1,0 +1,14 @@
+# cq: "Which version of which implementation did a finished run actually integrate with?"
+# expect: rows >= 1
+PREFIX prov: <http://www.w3.org/ns/prov#>
+PREFIX wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# The configuration names a method and the run names the provider it resolved
+# to. Two runs of one configuration a year apart may reach different code; when
+# their numbers differ, this is where the difference is recorded.
+SELECT ?run ?solver ?version ?locator WHERE {
+  ?run a wf:SimulationRun ;
+       prov:used ?provider .
+  ?provider wf:providesSolver ?solver ;
+            wf:implementationVersion ?version ;
+            wf:locator ?locator .
+}

@@ -1,0 +1,11 @@
+# cq: "Which component is a starting number for, where the family's symbol is generic?"
+# expect: rows >= 1
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# The CSTR family declares one symbol for whatever the vessel transports, so the
+# symbol alone does not say which of the plant's components the number belongs
+# to. A hydraulic model with no biokinetic aspect beside it has no other way to
+# say so.
+SELECT ?model ?component ?value WHERE {
+  ?set a wf:RunParameterSet ; wf:parameterSetFor ?model ; wf:hasParameterValue ?node .
+  ?node wf:forSymbol wf:CSTR_C ; wf:forComponent ?component ; wf:numericValue ?value .
+}

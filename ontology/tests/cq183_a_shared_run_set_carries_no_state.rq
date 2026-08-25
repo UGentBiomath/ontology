@@ -1,0 +1,14 @@
+# cq: "Does any run-tier set serving more than one model supply a state?"
+# expect: ask false
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# A setting is the same number wherever it holds, so one set may serve several
+# models and writing it once is what stops the copies drifting. A state is never
+# shared: each model holds its own, and a shared set has no coordinate left to
+# say whose it is.
+ASK {
+  ?set a wf:RunParameterSet ; wf:hasParameterValue ?node ;
+       wf:parameterSetFor ?one, ?other .
+  ?node wf:forSymbol ?symbol .
+  ?symbol a wf:StateSymbol .
+  FILTER (?one != ?other)
+}

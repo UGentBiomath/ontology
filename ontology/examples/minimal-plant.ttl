@@ -911,6 +911,8 @@ wf:mini_r2_biokinetics a wf:MathematicalModel ;
     wf:conformsTo wf:MiniBiokinetics ;
     wf:modelOfProcess wf:mini_r2_conversion ;
     wf:appliesLawDirectly wf:mb_growthRate ;
+    wf:cellCount 3 ;
+    wf:hasCellOrdering wf:AlongFlowOrdering ;
     wf:hasModelVariable wf:mini_r2_S, wf:mini_r2_X .
 
 wf:mini_r2_Q a wf:ModelVariable ; rdfs:label "Q of the tank in series"@en ;
@@ -1042,8 +1044,7 @@ wf:mini_ctrl_u a wf:ModelVariable ; rdfs:label "u of the controller"@en ;
 ## 7. The values
 ##
 ## Family tier for what belongs to a family, instance tier for what belongs to
-## this plant. Nothing is set at the run tier here: initial conditions come from
-## the run configuration in section 8.
+## this plant. The run tier is in section 8, where the configuration reaches it.
 ## ---------------------------------------------------------------------------
 
 wf:MiniBiokinetics_defaults a wf:FamilyDefaultSet ;
@@ -1163,8 +1164,8 @@ wf:mini_influentSubstrateColumn a wf:SeriesColumn ;
     wf:hasUnit wf:GM-COD-PER-M3 .
 
 ## The steady-state configuration: a constant influent held for a hundred days,
-## which is what a steady state is. The initial conditions it starts from sit at
-## the run tier.
+## which is what a steady state is. Its initial conditions sit at the run tier,
+## one set per model.
 wf:mini_steadyInfluentForcing a wf:Forcing ;
     rdfs:label "Minimal plant constant influent"@en ;
     wf:hasInterpolationRule wf:LinearInterpolation ;
@@ -1188,39 +1189,99 @@ wf:mini_steadySubstrateColumn a wf:SeriesColumn ;
 wf:mini_steady_config a wf:RunConfiguration ;
     rdfs:label "Minimal plant steady-state configuration"@en ;
     wf:configuredModel wf:mini_model ;
-    wf:configuredParameterSet wf:mini_initialState ;
+    wf:configuredParameterSet wf:mini_r1_initialState, wf:mini_r2_initialState,
+                              wf:mini_controller_initialState, wf:mini_run_decay ;
     wf:hasForcing wf:mini_steadyInfluentForcing ;
     wf:solver wf:lsoda ;
     wf:relativeTolerance 1e-8 ;
     wf:absoluteTolerance 1e-10 .
 
-## The plant starts uniform: one value per symbol, covering every model that
-## declares it. A run parameter set states values for symbols, so two models
-## conforming to the same family start from the same numbers.
-wf:mini_initialState a wf:RunParameterSet ;
-    rdfs:label "Minimal plant initial state"@en ;
-    wf:parameterSetFor wf:mini_r1_biokinetics, wf:mini_r2_biokinetics,
-                       wf:mini_controller_model ;
-    wf:hasParameterValue wf:mini_S0, wf:mini_X0, wf:mini_I0 .
+## Where each model starts, one set per model. The aeration tank is lumped, so
+## its two numbers carry no ordinal and hold for the whole vessel; the tank in
+## series is three volumes, so the same two symbols take three numbers each and
+## the ordinal is what tells them apart. Nothing types these values as initial
+## conditions: that is entailed from a state symbol under a run-tier set.
+wf:mini_r1_initialState a wf:RunParameterSet ;
+    rdfs:label "Aeration tank initial state"@en ;
+    wf:parameterSetFor wf:mini_r1_biokinetics ;
+    wf:hasParameterValue wf:mini_r1_S0, wf:mini_r1_X0 .
 
-wf:mini_S0 a qudt:QuantityValue ;
-    rdfs:label "S(0) = 30 g COD/m3"@en ;
+wf:mini_r1_S0 a qudt:QuantityValue ;
+    rdfs:label "S(0) = 30 g COD/m3 in the aeration tank"@en ;
     wf:forSymbol wf:MB_S ; wf:numericValue 30.0 ; wf:hasUnit wf:GM-COD-PER-M3 .
 
-wf:mini_X0 a qudt:QuantityValue ;
-    rdfs:label "X(0) = 2000 g COD/m3"@en ;
+wf:mini_r1_X0 a qudt:QuantityValue ;
+    rdfs:label "X(0) = 2000 g COD/m3 in the aeration tank"@en ;
     wf:forSymbol wf:MB_X ; wf:numericValue 2000.0 ; wf:hasUnit wf:GM-COD-PER-M3 .
+
+wf:mini_r2_initialState a wf:RunParameterSet ;
+    rdfs:label "Tank-in-series initial state"@en ;
+    wf:parameterSetFor wf:mini_r2_biokinetics ;
+    wf:hasParameterValue wf:mini_r2_S0_1, wf:mini_r2_S0_2, wf:mini_r2_S0_3,
+                         wf:mini_r2_X0_1, wf:mini_r2_X0_2, wf:mini_r2_X0_3 .
+
+wf:mini_r2_S0_1 a qudt:QuantityValue ;
+    rdfs:label "S(0) = 20 g COD/m3 in the first volume"@en ;
+    wf:forSymbol wf:MB_S ; wf:forCellOrdinal 1 ;
+    wf:numericValue 20.0 ; wf:hasUnit wf:GM-COD-PER-M3 .
+wf:mini_r2_S0_2 a qudt:QuantityValue ;
+    rdfs:label "S(0) = 12 g COD/m3 in the second volume"@en ;
+    wf:forSymbol wf:MB_S ; wf:forCellOrdinal 2 ;
+    wf:numericValue 12.0 ; wf:hasUnit wf:GM-COD-PER-M3 .
+wf:mini_r2_S0_3 a qudt:QuantityValue ;
+    rdfs:label "S(0) = 8 g COD/m3 in the third volume"@en ;
+    wf:forSymbol wf:MB_S ; wf:forCellOrdinal 3 ;
+    wf:numericValue 8.0 ; wf:hasUnit wf:GM-COD-PER-M3 .
+
+wf:mini_r2_X0_1 a qudt:QuantityValue ;
+    rdfs:label "X(0) = 2100 g COD/m3 in the first volume"@en ;
+    wf:forSymbol wf:MB_X ; wf:forCellOrdinal 1 ;
+    wf:numericValue 2100.0 ; wf:hasUnit wf:GM-COD-PER-M3 .
+wf:mini_r2_X0_2 a qudt:QuantityValue ;
+    rdfs:label "X(0) = 2150 g COD/m3 in the second volume"@en ;
+    wf:forSymbol wf:MB_X ; wf:forCellOrdinal 2 ;
+    wf:numericValue 2150.0 ; wf:hasUnit wf:GM-COD-PER-M3 .
+wf:mini_r2_X0_3 a qudt:QuantityValue ;
+    rdfs:label "X(0) = 2200 g COD/m3 in the third volume"@en ;
+    wf:forSymbol wf:MB_X ; wf:forCellOrdinal 3 ;
+    wf:numericValue 2200.0 ; wf:hasUnit wf:GM-COD-PER-M3 .
+
+wf:mini_controller_initialState a wf:RunParameterSet ;
+    rdfs:label "Controller initial state"@en ;
+    wf:parameterSetFor wf:mini_controller_model ;
+    wf:hasParameterValue wf:mini_I0 .
 
 wf:mini_I0 a qudt:QuantityValue ;
     rdfs:label "I(0) = 0 m3/d"@en ;
     wf:forSymbol wf:SFPI_I ; wf:numericValue 0.0 ; wf:hasUnit unit:M3-PER-DAY .
 
-## The dynamic configuration: the same plant and the same declared initial state,
-## driven by the influent file for a fortnight.
+## A setting, not a state, so one set serves both tanks: the decay rate is the
+## same number wherever the biomass is, and writing it once is what stops two
+## copies of it drifting apart. The tank in series overrides it in its own set
+## above — the narrower set wins, the way a run beats an instance and an
+## instance beats a family default.
+wf:mini_run_decay a wf:RunParameterSet ;
+    rdfs:label "Decay rate for this run"@en ;
+    wf:parameterSetFor wf:mini_r1_biokinetics, wf:mini_r2_biokinetics ;
+    wf:hasParameterValue wf:mini_run_b_value .
+
+wf:mini_run_b_value a qudt:QuantityValue ;
+    rdfs:label "b = 0.25 /d"@en ;
+    wf:forSymbol wf:MB_b ; wf:numericValue 0.25 ; wf:hasUnit unit:PER-DAY .
+
+wf:mini_r2_initialState wf:hasParameterValue wf:mini_r2_b_value .
+
+wf:mini_r2_b_value a qudt:QuantityValue ;
+    rdfs:label "b = 0.28 /d in the tank in series"@en ;
+    wf:forSymbol wf:MB_b ; wf:numericValue 0.28 ; wf:hasUnit unit:PER-DAY .
+
+## The dynamic configuration: the same plant and the same declared initial
+## state, driven by the influent file for a fortnight.
 wf:mini_dynamic_config a wf:RunConfiguration ;
     rdfs:label "Minimal plant dynamic configuration"@en ;
     wf:configuredModel wf:mini_model ;
-    wf:configuredParameterSet wf:mini_initialState ;
+    wf:configuredParameterSet wf:mini_r1_initialState, wf:mini_r2_initialState,
+                              wf:mini_controller_initialState, wf:mini_run_decay ;
     wf:hasForcing wf:mini_influentForcing ;
     wf:solver wf:lsoda ;
     wf:relativeTolerance 1e-6 ;

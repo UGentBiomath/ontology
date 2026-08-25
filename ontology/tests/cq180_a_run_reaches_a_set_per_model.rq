@@ -1,0 +1,8 @@
+# cq: "How many parameter sets does the dry-weather configuration reach?"
+# expect: rows == 4
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# One run settles a whole plant and every model of it starts from its own
+# numbers, so the edge from a configuration to a run-tier set is many-valued.
+SELECT ?set WHERE {
+  wf:bsm1_dry_config wf:configuredParameterSet ?set .
+}

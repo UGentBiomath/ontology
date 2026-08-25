@@ -63,6 +63,95 @@ wf:bsm1_ss_S_NH a qudt:QuantityValue ;
 wf:bsm1_ss_S_S a qudt:QuantityValue ;
     wf:forSymbol wf:ASM1_S_S ; wf:numericValue 2.808 ; wf:hasUnit wf:GM-COD-PER-M3 .
 
+## One run settles a whole plant, and every model of it starts the next run
+## from its own numbers. The set above is tank 1's; the three below are the
+## other models', all output of the same run and all input to the dynamic
+## configuration. A set reaches the model it is for through wf:parameterSetFor,
+## which is what stops two models conforming to one family sharing a state.
+
+## Two models of the CSTR family, each with its own value for the same symbol.
+## The family declares one symbol for whatever the vessel transports, so the
+## value says which component it is a number for; its unit stays the symbol's
+## generic one, and the component is what names the substance.
+wf:bsm1_steady_state_tank1_cstr a wf:RunParameterSet ;
+    rdfs:label "BSM1 steady state, tank 1 hydraulics"@en ;
+    wf:parameterSetFor wf:tank1_cstr ;
+    wf:producedParameterSet wf:bsm1_steady_run ;
+    wf:hasParameterValue wf:bsm1_ss_tank1_C_S_S .
+
+wf:bsm1_ss_tank1_C_S_S a qudt:QuantityValue ;
+    wf:forSymbol wf:CSTR_C ; wf:forComponent wf:ASM1_S_S ;
+    wf:numericValue 2.8082 ; wf:hasUnit unit:GM-PER-M3 .
+
+## Four control volumes in series, so the same symbol and the same component
+## take four numbers, told apart by the ordinal alone. Nothing converts a
+## soluble on the way down, so at steady state the four agree; the ordinal is
+## what makes them four numbers rather than one, and a run that starts from a
+## profile rather than a plateau needs exactly that.
+wf:bsm1_steady_state_settler_solubles a wf:RunParameterSet ;
+    rdfs:label "BSM1 steady state, settler soluble transport"@en ;
+    wf:parameterSetFor wf:settler1_solubles ;
+    wf:producedParameterSet wf:bsm1_steady_run ;
+    wf:hasParameterValue wf:bsm1_ss_settler_C_1, wf:bsm1_ss_settler_C_2,
+                         wf:bsm1_ss_settler_C_3, wf:bsm1_ss_settler_C_4 .
+
+wf:bsm1_ss_settler_C_1 a qudt:QuantityValue ;
+    wf:forSymbol wf:CSTR_C ; wf:forComponent wf:ASM1_S_S ; wf:forCellOrdinal 1 ;
+    wf:numericValue 0.88949 ; wf:hasUnit unit:GM-PER-M3 .
+wf:bsm1_ss_settler_C_2 a qudt:QuantityValue ;
+    wf:forSymbol wf:CSTR_C ; wf:forComponent wf:ASM1_S_S ; wf:forCellOrdinal 2 ;
+    wf:numericValue 0.88949 ; wf:hasUnit unit:GM-PER-M3 .
+wf:bsm1_ss_settler_C_3 a qudt:QuantityValue ;
+    wf:forSymbol wf:CSTR_C ; wf:forComponent wf:ASM1_S_S ; wf:forCellOrdinal 3 ;
+    wf:numericValue 0.88949 ; wf:hasUnit unit:GM-PER-M3 .
+wf:bsm1_ss_settler_C_4 a qudt:QuantityValue ;
+    wf:forSymbol wf:CSTR_C ; wf:forComponent wf:ASM1_S_S ; wf:forCellOrdinal 4 ;
+    wf:numericValue 0.88949 ; wf:hasUnit unit:GM-PER-M3 .
+
+## Ten layers of solids, numbered downward from the surface with the feed at
+## the sixth. The symbol names its substance in its own unit, so no component
+## coordinate applies: the ordinal is the whole address.
+wf:bsm1_steady_state_settler_solids a wf:RunParameterSet ;
+    rdfs:label "BSM1 steady state, settler solids profile"@en ;
+    wf:parameterSetFor wf:settler1_solids ;
+    wf:producedParameterSet wf:bsm1_steady_run ;
+    wf:hasParameterValue
+        wf:bsm1_ss_layer_1, wf:bsm1_ss_layer_2, wf:bsm1_ss_layer_3,
+        wf:bsm1_ss_layer_4, wf:bsm1_ss_layer_5, wf:bsm1_ss_layer_6,
+        wf:bsm1_ss_layer_7, wf:bsm1_ss_layer_8, wf:bsm1_ss_layer_9,
+        wf:bsm1_ss_layer_10 .
+
+wf:bsm1_ss_layer_1 a qudt:QuantityValue ;
+    wf:forSymbol wf:Takacs_X ; wf:forCellOrdinal 1 ;
+    wf:numericValue 12.497 ; wf:hasUnit wf:GM-TSS-PER-M3 .
+wf:bsm1_ss_layer_2 a qudt:QuantityValue ;
+    wf:forSymbol wf:Takacs_X ; wf:forCellOrdinal 2 ;
+    wf:numericValue 18.113 ; wf:hasUnit wf:GM-TSS-PER-M3 .
+wf:bsm1_ss_layer_3 a qudt:QuantityValue ;
+    wf:forSymbol wf:Takacs_X ; wf:forCellOrdinal 3 ;
+    wf:numericValue 29.540 ; wf:hasUnit wf:GM-TSS-PER-M3 .
+wf:bsm1_ss_layer_4 a qudt:QuantityValue ;
+    wf:forSymbol wf:Takacs_X ; wf:forCellOrdinal 4 ;
+    wf:numericValue 68.978 ; wf:hasUnit wf:GM-TSS-PER-M3 .
+wf:bsm1_ss_layer_5 a qudt:QuantityValue ;
+    wf:forSymbol wf:Takacs_X ; wf:forCellOrdinal 5 ;
+    wf:numericValue 142.310 ; wf:hasUnit wf:GM-TSS-PER-M3 .
+wf:bsm1_ss_layer_6 a qudt:QuantityValue ;
+    wf:forSymbol wf:Takacs_X ; wf:forCellOrdinal 6 ;
+    wf:numericValue 356.074 ; wf:hasUnit wf:GM-TSS-PER-M3 .
+wf:bsm1_ss_layer_7 a qudt:QuantityValue ;
+    wf:forSymbol wf:Takacs_X ; wf:forCellOrdinal 7 ;
+    wf:numericValue 891.500 ; wf:hasUnit wf:GM-TSS-PER-M3 .
+wf:bsm1_ss_layer_8 a qudt:QuantityValue ;
+    wf:forSymbol wf:Takacs_X ; wf:forCellOrdinal 8 ;
+    wf:numericValue 1904.200 ; wf:hasUnit wf:GM-TSS-PER-M3 .
+wf:bsm1_ss_layer_9 a qudt:QuantityValue ;
+    wf:forSymbol wf:Takacs_X ; wf:forCellOrdinal 9 ;
+    wf:numericValue 3612.700 ; wf:hasUnit wf:GM-TSS-PER-M3 .
+wf:bsm1_ss_layer_10 a qudt:QuantityValue ;
+    wf:forSymbol wf:Takacs_X ; wf:forCellOrdinal 10 ;
+    wf:numericValue 6393.960 ; wf:hasUnit wf:GM-TSS-PER-M3 .
+
 ## ---------------------------------------------------------------------------
 ## The dynamic run: a forcing, a horizon and an evaluation window
 ## ---------------------------------------------------------------------------
@@ -73,7 +162,10 @@ wf:bsm1_ss_S_S a qudt:QuantityValue ;
 wf:bsm1_dry_config a wf:RunConfiguration ;
     rdfs:label "BSM1 dry-weather open-loop configuration"@en ;
     wf:configuredModel wf:plant1_model ;
-    wf:configuredParameterSet wf:bsm1_steady_state ;
+    wf:configuredParameterSet wf:bsm1_steady_state,
+                              wf:bsm1_steady_state_tank1_cstr,
+                              wf:bsm1_steady_state_settler_solubles,
+                              wf:bsm1_steady_state_settler_solids ;
     wf:hasForcing wf:DryWeatherForcing ;
     wf:hasSimulatedHorizon wf:BSM1_SimulatedHorizon ;
     wf:hasEvaluationWindow wf:BSM1_EvalWindow ;

@@ -1,0 +1,12 @@
+# cq: "Does any starting number for a lumped model name a control volume?"
+# expect: ask false
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# The negative side of the coordinate: absent means the whole vessel, and a
+# model that resolves into nothing has no volume for an ordinal to pick out.
+# shapes/model-shapes.ttl rejects it; this is the witness that nothing in the
+# fixtures does it.
+ASK {
+  ?set a wf:RunParameterSet ; wf:parameterSetFor ?model ; wf:hasParameterValue ?node .
+  ?node wf:forCellOrdinal ?ordinal .
+  FILTER NOT EXISTS { ?model wf:cellCount ?count }
+}

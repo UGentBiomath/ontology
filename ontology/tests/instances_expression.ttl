@@ -576,3 +576,133 @@ wf:asm1_inertNitrogen a wf:Expression ;
 ## The tank's ASM1 model is the model of a real conversion, and that conversion
 ## reaches its numbers through the declaration rather than carrying a copy.
 wf:tank1_nitrification wf:declaredBy wf:asm1_aerobicGrowthH .
+
+## ---------------------------------------------------------------------------
+## A layered balance — the cell partition and the neighbour operators
+##
+## A settler resolves its depth into control volumes and each volume's balance
+## reads the ones beside it. One balance per region of the feed partition: the
+## first volume has nothing above it and reads only its next, the last has
+## nothing below it and reads only its previous, and the three interior regions
+## read both. No expression names a volume by index, and the position the feed
+## enters at is stated once, on the model.
+## ---------------------------------------------------------------------------
+
+wf:Takacs1991 wf:declaresSymbol wf:Takacs_X, wf:Takacs_z ;
+    wf:declaresDerivative wf:takacs_topLayerBalance, wf:takacs_aboveFeedBalance,
+        wf:takacs_feedLayerBalance, wf:takacs_belowFeedBalance,
+        wf:takacs_bottomLayerBalance .
+
+wf:Takacs_X a wf:StateSymbol ;
+    rdfs:label "X"@en ;
+    obo:IAO_0000115 "X is the state symbol of the Takács family standing for the suspended solids concentration of one control volume."@en ;
+    wf:hasUnit wf:GM-TSS-PER-M3 .
+
+wf:Takacs_z a wf:ParameterSymbol ;
+    rdfs:label "z"@en ;
+    obo:IAO_0000115 "z is the parameter symbol of the Takács family standing for the depth of one control volume."@en ;
+    wf:hasUnit unit:M .
+
+## Flux in from a neighbour, flux out of the volume itself, over the volume's
+## depth. The settling velocity is the expression declared above, read as one
+## term of each balance.
+
+wf:takacs_ownFlux a wf:Expression ;
+    rdfs:label "v X"@en ;
+    wf:hasOperator wf:Multiplication ;
+    wf:operand wf:takacs_solidsFlux, wf:Takacs_X .
+
+wf:takacs_fluxFromPrevious a wf:Expression ;
+    rdfs:label "v prev(X)"@en ;
+    wf:hasOperator wf:Multiplication ;
+    wf:operand wf:takacs_solidsFlux, wf:takacs_previousSolids .
+
+wf:takacs_previousSolids a wf:Expression ;
+    rdfs:label "prev(X)"@en ;
+    wf:hasOperator wf:PreviousCell ;
+    wf:operand wf:Takacs_X .
+
+wf:takacs_fluxFromNext a wf:Expression ;
+    rdfs:label "v next(X)"@en ;
+    wf:hasOperator wf:Multiplication ;
+    wf:operand wf:takacs_solidsFlux, wf:takacs_nextSolids .
+
+wf:takacs_nextSolids a wf:Expression ;
+    rdfs:label "next(X)"@en ;
+    wf:hasOperator wf:NextCell ;
+    wf:operand wf:Takacs_X .
+
+wf:takacs_topLayerBalance a wf:TimeDerivative, wf:MassBalanceLaw ;
+    rdfs:label "dX/dt in the first control volume"@en ;
+    wf:appliesToCellRegion wf:FirstCell ;
+    wf:derivativeOf wf:Takacs_X ;
+    wf:definedBy wf:takacs_topLayerRhs .
+
+wf:takacs_topLayerRhs a wf:Expression ;
+    rdfs:label "(v next(X) - v X) / z"@en ;
+    wf:hasOperator wf:Division ;
+    wf:leftOperand wf:takacs_netFluxFromNext ;
+    wf:rightOperand wf:Takacs_z .
+
+wf:takacs_netFluxFromNext a wf:Expression ;
+    rdfs:label "v next(X) - v X"@en ;
+    wf:hasOperator wf:Subtraction ;
+    wf:leftOperand wf:takacs_fluxFromNext ;
+    wf:rightOperand wf:takacs_ownFlux .
+
+wf:takacs_bottomLayerBalance a wf:TimeDerivative, wf:MassBalanceLaw ;
+    rdfs:label "dX/dt in the last control volume"@en ;
+    wf:appliesToCellRegion wf:LastCell ;
+    wf:derivativeOf wf:Takacs_X ;
+    wf:definedBy wf:takacs_bottomLayerRhs .
+
+wf:takacs_bottomLayerRhs a wf:Expression ;
+    rdfs:label "(v prev(X) - v X) / z"@en ;
+    wf:hasOperator wf:Division ;
+    wf:leftOperand wf:takacs_netFluxFromPrevious ;
+    wf:rightOperand wf:Takacs_z .
+
+wf:takacs_netFluxFromPrevious a wf:Expression ;
+    rdfs:label "v prev(X) - v X"@en ;
+    wf:hasOperator wf:Subtraction ;
+    wf:leftOperand wf:takacs_fluxFromPrevious ;
+    wf:rightOperand wf:takacs_ownFlux .
+
+## The three interior regions read both neighbours. They are separate balances
+## because bulk flow runs toward the effluent above the feed and toward the
+## underflow below it, and the feed volume takes the inflow on top of both.
+
+wf:takacs_interiorRhs a wf:Expression ;
+    rdfs:label "(v prev(X) + v next(X) - v X) / z"@en ;
+    wf:hasOperator wf:Division ;
+    wf:leftOperand wf:takacs_netFluxFromBoth ;
+    wf:rightOperand wf:Takacs_z .
+
+wf:takacs_netFluxFromBoth a wf:Expression ;
+    rdfs:label "v prev(X) + v next(X) - v X"@en ;
+    wf:hasOperator wf:Subtraction ;
+    wf:leftOperand wf:takacs_fluxFromBothNeighbours ;
+    wf:rightOperand wf:takacs_ownFlux .
+
+wf:takacs_fluxFromBothNeighbours a wf:Expression ;
+    rdfs:label "v prev(X) + v next(X)"@en ;
+    wf:hasOperator wf:Addition ;
+    wf:operand wf:takacs_fluxFromPrevious, wf:takacs_fluxFromNext .
+
+wf:takacs_aboveFeedBalance a wf:TimeDerivative, wf:MassBalanceLaw ;
+    rdfs:label "dX/dt in a control volume above the feed"@en ;
+    wf:appliesToCellRegion wf:BeforeFeedCell ;
+    wf:derivativeOf wf:Takacs_X ;
+    wf:definedBy wf:takacs_interiorRhs .
+
+wf:takacs_feedLayerBalance a wf:TimeDerivative, wf:MassBalanceLaw ;
+    rdfs:label "dX/dt in the control volume the feed enters"@en ;
+    wf:appliesToCellRegion wf:FeedCell ;
+    wf:derivativeOf wf:Takacs_X ;
+    wf:definedBy wf:takacs_interiorRhs .
+
+wf:takacs_belowFeedBalance a wf:TimeDerivative, wf:MassBalanceLaw ;
+    rdfs:label "dX/dt in a control volume below the feed"@en ;
+    wf:appliesToCellRegion wf:AfterFeedCell ;
+    wf:derivativeOf wf:Takacs_X ;
+    wf:definedBy wf:takacs_interiorRhs .

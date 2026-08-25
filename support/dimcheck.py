@@ -193,6 +193,8 @@ def dimension(g: Graph, node, seen: frozenset = frozenset()) -> Dim:
         if power is None:
             raise Failure(node, f"{_short(node)} raises a dimensioned base to a non-integer power")
         return dims[0].scaled(power)
+    if op in (WF.PreviousCell, WF.NextCell):
+        return dims[0]
     if op == WF.Conditional:
         condition = g.value(node, WF.condition)
         if condition is None:

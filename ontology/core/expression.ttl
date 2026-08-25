@@ -160,7 +160,7 @@ wf:isOrdered
     obo:IAO_0000115 "Is ordered states whether an operator's result depends on which of its operands comes first."@en ;
     rdfs:comment "True means the expression must use wf:leftOperand and wf:rightOperand; false means it uses wf:operand and may take any number of terms."@en .
 
-## The roster. Eight numeric, five relational, three logical, one conditional.
+## The roster. Ten numeric, five relational, three logical, one conditional.
 
 wf:Addition a wf:MathematicalOperator ; rdfs:label "addition"@en ; qudt:symbol "+" ;
     wf:operandSort wf:NumericSort ; wf:resultSort wf:NumericSort ; wf:isOrdered false ;
@@ -259,17 +259,41 @@ wf:condition
     obo:IAO_0000115 "Condition relates a conditional expression to the boolean expression deciding which of its branches holds."@en ;
     rdfs:comment "Not a subproperty of wf:operand: the branches are magnitudes and the condition is not, so keeping it separate is what lets a shape check the two sorts in one pass."@en .
 
+## The two operators that reach outside their own control volume.
+##
+## A model resolved into control volumes states one balance over a generic
+## volume, and a balance that reads its neighbours needs a way to say so without
+## naming an index. These take the value a symbol has in the adjacent volume,
+## previous and next read under the model's declared cell ordering. Unary and
+## dimension-preserving: the value of a symbol one volume over is a value of
+## that symbol.
+##
+## A volume at either end of the roster has no neighbour on that side, and no
+## value is defined for one. That is what balances are declared per cell region
+## for: the first region's balance never reaches for a previous volume, and
+## shapes/expression-shapes.ttl rejects one that does.
+
+wf:PreviousCell a wf:MathematicalOperator ; rdfs:label "previous cell"@en ; qudt:symbol "prev" ;
+    wf:operandSort wf:NumericSort ; wf:resultSort wf:NumericSort ; wf:isOrdered false ;
+    obo:IAO_0000115 "Previous cell is the operator whose value is the value its one operand takes in the control volume at the next lower ordinal."@en .
+
+wf:NextCell a wf:MathematicalOperator ; rdfs:label "next cell"@en ; qudt:symbol "next" ;
+    wf:operandSort wf:NumericSort ; wf:resultSort wf:NumericSort ; wf:isOrdered false ;
+    obo:IAO_0000115 "Next cell is the operator whose value is the value its one operand takes in the control volume at the next higher ordinal."@en .
+
 [] a owl:AllDifferent ; owl:distinctMembers (
     wf:Addition wf:Subtraction wf:Multiplication wf:Division wf:Exponentiation
     wf:Exponential wf:Minimum wf:Maximum
     wf:LessThan wf:AtMost wf:EqualTo wf:AtLeast wf:GreaterThan
-    wf:Conjunction wf:Disjunction wf:Negation wf:Conditional ) .
+    wf:Conjunction wf:Disjunction wf:Negation wf:Conditional
+    wf:PreviousCell wf:NextCell ) .
 
 wf:MathematicalOperator owl:equivalentClass [ a owl:Class ; owl:oneOf (
     wf:Addition wf:Subtraction wf:Multiplication wf:Division wf:Exponentiation
     wf:Exponential wf:Minimum wf:Maximum
     wf:LessThan wf:AtMost wf:EqualTo wf:AtLeast wf:GreaterThan
-    wf:Conjunction wf:Disjunction wf:Negation wf:Conditional ) ] .
+    wf:Conjunction wf:Disjunction wf:Negation wf:Conditional
+    wf:PreviousCell wf:NextCell ) ] .
 
 ## ---------------------------------------------------------------------------
 ## 4. What an expression defines
@@ -331,6 +355,14 @@ wf:declaresDerivative
     rdfs:range wf:TimeDerivative ;
     rdfs:label "declares derivative"@en ;
     obo:IAO_0000115 "Declares derivative relates a model family to a rate of change its balance equations compute."@en .
+
+wf:appliesToCellRegion
+    a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:domain [ a owl:Class ; owl:unionOf ( wf:Expression wf:TimeDerivative ) ] ;
+    rdfs:range wf:CellRegion ;
+    rdfs:label "applies to cell region"@en ;
+    obo:IAO_0000115 "Applies to cell region relates an expression to the part of a model's cell partition it holds in."@en ;
+    rdfs:comment "Absent means every control volume, so a family resolving no cells carries nothing. A family resolving cells declares one balance per region of the partition in force."@en .
 
 ## ---------------------------------------------------------------------------
 ## 6. Laws classify expressions

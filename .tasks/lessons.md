@@ -61,3 +61,24 @@ constrains nothing.
 still default to the domain convention — the constraint is what earns its keep,
 and JD is the one who knows which exceptions a model has to represent. Applies
 with double force when the edge case is one I raised rather than one he did.
+
+## Ground a structural claim in a rule, not in the example (2026-08-25)
+
+Told JD in w19 that BSM1's flowsheet has no algebraic loop and therefore no
+tear was needed. He pushed back: "surely flow is a symbol, and recycles through
+the secondary train create at least one of them?"
+
+The conclusion held, but the argument I gave was that BSM1 traces out acyclic —
+which is an observation about one plant, and if a second plant behaved
+differently the whole design would fall over. The real reason is two rulings
+this project had already made: a tank's outlet composition *is* a state, so the
+integrator cuts the composition cycle; and w12's flows-and-never-fractions is
+what stops the flow cycle. Those make the *vocabulary* unable to express an
+algebraic loop, which is a far stronger claim and also shows exactly where one
+could still come from — a hand-authored expression tree.
+
+**Rule:** when a design rests on some structure being impossible, find the rule
+that forbids it. If the only evidence is that the example at hand doesn't do it,
+the design is resting on luck and should say so out loud. JD's instinct for
+"that sounds too convenient" has now been right twice; treat it as a prompt to
+go looking for the rule, not to re-defend the example.

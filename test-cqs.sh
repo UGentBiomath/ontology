@@ -53,6 +53,7 @@ uv run "$R/support/audit.py" \
              "$R/ontology/tests/instances_flowsheet.ttl" \
              "$R/ontology/tests/instances_control.ttl" \
              "$R/ontology/tests/instances_binding.ttl" \
+             "$R/ontology/examples/minimal-plant.ttl" \
              "$R/ontology/imports/qudt-units-subset.ttl" \
   --queries  "$R/ontology/tests/" \
   --shapes   "$R/ontology/shapes/model-shapes.ttl" \
@@ -79,6 +80,7 @@ uv run "$R/support/dimcheck.py" \
   "$R/ontology/tests/instances_expression.ttl" \
   "$R/ontology/tests/instances_flowsheet.ttl" \
   "$R/ontology/tests/instances_control.ttl" \
+  "$R/ontology/examples/minimal-plant.ttl" \
   | tee -a "$R/ontology/tests/audit-report.md"
 
 # Continuity is arithmetic over evaluated expressions — a cell is -1/Y_H, not a
@@ -89,6 +91,7 @@ uv run "$R/support/continuity.py" \
   "$R/ontology/core/reaction.ttl" \
   "$R/ontology/tests/instances_model.ttl" \
   "$R/ontology/tests/instances_expression.ttl" \
+  "$R/ontology/examples/minimal-plant.ttl" \
   | tee -a "$R/ontology/tests/audit-report.md"
 
 echo "OK: all competency questions passed (see ontology/tests/audit-report.md)."

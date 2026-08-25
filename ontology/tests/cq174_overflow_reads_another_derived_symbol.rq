@@ -1,0 +1,12 @@
+# cq: "Does the settler's overflow concentration depend on another symbol that is itself derived?"
+# expect: ask true
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# wf:operand is a subproperty of wf:hasPart, so a tree's dependency closure
+# materializes. A derived symbol reading a derived symbol is what makes the
+# order they are computed in more than one step deep.
+ASK {
+  wf:PS_C_e a wf:DerivedSymbol ;
+            wf:definedBy ?tree .
+  ?tree wf:hasPart ?dependency .
+  ?dependency a wf:DerivedSymbol .
+}

@@ -1,0 +1,1192 @@
+@prefix obo:  <http://purl.obolibrary.org/obo/> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix qudt: <http://qudt.org/schema/qudt/> .
+@prefix unit: <http://qudt.org/vocab/unit/> .
+@prefix quantitykind: <http://qudt.org/vocab/quantitykind/> .
+@prefix sosa: <http://www.w3.org/ns/sosa/> .
+@prefix wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#> .
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology/examples/minimal-plant.ttl>
+    a owl:Ontology ;
+    rdfs:comment "A small activated-sludge plant, complete enough to build a simulation from."@en .
+
+## A small activated-sludge plant: an aeration tank, a three-volume tank in
+## series, a point settler, a sludge recycle, and a controller holding the
+## biomass concentration by adjusting the return flow.
+##
+## It is a plant, not a benchmark. Every structure a simulation pipeline has to
+## handle appears exactly once:
+##
+##   - a recycle, so the flowsheet has a cycle over units;
+##   - a unit resolved into control volumes, whose balances read the volume
+##     beside them, so a cell count has to be expanded and a cell partition
+##     obeyed;
+##   - a unit with no state at all, whose outputs are algebraic functions of its
+##     inputs, so the order symbols are computed in matters;
+##   - a chain of derived symbols, so that order is more than one step deep;
+##   - a stoichiometric matrix with two rows and three components;
+##   - a continuous PI controller with anti-windup, whose integrator enlarges
+##     the state vector;
+##   - a forcing arriving from a file, and a run configuration cutting the
+##     flowsheet at one model port.
+##
+## Nine state variables in total: two in the aeration tank, six across the three
+## control volumes of the tank in series, one in the controller.
+##
+## The model families the plant reuses — wf:CSTR, wf:FlowMixer, wf:FlowSplitter
+## — are declared in ontology/tests/. Families are not plant content and a
+## deployment would ship them as modules; today they live in test ABoxes, so
+## this file is loaded alongside them.
+
+## ---------------------------------------------------------------------------
+## 1. The tank-in-series family
+##
+## One control volume's balance, in three versions. A volume takes its feed from
+## the volume before it, except the first, which takes it from the model's inlet
+## port — so the family declares one balance per region of the first/interior/
+## last partition and no balance names a volume by index.
+##
+## The interior and last balances are identical arithmetic written twice. An
+## operand is a part, so a node reused in two trees would make one tree part of
+## the other.
+## ---------------------------------------------------------------------------
+
+wf:TanksInSeries a wf:ModelFamily ;
+    rdfs:label "Tanks in series"@en ;
+    obo:IAO_0000115 "Tanks in series is the model family that resolves a vessel into equal completely mixed control volumes through which the throughflow passes in order."@en ;
+    wf:declaresSymbol wf:TIS_C, wf:TIS_C_feed, wf:TIS_Q, wf:TIS_V, wf:TIS_r ;
+    wf:declaresDerivative wf:tis_firstVolumeBalance, wf:tis_interiorVolumeBalance,
+                          wf:tis_lastVolumeBalance .
+
+wf:TIS_C a wf:StateSymbol ;
+    rdfs:label "C"@en ;
+    obo:IAO_0000115 "C is the state symbol of the tanks-in-series family standing for the bulk concentration of the transported component in a control volume."@en ;
+    wf:hasUnit unit:GM-PER-M3 .
+
+wf:TIS_C_feed a wf:ParameterSymbol ;
+    rdfs:label "C_feed"@en ;
+    obo:IAO_0000115 "C_feed is the parameter symbol of the tanks-in-series family standing for the concentration of the transported component in the stream entering the first control volume."@en ;
+    wf:hasUnit unit:GM-PER-M3 .
+
+wf:TIS_Q a wf:ParameterSymbol ;
+    rdfs:label "Q"@en ;
+    obo:IAO_0000115 "Q is the parameter symbol of the tanks-in-series family standing for the volumetric flow passing through every control volume."@en ;
+    wf:hasUnit unit:M3-PER-DAY .
+
+wf:TIS_V a wf:ParameterSymbol ;
+    rdfs:label "V"@en ;
+    obo:IAO_0000115 "V is the parameter symbol of the tanks-in-series family standing for the volume of one control volume."@en ;
+    wf:hasUnit wf:M3 .
+
+wf:TIS_r a wf:ParameterSymbol ;
+    rdfs:label "r"@en ;
+    obo:IAO_0000115 "r is the parameter symbol of the tanks-in-series family standing for the net rate at which the transported component is produced within a control volume."@en ;
+    wf:hasUnit wf:GM-PER-M3-DAY .
+
+## dC/dt = (Q/V)(C_feed - C) + r, in the volume the inflow enters.
+wf:tis_firstVolumeBalance a wf:TimeDerivative, wf:MassBalanceLaw ;
+    rdfs:label "dC/dt in the first control volume"@en ;
+    wf:derivativeOf wf:TIS_C ;
+    wf:appliesToCellRegion wf:FirstCell ;
+    wf:definedBy wf:tis_firstVolumeRHS .
+
+wf:tis_firstVolumeRHS a wf:Expression ;
+    rdfs:label "(Q/V)(C_feed - C) + r"@en ;
+    wf:hasOperator wf:Addition ;
+    wf:operand wf:tis_firstConvectiveTerm, wf:TIS_r .
+
+wf:tis_firstConvectiveTerm a wf:Expression ;
+    rdfs:label "(Q/V)(C_feed - C)"@en ;
+    wf:hasOperator wf:Multiplication ;
+    wf:operand wf:tis_firstDilutionRate, wf:tis_feedDifference .
+
+wf:tis_firstDilutionRate a wf:Expression ;
+    rdfs:label "Q/V"@en ;
+    wf:hasOperator wf:Division ;
+    wf:leftOperand wf:TIS_Q ;
+    wf:rightOperand wf:TIS_V .
+
+wf:tis_feedDifference a wf:Expression ;
+    rdfs:label "C_feed - C"@en ;
+    wf:hasOperator wf:Subtraction ;
+    wf:leftOperand wf:TIS_C_feed ;
+    wf:rightOperand wf:TIS_C .
+
+## dC/dt = (Q/V)(prev(C) - C) + r, in every volume that is neither first nor last.
+wf:tis_interiorVolumeBalance a wf:TimeDerivative, wf:MassBalanceLaw ;
+    rdfs:label "dC/dt in an interior control volume"@en ;
+    wf:derivativeOf wf:TIS_C ;
+    wf:appliesToCellRegion wf:InteriorCell ;
+    wf:definedBy wf:tis_interiorVolumeRHS .
+
+wf:tis_interiorVolumeRHS a wf:Expression ;
+    rdfs:label "(Q/V)(prev(C) - C) + r"@en ;
+    wf:hasOperator wf:Addition ;
+    wf:operand wf:tis_interiorConvectiveTerm, wf:TIS_r .
+
+wf:tis_interiorConvectiveTerm a wf:Expression ;
+    rdfs:label "(Q/V)(prev(C) - C)"@en ;
+    wf:hasOperator wf:Multiplication ;
+    wf:operand wf:tis_interiorDilutionRate, wf:tis_interiorDifference .
+
+wf:tis_interiorDilutionRate a wf:Expression ;
+    rdfs:label "Q/V"@en ;
+    wf:hasOperator wf:Division ;
+    wf:leftOperand wf:TIS_Q ;
+    wf:rightOperand wf:TIS_V .
+
+wf:tis_interiorDifference a wf:Expression ;
+    rdfs:label "prev(C) - C"@en ;
+    wf:hasOperator wf:Subtraction ;
+    wf:leftOperand wf:tis_interiorUpstream ;
+    wf:rightOperand wf:TIS_C .
+
+wf:tis_interiorUpstream a wf:Expression ;
+    rdfs:label "prev(C)"@en ;
+    wf:hasOperator wf:PreviousCell ;
+    wf:operand wf:TIS_C .
+
+## The last volume's balance is the interior one. It is written out rather than
+## shared for the parthood reason above.
+wf:tis_lastVolumeBalance a wf:TimeDerivative, wf:MassBalanceLaw ;
+    rdfs:label "dC/dt in the last control volume"@en ;
+    wf:derivativeOf wf:TIS_C ;
+    wf:appliesToCellRegion wf:LastCell ;
+    wf:definedBy wf:tis_lastVolumeRHS .
+
+wf:tis_lastVolumeRHS a wf:Expression ;
+    rdfs:label "(Q/V)(prev(C) - C) + r"@en ;
+    wf:hasOperator wf:Addition ;
+    wf:operand wf:tis_lastConvectiveTerm, wf:TIS_r .
+
+wf:tis_lastConvectiveTerm a wf:Expression ;
+    rdfs:label "(Q/V)(prev(C) - C)"@en ;
+    wf:hasOperator wf:Multiplication ;
+    wf:operand wf:tis_lastDilutionRate, wf:tis_lastDifference .
+
+wf:tis_lastDilutionRate a wf:Expression ;
+    rdfs:label "Q/V"@en ;
+    wf:hasOperator wf:Division ;
+    wf:leftOperand wf:TIS_Q ;
+    wf:rightOperand wf:TIS_V .
+
+wf:tis_lastDifference a wf:Expression ;
+    rdfs:label "prev(C) - C"@en ;
+    wf:hasOperator wf:Subtraction ;
+    wf:leftOperand wf:tis_lastUpstream ;
+    wf:rightOperand wf:TIS_C .
+
+wf:tis_lastUpstream a wf:Expression ;
+    rdfs:label "prev(C)"@en ;
+    wf:hasOperator wf:PreviousCell ;
+    wf:operand wf:TIS_C .
+
+## ---------------------------------------------------------------------------
+## 2. The point-settler family
+##
+## Separation without depth: the unit holds no inventory, and both its outlets
+## are algebraic functions of what enters. A fraction f of the entering load
+## leaves in the underflow and the rest leaves over the weir.
+##
+## The one family here with no state symbol, which is what makes the order
+## symbols are computed in matter. C_e is three steps from the inputs: it reads
+## Q_e, which reads Q_in and Q_u.
+## ---------------------------------------------------------------------------
+
+wf:PointSettler a wf:ModelFamily ;
+    rdfs:label "Point settler"@en ;
+    obo:IAO_0000115 "Point settler is the model family that divides an entering stream into a thickened underflow and a clarified overflow in fixed proportion, holding no inventory."@en ;
+    wf:declaresSymbol wf:PS_Q_in, wf:PS_C_in, wf:PS_f, wf:PS_Q_u,
+                      wf:PS_Q_e, wf:PS_C_u, wf:PS_C_e ;
+    wf:declaresExpression wf:ps_overflowFlow, wf:ps_underflowConcentration,
+                          wf:ps_overflowConcentration .
+
+wf:PS_Q_in a wf:ParameterSymbol ;
+    rdfs:label "Q_in"@en ;
+    obo:IAO_0000115 "Q_in is the parameter symbol of the point settler family standing for the volumetric flow of the stream entering a settler."@en ;
+    wf:hasUnit unit:M3-PER-DAY .
+
+wf:PS_C_in a wf:ParameterSymbol ;
+    rdfs:label "C_in"@en ;
+    obo:IAO_0000115 "C_in is the parameter symbol of the point settler family standing for the concentration of the transported component in the stream entering a settler."@en ;
+    wf:hasUnit unit:GM-PER-M3 .
+
+wf:PS_f a wf:ParameterSymbol ;
+    rdfs:label "f"@en ;
+    obo:IAO_0000115 "f is the parameter symbol of the point settler family standing for the fraction of the entering load of the transported component that leaves in the underflow."@en ;
+    wf:hasUnit wf:UNITLESS .
+
+wf:PS_Q_u a wf:ParameterSymbol ;
+    rdfs:label "Q_u"@en ;
+    obo:IAO_0000115 "Q_u is the parameter symbol of the point settler family standing for the volumetric flow drawn from the bottom of a settler."@en ;
+    wf:hasUnit unit:M3-PER-DAY .
+
+wf:PS_Q_e a wf:DerivedSymbol ;
+    rdfs:label "Q_e"@en ;
+    obo:IAO_0000115 "Q_e is the derived symbol of the point settler family standing for the volumetric flow leaving over the weir of a settler."@en ;
+    wf:hasUnit unit:M3-PER-DAY ;
+    wf:definedBy wf:ps_overflowFlow .
+
+wf:PS_C_u a wf:DerivedSymbol ;
+    rdfs:label "C_u"@en ;
+    obo:IAO_0000115 "C_u is the derived symbol of the point settler family standing for the concentration of the transported component in the underflow."@en ;
+    wf:hasUnit unit:GM-PER-M3 ;
+    wf:definedBy wf:ps_underflowConcentration .
+
+wf:PS_C_e a wf:DerivedSymbol ;
+    rdfs:label "C_e"@en ;
+    obo:IAO_0000115 "C_e is the derived symbol of the point settler family standing for the concentration of the transported component in the overflow."@en ;
+    wf:hasUnit unit:GM-PER-M3 ;
+    wf:definedBy wf:ps_overflowConcentration .
+
+## Q_e = Q_in - Q_u
+wf:ps_overflowFlow a wf:Expression, wf:MassBalanceLaw ;
+    rdfs:label "Q_in - Q_u"@en ;
+    wf:hasOperator wf:Subtraction ;
+    wf:leftOperand wf:PS_Q_in ;
+    wf:rightOperand wf:PS_Q_u .
+
+## C_u = f Q_in C_in / Q_u
+wf:ps_underflowConcentration a wf:Expression, wf:MassBalanceLaw ;
+    rdfs:label "f Q_in C_in / Q_u"@en ;
+    wf:hasOperator wf:Division ;
+    wf:leftOperand wf:ps_capturedLoad ;
+    wf:rightOperand wf:PS_Q_u .
+
+wf:ps_capturedLoad a wf:Expression ;
+    rdfs:label "f Q_in C_in"@en ;
+    wf:hasOperator wf:Multiplication ;
+    wf:operand wf:PS_f, wf:PS_Q_in, wf:PS_C_in .
+
+## C_e = (1 - f) Q_in C_in / Q_e
+##
+## The denominator is the symbol Q_e, not a second copy of its definition: a
+## symbol is a leaf, so naming one is a reference rather than a nesting, and the
+## dependency it creates is exactly what the ordering step exists to resolve.
+wf:ps_overflowConcentration a wf:Expression, wf:MassBalanceLaw ;
+    rdfs:label "(1 - f) Q_in C_in / Q_e"@en ;
+    wf:hasOperator wf:Division ;
+    wf:leftOperand wf:ps_escapingLoad ;
+    wf:rightOperand wf:PS_Q_e .
+
+wf:ps_escapingLoad a wf:Expression ;
+    rdfs:label "(1 - f) Q_in C_in"@en ;
+    wf:hasOperator wf:Multiplication ;
+    wf:operand wf:ps_passingFraction, wf:PS_Q_in, wf:PS_C_in .
+
+wf:ps_passingFraction a wf:Expression ;
+    rdfs:label "1 - f"@en ;
+    wf:hasOperator wf:Subtraction ;
+    wf:leftOperand wf:mini_one ;
+    wf:rightOperand wf:PS_f .
+
+wf:mini_one a qudt:QuantityValue ;
+    rdfs:label "1"@en ; wf:numericValue 1.0 ; wf:hasUnit wf:UNITLESS .
+
+wf:mini_minusOne a qudt:QuantityValue ;
+    rdfs:label "-1"@en ; wf:numericValue -1.0 ; wf:hasUnit wf:UNITLESS .
+
+## ---------------------------------------------------------------------------
+## 3. The biokinetic family
+##
+## Growth of biomass on a single substrate, and decay returning it. Two rows and
+## three components, so the stoichiometric matrix is a matrix.
+##
+## Oxygen is present as an untracked symbol on the negative COD scale. It is not
+## solved for and it is not supplied — the plant is assumed never to run short
+## of it — but without it the growth row's COD balance closes on the yield
+## instead of on zero.
+## ---------------------------------------------------------------------------
+
+wf:MiniBiokinetics a wf:ModelFamily ;
+    rdfs:label "Single-substrate biokinetics"@en ;
+    obo:IAO_0000115 "Single-substrate biokinetics is the model family that describes heterotrophic biomass growing on one soluble substrate and decaying back to it."@en ;
+    wf:declaresSymbol wf:MB_S, wf:MB_X, wf:MB_S_O,
+                      wf:MB_mu, wf:MB_K, wf:MB_Y, wf:MB_b,
+                      wf:MB_rho_1, wf:MB_rho_2 ;
+    wf:declaresExpression wf:mb_growthRate, wf:mb_decayRate .
+
+wf:MB_S a wf:StateSymbol ;
+    rdfs:label "S"@en ;
+    obo:IAO_0000115 "S is the state symbol of the single-substrate biokinetic family standing for the concentration of soluble substrate in a water matrix."@en ;
+    wf:hasUnit wf:GM-COD-PER-M3 ;
+    wf:hasCompositionCoefficient
+        [ wf:forConservative wf:COD ; wf:numericValue 1.000 ; wf:hasUnit wf:GM-COD-PER-GM-COD ] .
+
+wf:MB_X a wf:StateSymbol ;
+    rdfs:label "X"@en ;
+    obo:IAO_0000115 "X is the state symbol of the single-substrate biokinetic family standing for the concentration of heterotrophic biomass in a water matrix."@en ;
+    wf:hasUnit wf:GM-COD-PER-M3 ;
+    wf:hasCompositionCoefficient
+        [ wf:forConservative wf:COD ; wf:numericValue 1.000 ; wf:hasUnit wf:GM-COD-PER-GM-COD ] .
+
+wf:MB_S_O a wf:UntrackedSymbol ;
+    rdfs:label "S_O"@en ;
+    obo:IAO_0000115 "S_O is the untracked symbol of the single-substrate biokinetic family standing for the dissolved oxygen consumed by growth, carried on the negative COD scale."@en ;
+    wf:hasUnit wf:GM-COD-PER-M3 ;
+    wf:hasCompositionCoefficient
+        [ wf:forConservative wf:COD ; wf:numericValue -1.000 ; wf:hasUnit wf:GM-COD-PER-GM-COD ] .
+
+wf:MB_mu a wf:ParameterSymbol ;
+    rdfs:label "mu"@en ;
+    obo:IAO_0000115 "mu is the parameter symbol of the single-substrate biokinetic family standing for the maximum specific growth rate of the biomass."@en ;
+    wf:hasUnit unit:PER-DAY .
+
+wf:MB_K a wf:ParameterSymbol ;
+    rdfs:label "K"@en ;
+    obo:IAO_0000115 "K is the parameter symbol of the single-substrate biokinetic family standing for the substrate concentration at which growth runs at half its maximum rate."@en ;
+    wf:hasUnit wf:GM-COD-PER-M3 .
+
+wf:MB_Y a wf:ParameterSymbol ;
+    rdfs:label "Y"@en ;
+    obo:IAO_0000115 "Y is the parameter symbol of the single-substrate biokinetic family standing for the biomass formed per unit of substrate consumed."@en ;
+    wf:hasUnit wf:GM-COD-PER-GM-COD .
+
+wf:MB_b a wf:ParameterSymbol ;
+    rdfs:label "b"@en ;
+    obo:IAO_0000115 "b is the parameter symbol of the single-substrate biokinetic family standing for the specific rate at which biomass decays."@en ;
+    wf:hasUnit unit:PER-DAY .
+
+## Row 1 — growth.  rho_1 = mu (S/(K+S)) X
+##   S: -1/Y   X: +1   S_O: -(1-Y)/Y
+wf:MB_rho_1 a wf:DerivedSymbol ;
+    rdfs:label "rho_1"@en ;
+    obo:IAO_0000115 "rho_1 is the derived symbol of the single-substrate biokinetic family standing for the rate at which biomass grows on substrate in a water matrix."@en ;
+    wf:hasUnit wf:GM-COD-PER-M3-DAY ;
+    wf:definedBy wf:mb_growthRate .
+
+wf:mb_growthRate a wf:Expression, wf:MonodGrowthLaw ;
+    rdfs:label "mu (S/(K+S)) X"@en ;
+    wf:hasOperator wf:Multiplication ;
+    wf:operand wf:MB_mu, wf:mb_substrateSaturation, wf:MB_X .
+
+wf:mb_substrateSaturation a wf:Expression ;
+    rdfs:label "S / (K + S)"@en ;
+    wf:hasOperator wf:Division ;
+    wf:leftOperand wf:MB_S ;
+    wf:rightOperand wf:mb_halfSaturationSum .
+
+wf:mb_halfSaturationSum a wf:Expression ;
+    rdfs:label "K + S"@en ;
+    wf:hasOperator wf:Addition ;
+    wf:operand wf:MB_K, wf:MB_S .
+
+wf:mini_growth a wf:ProcessDeclaration ;
+    rdfs:label "Growth of biomass on substrate"@en ;
+    obo:IAO_0000115 "Growth of biomass on substrate is the process declaration of the single-substrate biokinetic family stating that heterotrophic biomass is formed from soluble substrate with oxygen as the electron acceptor."@en ;
+    wf:hasRateSymbol wf:MB_rho_1 ;
+    wf:hasStoichiometricCoefficient
+        wf:mini_p1_S, wf:mini_p1_X, wf:mini_p1_S_O .
+
+wf:mini_p1_S a wf:StoichiometricCoefficient ;
+    rdfs:label "S in growth"@en ;
+    wf:forComponent wf:MB_S ;
+    wf:definedBy wf:mb_negativeInverseY .
+
+wf:mini_p1_X a wf:StoichiometricCoefficient ;
+    rdfs:label "X in growth"@en ;
+    wf:forComponent wf:MB_X ;
+    wf:definedBy wf:mini_unityCODYield .
+
+wf:mini_p1_S_O a wf:StoichiometricCoefficient ;
+    rdfs:label "S_O in growth"@en ;
+    wf:forComponent wf:MB_S_O ;
+    wf:definedBy wf:mb_oxygenYield .
+
+wf:mb_negativeInverseY a wf:Expression ;
+    rdfs:label "-1/Y"@en ;
+    wf:hasOperator wf:Division ;
+    wf:leftOperand wf:mini_minusOne ;
+    wf:rightOperand wf:MB_Y .
+
+wf:mb_oxygenYield a wf:Expression ;
+    rdfs:label "-(1 - Y)/Y"@en ;
+    wf:hasOperator wf:Division ;
+    wf:leftOperand wf:mb_negativeOneMinusY ;
+    wf:rightOperand wf:MB_Y .
+
+wf:mb_negativeOneMinusY a wf:Expression ;
+    rdfs:label "-(1 - Y)"@en ;
+    wf:hasOperator wf:Multiplication ;
+    wf:operand wf:mini_minusOne, wf:mb_oneMinusY .
+
+wf:mb_oneMinusY a wf:Expression ;
+    rdfs:label "1 - Y"@en ;
+    wf:hasOperator wf:Subtraction ;
+    wf:leftOperand wf:mini_one ;
+    wf:rightOperand wf:MB_Y .
+
+wf:mini_unityCODYield a qudt:QuantityValue ;
+    rdfs:label "1 g COD/g COD"@en ; wf:numericValue 1.0 ; wf:hasUnit wf:GM-COD-PER-GM-COD .
+
+wf:mini_minusUnityCODYield a qudt:QuantityValue ;
+    rdfs:label "-1 g COD/g COD"@en ; wf:numericValue -1.0 ; wf:hasUnit wf:GM-COD-PER-GM-COD .
+
+## Row 2 — decay.  rho_2 = b X
+##   X: -1   S: +1
+wf:MB_rho_2 a wf:DerivedSymbol ;
+    rdfs:label "rho_2"@en ;
+    obo:IAO_0000115 "rho_2 is the derived symbol of the single-substrate biokinetic family standing for the rate at which biomass decays in a water matrix."@en ;
+    wf:hasUnit wf:GM-COD-PER-M3-DAY ;
+    wf:definedBy wf:mb_decayRate .
+
+wf:mb_decayRate a wf:Expression, wf:ReactionKineticsLaw ;
+    rdfs:label "b X"@en ;
+    wf:hasOperator wf:Multiplication ;
+    wf:operand wf:MB_b, wf:MB_X .
+
+wf:mini_decay a wf:ProcessDeclaration ;
+    rdfs:label "Decay of biomass"@en ;
+    obo:IAO_0000115 "Decay of biomass is the process declaration of the single-substrate biokinetic family stating that heterotrophic biomass is lost and returned to the soluble substrate it grew from."@en ;
+    wf:hasRateSymbol wf:MB_rho_2 ;
+    wf:hasStoichiometricCoefficient wf:mini_p2_X, wf:mini_p2_S .
+
+wf:mini_p2_X a wf:StoichiometricCoefficient ;
+    rdfs:label "X in decay"@en ;
+    wf:forComponent wf:MB_X ;
+    wf:definedBy wf:mini_minusUnityCODYield .
+
+wf:mini_p2_S a wf:StoichiometricCoefficient ;
+    rdfs:label "S in decay"@en ;
+    wf:forComponent wf:MB_S ;
+    wf:definedBy wf:mini_unityCODYield .
+
+## ---------------------------------------------------------------------------
+## 4. The controller family
+##
+## PI with anti-windup, reading a biomass concentration and setting a flow. The
+## gain is quoted against a reference error, so it carries the unit of what it
+## sets: cubic metres per day of return flow for each gram of COD per cubic
+## metre the reading falls short.
+##
+## The integrator is a state symbol with a derivative, so putting this
+## controller on the plant enlarges the state vector by one.
+## ---------------------------------------------------------------------------
+
+wf:SludgeFlowPIController a wf:ModelFamily ;
+    rdfs:label "Sludge flow PI controller"@en ;
+    obo:IAO_0000115 "Sludge flow PI controller is the model family that holds a biomass concentration at a setpoint by adjusting a return sludge flow, integrating the error with anti-windup tracking."@en ;
+    wf:declaresSymbol wf:SFPI_y, wf:SFPI_sp, wf:SFPI_e, wf:SFPI_e_ref,
+                      wf:SFPI_K, wf:SFPI_Ti, wf:SFPI_Tt, wf:SFPI_I,
+                      wf:SFPI_u_raw, wf:SFPI_u_min, wf:SFPI_u_max, wf:SFPI_u ;
+    wf:declaresExpression wf:sfpi_error, wf:sfpi_unsaturated, wf:sfpi_saturated ;
+    wf:declaresDerivative wf:sfpi_integratorRate .
+
+wf:SFPI_y a wf:ParameterSymbol ;
+    rdfs:label "y"@en ;
+    obo:IAO_0000115 "y is the parameter symbol of the sludge flow PI controller family standing for the biomass concentration the controller reads."@en ;
+    wf:hasUnit wf:GM-COD-PER-M3 .
+
+wf:SFPI_sp a wf:ParameterSymbol ;
+    rdfs:label "y_sp"@en ;
+    obo:IAO_0000115 "y_sp is the parameter symbol of the sludge flow PI controller family standing for the biomass concentration the controller holds its reading at."@en ;
+    wf:hasUnit wf:GM-COD-PER-M3 .
+
+wf:SFPI_e a wf:DerivedSymbol ;
+    rdfs:label "e"@en ;
+    obo:IAO_0000115 "e is the derived symbol of the sludge flow PI controller family standing for the amount by which the reading falls short of the setpoint."@en ;
+    wf:hasUnit wf:GM-COD-PER-M3 ;
+    wf:definedBy wf:sfpi_error .
+
+wf:SFPI_e_ref a wf:ParameterSymbol ;
+    rdfs:label "e_ref"@en ;
+    obo:IAO_0000115 "e_ref is the parameter symbol of the sludge flow PI controller family standing for the error the gain is quoted against."@en ;
+    wf:hasUnit wf:GM-COD-PER-M3 .
+
+wf:SFPI_K a wf:ParameterSymbol ;
+    rdfs:label "K"@en ;
+    obo:IAO_0000115 "K is the parameter symbol of the sludge flow PI controller family standing for the return flow added for a full reference error."@en ;
+    wf:hasUnit unit:M3-PER-DAY .
+
+wf:SFPI_Ti a wf:ParameterSymbol ;
+    rdfs:label "T_i"@en ;
+    obo:IAO_0000115 "T_i is the parameter symbol of the sludge flow PI controller family standing for the time the integral term takes to repeat the proportional term."@en ;
+    wf:hasUnit unit:DAY .
+
+wf:SFPI_Tt a wf:ParameterSymbol ;
+    rdfs:label "T_t"@en ;
+    obo:IAO_0000115 "T_t is the parameter symbol of the sludge flow PI controller family standing for the time the integrator takes to unwind an output held against a bound."@en ;
+    wf:hasUnit unit:DAY .
+
+wf:SFPI_I a wf:StateSymbol ;
+    rdfs:label "I"@en ;
+    obo:IAO_0000115 "I is the state symbol of the sludge flow PI controller family standing for the accumulated contribution of past error to the return flow."@en ;
+    wf:hasUnit unit:M3-PER-DAY .
+
+wf:SFPI_u_raw a wf:DerivedSymbol ;
+    rdfs:label "u_raw"@en ;
+    obo:IAO_0000115 "u_raw is the derived symbol of the sludge flow PI controller family standing for the return flow the control law asks for before its bounds are applied."@en ;
+    wf:hasUnit unit:M3-PER-DAY ;
+    wf:definedBy wf:sfpi_unsaturated .
+
+wf:SFPI_u_min a wf:ParameterSymbol ;
+    rdfs:label "u_min"@en ;
+    obo:IAO_0000115 "u_min is the parameter symbol of the sludge flow PI controller family standing for the lowest return flow the pump can deliver."@en ;
+    wf:hasUnit unit:M3-PER-DAY .
+
+wf:SFPI_u_max a wf:ParameterSymbol ;
+    rdfs:label "u_max"@en ;
+    obo:IAO_0000115 "u_max is the parameter symbol of the sludge flow PI controller family standing for the highest return flow the pump can deliver."@en ;
+    wf:hasUnit unit:M3-PER-DAY .
+
+wf:SFPI_u a wf:DerivedSymbol ;
+    rdfs:label "u"@en ;
+    obo:IAO_0000115 "u is the derived symbol of the sludge flow PI controller family standing for the return flow the controller sets."@en ;
+    wf:hasUnit unit:M3-PER-DAY ;
+    wf:definedBy wf:sfpi_saturated .
+
+## e = y_sp - y
+wf:sfpi_error a wf:Expression, wf:ControlLaw ;
+    rdfs:label "y_sp - y"@en ;
+    wf:hasOperator wf:Subtraction ;
+    wf:leftOperand wf:SFPI_sp ;
+    wf:rightOperand wf:SFPI_y .
+
+wf:sfpi_relativeError a wf:Expression ;
+    rdfs:label "e / e_ref"@en ;
+    wf:hasOperator wf:Division ;
+    wf:leftOperand wf:SFPI_e ;
+    wf:rightOperand wf:SFPI_e_ref .
+
+wf:sfpi_proportional a wf:Expression ;
+    rdfs:label "K e / e_ref"@en ;
+    wf:hasOperator wf:Multiplication ;
+    wf:operand wf:SFPI_K, wf:sfpi_relativeError .
+
+## u_raw = K e / e_ref + I
+wf:sfpi_unsaturated a wf:Expression, wf:ControlLaw ;
+    rdfs:label "K e / e_ref + I"@en ;
+    wf:hasOperator wf:Addition ;
+    wf:operand wf:sfpi_proportional, wf:SFPI_I .
+
+wf:sfpi_lowerClamped a wf:Expression ;
+    rdfs:label "max(u_raw, u_min)"@en ;
+    wf:hasOperator wf:Maximum ;
+    wf:operand wf:SFPI_u_raw, wf:SFPI_u_min .
+
+## u = min(max(u_raw, u_min), u_max)
+wf:sfpi_saturated a wf:Expression, wf:ControlLaw ;
+    rdfs:label "min(max(u_raw, u_min), u_max)"@en ;
+    wf:hasOperator wf:Minimum ;
+    wf:operand wf:sfpi_lowerClamped, wf:SFPI_u_max .
+
+## dI/dt = K e / (e_ref T_i) + (u - u_raw) / T_t
+##
+## The second term is anti-windup. While the output is clamped it opposes the
+## first, so the integrator stops climbing against a bound it cannot move past;
+## while the output is inside its bounds it vanishes.
+wf:sfpi_integratorRate a wf:TimeDerivative, wf:ControlLaw ;
+    rdfs:label "dI/dt"@en ;
+    wf:derivativeOf wf:SFPI_I ;
+    wf:definedBy wf:sfpi_integratorSum .
+
+wf:sfpi_integratorSum a wf:Expression ;
+    rdfs:label "K e / (e_ref T_i) + (u - u_raw) / T_t"@en ;
+    wf:hasOperator wf:Addition ;
+    wf:operand wf:sfpi_integralTerm, wf:sfpi_trackingTerm .
+
+wf:sfpi_integralTerm a wf:Expression ;
+    rdfs:label "K e / (e_ref T_i)"@en ;
+    wf:hasOperator wf:Division ;
+    wf:leftOperand wf:sfpi_proportionalAgain ;
+    wf:rightOperand wf:SFPI_Ti .
+
+## Written out a second time rather than pointing at wf:sfpi_proportional: an
+## operand is a part, and a node reused in two places would make one tree a part
+## of the other.
+wf:sfpi_proportionalAgain a wf:Expression ;
+    rdfs:label "K e / e_ref"@en ;
+    wf:hasOperator wf:Multiplication ;
+    wf:operand wf:SFPI_K, wf:sfpi_relativeErrorAgain .
+
+wf:sfpi_relativeErrorAgain a wf:Expression ;
+    rdfs:label "e / e_ref"@en ;
+    wf:hasOperator wf:Division ;
+    wf:leftOperand wf:SFPI_e ;
+    wf:rightOperand wf:SFPI_e_ref .
+
+wf:sfpi_trackingTerm a wf:Expression ;
+    rdfs:label "(u - u_raw) / T_t"@en ;
+    wf:hasOperator wf:Division ;
+    wf:leftOperand wf:sfpi_windupError ;
+    wf:rightOperand wf:SFPI_Tt .
+
+wf:sfpi_windupError a wf:Expression ;
+    rdfs:label "u - u_raw"@en ;
+    wf:hasOperator wf:Subtraction ;
+    wf:leftOperand wf:SFPI_u ;
+    wf:rightOperand wf:SFPI_u_raw .
+
+## ---------------------------------------------------------------------------
+## 5. The plant
+##
+## influent ──▶ mixer ──▶ aeration tank ──▶ tank in series ──▶ settler ──▶ effluent
+##                ▲                                              │
+##                └──────────── return ◀── splitter ◀────────────┘
+##                                            │
+##                                            └──▶ wastage
+##
+## Nothing here marks the influent point as the head of the train or the weir as
+## its end. Where a run cuts the flowsheet is stated by the run configuration.
+## ---------------------------------------------------------------------------
+
+wf:mini a wf:System ;
+    rdfs:label "Minimal activated-sludge plant"@en ;
+    wf:hasFunction wf:mini_organicsRemoval ;
+    wf:hasPart wf:mini_mixer, wf:mini_r1, wf:mini_r2, wf:mini_settler,
+               wf:mini_splitter ;
+    wf:isModeledBy wf:mini_model .
+
+wf:mini_organicsRemoval a wf:OrganicsRemovalFunction ;
+    rdfs:label "Organics removal of the minimal plant"@en .
+
+wf:mini_mixer a wf:Mixer ;
+    rdfs:label "Influent/return mixer"@en ;
+    wf:hasFunction wf:mini_mixer_routing ;
+    wf:hasInletPort wf:mini_mixer_inInfluent, wf:mini_mixer_inReturn ;
+    wf:hasOutletPort wf:mini_mixer_out .
+
+wf:mini_r1 a wf:AerationBasin ;
+    rdfs:label "Aeration tank"@en ;
+    wf:hasFunction wf:mini_r1_organicsRemoval ;
+    wf:hasInletPort wf:mini_r1_in ;
+    wf:hasOutletPort wf:mini_r1_out .
+
+wf:mini_r2 a wf:AerationBasin ;
+    rdfs:label "Three-volume tank in series"@en ;
+    wf:hasFunction wf:mini_r2_organicsRemoval ;
+    wf:hasInletPort wf:mini_r2_in ;
+    wf:hasOutletPort wf:mini_r2_out .
+
+wf:mini_settler a wf:Clarifier ;
+    rdfs:label "Point settler"@en ;
+    wf:hasFunction wf:mini_settler_solidsRemoval ;
+    wf:hasInletPort wf:mini_settler_in ;
+    wf:hasOutletPort wf:mini_settler_outOverflow, wf:mini_settler_outUnderflow .
+
+wf:mini_splitter a wf:Splitter ;
+    rdfs:label "Underflow splitter"@en ;
+    wf:hasFunction wf:mini_splitter_routing ;
+    wf:hasInletPort wf:mini_splitter_in ;
+    wf:hasOutletPort wf:mini_splitter_outReturn, wf:mini_splitter_outWastage .
+
+wf:mini_controller a wf:Controller ;
+    rdfs:label "Return sludge controller"@en ;
+    wf:hasFunction wf:mini_controller_control .
+
+## Functions and the processes that realize them. wf:enacts is a property chain
+## over the two, so the unit-to-process edge is inferred.
+wf:mini_mixer_routing a wf:HydraulicFunction ;
+    rdfs:label "Routing function of the mixer"@en ;
+    obo:BFO_0000054 wf:mini_mixer_mixing .
+wf:mini_splitter_routing a wf:HydraulicFunction ;
+    rdfs:label "Routing function of the underflow splitter"@en ;
+    obo:BFO_0000054 wf:mini_splitter_dividing .
+wf:mini_r1_organicsRemoval a wf:OrganicsRemovalFunction ;
+    rdfs:label "Organics removal of the aeration tank"@en ;
+    obo:BFO_0000054 wf:mini_r1_conversion .
+wf:mini_r2_organicsRemoval a wf:OrganicsRemovalFunction ;
+    rdfs:label "Organics removal of the tank in series"@en ;
+    obo:BFO_0000054 wf:mini_r2_conversion .
+wf:mini_settler_solidsRemoval a wf:SolidsRemovalFunction ;
+    rdfs:label "Solids removal of the settler"@en ;
+    obo:BFO_0000054 wf:mini_settler_settling .
+wf:mini_controller_control a wf:ControlFunction ;
+    rdfs:label "Control function of the return sludge controller"@en ;
+    obo:BFO_0000054 wf:mini_controller_regulating .
+
+wf:mini_mixer_mixing a wf:HydraulicTransportProcess ;
+    rdfs:label "Combining of influent and return sludge"@en .
+wf:mini_splitter_dividing a wf:HydraulicTransportProcess ;
+    rdfs:label "Division of the settler underflow"@en .
+wf:mini_r1_conversion a wf:BiologicalConversionProcess ;
+    rdfs:label "Biological conversion in the aeration tank"@en .
+wf:mini_r1_mixing a wf:HydraulicTransportProcess ;
+    rdfs:label "Mixing and throughflow in the aeration tank"@en ;
+    obo:BFO_0000057 wf:mini_r1_contents .
+wf:mini_r2_conversion a wf:BiologicalConversionProcess ;
+    rdfs:label "Biological conversion in the tank in series"@en .
+wf:mini_r2_mixing a wf:HydraulicTransportProcess ;
+    rdfs:label "Throughflow of the tank in series"@en ;
+    obo:BFO_0000057 wf:mini_r2_contents .
+wf:mini_settler_settling a wf:SedimentationProcess ;
+    rdfs:label "Settling in the point settler"@en .
+wf:mini_controller_regulating a wf:HydraulicTransportProcess ;
+    rdfs:label "Regulation of the return sludge flow"@en .
+
+wf:mini_r1_contents a obo:BFO_0000040 ; rdfs:label "Contents of the aeration tank"@en .
+wf:mini_r2_contents a obo:BFO_0000040 ; rdfs:label "Contents of the tank in series"@en .
+
+## Ports.
+wf:mini_mixer_inInfluent a wf:InletPort ; rdfs:label "Influent inlet of the mixer"@en ;
+    wf:accepts wf:Influent .
+wf:mini_mixer_inReturn a wf:InletPort ; rdfs:label "Return inlet of the mixer"@en ;
+    wf:accepts wf:Sludge .
+wf:mini_mixer_out a wf:OutletPort ; rdfs:label "Outlet of the mixer"@en ;
+    wf:accepts wf:MixedLiquor .
+wf:mini_r1_in a wf:InletPort ; rdfs:label "Inlet of the aeration tank"@en ;
+    wf:accepts wf:MixedLiquor .
+wf:mini_r1_out a wf:OutletPort ; rdfs:label "Outlet of the aeration tank"@en ;
+    wf:accepts wf:MixedLiquor .
+wf:mini_r2_in a wf:InletPort ; rdfs:label "Inlet of the tank in series"@en ;
+    wf:accepts wf:MixedLiquor .
+wf:mini_r2_out a wf:OutletPort ; rdfs:label "Outlet of the tank in series"@en ;
+    wf:accepts wf:MixedLiquor .
+wf:mini_settler_in a wf:InletPort ; rdfs:label "Inlet of the settler"@en ;
+    wf:accepts wf:MixedLiquor .
+wf:mini_settler_outOverflow a wf:OutletPort ; rdfs:label "Weir outlet of the settler"@en ;
+    wf:accepts wf:Effluent .
+wf:mini_settler_outUnderflow a wf:OutletPort ; rdfs:label "Underflow outlet of the settler"@en ;
+    wf:accepts wf:Sludge .
+wf:mini_splitter_in a wf:InletPort ; rdfs:label "Inlet of the underflow splitter"@en ;
+    wf:accepts wf:Sludge .
+wf:mini_splitter_outReturn a wf:OutletPort ; rdfs:label "Return outlet of the underflow splitter"@en ;
+    wf:accepts wf:Sludge .
+wf:mini_splitter_outWastage a wf:OutletPort ; rdfs:label "Wastage outlet of the underflow splitter"@en ;
+    wf:accepts wf:Sludge .
+
+## Streams. The influent, the effluent and the wastage have no stream: each is a
+## port the flowsheet ends at, and where a run cuts the plant is the run
+## configuration's business.
+wf:mini_mixerToR1 a wf:Stream ;
+    rdfs:label "Mixed feed to the aeration tank"@en ;
+    wf:hasMedium wf:MixedLiquor ;
+    wf:hasSourcePort wf:mini_mixer_out ;
+    wf:hasTargetPort wf:mini_r1_in .
+
+wf:mini_r1ToR2 a wf:Stream ;
+    rdfs:label "Aeration tank outflow"@en ;
+    wf:hasMedium wf:MixedLiquor ;
+    wf:hasSourcePort wf:mini_r1_out ;
+    wf:hasTargetPort wf:mini_r2_in .
+
+wf:mini_r2ToSettler a wf:Stream ;
+    rdfs:label "Settler feed"@en ;
+    wf:hasMedium wf:MixedLiquor ;
+    wf:hasSourcePort wf:mini_r2_out ;
+    wf:hasTargetPort wf:mini_settler_in .
+
+wf:mini_settlerToSplitter a wf:Stream ;
+    rdfs:label "Settler underflow"@en ;
+    wf:hasMedium wf:Sludge ;
+    wf:hasSourcePort wf:mini_settler_outUnderflow ;
+    wf:hasTargetPort wf:mini_splitter_in .
+
+## The recycle. This is the edge that makes the flowsheet cyclic over units.
+wf:mini_returnStream a wf:Stream ;
+    rdfs:label "Return activated sludge"@en ;
+    wf:hasMedium wf:Sludge ;
+    wf:hasSourcePort wf:mini_splitter_outReturn ;
+    wf:hasTargetPort wf:mini_mixer_inReturn .
+
+## ---------------------------------------------------------------------------
+## 6. The models
+##
+## One unit model per unit, each carrying the aspect models that say what it
+## does. The tank in series is the only one resolving control volumes.
+## ---------------------------------------------------------------------------
+
+wf:mini_model a wf:MathematicalModel ;
+    rdfs:label "Minimal plant flowsheet model"@en ;
+    wf:hasSubmodel wf:mini_mixer_model, wf:mini_r1_model, wf:mini_r2_model,
+                   wf:mini_settler_model, wf:mini_splitter_model,
+                   wf:mini_controller_model .
+
+## The mixer.
+wf:mini_mixer_model a wf:MathematicalModel ;
+    rdfs:label "Mixer model"@en ;
+    wf:conformsTo wf:FlowMixer ;
+    wf:modelOf wf:mini_mixer ;
+    wf:modelOfProcess wf:mini_mixer_mixing ;
+    wf:appliesLawDirectly wf:mix_flowWeightedMean ;
+    wf:hasModelPort wf:mini_mixer_mInA, wf:mini_mixer_mInB, wf:mini_mixer_mOut ;
+    wf:hasModelVariable wf:mini_mixer_Qa, wf:mini_mixer_Ca, wf:mini_mixer_Qb,
+                        wf:mini_mixer_Cb, wf:mini_mixer_Qout, wf:mini_mixer_Cout .
+
+wf:mini_mixer_mInA a wf:ModelInletPort ; rdfs:label "Influent-side model inlet"@en ;
+    wf:portVariable wf:mini_mixer_Qa, wf:mini_mixer_Ca .
+wf:mini_mixer_mInB a wf:ModelInletPort ; rdfs:label "Return-side model inlet"@en ;
+    wf:portVariable wf:mini_mixer_Qb, wf:mini_mixer_Cb .
+wf:mini_mixer_mOut a wf:ModelOutletPort ; rdfs:label "Combined model outlet"@en ;
+    wf:portVariable wf:mini_mixer_Qout, wf:mini_mixer_Cout .
+
+wf:mini_mixer_Qa a wf:ModelVariable ; rdfs:label "Q_a of the mixer"@en ;
+    wf:declaredAs wf:MIX_Q_a .
+wf:mini_mixer_Ca a wf:ModelVariable ; rdfs:label "C_a of the mixer"@en ;
+    wf:declaredAs wf:MIX_C_a .
+wf:mini_mixer_Qb a wf:ModelVariable ; rdfs:label "Q_b of the mixer"@en ;
+    wf:declaredAs wf:MIX_Q_b .
+wf:mini_mixer_Cb a wf:ModelVariable ; rdfs:label "C_b of the mixer"@en ;
+    wf:declaredAs wf:MIX_C_b .
+wf:mini_mixer_Qout a wf:ModelVariable ; rdfs:label "Q_out of the mixer"@en ;
+    wf:declaredAs wf:MIX_Q_out .
+wf:mini_mixer_Cout a wf:ModelVariable ; rdfs:label "C_out of the mixer"@en ;
+    wf:declaredAs wf:MIX_C_out .
+
+## The aeration tank: one control volume, so it declares no cell count and pays
+## nothing for the partition machinery.
+wf:mini_r1_model a wf:MathematicalModel ;
+    rdfs:label "Aeration tank unit model"@en ;
+    wf:modelOf wf:mini_r1 ;
+    wf:hasAspectModel wf:mini_r1_hydraulics, wf:mini_r1_biokinetics ;
+    wf:hasModelPort wf:mini_r1_mIn, wf:mini_r1_mOut .
+
+wf:mini_r1_mIn a wf:ModelInletPort ; rdfs:label "Aeration tank model inlet"@en ;
+    wf:portVariable wf:mini_r1_Q, wf:mini_r1_C_in .
+wf:mini_r1_mOut a wf:ModelOutletPort ; rdfs:label "Aeration tank model outlet"@en ;
+    wf:portVariable wf:mini_r1_C .
+
+wf:mini_r1_hydraulics a wf:MathematicalModel ;
+    rdfs:label "CSTR hydraulics of the aeration tank"@en ;
+    wf:conformsTo wf:CSTR ;
+    wf:modelOfProcess wf:mini_r1_mixing ;
+    wf:appliesLawDirectly wf:cstr_massBalance ;
+    wf:hasModelVariable wf:mini_r1_Q, wf:mini_r1_C, wf:mini_r1_C_in,
+                        wf:mini_r1_V, wf:mini_r1_r .
+
+wf:mini_r1_biokinetics a wf:MathematicalModel ;
+    rdfs:label "Biokinetics of the aeration tank"@en ;
+    wf:conformsTo wf:MiniBiokinetics ;
+    wf:modelOfProcess wf:mini_r1_conversion ;
+    wf:appliesLawDirectly wf:mb_growthRate ;
+    wf:hasModelVariable wf:mini_r1_S, wf:mini_r1_X .
+
+wf:mini_r1_Q a wf:ModelVariable ; rdfs:label "Q of the aeration tank"@en ;
+    wf:declaredAs wf:CSTR_Q .
+wf:mini_r1_C a wf:ModelVariable ; rdfs:label "C of the aeration tank"@en ;
+    wf:declaredAs wf:CSTR_C .
+wf:mini_r1_C_in a wf:ModelVariable ; rdfs:label "C_in of the aeration tank"@en ;
+    wf:declaredAs wf:CSTR_C_in .
+wf:mini_r1_V a wf:ModelVariable ; rdfs:label "V of the aeration tank"@en ;
+    wf:declaredAs wf:CSTR_V .
+wf:mini_r1_r a wf:ModelVariable ; rdfs:label "r of the aeration tank"@en ;
+    wf:declaredAs wf:CSTR_r .
+wf:mini_r1_S a wf:ModelVariable ; rdfs:label "S in the aeration tank"@en ;
+    wf:declaredAs wf:MB_S .
+wf:mini_r1_X a wf:ModelVariable ; rdfs:label "X in the aeration tank"@en ;
+    wf:declaredAs wf:MB_X .
+
+## The tank in series: three control volumes numbered along the flow, so the
+## first/interior/last partition is in force and the interior and last balances
+## reach for the volume before them.
+wf:mini_r2_model a wf:MathematicalModel ;
+    rdfs:label "Tank-in-series unit model"@en ;
+    wf:modelOf wf:mini_r2 ;
+    wf:hasAspectModel wf:mini_r2_hydraulics, wf:mini_r2_biokinetics ;
+    wf:hasModelPort wf:mini_r2_mIn, wf:mini_r2_mOut .
+
+wf:mini_r2_mIn a wf:ModelInletPort ; rdfs:label "Tank-in-series model inlet"@en ;
+    wf:portVariable wf:mini_r2_Q, wf:mini_r2_C_feed .
+wf:mini_r2_mOut a wf:ModelOutletPort ; rdfs:label "Tank-in-series model outlet"@en ;
+    wf:portVariable wf:mini_r2_C .
+
+wf:mini_r2_hydraulics a wf:MathematicalModel ;
+    rdfs:label "Three volumes in series"@en ;
+    wf:conformsTo wf:TanksInSeries ;
+    wf:modelOfProcess wf:mini_r2_mixing ;
+    wf:appliesLawDirectly wf:tis_firstVolumeBalance ;
+    wf:cellCount 3 ;
+    wf:hasCellOrdering wf:AlongFlowOrdering ;
+    wf:hasModelVariable wf:mini_r2_Q, wf:mini_r2_C, wf:mini_r2_C_feed,
+                        wf:mini_r2_V, wf:mini_r2_r .
+
+wf:mini_r2_biokinetics a wf:MathematicalModel ;
+    rdfs:label "Biokinetics of the tank in series"@en ;
+    wf:conformsTo wf:MiniBiokinetics ;
+    wf:modelOfProcess wf:mini_r2_conversion ;
+    wf:appliesLawDirectly wf:mb_growthRate ;
+    wf:hasModelVariable wf:mini_r2_S, wf:mini_r2_X .
+
+wf:mini_r2_Q a wf:ModelVariable ; rdfs:label "Q of the tank in series"@en ;
+    wf:declaredAs wf:TIS_Q .
+wf:mini_r2_C a wf:ModelVariable ; rdfs:label "C of the tank in series"@en ;
+    wf:declaredAs wf:TIS_C .
+wf:mini_r2_C_feed a wf:ModelVariable ; rdfs:label "C_feed of the tank in series"@en ;
+    wf:declaredAs wf:TIS_C_feed .
+wf:mini_r2_V a wf:ModelVariable ; rdfs:label "V of one volume"@en ;
+    wf:declaredAs wf:TIS_V .
+wf:mini_r2_r a wf:ModelVariable ; rdfs:label "r of the tank in series"@en ;
+    wf:declaredAs wf:TIS_r .
+wf:mini_r2_S a wf:ModelVariable ; rdfs:label "S in the tank in series"@en ;
+    wf:declaredAs wf:MB_S .
+wf:mini_r2_X a wf:ModelVariable ; rdfs:label "X in the tank in series"@en ;
+    wf:declaredAs wf:MB_X .
+
+## The settler: no state, no cells, three derived symbols and a chain among them.
+wf:mini_settler_model a wf:MathematicalModel ;
+    rdfs:label "Point settler model"@en ;
+    wf:conformsTo wf:PointSettler ;
+    wf:modelOf wf:mini_settler ;
+    wf:modelOfProcess wf:mini_settler_settling ;
+    wf:appliesLawDirectly wf:ps_overflowConcentration ;
+    wf:hasModelPort wf:mini_settler_mIn, wf:mini_settler_mOutOverflow,
+                    wf:mini_settler_mOutUnderflow ;
+    wf:hasModelVariable wf:mini_settler_Qin, wf:mini_settler_Cin, wf:mini_settler_f,
+                        wf:mini_settler_Qu, wf:mini_settler_Qe,
+                        wf:mini_settler_Cu, wf:mini_settler_Ce .
+
+wf:mini_settler_mIn a wf:ModelInletPort ; rdfs:label "Settler model inlet"@en ;
+    wf:portVariable wf:mini_settler_Qin, wf:mini_settler_Cin .
+wf:mini_settler_mOutOverflow a wf:ModelOutletPort ; rdfs:label "Weir model outlet"@en ;
+    wf:portVariable wf:mini_settler_Qe, wf:mini_settler_Ce .
+wf:mini_settler_mOutUnderflow a wf:ModelOutletPort ; rdfs:label "Underflow model outlet"@en ;
+    wf:portVariable wf:mini_settler_Qu, wf:mini_settler_Cu .
+
+wf:mini_settler_Qin a wf:ModelVariable ; rdfs:label "Q_in of the settler"@en ;
+    wf:declaredAs wf:PS_Q_in .
+wf:mini_settler_Cin a wf:ModelVariable ; rdfs:label "C_in of the settler"@en ;
+    wf:declaredAs wf:PS_C_in .
+wf:mini_settler_f a wf:ModelVariable ; rdfs:label "f of the settler"@en ;
+    wf:declaredAs wf:PS_f .
+wf:mini_settler_Qu a wf:ModelVariable ; rdfs:label "Q_u of the settler"@en ;
+    wf:declaredAs wf:PS_Q_u .
+wf:mini_settler_Qe a wf:ModelVariable ; rdfs:label "Q_e of the settler"@en ;
+    wf:declaredAs wf:PS_Q_e .
+wf:mini_settler_Cu a wf:ModelVariable ; rdfs:label "C_u of the settler"@en ;
+    wf:declaredAs wf:PS_C_u .
+wf:mini_settler_Ce a wf:ModelVariable ; rdfs:label "C_e of the settler"@en ;
+    wf:declaredAs wf:PS_C_e .
+
+## The splitter: supply-driven. The return branch is set — by the controller —
+## and the wastage takes what is left.
+wf:mini_splitter_model a wf:MathematicalModel ;
+    rdfs:label "Underflow splitter model"@en ;
+    wf:conformsTo wf:FlowSplitter ;
+    wf:modelOf wf:mini_splitter ;
+    wf:modelOfProcess wf:mini_splitter_dividing ;
+    wf:appliesLawDirectly wf:spl_remainder ;
+    wf:hasModelPort wf:mini_splitter_mIn, wf:mini_splitter_mOutReturn,
+                    wf:mini_splitter_mOutWastage ;
+    wf:hasModelVariable wf:mini_splitter_Qin, wf:mini_splitter_C,
+                        wf:mini_splitter_Qreturn, wf:mini_splitter_Creturn,
+                        wf:mini_splitter_Qwastage, wf:mini_splitter_Cwastage .
+
+wf:mini_splitter_mIn a wf:ModelInletPort ; rdfs:label "Splitter model inlet"@en ;
+    wf:portVariable wf:mini_splitter_Qin, wf:mini_splitter_C .
+wf:mini_splitter_mOutReturn a wf:ModelOutletPort ; rdfs:label "Return model outlet"@en ;
+    wf:portVariable wf:mini_splitter_Qreturn, wf:mini_splitter_Creturn .
+wf:mini_splitter_mOutWastage a wf:ModelOutletPort ; rdfs:label "Wastage model outlet"@en ;
+    wf:portVariable wf:mini_splitter_Qwastage, wf:mini_splitter_Cwastage .
+
+wf:mini_splitter_Qin a wf:ModelVariable ; rdfs:label "Q_in of the splitter"@en ;
+    wf:declaredAs wf:SPL_Q_in .
+wf:mini_splitter_C a wf:ModelVariable ; rdfs:label "C of the splitter"@en ;
+    wf:declaredAs wf:SPL_C .
+wf:mini_splitter_Qreturn a wf:ModelVariable ; rdfs:label "Q_r"@en ;
+    wf:declaredAs wf:SPL_Q_branch .
+wf:mini_splitter_Creturn a wf:ModelVariable ; rdfs:label "C of the return sludge"@en ;
+    wf:declaredAs wf:SPL_C_branch .
+wf:mini_splitter_Qwastage a wf:ModelVariable ; rdfs:label "Q_w"@en ;
+    wf:declaredAs wf:SPL_Q_remainder .
+wf:mini_splitter_Cwastage a wf:ModelVariable ; rdfs:label "C of the wastage"@en ;
+    wf:declaredAs wf:SPL_C_remainder .
+
+## The controller. Its reading and its output bind variable to variable: what it
+## reads is internal to the aeration tank's biokinetic model, and what it sets is
+## internal to the splitter's.
+wf:mini_controller_model a wf:MathematicalModel ;
+    rdfs:label "Return sludge controller model"@en ;
+    wf:conformsTo wf:SludgeFlowPIController ;
+    wf:modelOf wf:mini_controller ;
+    wf:modelOfProcess wf:mini_controller_regulating ;
+    wf:appliesLawDirectly wf:sfpi_saturated ;
+    wf:hasModelVariable wf:mini_ctrl_y, wf:mini_ctrl_sp, wf:mini_ctrl_e,
+                        wf:mini_ctrl_e_ref, wf:mini_ctrl_K, wf:mini_ctrl_Ti,
+                        wf:mini_ctrl_Tt, wf:mini_ctrl_I, wf:mini_ctrl_u_raw,
+                        wf:mini_ctrl_u_min, wf:mini_ctrl_u_max, wf:mini_ctrl_u .
+
+wf:mini_ctrl_y a wf:ModelVariable ; rdfs:label "y of the controller"@en ;
+    wf:declaredAs wf:SFPI_y .
+wf:mini_ctrl_sp a wf:ModelVariable ; rdfs:label "y_sp of the controller"@en ;
+    wf:declaredAs wf:SFPI_sp .
+wf:mini_ctrl_e a wf:ModelVariable ; rdfs:label "e of the controller"@en ;
+    wf:declaredAs wf:SFPI_e .
+wf:mini_ctrl_e_ref a wf:ModelVariable ; rdfs:label "e_ref of the controller"@en ;
+    wf:declaredAs wf:SFPI_e_ref .
+wf:mini_ctrl_K a wf:ModelVariable ; rdfs:label "K of the controller"@en ;
+    wf:declaredAs wf:SFPI_K .
+wf:mini_ctrl_Ti a wf:ModelVariable ; rdfs:label "T_i of the controller"@en ;
+    wf:declaredAs wf:SFPI_Ti .
+wf:mini_ctrl_Tt a wf:ModelVariable ; rdfs:label "T_t of the controller"@en ;
+    wf:declaredAs wf:SFPI_Tt .
+wf:mini_ctrl_I a wf:ModelVariable ; rdfs:label "I of the controller"@en ;
+    wf:declaredAs wf:SFPI_I .
+wf:mini_ctrl_u_raw a wf:ModelVariable ; rdfs:label "u_raw of the controller"@en ;
+    wf:declaredAs wf:SFPI_u_raw .
+wf:mini_ctrl_u_min a wf:ModelVariable ; rdfs:label "u_min of the controller"@en ;
+    wf:declaredAs wf:SFPI_u_min .
+wf:mini_ctrl_u_max a wf:ModelVariable ; rdfs:label "u_max of the controller"@en ;
+    wf:declaredAs wf:SFPI_u_max .
+wf:mini_ctrl_u a wf:ModelVariable ; rdfs:label "u of the controller"@en ;
+    wf:declaredAs wf:SFPI_u .
+
+wf:mini_controller wf:readsVariable wf:mini_r1_X ;
+                   wf:writesVariable wf:mini_splitter_Qreturn .
+
+## ---------------------------------------------------------------------------
+## 7. The values
+##
+## Family tier for what belongs to a family, instance tier for what belongs to
+## this plant. Nothing is set at the run tier here: initial conditions come from
+## the run configuration in section 8.
+## ---------------------------------------------------------------------------
+
+wf:MiniBiokinetics_defaults a wf:FamilyDefaultSet ;
+    rdfs:label "Single-substrate biokinetic defaults"@en ;
+    wf:parameterSetFor wf:MiniBiokinetics ;
+    wf:hasParameterValue wf:mini_mu_value, wf:mini_K_value, wf:mini_Y_value,
+                         wf:mini_b_value .
+
+wf:mini_mu_value a qudt:QuantityValue ;
+    rdfs:label "mu = 4.0 /d"@en ;
+    wf:forSymbol wf:MB_mu ; wf:numericValue 4.0 ; wf:hasUnit unit:PER-DAY .
+
+wf:mini_K_value a qudt:QuantityValue ;
+    rdfs:label "K = 10 g COD/m3"@en ;
+    wf:forSymbol wf:MB_K ; wf:numericValue 10.0 ; wf:hasUnit wf:GM-COD-PER-M3 .
+
+wf:mini_Y_value a qudt:QuantityValue ;
+    rdfs:label "Y = 0.67 g COD/g COD"@en ;
+    wf:forSymbol wf:MB_Y ; wf:numericValue 0.67 ; wf:hasUnit wf:GM-COD-PER-GM-COD .
+
+wf:mini_b_value a qudt:QuantityValue ;
+    rdfs:label "b = 0.3 /d"@en ;
+    wf:forSymbol wf:MB_b ; wf:numericValue 0.3 ; wf:hasUnit unit:PER-DAY .
+
+wf:mini_r1_parameters a wf:InstanceParameterSet ;
+    rdfs:label "Aeration tank parameters"@en ;
+    wf:parameterSetFor wf:mini_r1_hydraulics ;
+    wf:hasParameterValue wf:mini_r1_V_value .
+
+wf:mini_r1_V_value a qudt:QuantityValue ;
+    rdfs:label "V = 1000 m3"@en ;
+    wf:forSymbol wf:CSTR_V ; wf:numericValue 1000.0 ; wf:hasUnit wf:M3 .
+
+wf:mini_r2_parameters a wf:InstanceParameterSet ;
+    rdfs:label "Tank-in-series parameters"@en ;
+    wf:parameterSetFor wf:mini_r2_hydraulics ;
+    wf:hasParameterValue wf:mini_r2_V_value .
+
+wf:mini_r2_V_value a qudt:QuantityValue ;
+    rdfs:label "V = 500 m3 per volume"@en ;
+    wf:forSymbol wf:TIS_V ; wf:numericValue 500.0 ; wf:hasUnit wf:M3 .
+
+wf:mini_settler_parameters a wf:InstanceParameterSet ;
+    rdfs:label "Point settler parameters"@en ;
+    wf:parameterSetFor wf:mini_settler_model ;
+    wf:hasParameterValue wf:mini_f_value, wf:mini_Qu_value .
+
+wf:mini_f_value a qudt:QuantityValue ;
+    rdfs:label "f = 0.995"@en ;
+    wf:forSymbol wf:PS_f ; wf:numericValue 0.995 ; wf:hasUnit wf:UNITLESS .
+
+wf:mini_Qu_value a qudt:QuantityValue ;
+    rdfs:label "Q_u = 4000 m3/d"@en ;
+    wf:forSymbol wf:PS_Q_u ; wf:numericValue 4000.0 ; wf:hasUnit unit:M3-PER-DAY .
+
+wf:mini_controller_parameters a wf:InstanceParameterSet ;
+    rdfs:label "Return sludge controller tuning"@en ;
+    wf:parameterSetFor wf:mini_controller_model ;
+    wf:hasParameterValue wf:mini_sp_value, wf:mini_eref_value, wf:mini_K_gain_value,
+                         wf:mini_Ti_value, wf:mini_Tt_value,
+                         wf:mini_umin_value, wf:mini_umax_value .
+
+wf:mini_sp_value a qudt:QuantityValue ;
+    rdfs:label "y_sp = 3000 g COD/m3"@en ;
+    wf:forSymbol wf:SFPI_sp ; wf:numericValue 3000.0 ; wf:hasUnit wf:GM-COD-PER-M3 .
+
+wf:mini_eref_value a qudt:QuantityValue ;
+    rdfs:label "e_ref = 100 g COD/m3"@en ;
+    wf:forSymbol wf:SFPI_e_ref ; wf:numericValue 100.0 ; wf:hasUnit wf:GM-COD-PER-M3 .
+
+wf:mini_K_gain_value a qudt:QuantityValue ;
+    rdfs:label "K = 2000 m3/d"@en ;
+    wf:forSymbol wf:SFPI_K ; wf:numericValue 2000.0 ; wf:hasUnit unit:M3-PER-DAY .
+
+wf:mini_Ti_value a qudt:QuantityValue ;
+    rdfs:label "T_i = 0.05 d"@en ;
+    wf:forSymbol wf:SFPI_Ti ; wf:numericValue 0.05 ; wf:hasUnit unit:DAY .
+
+wf:mini_Tt_value a qudt:QuantityValue ;
+    rdfs:label "T_t = 0.03 d"@en ;
+    wf:forSymbol wf:SFPI_Tt ; wf:numericValue 0.03 ; wf:hasUnit unit:DAY .
+
+wf:mini_umin_value a qudt:QuantityValue ;
+    rdfs:label "u_min = 0 m3/d"@en ;
+    wf:forSymbol wf:SFPI_u_min ; wf:numericValue 0.0 ; wf:hasUnit unit:M3-PER-DAY .
+
+wf:mini_umax_value a qudt:QuantityValue ;
+    rdfs:label "u_max = 8000 m3/d"@en ;
+    wf:forSymbol wf:SFPI_u_max ; wf:numericValue 8000.0 ; wf:hasUnit unit:M3-PER-DAY .
+
+## ---------------------------------------------------------------------------
+## 8. The run
+##
+## The forcing plugs into one model inlet port and belongs to the run
+## configuration, not to the plant. A second configuration forcing the tank in
+## series would simulate the back half of the plant off the same graph.
+## ---------------------------------------------------------------------------
+
+wf:mini_influentForcing a wf:Forcing ;
+    rdfs:label "Minimal plant influent"@en ;
+    wf:hasInterpolationRule wf:LinearInterpolation ;
+    wf:samplesLocation "file:///ontology/examples/minimal-plant-influent.csv"^^xsd:anyURI ;
+    wf:contentHash "sha256:c132bf6d87f50e25d2d1260aa748d665fc4ee19b2fae98a8339633d7d9f40d5d" ;
+    wf:forcesModelPort wf:mini_mixer_mInA ;
+    wf:hasColumn wf:mini_influentFlowColumn, wf:mini_influentSubstrateColumn .
+
+wf:mini_influentFlowColumn a wf:SeriesColumn ;
+    rdfs:label "Influent flow column"@en ;
+    wf:columnHeader "Q" ;
+    wf:columnTarget wf:MIX_Q_a ;
+    wf:hasUnit unit:M3-PER-DAY .
+
+wf:mini_influentSubstrateColumn a wf:SeriesColumn ;
+    rdfs:label "Influent substrate column"@en ;
+    wf:columnHeader "S" ;
+    wf:columnTarget wf:MIX_C_a ;
+    wf:hasUnit unit:GM-PER-M3 .
+
+## The steady-state configuration: no forcing, so it is a steady-state run, and
+## the initial conditions it supplies sit at the run tier.
+wf:mini_steady_config a wf:RunConfiguration ;
+    rdfs:label "Minimal plant steady-state configuration"@en ;
+    wf:configuredModel wf:mini_model ;
+    wf:configuredParameterSet wf:mini_initialState ;
+    wf:solver wf:cvode ;
+    wf:relativeTolerance 1e-8 ;
+    wf:absoluteTolerance 1e-10 .
+
+## The plant starts uniform: one value per symbol, covering every model that
+## declares it. A run parameter set states values for symbols, so two models
+## conforming to the same family start from the same numbers.
+wf:mini_initialState a wf:RunParameterSet ;
+    rdfs:label "Minimal plant initial state"@en ;
+    wf:parameterSetFor wf:mini_r1_biokinetics, wf:mini_r2_biokinetics,
+                       wf:mini_controller_model ;
+    wf:hasParameterValue wf:mini_S0, wf:mini_X0, wf:mini_I0 .
+
+wf:mini_S0 a qudt:QuantityValue ;
+    rdfs:label "S(0) = 30 g COD/m3"@en ;
+    wf:forSymbol wf:MB_S ; wf:numericValue 30.0 ; wf:hasUnit wf:GM-COD-PER-M3 .
+
+wf:mini_X0 a qudt:QuantityValue ;
+    rdfs:label "X(0) = 2000 g COD/m3"@en ;
+    wf:forSymbol wf:MB_X ; wf:numericValue 2000.0 ; wf:hasUnit wf:GM-COD-PER-M3 .
+
+wf:mini_I0 a qudt:QuantityValue ;
+    rdfs:label "I(0) = 0 m3/d"@en ;
+    wf:forSymbol wf:SFPI_I ; wf:numericValue 0.0 ; wf:hasUnit unit:M3-PER-DAY .
+
+## The dynamic configuration: driven by the influent file, starting from
+## wherever the steady-state run stopped.
+wf:mini_dynamic_config a wf:RunConfiguration ;
+    rdfs:label "Minimal plant dynamic configuration"@en ;
+    wf:configuredModel wf:mini_model ;
+    wf:hasForcing wf:mini_influentForcing ;
+    wf:solver wf:cvode ;
+    wf:relativeTolerance 1e-6 ;
+    wf:absoluteTolerance 1e-8 .

@@ -1,0 +1,11 @@
+# cq: "Does the balance holding in the first control volume reach for the volume before it?"
+# expect: ask false
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# The first volume has no previous neighbour and no value is defined for one, so
+# its balance takes its feed from the model's inlet port instead. The interior
+# and last balances are the ones that read a neighbour.
+ASK {
+  wf:tis_firstVolumeBalance wf:definedBy ?tree .
+  ?tree wf:hasPart ?node .
+  ?node wf:hasOperator wf:PreviousCell .
+}

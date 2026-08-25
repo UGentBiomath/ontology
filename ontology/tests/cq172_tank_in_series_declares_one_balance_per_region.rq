@@ -1,0 +1,9 @@
+# cq: "How many cell regions does the tank-in-series family declare a balance for?"
+# expect: rows == 3
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# The regions partition the control volumes, so a family resolving cells needs
+# one balance per region and no precedence rule between them.
+SELECT DISTINCT ?region WHERE {
+  wf:TanksInSeries wf:declaresDerivative ?balance .
+  ?balance wf:appliesToCellRegion ?region .
+}

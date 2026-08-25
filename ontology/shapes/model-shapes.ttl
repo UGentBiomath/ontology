@@ -157,7 +157,8 @@ wf:VariableMappingKindShape
 ## carrying the prefix map SHACL-SPARQL needs to expand the queries.
 wf: a owl:Ontology ;
     sh:declare [ sh:prefix "wf" ;  sh:namespace "https://ugentbiomath.github.io/WaterFRAME/ontology#"^^xsd:anyURI ] ;
-    sh:declare [ sh:prefix "obo" ; sh:namespace "http://purl.obolibrary.org/obo/"^^xsd:anyURI ] .
+    sh:declare [ sh:prefix "obo" ; sh:namespace "http://purl.obolibrary.org/obo/"^^xsd:anyURI ] ;
+    sh:declare [ sh:prefix "qudt" ; sh:namespace "http://qudt.org/schema/qudt/"^^xsd:anyURI ] .
 
 ## The feed volume is interior. A model whose inflow enters its first or last
 ## control volume has no before-feed or after-feed region to declare a balance
@@ -178,4 +179,119 @@ wf:FeedCellIsInteriorShape
               $this wf:feedCellOrdinal ?ordinal ; wf:cellCount ?count .
               FILTER (?ordinal <= 1 || ?ordinal >= ?count)
             }""" ;
+    ] .
+
+## ---------------------------------------------------------------------------
+## 6. What a run-tier bundle of numbers may be shared across.
+##
+## A run parameter set may serve several models. That is the whole point for a
+## setting: a growth rate is the same number in every reactor, and writing it
+## once beats writing it five times and letting the copies drift. A state is
+## never the same across models — each one holds its own — so a set carrying an
+## initial condition addresses exactly one model, and a set carrying one for
+## several has lost the coordinate that says which model started where.
+## ---------------------------------------------------------------------------
+
+wf:StateBundleLocalityShape
+    a sh:NodeShape ;
+    sh:targetClass wf:RunParameterSet ;
+    rdfs:label "State bundle locality shape"@en ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "Run parameter set {$this} supplies a value for a state symbol and serves more than one model — every model holds its own state, so the number cannot say which one it belongs to." ;
+        sh:prefixes wf: ;
+        sh:select """
+            SELECT $this WHERE {
+              $this wf:hasParameterValue ?value .
+              ?value wf:forSymbol ?symbol .
+              ?symbol a wf:StateSymbol .
+              $this wf:parameterSetFor ?one, ?other .
+              FILTER (?one != ?other)
+            }
+        """ ;
+    ] .
+
+## ---------------------------------------------------------------------------
+## 7. The two coordinates a value node may carry beyond its symbol.
+##
+## A cell ordinal is read against one model's numbering, so the set carrying it
+## must reach exactly one model and that model must be discretized: an ordinal
+## on a lumped model names a volume that does not exist, and an ordinal in a set
+## serving two models is two different volumes at once. The model must also
+## declare which end its numbering starts at, or the ordinal picks out nothing,
+## and the ordinal itself must fall inside the count.
+##
+## A component coordinate says which of the plant's components a number is for,
+## and only a symbol its family declares generically leaves that open. A symbol
+## whose unit already names a substance has no room for the question, and a
+## number answering it for a second substance is a contradiction rather than a
+## refinement.
+## ---------------------------------------------------------------------------
+
+wf:CellOrdinalScopeShape
+    a sh:NodeShape ;
+    sh:targetSubjectsOf wf:forCellOrdinal ;
+    rdfs:label "Cell ordinal scope shape"@en ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "Value {$this} names a control volume by ordinal, but no single discretized model is in scope for it — the set carrying it either reaches no model with a cell count or reaches more than one model." ;
+        sh:prefixes wf: ;
+        sh:select """
+            SELECT $this WHERE {
+              $this wf:forCellOrdinal ?ordinal .
+              FILTER NOT EXISTS {
+                ?set wf:hasParameterValue $this ; wf:parameterSetFor ?model .
+                ?model wf:cellCount ?count .
+                FILTER NOT EXISTS {
+                  ?set wf:parameterSetFor ?other . FILTER (?other != ?model)
+                }
+              }
+            }
+        """ ;
+    ] ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "Value {$this} names a control volume by ordinal, but the model it is for declares no cell ordering — nothing says which end ordinal one sits at, so the number belongs to no particular volume." ;
+        sh:prefixes wf: ;
+        sh:select """
+            SELECT $this WHERE {
+              $this wf:forCellOrdinal ?ordinal .
+              ?set wf:hasParameterValue $this ; wf:parameterSetFor ?model .
+              ?model wf:cellCount ?count .
+              FILTER NOT EXISTS { ?model wf:hasCellOrdering ?ordering }
+            }
+        """ ;
+    ] ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "Value {$this} names a control volume past the end of the model's numbering." ;
+        sh:prefixes wf: ;
+        sh:select """
+            SELECT $this WHERE {
+              $this wf:forCellOrdinal ?ordinal .
+              ?set wf:hasParameterValue $this ; wf:parameterSetFor ?model .
+              ?model wf:cellCount ?count .
+              FILTER (?ordinal > ?count)
+            }
+        """ ;
+    ] .
+
+wf:ComponentCoordinateShape
+    a sh:NodeShape ;
+    sh:targetSubjectsOf wf:forComponent ;
+    rdfs:label "Component coordinate shape"@en ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "Value {$this} names a component, but the symbol it supplies a number for already carries a substance in its unit — the symbol is not generic, so there is nothing for the component to pick out." ;
+        sh:prefixes wf: ;
+        sh:select """
+            SELECT $this WHERE {
+              $this wf:forComponent ?component ; wf:forSymbol ?symbol .
+              ?symbol wf:hasUnit ?unit .
+              ?unit qudt:hasQuantityKind ?kind .
+              ?kind wf:qualifiedBySubstance ?qualification .
+              ?qualification wf:substanceExponent ?exponent .
+              FILTER (?exponent != 0)
+            }
+        """ ;
     ] .

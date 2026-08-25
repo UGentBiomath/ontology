@@ -169,6 +169,12 @@ wf:FlowSplitterRemainderShape
 ##    exposes. A missing column is the failure this catches: the run starts,
 ##    the variable holds whatever the integrator last left in it, and the
 ##    trajectory is wrong from the first step with nothing reporting it.
+##
+##    A port exposing a symbol generic in the transported component is answered
+##    by a column naming one of the components that symbol stands for — a
+##    symbol whose quantity kind reaches the port symbol's by wf:broaderKind.
+##    Which components a particular run then leaves unsupplied is run-relative
+##    and belongs to the pipeline's check stage, not here.
 ## ---------------------------------------------------------------------------
 
 wf:ForcingCompletenessShape
@@ -186,7 +192,11 @@ wf:ForcingCompletenessShape
               ?variable wf:declaredAs ?symbol .
               FILTER NOT EXISTS {
                 $this wf:hasColumn ?column .
-                ?column wf:columnTarget ?symbol .
+                ?column wf:columnTarget ?target .
+                { FILTER ( ?target = ?symbol ) }
+                UNION
+                { ?target wf:hasUnit / qudt:hasQuantityKind / wf:broaderKind* ?kind .
+                  ?symbol wf:hasUnit / qudt:hasQuantityKind ?kind . }
               }
             }
         """ ;

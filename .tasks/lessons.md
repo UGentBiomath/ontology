@@ -32,6 +32,13 @@ term once, in parentheses, only if JD will need to grep for it.
 
 Same rule for the lead: open with what was learned, not with the commit table.
 
+**Broken again 2026-08-25**, in a grilling round on w23 — "Q3 english dammit!".
+The rule is not about *findings reports*, it is about everything JD reads in the
+chat. A grilling question is the worst place to break it: he cannot answer a
+question he has to decode first. Options offered in a round get stated in plant
+words — "a tank that only stores, with no biology in it" — and the property names
+stay in the ticket where the work happens.
+
 ## A stub that omits the axiom is pretending (2026-08-05)
 
 Designed a forcing role borne by a time series on top of hand-typed BFO stubs

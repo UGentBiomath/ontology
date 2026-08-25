@@ -152,7 +152,7 @@ wf:cellCount
     rdfs:range xsd:positiveInteger ;
     rdfs:label "cell count"@en ;
     obo:IAO_0000115 "Cell count is the number of control volumes a mathematical model resolves the system it is about into."@en ;
-    rdfs:comment "How many, not which: the cells themselves are the solver's business, and nothing in the graph refers to one. A settler that stratifies solids over ten layers while mixing solubles over four carries the count twice, once on each aspect model."@en .
+    rdfs:comment "How many, not which: no expression names a control volume by index, and the only position the graph states is where the inflow enters. A settler that stratifies solids over ten layers while mixing solubles over four carries the count twice, once on each aspect model."@en .
 
 ## A cell count says how many control volumes there are; it says nothing about
 ## which end of them ordinal 1 sits at, and a solver needs both. Cell ordering
@@ -183,6 +183,69 @@ wf:AlongFlowOrdering
     obo:IAO_0000115 "Along-flow ordering is the cell ordering whose first control volume is the one nearest the inlet, numbering downstream in the direction of flow."@en .
 
 [] a owl:AllDifferent ; owl:distinctMembers ( wf:DepthDownwardOrdering wf:AlongFlowOrdering ) .
+
+## A cell count says how many control volumes a model resolves its system into
+## and an ordering says which way they are numbered. A cell region says which of
+## them a balance holds in. The regions are a partition rather than a set of
+## tags: a control volume falls in exactly one, so a family declaring one
+## balance per region needs no precedence rule, and no expression names a cell
+## by index.
+##
+## Two partitions, the second refining the first. Where a model declares no feed
+## position its volumes divide into first, interior and last. Where it declares
+## one, the interior divides further into the volumes before the feed, the feed
+## volume itself, and the volumes after it — the division a settler needs,
+## because bulk flow runs toward the effluent above the feed and toward the
+## underflow below it. The feed volume is interior by construction; a feed at
+## the first or last ordinal is a modelling error, caught by a shape.
+
+wf:CellRegion
+    a owl:Class ;
+    rdfs:subClassOf obo:IAO_0000030 ;                      # information content entity
+    rdfs:label "Cell region"@en ;
+    obo:IAO_0000115 "A cell region is an information content entity that names one part of the partition a mathematical model's control volumes fall into."@en .
+
+wf:FirstCell
+    a wf:CellRegion ;
+    rdfs:label "First cell"@en ;
+    obo:IAO_0000115 "First cell is the cell region holding the control volume at ordinal one."@en .
+
+wf:InteriorCell
+    a wf:CellRegion ;
+    rdfs:label "Interior cell"@en ;
+    obo:IAO_0000115 "Interior cell is the cell region holding every control volume that is neither the first nor the last."@en .
+
+wf:LastCell
+    a wf:CellRegion ;
+    rdfs:label "Last cell"@en ;
+    obo:IAO_0000115 "Last cell is the cell region holding the control volume at the highest ordinal."@en .
+
+wf:BeforeFeedCell
+    a wf:CellRegion ;
+    rdfs:label "Before-feed cell"@en ;
+    obo:IAO_0000115 "Before-feed cell is the cell region holding every interior control volume at a lower ordinal than the feed volume."@en .
+
+wf:FeedCell
+    a wf:CellRegion ;
+    rdfs:label "Feed cell"@en ;
+    obo:IAO_0000115 "Feed cell is the cell region holding the one control volume a model's inflow enters."@en .
+
+wf:AfterFeedCell
+    a wf:CellRegion ;
+    rdfs:label "After-feed cell"@en ;
+    obo:IAO_0000115 "After-feed cell is the cell region holding every interior control volume at a higher ordinal than the feed volume."@en .
+
+[] a owl:AllDifferent ; owl:distinctMembers (
+    wf:FirstCell wf:InteriorCell wf:LastCell
+    wf:BeforeFeedCell wf:FeedCell wf:AfterFeedCell ) .
+
+wf:feedCellOrdinal
+    a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:domain wf:MathematicalModel ;
+    rdfs:range xsd:positiveInteger ;
+    rdfs:label "feed cell ordinal"@en ;
+    obo:IAO_0000115 "Feed cell ordinal relates a mathematical model to the position, under its own cell ordering, of the control volume its inflow enters."@en ;
+    rdfs:comment "The one position the graph states. Every other volume is reached as a region or as a neighbour, never as a number."@en .
 
 ## ---------------------------------------------------------------------------
 ## 2. Composition levels

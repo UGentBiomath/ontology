@@ -722,31 +722,44 @@ wf:mini_r2_contents a obo:BFO_0000040 ; rdfs:label "Contents of the tank in seri
 
 ## Ports.
 wf:mini_mixer_inInfluent a wf:InletPort ; rdfs:label "Influent inlet of the mixer"@en ;
-    wf:accepts wf:Influent .
+    wf:accepts wf:Influent ;
+    wf:portModeledBy wf:mini_mixer_mInA .
 wf:mini_mixer_inReturn a wf:InletPort ; rdfs:label "Return inlet of the mixer"@en ;
-    wf:accepts wf:Sludge .
+    wf:accepts wf:Sludge ;
+    wf:portModeledBy wf:mini_mixer_mInB .
 wf:mini_mixer_out a wf:OutletPort ; rdfs:label "Outlet of the mixer"@en ;
-    wf:accepts wf:MixedLiquor .
+    wf:accepts wf:MixedLiquor ;
+    wf:portModeledBy wf:mini_mixer_mOut .
 wf:mini_r1_in a wf:InletPort ; rdfs:label "Inlet of the aeration tank"@en ;
-    wf:accepts wf:MixedLiquor .
+    wf:accepts wf:MixedLiquor ;
+    wf:portModeledBy wf:mini_r1_mIn .
 wf:mini_r1_out a wf:OutletPort ; rdfs:label "Outlet of the aeration tank"@en ;
-    wf:accepts wf:MixedLiquor .
+    wf:accepts wf:MixedLiquor ;
+    wf:portModeledBy wf:mini_r1_mOut .
 wf:mini_r2_in a wf:InletPort ; rdfs:label "Inlet of the tank in series"@en ;
-    wf:accepts wf:MixedLiquor .
+    wf:accepts wf:MixedLiquor ;
+    wf:portModeledBy wf:mini_r2_mIn .
 wf:mini_r2_out a wf:OutletPort ; rdfs:label "Outlet of the tank in series"@en ;
-    wf:accepts wf:MixedLiquor .
+    wf:accepts wf:MixedLiquor ;
+    wf:portModeledBy wf:mini_r2_mOut .
 wf:mini_settler_in a wf:InletPort ; rdfs:label "Inlet of the settler"@en ;
-    wf:accepts wf:MixedLiquor .
+    wf:accepts wf:MixedLiquor ;
+    wf:portModeledBy wf:mini_settler_mIn .
 wf:mini_settler_outOverflow a wf:OutletPort ; rdfs:label "Weir outlet of the settler"@en ;
-    wf:accepts wf:Effluent .
+    wf:accepts wf:Effluent ;
+    wf:portModeledBy wf:mini_settler_mOutOverflow .
 wf:mini_settler_outUnderflow a wf:OutletPort ; rdfs:label "Underflow outlet of the settler"@en ;
-    wf:accepts wf:Sludge .
+    wf:accepts wf:Sludge ;
+    wf:portModeledBy wf:mini_settler_mOutUnderflow .
 wf:mini_splitter_in a wf:InletPort ; rdfs:label "Inlet of the underflow splitter"@en ;
-    wf:accepts wf:Sludge .
+    wf:accepts wf:Sludge ;
+    wf:portModeledBy wf:mini_splitter_mIn .
 wf:mini_splitter_outReturn a wf:OutletPort ; rdfs:label "Return outlet of the underflow splitter"@en ;
-    wf:accepts wf:Sludge .
+    wf:accepts wf:Sludge ;
+    wf:portModeledBy wf:mini_splitter_mOutReturn .
 wf:mini_splitter_outWastage a wf:OutletPort ; rdfs:label "Wastage outlet of the underflow splitter"@en ;
-    wf:accepts wf:Sludge .
+    wf:accepts wf:Sludge ;
+    wf:portModeledBy wf:mini_splitter_mOutWastage .
 
 ## Streams. The influent, the effluent and the wastage have no stream: each is a
 ## port the flowsheet ends at, and where a run cuts the plant is the run
@@ -837,7 +850,7 @@ wf:mini_r1_model a wf:MathematicalModel ;
 wf:mini_r1_mIn a wf:ModelInletPort ; rdfs:label "Aeration tank model inlet"@en ;
     wf:portVariable wf:mini_r1_Q, wf:mini_r1_C_in .
 wf:mini_r1_mOut a wf:ModelOutletPort ; rdfs:label "Aeration tank model outlet"@en ;
-    wf:portVariable wf:mini_r1_C .
+    wf:portVariable wf:mini_r1_Q, wf:mini_r1_C .
 
 wf:mini_r1_hydraulics a wf:MathematicalModel ;
     rdfs:label "CSTR hydraulics of the aeration tank"@en ;
@@ -881,7 +894,7 @@ wf:mini_r2_model a wf:MathematicalModel ;
 wf:mini_r2_mIn a wf:ModelInletPort ; rdfs:label "Tank-in-series model inlet"@en ;
     wf:portVariable wf:mini_r2_Q, wf:mini_r2_C_feed .
 wf:mini_r2_mOut a wf:ModelOutletPort ; rdfs:label "Tank-in-series model outlet"@en ;
-    wf:portVariable wf:mini_r2_C .
+    wf:portVariable wf:mini_r2_Q, wf:mini_r2_C .
 
 wf:mini_r2_hydraulics a wf:MathematicalModel ;
     rdfs:label "Three volumes in series"@en ;
@@ -999,7 +1012,8 @@ wf:mini_controller_model a wf:MathematicalModel ;
                         wf:mini_ctrl_u_min, wf:mini_ctrl_u_max, wf:mini_ctrl_u .
 
 wf:mini_ctrl_y a wf:ModelVariable ; rdfs:label "y of the controller"@en ;
-    wf:declaredAs wf:SFPI_y .
+    wf:declaredAs wf:SFPI_y ;
+    wf:readsVariable wf:mini_r1_X .
 wf:mini_ctrl_sp a wf:ModelVariable ; rdfs:label "y_sp of the controller"@en ;
     wf:declaredAs wf:SFPI_sp .
 wf:mini_ctrl_e a wf:ModelVariable ; rdfs:label "e of the controller"@en ;
@@ -1021,10 +1035,8 @@ wf:mini_ctrl_u_min a wf:ModelVariable ; rdfs:label "u_min of the controller"@en 
 wf:mini_ctrl_u_max a wf:ModelVariable ; rdfs:label "u_max of the controller"@en ;
     wf:declaredAs wf:SFPI_u_max .
 wf:mini_ctrl_u a wf:ModelVariable ; rdfs:label "u of the controller"@en ;
-    wf:declaredAs wf:SFPI_u .
-
-wf:mini_controller wf:readsVariable wf:mini_r1_X ;
-                   wf:writesVariable wf:mini_splitter_Qreturn .
+    wf:declaredAs wf:SFPI_u ;
+    wf:writesVariable wf:mini_splitter_Qreturn .
 
 ## ---------------------------------------------------------------------------
 ## 7. The values
@@ -1147,16 +1159,38 @@ wf:mini_influentFlowColumn a wf:SeriesColumn ;
 wf:mini_influentSubstrateColumn a wf:SeriesColumn ;
     rdfs:label "Influent substrate column"@en ;
     wf:columnHeader "S" ;
-    wf:columnTarget wf:MIX_C_a ;
-    wf:hasUnit unit:GM-PER-M3 .
+    wf:columnTarget wf:MB_S ;
+    wf:hasUnit wf:GM-COD-PER-M3 .
 
-## The steady-state configuration: no forcing, so it is a steady-state run, and
-## the initial conditions it supplies sit at the run tier.
+## The steady-state configuration: a constant influent held for a hundred days,
+## which is what a steady state is. The initial conditions it starts from sit at
+## the run tier.
+wf:mini_steadyInfluentForcing a wf:Forcing ;
+    rdfs:label "Minimal plant constant influent"@en ;
+    wf:hasInterpolationRule wf:LinearInterpolation ;
+    wf:samplesLocation "file:///ontology/examples/minimal-plant-steady-influent.csv"^^xsd:anyURI ;
+    wf:contentHash "sha256:ae337ce4fb11825299f6311dfb62ebaedcd729118ee27df39b7d46994215edfc" ;
+    wf:forcesModelPort wf:mini_mixer_mInA ;
+    wf:hasColumn wf:mini_steadyFlowColumn, wf:mini_steadySubstrateColumn .
+
+wf:mini_steadyFlowColumn a wf:SeriesColumn ;
+    rdfs:label "Constant influent flow column"@en ;
+    wf:columnHeader "Q" ;
+    wf:columnTarget wf:MIX_Q_a ;
+    wf:hasUnit unit:M3-PER-DAY .
+
+wf:mini_steadySubstrateColumn a wf:SeriesColumn ;
+    rdfs:label "Constant influent substrate column"@en ;
+    wf:columnHeader "S" ;
+    wf:columnTarget wf:MB_S ;
+    wf:hasUnit wf:GM-COD-PER-M3 .
+
 wf:mini_steady_config a wf:RunConfiguration ;
     rdfs:label "Minimal plant steady-state configuration"@en ;
     wf:configuredModel wf:mini_model ;
     wf:configuredParameterSet wf:mini_initialState ;
-    wf:solver wf:cvode ;
+    wf:hasForcing wf:mini_steadyInfluentForcing ;
+    wf:solver wf:lsoda ;
     wf:relativeTolerance 1e-8 ;
     wf:absoluteTolerance 1e-10 .
 
@@ -1181,12 +1215,13 @@ wf:mini_I0 a qudt:QuantityValue ;
     rdfs:label "I(0) = 0 m3/d"@en ;
     wf:forSymbol wf:SFPI_I ; wf:numericValue 0.0 ; wf:hasUnit unit:M3-PER-DAY .
 
-## The dynamic configuration: driven by the influent file, starting from
-## wherever the steady-state run stopped.
+## The dynamic configuration: the same plant and the same declared initial state,
+## driven by the influent file for a fortnight.
 wf:mini_dynamic_config a wf:RunConfiguration ;
     rdfs:label "Minimal plant dynamic configuration"@en ;
     wf:configuredModel wf:mini_model ;
+    wf:configuredParameterSet wf:mini_initialState ;
     wf:hasForcing wf:mini_influentForcing ;
-    wf:solver wf:cvode ;
+    wf:solver wf:lsoda ;
     wf:relativeTolerance 1e-6 ;
     wf:absoluteTolerance 1e-8 .

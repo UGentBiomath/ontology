@@ -367,6 +367,39 @@ differ from it by up to 6% at identical flows.
   gap this ticket found: a run configuration reaches exactly one parameter set and a value names
   only its symbol, so BSM1's five reactors cannot be given five different steady states.
 
+- [Build the pipeline, and run the minimal plant end to end](w21-build-the-pipeline.md) —
+  `waterframe/` in the superproject: one module per stage, and the minimal plant integrates its
+  nine states with the loop holding biomass on setpoint and the influent file driving a fortnight.
+  Two steps the contract did not have. **Component expansion is a fifth build step**, JD's call —
+  every family is generic in the transported component and the plant carries two, and what makes
+  it a step rather than a guess is that both the roster and the test come out of the graph:
+  [[w15-model-expression-domain]]'s substance axis, minted to catch a dimensional error, is what
+  tells a generic concentration from a particular one. Beside it the **aspect binding** — a
+  biokinetic aspect supplies the stoichiometry-weighted sum of its rates per component, and the
+  hydraulic aspect consumes it at the symbol carrying the matching generic rate unit, which is also
+  where the two aspects' states are identified. Both are now on `core/simulation.ttl` §7. **Wiring
+  is ports pointing at ports**, JD's call against an interface per stream: `wf:portModeledBy` was
+  already there and unused, so a stream's model-side edge is derived rather than restated — the
+  fourth use of the argument against an entity that can disagree with the closure of the edges —
+  and a `wf:ModelInterface` is authored only where the conversion is not the identity, which the
+  minimal plant needs nowhere. **Absent and zero are told apart by a policy**, JD's call: an
+  unsupplied component is a warning entering at zero by default and blocking under `strict`, so a
+  graph need not carry a column of zeros for every component a stream lacks. The fixture could not
+  be read in four ways, three of them found by `check` on its first outing: no model-side wiring at
+  all, the controller's signals hung off the device rather than its variables (which
+  `wf:readsVariable`'s own domain forbids and `cq147` was silently missing), `wf:CSTR_Q` typed as a
+  state with no balance, and a steady-state configuration with no influent — now a constant one
+  held for a hundred days, which is what the contract says a steady state is.
+  `wf:ForcingCompletenessShape` widened: a column names the component it carries, and which
+  components a run leaves unsupplied moved to `check`, where run-relative questions belong.
+  `wf:lsoda` minted beside cvode and rk4, scipy added, and the pipeline emits its own provider
+  roster as Turtle, merged before `extract` and held to the same shapes by a test; `run` imports
+  what the locator names, so the locator is load-bearing. **The two-run chain does not round-trip**
+  — `record` writes nine states into the one parameter set the graph allows and reading it back
+  collapses three volumes into one number, which is [[w23-per-model-run-tier-values]] firing on
+  both halves at once, so per-model and per-cell are one gap. Fifteen tests, a golden Extract
+  fixture, both gates green, 174 CQs.
+
 ## Not yet specified
 
 - **Performance indices.** Closed by [[w7-simulation-as-activity-domain]] on one side —

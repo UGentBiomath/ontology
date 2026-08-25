@@ -42,3 +42,14 @@ To settle:
   ruling.
 - **What `cq85`, `cq91` and `cq96` have to become**, since all three are written over the current
   single-set shape.
+
+## What [[w21-build-the-pipeline]] hit
+
+The handoff does not round-trip. `record` writes the minimal
+plant's nine final states as nine value nodes in one run parameter set, which is the only shape
+the graph allows. Reading that set back gives three values saying `wf:forSymbol wf:MB_X` for the
+models the set is for, and resolution keys on (model, symbol): the aeration tank starts from the
+tank-in-series' third volume, and the tank-in-series' three volumes start from one number
+between them. Both halves of the gap fire at once, so the two are one question in practice —
+per-model and per-cell fail on the same missing coordinate. `waterframe.check` reports it as a
+warning; the fixture's dynamic configuration starts from its own declared initial state instead.

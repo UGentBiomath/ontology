@@ -92,11 +92,26 @@ wf:GasLiquidTransferProcess
     rdfs:label "Gas-liquid transfer process"@en ;
     rdfs:comment "Transfer of a constituent across a gas-liquid interface — oxygen dissolution under aeration, CO2 or CH4 stripping. What a mass-transfer model (two-film) is about. A unit that enacts one of these is 'aerated' in the modeller's sense."@en .
 
-wf:SedimentationProcess
+wf:FieldDrivenSeparationProcess
     a owl:Class ;
     rdfs:subClassOf wf:SeparationProcess ;
+    rdfs:label "Field-driven separation process"@en ;
+    obo:IAO_0000115 "A field-driven separation process is a separation process in which a body force acts differentially on phases of different density, so that the dispersed phase migrates through the bulk along the direction of the force."@en ;
+    rdfs:comment "The counterpart of barrier-driven separation — filtration, membrane rejection, screening — where the split happens at a surface. The distinction decides whether a unit has an axis to resolve into control volumes: a settler, a flotation cell and a centrifuge do, a membrane does not."@en .
+
+wf:SedimentationProcess
+    a owl:Class ;
+    rdfs:subClassOf wf:FieldDrivenSeparationProcess ;
     rdfs:label "Sedimentation process"@en ;
-    rdfs:comment "Gravity separation of suspended solids from a water matrix — settling, thickening, compression. What a settling model (Takács, Bürger-Diehl) is about."@en .
+    obo:IAO_0000115 "A sedimentation process is a field-driven separation process in which the dispersed phase is denser than the water and migrates along gravity, toward the floor of the vessel."@en ;
+    rdfs:comment "Settling, thickening, compression. What a settling model (Takács, Bürger-Diehl) is about."@en .
+
+wf:FlotationProcess
+    a owl:Class ;
+    rdfs:subClassOf wf:FieldDrivenSeparationProcess ;
+    rdfs:label "Flotation process"@en ;
+    obo:IAO_0000115 "A flotation process is a field-driven separation process in which the dispersed phase is less dense than the water and migrates against gravity, toward the surface of the vessel."@en ;
+    rdfs:comment "The same field as sedimentation with the density difference reversed, which is why the two are siblings rather than one a special case of the other. Dissolved-air flotation reverses it deliberately, by attaching bubbles to solids that would otherwise settle."@en .
 
 wf:MeasurableQuantity
     a owl:Class ;

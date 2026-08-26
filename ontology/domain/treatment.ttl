@@ -132,7 +132,7 @@ wf:DAFUnit a owl:Class ; rdfs:subClassOf wf:ProcessUnit ;
     rdfs:subClassOf [ a owl:Restriction ; owl:onProperty wf:hasFunction ;
         owl:someValuesFrom wf:SolidsRemovalFunction ] ;
     rdfs:subClassOf [ a owl:Restriction ; owl:onProperty wf:enacts ;
-        owl:someValuesFrom wf:SeparationProcess ] ;
+        owl:someValuesFrom wf:FlotationProcess ] ;
     wf:applicability "wastewater", "drinking water" ;
     rdfs:label "Dissolved-air flotation unit"@en ;
     obo:IAO_0000115 "A dissolved-air flotation unit is a process unit that separates solids from a water stream by attaching fine air bubbles to them so that they rise and are skimmed off."@en .
@@ -265,6 +265,22 @@ wf:GritChamber a owl:Class ; rdfs:subClassOf wf:ProcessUnit ;
     wf:applicability "wastewater" ;
     rdfs:label "Grit chamber"@en ;
     obo:IAO_0000115 "A grit chamber is a process unit that settles out the dense inorganic particles of a wastewater stream — sand, gravel, eggshell — at a controlled velocity that keeps the lighter organic solids in suspension."@en .
+
+## ─────────────────────────────────────────────────────────────────────────
+## The field a separation runs under
+##
+## A unit enacting a field-driven separation exploits a body force, and how hard
+## that force pushes is what separates a settler from a centrifuge doing the
+## same job. It is a quality of what the unit holds rather than of the unit, and
+## it is a world-side number: no model is obliged to read it, and a settling
+## velocity fitted to a basin has already absorbed gravity into a constant.
+## ─────────────────────────────────────────────────────────────────────────
+
+wf:SeparationDrivingAcceleration a owl:Class ;
+    rdfs:subClassOf obo:BFO_0000019 ;                      # quality
+    rdfs:label "Separation driving acceleration"@en ;
+    obo:IAO_0000115 "A separation driving acceleration is a quality of the contents of a process unit that states the magnitude of the body force per unit mass driving a field-driven separation through them."@en ;
+    rdfs:comment "An acceleration and not a force, so one number holds for the whole vessel however many components are suspended in it; which way each component travels under it is a property of that component. Gravity in a settler or a flotation cell, a supplied field some thousands of times larger in a centrifuge."@en .
 
 ## ─────────────────────────────────────────────────────────────────────────
 ## Axis 4 — Stages. Where in a train a unit sits. Roles, borne by the unit:

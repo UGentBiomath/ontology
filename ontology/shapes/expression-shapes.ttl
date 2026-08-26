@@ -188,6 +188,13 @@ wf:LiteralOperandShape
 ## a lower ordinal to read, and one holding in the last has none at a higher.
 ## The tree may be several levels deep, so the check walks the operand closure
 ## and the condition edge rather than the root's own operator.
+##
+## The walk crosses wf:definedBy once, to reach the balance's right-hand side,
+## and never again: a symbol the tree reads is a leaf of that tree, and what its
+## own declaration computes is stated in the frame of whichever volume the
+## symbol is evaluated in. A last-region balance reading the previous volume's
+## flux is reading a quantity defined in terms of *that* volume's next, which is
+## this one.
 
 wf:FirstRegionHasNoPreviousShape
     a sh:NodeShape ;
@@ -201,7 +208,7 @@ wf:FirstRegionHasNoPreviousShape
         sh:prefixes wf: ;
         sh:select """
             SELECT $this WHERE {
-              $this (wf:definedBy|wf:operand|wf:leftOperand|wf:rightOperand|wf:condition)* ?node .
+              $this wf:definedBy/(wf:operand|wf:leftOperand|wf:rightOperand|wf:condition)* ?node .
               ?node wf:hasOperator wf:PreviousCell .
             }""" ;
     ] .
@@ -218,7 +225,7 @@ wf:LastRegionHasNoNextShape
         sh:prefixes wf: ;
         sh:select """
             SELECT $this WHERE {
-              $this (wf:definedBy|wf:operand|wf:leftOperand|wf:rightOperand|wf:condition)* ?node .
+              $this wf:definedBy/(wf:operand|wf:leftOperand|wf:rightOperand|wf:condition)* ?node .
               ?node wf:hasOperator wf:NextCell .
             }""" ;
     ] .

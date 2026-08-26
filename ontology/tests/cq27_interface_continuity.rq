@@ -1,4 +1,4 @@
-# cq: "Is there any model interface across which a conservative (COD, nitrogen) fails to balance?"
+# cq: "Is there any model interface across which a reaction conservative (COD, nitrogen) fails to balance?"
 # expect: ask false
 PREFIX wf:  <https://ugentbiomath.github.io/WaterFRAME/ontology#>
 PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
@@ -9,6 +9,11 @@ PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
 # through wf:declaredAs to reach it.
 # This is the query that makes "the conversion relies on semantic properties of
 # the variables" verifiable instead of merely asserted.
+#
+# Reaction conservatives only. Solids are conserved by transport, not by
+# conversion: an interface that solubilises particulate COD destroys suspended
+# solids while conserving every element in them, so holding it to a TSS balance
+# would report physics as an error.
 #
 # A coefficient is either a literal or a reference to a parameter symbol, and
 # both are resolved here — a composition stated as i_XB has to weigh the same as
@@ -24,7 +29,7 @@ ASK {
     SELECT ?iface ?cons (SUM(?inAmt) AS ?tin) (SUM(?outAmt) AS ?tout) WHERE {
       ?iface a wf:ModelInterface ; wf:hasVariableMapping ?m .
       ?m wf:mapsFrom ?src ; wf:mapsTo ?tgt ; wf:definedBy/wf:numericValue ?coef .
-      ?cons a wf:Conservative .
+      ?cons a wf:ReactionConservative .
       OPTIONAL { ?src wf:declaredAs/wf:hasCompositionCoefficient ?sc .
                  ?sc wf:forConservative ?cons .
                  OPTIONAL { ?sc wf:numericValue ?scLiteral }

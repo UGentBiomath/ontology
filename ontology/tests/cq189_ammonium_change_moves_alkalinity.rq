@@ -1,0 +1,13 @@
+# cq: "Is there an ASM1 conversion that changes ammonium without changing alkalinity?"
+# expect: ask false
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# Ammonium is charged and its counter-ion is bicarbonate, so a row that takes up
+# or releases ammonium nitrogen and states no alkalinity cell has an unbalanced
+# charge column. The continuity check would catch it only where some other
+# charged component is present in the same row; this catches it everywhere.
+ASK {
+  ?process wf:hasStoichiometricCoefficient/wf:forComponent wf:ASM1_S_NH .
+  FILTER NOT EXISTS {
+    ?process wf:hasStoichiometricCoefficient/wf:forComponent wf:ASM1_S_ALK
+  }
+}

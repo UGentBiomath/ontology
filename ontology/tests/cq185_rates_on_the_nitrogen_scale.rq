@@ -1,0 +1,16 @@
+# cq: "Which of ASM1's conversion rates are counted in nitrogen rather than COD?"
+# expect: rows == 2
+PREFIX qudt: <http://qudt.org/schema/qudt/>
+PREFIX wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# A reaction network is not written on one scale. Ammonification and the
+# hydrolysis of organic nitrogen are counted in grams of nitrogen, the other six
+# rows in grams of COD, and a coefficient multiplying a rate is read per gram of
+# whatever that row counts. The scale is not stated on the rate — it is reached
+# from the rate's unit, through the quantity kind, to the conservative that kind
+# is qualified by.
+SELECT ?rate ?process WHERE {
+  wf:ASM1 wf:declaresProcess ?process .
+  ?process wf:hasRateSymbol ?rate .
+  ?rate wf:hasUnit/qudt:hasQuantityKind/wf:qualifiedBySubstance ?axis .
+  ?axis wf:forConservative wf:TotalNitrogen ; wf:substanceExponent 1 .
+}

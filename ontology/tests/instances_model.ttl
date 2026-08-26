@@ -51,12 +51,16 @@ wf:digester1_digestion a wf:BiologicalConversionProcess  ; rdfs:label "Anaerobic
 ## of that symbol reaches them through wf:declaredAs.
 ## ---------------------------------------------------------------------------
 
-wf:ASM1 wf:declaresSymbol wf:ASM1_S_S, wf:ASM1_X_S, wf:ASM1_X_BH, wf:ASM1_S_NH,
-                          wf:ASM1_S_NO, wf:ASM1_S_N2, wf:ASM1_X_P, wf:ASM1_X_ND,
+wf:ASM1 wf:declaresSymbol wf:ASM1_S_I, wf:ASM1_S_S, wf:ASM1_X_I, wf:ASM1_X_S,
+                          wf:ASM1_X_BH, wf:ASM1_X_BA, wf:ASM1_S_NH,
+                          wf:ASM1_S_NO, wf:ASM1_S_N2, wf:ASM1_X_P,
+                          wf:ASM1_S_ND, wf:ASM1_X_ND, wf:ASM1_S_ALK,
                           wf:ASM1_X_TSS,
                           wf:ASM1_mu_H, wf:ASM1_K_S, wf:ASM1_Y_H, wf:ASM1_i_XB,
                           wf:ASM1_i_XP, wf:ASM1_f_P, wf:ASM1_b_H, wf:ASM1_eta_g,
-                          wf:ASM1_K_NO .
+                          wf:ASM1_K_NO, wf:ASM1_Y_A, wf:ASM1_mu_A, wf:ASM1_K_NH,
+                          wf:ASM1_K_OA, wf:ASM1_b_A, wf:ASM1_k_a, wf:ASM1_k_h,
+                          wf:ASM1_K_X, wf:ASM1_eta_h .
 
 wf:ASM1_S_S a wf:StateSymbol ;
     rdfs:label "S_S"@en ;
@@ -69,6 +73,7 @@ wf:ASM1_X_S a wf:StateSymbol ;
     rdfs:label "X_S"@en ;
     wf:hasUnit wf:GM-COD-PER-M3 ;
     wf:hasCompositionCoefficient
+        [ wf:forConservative wf:TSS ; wf:numericValue 0.750 ; wf:hasUnit wf:GM-TSS-PER-GM-COD ] ,
         [ wf:forConservative wf:COD ; wf:numericValue 1.000 ; wf:hasUnit wf:GM-COD-PER-GM-COD ] ,
         [ wf:forConservative wf:TotalNitrogen ; wf:numericValue 0.000 ; wf:hasUnit wf:GM-N-PER-GM-COD ] .
 
@@ -79,6 +84,7 @@ wf:ASM1_X_BH a wf:StateSymbol ;
     rdfs:label "X_BH"@en ;
     wf:hasUnit wf:GM-COD-PER-M3 ;
     wf:hasCompositionCoefficient
+        [ wf:forConservative wf:TSS ; wf:numericValue 0.750 ; wf:hasUnit wf:GM-TSS-PER-GM-COD ] ,
         [ wf:forConservative wf:COD ; wf:numericValue 1.000 ; wf:hasUnit wf:GM-COD-PER-GM-COD ] ,
         [ wf:forConservative wf:TotalNitrogen ; wf:definedBy wf:ASM1_i_XB ; wf:hasUnit wf:GM-N-PER-GM-COD ] .
 
@@ -86,6 +92,7 @@ wf:ASM1_S_NH a wf:StateSymbol ;
     rdfs:label "S_NH"@en ;
     wf:hasUnit wf:GM-N-PER-M3 ;
     wf:hasCompositionCoefficient
+        [ wf:forConservative wf:Charge ; wf:numericValue 0.0714286 ; wf:hasUnit wf:MOL-CHG-PER-GM-N ] ,
         [ wf:forConservative wf:COD ; wf:numericValue 0.000 ; wf:hasUnit wf:GM-COD-PER-GM-N ] ,
         [ wf:forConservative wf:TotalNitrogen ; wf:numericValue 1.000 ; wf:hasUnit wf:GM-N-PER-GM-N ] .
 
@@ -95,6 +102,7 @@ wf:ASM1_S_NO a wf:StateSymbol ;
     rdfs:label "S_NO"@en ;
     wf:hasUnit wf:GM-N-PER-M3 ;
     wf:hasCompositionCoefficient
+        [ wf:forConservative wf:Charge ; wf:numericValue -0.0714286 ; wf:hasUnit wf:MOL-CHG-PER-GM-N ] ,
         [ wf:forConservative wf:COD ; wf:numericValue -4.5714286 ; wf:hasUnit wf:GM-COD-PER-GM-N ] ,
         [ wf:forConservative wf:TotalNitrogen ; wf:numericValue 1.000 ; wf:hasUnit wf:GM-N-PER-GM-N ] .
 
@@ -112,6 +120,7 @@ wf:ASM1_X_P a wf:StateSymbol ;
     rdfs:label "X_P"@en ;
     wf:hasUnit wf:GM-COD-PER-M3 ;
     wf:hasCompositionCoefficient
+        [ wf:forConservative wf:TSS ; wf:numericValue 0.750 ; wf:hasUnit wf:GM-TSS-PER-GM-COD ] ,
         [ wf:forConservative wf:COD ; wf:numericValue 1.000 ; wf:hasUnit wf:GM-COD-PER-GM-COD ] ,
         [ wf:forConservative wf:TotalNitrogen ; wf:definedBy wf:ASM1_i_XP ; wf:hasUnit wf:GM-N-PER-GM-COD ] .
 
@@ -121,6 +130,46 @@ wf:ASM1_X_ND a wf:StateSymbol ;
     wf:hasCompositionCoefficient
         [ wf:forConservative wf:COD ; wf:numericValue 0.000 ; wf:hasUnit wf:GM-COD-PER-GM-N ] ,
         [ wf:forConservative wf:TotalNitrogen ; wf:numericValue 1.000 ; wf:hasUnit wf:GM-N-PER-GM-N ] .
+
+wf:ASM1_S_I a wf:StateSymbol ;
+    rdfs:label "S_I"@en ;
+    wf:hasUnit wf:GM-COD-PER-M3 ;
+    wf:hasCompositionCoefficient
+        [ wf:forConservative wf:COD ; wf:numericValue 1.000 ; wf:hasUnit wf:GM-COD-PER-GM-COD ] ,
+        [ wf:forConservative wf:TotalNitrogen ; wf:numericValue 0.000 ; wf:hasUnit wf:GM-N-PER-GM-COD ] .
+
+## Inert particulate matter carries the nitrogen content of biomass products,
+## which is the convention the plant's TKN is totalled under.
+wf:ASM1_X_I a wf:StateSymbol ;
+    rdfs:label "X_I"@en ;
+    wf:hasUnit wf:GM-COD-PER-M3 ;
+    wf:hasCompositionCoefficient
+        [ wf:forConservative wf:TSS ; wf:numericValue 0.750 ; wf:hasUnit wf:GM-TSS-PER-GM-COD ] ,
+        [ wf:forConservative wf:COD ; wf:numericValue 1.000 ; wf:hasUnit wf:GM-COD-PER-GM-COD ] ,
+        [ wf:forConservative wf:TotalNitrogen ; wf:definedBy wf:ASM1_i_XP ; wf:hasUnit wf:GM-N-PER-GM-COD ] .
+
+wf:ASM1_X_BA a wf:StateSymbol ;
+    rdfs:label "X_BA"@en ;
+    wf:hasUnit wf:GM-COD-PER-M3 ;
+    wf:hasCompositionCoefficient
+        [ wf:forConservative wf:TSS ; wf:numericValue 0.750 ; wf:hasUnit wf:GM-TSS-PER-GM-COD ] ,
+        [ wf:forConservative wf:COD ; wf:numericValue 1.000 ; wf:hasUnit wf:GM-COD-PER-GM-COD ] ,
+        [ wf:forConservative wf:TotalNitrogen ; wf:definedBy wf:ASM1_i_XB ; wf:hasUnit wf:GM-N-PER-GM-COD ] .
+
+wf:ASM1_S_ND a wf:StateSymbol ;
+    rdfs:label "S_ND"@en ;
+    wf:hasUnit wf:GM-N-PER-M3 ;
+    wf:hasCompositionCoefficient
+        [ wf:forConservative wf:COD ; wf:numericValue 0.000 ; wf:hasUnit wf:GM-COD-PER-GM-N ] ,
+        [ wf:forConservative wf:TotalNitrogen ; wf:numericValue 1.000 ; wf:hasUnit wf:GM-N-PER-GM-N ] .
+
+## Alkalinity is carried on the charge scale, one mole of bicarbonate to one
+## mole of negative charge, the way dissolved oxygen is carried on the COD one.
+wf:ASM1_S_ALK a wf:StateSymbol ;
+    rdfs:label "S_ALK"@en ;
+    wf:hasUnit wf:MOL-CHG-PER-M3 ;
+    wf:hasCompositionCoefficient
+        [ wf:forConservative wf:Charge ; wf:numericValue -1.000 ; wf:hasUnit wf:MOL-CHG-PER-MOL-CHG ] .
 
 ## The aggregate case of a derived symbol: its whole content is which
 ## conservative it totals. Every coefficient of the sum is already a
@@ -165,6 +214,44 @@ wf:ASM1_eta_g a wf:ParameterSymbol ;
 wf:ASM1_K_NO a wf:ParameterSymbol ;
     rdfs:label "K_NO"@en ;
     wf:hasUnit wf:GM-N-PER-M3 .
+
+wf:ASM1_Y_A a wf:ParameterSymbol ;
+    rdfs:label "Y_A"@en ;
+    wf:hasUnit wf:GM-COD-PER-GM-N .
+
+wf:ASM1_mu_A a wf:ParameterSymbol ;
+    rdfs:label "mu_A"@en ;
+    wf:hasUnit unit:PER-DAY .
+
+wf:ASM1_K_NH a wf:ParameterSymbol ;
+    rdfs:label "K_NH"@en ;
+    wf:hasUnit wf:GM-N-PER-M3 .
+
+wf:ASM1_K_OA a wf:ParameterSymbol ;
+    rdfs:label "K_OA"@en ;
+    wf:hasUnit wf:GM-COD-PER-M3 .
+
+wf:ASM1_b_A a wf:ParameterSymbol ;
+    rdfs:label "b_A"@en ;
+    wf:hasUnit unit:PER-DAY .
+
+## Ammonification is second order in a concentration and a biomass, so its rate
+## constant is an inverse concentration per day.
+wf:ASM1_k_a a wf:ParameterSymbol ;
+    rdfs:label "k_a"@en ;
+    wf:hasUnit wf:M3-PER-GM-COD-DAY .
+
+wf:ASM1_k_h a wf:ParameterSymbol ;
+    rdfs:label "k_h"@en ;
+    wf:hasUnit unit:PER-DAY .
+
+wf:ASM1_K_X a wf:ParameterSymbol ;
+    rdfs:label "K_X"@en ;
+    wf:hasUnit wf:GM-COD-PER-GM-COD .
+
+wf:ASM1_eta_h a wf:ParameterSymbol ;
+    rdfs:label "eta_h"@en ;
+    wf:hasUnit wf:UNITLESS .
 
 wf:CSTR wf:declaresSymbol wf:CSTR_Q .
 
@@ -223,7 +310,10 @@ wf:asm1_defaults a wf:FamilyDefaultSet ;
     wf:hasParameterValue wf:asm1_default_mu_H, wf:asm1_default_K_S,
         wf:asm1_default_Y_H, wf:asm1_default_i_XB, wf:asm1_default_i_XP,
         wf:asm1_default_f_P, wf:asm1_default_b_H, wf:asm1_default_eta_g,
-        wf:asm1_default_K_NO .
+        wf:asm1_default_K_NO, wf:asm1_default_Y_A, wf:asm1_default_mu_A,
+        wf:asm1_default_K_NH, wf:asm1_default_K_OA, wf:asm1_default_b_A,
+        wf:asm1_default_k_a, wf:asm1_default_k_h, wf:asm1_default_K_X,
+        wf:asm1_default_eta_h .
 
 wf:asm1_default_mu_H a qudt:QuantityValue ;
     wf:forSymbol wf:ASM1_mu_H ; wf:numericValue 4.0 ; wf:hasUnit unit:PER-DAY .
@@ -246,6 +336,24 @@ wf:asm1_default_eta_g a qudt:QuantityValue ;
     wf:forSymbol wf:ASM1_eta_g ; wf:numericValue 0.8 ; wf:hasUnit wf:UNITLESS .
 wf:asm1_default_K_NO a qudt:QuantityValue ;
     wf:forSymbol wf:ASM1_K_NO ; wf:numericValue 0.5 ; wf:hasUnit wf:GM-N-PER-M3 .
+wf:asm1_default_Y_A a qudt:QuantityValue ;
+    wf:forSymbol wf:ASM1_Y_A ; wf:numericValue 0.24 ; wf:hasUnit wf:GM-COD-PER-GM-N .
+wf:asm1_default_mu_A a qudt:QuantityValue ;
+    wf:forSymbol wf:ASM1_mu_A ; wf:numericValue 0.5 ; wf:hasUnit unit:PER-DAY .
+wf:asm1_default_K_NH a qudt:QuantityValue ;
+    wf:forSymbol wf:ASM1_K_NH ; wf:numericValue 1.0 ; wf:hasUnit wf:GM-N-PER-M3 .
+wf:asm1_default_K_OA a qudt:QuantityValue ;
+    wf:forSymbol wf:ASM1_K_OA ; wf:numericValue 0.4 ; wf:hasUnit wf:GM-COD-PER-M3 .
+wf:asm1_default_b_A a qudt:QuantityValue ;
+    wf:forSymbol wf:ASM1_b_A ; wf:numericValue 0.05 ; wf:hasUnit unit:PER-DAY .
+wf:asm1_default_k_a a qudt:QuantityValue ;
+    wf:forSymbol wf:ASM1_k_a ; wf:numericValue 0.05 ; wf:hasUnit wf:M3-PER-GM-COD-DAY .
+wf:asm1_default_k_h a qudt:QuantityValue ;
+    wf:forSymbol wf:ASM1_k_h ; wf:numericValue 3.0 ; wf:hasUnit unit:PER-DAY .
+wf:asm1_default_K_X a qudt:QuantityValue ;
+    wf:forSymbol wf:ASM1_K_X ; wf:numericValue 0.1 ; wf:hasUnit wf:GM-COD-PER-GM-COD .
+wf:asm1_default_eta_h a qudt:QuantityValue ;
+    wf:forSymbol wf:ASM1_eta_h ; wf:numericValue 0.8 ; wf:hasUnit wf:UNITLESS .
 
 wf:tank1_asm1_params a wf:InstanceParameterSet ;
     rdfs:label "Tank 1 ASM1 calibration"@en ;

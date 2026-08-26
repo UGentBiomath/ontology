@@ -1,0 +1,13 @@
+# cq: "Which of ASM1's components does its suspended-solids total sum over?"
+# expect: rows == 5
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# An aggregate states which conservative it totals, not which symbols it adds.
+# The addends are whichever of the family's components carry a composition over
+# that conservative, which for solids is the five particulate fractions and none
+# of the solubles.
+SELECT ?component WHERE {
+  wf:ASM1_X_TSS wf:aggregatesConservative ?conservative .
+  wf:ASM1 wf:declaresSymbol ?component .
+  ?component wf:hasCompositionCoefficient ?coefficient .
+  ?coefficient wf:forConservative ?conservative .
+}

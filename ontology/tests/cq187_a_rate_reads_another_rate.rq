@@ -1,0 +1,14 @@
+# cq: "Is any ASM1 conversion rate written over the rate of another conversion?"
+# expect: ask true
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# Hydrolysis of organic nitrogen proceeds at the rate its carrier is hydrolysed
+# at, in the proportion it is present in that carrier. Its expression names the
+# other rate rather than restating what that rate stands for, so recalibrating
+# hydrolysis moves both rows. The path is transitive: the rate reached is an
+# operand anywhere inside the tree, not only at its top.
+ASK {
+  ?process wf:hasRateSymbol ?rate .
+  ?rate wf:definedBy/wf:hasPart ?otherRate .
+  ?otherProcess wf:hasRateSymbol ?otherRate .
+  FILTER (?process != ?otherProcess)
+}

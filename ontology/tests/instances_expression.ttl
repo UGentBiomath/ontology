@@ -307,22 +307,28 @@ wf:aeration_zeroTransfer a qudt:QuantityValue ;
     wf:hasUnit unit:PER-DAY .
 
 ## ---------------------------------------------------------------------------
-## ASM1's reaction network — three of its eight rows
+## ASM1's reaction network — all eight rows
 ##
-## Aerobic growth of heterotrophs, anoxic growth of heterotrophs, and decay of
-## heterotrophs. The three between them exercise every mechanism the network
-## needs: a cell that is an expression over a parameter, a cell that is a bare
-## parameter reference, a cell that is a literal, a column that closes exactly,
-## and a column that closes only to the precision the published 2.86 carries.
-## The remaining five rows are the plant TTL's to author.
+## Between them the rows exercise every mechanism the network needs: a cell
+## that is an expression over a parameter, a cell that is a bare parameter
+## reference, a cell that is a literal, a rate whose whole content is another
+## rate times a ratio, a column that closes exactly, and a column that closes
+## only to the precision the published 2.86 carries.
 ##
 ## Each row's rate is a derived symbol, so a coefficient times that rate lands
-## in the component's own unit per day and support/dimcheck.py can say so.
+## in the component's own unit per day and support/dimcheck.py can say so. Two
+## of the rates are on the nitrogen scale rather than the COD one, so a row's
+## coefficients are read per gram of whatever its own rate counts.
 ## ---------------------------------------------------------------------------
 
-wf:ASM1 wf:declaresSymbol wf:ASM1_rho_1, wf:ASM1_rho_2, wf:ASM1_rho_4 ;
+wf:ASM1 wf:declaresSymbol wf:ASM1_rho_1, wf:ASM1_rho_2, wf:ASM1_rho_3,
+                          wf:ASM1_rho_4, wf:ASM1_rho_5, wf:ASM1_rho_6,
+                          wf:ASM1_rho_7, wf:ASM1_rho_8 ;
         wf:declaresProcess wf:asm1_aerobicGrowthH, wf:asm1_anoxicGrowthH,
-                           wf:asm1_decayH .
+                           wf:asm1_aerobicGrowthA, wf:asm1_decayH,
+                           wf:asm1_decayA, wf:asm1_ammonification,
+                           wf:asm1_hydrolysisOfOrganics,
+                           wf:asm1_hydrolysisOfOrganicNitrogen .
 
 ## The literals the matrix is written over. Numbers appearing in an expression,
 ## with no subject.
@@ -359,10 +365,36 @@ wf:asm1_negativeOneMinusYH a wf:Expression ;
     wf:hasOperator wf:Multiplication ;
     wf:operand wf:asm1_minusOne, wf:asm1_oneMinusYH .
 
+wf:asm1_two a qudt:QuantityValue ;
+    rdfs:label "2"@en ; wf:numericValue 2.0 ; wf:hasUnit wf:UNITLESS .
+
+wf:asm1_unityNitrogenYield a qudt:QuantityValue ;
+    rdfs:label "1 g N/g N"@en ; wf:numericValue 1.0 ; wf:hasUnit wf:GM-N-PER-GM-N .
+
+wf:asm1_negativeUnityNitrogenYield a qudt:QuantityValue ;
+    rdfs:label "-1 g N/g N"@en ; wf:numericValue -1.0 ; wf:hasUnit wf:GM-N-PER-GM-N .
+
+## 4.57 g COD per g N is the oxygen an ammonium nitrogen atom demands on its way
+## to nitrate — 64/14. Authored as ASM1 prints it, like the 2.86 above.
+wf:asm1_ammoniumOxygenDemand a qudt:QuantityValue ;
+    rdfs:label "4.57 g COD/g N"@en ; wf:numericValue 4.57 ; wf:hasUnit wf:GM-COD-PER-GM-N .
+
+## A mole of charge per fourteen grams of nitrogen: the charge an ammonium or a
+## nitrate ion carries per gram of the nitrogen it is counted as. Every
+## alkalinity cell in the matrix is this number times a nitrogen coefficient.
+wf:asm1_chargePerNitrogen a qudt:QuantityValue ;
+    rdfs:label "1/14 mol CHG/g N"@en ; wf:numericValue 0.0714286 ; wf:hasUnit wf:MOL-CHG-PER-GM-N .
+
 wf:asm1_negativeIXB a wf:Expression ;
     rdfs:label "-i_XB"@en ;
     wf:hasOperator wf:Multiplication ;
     wf:operand wf:asm1_minusOne, wf:ASM1_i_XB .
+
+wf:asm1_inverseYA a wf:Expression ;
+    rdfs:label "1/Y_A"@en ;
+    wf:hasOperator wf:Division ;
+    wf:leftOperand wf:asm1_one ;
+    wf:rightOperand wf:ASM1_Y_A .
 
 ## ---------------------------------------------------------------------------
 ## Row 1 — aerobic growth of heterotrophs
@@ -385,7 +417,8 @@ wf:asm1_aerobicGrowthH a wf:ProcessDeclaration ;
     obo:IAO_0000115 "Aerobic growth of heterotrophs is the process declaration of ASM1 stating that heterotrophic biomass is formed from readily biodegradable substrate with oxygen as the electron acceptor."@en ;
     wf:hasRateSymbol wf:ASM1_rho_1 ;
     wf:hasStoichiometricCoefficient
-        wf:asm1_p1_S_S, wf:asm1_p1_X_BH, wf:asm1_p1_S_O, wf:asm1_p1_S_NH .
+        wf:asm1_p1_S_S, wf:asm1_p1_X_BH, wf:asm1_p1_S_O, wf:asm1_p1_S_NH,
+        wf:asm1_p1_S_ALK .
 
 wf:asm1_p1_S_S a wf:StoichiometricCoefficient ;
     rdfs:label "S_S in aerobic growth of heterotrophs"@en ;
@@ -412,6 +445,16 @@ wf:asm1_p1_S_NH a wf:StoichiometricCoefficient ;
     rdfs:label "S_NH in aerobic growth of heterotrophs"@en ;
     wf:forComponent wf:ASM1_S_NH ;
     wf:definedBy wf:asm1_negativeIXB .
+
+wf:asm1_p1_S_ALK a wf:StoichiometricCoefficient ;
+    rdfs:label "S_ALK in aerobic growth of heterotrophs"@en ;
+    wf:forComponent wf:ASM1_S_ALK ;
+    wf:definedBy wf:asm1_alkalinityOfAerobicGrowth .
+
+wf:asm1_alkalinityOfAerobicGrowth a wf:Expression ;
+    rdfs:label "-i_XB/14"@en ;
+    wf:hasOperator wf:Multiplication ;
+    wf:operand wf:asm1_negativeIXB, wf:asm1_chargePerNitrogen .
 
 ## ---------------------------------------------------------------------------
 ## Row 2 — anoxic growth of heterotrophs
@@ -462,7 +505,7 @@ wf:asm1_anoxicGrowthH a wf:ProcessDeclaration ;
     wf:hasRateSymbol wf:ASM1_rho_2 ;
     wf:hasStoichiometricCoefficient
         wf:asm1_p2_S_S, wf:asm1_p2_X_BH, wf:asm1_p2_S_NO, wf:asm1_p2_S_N2,
-        wf:asm1_p2_S_NH .
+        wf:asm1_p2_S_NH, wf:asm1_p2_S_ALK .
 
 wf:asm1_p2_S_S a wf:StoichiometricCoefficient ;
     rdfs:label "S_S in anoxic growth of heterotrophs"@en ;
@@ -505,6 +548,24 @@ wf:asm1_p2_S_NH a wf:StoichiometricCoefficient ;
     rdfs:label "S_NH in anoxic growth of heterotrophs"@en ;
     wf:forComponent wf:ASM1_S_NH ;
     wf:definedBy wf:asm1_negativeIXB .
+
+## Denitrification returns alkalinity, and growth consumes it: the cell is the
+## nitrate reduced less the nitrogen built into biomass, on the charge scale.
+wf:asm1_p2_S_ALK a wf:StoichiometricCoefficient ;
+    rdfs:label "S_ALK in anoxic growth of heterotrophs"@en ;
+    wf:forComponent wf:ASM1_S_ALK ;
+    wf:definedBy wf:asm1_alkalinityOfAnoxicGrowth .
+
+wf:asm1_alkalinityOfAnoxicGrowth a wf:Expression ;
+    rdfs:label "((1 - Y_H)/(2.86 Y_H) - i_XB)/14"@en ;
+    wf:hasOperator wf:Multiplication ;
+    wf:operand wf:asm1_anoxicNitrogenBalance, wf:asm1_chargePerNitrogen .
+
+wf:asm1_anoxicNitrogenBalance a wf:Expression ;
+    rdfs:label "(1 - Y_H)/(2.86 Y_H) - i_XB"@en ;
+    wf:hasOperator wf:Subtraction ;
+    wf:leftOperand wf:asm1_dinitrogenFormed ;
+    wf:rightOperand wf:ASM1_i_XB .
 
 ## ---------------------------------------------------------------------------
 ## Row 4 — decay of heterotrophs
@@ -572,6 +633,340 @@ wf:asm1_inertNitrogen a wf:Expression ;
     rdfs:label "f_P i_XP"@en ;
     wf:hasOperator wf:Multiplication ;
     wf:operand wf:ASM1_f_P, wf:ASM1_i_XP .
+
+## ---------------------------------------------------------------------------
+## Row 3 — aerobic growth of autotrophs
+##
+##   rho_3 = mu_A (S_NH/(K_NH+S_NH)) (S_O/(K_OA+S_O)) X_BA
+##   S_O: -(4.57-Y_A)/Y_A   S_NO: +1/Y_A   S_NH: -i_XB - 1/Y_A   X_BA: +1
+##   S_ALK: -i_XB/14 - 1/(7 Y_A)
+##
+## Nitrogen and charge both close exactly; COD closes to the precision the
+## published 4.57 carries against the -4.5714286 nitrate is stated at.
+## ---------------------------------------------------------------------------
+
+wf:ASM1_rho_3 a wf:DerivedSymbol ;
+    rdfs:label "rho_3"@en ;
+    obo:IAO_0000115 "rho_3 is the derived symbol of ASM1 standing for the rate at which autotrophs grow aerobically in a water matrix."@en ;
+    wf:hasUnit wf:GM-COD-PER-M3-DAY ;
+    wf:definedBy wf:asm1_autotrophicGrowth .
+
+wf:asm1_autotrophicGrowth a wf:Expression, wf:MonodGrowthLaw ;
+    rdfs:label "Monod growth of autotrophs"@en ;
+    wf:hasOperator wf:Multiplication ;
+    wf:operand wf:ASM1_mu_A, wf:asm1_ammoniumSaturation,
+               wf:asm1_autotrophOxygenSaturation, wf:ASM1_X_BA .
+
+wf:ASM1 wf:declaresExpression wf:asm1_autotrophicGrowth .
+
+wf:asm1_ammoniumSaturation a wf:Expression ;
+    rdfs:label "S_NH / (K_NH + S_NH)"@en ;
+    wf:hasOperator wf:Division ;
+    wf:leftOperand wf:ASM1_S_NH ;
+    wf:rightOperand wf:asm1_ammoniumHalfSaturationSum .
+
+wf:asm1_ammoniumHalfSaturationSum a wf:Expression ;
+    rdfs:label "K_NH + S_NH"@en ;
+    wf:hasOperator wf:Addition ;
+    wf:operand wf:ASM1_K_NH, wf:ASM1_S_NH .
+
+wf:asm1_autotrophOxygenSaturation a wf:Expression ;
+    rdfs:label "S_O / (K_OA + S_O)"@en ;
+    wf:hasOperator wf:Division ;
+    wf:leftOperand wf:ASM1_S_O ;
+    wf:rightOperand wf:asm1_autotrophOxygenHalfSaturationSum .
+
+wf:asm1_autotrophOxygenHalfSaturationSum a wf:Expression ;
+    rdfs:label "K_OA + S_O"@en ;
+    wf:hasOperator wf:Addition ;
+    wf:operand wf:ASM1_K_OA, wf:ASM1_S_O .
+
+wf:asm1_aerobicGrowthA a wf:ProcessDeclaration ;
+    rdfs:label "Aerobic growth of autotrophs"@en ;
+    obo:IAO_0000115 "Aerobic growth of autotrophs is the process declaration of ASM1 stating that autotrophic biomass is formed from ammonium nitrogen, which is oxidised to nitrate with oxygen as the electron acceptor."@en ;
+    wf:hasRateSymbol wf:ASM1_rho_3 ;
+    wf:hasStoichiometricCoefficient
+        wf:asm1_p3_S_O, wf:asm1_p3_S_NO, wf:asm1_p3_S_NH, wf:asm1_p3_X_BA,
+        wf:asm1_p3_S_ALK .
+
+wf:asm1_p3_S_O a wf:StoichiometricCoefficient ;
+    rdfs:label "S_O in aerobic growth of autotrophs"@en ;
+    wf:forComponent wf:ASM1_S_O ;
+    wf:definedBy wf:asm1_autotrophOxygenYield .
+
+wf:asm1_autotrophOxygenYield a wf:Expression ;
+    rdfs:label "-(4.57 - Y_A)/Y_A"@en ;
+    wf:hasOperator wf:Division ;
+    wf:leftOperand wf:asm1_negativeAutotrophOxygenDemand ;
+    wf:rightOperand wf:ASM1_Y_A .
+
+wf:asm1_negativeAutotrophOxygenDemand a wf:Expression ;
+    rdfs:label "-(4.57 - Y_A)"@en ;
+    wf:hasOperator wf:Multiplication ;
+    wf:operand wf:asm1_minusOne, wf:asm1_autotrophOxygenDemand .
+
+wf:asm1_autotrophOxygenDemand a wf:Expression ;
+    rdfs:label "4.57 - Y_A"@en ;
+    wf:hasOperator wf:Subtraction ;
+    wf:leftOperand wf:asm1_ammoniumOxygenDemand ;
+    wf:rightOperand wf:ASM1_Y_A .
+
+wf:asm1_p3_S_NO a wf:StoichiometricCoefficient ;
+    rdfs:label "S_NO in aerobic growth of autotrophs"@en ;
+    wf:forComponent wf:ASM1_S_NO ;
+    wf:definedBy wf:asm1_inverseYA .
+
+wf:asm1_p3_S_NH a wf:StoichiometricCoefficient ;
+    rdfs:label "S_NH in aerobic growth of autotrophs"@en ;
+    wf:forComponent wf:ASM1_S_NH ;
+    wf:definedBy wf:asm1_autotrophNitrogenUptake .
+
+wf:asm1_autotrophNitrogenUptake a wf:Expression ;
+    rdfs:label "-i_XB - 1/Y_A"@en ;
+    wf:hasOperator wf:Subtraction ;
+    wf:leftOperand wf:asm1_negativeIXB ;
+    wf:rightOperand wf:asm1_inverseYA .
+
+wf:asm1_p3_X_BA a wf:StoichiometricCoefficient ;
+    rdfs:label "X_BA in aerobic growth of autotrophs"@en ;
+    wf:forComponent wf:ASM1_X_BA ;
+    wf:definedBy wf:asm1_unityCODYield .
+
+wf:asm1_p3_S_ALK a wf:StoichiometricCoefficient ;
+    rdfs:label "S_ALK in aerobic growth of autotrophs"@en ;
+    wf:forComponent wf:ASM1_S_ALK ;
+    wf:definedBy wf:asm1_alkalinityOfNitrification .
+
+wf:asm1_alkalinityOfNitrification a wf:Expression ;
+    rdfs:label "(-i_XB - 2/Y_A)/14"@en ;
+    wf:hasOperator wf:Multiplication ;
+    wf:operand wf:asm1_nitrificationNitrogenBalance, wf:asm1_chargePerNitrogen .
+
+wf:asm1_nitrificationNitrogenBalance a wf:Expression ;
+    rdfs:label "-i_XB - 2/Y_A"@en ;
+    wf:hasOperator wf:Subtraction ;
+    wf:leftOperand wf:asm1_negativeIXB ;
+    wf:rightOperand wf:asm1_twiceInverseYA .
+
+wf:asm1_twiceInverseYA a wf:Expression ;
+    rdfs:label "2/Y_A"@en ;
+    wf:hasOperator wf:Division ;
+    wf:leftOperand wf:asm1_two ;
+    wf:rightOperand wf:ASM1_Y_A .
+
+## ---------------------------------------------------------------------------
+## Row 5 — decay of autotrophs
+##
+##   rho_5 = b_A X_BA
+##   X_S: 1-f_P    X_BA: -1    X_P: f_P    X_ND: i_XB - f_P i_XP
+##
+## The same four cells as heterotrophic decay, over the same expressions: decay
+## is one lysis model applied to two biomasses, and the matrix says so by
+## sharing the terms rather than restating them.
+## ---------------------------------------------------------------------------
+
+wf:ASM1_rho_5 a wf:DerivedSymbol ;
+    rdfs:label "rho_5"@en ;
+    obo:IAO_0000115 "rho_5 is the derived symbol of ASM1 standing for the rate at which autotrophic biomass decays in a water matrix."@en ;
+    wf:hasUnit wf:GM-COD-PER-M3-DAY ;
+    wf:definedBy wf:asm1_autotrophDecay .
+
+wf:asm1_autotrophDecay a wf:Expression ;
+    rdfs:label "b_A X_BA"@en ;
+    wf:hasOperator wf:Multiplication ;
+    wf:operand wf:ASM1_b_A, wf:ASM1_X_BA .
+
+wf:ASM1 wf:declaresExpression wf:asm1_autotrophDecay .
+
+wf:asm1_decayA a wf:ProcessDeclaration ;
+    rdfs:label "Decay of autotrophs"@en ;
+    obo:IAO_0000115 "Decay of autotrophs is the process declaration of ASM1 stating that autotrophic biomass is converted to slowly biodegradable substrate and inert particulate products."@en ;
+    wf:hasRateSymbol wf:ASM1_rho_5 ;
+    wf:hasStoichiometricCoefficient
+        wf:asm1_p5_X_S, wf:asm1_p5_X_BA, wf:asm1_p5_X_P, wf:asm1_p5_X_ND .
+
+wf:asm1_p5_X_S a wf:StoichiometricCoefficient ;
+    rdfs:label "X_S in decay of autotrophs"@en ;
+    wf:forComponent wf:ASM1_X_S ;
+    wf:definedBy wf:asm1_oneMinusFP .
+
+wf:asm1_p5_X_BA a wf:StoichiometricCoefficient ;
+    rdfs:label "X_BA in decay of autotrophs"@en ;
+    wf:forComponent wf:ASM1_X_BA ;
+    wf:definedBy wf:asm1_minusOne .
+
+wf:asm1_p5_X_P a wf:StoichiometricCoefficient ;
+    rdfs:label "X_P in decay of autotrophs"@en ;
+    wf:forComponent wf:ASM1_X_P ;
+    wf:definedBy wf:ASM1_f_P .
+
+wf:asm1_p5_X_ND a wf:StoichiometricCoefficient ;
+    rdfs:label "X_ND in decay of autotrophs"@en ;
+    wf:forComponent wf:ASM1_X_ND ;
+    wf:definedBy wf:asm1_decayOrganicNitrogen .
+
+## ---------------------------------------------------------------------------
+## Row 6 — ammonification of soluble organic nitrogen
+##
+##   rho_6 = k_a S_ND X_BH
+##   S_NH: +1    S_ND: -1    S_ALK: +1/14
+##
+## The first row whose rate is counted in nitrogen rather than COD, and the row
+## whose alkalinity cell is a bare literal: releasing a gram of ammonium
+## nitrogen returns exactly the charge a fourteenth of a mole carries.
+## ---------------------------------------------------------------------------
+
+wf:ASM1_rho_6 a wf:DerivedSymbol ;
+    rdfs:label "rho_6"@en ;
+    obo:IAO_0000115 "rho_6 is the derived symbol of ASM1 standing for the rate at which soluble organic nitrogen is ammonified in a water matrix."@en ;
+    wf:hasUnit wf:GM-N-PER-M3-DAY ;
+    wf:definedBy wf:asm1_ammonificationRate .
+
+wf:asm1_ammonificationRate a wf:Expression ;
+    rdfs:label "k_a S_ND X_BH"@en ;
+    wf:hasOperator wf:Multiplication ;
+    wf:operand wf:ASM1_k_a, wf:ASM1_S_ND, wf:ASM1_X_BH .
+
+wf:ASM1 wf:declaresExpression wf:asm1_ammonificationRate .
+
+wf:asm1_ammonification a wf:ProcessDeclaration ;
+    rdfs:label "Ammonification of soluble organic nitrogen"@en ;
+    obo:IAO_0000115 "Ammonification of soluble organic nitrogen is the process declaration of ASM1 stating that soluble biodegradable organic nitrogen is converted to ammonium nitrogen by heterotrophic biomass."@en ;
+    wf:hasRateSymbol wf:ASM1_rho_6 ;
+    wf:hasStoichiometricCoefficient
+        wf:asm1_p6_S_NH, wf:asm1_p6_S_ND, wf:asm1_p6_S_ALK .
+
+wf:asm1_p6_S_NH a wf:StoichiometricCoefficient ;
+    rdfs:label "S_NH in ammonification"@en ;
+    wf:forComponent wf:ASM1_S_NH ;
+    wf:definedBy wf:asm1_unityNitrogenYield .
+
+wf:asm1_p6_S_ND a wf:StoichiometricCoefficient ;
+    rdfs:label "S_ND in ammonification"@en ;
+    wf:forComponent wf:ASM1_S_ND ;
+    wf:definedBy wf:asm1_negativeUnityNitrogenYield .
+
+wf:asm1_p6_S_ALK a wf:StoichiometricCoefficient ;
+    rdfs:label "S_ALK in ammonification"@en ;
+    wf:forComponent wf:ASM1_S_ALK ;
+    wf:definedBy wf:asm1_chargePerNitrogen .
+
+## ---------------------------------------------------------------------------
+## Row 7 — hydrolysis of entrapped organics
+##
+##   rho_7 = k_h ((X_S/X_BH)/(K_X + X_S/X_BH))
+##               (S_O/(K_OH+S_O) + eta_h (K_OH/(K_OH+S_O)) (S_NO/(K_NO+S_NO)))
+##               X_BH
+##   X_S: -1    S_S: +1
+##
+## The saturation term is over a ratio of two concentrations rather than a
+## concentration, and the electron-acceptor term is a sum of the aerobic and
+## anoxic switches the growth rows are already written over.
+## ---------------------------------------------------------------------------
+
+wf:ASM1_rho_7 a wf:DerivedSymbol ;
+    rdfs:label "rho_7"@en ;
+    obo:IAO_0000115 "rho_7 is the derived symbol of ASM1 standing for the rate at which slowly biodegradable substrate is hydrolysed in a water matrix."@en ;
+    wf:hasUnit wf:GM-COD-PER-M3-DAY ;
+    wf:definedBy wf:asm1_hydrolysisRate .
+
+wf:asm1_hydrolysisRate a wf:Expression ;
+    rdfs:label "k_h (X_S/X_BH)/(K_X + X_S/X_BH) (aerobic + anoxic) X_BH"@en ;
+    wf:hasOperator wf:Multiplication ;
+    wf:operand wf:ASM1_k_h, wf:asm1_entrappedSubstrateSaturation,
+               wf:asm1_hydrolysisAcceptorSwitch, wf:ASM1_X_BH .
+
+wf:ASM1 wf:declaresExpression wf:asm1_hydrolysisRate .
+
+wf:asm1_entrappedSubstrateSaturation a wf:Expression ;
+    rdfs:label "(X_S/X_BH) / (K_X + X_S/X_BH)"@en ;
+    wf:hasOperator wf:Division ;
+    wf:leftOperand wf:asm1_substrateBiomassRatio ;
+    wf:rightOperand wf:asm1_entrappedSubstrateHalfSaturationSum .
+
+wf:asm1_substrateBiomassRatio a wf:Expression ;
+    rdfs:label "X_S / X_BH"@en ;
+    wf:hasOperator wf:Division ;
+    wf:leftOperand wf:ASM1_X_S ;
+    wf:rightOperand wf:ASM1_X_BH .
+
+wf:asm1_entrappedSubstrateHalfSaturationSum a wf:Expression ;
+    rdfs:label "K_X + X_S/X_BH"@en ;
+    wf:hasOperator wf:Addition ;
+    wf:operand wf:ASM1_K_X, wf:asm1_substrateBiomassRatio .
+
+wf:asm1_hydrolysisAcceptorSwitch a wf:Expression ;
+    rdfs:label "aerobic switch + eta_h anoxic switch"@en ;
+    wf:hasOperator wf:Addition ;
+    wf:operand wf:asm1_oxygenSaturation, wf:asm1_anoxicHydrolysisSwitch .
+
+wf:asm1_anoxicHydrolysisSwitch a wf:Expression ;
+    rdfs:label "eta_h (K_OH/(K_OH+S_O)) (S_NO/(K_NO+S_NO))"@en ;
+    wf:hasOperator wf:Multiplication ;
+    wf:operand wf:ASM1_eta_h, wf:asm1_oxygenInhibition, wf:asm1_nitrateSaturation .
+
+wf:asm1_hydrolysisOfOrganics a wf:ProcessDeclaration ;
+    rdfs:label "Hydrolysis of entrapped organics"@en ;
+    obo:IAO_0000115 "Hydrolysis of entrapped organics is the process declaration of ASM1 stating that slowly biodegradable substrate held in the floc is converted to readily biodegradable substrate."@en ;
+    wf:hasRateSymbol wf:ASM1_rho_7 ;
+    wf:hasStoichiometricCoefficient wf:asm1_p7_S_S, wf:asm1_p7_X_S .
+
+wf:asm1_p7_S_S a wf:StoichiometricCoefficient ;
+    rdfs:label "S_S in hydrolysis of entrapped organics"@en ;
+    wf:forComponent wf:ASM1_S_S ;
+    wf:definedBy wf:asm1_unityCODYield .
+
+wf:asm1_p7_X_S a wf:StoichiometricCoefficient ;
+    rdfs:label "X_S in hydrolysis of entrapped organics"@en ;
+    wf:forComponent wf:ASM1_X_S ;
+    wf:definedBy wf:asm1_minusOne .
+
+## ---------------------------------------------------------------------------
+## Row 8 — hydrolysis of entrapped organic nitrogen
+##
+##   rho_8 = rho_7 (X_ND/X_S)
+##   X_ND: -1    S_ND: +1
+##
+## The row whose rate is another rate: organic nitrogen is hydrolysed at the
+## rate its carrier is, in the proportion it is present in that carrier. Its
+## expression names rho_7 rather than restating what rho_7 stands for, and the
+## ratio carries the rate from the COD scale to the nitrogen one.
+## ---------------------------------------------------------------------------
+
+wf:ASM1_rho_8 a wf:DerivedSymbol ;
+    rdfs:label "rho_8"@en ;
+    obo:IAO_0000115 "rho_8 is the derived symbol of ASM1 standing for the rate at which particulate biodegradable organic nitrogen is hydrolysed in a water matrix."@en ;
+    wf:hasUnit wf:GM-N-PER-M3-DAY ;
+    wf:definedBy wf:asm1_nitrogenHydrolysisRate .
+
+wf:asm1_nitrogenHydrolysisRate a wf:Expression ;
+    rdfs:label "rho_7 (X_ND/X_S)"@en ;
+    wf:hasOperator wf:Multiplication ;
+    wf:operand wf:ASM1_rho_7, wf:asm1_organicNitrogenRatio .
+
+wf:ASM1 wf:declaresExpression wf:asm1_nitrogenHydrolysisRate .
+
+wf:asm1_organicNitrogenRatio a wf:Expression ;
+    rdfs:label "X_ND / X_S"@en ;
+    wf:hasOperator wf:Division ;
+    wf:leftOperand wf:ASM1_X_ND ;
+    wf:rightOperand wf:ASM1_X_S .
+
+wf:asm1_hydrolysisOfOrganicNitrogen a wf:ProcessDeclaration ;
+    rdfs:label "Hydrolysis of entrapped organic nitrogen"@en ;
+    obo:IAO_0000115 "Hydrolysis of entrapped organic nitrogen is the process declaration of ASM1 stating that particulate biodegradable organic nitrogen held in the floc is converted to soluble biodegradable organic nitrogen."@en ;
+    wf:hasRateSymbol wf:ASM1_rho_8 ;
+    wf:hasStoichiometricCoefficient wf:asm1_p8_S_ND, wf:asm1_p8_X_ND .
+
+wf:asm1_p8_S_ND a wf:StoichiometricCoefficient ;
+    rdfs:label "S_ND in hydrolysis of entrapped organic nitrogen"@en ;
+    wf:forComponent wf:ASM1_S_ND ;
+    wf:definedBy wf:asm1_unityNitrogenYield .
+
+wf:asm1_p8_X_ND a wf:StoichiometricCoefficient ;
+    rdfs:label "X_ND in hydrolysis of entrapped organic nitrogen"@en ;
+    wf:forComponent wf:ASM1_X_ND ;
+    wf:definedBy wf:asm1_negativeUnityNitrogenYield .
 
 ## The tank's ASM1 model is the model of a real conversion, and that conversion
 ## reaches its numbers through the declaration rather than carrying a copy.

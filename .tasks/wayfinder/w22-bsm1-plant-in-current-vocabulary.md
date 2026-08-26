@@ -2,7 +2,7 @@
 
 - **type:** `wayfinder:task`
 - **status:** open
-- **assignee:** _unclaimed_
+- **assignee:** claude (session 2026-08-26)
 - **blocked by:** —
 - **map:** [[map]]
 

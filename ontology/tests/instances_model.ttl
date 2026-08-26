@@ -179,6 +179,25 @@ wf:ASM1_X_TSS a wf:DerivedSymbol ;
     wf:hasUnit wf:GM-TSS-PER-M3 ;
     wf:aggregatesConservative wf:TSS .
 
+## Settleability, one number per component: what multiple of the suspension's
+## settling velocity the component travels at. Neither the TSS composition nor
+## derivable from it — X_ND is organic nitrogen held inside the floc, carries no
+## solids coefficient of its own, and rides down with the floc all the same. A
+## soluble carries zero, which is what lets one balance serve every component.
+wf:ASM1_X_I   wf:hasSettleabilityCoefficient [ wf:numericValue 1.000 ; wf:hasUnit wf:UNITLESS ] .
+wf:ASM1_X_S   wf:hasSettleabilityCoefficient [ wf:numericValue 1.000 ; wf:hasUnit wf:UNITLESS ] .
+wf:ASM1_X_BH  wf:hasSettleabilityCoefficient [ wf:numericValue 1.000 ; wf:hasUnit wf:UNITLESS ] .
+wf:ASM1_X_BA  wf:hasSettleabilityCoefficient [ wf:numericValue 1.000 ; wf:hasUnit wf:UNITLESS ] .
+wf:ASM1_X_P   wf:hasSettleabilityCoefficient [ wf:numericValue 1.000 ; wf:hasUnit wf:UNITLESS ] .
+wf:ASM1_X_ND  wf:hasSettleabilityCoefficient [ wf:numericValue 1.000 ; wf:hasUnit wf:UNITLESS ] .
+wf:ASM1_S_I   wf:hasSettleabilityCoefficient [ wf:numericValue 0.000 ; wf:hasUnit wf:UNITLESS ] .
+wf:ASM1_S_S   wf:hasSettleabilityCoefficient [ wf:numericValue 0.000 ; wf:hasUnit wf:UNITLESS ] .
+wf:ASM1_S_O   wf:hasSettleabilityCoefficient [ wf:numericValue 0.000 ; wf:hasUnit wf:UNITLESS ] .
+wf:ASM1_S_NO  wf:hasSettleabilityCoefficient [ wf:numericValue 0.000 ; wf:hasUnit wf:UNITLESS ] .
+wf:ASM1_S_NH  wf:hasSettleabilityCoefficient [ wf:numericValue 0.000 ; wf:hasUnit wf:UNITLESS ] .
+wf:ASM1_S_ND  wf:hasSettleabilityCoefficient [ wf:numericValue 0.000 ; wf:hasUnit wf:UNITLESS ] .
+wf:ASM1_S_ALK wf:hasSettleabilityCoefficient [ wf:numericValue 0.000 ; wf:hasUnit wf:UNITLESS ] .
+
 wf:ASM1_mu_H a wf:ParameterSymbol ;
     rdfs:label "mu_H"@en ;
     wf:hasUnit unit:PER-DAY .
@@ -545,7 +564,7 @@ wf:settler1_model a wf:MathematicalModel ;
     rdfs:label "Settler 1 unit model"@en ;
     wf:modelOf wf:settler1 ;
     wf:hasAspectModel wf:settler1_solids, wf:settler1_solubles ;
-    wf:hasModelPort wf:settler1_in, wf:settler1_out .
+    wf:hasModelPort wf:settler1_in, wf:settler1_out, wf:settler1_overflow .
 
 wf:settler1_solids a wf:MathematicalModel ;
     rdfs:label "Takács solids stratification in settler 1, 10 layers"@en ;
@@ -554,7 +573,7 @@ wf:settler1_solids a wf:MathematicalModel ;
     wf:appliesLawDirectly wf:takacs_solidsFlux ;
     wf:cellCount 10 ;
     wf:hasCellOrdering wf:DepthDownwardOrdering ;
-    wf:feedCellOrdinal 6 ;
+    wf:feedCellOrdinal 5 ;
     wf:hasModelVariable wf:settler1_X_t .
 
 wf:settler1_solubles a wf:MathematicalModel ;
@@ -599,9 +618,18 @@ wf:settler1_in a wf:ModelInletPort ;
     rdfs:label "Settler 1 inlet port"@en ;
     wf:portVariable wf:settler1_S_S, wf:settler1_X_BH, wf:settler1_S_NH, wf:settler1_Q .
 
+## A settler has an outlet at each end of its axis, so neither can rely on the
+## convention that an outlet exposes the last volume: each names the volume it
+## draws from.
 wf:settler1_out a wf:ModelOutletPort ;
     rdfs:label "Settler 1 underflow port"@en ;
+    wf:drawsFromCellRegion wf:LastCell ;
     wf:portVariable wf:settler1_X_BH, wf:settler1_X_S .
+
+wf:settler1_overflow a wf:ModelOutletPort ;
+    rdfs:label "Settler 1 overflow port"@en ;
+    wf:drawsFromCellRegion wf:FirstCell ;
+    wf:portVariable wf:settler1_X_BH, wf:settler1_S_S .
 
 ## ---------------------------------------------------------------------------
 ## Unit 3 — the digester, so the flowsheet contains one genuinely converting

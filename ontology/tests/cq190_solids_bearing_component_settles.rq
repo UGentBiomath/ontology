@@ -1,0 +1,19 @@
+# cq: "Does any component carrying suspended solids state that it does not settle?"
+# expect: ask false
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# Settleability and solids composition are different numbers about the same
+# component, and only one direction of the implication holds. A component that
+# carries suspended solids is part of the floc and travels with it, so stating
+# that it does not settle is a transcription error — this is that check.
+#
+# The converse is not an error and is not checked. X_ND is organic nitrogen held
+# inside the floc: it carries no solids coefficient, because ASM1 reads its
+# solids off the COD-based particulates, and it settles all the same. That is
+# the case that keeps settleability from being derived from composition.
+ASK {
+  ?component wf:hasCompositionCoefficient ?solids ;
+             wf:hasSettleabilityCoefficient ?mobility .
+  ?solids wf:forConservative wf:TSS ; wf:numericValue ?carried .
+  ?mobility wf:numericValue ?travels .
+  FILTER (?carried > 0 && ?travels = 0)
+}

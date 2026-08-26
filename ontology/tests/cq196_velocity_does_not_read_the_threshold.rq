@@ -1,0 +1,12 @@
+# cq: "Does the settling velocity read the threshold concentration the flux limiter is written over?"
+# expect: ask false
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# X_t and the settling velocity belong to different halves of Takács. The
+# velocity is a function of what a volume holds; X_t is the concentration above
+# which a volume's capacity to pass solids on starts to bind, and it appears
+# only in the limiter's test. A velocity reading X_t in place of the volume's
+# solids is a constant wearing the shape of a function: it returns the same
+# number in every layer, and no dimensional or structural check notices.
+ASK {
+  wf:takacs_settlingVelocity wf:hasPart wf:Takacs_X_t .
+}

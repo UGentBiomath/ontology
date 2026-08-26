@@ -1,0 +1,16 @@
+# cq: "Which neighbouring control volumes does the settler's flux limiter read?"
+# expect: rows == 1
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# The limiter caps what a volume releases at what the volume beneath it can pass
+# on, and asks whether that volume is under the threshold concentration. Both
+# halves look downward, so one neighbour operator answers here and the limiter
+# never reaches back up. A limiter that read both directions would need the
+# volume above to be solved before this one and this one before the volume
+# above.
+SELECT DISTINCT ?direction WHERE {
+  VALUES ?flux { wf:Takacs_J_c wf:Takacs_J_t }
+  ?flux wf:definedBy ?rhs .
+  ?rhs wf:hasPart* ?node .
+  ?node wf:hasOperator ?direction .
+  FILTER (?direction IN (wf:PreviousCell, wf:NextCell))
+}

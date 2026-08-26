@@ -1,0 +1,22 @@
+# cq: "Does any balance drain toward the outlet its side of the feed does not reach?"
+# expect: ask false
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# What makes the feed partition a partition. Gravity carries solids one way
+# whatever the region, so the settling terms are the same everywhere; the water
+# is what differs, rising toward the weir above the feed and descending toward
+# the underflow below it. A balance above the feed reading the underflow
+# velocity has been copied from the wrong region, and nothing about its
+# dimensions or its shape would say so.
+#
+# The feed volume is left out: it drains both ways at once, which is what makes
+# it the seam rather than a third case of the same rule.
+ASK {
+  VALUES ( ?region ?wrongWay ) {
+    ( wf:FirstCell      wf:Takacs_v_dn )
+    ( wf:BeforeFeedCell wf:Takacs_v_dn )
+    ( wf:AfterFeedCell  wf:Takacs_v_up )
+    ( wf:LastCell       wf:Takacs_v_up )
+  }
+  ?balance wf:appliesToCellRegion ?region ;
+           wf:definedBy/wf:hasPart ?wrongWay .
+}

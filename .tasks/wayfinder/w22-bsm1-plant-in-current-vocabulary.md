@@ -3,7 +3,7 @@
 - **type:** `wayfinder:task`
 - **status:** open
 - **assignee:** _unclaimed_
-- **blocked by:** —
+- **blocked by:** [[w25-takacs-settler-design]]
 - **map:** [[map]]
 
 ## Question
@@ -21,8 +21,17 @@ nothing above tier 0 can be attempted until this exists.
 
 Pieces already in hand, none of them yet assembled into one plant: the join topology and flows in
 `instances_flowsheet.ttl`, both controllers with the benchmark's tuning in `instances_control.ttl`,
-three of ASM1's eight rows in `instances_expression.ttl`, and the Takács layer balances with
-their feed partition. The rest is authoring, against `data/bsm1/parameters.json`.
+ASM1's whole matrix in `instances_expression.ttl`, and the Takács layer balances with their feed
+partition. The rest is authoring, against `data/bsm1/parameters.json`.
 
-Blocked on [[w23-per-model-run-tier-values]]: five reactors conforming to one family each need
-their own steady-state initial values, and the graph currently cannot say that.
+[[w23-per-model-run-tier-values]] closed the first block: a run can now give five reactors
+conforming to one family their own steady-state initial values.
+
+[[w24-asm1-full-matrix]] closed the second: ASM1's eight rows, its fourteen components and their
+composition over COD, nitrogen, charge and solids are authored, so the plant reads the matrix
+rather than carrying it.
+
+Blocked on [[w25-takacs-settler-design]]: the settler declares a settling velocity and five layer
+balances, and a clarifier needs bulk flow, a feed term, the flux limiter, ten layers of solubles
+and a rule for reconstructing components at the two outlets. That is a domain to design, not
+content to author, and this ticket cannot assemble a plant around a hole that size.

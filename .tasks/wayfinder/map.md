@@ -432,6 +432,30 @@ differ from it by up to 6% at identical flows.
   The superproject's submodule pointer still lags — [[w20-ci-and-submodule-staleness]].
   [[w22-bsm1-plant-in-current-vocabulary]] now unblocked.
 
+- [Complete ASM1's eight-row matrix](w24-asm1-full-matrix.md) — all eight rows authored, 22
+  conservative columns balanced and none unbalanced: nitrogen and charge close exactly, the two
+  approximate COD columns close to 0.03%, which is the precision the published 2.86 and 4.57
+  carry against the exact 40/14 and 64/14. Split out of
+  [[w22-bsm1-plant-in-current-vocabulary]], because a reaction matrix is family content and the
+  plant only reads it. **Alkalinity is a charge-scale state**, moles of charge per cubic metre
+  with a composition of −1, the way S_O is carried on the negative COD scale — so every
+  alkalinity cell is a nitrogen coefficient times 1/14 mol CHG/g N and the charge column closes
+  by construction rather than by transcription. Four units and four kinds minted, including the
+  nitrogen-basis conversion rate the map's fog had been waiting on ammonification for. Two
+  shipped checks were wrong and are corrected: **`cq55` cannot demand a QUDT ancestor** for a
+  kind at a dimension QUDT 3.1.4 carries no term for (L³M⁻¹T⁻¹, the ammonification rate
+  constant), so the rule now binds where QUDT has something to name; and **`cq27` held every
+  interface to a balance over every conservative**, vacuous while nothing carried a solids
+  coefficient and false the moment something did — solubilising particulate COD destroys
+  suspended solids while conserving every element in them, so the check is scoped to reaction
+  conservatives like `support/continuity.py` already was. Five CQs added, five corrected; 187
+  CQs, both gates green. Raised [[w25-takacs-settler-design]] on the way past:
+  [[w22-bsm1-plant-in-current-vocabulary]] reads as authoring throughout, but its settler is a
+  domain nobody has designed — the layer balances have no bulk flow, no feed term and no flux
+  limiter, the three interior regions share one right-hand side, and nothing says how ten layers
+  of solubles ride through or how eight particulate concentrations come back out of one solids
+  number. w22 is unclaimed again and blocked on it.
+
 ## Not yet specified
 
 - **Performance indices.** Closed by [[w7-simulation-as-activity-domain]] on one side —
@@ -446,11 +470,12 @@ differ from it by up to 6% at identical flows.
   on the line that the graph holds only what one run hands another. Whether a trajectory
   should later be materialized — for querying a run's behaviour rather than plotting it —
   is open; `wf:samplesLocation` can gain a sibling without reshaping what w7 decided.
-- **Substance qualification is three-quarters retrofitted.** Concentrations, ratios and now
-  COD-basis rates carry it — [[w5-reaction-network-domain]] declared the first rate unit, which
-  forced `wf:CODConversionRate` and its substance-neutral parent. Nitrogen-, TSS- and
-  charge-basis rates still have no unit; each becomes real the moment a model family states a
-  rate on that scale, which ASM1's ammonification row will be the first to do.
+- **Substance qualification is retrofitted as far as BSM1 reaches.** Concentrations, ratios,
+  COD-basis rates and — since [[w24-asm1-full-matrix]] — nitrogen-basis rates and charge-per-COD
+  ratios all carry it. TSS-basis rates still have no unit, and will not until a family states a
+  rate on that scale. w24 also found the ceiling: a minted kind can sit at a dimension QUDT has
+  no term for, so `wf:broaderKind` cannot always reach QUDT and `cq55` no longer demands it
+  where there is nothing to name.
 - **Demo surface.** Notebook and/or interactive flowsheet with matrix drill-down. In scope,
   shape unknown until there is a pipeline to surface.
 - **Model families live in test ABoxes.** `wf:ASM1`, `wf:CSTR`, `wf:Takacs1991`, the join

@@ -7,11 +7,14 @@
 @prefix wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#> .
 @prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
 
-# Test ABox for core/simulation.ttl. Walks BSM1's own protocol in miniature:
-# a steady-state run settles the plant, then a dynamic run starts from where it
-# stopped and is driven by the dry-weather forcing already declared in
-# instances_time.ttl. The models, symbols and parameter tiers come from
-# instances_model.ttl, so one scenario carries through all three modules.
+# Test ABox for core/simulation.ttl. Runs plant 1 through the shape of BSM1's
+# protocol in miniature: a steady-state run settles the plant, then a dynamic
+# run starts from where it stopped and is driven by the dry-weather forcing
+# declared in instances_time.ttl. The models, symbols and parameter tiers come
+# from instances_model.ttl, so one scenario carries through all three modules.
+#
+# BSM1's own plant is ontology/examples/bsm1-plant.ttl and shares nothing with
+# this fixture but the influent file.
 
 <https://ugentbiomath.github.io/WaterFRAME/ontology/tests/instances_simulation.ttl>
     a owl:Ontology ;
@@ -33,16 +36,16 @@ wf:waterframe_runner a prov:SoftwareAgent ;
 ## The steady-state run: no forcing, and its output is a state vector
 ## ---------------------------------------------------------------------------
 
-wf:bsm1_steady_config a wf:RunConfiguration ;
-    rdfs:label "BSM1 steady-state configuration"@en ;
+wf:plant1_steady_config a wf:RunConfiguration ;
+    rdfs:label "Plant 1 steady-state configuration"@en ;
     wf:configuredModel wf:plant1_model ;
     wf:solver wf:cvode ;
     wf:relativeTolerance 1e-8 ;
     wf:absoluteTolerance 1e-10 .
 
-wf:bsm1_steady_run a wf:SteadyStateRun ;
-    rdfs:label "BSM1 steady-state run"@en ;
-    wf:hasRunConfiguration wf:bsm1_steady_config ;
+wf:plant1_steady_run a wf:SteadyStateRun ;
+    rdfs:label "Plant 1 steady-state run"@en ;
+    wf:hasRunConfiguration wf:plant1_steady_config ;
     prov:wasAssociatedWith wf:waterframe_runner ;
     prov:startedAtTime "2026-08-06T09:00:00Z"^^xsd:dateTime ;
     prov:endedAtTime   "2026-08-06T09:02:11Z"^^xsd:dateTime .
@@ -51,16 +54,16 @@ wf:bsm1_steady_run a wf:SteadyStateRun ;
 ## one parameter set, output of the first and input to the second. Nothing types
 ## these values wf:InitialCondition; that is entailed from wf:forSymbol reaching
 ## a state symbol inside a run-tier set.
-wf:bsm1_steady_state a wf:RunParameterSet ;
-    rdfs:label "BSM1 steady state"@en ;
+wf:plant1_steady_state a wf:RunParameterSet ;
+    rdfs:label "Plant 1 steady state"@en ;
     wf:parameterSetFor wf:tank1_asm1 ;
-    wf:producedParameterSet wf:bsm1_steady_run ;
-    wf:hasParameterValue wf:bsm1_ss_S_NH, wf:bsm1_ss_S_S .
+    wf:producedParameterSet wf:plant1_steady_run ;
+    wf:hasParameterValue wf:plant1_ss_S_NH, wf:plant1_ss_S_S .
 
-wf:bsm1_ss_S_NH a qudt:QuantityValue ;
+wf:plant1_ss_S_NH a qudt:QuantityValue ;
     wf:forSymbol wf:ASM1_S_NH ; wf:numericValue 1.733 ; wf:hasUnit wf:GM-N-PER-M3 .
 
-wf:bsm1_ss_S_S a qudt:QuantityValue ;
+wf:plant1_ss_S_S a qudt:QuantityValue ;
     wf:forSymbol wf:ASM1_S_S ; wf:numericValue 2.808 ; wf:hasUnit wf:GM-COD-PER-M3 .
 
 ## One run settles a whole plant, and every model of it starts the next run
@@ -73,13 +76,13 @@ wf:bsm1_ss_S_S a qudt:QuantityValue ;
 ## The family declares one symbol for whatever the vessel transports, so the
 ## value says which component it is a number for; its unit stays the symbol's
 ## generic one, and the component is what names the substance.
-wf:bsm1_steady_state_tank1_cstr a wf:RunParameterSet ;
-    rdfs:label "BSM1 steady state, tank 1 hydraulics"@en ;
+wf:plant1_steady_state_tank1_cstr a wf:RunParameterSet ;
+    rdfs:label "Plant 1 steady state, tank 1 hydraulics"@en ;
     wf:parameterSetFor wf:tank1_cstr ;
-    wf:producedParameterSet wf:bsm1_steady_run ;
-    wf:hasParameterValue wf:bsm1_ss_tank1_C_S_S .
+    wf:producedParameterSet wf:plant1_steady_run ;
+    wf:hasParameterValue wf:plant1_ss_tank1_C_S_S .
 
-wf:bsm1_ss_tank1_C_S_S a qudt:QuantityValue ;
+wf:plant1_ss_tank1_C_S_S a qudt:QuantityValue ;
     wf:forSymbol wf:CSTR_C ; wf:forComponent wf:ASM1_S_S ;
     wf:numericValue 2.8082 ; wf:hasUnit unit:GM-PER-M3 .
 
@@ -88,23 +91,23 @@ wf:bsm1_ss_tank1_C_S_S a qudt:QuantityValue ;
 ## soluble on the way down, so at steady state the four agree; the ordinal is
 ## what makes them four numbers rather than one, and a run that starts from a
 ## profile rather than a plateau needs exactly that.
-wf:bsm1_steady_state_settler_solubles a wf:RunParameterSet ;
-    rdfs:label "BSM1 steady state, settler soluble transport"@en ;
+wf:plant1_steady_state_settler_solubles a wf:RunParameterSet ;
+    rdfs:label "Plant 1 steady state, settler soluble transport"@en ;
     wf:parameterSetFor wf:settler1_solubles ;
-    wf:producedParameterSet wf:bsm1_steady_run ;
-    wf:hasParameterValue wf:bsm1_ss_settler_C_1, wf:bsm1_ss_settler_C_2,
-                         wf:bsm1_ss_settler_C_3, wf:bsm1_ss_settler_C_4 .
+    wf:producedParameterSet wf:plant1_steady_run ;
+    wf:hasParameterValue wf:plant1_ss_settler_C_1, wf:plant1_ss_settler_C_2,
+                         wf:plant1_ss_settler_C_3, wf:plant1_ss_settler_C_4 .
 
-wf:bsm1_ss_settler_C_1 a qudt:QuantityValue ;
+wf:plant1_ss_settler_C_1 a qudt:QuantityValue ;
     wf:forSymbol wf:CSTR_C ; wf:forComponent wf:ASM1_S_S ; wf:forCellOrdinal 1 ;
     wf:numericValue 0.88949 ; wf:hasUnit unit:GM-PER-M3 .
-wf:bsm1_ss_settler_C_2 a qudt:QuantityValue ;
+wf:plant1_ss_settler_C_2 a qudt:QuantityValue ;
     wf:forSymbol wf:CSTR_C ; wf:forComponent wf:ASM1_S_S ; wf:forCellOrdinal 2 ;
     wf:numericValue 0.88949 ; wf:hasUnit unit:GM-PER-M3 .
-wf:bsm1_ss_settler_C_3 a qudt:QuantityValue ;
+wf:plant1_ss_settler_C_3 a qudt:QuantityValue ;
     wf:forSymbol wf:CSTR_C ; wf:forComponent wf:ASM1_S_S ; wf:forCellOrdinal 3 ;
     wf:numericValue 0.88949 ; wf:hasUnit unit:GM-PER-M3 .
-wf:bsm1_ss_settler_C_4 a qudt:QuantityValue ;
+wf:plant1_ss_settler_C_4 a qudt:QuantityValue ;
     wf:forSymbol wf:CSTR_C ; wf:forComponent wf:ASM1_S_S ; wf:forCellOrdinal 4 ;
     wf:numericValue 0.88949 ; wf:hasUnit unit:GM-PER-M3 .
 
@@ -114,44 +117,44 @@ wf:bsm1_ss_settler_C_4 a qudt:QuantityValue ;
 ## publishes the profile as a solids total; each component's share of it is the
 ## share that component has of the solids arriving at the settler, which is what
 ## the numbers below are.
-wf:bsm1_steady_state_settler_solids a wf:RunParameterSet ;
-    rdfs:label "BSM1 steady state, settler solids profile"@en ;
+wf:plant1_steady_state_settler_solids a wf:RunParameterSet ;
+    rdfs:label "Plant 1 steady state, settler solids profile"@en ;
     wf:parameterSetFor wf:settler1_solids ;
-    wf:producedParameterSet wf:bsm1_steady_run ;
+    wf:producedParameterSet wf:plant1_steady_run ;
     wf:hasParameterValue
-        wf:bsm1_ss_layer_1, wf:bsm1_ss_layer_2, wf:bsm1_ss_layer_3,
-        wf:bsm1_ss_layer_4, wf:bsm1_ss_layer_5, wf:bsm1_ss_layer_6,
-        wf:bsm1_ss_layer_7, wf:bsm1_ss_layer_8, wf:bsm1_ss_layer_9,
-        wf:bsm1_ss_layer_10 .
+        wf:plant1_ss_layer_1, wf:plant1_ss_layer_2, wf:plant1_ss_layer_3,
+        wf:plant1_ss_layer_4, wf:plant1_ss_layer_5, wf:plant1_ss_layer_6,
+        wf:plant1_ss_layer_7, wf:plant1_ss_layer_8, wf:plant1_ss_layer_9,
+        wf:plant1_ss_layer_10 .
 
-wf:bsm1_ss_layer_1 a qudt:QuantityValue ;
+wf:plant1_ss_layer_1 a qudt:QuantityValue ;
     wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_X_BH ; wf:forCellOrdinal 1 ;
     wf:numericValue 9.7815 ; wf:hasUnit unit:GM-PER-M3 .
-wf:bsm1_ss_layer_2 a qudt:QuantityValue ;
+wf:plant1_ss_layer_2 a qudt:QuantityValue ;
     wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_X_BH ; wf:forCellOrdinal 2 ;
     wf:numericValue 14.1775 ; wf:hasUnit unit:GM-PER-M3 .
-wf:bsm1_ss_layer_3 a qudt:QuantityValue ;
+wf:plant1_ss_layer_3 a qudt:QuantityValue ;
     wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_X_BH ; wf:forCellOrdinal 3 ;
     wf:numericValue 23.1216 ; wf:hasUnit unit:GM-PER-M3 .
-wf:bsm1_ss_layer_4 a qudt:QuantityValue ;
+wf:plant1_ss_layer_4 a qudt:QuantityValue ;
     wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_X_BH ; wf:forCellOrdinal 4 ;
     wf:numericValue 53.99 ; wf:hasUnit unit:GM-PER-M3 .
-wf:bsm1_ss_layer_5 a qudt:QuantityValue ;
+wf:plant1_ss_layer_5 a qudt:QuantityValue ;
     wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_X_BH ; wf:forCellOrdinal 5 ;
     wf:numericValue 278.7043 ; wf:hasUnit unit:GM-PER-M3 .
-wf:bsm1_ss_layer_6 a qudt:QuantityValue ;
+wf:plant1_ss_layer_6 a qudt:QuantityValue ;
     wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_X_BH ; wf:forCellOrdinal 6 ;
     wf:numericValue 278.7043 ; wf:hasUnit unit:GM-PER-M3 .
-wf:bsm1_ss_layer_7 a qudt:QuantityValue ;
+wf:plant1_ss_layer_7 a qudt:QuantityValue ;
     wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_X_BH ; wf:forCellOrdinal 7 ;
     wf:numericValue 278.7043 ; wf:hasUnit unit:GM-PER-M3 .
-wf:bsm1_ss_layer_8 a qudt:QuantityValue ;
+wf:plant1_ss_layer_8 a qudt:QuantityValue ;
     wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_X_BH ; wf:forCellOrdinal 8 ;
     wf:numericValue 278.7043 ; wf:hasUnit unit:GM-PER-M3 .
-wf:bsm1_ss_layer_9 a qudt:QuantityValue ;
+wf:plant1_ss_layer_9 a qudt:QuantityValue ;
     wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_X_BH ; wf:forCellOrdinal 9 ;
     wf:numericValue 278.7043 ; wf:hasUnit unit:GM-PER-M3 .
-wf:bsm1_ss_layer_10 a qudt:QuantityValue ;
+wf:plant1_ss_layer_10 a qudt:QuantityValue ;
     wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_X_BH ; wf:forCellOrdinal 10 ;
     wf:numericValue 5004.6488 ; wf:hasUnit unit:GM-PER-M3 .
 
@@ -162,35 +165,35 @@ wf:bsm1_ss_layer_10 a qudt:QuantityValue ;
 ## Nothing types either run below as wf:DynamicRun — that is entailed from the
 ## configuration declaring a forcing.
 
-wf:bsm1_dry_config a wf:RunConfiguration ;
-    rdfs:label "BSM1 dry-weather open-loop configuration"@en ;
+wf:plant1_dry_config a wf:RunConfiguration ;
+    rdfs:label "Plant 1 dry-weather configuration"@en ;
     wf:configuredModel wf:plant1_model ;
-    wf:configuredParameterSet wf:bsm1_steady_state,
-                              wf:bsm1_steady_state_tank1_cstr,
-                              wf:bsm1_steady_state_settler_solubles,
-                              wf:bsm1_steady_state_settler_solids ;
+    wf:configuredParameterSet wf:plant1_steady_state,
+                              wf:plant1_steady_state_tank1_cstr,
+                              wf:plant1_steady_state_settler_solubles,
+                              wf:plant1_steady_state_settler_solids ;
     wf:hasForcing wf:DryWeatherForcing ;
     wf:hasSimulatedHorizon wf:BSM1_SimulatedHorizon ;
     wf:hasEvaluationWindow wf:BSM1_EvalWindow ;
-    wf:hasOutputStep wf:bsm1_dry_output_step ;
+    wf:hasOutputStep wf:plant1_dry_output_step ;
     wf:solver wf:cvode ;
     wf:relativeTolerance 1e-6 ;
     wf:absoluteTolerance 1e-8 .
 
-wf:bsm1_dry_output_step a qudt:QuantityValue ;
+wf:plant1_dry_output_step a qudt:QuantityValue ;
     wf:numericValue 15 ; wf:hasUnit unit:MIN .
 
-wf:bsm1_dry_run a wf:SimulationRun ;
-    rdfs:label "BSM1 dry-weather run"@en ;
-    wf:hasRunConfiguration wf:bsm1_dry_config ;
+wf:plant1_dry_run a wf:SimulationRun ;
+    rdfs:label "Plant 1 dry-weather run"@en ;
+    wf:hasRunConfiguration wf:plant1_dry_config ;
     prov:wasAssociatedWith wf:waterframe_runner ;
     prov:startedAtTime "2026-08-06T09:05:00Z"^^xsd:dateTime ;
     prov:endedAtTime   "2026-08-06T09:08:47Z"^^xsd:dateTime .
 
 ## A second run on the same configuration — a rerun, and a distinct process.
-wf:bsm1_dry_rerun a wf:SimulationRun ;
-    rdfs:label "BSM1 dry-weather run, repeated"@en ;
-    wf:hasRunConfiguration wf:bsm1_dry_config ;
+wf:plant1_dry_rerun a wf:SimulationRun ;
+    rdfs:label "Plant 1 dry-weather run, repeated"@en ;
+    wf:hasRunConfiguration wf:plant1_dry_config ;
     prov:wasAssociatedWith wf:waterframe_runner ;
     prov:startedAtTime "2026-08-06T14:30:00Z"^^xsd:dateTime ;
     prov:endedAtTime   "2026-08-06T14:33:52Z"^^xsd:dateTime .
@@ -203,14 +206,14 @@ wf:DryWeatherForcing wf:contentHash "sha256:6b1f0e2c8a4d7e93f5c0b28e1a7d46f8c39b
 ## The trajectory: external, and reaching its run through PROV
 ## ---------------------------------------------------------------------------
 
-wf:bsm1_dry_effluent_trajectory a wf:TimeSeries ;
-    rdfs:label "BSM1 dry-weather effluent trajectory"@en ;
+wf:plant1_dry_effluent_trajectory a wf:TimeSeries ;
+    rdfs:label "Plant 1 dry-weather effluent trajectory"@en ;
     wf:samplesLocation "file:///data/bsm1/runs/dry_openloop_effluent.csv"^^xsd:anyURI ;
-    wf:hasResolution wf:bsm1_dry_output_step ;
-    wf:hasColumn wf:bsm1_dry_S_NH_column ;
-    prov:wasGeneratedBy wf:bsm1_dry_run .
+    wf:hasResolution wf:plant1_dry_output_step ;
+    wf:hasColumn wf:plant1_dry_S_NH_column ;
+    prov:wasGeneratedBy wf:plant1_dry_run .
 
-wf:bsm1_dry_S_NH_column a wf:SeriesColumn ;
+wf:plant1_dry_S_NH_column a wf:SeriesColumn ;
     wf:columnHeader "S_NH" ;
     wf:hasUnit wf:GM-N-PER-M3 ;
     wf:columnTarget wf:ASM1_S_NH .

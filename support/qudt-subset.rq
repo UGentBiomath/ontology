@@ -33,6 +33,11 @@ WHERE {
         # a conduit diameter is quoted in mm, a manhole invert in m.
         unit:M
         unit:MilliM
+        # m² — the surface a settler's flows are divided by to reach velocities.
+        unit:M2
+        # The acceleration a field-driven separation runs under: gravity in a
+        # settler, a much larger supplied field in a centrifuge.
+        unit:M-PER-SEC2
         # Constituents of wf:KiloW-HR-PER-DAY (core/units.ttl). QUDT has no
         # kWh/d, so WaterFRAME mints it — and cq46 checks the minted multiplier
         # against the product of these two, with unit:W as the dimensional
@@ -70,6 +75,7 @@ WHERE {
         # QUDT has no precipitation kind, and types unit:MilliM-PER-HR as a
         # velocity — which dimensionally it is. wf:RainfallIntensity terminates
         # here rather than inventing a parent QUDT declined to invent.
+        quantitykind:Acceleration
         quantitykind:LinearVelocity
         # Density: QUDT has it, so WaterFRAME does not mint it. The subset only
         # *referenced* it before (via unit:GM-PER-M3's quantity kinds) and never
@@ -81,6 +87,9 @@ WHERE {
         quantitykind:MassConcentrationRateOfChange
         # What wf:M-PER-DAY and wf:InverseTSSConcentration terminate at.
         quantitykind:Velocity
+        # What wf:GM-PER-M2-DAY is a magnitude of: a mass crossing unit area per
+        # unit time, which is what a settling flux is.
+        quantitykind:MassFluxDensity
         quantitykind:SpecificVolume
         # What wf:ChargeConcentration terminates at. QUDT retired
         # AmountOfSubstancePerUnitVolume in favour of this name.

@@ -198,6 +198,26 @@ wf:ASM1_S_NH  wf:hasSettleabilityCoefficient [ wf:numericValue 0.000 ; wf:hasUni
 wf:ASM1_S_ND  wf:hasSettleabilityCoefficient [ wf:numericValue 0.000 ; wf:hasUnit wf:UNITLESS ] .
 wf:ASM1_S_ALK wf:hasSettleabilityCoefficient [ wf:numericValue 0.000 ; wf:hasUnit wf:UNITLESS ] .
 
+## Transferability, the same one number per component one interface over: what
+## multiple of the vessel's transfer coefficient the component crosses the
+## gas-liquid boundary at. A vessel's coefficient is quoted for oxygen, so
+## oxygen carries one and every other component of ASM1 carries zero — the
+## transfer term written over a generic component is then zero in the twelve
+## places it does not belong, by arithmetic rather than by a rule.
+wf:ASM1_S_O   wf:hasTransferabilityCoefficient [ wf:numericValue 1.000 ; wf:hasUnit wf:UNITLESS ] .
+wf:ASM1_S_I   wf:hasTransferabilityCoefficient [ wf:numericValue 0.000 ; wf:hasUnit wf:UNITLESS ] .
+wf:ASM1_S_S   wf:hasTransferabilityCoefficient [ wf:numericValue 0.000 ; wf:hasUnit wf:UNITLESS ] .
+wf:ASM1_S_NO  wf:hasTransferabilityCoefficient [ wf:numericValue 0.000 ; wf:hasUnit wf:UNITLESS ] .
+wf:ASM1_S_NH  wf:hasTransferabilityCoefficient [ wf:numericValue 0.000 ; wf:hasUnit wf:UNITLESS ] .
+wf:ASM1_S_ND  wf:hasTransferabilityCoefficient [ wf:numericValue 0.000 ; wf:hasUnit wf:UNITLESS ] .
+wf:ASM1_S_ALK wf:hasTransferabilityCoefficient [ wf:numericValue 0.000 ; wf:hasUnit wf:UNITLESS ] .
+wf:ASM1_X_I   wf:hasTransferabilityCoefficient [ wf:numericValue 0.000 ; wf:hasUnit wf:UNITLESS ] .
+wf:ASM1_X_S   wf:hasTransferabilityCoefficient [ wf:numericValue 0.000 ; wf:hasUnit wf:UNITLESS ] .
+wf:ASM1_X_BH  wf:hasTransferabilityCoefficient [ wf:numericValue 0.000 ; wf:hasUnit wf:UNITLESS ] .
+wf:ASM1_X_BA  wf:hasTransferabilityCoefficient [ wf:numericValue 0.000 ; wf:hasUnit wf:UNITLESS ] .
+wf:ASM1_X_P   wf:hasTransferabilityCoefficient [ wf:numericValue 0.000 ; wf:hasUnit wf:UNITLESS ] .
+wf:ASM1_X_ND  wf:hasTransferabilityCoefficient [ wf:numericValue 0.000 ; wf:hasUnit wf:UNITLESS ] .
+
 wf:ASM1_mu_H a wf:ParameterSymbol ;
     rdfs:label "mu_H"@en ;
     wf:hasUnit unit:PER-DAY .
@@ -472,7 +492,7 @@ wf:tank1_o2transfer a wf:MathematicalModel ;
     rdfs:label "Two-film oxygen transfer in tank 1"@en ;
     wf:conformsTo wf:TwoFilmTransfer ;
     wf:modelOfProcess wf:tank1_aeration ;
-    wf:appliesLawDirectly wf:twoFilm_oxygenTransfer ;
+    wf:appliesLawDirectly wf:twoFilm_transferRate ;
     wf:hasModelVariable wf:tank1_kLa, wf:tank1_aerationEnergy .
 
 ## A submodel that conforms to no family — typed only as a MathematicalModel.

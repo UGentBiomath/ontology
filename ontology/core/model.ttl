@@ -923,6 +923,24 @@ wf:hasSettleabilityCoefficient
     rdfs:label "has settleability coefficient"@en ;
     obo:IAO_0000115 "Has settleability coefficient relates a symbol declaration to the mobility, under a body force, of the component it stands for."@en .
 
+## The same shape again, one interface over. A vessel has one transfer
+## coefficient; what crosses its gas-liquid boundary at that coefficient is a
+## property of the component.
+
+wf:TransferabilityCoefficient
+    a owl:Class ;
+    rdfs:subClassOf qudt:QuantityValue ;
+    rdfs:label "Transferability coefficient"@en ;
+    obo:IAO_0000115 "A transferability coefficient is a quantity value that states what multiple of a vessel's gas-liquid transfer coefficient the component a symbol stands for crosses the interface at."@en ;
+    rdfs:comment "Dimensionless, and quoted against whichever gas the vessel's transfer coefficient is measured for — one for that gas, zero for a solute that does not leave the liquid. Zero is what lets a transfer term written over a generic component vanish by arithmetic in the thirteen places it does not apply."@en .
+
+wf:hasTransferabilityCoefficient
+    a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:domain wf:SymbolDeclaration ;
+    rdfs:range wf:TransferabilityCoefficient ;
+    rdfs:label "has transferability coefficient"@en ;
+    obo:IAO_0000115 "Has transferability coefficient relates a symbol declaration to the rate, relative to a vessel's transfer coefficient, at which the component it stands for crosses a gas-liquid interface."@en .
+
 ## ---------------------------------------------------------------------------
 ## 10. Ports and the interface between unit models
 ##

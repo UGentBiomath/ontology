@@ -455,6 +455,29 @@ differ from it by up to 6% at identical flows.
   limiter, the three interior regions share one right-hand side, and nothing says how ten layers
   of solubles ride through or how eight particulate concentrations come back out of one solids
   number. w22 is unclaimed again and blocked on it.
+- [The settler declares a settling velocity, not a settler](w25-takacs-settler-design.md) —
+  Takács is now **generic in the transported component**, like the CSTR: one balance carries every
+  component through the layers, the velocity reads a derived aggregate of the family's state
+  against a floor that is `f_ns` times the **feed's** solids, and how fast a component rides that
+  velocity is one dimensionless settleability per component — a mobility, not a mass fraction, so
+  a soluble carries zero and its settling term vanishes by arithmetic. That deletes both the
+  second soluble family and the rule that would have had to reconstruct eight particulates from
+  one solids number. The limiter is **two flux symbols and not one**: `wf:definedBy` is
+  functional, so a flux that changes definition across the feed partition cannot be one symbol —
+  thickening takes the minimum against the volume below unconditionally, clarification passes the
+  volume's own flux when the one below is at or under `X_t`. Each of the five regional balances
+  names which flux it releases and which it receives, and the feed volume is the seam. Bulk flow
+  derives from the family's own `Q_f`, `Q_u` and `A`, and is the *only* thing the partition
+  changes — gravity carries solids the same way in every region. Three corrections came out of
+  it: **`wf:aggregatesConservative` totals state symbols only**, or a generic family counts the
+  feed's solids into the volume's own; the **neighbour shapes walked through `wf:definedBy`**, so
+  the first balance to read a neighbour's derived quantity tripped them — under `next(S)` the
+  definition is evaluated one volume over and belongs to that volume's frame, so the walk crosses
+  `wf:definedBy` once and never again; and **five of the ten per-cell initial conditions were
+  fabricated**, now each component's share of the published profile. Decision 9 was withdrawn
+  against the reference implementation — the array runs surface to floor, the existing
+  depth-downward ordering fits, the feed sits at ordinal 5. Seven CQs added, each mutation-tested;
+  194 CQs, both gates green. [[w22-bsm1-plant-in-current-vocabulary]] unblocked.
 
 ## Not yet specified
 

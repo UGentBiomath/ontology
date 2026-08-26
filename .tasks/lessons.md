@@ -89,3 +89,24 @@ that forbids it. If the only evidence is that the example at hand doesn't do it,
 the design is resting on luck and should say so out loud. JD's instinct for
 "that sounds too convenient" has now been right twice; treat it as a prompt to
 go looking for the rule, not to re-defend the example.
+
+## Never restore with `git checkout` while work is uncommitted (2026-08-26)
+
+Mutation-testing w25's new CQs meant breaking the graph, running the gate, and
+putting the file back. The restore step was `git checkout -- <file>`, and the
+files being mutated held the entire session's uncommitted authoring. The first
+restore wiped it — the whole Takács rewrite and the settler's model instances,
+gone in the middle of a loop that then ran six more times against a reverted
+tree and reported nonsense.
+
+It was recoverable only because the edits had been made through scripted
+replacements whose text was in the session transcript, so replaying four
+commands rebuilt the files exactly. Had they been hand-typed into an editor
+they would have been gone.
+
+**Rule:** `git checkout --`, `git restore`, `git stash` and `git reset` are for
+reverting to a committed state, never for undoing a temporary edit. To undo a
+temporary edit, copy the file first and copy it back — and verify the restore
+(`diff -q`) before believing any result that followed it. Corollary: a
+mutation-test loop that reports every mutation as harmless is more likely a
+broken harness than seven weak tests.

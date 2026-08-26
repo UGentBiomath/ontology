@@ -3,7 +3,7 @@
 - **type:** `wayfinder:task`
 - **status:** open
 - **assignee:** _unclaimed_
-- **blocked by:** [[w25-takacs-settler-design]]
+- **blocked by:** —
 - **map:** [[map]]
 
 ## Question

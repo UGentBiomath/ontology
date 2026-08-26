@@ -614,8 +614,22 @@ wf:aggregatesConservative
     rdfs:domain wf:DerivedSymbol ;
     rdfs:range wf:Conservative ;
     rdfs:label "aggregates conservative"@en ;
-    obo:IAO_0000115 "Aggregates conservative relates a derived symbol to the conservative it totals over the model family's state symbols."@en ;
-    rdfs:comment "The whole content of a symbol like X_TSS: its value is each state symbol's composition coefficient for that conservative times that symbol's own value, summed. State symbols and not every symbol, so a family that also carries the same conservative as a supplied inlet quantity totals what is in the control volume rather than that plus what is arriving."@en .
+    obo:IAO_0000115 "Aggregates conservative relates a derived symbol to the conservative it totals."@en ;
+    rdfs:comment "The whole content of a symbol like X_TSS: its value is each summand's composition coefficient for that conservative times that summand's own value, added up. What is summed over is the family's state symbols unless wf:aggregatesOver names one symbol instead."@en .
+
+## A family generic in the transported component carries one symbol for many
+## numbers, so which symbol is totalled has to be said: a settler's solids are
+## a total over the layer's own concentration, and the solids arriving at it are
+## a total over the feed's, and both are grams of suspended solids per cubic
+## metre in the same family.
+
+wf:aggregatesOver
+    a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:domain wf:DerivedSymbol ;
+    rdfs:range wf:SymbolDeclaration ;
+    rdfs:label "aggregates over"@en ;
+    obo:IAO_0000115 "Aggregates over relates a derived symbol totalling a conservative to the one symbol, across the components it stands for, whose values are summed."@en ;
+    rdfs:comment "Absent, the sum runs over the family's state symbols, which is what a family with one symbol per component means by a total."@en .
 
 ## Defined, not asserted: it falls out of a value's own symbol and parameter
 ## set once both are typed, and works only because wf:StateSymbol and
@@ -940,6 +954,17 @@ wf:hasTransferabilityCoefficient
     rdfs:range wf:TransferabilityCoefficient ;
     rdfs:label "has transferability coefficient"@en ;
     obo:IAO_0000115 "Has transferability coefficient relates a symbol declaration to the rate, relative to a vessel's transfer coefficient, at which the component it stands for crosses a gas-liquid interface."@en .
+
+## Which of these a family's generic multiplier is filled from. A family
+## declares one symbol standing for every component's mobility; a component
+## carries one number saying what its own is. Without this the two are two
+## unrelated facts, and the number never reaches the equation that needs it.
+
+wf:filledByCoefficient
+    a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:domain wf:ParameterSymbol ;
+    rdfs:label "filled by coefficient"@en ;
+    obo:IAO_0000115 "Filled by coefficient relates a parameter symbol standing for a per-component multiplier to the kind of coefficient a component carries to supply it."@en .
 
 ## ---------------------------------------------------------------------------
 ## 10. Ports and the interface between unit models

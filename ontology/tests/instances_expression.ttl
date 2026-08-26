@@ -87,7 +87,8 @@ wf:TFT_C_sat a wf:ParameterSymbol ;
 wf:TFT_f_t a wf:ParameterSymbol ;
     rdfs:label "f_t"@en ;
     obo:IAO_0000115 "f_t is the parameter symbol of the two-film transfer family standing for the multiple of the vessel's transfer coefficient at which the transferred component crosses the interface."@en ;
-    wf:hasUnit wf:UNITLESS .
+    wf:hasUnit wf:UNITLESS ;
+    wf:filledByCoefficient wf:TransferabilityCoefficient .
 
 ## Takács carries every component through its layers, so its state is a generic
 ## transported component's concentration the way the CSTR's is. Two things its
@@ -130,12 +131,18 @@ wf:Takacs_f_ns a wf:ParameterSymbol ;
 wf:Takacs_f_s a wf:ParameterSymbol ;
     rdfs:label "f_s"@en ;
     obo:IAO_0000115 "f_s is the parameter symbol of Takács 1991 standing for the multiple of the suspension's settling velocity at which the transported component travels."@en ;
-    wf:hasUnit wf:UNITLESS .
+    wf:hasUnit wf:UNITLESS ;
+    wf:filledByCoefficient wf:SettleabilityCoefficient .
 
-wf:Takacs_X_f a wf:ParameterSymbol ;
+## The solids arriving, totalled over the feed rather than over the layer: the
+## velocity's floor is a share of what comes in, and a layer that counted its
+## own contents into it would settle against itself.
+wf:Takacs_X_f a wf:DerivedSymbol ;
     rdfs:label "X_f"@en ;
-    obo:IAO_0000115 "X_f is the parameter symbol of Takács 1991 standing for the suspended solids concentration of the stream entering the settler."@en ;
-    wf:hasUnit wf:GM-TSS-PER-M3 .
+    obo:IAO_0000115 "X_f is the derived symbol of Takács 1991 standing for the suspended solids concentration of the stream entering the settler."@en ;
+    wf:hasUnit wf:GM-TSS-PER-M3 ;
+    wf:aggregatesConservative wf:TSS ;
+    wf:aggregatesOver wf:Takacs_C_f .
 
 wf:Takacs_C_f a wf:ParameterSymbol ;
     rdfs:label "C_f"@en ;
@@ -316,7 +323,8 @@ wf:Takacs_X_TSS a wf:DerivedSymbol ;
     rdfs:label "X_TSS"@en ;
     obo:IAO_0000115 "X_TSS is the derived symbol of Takács 1991 standing for the total suspended solids held in one control volume."@en ;
     wf:hasUnit wf:GM-TSS-PER-M3 ;
-    wf:aggregatesConservative wf:TSS .
+    wf:aggregatesConservative wf:TSS ;
+    wf:aggregatesOver wf:Takacs_C .
 
 wf:Takacs_v_s a wf:DerivedSymbol ;
     rdfs:label "v_s"@en ;

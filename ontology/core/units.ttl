@@ -190,6 +190,12 @@ wf:ChargePerNitrogenRatio a qudt:QuantityKind ;
     rdfs:label "Charge per nitrogen ratio"@en ;
     obo:IAO_0000115 "Charge per nitrogen ratio is a mole fraction that relates an amount of ionic charge to a reference amount of nitrogen."@en .
 
+wf:ChargePerCODRatio a qudt:QuantityKind ;
+    wf:broaderKind quantitykind:MoleFraction ;
+    qudt:hasDimensionVector qkdv:A0E0L0I0M0H0T0D1 ;
+    rdfs:label "Charge per COD ratio"@en ;
+    obo:IAO_0000115 "Charge per COD ratio is a mole fraction that relates an amount of ionic charge to a reference amount of chemical oxygen demand."@en .
+
 wf:ChargePerChargeRatio a qudt:QuantityKind ;
     wf:broaderKind quantitykind:MoleFraction ;
     qudt:hasDimensionVector qkdv:A0E0L0I0M0H0T0D1 ;
@@ -244,6 +250,14 @@ wf:MOL-CHG-PER-GM-N a qudt:Unit ;
     qudt:hasQuantityKind wf:ChargePerNitrogenRatio ;
     obo:IAO_0000115 "Mole charge per gram N is the unit that expresses a charge per nitrogen ratio as moles of ionic charge per gram of nitrogen."@en .
 
+wf:MOL-CHG-PER-GM-COD a qudt:Unit ;
+    rdfs:label "Mole charge per Gram COD"@en ;
+    qudt:symbol "mol CHG/g COD" ;
+    qudt:conversionMultiplier 1.0 ;
+    qudt:hasDimensionVector qkdv:A0E0L0I0M0H0T0D1 ;
+    qudt:hasQuantityKind wf:ChargePerCODRatio ;
+    obo:IAO_0000115 "Mole charge per gram COD is the unit that expresses a charge per COD ratio as moles of ionic charge per gram of chemical oxygen demand."@en .
+
 wf:MOL-CHG-PER-MOL-CHG a qudt:Unit ;
     rdfs:label "Mole charge per Mole charge"@en ;
     qudt:symbol "mol CHG/mol CHG" ;
@@ -294,9 +308,8 @@ wf:ChargeConcentration a qudt:QuantityKind ;
     rdfs:label "Charge concentration"@en ;
     obo:IAO_0000115 "Charge concentration is an amount of substance per unit volume that states an amount of ionic charge per unit volume of a water matrix."@en .
 
-## QUDT has no kind for a mass gained or lost per unit volume per unit time, so
-## this terminates at no external parent. Substance-neutral, and the parent of
-## the substance-qualified rates below.
+## A mass gained or lost per unit volume per unit time. Substance-neutral, and
+## the parent of the substance-qualified rates below.
 
 wf:VolumetricConversionRate a qudt:QuantityKind ;
     wf:broaderKind quantitykind:MassConcentrationRateOfChange ;
@@ -314,6 +327,21 @@ wf:CODConversionRate a qudt:QuantityKind ;
     qudt:hasDimensionVector qkdv:A0E0L-3I0M1H0T-1D0 ;
     rdfs:label "COD conversion rate"@en ;
     obo:IAO_0000115 "COD conversion rate is a mass density rate that states an amount of chemical oxygen demand gained or lost per unit volume of a water matrix per unit time."@en .
+
+wf:NitrogenConversionRate a qudt:QuantityKind ;
+    wf:broaderKind wf:VolumetricConversionRate ;
+    qudt:hasDimensionVector qkdv:A0E0L-3I0M1H0T-1D0 ;
+    rdfs:label "Nitrogen conversion rate"@en ;
+    obo:IAO_0000115 "Nitrogen conversion rate is a mass density rate that states an amount of nitrogen gained or lost per unit volume of a water matrix per unit time."@en .
+
+## A rate constant read per unit of the biomass carrying out the reaction and
+## per unit of the substrate it acts on: ASM1's ammonification constant is the
+## case. QUDT has no kind at this dimension, so it names no external parent.
+
+wf:InverseCODConcentrationRate a qudt:QuantityKind ;
+    qudt:hasDimensionVector qkdv:A0E0L3I0M-1H0T-1D0 ;
+    rdfs:label "Inverse COD concentration rate"@en ;
+    obo:IAO_0000115 "Inverse COD concentration rate is a quantity kind that states a volume of water matrix per unit amount of chemical oxygen demand per unit time."@en .
 
 ## Substance as a ninth axis
 ##
@@ -362,6 +390,10 @@ wf:TSSConcentration      wf:qualifiedBySubstance [ wf:forConservative wf:TSS ; w
 wf:ChargeConcentration   wf:qualifiedBySubstance [ wf:forConservative wf:Charge ; wf:substanceExponent 1 ] .
 wf:CODConversionRate     wf:qualifiedBySubstance [ wf:forConservative wf:COD ; wf:substanceExponent 1 ] .
 wf:InverseTSSConcentration wf:qualifiedBySubstance [ wf:forConservative wf:TSS ; wf:substanceExponent -1 ] .
+wf:NitrogenConversionRate wf:qualifiedBySubstance [ wf:forConservative wf:TotalNitrogen ; wf:substanceExponent 1 ] .
+wf:InverseCODConcentrationRate wf:qualifiedBySubstance [ wf:forConservative wf:COD ; wf:substanceExponent -1 ] .
+wf:ChargePerCODRatio     wf:qualifiedBySubstance [ wf:forConservative wf:Charge ; wf:substanceExponent 1 ] ,
+                                                 [ wf:forConservative wf:COD ; wf:substanceExponent -1 ] .
 
 wf:InverseTSSConcentration a qudt:QuantityKind ;
     wf:broaderKind quantitykind:SpecificVolume ;
@@ -410,6 +442,22 @@ wf:GM-COD-PER-M3-DAY a qudt:Unit ;
     qudt:hasDimensionVector qkdv:A0E0L-3I0M1H0T-1D0 ;
     qudt:hasQuantityKind wf:CODConversionRate ;
     obo:IAO_0000115 "Gram COD per cubic metre per day is the unit that expresses a COD conversion rate as grams of chemical oxygen demand gained or lost per cubic metre in one day."@en .
+
+wf:GM-N-PER-M3-DAY a qudt:Unit ;
+    rdfs:label "Gram N per Cubic Metre per Day"@en ;
+    qudt:symbol "g N/m3/d" ;
+    qudt:conversionMultiplier 1.1574074074074074e-8 ;
+    qudt:hasDimensionVector qkdv:A0E0L-3I0M1H0T-1D0 ;
+    qudt:hasQuantityKind wf:NitrogenConversionRate ;
+    obo:IAO_0000115 "Gram N per cubic metre per day is the unit that expresses a nitrogen conversion rate as grams of nitrogen gained or lost per cubic metre in one day."@en .
+
+wf:M3-PER-GM-COD-DAY a qudt:Unit ;
+    rdfs:label "Cubic Metre per Gram COD per Day"@en ;
+    qudt:symbol "m3/g COD/d" ;
+    qudt:conversionMultiplier 0.011574074074074073 ;
+    qudt:hasDimensionVector qkdv:A0E0L3I0M-1H0T-1D0 ;
+    qudt:hasQuantityKind wf:InverseCODConcentrationRate ;
+    obo:IAO_0000115 "Cubic metre per gram COD per day is the unit that expresses an inverse COD concentration rate as cubic metres of water matrix per gram of chemical oxygen demand in one day."@en .
 
 wf:M3-PER-GM-TSS a qudt:Unit ;
     rdfs:label "Cubic Metre per Gram TSS"@en ;

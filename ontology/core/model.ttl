@@ -614,8 +614,8 @@ wf:aggregatesConservative
     rdfs:domain wf:DerivedSymbol ;
     rdfs:range wf:Conservative ;
     rdfs:label "aggregates conservative"@en ;
-    obo:IAO_0000115 "Aggregates conservative relates a derived symbol to the conservative it totals over the model family's other symbols."@en ;
-    rdfs:comment "The whole content of a symbol like X_TSS: its value is each symbol's composition coefficient for that conservative times that symbol's own value, summed."@en .
+    obo:IAO_0000115 "Aggregates conservative relates a derived symbol to the conservative it totals over the model family's state symbols."@en ;
+    rdfs:comment "The whole content of a symbol like X_TSS: its value is each state symbol's composition coefficient for that conservative times that symbol's own value, summed. State symbols and not every symbol, so a family that also carries the same conservative as a supplied inlet quantity totals what is in the control volume rather than that plus what is arriving."@en .
 
 ## Defined, not asserted: it falls out of a value's own symbol and parameter
 ## set once both are typed, and works only because wf:StateSymbol and
@@ -905,6 +905,24 @@ wf:forConservative
     rdfs:label "for conservative"@en ;
     rdfs:comment "Relates a composition coefficient to the conservative it quantifies."@en .
 
+## A component's mobility under a body force. Its sibling above says what a unit
+## amount of a symbol is made of; this says how it travels when a field acts on
+## the suspension carrying it.
+
+wf:SettleabilityCoefficient
+    a owl:Class ;
+    rdfs:subClassOf qudt:QuantityValue ;
+    rdfs:label "Settleability coefficient"@en ;
+    obo:IAO_0000115 "A settleability coefficient is a quantity value that states what multiple of a field-driven separation's characteristic velocity the component a symbol stands for travels at."@en ;
+    rdfs:comment "Dimensionless, and a multiplier on a velocity rather than a fraction of mass — which is what tells it apart from a composition coefficient of the same shape. Zero for anything dissolved, so a balance generic in the transported component loses its separation term by arithmetic rather than by a rule about which components to skip. A negative value states that the component travels against the field, the case a flotation model is written for; nothing in this ontology yet supplies a velocity law that a negative one would be meaningful under."@en .
+
+wf:hasSettleabilityCoefficient
+    a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:domain wf:SymbolDeclaration ;
+    rdfs:range wf:SettleabilityCoefficient ;
+    rdfs:label "has settleability coefficient"@en ;
+    obo:IAO_0000115 "Has settleability coefficient relates a symbol declaration to the mobility, under a body force, of the component it stands for."@en .
+
 ## ---------------------------------------------------------------------------
 ## 10. Ports and the interface between unit models
 ##
@@ -963,6 +981,14 @@ wf:portVariable
     rdfs:range wf:ModelVariable ;
     rdfs:label "port variable"@en ;
     rdfs:comment "Relates a port to one of the model variables it exposes. Parthood, so a port's variables are also variables of the model the port belongs to."@en .
+
+wf:drawsFromCellRegion
+    a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:domain wf:ModelOutletPort ;
+    rdfs:range wf:CellRegion ;
+    rdfs:label "draws from cell region"@en ;
+    obo:IAO_0000115 "Draws from cell region relates a model outlet port to the part of its model's cell partition whose values it exposes."@en ;
+    rdfs:comment "A model resolving control volumes holds one value of each state per volume, and an outlet takes its stream from one of them. A lumped model carries nothing here, having one volume to draw from. Inlet ports carry nothing either: wf:feedCellOrdinal already fixes where the inflow lands."@en .
 
 wf:ModelInterface
     a owl:Class ;

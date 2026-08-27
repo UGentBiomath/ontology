@@ -608,7 +608,8 @@ wf:bsm1_r5_biokinetics a wf:MathematicalModel ;
     rdfs:label "ASM1 in reactor 5"@en ;
     wf:conformsTo wf:ASM1 ;
     wf:modelOfProcess wf:bsm1_r5_conversion ;
-    wf:appliesLawDirectly wf:monod_heterotrophicGrowth .
+    wf:appliesLawDirectly wf:monod_heterotrophicGrowth ;
+    wf:hasModelVariable wf:bsm1_r5_S_O .
 
 wf:bsm1_r5_Q a wf:ModelVariable ; rdfs:label "Q (reactor 5)"@en ;
     wf:declaredAs wf:CSTR_Q .
@@ -622,12 +623,12 @@ wf:bsm1_r5_aeration a wf:MathematicalModel ;
     wf:conformsTo wf:TwoFilmTransfer ;
     wf:modelOfProcess wf:bsm1_r5_transfer ;
     wf:appliesLawDirectly wf:twoFilm_transferRate ;
-    wf:hasModelVariable wf:bsm1_r5_S_O, wf:bsm1_r5_kLa .
+    wf:hasModelVariable wf:bsm1_r5_kLa .
 
 wf:bsm1_r2_S_NO a wf:ModelVariable ; rdfs:label "S_NO (reactor 2)"@en ;
     wf:declaredAs wf:ASM1_S_NO .
 wf:bsm1_r5_S_O a wf:ModelVariable ; rdfs:label "S_O (reactor 5)"@en ;
-    wf:declaredAs wf:TFT_C .
+    wf:declaredAs wf:ASM1_S_O .
 wf:bsm1_r5_kLa a wf:ModelVariable ; rdfs:label "kLa (reactor 5)"@en ;
     wf:declaredAs wf:TFT_kLa .
 
@@ -791,10 +792,11 @@ wf:bsm1_underflowSplitter_Qwastage a wf:ModelVariable ; wf:declaredAs wf:DRW_Q_b
 wf:bsm1_underflowSplitter_Cwastage a wf:ModelVariable ; wf:declaredAs wf:DRW_C_b ; rdfs:label "C of the wastage"@en .
 
 ## The controllers. The oxygen loop reads a state variable of reactor 5's
-## transfer model and writes that model's transfer coefficient; the nitrate
-## loop reads a state variable of reactor 2's biokinetic model and writes the
-## branch flow of reactor 5's splitter, three units away. Neither target is
-## exposed at a port, and neither model gained one.
+## biokinetic model and writes the transfer coefficient of that reactor's
+## aeration model; the nitrate loop reads a state variable of reactor 2's
+## biokinetic model and writes the branch flow of reactor 5's splitter, three
+## units away. Neither target is exposed at a port, and neither model gained
+## one.
 wf:bsm1_oxygenController_model a wf:MathematicalModel ;
     rdfs:label "Reactor 5 dissolved-oxygen controller model"@en ;
     wf:conformsTo wf:DissolvedOxygenPIController ;

@@ -38,13 +38,13 @@ minutes, and a 14-day dynamic run to under a minute.
 
 ### What to decide
 
-- **The declared solver has to change, and that is a statement in the graph.** `scipy`'s LSODA
-  wrapper accepts a bandwidth and not a sparsity pattern; BDF and Radau accept `jac_sparsity`.
-  BSM1's configurations declare `wf:lsoda` and the provider roster offers it, so taking the 9x
-  means the run configuration names a different solver. The benchmark mandates results within
-  tolerance rather than a method, so this is allowed — but it is the graph saying something new
-  about how the plant is integrated, and the fixed-point comparison is the check that it still
-  lands in the same place.
+- **The declared solver is now BDF, and on its own it is slower.** `scipy`'s LSODA wrapper accepts
+  a bandwidth and not a sparsity pattern; BDF and Radau accept `jac_sparsity`, so all eight
+  configurations name `wf:bdf` and both roster and ontology offer it. Measured over a tenth of a
+  day on the open-loop plant: BDF 24.0 s over 233 steps, LSODA 16.9 s over 331 — projecting to
+  about 400 minutes for the protocol's 100 days against LSODA's 280. Fewer, more expensive steps.
+  **The switch buys nothing until the sparsity pattern is passed**; it is what makes passing it
+  possible. Nothing regressed: both gates are green and the fixed-point comparison is unchanged.
 - **Where the sparsity pattern comes from.** `build` already knows which slots each derivative
   reaches; the pattern is that reachability projected onto the state vector, so it can be computed
   from the algebra rather than probed numerically at runtime.

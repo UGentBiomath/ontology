@@ -7,6 +7,7 @@ PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
 # closure supplies.
 SELECT DISTINCT ?stream WHERE {
   ?stream wf:hasTargetPort ?port .
-  ?unit wf:hasPort ?port .
+  ?unit a wf:Mixer ;
+        wf:hasPort ?port .
   ?unit ( wf:hasPort / ^wf:hasSourcePort / wf:hasTargetPort / ^wf:hasPort )* wf:bsm1_intMixer .
 }

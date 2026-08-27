@@ -10,12 +10,13 @@
 
 ## Test instances for domain/control.ttl.
 ##
-## BSM1's closed loop, both controllers, with the benchmark's own tuning
-## (data/bsm1/parameters.json): dissolved oxygen in reactor 5 setting the
-## transfer coefficient there, and nitrate nitrogen in reactor 2 setting the
-## internal recycle flow reactor 5's splitter draws. Alongside them, an on/off
-## aeration switch carrying the band and dwell that stop it chattering, and a
-## three-source supply ranked by preference.
+## The two continuous PI families a plant closes its loops with — one setting a
+## transfer coefficient from a dissolved-oxygen reading, one setting a flow
+## from a nitrate reading — and, on a tank of its own, the on/off switch that
+## carries the band and dwell keeping a blower from chattering. A three-source
+## supply ranked by preference closes the file.
+##
+## The plant these families are exercised on is ontology/examples/bsm1-plant.ttl.
 
 ## ---------------------------------------------------------------------------
 ## 1. The dissolved-oxygen family
@@ -330,7 +331,7 @@ wf:nopi_windupError a wf:Expression ;
     wf:rightOperand wf:NOPI_u_raw .
 
 ## ---------------------------------------------------------------------------
-## 3. The instruments and the equipment
+## 3. A tank with an on/off blower
 ##
 ## A sensor observes a quantity kind and an actuator sets one, and each is part
 ## of the unit it acts in. Nothing states which unit a controller acts on: the
@@ -341,78 +342,48 @@ wf:nopi_windupError a wf:Expression ;
 ## controller's output variable rather than by an identity between them.
 ## ---------------------------------------------------------------------------
 
-wf:bsm1_r5_oxygenProbe a wf:OpticalSensor ;
-    rdfs:label "Reactor 5 dissolved-oxygen probe"@en ;
+wf:demo_aerationTank a wf:AerationBasin ;
+    rdfs:label "Switched aeration tank"@en ;
+    wf:hasFunction wf:demo_aerationTank_organicsRemoval ;
+    wf:isModeledBy wf:demo_aerationTank_model .
+
+wf:demo_aerationTank_organicsRemoval a wf:OrganicsRemovalFunction ;
+    rdfs:label "Organics removal of the switched aeration tank"@en ;
+    obo:BFO_0000054 wf:demo_aerationTank_conversion, wf:demo_aerationTank_transfer .
+
+wf:demo_aerationTank_conversion a wf:BiologicalConversionProcess ;
+    rdfs:label "Biological conversion in the switched aeration tank"@en .
+wf:demo_aerationTank_transfer a wf:GasLiquidTransferProcess ;
+    rdfs:label "Oxygen transfer in the switched aeration tank"@en .
+wf:demo_aerationSwitch_regulating a wf:HydraulicTransportProcess ;
+    rdfs:label "Regulation of the switched air supply"@en .
+
+wf:demo_oxygenProbe a wf:ElectrochemicalSensor ;
+    rdfs:label "Switched tank dissolved-oxygen probe"@en ;
     sosa:observes wf:DissolvedOxygenConcentration ;
-    wf:partOf wf:bsm1_r5 .
+    wf:partOf wf:demo_aerationTank .
 
-wf:bsm1_r5_blower a wf:Actuator ;
-    rdfs:label "Reactor 5 blower"@en ;
+wf:demo_blower a wf:Actuator ;
+    rdfs:label "Switched tank blower"@en ;
     wf:sets quantitykind:VolumeFlowRate ;
-    wf:partOf wf:bsm1_r5 .
+    wf:partOf wf:demo_aerationTank .
 
-wf:bsm1_r2_nitrateProbe a wf:OpticalSensor ;
-    rdfs:label "Reactor 2 nitrate probe"@en ;
-    sosa:observes wf:NitrateNitrogenConcentration ;
-    wf:partOf wf:bsm1_r2 .
+wf:demo_aerationSwitch a wf:Controller ;
+    rdfs:label "On/off aeration switch"@en ;
+    wf:hasFunction wf:demo_aerationControlFunction ;
+    wf:partOf wf:demo_aerationTank ;
+    wf:readsSensor wf:demo_oxygenProbe ;
+    wf:drivesActuator wf:demo_blower .
 
-wf:bsm1_recyclePump a wf:Actuator ;
-    rdfs:label "Internal recycle pump"@en ;
-    wf:sets quantitykind:VolumeFlowRate ;
-    wf:partOf wf:bsm1_r5Splitter .
-
-wf:bsm1_r3_blower a wf:Actuator ;
-    rdfs:label "Reactor 3 blower"@en ;
-    wf:sets quantitykind:VolumeFlowRate ;
-    wf:partOf wf:bsm1_r3 .
-
-wf:bsm1_r3_oxygenProbe a wf:ElectrochemicalSensor ;
-    rdfs:label "Reactor 3 dissolved-oxygen probe"@en ;
-    sosa:observes wf:DissolvedOxygenConcentration ;
-    wf:partOf wf:bsm1_r3 .
+wf:demo_aerationControlFunction a wf:ControlFunction ;
+    rdfs:label "Aeration control function of the switched tank"@en ;
+    obo:BFO_0000054 wf:demo_aerationSwitch_regulating .
 
 ## ---------------------------------------------------------------------------
-## 4. The controllers
-## ---------------------------------------------------------------------------
-
-wf:bsm1_oxygenController a wf:Controller ;
-    rdfs:label "Reactor 5 dissolved-oxygen controller"@en ;
-    wf:hasFunction wf:bsm1_oxygenControlFunction ;
-    wf:partOf wf:bsm1_r5 ;
-    wf:readsSensor wf:bsm1_r5_oxygenProbe ;
-    wf:drivesActuator wf:bsm1_r5_blower .
-
-wf:bsm1_oxygenControlFunction a wf:ControlFunction ;
-    rdfs:label "Dissolved-oxygen control function of reactor 5"@en .
-
-wf:bsm1_nitrateController a wf:Controller ;
-    rdfs:label "Reactor 2 nitrate controller"@en ;
-    wf:hasFunction wf:bsm1_nitrateControlFunction ;
-    wf:partOf wf:bsm1_r5Splitter ;
-    wf:readsSensor wf:bsm1_r2_nitrateProbe ;
-    wf:drivesActuator wf:bsm1_recyclePump .
-
-wf:bsm1_nitrateControlFunction a wf:ControlFunction ;
-    rdfs:label "Nitrate control function of the internal recycle"@en .
-
-wf:bsm1_r3_aerationSwitch a wf:Controller ;
-    rdfs:label "Reactor 3 on/off aeration switch"@en ;
-    wf:hasFunction wf:bsm1_r3_aerationControlFunction ;
-    wf:partOf wf:bsm1_r3 ;
-    wf:readsSensor wf:bsm1_r3_oxygenProbe ;
-    wf:drivesActuator wf:bsm1_r3_blower .
-
-wf:bsm1_r3_aerationControlFunction a wf:ControlFunction ;
-    rdfs:label "Aeration control function of reactor 3"@en .
-
-## ---------------------------------------------------------------------------
-## 5. What the controllers read and write
+## 4. What the switch reads and writes
 ##
-## The oxygen loop reads a state variable of reactor 5's transfer model and
-## writes that model's transfer coefficient; the nitrate loop reads a state
-## variable of reactor 2's biokinetic model and writes the branch flow of
-## reactor 5's splitter, three units away. Neither target is exposed at a port,
-## and neither model gained one.
+## The nitrate family's controlled variable is a state of ASM1, so the symbol
+## it reads is declared here rather than in the biokinetic module.
 ## ---------------------------------------------------------------------------
 
 wf:ASM1 wf:declaresSymbol wf:ASM1_S_NO .
@@ -422,142 +393,23 @@ wf:ASM1_S_NO a wf:StateSymbol ;
     obo:IAO_0000115 "S_NO is the state symbol of ASM1 standing for the nitrate and nitrite nitrogen concentration of a water matrix."@en ;
     wf:hasUnit wf:GM-N-PER-M3 .
 
-wf:bsm1_r5_aeration a wf:MathematicalModel ;
-    rdfs:label "Two-film oxygen transfer in reactor 5"@en ;
-    wf:conformsTo wf:TwoFilmTransfer ;
-    wf:modelOf wf:bsm1_r5 ;
-    wf:hasModelVariable wf:bsm1_r5_S_O, wf:bsm1_r5_kLa .
+wf:demo_aerationTank_model a wf:MathematicalModel ;
+    rdfs:label "Switched aeration tank unit model"@en ;
+    wf:modelOf wf:demo_aerationTank ;
+    wf:hasAspectModel wf:demo_aeration .
 
-wf:bsm1_r5_S_O a wf:ModelVariable ; rdfs:label "S_O (reactor 5)"@en ;
-    wf:declaredAs wf:TFT_C .
-wf:bsm1_r5_kLa a wf:ModelVariable ; rdfs:label "kLa (reactor 5)"@en ;
+wf:demo_aeration a wf:MathematicalModel ;
+    rdfs:label "Two-film oxygen transfer in the switched aeration tank"@en ;
+    wf:conformsTo wf:TwoFilmTransfer ;
+    wf:modelOfProcess wf:demo_aerationTank_transfer ;
+    wf:appliesLawDirectly wf:twoFilm_transferRate ;
+    wf:hasModelVariable wf:demo_kLa .
+
+wf:demo_kLa a wf:ModelVariable ; rdfs:label "kLa (switched tank)"@en ;
     wf:declaredAs wf:TFT_kLa .
 
-wf:bsm1_r3_aeration a wf:MathematicalModel ;
-    rdfs:label "Two-film oxygen transfer in reactor 3"@en ;
-    wf:conformsTo wf:TwoFilmTransfer ;
-    wf:modelOf wf:bsm1_r3 ;
-    wf:hasModelVariable wf:bsm1_r3_kLa .
-
-wf:bsm1_r3_kLa a wf:ModelVariable ; rdfs:label "kLa (reactor 3)"@en ;
-    wf:declaredAs wf:TFT_kLa .
-
-wf:bsm1_r2_biokinetics a wf:MathematicalModel ;
-    rdfs:label "ASM1 in reactor 2"@en ;
-    wf:conformsTo wf:ASM1 ;
-    wf:modelOf wf:bsm1_r2 ;
-    wf:hasModelVariable wf:bsm1_r2_S_NO .
-
-wf:bsm1_r2_S_NO a wf:ModelVariable ; rdfs:label "S_NO (reactor 2)"@en ;
-    wf:declaredAs wf:ASM1_S_NO .
-
-wf:bsm1_oxygenController_model a wf:MathematicalModel ;
-    rdfs:label "Reactor 5 dissolved-oxygen controller model"@en ;
-    wf:conformsTo wf:DissolvedOxygenPIController ;
-    wf:modelOf wf:bsm1_oxygenController ;
-    wf:appliesLawDirectly wf:dopi_saturated ;
-    wf:hasModelVariable wf:bsm1_o2_y, wf:bsm1_o2_sp, wf:bsm1_o2_e, wf:bsm1_o2_K,
-                        wf:bsm1_o2_eref, wf:bsm1_o2_Ti, wf:bsm1_o2_Tt, wf:bsm1_o2_I,
-                        wf:bsm1_o2_uraw, wf:bsm1_o2_umin, wf:bsm1_o2_umax, wf:bsm1_o2_u .
-
-wf:bsm1_o2_y a wf:ModelVariable ; rdfs:label "y of the oxygen controller"@en ;
-    wf:declaredAs wf:DOPI_y ;
-    wf:readsVariable wf:bsm1_r5_S_O .
-wf:bsm1_o2_sp a wf:ModelVariable ; wf:declaredAs wf:DOPI_sp ; rdfs:label "y_sp of the oxygen controller"@en .
-wf:bsm1_o2_e a wf:ModelVariable ; wf:declaredAs wf:DOPI_e ; rdfs:label "e of the oxygen controller"@en .
-wf:bsm1_o2_K a wf:ModelVariable ; wf:declaredAs wf:DOPI_K ; rdfs:label "K of the oxygen controller"@en .
-wf:bsm1_o2_eref a wf:ModelVariable ; wf:declaredAs wf:DOPI_e_ref ; rdfs:label "e_ref of the oxygen controller"@en .
-wf:bsm1_o2_Ti a wf:ModelVariable ; wf:declaredAs wf:DOPI_Ti ; rdfs:label "T_i of the oxygen controller"@en .
-wf:bsm1_o2_Tt a wf:ModelVariable ; wf:declaredAs wf:DOPI_Tt ; rdfs:label "T_t of the oxygen controller"@en .
-wf:bsm1_o2_I a wf:ModelVariable ; wf:declaredAs wf:DOPI_I ; rdfs:label "I of the oxygen controller"@en .
-wf:bsm1_o2_uraw a wf:ModelVariable ; wf:declaredAs wf:DOPI_u_raw ; rdfs:label "u_raw of the oxygen controller"@en .
-wf:bsm1_o2_umin a wf:ModelVariable ; wf:declaredAs wf:DOPI_u_min ; rdfs:label "u_min of the oxygen controller"@en .
-wf:bsm1_o2_umax a wf:ModelVariable ; wf:declaredAs wf:DOPI_u_max ; rdfs:label "u_max of the oxygen controller"@en .
-wf:bsm1_o2_u a wf:ModelVariable ; rdfs:label "u of the oxygen controller"@en ;
-    wf:declaredAs wf:DOPI_u ;
-    wf:writesVariable wf:bsm1_r5_kLa .
-
-wf:bsm1_nitrateController_model a wf:MathematicalModel ;
-    rdfs:label "Reactor 2 nitrate controller model"@en ;
-    wf:conformsTo wf:NitratePIController ;
-    wf:modelOf wf:bsm1_nitrateController ;
-    wf:appliesLawDirectly wf:nopi_saturated ;
-    wf:hasModelVariable wf:bsm1_no_y, wf:bsm1_no_sp, wf:bsm1_no_e, wf:bsm1_no_K,
-                        wf:bsm1_no_eref, wf:bsm1_no_Ti, wf:bsm1_no_Tt, wf:bsm1_no_I,
-                        wf:bsm1_no_uraw, wf:bsm1_no_umin, wf:bsm1_no_umax, wf:bsm1_no_u .
-
-wf:bsm1_no_y a wf:ModelVariable ; rdfs:label "y of the nitrate controller"@en ;
-    wf:declaredAs wf:NOPI_y ;
-    wf:readsVariable wf:bsm1_r2_S_NO .
-wf:bsm1_no_sp a wf:ModelVariable ; wf:declaredAs wf:NOPI_sp ; rdfs:label "y_sp of the nitrate controller"@en .
-wf:bsm1_no_e a wf:ModelVariable ; wf:declaredAs wf:NOPI_e ; rdfs:label "e of the nitrate controller"@en .
-wf:bsm1_no_K a wf:ModelVariable ; wf:declaredAs wf:NOPI_K ; rdfs:label "K of the nitrate controller"@en .
-wf:bsm1_no_eref a wf:ModelVariable ; wf:declaredAs wf:NOPI_e_ref ; rdfs:label "e_ref of the nitrate controller"@en .
-wf:bsm1_no_Ti a wf:ModelVariable ; wf:declaredAs wf:NOPI_Ti ; rdfs:label "T_i of the nitrate controller"@en .
-wf:bsm1_no_Tt a wf:ModelVariable ; wf:declaredAs wf:NOPI_Tt ; rdfs:label "T_t of the nitrate controller"@en .
-wf:bsm1_no_I a wf:ModelVariable ; wf:declaredAs wf:NOPI_I ; rdfs:label "I of the nitrate controller"@en .
-wf:bsm1_no_uraw a wf:ModelVariable ; wf:declaredAs wf:NOPI_u_raw ; rdfs:label "u_raw of the nitrate controller"@en .
-wf:bsm1_no_umin a wf:ModelVariable ; wf:declaredAs wf:NOPI_u_min ; rdfs:label "u_min of the nitrate controller"@en .
-wf:bsm1_no_umax a wf:ModelVariable ; wf:declaredAs wf:NOPI_u_max ; rdfs:label "u_max of the nitrate controller"@en .
-wf:bsm1_no_u a wf:ModelVariable ; rdfs:label "u of the nitrate controller"@en ;
-    wf:declaredAs wf:NOPI_u ;
-    wf:writesVariable wf:bsm1_r5Splitter_Qrecycle .
-
 ## ---------------------------------------------------------------------------
-## 6. The benchmark's tuning
-##
-## Instance tier, because a gain is a property of this installation and not of
-## the family. The oxygen loop's upper bound is 360 /d, which is what the
-## reference implementation used and what the published results were produced
-## with; the specification text gives 240.
-## ---------------------------------------------------------------------------
-
-wf:bsm1_oxygenController_parameters a wf:InstanceParameterSet ;
-    rdfs:label "Reactor 5 oxygen controller tuning"@en ;
-    wf:parameterSetFor wf:bsm1_oxygenController_model ;
-    wf:hasParameterValue wf:bsm1_o2_sp_value, wf:bsm1_o2_K_value, wf:bsm1_o2_eref_value,
-                         wf:bsm1_o2_Ti_value, wf:bsm1_o2_Tt_value,
-                         wf:bsm1_o2_umin_value, wf:bsm1_o2_umax_value .
-
-wf:bsm1_o2_sp_value a qudt:QuantityValue ; rdfs:label "S_O setpoint = 2 g/m3"@en ;
-    wf:forSymbol wf:DOPI_sp ; wf:numericValue 2.0 ; wf:hasUnit wf:GM-COD-PER-M3 .
-wf:bsm1_o2_K_value a qudt:QuantityValue ; rdfs:label "K = 25 /d"@en ;
-    wf:forSymbol wf:DOPI_K ; wf:numericValue 25.0 ; wf:hasUnit unit:PER-DAY .
-wf:bsm1_o2_eref_value a qudt:QuantityValue ; rdfs:label "e_ref = 1 g/m3"@en ;
-    wf:forSymbol wf:DOPI_e_ref ; wf:numericValue 1.0 ; wf:hasUnit wf:GM-COD-PER-M3 .
-wf:bsm1_o2_Ti_value a qudt:QuantityValue ; rdfs:label "T_i = 0.002 d"@en ;
-    wf:forSymbol wf:DOPI_Ti ; wf:numericValue 0.002 ; wf:hasUnit unit:DAY .
-wf:bsm1_o2_Tt_value a qudt:QuantityValue ; rdfs:label "T_t = 0.001 d"@en ;
-    wf:forSymbol wf:DOPI_Tt ; wf:numericValue 0.001 ; wf:hasUnit unit:DAY .
-wf:bsm1_o2_umin_value a qudt:QuantityValue ; rdfs:label "kLa_min = 0 /d"@en ;
-    wf:forSymbol wf:DOPI_u_min ; wf:numericValue 0.0 ; wf:hasUnit unit:PER-DAY .
-wf:bsm1_o2_umax_value a qudt:QuantityValue ; rdfs:label "kLa_max = 360 /d"@en ;
-    wf:forSymbol wf:DOPI_u_max ; wf:numericValue 360.0 ; wf:hasUnit unit:PER-DAY .
-
-wf:bsm1_nitrateController_parameters a wf:InstanceParameterSet ;
-    rdfs:label "Reactor 2 nitrate controller tuning"@en ;
-    wf:parameterSetFor wf:bsm1_nitrateController_model ;
-    wf:hasParameterValue wf:bsm1_no_sp_value, wf:bsm1_no_K_value, wf:bsm1_no_eref_value,
-                         wf:bsm1_no_Ti_value, wf:bsm1_no_Tt_value,
-                         wf:bsm1_no_umin_value, wf:bsm1_no_umax_value .
-
-wf:bsm1_no_sp_value a qudt:QuantityValue ; rdfs:label "S_NO setpoint = 1 g N/m3"@en ;
-    wf:forSymbol wf:NOPI_sp ; wf:numericValue 1.0 ; wf:hasUnit wf:GM-N-PER-M3 .
-wf:bsm1_no_K_value a qudt:QuantityValue ; rdfs:label "K = 10000 m3/d"@en ;
-    wf:forSymbol wf:NOPI_K ; wf:numericValue 10000.0 ; wf:hasUnit unit:M3-PER-DAY .
-wf:bsm1_no_eref_value a qudt:QuantityValue ; rdfs:label "e_ref = 1 g N/m3"@en ;
-    wf:forSymbol wf:NOPI_e_ref ; wf:numericValue 1.0 ; wf:hasUnit wf:GM-N-PER-M3 .
-wf:bsm1_no_Ti_value a qudt:QuantityValue ; rdfs:label "T_i = 0.025 d"@en ;
-    wf:forSymbol wf:NOPI_Ti ; wf:numericValue 0.025 ; wf:hasUnit unit:DAY .
-wf:bsm1_no_Tt_value a qudt:QuantityValue ; rdfs:label "T_t = 0.015 d"@en ;
-    wf:forSymbol wf:NOPI_Tt ; wf:numericValue 0.015 ; wf:hasUnit unit:DAY .
-wf:bsm1_no_umin_value a qudt:QuantityValue ; rdfs:label "Q_int,min = 0 m3/d"@en ;
-    wf:forSymbol wf:NOPI_u_min ; wf:numericValue 0.0 ; wf:hasUnit unit:M3-PER-DAY .
-wf:bsm1_no_umax_value a qudt:QuantityValue ; rdfs:label "Q_int,max = 92230 m3/d"@en ;
-    wf:forSymbol wf:NOPI_u_max ; wf:numericValue 92230.0 ; wf:hasUnit unit:M3-PER-DAY .
-
-## ---------------------------------------------------------------------------
-## 7. Switching, on the conditional core/expression.ttl already carries
+## 5. Switching, on the conditional core/expression.ttl already carries
 ##
 ## wf:aeration_onOffControl is "kLa = if S_O < S_O,setpoint then kLa_on else 0".
 ## The band and the dwell are what keep a blower from restarting every few
@@ -570,38 +422,38 @@ wf:bsm1_no_umax_value a qudt:QuantityValue ; rdfs:label "Q_int,max = 92230 m3/d"
 ## ---------------------------------------------------------------------------
 
 wf:aeration_onOffControl
-    wf:hysteresisBand wf:bsm1_r3_aerationBand ;
-    wf:minimumDwell wf:bsm1_r3_aerationDwell ;
+    wf:hysteresisBand wf:demo_aerationBand ;
+    wf:minimumDwell wf:demo_aerationDwell ;
     wf:initiallyHolds false .
 
-wf:bsm1_r3_aerationBand a qudt:QuantityValue ;
+wf:demo_aerationBand a qudt:QuantityValue ;
     rdfs:label "0.2 g/m3"@en ;
     wf:numericValue 0.2 ; wf:hasUnit wf:GM-COD-PER-M3 .
 
-wf:bsm1_r3_aerationDwell a qudt:QuantityValue ;
+wf:demo_aerationDwell a qudt:QuantityValue ;
     rdfs:label "10 min"@en ;
     wf:numericValue 10.0 ; wf:hasUnit unit:MIN .
 
 ## The switch runs on a scan, not continuously — one evaluation a minute. The
 ## two PI loops above state no interval, which is what makes them continuous.
-wf:bsm1_r3_aerationSwitch_model a wf:MathematicalModel ;
-    rdfs:label "Reactor 3 on/off aeration switch model"@en ;
-    wf:modelOf wf:bsm1_r3_aerationSwitch ;
+wf:demo_aerationSwitch_model a wf:MathematicalModel ;
+    rdfs:label "On/off aeration switch model"@en ;
+    wf:modelOf wf:demo_aerationSwitch ;
     wf:appliesLawDirectly wf:aeration_onOffControl ;
-    wf:executionInterval wf:bsm1_r3_aerationScan ;
-    wf:hasModelVariable wf:bsm1_r3_switch_u .
+    wf:executionInterval wf:demo_aerationScan ;
+    wf:hasModelVariable wf:demo_switch_u .
 
-wf:bsm1_r3_aerationScan a qudt:QuantityValue ;
+wf:demo_aerationScan a qudt:QuantityValue ;
     rdfs:label "1 min"@en ;
     wf:numericValue 1.0 ; wf:hasUnit unit:MIN .
 
-wf:bsm1_r3_switch_u a wf:ModelVariable ;
-    rdfs:label "kLa called for by the reactor 3 switch"@en ;
+wf:demo_switch_u a wf:ModelVariable ;
+    rdfs:label "kLa called for by the switch"@en ;
     wf:declaredAs wf:TFT_kLa_on ;
-    wf:writesVariable wf:bsm1_r3_kLa .
+    wf:writesVariable wf:demo_kLa .
 
 ## ---------------------------------------------------------------------------
-## 8. A ranked supply
+## 6. A ranked supply
 ##
 ## Three sources feeding one appliance, in the order it draws on them. The rank
 ## is the whole statement of the preference; whether a run realizes it as a
@@ -647,20 +499,3 @@ wf:house_potableFeed a wf:Stream ;
     wf:hasSourcePort wf:house_potableSupply_out ;
     wf:hasTargetPort wf:house_washingMachine_in ;
     wf:supplyRank 3 .
-
-## ---------------------------------------------------------------------------
-## 9. Which run is which
-##
-## The open-loop configuration is the one instances_flowsheet.ttl already
-## carries; this is its closed-loop counterpart, and the two differ in the
-## controller models the second configures.
-## ---------------------------------------------------------------------------
-
-wf:bsm1_closedLoop_model a wf:MathematicalModel ;
-    rdfs:label "BSM1 plant under closed-loop control"@en ;
-    wf:hasSubmodel wf:bsm1_oxygenController_model, wf:bsm1_nitrateController_model .
-
-wf:bsm1_dryClosedLoopConfiguration a wf:RunConfiguration ;
-    rdfs:label "BSM1 dry weather closed-loop configuration"@en ;
-    wf:configuredModel wf:bsm1_closedLoop_model ;
-    wf:hasForcing wf:bsm1_dryWeatherInfluent .

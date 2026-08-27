@@ -1,0 +1,1960 @@
+@prefix obo:  <http://purl.obolibrary.org/obo/> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix qudt: <http://qudt.org/schema/qudt/> .
+@prefix unit: <http://qudt.org/vocab/unit/> .
+@prefix wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#> .
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology/examples/bsm1-initial-state.ttl>
+    a owl:Ontology ;
+    rdfs:comment "Where every BSM1 run starts: the plant's published steady state, one bundle per operating mode."@en .
+
+## The benchmark's protocol runs the plant on a constant influent for a hundred
+## days before any weather file is played, and every dynamic run starts from
+## where that leaves it. Those values are published, and they are what this
+## file carries: one bundle per operating mode, since the two modes settle at
+## different places, and every configuration of a mode starts from its bundle.
+##
+## Nothing here is typed as an initial condition. The class is defined, and
+## entailed from a value naming a state symbol under a run-tier parameter set.
+##
+## The settler is published as a solids profile — one total suspended solids
+## number per layer — and the plant that file describes carries thirteen
+## components through it. Each layer's components are its total split in the
+## proportions reactor 5 holds them in, which is where the solids in the
+## settler came from; the solubles pass through unchanged, so every layer
+## carries reactor 5's. Reproduced against the published overflow and
+## underflow, the split agrees to the last digit either is printed to.
+##
+## Layers are numbered from the surface down, so ordinal 1 is the clarified
+## layer under the weir and ordinal 10 is the thickened layer at the underflow.
+## The benchmark numbers them the other way; the ordinal here follows the
+## model's own wf:DepthDownwardOrdering.
+
+## ---------------------------------------------------------------------------
+## The plant under constant handles
+## ---------------------------------------------------------------------------
+
+wf:bsm1_openLoop_r1_initialState a wf:RunParameterSet ;
+    rdfs:label "Reactor 1 initial state under constant handles"@en ;
+    wf:parameterSetFor wf:bsm1_r1_biokinetics ;
+    wf:hasParameterValue wf:bsm1_openLoop_r1_S_I0,
+                         wf:bsm1_openLoop_r1_S_S0,
+                         wf:bsm1_openLoop_r1_X_I0,
+                         wf:bsm1_openLoop_r1_X_S0,
+                         wf:bsm1_openLoop_r1_X_BH0,
+                         wf:bsm1_openLoop_r1_X_BA0,
+                         wf:bsm1_openLoop_r1_X_P0,
+                         wf:bsm1_openLoop_r1_S_O0,
+                         wf:bsm1_openLoop_r1_S_NO0,
+                         wf:bsm1_openLoop_r1_S_NH0,
+                         wf:bsm1_openLoop_r1_S_ND0,
+                         wf:bsm1_openLoop_r1_X_ND0,
+                         wf:bsm1_openLoop_r1_S_ALK0 .
+
+wf:bsm1_openLoop_r1_S_I0 a qudt:QuantityValue ;
+    rdfs:label "S_I(0) = 30 in reactor 1"@en ;
+    wf:forSymbol wf:ASM1_S_I ; wf:numericValue 30.0 ; wf:hasUnit wf:GM-COD-PER-M3 .
+wf:bsm1_openLoop_r1_S_S0 a qudt:QuantityValue ;
+    rdfs:label "S_S(0) = 2.8082 in reactor 1"@en ;
+    wf:forSymbol wf:ASM1_S_S ; wf:numericValue 2.8082 ; wf:hasUnit wf:GM-COD-PER-M3 .
+wf:bsm1_openLoop_r1_X_I0 a qudt:QuantityValue ;
+    rdfs:label "X_I(0) = 1149.12 in reactor 1"@en ;
+    wf:forSymbol wf:ASM1_X_I ; wf:numericValue 1149.1183 ; wf:hasUnit wf:GM-COD-PER-M3 .
+wf:bsm1_openLoop_r1_X_S0 a qudt:QuantityValue ;
+    rdfs:label "X_S(0) = 82.1349 in reactor 1"@en ;
+    wf:forSymbol wf:ASM1_X_S ; wf:numericValue 82.1349 ; wf:hasUnit wf:GM-COD-PER-M3 .
+wf:bsm1_openLoop_r1_X_BH0 a qudt:QuantityValue ;
+    rdfs:label "X_BH(0) = 2551.76 in reactor 1"@en ;
+    wf:forSymbol wf:ASM1_X_BH ; wf:numericValue 2551.7631 ; wf:hasUnit wf:GM-COD-PER-M3 .
+wf:bsm1_openLoop_r1_X_BA0 a qudt:QuantityValue ;
+    rdfs:label "X_BA(0) = 148.389 in reactor 1"@en ;
+    wf:forSymbol wf:ASM1_X_BA ; wf:numericValue 148.3886 ; wf:hasUnit wf:GM-COD-PER-M3 .
+wf:bsm1_openLoop_r1_X_P0 a qudt:QuantityValue ;
+    rdfs:label "X_P(0) = 448.846 in reactor 1"@en ;
+    wf:forSymbol wf:ASM1_X_P ; wf:numericValue 448.8459 ; wf:hasUnit wf:GM-COD-PER-M3 .
+wf:bsm1_openLoop_r1_S_O0 a qudt:QuantityValue ;
+    rdfs:label "S_O(0) = 0.0042984 in reactor 1"@en ;
+    wf:forSymbol wf:ASM1_S_O ; wf:numericValue 0.0042984 ; wf:hasUnit wf:GM-COD-PER-M3 .
+wf:bsm1_openLoop_r1_S_NO0 a qudt:QuantityValue ;
+    rdfs:label "S_NO(0) = 5.3699 in reactor 1"@en ;
+    wf:forSymbol wf:ASM1_S_NO ; wf:numericValue 5.3699 ; wf:hasUnit wf:GM-N-PER-M3 .
+wf:bsm1_openLoop_r1_S_NH0 a qudt:QuantityValue ;
+    rdfs:label "S_NH(0) = 7.9179 in reactor 1"@en ;
+    wf:forSymbol wf:ASM1_S_NH ; wf:numericValue 7.9179 ; wf:hasUnit wf:GM-N-PER-M3 .
+wf:bsm1_openLoop_r1_S_ND0 a qudt:QuantityValue ;
+    rdfs:label "S_ND(0) = 1.2166 in reactor 1"@en ;
+    wf:forSymbol wf:ASM1_S_ND ; wf:numericValue 1.2166 ; wf:hasUnit wf:GM-N-PER-M3 .
+wf:bsm1_openLoop_r1_X_ND0 a qudt:QuantityValue ;
+    rdfs:label "X_ND(0) = 5.2849 in reactor 1"@en ;
+    wf:forSymbol wf:ASM1_X_ND ; wf:numericValue 5.2849 ; wf:hasUnit wf:GM-N-PER-M3 .
+wf:bsm1_openLoop_r1_S_ALK0 a qudt:QuantityValue ;
+    rdfs:label "S_ALK(0) = 4.9277 in reactor 1"@en ;
+    wf:forSymbol wf:ASM1_S_ALK ; wf:numericValue 4.9277 ; wf:hasUnit wf:MOL-CHG-PER-M3 .
+
+wf:bsm1_openLoop_r2_initialState a wf:RunParameterSet ;
+    rdfs:label "Reactor 2 initial state under constant handles"@en ;
+    wf:parameterSetFor wf:bsm1_r2_biokinetics ;
+    wf:hasParameterValue wf:bsm1_openLoop_r2_S_I0,
+                         wf:bsm1_openLoop_r2_S_S0,
+                         wf:bsm1_openLoop_r2_X_I0,
+                         wf:bsm1_openLoop_r2_X_S0,
+                         wf:bsm1_openLoop_r2_X_BH0,
+                         wf:bsm1_openLoop_r2_X_BA0,
+                         wf:bsm1_openLoop_r2_X_P0,
+                         wf:bsm1_openLoop_r2_S_O0,
+                         wf:bsm1_openLoop_r2_S_NO0,
+                         wf:bsm1_openLoop_r2_S_NH0,
+                         wf:bsm1_openLoop_r2_S_ND0,
+                         wf:bsm1_openLoop_r2_X_ND0,
+                         wf:bsm1_openLoop_r2_S_ALK0 .
+
+wf:bsm1_openLoop_r2_S_I0 a qudt:QuantityValue ;
+    rdfs:label "S_I(0) = 30 in reactor 2"@en ;
+    wf:forSymbol wf:ASM1_S_I ; wf:numericValue 30.0 ; wf:hasUnit wf:GM-COD-PER-M3 .
+wf:bsm1_openLoop_r2_S_S0 a qudt:QuantityValue ;
+    rdfs:label "S_S(0) = 1.4588 in reactor 2"@en ;
+    wf:forSymbol wf:ASM1_S_S ; wf:numericValue 1.4588 ; wf:hasUnit wf:GM-COD-PER-M3 .
+wf:bsm1_openLoop_r2_X_I0 a qudt:QuantityValue ;
+    rdfs:label "X_I(0) = 1149.12 in reactor 2"@en ;
+    wf:forSymbol wf:ASM1_X_I ; wf:numericValue 1149.1182 ; wf:hasUnit wf:GM-COD-PER-M3 .
+wf:bsm1_openLoop_r2_X_S0 a qudt:QuantityValue ;
+    rdfs:label "X_S(0) = 76.3862 in reactor 2"@en ;
+    wf:forSymbol wf:ASM1_X_S ; wf:numericValue 76.3862 ; wf:hasUnit wf:GM-COD-PER-M3 .
+wf:bsm1_openLoop_r2_X_BH0 a qudt:QuantityValue ;
+    rdfs:label "X_BH(0) = 2553.38 in reactor 2"@en ;
+    wf:forSymbol wf:ASM1_X_BH ; wf:numericValue 2553.3824 ; wf:hasUnit wf:GM-COD-PER-M3 .
+wf:bsm1_openLoop_r2_X_BA0 a qudt:QuantityValue ;
+    rdfs:label "X_BA(0) = 148.308 in reactor 2"@en ;
+    wf:forSymbol wf:ASM1_X_BA ; wf:numericValue 148.3083 ; wf:hasUnit wf:GM-COD-PER-M3 .
+wf:bsm1_openLoop_r2_X_P0 a qudt:QuantityValue ;
+    rdfs:label "X_P(0) = 449.517 in reactor 2"@en ;
+    wf:forSymbol wf:ASM1_X_P ; wf:numericValue 449.5167 ; wf:hasUnit wf:GM-COD-PER-M3 .
+wf:bsm1_openLoop_r2_S_O0 a qudt:QuantityValue ;
+    rdfs:label "S_O(0) = 6.3132e-05 in reactor 2"@en ;
+    wf:forSymbol wf:ASM1_S_O ; wf:numericValue 6.3132e-05 ; wf:hasUnit wf:GM-COD-PER-M3 .
+wf:bsm1_openLoop_r2_S_NO0 a qudt:QuantityValue ;
+    rdfs:label "S_NO(0) = 3.6619 in reactor 2"@en ;
+    wf:forSymbol wf:ASM1_S_NO ; wf:numericValue 3.6619 ; wf:hasUnit wf:GM-N-PER-M3 .
+wf:bsm1_openLoop_r2_S_NH0 a qudt:QuantityValue ;
+    rdfs:label "S_NH(0) = 8.3445 in reactor 2"@en ;
+    wf:forSymbol wf:ASM1_S_NH ; wf:numericValue 8.3445 ; wf:hasUnit wf:GM-N-PER-M3 .
+wf:bsm1_openLoop_r2_S_ND0 a qudt:QuantityValue ;
+    rdfs:label "S_ND(0) = 0.88207 in reactor 2"@en ;
+    wf:forSymbol wf:ASM1_S_ND ; wf:numericValue 0.88207 ; wf:hasUnit wf:GM-N-PER-M3 .
+wf:bsm1_openLoop_r2_X_ND0 a qudt:QuantityValue ;
+    rdfs:label "X_ND(0) = 5.0291 in reactor 2"@en ;
+    wf:forSymbol wf:ASM1_X_ND ; wf:numericValue 5.0291 ; wf:hasUnit wf:GM-N-PER-M3 .
+wf:bsm1_openLoop_r2_S_ALK0 a qudt:QuantityValue ;
+    rdfs:label "S_ALK(0) = 5.0802 in reactor 2"@en ;
+    wf:forSymbol wf:ASM1_S_ALK ; wf:numericValue 5.0802 ; wf:hasUnit wf:MOL-CHG-PER-M3 .
+
+wf:bsm1_openLoop_r3_initialState a wf:RunParameterSet ;
+    rdfs:label "Reactor 3 initial state under constant handles"@en ;
+    wf:parameterSetFor wf:bsm1_r3_biokinetics ;
+    wf:hasParameterValue wf:bsm1_openLoop_r3_S_I0,
+                         wf:bsm1_openLoop_r3_S_S0,
+                         wf:bsm1_openLoop_r3_X_I0,
+                         wf:bsm1_openLoop_r3_X_S0,
+                         wf:bsm1_openLoop_r3_X_BH0,
+                         wf:bsm1_openLoop_r3_X_BA0,
+                         wf:bsm1_openLoop_r3_X_P0,
+                         wf:bsm1_openLoop_r3_S_O0,
+                         wf:bsm1_openLoop_r3_S_NO0,
+                         wf:bsm1_openLoop_r3_S_NH0,
+                         wf:bsm1_openLoop_r3_S_ND0,
+                         wf:bsm1_openLoop_r3_X_ND0,
+                         wf:bsm1_openLoop_r3_S_ALK0 .
+
+wf:bsm1_openLoop_r3_S_I0 a qudt:QuantityValue ;
+    rdfs:label "S_I(0) = 30 in reactor 3"@en ;
+    wf:forSymbol wf:ASM1_S_I ; wf:numericValue 30.0 ; wf:hasUnit wf:GM-COD-PER-M3 .
+wf:bsm1_openLoop_r3_S_S0 a qudt:QuantityValue ;
+    rdfs:label "S_S(0) = 1.1495 in reactor 3"@en ;
+    wf:forSymbol wf:ASM1_S_S ; wf:numericValue 1.1495 ; wf:hasUnit wf:GM-COD-PER-M3 .
+wf:bsm1_openLoop_r3_X_I0 a qudt:QuantityValue ;
+    rdfs:label "X_I(0) = 1149.12 in reactor 3"@en ;
+    wf:forSymbol wf:ASM1_X_I ; wf:numericValue 1149.1182 ; wf:hasUnit wf:GM-COD-PER-M3 .
+wf:bsm1_openLoop_r3_X_S0 a qudt:QuantityValue ;
+    rdfs:label "X_S(0) = 64.8549 in reactor 3"@en ;
+    wf:forSymbol wf:ASM1_X_S ; wf:numericValue 64.8549 ; wf:hasUnit wf:GM-COD-PER-M3 .
+wf:bsm1_openLoop_r3_X_BH0 a qudt:QuantityValue ;
+    rdfs:label "X_BH(0) = 2557.13 in reactor 3"@en ;
+    wf:forSymbol wf:ASM1_X_BH ; wf:numericValue 2557.1288 ; wf:hasUnit wf:GM-COD-PER-M3 .
+wf:bsm1_openLoop_r3_X_BA0 a qudt:QuantityValue ;
+    rdfs:label "X_BA(0) = 148.94 in reactor 3"@en ;
+    wf:forSymbol wf:ASM1_X_BA ; wf:numericValue 148.9404 ; wf:hasUnit wf:GM-COD-PER-M3 .
+wf:bsm1_openLoop_r3_X_P0 a qudt:QuantityValue ;
+    rdfs:label "X_P(0) = 450.412 in reactor 3"@en ;
+    wf:forSymbol wf:ASM1_X_P ; wf:numericValue 450.4123 ; wf:hasUnit wf:GM-COD-PER-M3 .
+wf:bsm1_openLoop_r3_S_O0 a qudt:QuantityValue ;
+    rdfs:label "S_O(0) = 1.7184 in reactor 3"@en ;
+    wf:forSymbol wf:ASM1_S_O ; wf:numericValue 1.7184 ; wf:hasUnit wf:GM-COD-PER-M3 .
+wf:bsm1_openLoop_r3_S_NO0 a qudt:QuantityValue ;
+    rdfs:label "S_NO(0) = 6.5408 in reactor 3"@en ;
+    wf:forSymbol wf:ASM1_S_NO ; wf:numericValue 6.5408 ; wf:hasUnit wf:GM-N-PER-M3 .
+wf:bsm1_openLoop_r3_S_NH0 a qudt:QuantityValue ;
+    rdfs:label "S_NH(0) = 5.548 in reactor 3"@en ;
+    wf:forSymbol wf:ASM1_S_NH ; wf:numericValue 5.548 ; wf:hasUnit wf:GM-N-PER-M3 .
+wf:bsm1_openLoop_r3_S_ND0 a qudt:QuantityValue ;
+    rdfs:label "S_ND(0) = 0.82889 in reactor 3"@en ;
+    wf:forSymbol wf:ASM1_S_ND ; wf:numericValue 0.82889 ; wf:hasUnit wf:GM-N-PER-M3 .
+wf:bsm1_openLoop_r3_X_ND0 a qudt:QuantityValue ;
+    rdfs:label "X_ND(0) = 4.3924 in reactor 3"@en ;
+    wf:forSymbol wf:ASM1_X_ND ; wf:numericValue 4.3924 ; wf:hasUnit wf:GM-N-PER-M3 .
+wf:bsm1_openLoop_r3_S_ALK0 a qudt:QuantityValue ;
+    rdfs:label "S_ALK(0) = 4.6748 in reactor 3"@en ;
+    wf:forSymbol wf:ASM1_S_ALK ; wf:numericValue 4.6748 ; wf:hasUnit wf:MOL-CHG-PER-M3 .
+
+wf:bsm1_openLoop_r4_initialState a wf:RunParameterSet ;
+    rdfs:label "Reactor 4 initial state under constant handles"@en ;
+    wf:parameterSetFor wf:bsm1_r4_biokinetics ;
+    wf:hasParameterValue wf:bsm1_openLoop_r4_S_I0,
+                         wf:bsm1_openLoop_r4_S_S0,
+                         wf:bsm1_openLoop_r4_X_I0,
+                         wf:bsm1_openLoop_r4_X_S0,
+                         wf:bsm1_openLoop_r4_X_BH0,
+                         wf:bsm1_openLoop_r4_X_BA0,
+                         wf:bsm1_openLoop_r4_X_P0,
+                         wf:bsm1_openLoop_r4_S_O0,
+                         wf:bsm1_openLoop_r4_S_NO0,
+                         wf:bsm1_openLoop_r4_S_NH0,
+                         wf:bsm1_openLoop_r4_S_ND0,
+                         wf:bsm1_openLoop_r4_X_ND0,
+                         wf:bsm1_openLoop_r4_S_ALK0 .
+
+wf:bsm1_openLoop_r4_S_I0 a qudt:QuantityValue ;
+    rdfs:label "S_I(0) = 30 in reactor 4"@en ;
+    wf:forSymbol wf:ASM1_S_I ; wf:numericValue 30.0 ; wf:hasUnit wf:GM-COD-PER-M3 .
+wf:bsm1_openLoop_r4_S_S0 a qudt:QuantityValue ;
+    rdfs:label "S_S(0) = 0.99532 in reactor 4"@en ;
+    wf:forSymbol wf:ASM1_S_S ; wf:numericValue 0.99532 ; wf:hasUnit wf:GM-COD-PER-M3 .
+wf:bsm1_openLoop_r4_X_I0 a qudt:QuantityValue ;
+    rdfs:label "X_I(0) = 1149.12 in reactor 4"@en ;
+    wf:forSymbol wf:ASM1_X_I ; wf:numericValue 1149.1182 ; wf:hasUnit wf:GM-COD-PER-M3 .
+wf:bsm1_openLoop_r4_X_S0 a qudt:QuantityValue ;
+    rdfs:label "X_S(0) = 55.694 in reactor 4"@en ;
+    wf:forSymbol wf:ASM1_X_S ; wf:numericValue 55.694 ; wf:hasUnit wf:GM-COD-PER-M3 .
+wf:bsm1_openLoop_r4_X_BH0 a qudt:QuantityValue ;
+    rdfs:label "X_BH(0) = 2559.18 in reactor 4"@en ;
+    wf:forSymbol wf:ASM1_X_BH ; wf:numericValue 2559.18 ; wf:hasUnit wf:GM-COD-PER-M3 .
+wf:bsm1_openLoop_r4_X_BA0 a qudt:QuantityValue ;
+    rdfs:label "X_BA(0) = 149.526 in reactor 4"@en ;
+    wf:forSymbol wf:ASM1_X_BA ; wf:numericValue 149.5262 ; wf:hasUnit wf:GM-COD-PER-M3 .
+wf:bsm1_openLoop_r4_X_P0 a qudt:QuantityValue ;
+    rdfs:label "X_P(0) = 451.309 in reactor 4"@en ;
+    wf:forSymbol wf:ASM1_X_P ; wf:numericValue 451.3087 ; wf:hasUnit wf:GM-COD-PER-M3 .
+wf:bsm1_openLoop_r4_S_O0 a qudt:QuantityValue ;
+    rdfs:label "S_O(0) = 2.4289 in reactor 4"@en ;
+    wf:forSymbol wf:ASM1_S_O ; wf:numericValue 2.4289 ; wf:hasUnit wf:GM-COD-PER-M3 .
+wf:bsm1_openLoop_r4_S_NO0 a qudt:QuantityValue ;
+    rdfs:label "S_NO(0) = 9.299 in reactor 4"@en ;
+    wf:forSymbol wf:ASM1_S_NO ; wf:numericValue 9.299 ; wf:hasUnit wf:GM-N-PER-M3 .
+wf:bsm1_openLoop_r4_S_NH0 a qudt:QuantityValue ;
+    rdfs:label "S_NH(0) = 2.9674 in reactor 4"@en ;
+    wf:forSymbol wf:ASM1_S_NH ; wf:numericValue 2.9674 ; wf:hasUnit wf:GM-N-PER-M3 .
+wf:bsm1_openLoop_r4_S_ND0 a qudt:QuantityValue ;
+    rdfs:label "S_ND(0) = 0.76679 in reactor 4"@en ;
+    wf:forSymbol wf:ASM1_S_ND ; wf:numericValue 0.76679 ; wf:hasUnit wf:GM-N-PER-M3 .
+wf:bsm1_openLoop_r4_X_ND0 a qudt:QuantityValue ;
+    rdfs:label "X_ND(0) = 3.879 in reactor 4"@en ;
+    wf:forSymbol wf:ASM1_X_ND ; wf:numericValue 3.879 ; wf:hasUnit wf:GM-N-PER-M3 .
+wf:bsm1_openLoop_r4_S_ALK0 a qudt:QuantityValue ;
+    rdfs:label "S_ALK(0) = 4.2935 in reactor 4"@en ;
+    wf:forSymbol wf:ASM1_S_ALK ; wf:numericValue 4.2935 ; wf:hasUnit wf:MOL-CHG-PER-M3 .
+
+wf:bsm1_openLoop_r5_initialState a wf:RunParameterSet ;
+    rdfs:label "Reactor 5 initial state under constant handles"@en ;
+    wf:parameterSetFor wf:bsm1_r5_biokinetics ;
+    wf:hasParameterValue wf:bsm1_openLoop_r5_S_I0,
+                         wf:bsm1_openLoop_r5_S_S0,
+                         wf:bsm1_openLoop_r5_X_I0,
+                         wf:bsm1_openLoop_r5_X_S0,
+                         wf:bsm1_openLoop_r5_X_BH0,
+                         wf:bsm1_openLoop_r5_X_BA0,
+                         wf:bsm1_openLoop_r5_X_P0,
+                         wf:bsm1_openLoop_r5_S_O0,
+                         wf:bsm1_openLoop_r5_S_NO0,
+                         wf:bsm1_openLoop_r5_S_NH0,
+                         wf:bsm1_openLoop_r5_S_ND0,
+                         wf:bsm1_openLoop_r5_X_ND0,
+                         wf:bsm1_openLoop_r5_S_ALK0 .
+
+wf:bsm1_openLoop_r5_S_I0 a qudt:QuantityValue ;
+    rdfs:label "S_I(0) = 30 in reactor 5"@en ;
+    wf:forSymbol wf:ASM1_S_I ; wf:numericValue 30.0 ; wf:hasUnit wf:GM-COD-PER-M3 .
+wf:bsm1_openLoop_r5_S_S0 a qudt:QuantityValue ;
+    rdfs:label "S_S(0) = 0.88949 in reactor 5"@en ;
+    wf:forSymbol wf:ASM1_S_S ; wf:numericValue 0.88949 ; wf:hasUnit wf:GM-COD-PER-M3 .
+wf:bsm1_openLoop_r5_X_I0 a qudt:QuantityValue ;
+    rdfs:label "X_I(0) = 1149.12 in reactor 5"@en ;
+    wf:forSymbol wf:ASM1_X_I ; wf:numericValue 1149.1182 ; wf:hasUnit wf:GM-COD-PER-M3 .
+wf:bsm1_openLoop_r5_X_S0 a qudt:QuantityValue ;
+    rdfs:label "X_S(0) = 49.3056 in reactor 5"@en ;
+    wf:forSymbol wf:ASM1_X_S ; wf:numericValue 49.3056 ; wf:hasUnit wf:GM-COD-PER-M3 .
+wf:bsm1_openLoop_r5_X_BH0 a qudt:QuantityValue ;
+    rdfs:label "X_BH(0) = 2559.34 in reactor 5"@en ;
+    wf:forSymbol wf:ASM1_X_BH ; wf:numericValue 2559.341 ; wf:hasUnit wf:GM-COD-PER-M3 .
+wf:bsm1_openLoop_r5_X_BA0 a qudt:QuantityValue ;
+    rdfs:label "X_BA(0) = 149.796 in reactor 5"@en ;
+    wf:forSymbol wf:ASM1_X_BA ; wf:numericValue 149.7963 ; wf:hasUnit wf:GM-COD-PER-M3 .
+wf:bsm1_openLoop_r5_X_P0 a qudt:QuantityValue ;
+    rdfs:label "X_P(0) = 452.205 in reactor 5"@en ;
+    wf:forSymbol wf:ASM1_X_P ; wf:numericValue 452.2051 ; wf:hasUnit wf:GM-COD-PER-M3 .
+wf:bsm1_openLoop_r5_S_O0 a qudt:QuantityValue ;
+    rdfs:label "S_O(0) = 0.49094 in reactor 5"@en ;
+    wf:forSymbol wf:ASM1_S_O ; wf:numericValue 0.49094 ; wf:hasUnit wf:GM-COD-PER-M3 .
+wf:bsm1_openLoop_r5_S_NO0 a qudt:QuantityValue ;
+    rdfs:label "S_NO(0) = 10.4152 in reactor 5"@en ;
+    wf:forSymbol wf:ASM1_S_NO ; wf:numericValue 10.4152 ; wf:hasUnit wf:GM-N-PER-M3 .
+wf:bsm1_openLoop_r5_S_NH0 a qudt:QuantityValue ;
+    rdfs:label "S_NH(0) = 1.7334 in reactor 5"@en ;
+    wf:forSymbol wf:ASM1_S_NH ; wf:numericValue 1.7334 ; wf:hasUnit wf:GM-N-PER-M3 .
+wf:bsm1_openLoop_r5_S_ND0 a qudt:QuantityValue ;
+    rdfs:label "S_ND(0) = 0.68828 in reactor 5"@en ;
+    wf:forSymbol wf:ASM1_S_ND ; wf:numericValue 0.68828 ; wf:hasUnit wf:GM-N-PER-M3 .
+wf:bsm1_openLoop_r5_X_ND0 a qudt:QuantityValue ;
+    rdfs:label "X_ND(0) = 3.5272 in reactor 5"@en ;
+    wf:forSymbol wf:ASM1_X_ND ; wf:numericValue 3.5272 ; wf:hasUnit wf:GM-N-PER-M3 .
+wf:bsm1_openLoop_r5_S_ALK0 a qudt:QuantityValue ;
+    rdfs:label "S_ALK(0) = 4.1256 in reactor 5"@en ;
+    wf:forSymbol wf:ASM1_S_ALK ; wf:numericValue 4.1256 ; wf:hasUnit wf:MOL-CHG-PER-M3 .
+
+wf:bsm1_openLoop_settler_initialState a wf:RunParameterSet ;
+    rdfs:label "Settler initial state under constant handles"@en ;
+    wf:parameterSetFor wf:bsm1_settler_model ;
+    wf:hasParameterValue wf:bsm1_openLoop_settler_S_I0_1,
+                         wf:bsm1_openLoop_settler_S_S0_1,
+                         wf:bsm1_openLoop_settler_X_I0_1,
+                         wf:bsm1_openLoop_settler_X_S0_1,
+                         wf:bsm1_openLoop_settler_X_BH0_1,
+                         wf:bsm1_openLoop_settler_X_BA0_1,
+                         wf:bsm1_openLoop_settler_X_P0_1,
+                         wf:bsm1_openLoop_settler_S_O0_1,
+                         wf:bsm1_openLoop_settler_S_NO0_1,
+                         wf:bsm1_openLoop_settler_S_NH0_1,
+                         wf:bsm1_openLoop_settler_S_ND0_1,
+                         wf:bsm1_openLoop_settler_X_ND0_1,
+                         wf:bsm1_openLoop_settler_S_ALK0_1,
+                         wf:bsm1_openLoop_settler_S_I0_2,
+                         wf:bsm1_openLoop_settler_S_S0_2,
+                         wf:bsm1_openLoop_settler_X_I0_2,
+                         wf:bsm1_openLoop_settler_X_S0_2,
+                         wf:bsm1_openLoop_settler_X_BH0_2,
+                         wf:bsm1_openLoop_settler_X_BA0_2,
+                         wf:bsm1_openLoop_settler_X_P0_2,
+                         wf:bsm1_openLoop_settler_S_O0_2,
+                         wf:bsm1_openLoop_settler_S_NO0_2,
+                         wf:bsm1_openLoop_settler_S_NH0_2,
+                         wf:bsm1_openLoop_settler_S_ND0_2,
+                         wf:bsm1_openLoop_settler_X_ND0_2,
+                         wf:bsm1_openLoop_settler_S_ALK0_2,
+                         wf:bsm1_openLoop_settler_S_I0_3,
+                         wf:bsm1_openLoop_settler_S_S0_3,
+                         wf:bsm1_openLoop_settler_X_I0_3,
+                         wf:bsm1_openLoop_settler_X_S0_3,
+                         wf:bsm1_openLoop_settler_X_BH0_3,
+                         wf:bsm1_openLoop_settler_X_BA0_3,
+                         wf:bsm1_openLoop_settler_X_P0_3,
+                         wf:bsm1_openLoop_settler_S_O0_3,
+                         wf:bsm1_openLoop_settler_S_NO0_3,
+                         wf:bsm1_openLoop_settler_S_NH0_3,
+                         wf:bsm1_openLoop_settler_S_ND0_3,
+                         wf:bsm1_openLoop_settler_X_ND0_3,
+                         wf:bsm1_openLoop_settler_S_ALK0_3,
+                         wf:bsm1_openLoop_settler_S_I0_4,
+                         wf:bsm1_openLoop_settler_S_S0_4,
+                         wf:bsm1_openLoop_settler_X_I0_4,
+                         wf:bsm1_openLoop_settler_X_S0_4,
+                         wf:bsm1_openLoop_settler_X_BH0_4,
+                         wf:bsm1_openLoop_settler_X_BA0_4,
+                         wf:bsm1_openLoop_settler_X_P0_4,
+                         wf:bsm1_openLoop_settler_S_O0_4,
+                         wf:bsm1_openLoop_settler_S_NO0_4,
+                         wf:bsm1_openLoop_settler_S_NH0_4,
+                         wf:bsm1_openLoop_settler_S_ND0_4,
+                         wf:bsm1_openLoop_settler_X_ND0_4,
+                         wf:bsm1_openLoop_settler_S_ALK0_4,
+                         wf:bsm1_openLoop_settler_S_I0_5,
+                         wf:bsm1_openLoop_settler_S_S0_5,
+                         wf:bsm1_openLoop_settler_X_I0_5,
+                         wf:bsm1_openLoop_settler_X_S0_5,
+                         wf:bsm1_openLoop_settler_X_BH0_5,
+                         wf:bsm1_openLoop_settler_X_BA0_5,
+                         wf:bsm1_openLoop_settler_X_P0_5,
+                         wf:bsm1_openLoop_settler_S_O0_5,
+                         wf:bsm1_openLoop_settler_S_NO0_5,
+                         wf:bsm1_openLoop_settler_S_NH0_5,
+                         wf:bsm1_openLoop_settler_S_ND0_5,
+                         wf:bsm1_openLoop_settler_X_ND0_5,
+                         wf:bsm1_openLoop_settler_S_ALK0_5,
+                         wf:bsm1_openLoop_settler_S_I0_6,
+                         wf:bsm1_openLoop_settler_S_S0_6,
+                         wf:bsm1_openLoop_settler_X_I0_6,
+                         wf:bsm1_openLoop_settler_X_S0_6,
+                         wf:bsm1_openLoop_settler_X_BH0_6,
+                         wf:bsm1_openLoop_settler_X_BA0_6,
+                         wf:bsm1_openLoop_settler_X_P0_6,
+                         wf:bsm1_openLoop_settler_S_O0_6,
+                         wf:bsm1_openLoop_settler_S_NO0_6,
+                         wf:bsm1_openLoop_settler_S_NH0_6,
+                         wf:bsm1_openLoop_settler_S_ND0_6,
+                         wf:bsm1_openLoop_settler_X_ND0_6,
+                         wf:bsm1_openLoop_settler_S_ALK0_6,
+                         wf:bsm1_openLoop_settler_S_I0_7,
+                         wf:bsm1_openLoop_settler_S_S0_7,
+                         wf:bsm1_openLoop_settler_X_I0_7,
+                         wf:bsm1_openLoop_settler_X_S0_7,
+                         wf:bsm1_openLoop_settler_X_BH0_7,
+                         wf:bsm1_openLoop_settler_X_BA0_7,
+                         wf:bsm1_openLoop_settler_X_P0_7,
+                         wf:bsm1_openLoop_settler_S_O0_7,
+                         wf:bsm1_openLoop_settler_S_NO0_7,
+                         wf:bsm1_openLoop_settler_S_NH0_7,
+                         wf:bsm1_openLoop_settler_S_ND0_7,
+                         wf:bsm1_openLoop_settler_X_ND0_7,
+                         wf:bsm1_openLoop_settler_S_ALK0_7,
+                         wf:bsm1_openLoop_settler_S_I0_8,
+                         wf:bsm1_openLoop_settler_S_S0_8,
+                         wf:bsm1_openLoop_settler_X_I0_8,
+                         wf:bsm1_openLoop_settler_X_S0_8,
+                         wf:bsm1_openLoop_settler_X_BH0_8,
+                         wf:bsm1_openLoop_settler_X_BA0_8,
+                         wf:bsm1_openLoop_settler_X_P0_8,
+                         wf:bsm1_openLoop_settler_S_O0_8,
+                         wf:bsm1_openLoop_settler_S_NO0_8,
+                         wf:bsm1_openLoop_settler_S_NH0_8,
+                         wf:bsm1_openLoop_settler_S_ND0_8,
+                         wf:bsm1_openLoop_settler_X_ND0_8,
+                         wf:bsm1_openLoop_settler_S_ALK0_8,
+                         wf:bsm1_openLoop_settler_S_I0_9,
+                         wf:bsm1_openLoop_settler_S_S0_9,
+                         wf:bsm1_openLoop_settler_X_I0_9,
+                         wf:bsm1_openLoop_settler_X_S0_9,
+                         wf:bsm1_openLoop_settler_X_BH0_9,
+                         wf:bsm1_openLoop_settler_X_BA0_9,
+                         wf:bsm1_openLoop_settler_X_P0_9,
+                         wf:bsm1_openLoop_settler_S_O0_9,
+                         wf:bsm1_openLoop_settler_S_NO0_9,
+                         wf:bsm1_openLoop_settler_S_NH0_9,
+                         wf:bsm1_openLoop_settler_S_ND0_9,
+                         wf:bsm1_openLoop_settler_X_ND0_9,
+                         wf:bsm1_openLoop_settler_S_ALK0_9,
+                         wf:bsm1_openLoop_settler_S_I0_10,
+                         wf:bsm1_openLoop_settler_S_S0_10,
+                         wf:bsm1_openLoop_settler_X_I0_10,
+                         wf:bsm1_openLoop_settler_X_S0_10,
+                         wf:bsm1_openLoop_settler_X_BH0_10,
+                         wf:bsm1_openLoop_settler_X_BA0_10,
+                         wf:bsm1_openLoop_settler_X_P0_10,
+                         wf:bsm1_openLoop_settler_S_O0_10,
+                         wf:bsm1_openLoop_settler_S_NO0_10,
+                         wf:bsm1_openLoop_settler_S_NH0_10,
+                         wf:bsm1_openLoop_settler_S_ND0_10,
+                         wf:bsm1_openLoop_settler_X_ND0_10,
+                         wf:bsm1_openLoop_settler_S_ALK0_10 .
+
+## Layer 1 of ten, 12.4969 g TSS/m3.
+wf:bsm1_openLoop_settler_S_I0_1 a qudt:QuantityValue ;
+    rdfs:label "S_I(0) = 30 in settler layer 1"@en ;
+    wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_S_I ; wf:forCellOrdinal 1 ;
+    wf:numericValue 30 ; wf:hasUnit unit:GM-PER-M3 .
+wf:bsm1_openLoop_settler_S_S0_1 a qudt:QuantityValue ;
+    rdfs:label "S_S(0) = 0.88949 in settler layer 1"@en ;
+    wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_S_S ; wf:forCellOrdinal 1 ;
+    wf:numericValue 0.88949 ; wf:hasUnit unit:GM-PER-M3 .
+wf:bsm1_openLoop_settler_X_I0_1 a qudt:QuantityValue ;
+    rdfs:label "X_I(0) = 4.3918 in settler layer 1"@en ;
+    wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_X_I ; wf:forCellOrdinal 1 ;
+    wf:numericValue 4.3918 ; wf:hasUnit unit:GM-PER-M3 .
+wf:bsm1_openLoop_settler_X_S0_1 a qudt:QuantityValue ;
+    rdfs:label "X_S(0) = 0.18844 in settler layer 1"@en ;
+    wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_X_S ; wf:forCellOrdinal 1 ;
+    wf:numericValue 0.18844 ; wf:hasUnit unit:GM-PER-M3 .
+wf:bsm1_openLoop_settler_X_BH0_1 a qudt:QuantityValue ;
+    rdfs:label "X_BH(0) = 9.78151 in settler layer 1"@en ;
+    wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_X_BH ; wf:forCellOrdinal 1 ;
+    wf:numericValue 9.78151 ; wf:hasUnit unit:GM-PER-M3 .
+wf:bsm1_openLoop_settler_X_BA0_1 a qudt:QuantityValue ;
+    rdfs:label "X_BA(0) = 0.572505 in settler layer 1"@en ;
+    wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_X_BA ; wf:forCellOrdinal 1 ;
+    wf:numericValue 0.572505 ; wf:hasUnit unit:GM-PER-M3 .
+wf:bsm1_openLoop_settler_X_P0_1 a qudt:QuantityValue ;
+    rdfs:label "X_P(0) = 1.72828 in settler layer 1"@en ;
+    wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_X_P ; wf:forCellOrdinal 1 ;
+    wf:numericValue 1.72828 ; wf:hasUnit unit:GM-PER-M3 .
+wf:bsm1_openLoop_settler_S_O0_1 a qudt:QuantityValue ;
+    rdfs:label "S_O(0) = 0.49094 in settler layer 1"@en ;
+    wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_S_O ; wf:forCellOrdinal 1 ;
+    wf:numericValue 0.49094 ; wf:hasUnit unit:GM-PER-M3 .
+wf:bsm1_openLoop_settler_S_NO0_1 a qudt:QuantityValue ;
+    rdfs:label "S_NO(0) = 10.4152 in settler layer 1"@en ;
+    wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_S_NO ; wf:forCellOrdinal 1 ;
+    wf:numericValue 10.4152 ; wf:hasUnit unit:GM-PER-M3 .
+wf:bsm1_openLoop_settler_S_NH0_1 a qudt:QuantityValue ;
+    rdfs:label "S_NH(0) = 1.7334 in settler layer 1"@en ;
+    wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_S_NH ; wf:forCellOrdinal 1 ;
+    wf:numericValue 1.7334 ; wf:hasUnit unit:GM-PER-M3 .
+wf:bsm1_openLoop_settler_S_ND0_1 a qudt:QuantityValue ;
+    rdfs:label "S_ND(0) = 0.68828 in settler layer 1"@en ;
+    wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_S_ND ; wf:forCellOrdinal 1 ;
+    wf:numericValue 0.68828 ; wf:hasUnit unit:GM-PER-M3 .
+wf:bsm1_openLoop_settler_X_ND0_1 a qudt:QuantityValue ;
+    rdfs:label "X_ND(0) = 0.0134806 in settler layer 1"@en ;
+    wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_X_ND ; wf:forCellOrdinal 1 ;
+    wf:numericValue 0.0134806 ; wf:hasUnit unit:GM-PER-M3 .
+wf:bsm1_openLoop_settler_S_ALK0_1 a qudt:QuantityValue ;
+    rdfs:label "S_ALK(0) = 4.1256 in settler layer 1"@en ;
+    wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_S_ALK ; wf:forCellOrdinal 1 ;
+    wf:numericValue 4.1256 ; wf:hasUnit unit:GM-PER-M3 .
+
+## Layer 2 of ten, 18.1132 g TSS/m3.
+wf:bsm1_openLoop_settler_S_I0_2 a qudt:QuantityValue ;
+    rdfs:label "S_I(0) = 30 in settler layer 2"@en ;
+    wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_S_I ; wf:forCellOrdinal 2 ;
+    wf:numericValue 30 ; wf:hasUnit unit:GM-PER-M3 .
+wf:bsm1_openLoop_settler_S_S0_2 a qudt:QuantityValue ;
+    rdfs:label "S_S(0) = 0.88949 in settler layer 2"@en ;
+    wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_S_S ; wf:forCellOrdinal 2 ;
+    wf:numericValue 0.88949 ; wf:hasUnit unit:GM-PER-M3 .
+wf:bsm1_openLoop_settler_X_I0_2 a qudt:QuantityValue ;
+    rdfs:label "X_I(0) = 6.36554 in settler layer 2"@en ;
+    wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_X_I ; wf:forCellOrdinal 2 ;
+    wf:numericValue 6.36554 ; wf:hasUnit unit:GM-PER-M3 .
+wf:bsm1_openLoop_settler_X_S0_2 a qudt:QuantityValue ;
+    rdfs:label "X_S(0) = 0.273128 in settler layer 2"@en ;
+    wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_X_S ; wf:forCellOrdinal 2 ;
+    wf:numericValue 0.273128 ; wf:hasUnit unit:GM-PER-M3 .
+wf:bsm1_openLoop_settler_X_BH0_2 a qudt:QuantityValue ;
+    rdfs:label "X_BH(0) = 14.1775 in settler layer 2"@en ;
+    wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_X_BH ; wf:forCellOrdinal 2 ;
+    wf:numericValue 14.1775 ; wf:hasUnit unit:GM-PER-M3 .
+wf:bsm1_openLoop_settler_X_BA0_2 a qudt:QuantityValue ;
+    rdfs:label "X_BA(0) = 0.829797 in settler layer 2"@en ;
+    wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_X_BA ; wf:forCellOrdinal 2 ;
+    wf:numericValue 0.829797 ; wf:hasUnit unit:GM-PER-M3 .
+wf:bsm1_openLoop_settler_X_P0_2 a qudt:QuantityValue ;
+    rdfs:label "X_P(0) = 2.50499 in settler layer 2"@en ;
+    wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_X_P ; wf:forCellOrdinal 2 ;
+    wf:numericValue 2.50499 ; wf:hasUnit unit:GM-PER-M3 .
+wf:bsm1_openLoop_settler_S_O0_2 a qudt:QuantityValue ;
+    rdfs:label "S_O(0) = 0.49094 in settler layer 2"@en ;
+    wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_S_O ; wf:forCellOrdinal 2 ;
+    wf:numericValue 0.49094 ; wf:hasUnit unit:GM-PER-M3 .
+wf:bsm1_openLoop_settler_S_NO0_2 a qudt:QuantityValue ;
+    rdfs:label "S_NO(0) = 10.4152 in settler layer 2"@en ;
+    wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_S_NO ; wf:forCellOrdinal 2 ;
+    wf:numericValue 10.4152 ; wf:hasUnit unit:GM-PER-M3 .
+wf:bsm1_openLoop_settler_S_NH0_2 a qudt:QuantityValue ;
+    rdfs:label "S_NH(0) = 1.7334 in settler layer 2"@en ;
+    wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_S_NH ; wf:forCellOrdinal 2 ;
+    wf:numericValue 1.7334 ; wf:hasUnit unit:GM-PER-M3 .
+wf:bsm1_openLoop_settler_S_ND0_2 a qudt:QuantityValue ;
+    rdfs:label "S_ND(0) = 0.68828 in settler layer 2"@en ;
+    wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_S_ND ; wf:forCellOrdinal 2 ;
+    wf:numericValue 0.68828 ; wf:hasUnit unit:GM-PER-M3 .
+wf:bsm1_openLoop_settler_X_ND0_2 a qudt:QuantityValue ;
+    rdfs:label "X_ND(0) = 0.0195389 in settler layer 2"@en ;
+    wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_X_ND ; wf:forCellOrdinal 2 ;
+    wf:numericValue 0.0195389 ; wf:hasUnit unit:GM-PER-M3 .
+wf:bsm1_openLoop_settler_S_ALK0_2 a qudt:QuantityValue ;
+    rdfs:label "S_ALK(0) = 4.1256 in settler layer 2"@en ;
+    wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_S_ALK ; wf:forCellOrdinal 2 ;
+    wf:numericValue 4.1256 ; wf:hasUnit unit:GM-PER-M3 .
+
+## Layer 3 of ten, 29.5402 g TSS/m3.
+wf:bsm1_openLoop_settler_S_I0_3 a qudt:QuantityValue ;
+    rdfs:label "S_I(0) = 30 in settler layer 3"@en ;
+    wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_S_I ; wf:forCellOrdinal 3 ;
+    wf:numericValue 30 ; wf:hasUnit unit:GM-PER-M3 .
+wf:bsm1_openLoop_settler_S_S0_3 a qudt:QuantityValue ;
+    rdfs:label "S_S(0) = 0.88949 in settler layer 3"@en ;
+    wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_S_S ; wf:forCellOrdinal 3 ;
+    wf:numericValue 0.88949 ; wf:hasUnit unit:GM-PER-M3 .
+wf:bsm1_openLoop_settler_X_I0_3 a qudt:QuantityValue ;
+    rdfs:label "X_I(0) = 10.3813 in settler layer 3"@en ;
+    wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_X_I ; wf:forCellOrdinal 3 ;
+    wf:numericValue 10.3813 ; wf:hasUnit unit:GM-PER-M3 .
+wf:bsm1_openLoop_settler_X_S0_3 a qudt:QuantityValue ;
+    rdfs:label "X_S(0) = 0.445436 in settler layer 3"@en ;
+    wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_X_S ; wf:forCellOrdinal 3 ;
+    wf:numericValue 0.445436 ; wf:hasUnit unit:GM-PER-M3 .
+wf:bsm1_openLoop_settler_X_BH0_3 a qudt:QuantityValue ;
+    rdfs:label "X_BH(0) = 23.1216 in settler layer 3"@en ;
+    wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_X_BH ; wf:forCellOrdinal 3 ;
+    wf:numericValue 23.1216 ; wf:hasUnit unit:GM-PER-M3 .
+wf:bsm1_openLoop_settler_X_BA0_3 a qudt:QuantityValue ;
+    rdfs:label "X_BA(0) = 1.35329 in settler layer 3"@en ;
+    wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_X_BA ; wf:forCellOrdinal 3 ;
+    wf:numericValue 1.35329 ; wf:hasUnit unit:GM-PER-M3 .
+wf:bsm1_openLoop_settler_X_P0_3 a qudt:QuantityValue ;
+    rdfs:label "X_P(0) = 4.0853 in settler layer 3"@en ;
+    wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_X_P ; wf:forCellOrdinal 3 ;
+    wf:numericValue 4.0853 ; wf:hasUnit unit:GM-PER-M3 .
+wf:bsm1_openLoop_settler_S_O0_3 a qudt:QuantityValue ;
+    rdfs:label "S_O(0) = 0.49094 in settler layer 3"@en ;
+    wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_S_O ; wf:forCellOrdinal 3 ;
+    wf:numericValue 0.49094 ; wf:hasUnit unit:GM-PER-M3 .
+wf:bsm1_openLoop_settler_S_NO0_3 a qudt:QuantityValue ;
+    rdfs:label "S_NO(0) = 10.4152 in settler layer 3"@en ;
+    wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_S_NO ; wf:forCellOrdinal 3 ;
+    wf:numericValue 10.4152 ; wf:hasUnit unit:GM-PER-M3 .
+wf:bsm1_openLoop_settler_S_NH0_3 a qudt:QuantityValue ;
+    rdfs:label "S_NH(0) = 1.7334 in settler layer 3"@en ;
+    wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_S_NH ; wf:forCellOrdinal 3 ;
+    wf:numericValue 1.7334 ; wf:hasUnit unit:GM-PER-M3 .
+wf:bsm1_openLoop_settler_S_ND0_3 a qudt:QuantityValue ;
+    rdfs:label "S_ND(0) = 0.68828 in settler layer 3"@en ;
+    wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_S_ND ; wf:forCellOrdinal 3 ;
+    wf:numericValue 0.68828 ; wf:hasUnit unit:GM-PER-M3 .
+wf:bsm1_openLoop_settler_X_ND0_3 a qudt:QuantityValue ;
+    rdfs:label "X_ND(0) = 0.0318654 in settler layer 3"@en ;
+    wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_X_ND ; wf:forCellOrdinal 3 ;
+    wf:numericValue 0.0318654 ; wf:hasUnit unit:GM-PER-M3 .
+wf:bsm1_openLoop_settler_S_ALK0_3 a qudt:QuantityValue ;
+    rdfs:label "S_ALK(0) = 4.1256 in settler layer 3"@en ;
+    wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_S_ALK ; wf:forCellOrdinal 3 ;
+    wf:numericValue 4.1256 ; wf:hasUnit unit:GM-PER-M3 .
+
+## Layer 4 of ten, 68.9779 g TSS/m3.
+wf:bsm1_openLoop_settler_S_I0_4 a qudt:QuantityValue ;
+    rdfs:label "S_I(0) = 30 in settler layer 4"@en ;
+    wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_S_I ; wf:forCellOrdinal 4 ;
+    wf:numericValue 30 ; wf:hasUnit unit:GM-PER-M3 .
+wf:bsm1_openLoop_settler_S_S0_4 a qudt:QuantityValue ;
+    rdfs:label "S_S(0) = 0.88949 in settler layer 4"@en ;
+    wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_S_S ; wf:forCellOrdinal 4 ;
+    wf:numericValue 0.88949 ; wf:hasUnit unit:GM-PER-M3 .
+wf:bsm1_openLoop_settler_X_I0_4 a qudt:QuantityValue ;
+    rdfs:label "X_I(0) = 24.241 in settler layer 4"@en ;
+    wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_X_I ; wf:forCellOrdinal 4 ;
+    wf:numericValue 24.241 ; wf:hasUnit unit:GM-PER-M3 .
+wf:bsm1_openLoop_settler_X_S0_4 a qudt:QuantityValue ;
+    rdfs:label "X_S(0) = 1.04012 in settler layer 4"@en ;
+    wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_X_S ; wf:forCellOrdinal 4 ;
+    wf:numericValue 1.04012 ; wf:hasUnit unit:GM-PER-M3 .
+wf:bsm1_openLoop_settler_X_BH0_4 a qudt:QuantityValue ;
+    rdfs:label "X_BH(0) = 53.99 in settler layer 4"@en ;
+    wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_X_BH ; wf:forCellOrdinal 4 ;
+    wf:numericValue 53.99 ; wf:hasUnit unit:GM-PER-M3 .
+wf:bsm1_openLoop_settler_X_BA0_4 a qudt:QuantityValue ;
+    rdfs:label "X_BA(0) = 3.16 in settler layer 4"@en ;
+    wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_X_BA ; wf:forCellOrdinal 4 ;
+    wf:numericValue 3.16 ; wf:hasUnit unit:GM-PER-M3 .
+wf:bsm1_openLoop_settler_X_P0_4 a qudt:QuantityValue ;
+    rdfs:label "X_P(0) = 9.5394 in settler layer 4"@en ;
+    wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_X_P ; wf:forCellOrdinal 4 ;
+    wf:numericValue 9.5394 ; wf:hasUnit unit:GM-PER-M3 .
+wf:bsm1_openLoop_settler_S_O0_4 a qudt:QuantityValue ;
+    rdfs:label "S_O(0) = 0.49094 in settler layer 4"@en ;
+    wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_S_O ; wf:forCellOrdinal 4 ;
+    wf:numericValue 0.49094 ; wf:hasUnit unit:GM-PER-M3 .
+wf:bsm1_openLoop_settler_S_NO0_4 a qudt:QuantityValue ;
+    rdfs:label "S_NO(0) = 10.4152 in settler layer 4"@en ;
+    wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_S_NO ; wf:forCellOrdinal 4 ;
+    wf:numericValue 10.4152 ; wf:hasUnit unit:GM-PER-M3 .
+wf:bsm1_openLoop_settler_S_NH0_4 a qudt:QuantityValue ;
+    rdfs:label "S_NH(0) = 1.7334 in settler layer 4"@en ;
+    wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_S_NH ; wf:forCellOrdinal 4 ;
+    wf:numericValue 1.7334 ; wf:hasUnit unit:GM-PER-M3 .
+wf:bsm1_openLoop_settler_S_ND0_4 a qudt:QuantityValue ;
+    rdfs:label "S_ND(0) = 0.68828 in settler layer 4"@en ;
+    wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_S_ND ; wf:forCellOrdinal 4 ;
+    wf:numericValue 0.68828 ; wf:hasUnit unit:GM-PER-M3 .
+wf:bsm1_openLoop_settler_X_ND0_4 a qudt:QuantityValue ;
+    rdfs:label "X_ND(0) = 0.0744073 in settler layer 4"@en ;
+    wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_X_ND ; wf:forCellOrdinal 4 ;
+    wf:numericValue 0.0744073 ; wf:hasUnit unit:GM-PER-M3 .
+wf:bsm1_openLoop_settler_S_ALK0_4 a qudt:QuantityValue ;
+    rdfs:label "S_ALK(0) = 4.1256 in settler layer 4"@en ;
+    wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_S_ALK ; wf:forCellOrdinal 4 ;
+    wf:numericValue 4.1256 ; wf:hasUnit unit:GM-PER-M3 .
+
+## Layer 5 of ten, 356.074 g TSS/m3.
+wf:bsm1_openLoop_settler_S_I0_5 a qudt:QuantityValue ;
+    rdfs:label "S_I(0) = 30 in settler layer 5"@en ;
+    wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_S_I ; wf:forCellOrdinal 5 ;
+    wf:numericValue 30 ; wf:hasUnit unit:GM-PER-M3 .
+wf:bsm1_openLoop_settler_S_S0_5 a qudt:QuantityValue ;
+    rdfs:label "S_S(0) = 0.88949 in settler layer 5"@en ;
+    wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_S_S ; wf:forCellOrdinal 5 ;
+    wf:numericValue 0.88949 ; wf:hasUnit unit:GM-PER-M3 .
+wf:bsm1_openLoop_settler_X_I0_5 a qudt:QuantityValue ;
+    rdfs:label "X_I(0) = 125.135 in settler layer 5"@en ;
+    wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_X_I ; wf:forCellOrdinal 5 ;
+    wf:numericValue 125.135 ; wf:hasUnit unit:GM-PER-M3 .
+wf:bsm1_openLoop_settler_X_S0_5 a qudt:QuantityValue ;
+    rdfs:label "X_S(0) = 5.36923 in settler layer 5"@en ;
+    wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_X_S ; wf:forCellOrdinal 5 ;
+    wf:numericValue 5.36923 ; wf:hasUnit unit:GM-PER-M3 .
+wf:bsm1_openLoop_settler_X_BH0_5 a qudt:QuantityValue ;
+    rdfs:label "X_BH(0) = 278.704 in settler layer 5"@en ;
+    wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_X_BH ; wf:forCellOrdinal 5 ;
+    wf:numericValue 278.704 ; wf:hasUnit unit:GM-PER-M3 .
+wf:bsm1_openLoop_settler_X_BA0_5 a qudt:QuantityValue ;
+    rdfs:label "X_BA(0) = 16.3124 in settler layer 5"@en ;
+    wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_X_BA ; wf:forCellOrdinal 5 ;
+    wf:numericValue 16.3124 ; wf:hasUnit unit:GM-PER-M3 .
+wf:bsm1_openLoop_settler_X_P0_5 a qudt:QuantityValue ;
+    rdfs:label "X_P(0) = 49.2437 in settler layer 5"@en ;
+    wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_X_P ; wf:forCellOrdinal 5 ;
+    wf:numericValue 49.2437 ; wf:hasUnit unit:GM-PER-M3 .
+wf:bsm1_openLoop_settler_S_O0_5 a qudt:QuantityValue ;
+    rdfs:label "S_O(0) = 0.49094 in settler layer 5"@en ;
+    wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_S_O ; wf:forCellOrdinal 5 ;
+    wf:numericValue 0.49094 ; wf:hasUnit unit:GM-PER-M3 .
+wf:bsm1_openLoop_settler_S_NO0_5 a qudt:QuantityValue ;
+    rdfs:label "S_NO(0) = 10.4152 in settler layer 5"@en ;
+    wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_S_NO ; wf:forCellOrdinal 5 ;
+    wf:numericValue 10.4152 ; wf:hasUnit unit:GM-PER-M3 .
+wf:bsm1_openLoop_settler_S_NH0_5 a qudt:QuantityValue ;
+    rdfs:label "S_NH(0) = 1.7334 in settler layer 5"@en ;
+    wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_S_NH ; wf:forCellOrdinal 5 ;
+    wf:numericValue 1.7334 ; wf:hasUnit unit:GM-PER-M3 .
+wf:bsm1_openLoop_settler_S_ND0_5 a qudt:QuantityValue ;
+    rdfs:label "S_ND(0) = 0.68828 in settler layer 5"@en ;
+    wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_S_ND ; wf:forCellOrdinal 5 ;
+    wf:numericValue 0.68828 ; wf:hasUnit unit:GM-PER-M3 .
+wf:bsm1_openLoop_settler_X_ND0_5 a qudt:QuantityValue ;
+    rdfs:label "X_ND(0) = 0.384101 in settler layer 5"@en ;
+    wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_X_ND ; wf:forCellOrdinal 5 ;
+    wf:numericValue 0.384101 ; wf:hasUnit unit:GM-PER-M3 .
+wf:bsm1_openLoop_settler_S_ALK0_5 a qudt:QuantityValue ;
+    rdfs:label "S_ALK(0) = 4.1256 in settler layer 5"@en ;
+    wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_S_ALK ; wf:forCellOrdinal 5 ;
+    wf:numericValue 4.1256 ; wf:hasUnit unit:GM-PER-M3 .
+
+## Layer 6 of ten, 356.074 g TSS/m3.
+wf:bsm1_openLoop_settler_S_I0_6 a qudt:QuantityValue ;
+    rdfs:label "S_I(0) = 30 in settler layer 6"@en ;
+    wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_S_I ; wf:forCellOrdinal 6 ;
+    wf:numericValue 30 ; wf:hasUnit unit:GM-PER-M3 .
+wf:bsm1_openLoop_settler_S_S0_6 a qudt:QuantityValue ;
+    rdfs:label "S_S(0) = 0.88949 in settler layer 6"@en ;
+    wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_S_S ; wf:forCellOrdinal 6 ;
+    wf:numericValue 0.88949 ; wf:hasUnit unit:GM-PER-M3 .
+wf:bsm1_openLoop_settler_X_I0_6 a qudt:QuantityValue ;
+    rdfs:label "X_I(0) = 125.135 in settler layer 6"@en ;
+    wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_X_I ; wf:forCellOrdinal 6 ;
+    wf:numericValue 125.135 ; wf:hasUnit unit:GM-PER-M3 .
+wf:bsm1_openLoop_settler_X_S0_6 a qudt:QuantityValue ;
+    rdfs:label "X_S(0) = 5.36923 in settler layer 6"@en ;
+    wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_X_S ; wf:forCellOrdinal 6 ;
+    wf:numericValue 5.36923 ; wf:hasUnit unit:GM-PER-M3 .
+wf:bsm1_openLoop_settler_X_BH0_6 a qudt:QuantityValue ;
+    rdfs:label "X_BH(0) = 278.704 in settler layer 6"@en ;
+    wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_X_BH ; wf:forCellOrdinal 6 ;
+    wf:numericValue 278.704 ; wf:hasUnit unit:GM-PER-M3 .
+wf:bsm1_openLoop_settler_X_BA0_6 a qudt:QuantityValue ;
+    rdfs:label "X_BA(0) = 16.3124 in settler layer 6"@en ;
+    wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_X_BA ; wf:forCellOrdinal 6 ;
+    wf:numericValue 16.3124 ; wf:hasUnit unit:GM-PER-M3 .
+wf:bsm1_openLoop_settler_X_P0_6 a qudt:QuantityValue ;
+    rdfs:label "X_P(0) = 49.2437 in settler layer 6"@en ;
+    wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_X_P ; wf:forCellOrdinal 6 ;
+    wf:numericValue 49.2437 ; wf:hasUnit unit:GM-PER-M3 .
+wf:bsm1_openLoop_settler_S_O0_6 a qudt:QuantityValue ;
+    rdfs:label "S_O(0) = 0.49094 in settler layer 6"@en ;
+    wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_S_O ; wf:forCellOrdinal 6 ;
+    wf:numericValue 0.49094 ; wf:hasUnit unit:GM-PER-M3 .
+wf:bsm1_openLoop_settler_S_NO0_6 a qudt:QuantityValue ;
+    rdfs:label "S_NO(0) = 10.4152 in settler layer 6"@en ;
+    wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_S_NO ; wf:forCellOrdinal 6 ;
+    wf:numericValue 10.4152 ; wf:hasUnit unit:GM-PER-M3 .
+wf:bsm1_openLoop_settler_S_NH0_6 a qudt:QuantityValue ;
+    rdfs:label "S_NH(0) = 1.7334 in settler layer 6"@en ;
+    wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_S_NH ; wf:forCellOrdinal 6 ;
+    wf:numericValue 1.7334 ; wf:hasUnit unit:GM-PER-M3 .
+wf:bsm1_openLoop_settler_S_ND0_6 a qudt:QuantityValue ;
+    rdfs:label "S_ND(0) = 0.68828 in settler layer 6"@en ;
+    wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_S_ND ; wf:forCellOrdinal 6 ;
+    wf:numericValue 0.68828 ; wf:hasUnit unit:GM-PER-M3 .
+wf:bsm1_openLoop_settler_X_ND0_6 a qudt:QuantityValue ;
+    rdfs:label "X_ND(0) = 0.384101 in settler layer 6"@en ;
+    wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_X_ND ; wf:forCellOrdinal 6 ;
+    wf:numericValue 0.384101 ; wf:hasUnit unit:GM-PER-M3 .
+wf:bsm1_openLoop_settler_S_ALK0_6 a qudt:QuantityValue ;
+    rdfs:label "S_ALK(0) = 4.1256 in settler layer 6"@en ;
+    wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_S_ALK ; wf:forCellOrdinal 6 ;
+    wf:numericValue 4.1256 ; wf:hasUnit unit:GM-PER-M3 .
+
+## Layer 7 of ten, 356.074 g TSS/m3.
+wf:bsm1_openLoop_settler_S_I0_7 a qudt:QuantityValue ;
+    rdfs:label "S_I(0) = 30 in settler layer 7"@en ;
+    wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_S_I ; wf:forCellOrdinal 7 ;
+    wf:numericValue 30 ; wf:hasUnit unit:GM-PER-M3 .
+wf:bsm1_openLoop_settler_S_S0_7 a qudt:QuantityValue ;
+    rdfs:label "S_S(0) = 0.88949 in settler layer 7"@en ;
+    wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_S_S ; wf:forCellOrdinal 7 ;
+    wf:numericValue 0.88949 ; wf:hasUnit unit:GM-PER-M3 .
+wf:bsm1_openLoop_settler_X_I0_7 a qudt:QuantityValue ;
+    rdfs:label "X_I(0) = 125.135 in settler layer 7"@en ;
+    wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_X_I ; wf:forCellOrdinal 7 ;
+    wf:numericValue 125.135 ; wf:hasUnit unit:GM-PER-M3 .
+wf:bsm1_openLoop_settler_X_S0_7 a qudt:QuantityValue ;
+    rdfs:label "X_S(0) = 5.36923 in settler layer 7"@en ;
+    wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_X_S ; wf:forCellOrdinal 7 ;
+    wf:numericValue 5.36923 ; wf:hasUnit unit:GM-PER-M3 .
+wf:bsm1_openLoop_settler_X_BH0_7 a qudt:QuantityValue ;
+    rdfs:label "X_BH(0) = 278.704 in settler layer 7"@en ;
+    wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_X_BH ; wf:forCellOrdinal 7 ;
+    wf:numericValue 278.704 ; wf:hasUnit unit:GM-PER-M3 .
+wf:bsm1_openLoop_settler_X_BA0_7 a qudt:QuantityValue ;
+    rdfs:label "X_BA(0) = 16.3124 in settler layer 7"@en ;
+    wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_X_BA ; wf:forCellOrdinal 7 ;
+    wf:numericValue 16.3124 ; wf:hasUnit unit:GM-PER-M3 .
+wf:bsm1_openLoop_settler_X_P0_7 a qudt:QuantityValue ;
+    rdfs:label "X_P(0) = 49.2437 in settler layer 7"@en ;
+    wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_X_P ; wf:forCellOrdinal 7 ;
+    wf:numericValue 49.2437 ; wf:hasUnit unit:GM-PER-M3 .
+wf:bsm1_openLoop_settler_S_O0_7 a qudt:QuantityValue ;
+    rdfs:label "S_O(0) = 0.49094 in settler layer 7"@en ;
+    wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_S_O ; wf:forCellOrdinal 7 ;
+    wf:numericValue 0.49094 ; wf:hasUnit unit:GM-PER-M3 .
+wf:bsm1_openLoop_settler_S_NO0_7 a qudt:QuantityValue ;
+    rdfs:label "S_NO(0) = 10.4152 in settler layer 7"@en ;
+    wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_S_NO ; wf:forCellOrdinal 7 ;
+    wf:numericValue 10.4152 ; wf:hasUnit unit:GM-PER-M3 .
+wf:bsm1_openLoop_settler_S_NH0_7 a qudt:QuantityValue ;
+    rdfs:label "S_NH(0) = 1.7334 in settler layer 7"@en ;
+    wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_S_NH ; wf:forCellOrdinal 7 ;
+    wf:numericValue 1.7334 ; wf:hasUnit unit:GM-PER-M3 .
+wf:bsm1_openLoop_settler_S_ND0_7 a qudt:QuantityValue ;
+    rdfs:label "S_ND(0) = 0.68828 in settler layer 7"@en ;
+    wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_S_ND ; wf:forCellOrdinal 7 ;
+    wf:numericValue 0.68828 ; wf:hasUnit unit:GM-PER-M3 .
+wf:bsm1_openLoop_settler_X_ND0_7 a qudt:QuantityValue ;
+    rdfs:label "X_ND(0) = 0.384101 in settler layer 7"@en ;
+    wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_X_ND ; wf:forCellOrdinal 7 ;
+    wf:numericValue 0.384101 ; wf:hasUnit unit:GM-PER-M3 .
+wf:bsm1_openLoop_settler_S_ALK0_7 a qudt:QuantityValue ;
+    rdfs:label "S_ALK(0) = 4.1256 in settler layer 7"@en ;
+    wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_S_ALK ; wf:forCellOrdinal 7 ;
+    wf:numericValue 4.1256 ; wf:hasUnit unit:GM-PER-M3 .
+
+## Layer 8 of ten, 356.074 g TSS/m3.
+wf:bsm1_openLoop_settler_S_I0_8 a qudt:QuantityValue ;
+    rdfs:label "S_I(0) = 30 in settler layer 8"@en ;
+    wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_S_I ; wf:forCellOrdinal 8 ;
+    wf:numericValue 30 ; wf:hasUnit unit:GM-PER-M3 .
+wf:bsm1_openLoop_settler_S_S0_8 a qudt:QuantityValue ;
+    rdfs:label "S_S(0) = 0.88949 in settler layer 8"@en ;
+    wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_S_S ; wf:forCellOrdinal 8 ;
+    wf:numericValue 0.88949 ; wf:hasUnit unit:GM-PER-M3 .
+wf:bsm1_openLoop_settler_X_I0_8 a qudt:QuantityValue ;
+    rdfs:label "X_I(0) = 125.135 in settler layer 8"@en ;
+    wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_X_I ; wf:forCellOrdinal 8 ;
+    wf:numericValue 125.135 ; wf:hasUnit unit:GM-PER-M3 .
+wf:bsm1_openLoop_settler_X_S0_8 a qudt:QuantityValue ;
+    rdfs:label "X_S(0) = 5.36923 in settler layer 8"@en ;
+    wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_X_S ; wf:forCellOrdinal 8 ;
+    wf:numericValue 5.36923 ; wf:hasUnit unit:GM-PER-M3 .
+wf:bsm1_openLoop_settler_X_BH0_8 a qudt:QuantityValue ;
+    rdfs:label "X_BH(0) = 278.704 in settler layer 8"@en ;
+    wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_X_BH ; wf:forCellOrdinal 8 ;
+    wf:numericValue 278.704 ; wf:hasUnit unit:GM-PER-M3 .
+wf:bsm1_openLoop_settler_X_BA0_8 a qudt:QuantityValue ;
+    rdfs:label "X_BA(0) = 16.3124 in settler layer 8"@en ;
+    wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_X_BA ; wf:forCellOrdinal 8 ;
+    wf:numericValue 16.3124 ; wf:hasUnit unit:GM-PER-M3 .
+wf:bsm1_openLoop_settler_X_P0_8 a qudt:QuantityValue ;
+    rdfs:label "X_P(0) = 49.2437 in settler layer 8"@en ;
+    wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_X_P ; wf:forCellOrdinal 8 ;
+    wf:numericValue 49.2437 ; wf:hasUnit unit:GM-PER-M3 .
+wf:bsm1_openLoop_settler_S_O0_8 a qudt:QuantityValue ;
+    rdfs:label "S_O(0) = 0.49094 in settler layer 8"@en ;
+    wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_S_O ; wf:forCellOrdinal 8 ;
+    wf:numericValue 0.49094 ; wf:hasUnit unit:GM-PER-M3 .
+wf:bsm1_openLoop_settler_S_NO0_8 a qudt:QuantityValue ;
+    rdfs:label "S_NO(0) = 10.4152 in settler layer 8"@en ;
+    wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_S_NO ; wf:forCellOrdinal 8 ;
+    wf:numericValue 10.4152 ; wf:hasUnit unit:GM-PER-M3 .
+wf:bsm1_openLoop_settler_S_NH0_8 a qudt:QuantityValue ;
+    rdfs:label "S_NH(0) = 1.7334 in settler layer 8"@en ;
+    wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_S_NH ; wf:forCellOrdinal 8 ;
+    wf:numericValue 1.7334 ; wf:hasUnit unit:GM-PER-M3 .
+wf:bsm1_openLoop_settler_S_ND0_8 a qudt:QuantityValue ;
+    rdfs:label "S_ND(0) = 0.68828 in settler layer 8"@en ;
+    wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_S_ND ; wf:forCellOrdinal 8 ;
+    wf:numericValue 0.68828 ; wf:hasUnit unit:GM-PER-M3 .
+wf:bsm1_openLoop_settler_X_ND0_8 a qudt:QuantityValue ;
+    rdfs:label "X_ND(0) = 0.384101 in settler layer 8"@en ;
+    wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_X_ND ; wf:forCellOrdinal 8 ;
+    wf:numericValue 0.384101 ; wf:hasUnit unit:GM-PER-M3 .
+wf:bsm1_openLoop_settler_S_ALK0_8 a qudt:QuantityValue ;
+    rdfs:label "S_ALK(0) = 4.1256 in settler layer 8"@en ;
+    wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_S_ALK ; wf:forCellOrdinal 8 ;
+    wf:numericValue 4.1256 ; wf:hasUnit unit:GM-PER-M3 .
+
+## Layer 9 of ten, 356.074 g TSS/m3.
+wf:bsm1_openLoop_settler_S_I0_9 a qudt:QuantityValue ;
+    rdfs:label "S_I(0) = 30 in settler layer 9"@en ;
+    wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_S_I ; wf:forCellOrdinal 9 ;
+    wf:numericValue 30 ; wf:hasUnit unit:GM-PER-M3 .
+wf:bsm1_openLoop_settler_S_S0_9 a qudt:QuantityValue ;
+    rdfs:label "S_S(0) = 0.88949 in settler layer 9"@en ;
+    wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_S_S ; wf:forCellOrdinal 9 ;
+    wf:numericValue 0.88949 ; wf:hasUnit unit:GM-PER-M3 .
+wf:bsm1_openLoop_settler_X_I0_9 a qudt:QuantityValue ;
+    rdfs:label "X_I(0) = 125.135 in settler layer 9"@en ;
+    wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_X_I ; wf:forCellOrdinal 9 ;
+    wf:numericValue 125.135 ; wf:hasUnit unit:GM-PER-M3 .
+wf:bsm1_openLoop_settler_X_S0_9 a qudt:QuantityValue ;
+    rdfs:label "X_S(0) = 5.36923 in settler layer 9"@en ;
+    wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_X_S ; wf:forCellOrdinal 9 ;
+    wf:numericValue 5.36923 ; wf:hasUnit unit:GM-PER-M3 .
+wf:bsm1_openLoop_settler_X_BH0_9 a qudt:QuantityValue ;
+    rdfs:label "X_BH(0) = 278.704 in settler layer 9"@en ;
+    wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_X_BH ; wf:forCellOrdinal 9 ;
+    wf:numericValue 278.704 ; wf:hasUnit unit:GM-PER-M3 .
+wf:bsm1_openLoop_settler_X_BA0_9 a qudt:QuantityValue ;
+    rdfs:label "X_BA(0) = 16.3124 in settler layer 9"@en ;
+    wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_X_BA ; wf:forCellOrdinal 9 ;
+    wf:numericValue 16.3124 ; wf:hasUnit unit:GM-PER-M3 .
+wf:bsm1_openLoop_settler_X_P0_9 a qudt:QuantityValue ;
+    rdfs:label "X_P(0) = 49.2437 in settler layer 9"@en ;
+    wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_X_P ; wf:forCellOrdinal 9 ;
+    wf:numericValue 49.2437 ; wf:hasUnit unit:GM-PER-M3 .
+wf:bsm1_openLoop_settler_S_O0_9 a qudt:QuantityValue ;
+    rdfs:label "S_O(0) = 0.49094 in settler layer 9"@en ;
+    wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_S_O ; wf:forCellOrdinal 9 ;
+    wf:numericValue 0.49094 ; wf:hasUnit unit:GM-PER-M3 .
+wf:bsm1_openLoop_settler_S_NO0_9 a qudt:QuantityValue ;
+    rdfs:label "S_NO(0) = 10.4152 in settler layer 9"@en ;
+    wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_S_NO ; wf:forCellOrdinal 9 ;
+    wf:numericValue 10.4152 ; wf:hasUnit unit:GM-PER-M3 .
+wf:bsm1_openLoop_settler_S_NH0_9 a qudt:QuantityValue ;
+    rdfs:label "S_NH(0) = 1.7334 in settler layer 9"@en ;
+    wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_S_NH ; wf:forCellOrdinal 9 ;
+    wf:numericValue 1.7334 ; wf:hasUnit unit:GM-PER-M3 .
+wf:bsm1_openLoop_settler_S_ND0_9 a qudt:QuantityValue ;
+    rdfs:label "S_ND(0) = 0.68828 in settler layer 9"@en ;
+    wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_S_ND ; wf:forCellOrdinal 9 ;
+    wf:numericValue 0.68828 ; wf:hasUnit unit:GM-PER-M3 .
+wf:bsm1_openLoop_settler_X_ND0_9 a qudt:QuantityValue ;
+    rdfs:label "X_ND(0) = 0.384101 in settler layer 9"@en ;
+    wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_X_ND ; wf:forCellOrdinal 9 ;
+    wf:numericValue 0.384101 ; wf:hasUnit unit:GM-PER-M3 .
+wf:bsm1_openLoop_settler_S_ALK0_9 a qudt:QuantityValue ;
+    rdfs:label "S_ALK(0) = 4.1256 in settler layer 9"@en ;
+    wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_S_ALK ; wf:forCellOrdinal 9 ;
+    wf:numericValue 4.1256 ; wf:hasUnit unit:GM-PER-M3 .
+
+## Layer 10 of ten, 6393.96 g TSS/m3.
+wf:bsm1_openLoop_settler_S_I0_10 a qudt:QuantityValue ;
+    rdfs:label "S_I(0) = 30 in settler layer 10"@en ;
+    wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_S_I ; wf:forCellOrdinal 10 ;
+    wf:numericValue 30 ; wf:hasUnit unit:GM-PER-M3 .
+wf:bsm1_openLoop_settler_S_S0_10 a qudt:QuantityValue ;
+    rdfs:label "S_S(0) = 0.88949 in settler layer 10"@en ;
+    wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_S_S ; wf:forCellOrdinal 10 ;
+    wf:numericValue 0.88949 ; wf:hasUnit unit:GM-PER-M3 .
+wf:bsm1_openLoop_settler_X_I0_10 a qudt:QuantityValue ;
+    rdfs:label "X_I(0) = 2247.04 in settler layer 10"@en ;
+    wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_X_I ; wf:forCellOrdinal 10 ;
+    wf:numericValue 2247.04 ; wf:hasUnit unit:GM-PER-M3 .
+wf:bsm1_openLoop_settler_X_S0_10 a qudt:QuantityValue ;
+    rdfs:label "X_S(0) = 96.4144 in settler layer 10"@en ;
+    wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_X_S ; wf:forCellOrdinal 10 ;
+    wf:numericValue 96.4144 ; wf:hasUnit unit:GM-PER-M3 .
+wf:bsm1_openLoop_settler_X_BH0_10 a qudt:QuantityValue ;
+    rdfs:label "X_BH(0) = 5004.65 in settler layer 10"@en ;
+    wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_X_BH ; wf:forCellOrdinal 10 ;
+    wf:numericValue 5004.65 ; wf:hasUnit unit:GM-PER-M3 .
+wf:bsm1_openLoop_settler_X_BA0_10 a qudt:QuantityValue ;
+    rdfs:label "X_BA(0) = 292.918 in settler layer 10"@en ;
+    wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_X_BA ; wf:forCellOrdinal 10 ;
+    wf:numericValue 292.918 ; wf:hasUnit unit:GM-PER-M3 .
+wf:bsm1_openLoop_settler_X_P0_10 a qudt:QuantityValue ;
+    rdfs:label "X_P(0) = 884.262 in settler layer 10"@en ;
+    wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_X_P ; wf:forCellOrdinal 10 ;
+    wf:numericValue 884.262 ; wf:hasUnit unit:GM-PER-M3 .
+wf:bsm1_openLoop_settler_S_O0_10 a qudt:QuantityValue ;
+    rdfs:label "S_O(0) = 0.49094 in settler layer 10"@en ;
+    wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_S_O ; wf:forCellOrdinal 10 ;
+    wf:numericValue 0.49094 ; wf:hasUnit unit:GM-PER-M3 .
+wf:bsm1_openLoop_settler_S_NO0_10 a qudt:QuantityValue ;
+    rdfs:label "S_NO(0) = 10.4152 in settler layer 10"@en ;
+    wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_S_NO ; wf:forCellOrdinal 10 ;
+    wf:numericValue 10.4152 ; wf:hasUnit unit:GM-PER-M3 .
+wf:bsm1_openLoop_settler_S_NH0_10 a qudt:QuantityValue ;
+    rdfs:label "S_NH(0) = 1.7334 in settler layer 10"@en ;
+    wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_S_NH ; wf:forCellOrdinal 10 ;
+    wf:numericValue 1.7334 ; wf:hasUnit unit:GM-PER-M3 .
+wf:bsm1_openLoop_settler_S_ND0_10 a qudt:QuantityValue ;
+    rdfs:label "S_ND(0) = 0.68828 in settler layer 10"@en ;
+    wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_S_ND ; wf:forCellOrdinal 10 ;
+    wf:numericValue 0.68828 ; wf:hasUnit unit:GM-PER-M3 .
+wf:bsm1_openLoop_settler_X_ND0_10 a qudt:QuantityValue ;
+    rdfs:label "X_ND(0) = 6.89724 in settler layer 10"@en ;
+    wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_X_ND ; wf:forCellOrdinal 10 ;
+    wf:numericValue 6.89724 ; wf:hasUnit unit:GM-PER-M3 .
+wf:bsm1_openLoop_settler_S_ALK0_10 a qudt:QuantityValue ;
+    rdfs:label "S_ALK(0) = 4.1256 in settler layer 10"@en ;
+    wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_S_ALK ; wf:forCellOrdinal 10 ;
+    wf:numericValue 4.1256 ; wf:hasUnit unit:GM-PER-M3 .
+
+## ---------------------------------------------------------------------------
+## The plant under closed-loop control
+## ---------------------------------------------------------------------------
+
+wf:bsm1_closedLoop_r1_initialState a wf:RunParameterSet ;
+    rdfs:label "Reactor 1 initial state under closed-loop control"@en ;
+    wf:parameterSetFor wf:bsm1_r1_biokinetics ;
+    wf:hasParameterValue wf:bsm1_closedLoop_r1_S_I0,
+                         wf:bsm1_closedLoop_r1_S_S0,
+                         wf:bsm1_closedLoop_r1_X_I0,
+                         wf:bsm1_closedLoop_r1_X_S0,
+                         wf:bsm1_closedLoop_r1_X_BH0,
+                         wf:bsm1_closedLoop_r1_X_BA0,
+                         wf:bsm1_closedLoop_r1_X_P0,
+                         wf:bsm1_closedLoop_r1_S_O0,
+                         wf:bsm1_closedLoop_r1_S_NO0,
+                         wf:bsm1_closedLoop_r1_S_NH0,
+                         wf:bsm1_closedLoop_r1_S_ND0,
+                         wf:bsm1_closedLoop_r1_X_ND0,
+                         wf:bsm1_closedLoop_r1_S_ALK0 .
+
+wf:bsm1_closedLoop_r1_S_I0 a qudt:QuantityValue ;
+    rdfs:label "S_I(0) = 30 in reactor 1"@en ;
+    wf:forSymbol wf:ASM1_S_I ; wf:numericValue 30.0 ; wf:hasUnit wf:GM-COD-PER-M3 .
+wf:bsm1_closedLoop_r1_S_S0 a qudt:QuantityValue ;
+    rdfs:label "S_S(0) = 3.2439 in reactor 1"@en ;
+    wf:forSymbol wf:ASM1_S_S ; wf:numericValue 3.2439 ; wf:hasUnit wf:GM-COD-PER-M3 .
+wf:bsm1_closedLoop_r1_X_I0 a qudt:QuantityValue ;
+    rdfs:label "X_I(0) = 1149.17 in reactor 1"@en ;
+    wf:forSymbol wf:ASM1_X_I ; wf:numericValue 1149.1683 ; wf:hasUnit wf:GM-COD-PER-M3 .
+wf:bsm1_closedLoop_r1_X_S0 a qudt:QuantityValue ;
+    rdfs:label "X_S(0) = 98.6029 in reactor 1"@en ;
+    wf:forSymbol wf:ASM1_X_S ; wf:numericValue 98.6029 ; wf:hasUnit wf:GM-COD-PER-M3 .
+wf:bsm1_closedLoop_r1_X_BH0 a qudt:QuantityValue ;
+    rdfs:label "X_BH(0) = 2552.11 in reactor 1"@en ;
+    wf:forSymbol wf:ASM1_X_BH ; wf:numericValue 2552.1095 ; wf:hasUnit wf:GM-COD-PER-M3 .
+wf:bsm1_closedLoop_r1_X_BA0 a qudt:QuantityValue ;
+    rdfs:label "X_BA(0) = 151.672 in reactor 1"@en ;
+    wf:forSymbol wf:ASM1_X_BA ; wf:numericValue 151.6721 ; wf:hasUnit wf:GM-COD-PER-M3 .
+wf:bsm1_closedLoop_r1_X_P0 a qudt:QuantityValue ;
+    rdfs:label "X_P(0) = 446.925 in reactor 1"@en ;
+    wf:forSymbol wf:ASM1_X_P ; wf:numericValue 446.9249 ; wf:hasUnit wf:GM-COD-PER-M3 .
+wf:bsm1_closedLoop_r1_S_O0 a qudt:QuantityValue ;
+    rdfs:label "S_O(0) = 0.0076964 in reactor 1"@en ;
+    wf:forSymbol wf:ASM1_S_O ; wf:numericValue 0.0076964 ; wf:hasUnit wf:GM-COD-PER-M3 .
+wf:bsm1_closedLoop_r1_S_NO0 a qudt:QuantityValue ;
+    rdfs:label "S_NO(0) = 3.5133 in reactor 1"@en ;
+    wf:forSymbol wf:ASM1_S_NO ; wf:numericValue 3.5133 ; wf:hasUnit wf:GM-N-PER-M3 .
+wf:bsm1_closedLoop_r1_S_NH0 a qudt:QuantityValue ;
+    rdfs:label "S_NH(0) = 11.8312 in reactor 1"@en ;
+    wf:forSymbol wf:ASM1_S_NH ; wf:numericValue 11.8312 ; wf:hasUnit wf:GM-N-PER-M3 .
+wf:bsm1_closedLoop_r1_S_ND0 a qudt:QuantityValue ;
+    rdfs:label "S_ND(0) = 1.3621 in reactor 1"@en ;
+    wf:forSymbol wf:ASM1_S_ND ; wf:numericValue 1.3621 ; wf:hasUnit wf:GM-N-PER-M3 .
+wf:bsm1_closedLoop_r1_X_ND0 a qudt:QuantityValue ;
+    rdfs:label "X_ND(0) = 6.1775 in reactor 1"@en ;
+    wf:forSymbol wf:ASM1_X_ND ; wf:numericValue 6.1775 ; wf:hasUnit wf:GM-N-PER-M3 .
+wf:bsm1_closedLoop_r1_S_ALK0 a qudt:QuantityValue ;
+    rdfs:label "S_ALK(0) = 5.3399 in reactor 1"@en ;
+    wf:forSymbol wf:ASM1_S_ALK ; wf:numericValue 5.3399 ; wf:hasUnit wf:MOL-CHG-PER-M3 .
+
+wf:bsm1_closedLoop_r2_initialState a wf:RunParameterSet ;
+    rdfs:label "Reactor 2 initial state under closed-loop control"@en ;
+    wf:parameterSetFor wf:bsm1_r2_biokinetics ;
+    wf:hasParameterValue wf:bsm1_closedLoop_r2_S_I0,
+                         wf:bsm1_closedLoop_r2_S_S0,
+                         wf:bsm1_closedLoop_r2_X_I0,
+                         wf:bsm1_closedLoop_r2_X_S0,
+                         wf:bsm1_closedLoop_r2_X_BH0,
+                         wf:bsm1_closedLoop_r2_X_BA0,
+                         wf:bsm1_closedLoop_r2_X_P0,
+                         wf:bsm1_closedLoop_r2_S_O0,
+                         wf:bsm1_closedLoop_r2_S_NO0,
+                         wf:bsm1_closedLoop_r2_S_NH0,
+                         wf:bsm1_closedLoop_r2_S_ND0,
+                         wf:bsm1_closedLoop_r2_X_ND0,
+                         wf:bsm1_closedLoop_r2_S_ALK0 .
+
+wf:bsm1_closedLoop_r2_S_I0 a qudt:QuantityValue ;
+    rdfs:label "S_I(0) = 30 in reactor 2"@en ;
+    wf:forSymbol wf:ASM1_S_I ; wf:numericValue 30.0 ; wf:hasUnit wf:GM-COD-PER-M3 .
+wf:bsm1_closedLoop_r2_S_S0 a qudt:QuantityValue ;
+    rdfs:label "S_S(0) = 1.6707 in reactor 2"@en ;
+    wf:forSymbol wf:ASM1_S_S ; wf:numericValue 1.6707 ; wf:hasUnit wf:GM-COD-PER-M3 .
+wf:bsm1_closedLoop_r2_X_I0 a qudt:QuantityValue ;
+    rdfs:label "X_I(0) = 1149.17 in reactor 2"@en ;
+    wf:forSymbol wf:ASM1_X_I ; wf:numericValue 1149.1683 ; wf:hasUnit wf:GM-COD-PER-M3 .
+wf:bsm1_closedLoop_r2_X_S0 a qudt:QuantityValue ;
+    rdfs:label "X_S(0) = 91.7032 in reactor 2"@en ;
+    wf:forSymbol wf:ASM1_X_S ; wf:numericValue 91.7032 ; wf:hasUnit wf:GM-COD-PER-M3 .
+wf:bsm1_closedLoop_r2_X_BH0 a qudt:QuantityValue ;
+    rdfs:label "X_BH(0) = 2552.37 in reactor 2"@en ;
+    wf:forSymbol wf:ASM1_X_BH ; wf:numericValue 2552.3711 ; wf:hasUnit wf:GM-COD-PER-M3 .
+wf:bsm1_closedLoop_r2_X_BA0 a qudt:QuantityValue ;
+    rdfs:label "X_BA(0) = 151.53 in reactor 2"@en ;
+    wf:forSymbol wf:ASM1_X_BA ; wf:numericValue 151.5303 ; wf:hasUnit wf:GM-COD-PER-M3 .
+wf:bsm1_closedLoop_r2_X_P0 a qudt:QuantityValue ;
+    rdfs:label "X_P(0) = 448.084 in reactor 2"@en ;
+    wf:forSymbol wf:ASM1_X_P ; wf:numericValue 448.0839 ; wf:hasUnit wf:GM-COD-PER-M3 .
+wf:bsm1_closedLoop_r2_S_O0 a qudt:QuantityValue ;
+    rdfs:label "S_O(0) = 6.0271e-05 in reactor 2"@en ;
+    wf:forSymbol wf:ASM1_S_O ; wf:numericValue 6.0271e-05 ; wf:hasUnit wf:GM-COD-PER-M3 .
+wf:bsm1_closedLoop_r2_S_NO0 a qudt:QuantityValue ;
+    rdfs:label "S_NO(0) = 1 in reactor 2"@en ;
+    wf:forSymbol wf:ASM1_S_NO ; wf:numericValue 1.0 ; wf:hasUnit wf:GM-N-PER-M3 .
+wf:bsm1_closedLoop_r2_S_NH0 a qudt:QuantityValue ;
+    rdfs:label "S_NH(0) = 12.5482 in reactor 2"@en ;
+    wf:forSymbol wf:ASM1_S_NH ; wf:numericValue 12.5482 ; wf:hasUnit wf:GM-N-PER-M3 .
+wf:bsm1_closedLoop_r2_S_ND0 a qudt:QuantityValue ;
+    rdfs:label "S_ND(0) = 0.78899 in reactor 2"@en ;
+    wf:forSymbol wf:ASM1_S_ND ; wf:numericValue 0.78899 ; wf:hasUnit wf:GM-N-PER-M3 .
+wf:bsm1_closedLoop_r2_X_ND0 a qudt:QuantityValue ;
+    rdfs:label "X_ND(0) = 5.9537 in reactor 2"@en ;
+    wf:forSymbol wf:ASM1_X_ND ; wf:numericValue 5.9537 ; wf:hasUnit wf:GM-N-PER-M3 .
+wf:bsm1_closedLoop_r2_S_ALK0 a qudt:QuantityValue ;
+    rdfs:label "S_ALK(0) = 5.5706 in reactor 2"@en ;
+    wf:forSymbol wf:ASM1_S_ALK ; wf:numericValue 5.5706 ; wf:hasUnit wf:MOL-CHG-PER-M3 .
+
+wf:bsm1_closedLoop_r3_initialState a wf:RunParameterSet ;
+    rdfs:label "Reactor 3 initial state under closed-loop control"@en ;
+    wf:parameterSetFor wf:bsm1_r3_biokinetics ;
+    wf:hasParameterValue wf:bsm1_closedLoop_r3_S_I0,
+                         wf:bsm1_closedLoop_r3_S_S0,
+                         wf:bsm1_closedLoop_r3_X_I0,
+                         wf:bsm1_closedLoop_r3_X_S0,
+                         wf:bsm1_closedLoop_r3_X_BH0,
+                         wf:bsm1_closedLoop_r3_X_BA0,
+                         wf:bsm1_closedLoop_r3_X_P0,
+                         wf:bsm1_closedLoop_r3_S_O0,
+                         wf:bsm1_closedLoop_r3_S_NO0,
+                         wf:bsm1_closedLoop_r3_S_NH0,
+                         wf:bsm1_closedLoop_r3_S_ND0,
+                         wf:bsm1_closedLoop_r3_X_ND0,
+                         wf:bsm1_closedLoop_r3_S_ALK0 .
+
+wf:bsm1_closedLoop_r3_S_I0 a qudt:QuantityValue ;
+    rdfs:label "S_I(0) = 30 in reactor 3"@en ;
+    wf:forSymbol wf:ASM1_S_I ; wf:numericValue 30.0 ; wf:hasUnit wf:GM-COD-PER-M3 .
+wf:bsm1_closedLoop_r3_S_S0 a qudt:QuantityValue ;
+    rdfs:label "S_S(0) = 1.2195 in reactor 3"@en ;
+    wf:forSymbol wf:ASM1_S_S ; wf:numericValue 1.2195 ; wf:hasUnit wf:GM-COD-PER-M3 .
+wf:bsm1_closedLoop_r3_X_I0 a qudt:QuantityValue ;
+    rdfs:label "X_I(0) = 1149.17 in reactor 3"@en ;
+    wf:forSymbol wf:ASM1_X_I ; wf:numericValue 1149.1683 ; wf:hasUnit wf:GM-COD-PER-M3 .
+wf:bsm1_closedLoop_r3_X_S0 a qudt:QuantityValue ;
+    rdfs:label "X_S(0) = 69.6594 in reactor 3"@en ;
+    wf:forSymbol wf:ASM1_X_S ; wf:numericValue 69.6594 ; wf:hasUnit wf:GM-COD-PER-M3 .
+wf:bsm1_closedLoop_r3_X_BH0 a qudt:QuantityValue ;
+    rdfs:label "X_BH(0) = 2560.2 in reactor 3"@en ;
+    wf:forSymbol wf:ASM1_X_BH ; wf:numericValue 2560.2025 ; wf:hasUnit wf:GM-COD-PER-M3 .
+wf:bsm1_closedLoop_r3_X_BA0 a qudt:QuantityValue ;
+    rdfs:label "X_BA(0) = 152.687 in reactor 3"@en ;
+    wf:forSymbol wf:ASM1_X_BA ; wf:numericValue 152.6873 ; wf:hasUnit wf:GM-COD-PER-M3 .
+wf:bsm1_closedLoop_r3_X_P0 a qudt:QuantityValue ;
+    rdfs:label "X_P(0) = 449.634 in reactor 3"@en ;
+    wf:forSymbol wf:ASM1_X_P ; wf:numericValue 449.6336 ; wf:hasUnit wf:GM-COD-PER-M3 .
+wf:bsm1_closedLoop_r3_S_O0 a qudt:QuantityValue ;
+    rdfs:label "S_O(0) = 1.635 in reactor 3"@en ;
+    wf:forSymbol wf:ASM1_S_O ; wf:numericValue 1.635 ; wf:hasUnit wf:GM-COD-PER-M3 .
+wf:bsm1_closedLoop_r3_S_NO0 a qudt:QuantityValue ;
+    rdfs:label "S_NO(0) = 6.2289 in reactor 3"@en ;
+    wf:forSymbol wf:ASM1_S_NO ; wf:numericValue 6.2289 ; wf:hasUnit wf:GM-N-PER-M3 .
+wf:bsm1_closedLoop_r3_S_NH0 a qudt:QuantityValue ;
+    rdfs:label "S_NH(0) = 7.3197 in reactor 3"@en ;
+    wf:forSymbol wf:ASM1_S_NH ; wf:numericValue 7.3197 ; wf:hasUnit wf:GM-N-PER-M3 .
+wf:bsm1_closedLoop_r3_S_ND0 a qudt:QuantityValue ;
+    rdfs:label "S_ND(0) = 0.8307 in reactor 3"@en ;
+    wf:forSymbol wf:ASM1_S_ND ; wf:numericValue 0.8307 ; wf:hasUnit wf:GM-N-PER-M3 .
+wf:bsm1_closedLoop_r3_X_ND0 a qudt:QuantityValue ;
+    rdfs:label "X_ND(0) = 4.7131 in reactor 3"@en ;
+    wf:forSymbol wf:ASM1_X_ND ; wf:numericValue 4.7131 ; wf:hasUnit wf:GM-N-PER-M3 .
+wf:bsm1_closedLoop_r3_S_ALK0 a qudt:QuantityValue ;
+    rdfs:label "S_ALK(0) = 4.8236 in reactor 3"@en ;
+    wf:forSymbol wf:ASM1_S_ALK ; wf:numericValue 4.8236 ; wf:hasUnit wf:MOL-CHG-PER-M3 .
+
+wf:bsm1_closedLoop_r4_initialState a wf:RunParameterSet ;
+    rdfs:label "Reactor 4 initial state under closed-loop control"@en ;
+    wf:parameterSetFor wf:bsm1_r4_biokinetics ;
+    wf:hasParameterValue wf:bsm1_closedLoop_r4_S_I0,
+                         wf:bsm1_closedLoop_r4_S_S0,
+                         wf:bsm1_closedLoop_r4_X_I0,
+                         wf:bsm1_closedLoop_r4_X_S0,
+                         wf:bsm1_closedLoop_r4_X_BH0,
+                         wf:bsm1_closedLoop_r4_X_BA0,
+                         wf:bsm1_closedLoop_r4_X_P0,
+                         wf:bsm1_closedLoop_r4_S_O0,
+                         wf:bsm1_closedLoop_r4_S_NO0,
+                         wf:bsm1_closedLoop_r4_S_NH0,
+                         wf:bsm1_closedLoop_r4_S_ND0,
+                         wf:bsm1_closedLoop_r4_X_ND0,
+                         wf:bsm1_closedLoop_r4_S_ALK0 .
+
+wf:bsm1_closedLoop_r4_S_I0 a qudt:QuantityValue ;
+    rdfs:label "S_I(0) = 30 in reactor 4"@en ;
+    wf:forSymbol wf:ASM1_S_I ; wf:numericValue 30.0 ; wf:hasUnit wf:GM-COD-PER-M3 .
+wf:bsm1_closedLoop_r4_S_S0 a qudt:QuantityValue ;
+    rdfs:label "S_S(0) = 0.97326 in reactor 4"@en ;
+    wf:forSymbol wf:ASM1_S_S ; wf:numericValue 0.97326 ; wf:hasUnit wf:GM-COD-PER-M3 .
+wf:bsm1_closedLoop_r4_X_I0 a qudt:QuantityValue ;
+    rdfs:label "X_I(0) = 1149.17 in reactor 4"@en ;
+    wf:forSymbol wf:ASM1_X_I ; wf:numericValue 1149.1683 ; wf:hasUnit wf:GM-COD-PER-M3 .
+wf:bsm1_closedLoop_r4_X_S0 a qudt:QuantityValue ;
+    rdfs:label "X_S(0) = 54.4484 in reactor 4"@en ;
+    wf:forSymbol wf:ASM1_X_S ; wf:numericValue 54.4484 ; wf:hasUnit wf:GM-COD-PER-M3 .
+wf:bsm1_closedLoop_r4_X_BH0 a qudt:QuantityValue ;
+    rdfs:label "X_BH(0) = 2563.31 in reactor 4"@en ;
+    wf:forSymbol wf:ASM1_X_BH ; wf:numericValue 2563.3104 ; wf:hasUnit wf:GM-COD-PER-M3 .
+wf:bsm1_closedLoop_r4_X_BA0 a qudt:QuantityValue ;
+    rdfs:label "X_BA(0) = 153.711 in reactor 4"@en ;
+    wf:forSymbol wf:ASM1_X_BA ; wf:numericValue 153.7108 ; wf:hasUnit wf:GM-COD-PER-M3 .
+wf:bsm1_closedLoop_r4_X_P0 a qudt:QuantityValue ;
+    rdfs:label "X_P(0) = 451.185 in reactor 4"@en ;
+    wf:forSymbol wf:ASM1_X_P ; wf:numericValue 451.1853 ; wf:hasUnit wf:GM-COD-PER-M3 .
+wf:bsm1_closedLoop_r4_S_O0 a qudt:QuantityValue ;
+    rdfs:label "S_O(0) = 2.4745 in reactor 4"@en ;
+    wf:forSymbol wf:ASM1_S_O ; wf:numericValue 2.4745 ; wf:hasUnit wf:GM-COD-PER-M3 .
+wf:bsm1_closedLoop_r4_S_NO0 a qudt:QuantityValue ;
+    rdfs:label "S_NO(0) = 11.0693 in reactor 4"@en ;
+    wf:forSymbol wf:ASM1_S_NO ; wf:numericValue 11.0693 ; wf:hasUnit wf:GM-N-PER-M3 .
+wf:bsm1_closedLoop_r4_S_NH0 a qudt:QuantityValue ;
+    rdfs:label "S_NH(0) = 2.7825 in reactor 4"@en ;
+    wf:forSymbol wf:ASM1_S_NH ; wf:numericValue 2.7825 ; wf:hasUnit wf:GM-N-PER-M3 .
+wf:bsm1_closedLoop_r4_S_ND0 a qudt:QuantityValue ;
+    rdfs:label "S_ND(0) = 0.75276 in reactor 4"@en ;
+    wf:forSymbol wf:ASM1_S_ND ; wf:numericValue 0.75276 ; wf:hasUnit wf:GM-N-PER-M3 .
+wf:bsm1_closedLoop_r4_X_ND0 a qudt:QuantityValue ;
+    rdfs:label "X_ND(0) = 3.8403 in reactor 4"@en ;
+    wf:forSymbol wf:ASM1_X_ND ; wf:numericValue 3.8403 ; wf:hasUnit wf:GM-N-PER-M3 .
+wf:bsm1_closedLoop_r4_S_ALK0 a qudt:QuantityValue ;
+    rdfs:label "S_ALK(0) = 4.1538 in reactor 4"@en ;
+    wf:forSymbol wf:ASM1_S_ALK ; wf:numericValue 4.1538 ; wf:hasUnit wf:MOL-CHG-PER-M3 .
+
+wf:bsm1_closedLoop_r5_initialState a wf:RunParameterSet ;
+    rdfs:label "Reactor 5 initial state under closed-loop control"@en ;
+    wf:parameterSetFor wf:bsm1_r5_biokinetics ;
+    wf:hasParameterValue wf:bsm1_closedLoop_r5_S_I0,
+                         wf:bsm1_closedLoop_r5_S_S0,
+                         wf:bsm1_closedLoop_r5_X_I0,
+                         wf:bsm1_closedLoop_r5_X_S0,
+                         wf:bsm1_closedLoop_r5_X_BH0,
+                         wf:bsm1_closedLoop_r5_X_BA0,
+                         wf:bsm1_closedLoop_r5_X_P0,
+                         wf:bsm1_closedLoop_r5_S_O0,
+                         wf:bsm1_closedLoop_r5_S_NO0,
+                         wf:bsm1_closedLoop_r5_S_NH0,
+                         wf:bsm1_closedLoop_r5_S_ND0,
+                         wf:bsm1_closedLoop_r5_X_ND0,
+                         wf:bsm1_closedLoop_r5_S_ALK0 .
+
+wf:bsm1_closedLoop_r5_S_I0 a qudt:QuantityValue ;
+    rdfs:label "S_I(0) = 30 in reactor 5"@en ;
+    wf:forSymbol wf:ASM1_S_I ; wf:numericValue 30.0 ; wf:hasUnit wf:GM-COD-PER-M3 .
+wf:bsm1_closedLoop_r5_S_S0 a qudt:QuantityValue ;
+    rdfs:label "S_S(0) = 0.80801 in reactor 5"@en ;
+    wf:forSymbol wf:ASM1_S_S ; wf:numericValue 0.80801 ; wf:hasUnit wf:GM-COD-PER-M3 .
+wf:bsm1_closedLoop_r5_X_I0 a qudt:QuantityValue ;
+    rdfs:label "X_I(0) = 1149.17 in reactor 5"@en ;
+    wf:forSymbol wf:ASM1_X_I ; wf:numericValue 1149.1683 ; wf:hasUnit wf:GM-COD-PER-M3 .
+wf:bsm1_closedLoop_r5_X_S0 a qudt:QuantityValue ;
+    rdfs:label "X_S(0) = 44.4828 in reactor 5"@en ;
+    wf:forSymbol wf:ASM1_X_S ; wf:numericValue 44.4828 ; wf:hasUnit wf:GM-COD-PER-M3 .
+wf:bsm1_closedLoop_r5_X_BH0 a qudt:QuantityValue ;
+    rdfs:label "X_BH(0) = 2562.85 in reactor 5"@en ;
+    wf:forSymbol wf:ASM1_X_BH ; wf:numericValue 2562.8514 ; wf:hasUnit wf:GM-COD-PER-M3 .
+wf:bsm1_closedLoop_r5_X_BA0 a qudt:QuantityValue ;
+    rdfs:label "X_BA(0) = 154.163 in reactor 5"@en ;
+    wf:forSymbol wf:ASM1_X_BA ; wf:numericValue 154.163 ; wf:hasUnit wf:GM-COD-PER-M3 .
+wf:bsm1_closedLoop_r5_X_P0 a qudt:QuantityValue ;
+    rdfs:label "X_P(0) = 452.737 in reactor 5"@en ;
+    wf:forSymbol wf:ASM1_X_P ; wf:numericValue 452.7367 ; wf:hasUnit wf:GM-COD-PER-M3 .
+wf:bsm1_closedLoop_r5_S_O0 a qudt:QuantityValue ;
+    rdfs:label "S_O(0) = 2 in reactor 5"@en ;
+    wf:forSymbol wf:ASM1_S_O ; wf:numericValue 2.0 ; wf:hasUnit wf:GM-COD-PER-M3 .
+wf:bsm1_closedLoop_r5_S_NO0 a qudt:QuantityValue ;
+    rdfs:label "S_NO(0) = 13.5243 in reactor 5"@en ;
+    wf:forSymbol wf:ASM1_S_NO ; wf:numericValue 13.5243 ; wf:hasUnit wf:GM-N-PER-M3 .
+wf:bsm1_closedLoop_r5_S_NH0 a qudt:QuantityValue ;
+    rdfs:label "S_NH(0) = 0.67193 in reactor 5"@en ;
+    wf:forSymbol wf:ASM1_S_NH ; wf:numericValue 0.67193 ; wf:hasUnit wf:GM-N-PER-M3 .
+wf:bsm1_closedLoop_r5_S_ND0 a qudt:QuantityValue ;
+    rdfs:label "S_ND(0) = 0.6645 in reactor 5"@en ;
+    wf:forSymbol wf:ASM1_S_ND ; wf:numericValue 0.6645 ; wf:hasUnit wf:GM-N-PER-M3 .
+wf:bsm1_closedLoop_r5_X_ND0 a qudt:QuantityValue ;
+    rdfs:label "X_ND(0) = 3.2605 in reactor 5"@en ;
+    wf:forSymbol wf:ASM1_X_ND ; wf:numericValue 3.2605 ; wf:hasUnit wf:GM-N-PER-M3 .
+wf:bsm1_closedLoop_r5_S_ALK0 a qudt:QuantityValue ;
+    rdfs:label "S_ALK(0) = 3.8277 in reactor 5"@en ;
+    wf:forSymbol wf:ASM1_S_ALK ; wf:numericValue 3.8277 ; wf:hasUnit wf:MOL-CHG-PER-M3 .
+
+wf:bsm1_closedLoop_settler_initialState a wf:RunParameterSet ;
+    rdfs:label "Settler initial state under closed-loop control"@en ;
+    wf:parameterSetFor wf:bsm1_settler_model ;
+    wf:hasParameterValue wf:bsm1_closedLoop_settler_S_I0_1,
+                         wf:bsm1_closedLoop_settler_S_S0_1,
+                         wf:bsm1_closedLoop_settler_X_I0_1,
+                         wf:bsm1_closedLoop_settler_X_S0_1,
+                         wf:bsm1_closedLoop_settler_X_BH0_1,
+                         wf:bsm1_closedLoop_settler_X_BA0_1,
+                         wf:bsm1_closedLoop_settler_X_P0_1,
+                         wf:bsm1_closedLoop_settler_S_O0_1,
+                         wf:bsm1_closedLoop_settler_S_NO0_1,
+                         wf:bsm1_closedLoop_settler_S_NH0_1,
+                         wf:bsm1_closedLoop_settler_S_ND0_1,
+                         wf:bsm1_closedLoop_settler_X_ND0_1,
+                         wf:bsm1_closedLoop_settler_S_ALK0_1,
+                         wf:bsm1_closedLoop_settler_S_I0_2,
+                         wf:bsm1_closedLoop_settler_S_S0_2,
+                         wf:bsm1_closedLoop_settler_X_I0_2,
+                         wf:bsm1_closedLoop_settler_X_S0_2,
+                         wf:bsm1_closedLoop_settler_X_BH0_2,
+                         wf:bsm1_closedLoop_settler_X_BA0_2,
+                         wf:bsm1_closedLoop_settler_X_P0_2,
+                         wf:bsm1_closedLoop_settler_S_O0_2,
+                         wf:bsm1_closedLoop_settler_S_NO0_2,
+                         wf:bsm1_closedLoop_settler_S_NH0_2,
+                         wf:bsm1_closedLoop_settler_S_ND0_2,
+                         wf:bsm1_closedLoop_settler_X_ND0_2,
+                         wf:bsm1_closedLoop_settler_S_ALK0_2,
+                         wf:bsm1_closedLoop_settler_S_I0_3,
+                         wf:bsm1_closedLoop_settler_S_S0_3,
+                         wf:bsm1_closedLoop_settler_X_I0_3,
+                         wf:bsm1_closedLoop_settler_X_S0_3,
+                         wf:bsm1_closedLoop_settler_X_BH0_3,
+                         wf:bsm1_closedLoop_settler_X_BA0_3,
+                         wf:bsm1_closedLoop_settler_X_P0_3,
+                         wf:bsm1_closedLoop_settler_S_O0_3,
+                         wf:bsm1_closedLoop_settler_S_NO0_3,
+                         wf:bsm1_closedLoop_settler_S_NH0_3,
+                         wf:bsm1_closedLoop_settler_S_ND0_3,
+                         wf:bsm1_closedLoop_settler_X_ND0_3,
+                         wf:bsm1_closedLoop_settler_S_ALK0_3,
+                         wf:bsm1_closedLoop_settler_S_I0_4,
+                         wf:bsm1_closedLoop_settler_S_S0_4,
+                         wf:bsm1_closedLoop_settler_X_I0_4,
+                         wf:bsm1_closedLoop_settler_X_S0_4,
+                         wf:bsm1_closedLoop_settler_X_BH0_4,
+                         wf:bsm1_closedLoop_settler_X_BA0_4,
+                         wf:bsm1_closedLoop_settler_X_P0_4,
+                         wf:bsm1_closedLoop_settler_S_O0_4,
+                         wf:bsm1_closedLoop_settler_S_NO0_4,
+                         wf:bsm1_closedLoop_settler_S_NH0_4,
+                         wf:bsm1_closedLoop_settler_S_ND0_4,
+                         wf:bsm1_closedLoop_settler_X_ND0_4,
+                         wf:bsm1_closedLoop_settler_S_ALK0_4,
+                         wf:bsm1_closedLoop_settler_S_I0_5,
+                         wf:bsm1_closedLoop_settler_S_S0_5,
+                         wf:bsm1_closedLoop_settler_X_I0_5,
+                         wf:bsm1_closedLoop_settler_X_S0_5,
+                         wf:bsm1_closedLoop_settler_X_BH0_5,
+                         wf:bsm1_closedLoop_settler_X_BA0_5,
+                         wf:bsm1_closedLoop_settler_X_P0_5,
+                         wf:bsm1_closedLoop_settler_S_O0_5,
+                         wf:bsm1_closedLoop_settler_S_NO0_5,
+                         wf:bsm1_closedLoop_settler_S_NH0_5,
+                         wf:bsm1_closedLoop_settler_S_ND0_5,
+                         wf:bsm1_closedLoop_settler_X_ND0_5,
+                         wf:bsm1_closedLoop_settler_S_ALK0_5,
+                         wf:bsm1_closedLoop_settler_S_I0_6,
+                         wf:bsm1_closedLoop_settler_S_S0_6,
+                         wf:bsm1_closedLoop_settler_X_I0_6,
+                         wf:bsm1_closedLoop_settler_X_S0_6,
+                         wf:bsm1_closedLoop_settler_X_BH0_6,
+                         wf:bsm1_closedLoop_settler_X_BA0_6,
+                         wf:bsm1_closedLoop_settler_X_P0_6,
+                         wf:bsm1_closedLoop_settler_S_O0_6,
+                         wf:bsm1_closedLoop_settler_S_NO0_6,
+                         wf:bsm1_closedLoop_settler_S_NH0_6,
+                         wf:bsm1_closedLoop_settler_S_ND0_6,
+                         wf:bsm1_closedLoop_settler_X_ND0_6,
+                         wf:bsm1_closedLoop_settler_S_ALK0_6,
+                         wf:bsm1_closedLoop_settler_S_I0_7,
+                         wf:bsm1_closedLoop_settler_S_S0_7,
+                         wf:bsm1_closedLoop_settler_X_I0_7,
+                         wf:bsm1_closedLoop_settler_X_S0_7,
+                         wf:bsm1_closedLoop_settler_X_BH0_7,
+                         wf:bsm1_closedLoop_settler_X_BA0_7,
+                         wf:bsm1_closedLoop_settler_X_P0_7,
+                         wf:bsm1_closedLoop_settler_S_O0_7,
+                         wf:bsm1_closedLoop_settler_S_NO0_7,
+                         wf:bsm1_closedLoop_settler_S_NH0_7,
+                         wf:bsm1_closedLoop_settler_S_ND0_7,
+                         wf:bsm1_closedLoop_settler_X_ND0_7,
+                         wf:bsm1_closedLoop_settler_S_ALK0_7,
+                         wf:bsm1_closedLoop_settler_S_I0_8,
+                         wf:bsm1_closedLoop_settler_S_S0_8,
+                         wf:bsm1_closedLoop_settler_X_I0_8,
+                         wf:bsm1_closedLoop_settler_X_S0_8,
+                         wf:bsm1_closedLoop_settler_X_BH0_8,
+                         wf:bsm1_closedLoop_settler_X_BA0_8,
+                         wf:bsm1_closedLoop_settler_X_P0_8,
+                         wf:bsm1_closedLoop_settler_S_O0_8,
+                         wf:bsm1_closedLoop_settler_S_NO0_8,
+                         wf:bsm1_closedLoop_settler_S_NH0_8,
+                         wf:bsm1_closedLoop_settler_S_ND0_8,
+                         wf:bsm1_closedLoop_settler_X_ND0_8,
+                         wf:bsm1_closedLoop_settler_S_ALK0_8,
+                         wf:bsm1_closedLoop_settler_S_I0_9,
+                         wf:bsm1_closedLoop_settler_S_S0_9,
+                         wf:bsm1_closedLoop_settler_X_I0_9,
+                         wf:bsm1_closedLoop_settler_X_S0_9,
+                         wf:bsm1_closedLoop_settler_X_BH0_9,
+                         wf:bsm1_closedLoop_settler_X_BA0_9,
+                         wf:bsm1_closedLoop_settler_X_P0_9,
+                         wf:bsm1_closedLoop_settler_S_O0_9,
+                         wf:bsm1_closedLoop_settler_S_NO0_9,
+                         wf:bsm1_closedLoop_settler_S_NH0_9,
+                         wf:bsm1_closedLoop_settler_S_ND0_9,
+                         wf:bsm1_closedLoop_settler_X_ND0_9,
+                         wf:bsm1_closedLoop_settler_S_ALK0_9,
+                         wf:bsm1_closedLoop_settler_S_I0_10,
+                         wf:bsm1_closedLoop_settler_S_S0_10,
+                         wf:bsm1_closedLoop_settler_X_I0_10,
+                         wf:bsm1_closedLoop_settler_X_S0_10,
+                         wf:bsm1_closedLoop_settler_X_BH0_10,
+                         wf:bsm1_closedLoop_settler_X_BA0_10,
+                         wf:bsm1_closedLoop_settler_X_P0_10,
+                         wf:bsm1_closedLoop_settler_S_O0_10,
+                         wf:bsm1_closedLoop_settler_S_NO0_10,
+                         wf:bsm1_closedLoop_settler_S_NH0_10,
+                         wf:bsm1_closedLoop_settler_S_ND0_10,
+                         wf:bsm1_closedLoop_settler_X_ND0_10,
+                         wf:bsm1_closedLoop_settler_S_ALK0_10 .
+
+## Layer 1 of ten, 12.5016 g TSS/m3.
+wf:bsm1_closedLoop_settler_S_I0_1 a qudt:QuantityValue ;
+    rdfs:label "S_I(0) = 30 in settler layer 1"@en ;
+    wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_S_I ; wf:forCellOrdinal 1 ;
+    wf:numericValue 30 ; wf:hasUnit unit:GM-PER-M3 .
+wf:bsm1_closedLoop_settler_S_S0_1 a qudt:QuantityValue ;
+    rdfs:label "S_S(0) = 0.80801 in settler layer 1"@en ;
+    wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_S_S ; wf:forCellOrdinal 1 ;
+    wf:numericValue 0.80801 ; wf:hasUnit unit:GM-PER-M3 .
+wf:bsm1_closedLoop_settler_X_I0_1 a qudt:QuantityValue ;
+    rdfs:label "X_I(0) = 4.38998 in settler layer 1"@en ;
+    wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_X_I ; wf:forCellOrdinal 1 ;
+    wf:numericValue 4.38998 ; wf:hasUnit unit:GM-PER-M3 .
+wf:bsm1_closedLoop_settler_X_S0_1 a qudt:QuantityValue ;
+    rdfs:label "X_S(0) = 0.16993 in settler layer 1"@en ;
+    wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_X_S ; wf:forCellOrdinal 1 ;
+    wf:numericValue 0.16993 ; wf:hasUnit unit:GM-PER-M3 .
+wf:bsm1_closedLoop_settler_X_BH0_1 a qudt:QuantityValue ;
+    rdfs:label "X_BH(0) = 9.79045 in settler layer 1"@en ;
+    wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_X_BH ; wf:forCellOrdinal 1 ;
+    wf:numericValue 9.79045 ; wf:hasUnit unit:GM-PER-M3 .
+wf:bsm1_closedLoop_settler_X_BA0_1 a qudt:QuantityValue ;
+    rdfs:label "X_BA(0) = 0.588924 in settler layer 1"@en ;
+    wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_X_BA ; wf:forCellOrdinal 1 ;
+    wf:numericValue 0.588924 ; wf:hasUnit unit:GM-PER-M3 .
+wf:bsm1_closedLoop_settler_X_P0_1 a qudt:QuantityValue ;
+    rdfs:label "X_P(0) = 1.72952 in settler layer 1"@en ;
+    wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_X_P ; wf:forCellOrdinal 1 ;
+    wf:numericValue 1.72952 ; wf:hasUnit unit:GM-PER-M3 .
+wf:bsm1_closedLoop_settler_S_O0_1 a qudt:QuantityValue ;
+    rdfs:label "S_O(0) = 2 in settler layer 1"@en ;
+    wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_S_O ; wf:forCellOrdinal 1 ;
+    wf:numericValue 2 ; wf:hasUnit unit:GM-PER-M3 .
+wf:bsm1_closedLoop_settler_S_NO0_1 a qudt:QuantityValue ;
+    rdfs:label "S_NO(0) = 13.5243 in settler layer 1"@en ;
+    wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_S_NO ; wf:forCellOrdinal 1 ;
+    wf:numericValue 13.5243 ; wf:hasUnit unit:GM-PER-M3 .
+wf:bsm1_closedLoop_settler_S_NH0_1 a qudt:QuantityValue ;
+    rdfs:label "S_NH(0) = 0.67193 in settler layer 1"@en ;
+    wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_S_NH ; wf:forCellOrdinal 1 ;
+    wf:numericValue 0.67193 ; wf:hasUnit unit:GM-PER-M3 .
+wf:bsm1_closedLoop_settler_S_ND0_1 a qudt:QuantityValue ;
+    rdfs:label "S_ND(0) = 0.6645 in settler layer 1"@en ;
+    wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_S_ND ; wf:forCellOrdinal 1 ;
+    wf:numericValue 0.6645 ; wf:hasUnit unit:GM-PER-M3 .
+wf:bsm1_closedLoop_settler_X_ND0_1 a qudt:QuantityValue ;
+    rdfs:label "X_ND(0) = 0.0124556 in settler layer 1"@en ;
+    wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_X_ND ; wf:forCellOrdinal 1 ;
+    wf:numericValue 0.0124556 ; wf:hasUnit unit:GM-PER-M3 .
+wf:bsm1_closedLoop_settler_S_ALK0_1 a qudt:QuantityValue ;
+    rdfs:label "S_ALK(0) = 3.8277 in settler layer 1"@en ;
+    wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_S_ALK ; wf:forCellOrdinal 1 ;
+    wf:numericValue 3.8277 ; wf:hasUnit unit:GM-PER-M3 .
+
+## Layer 2 of ten, 18.1183 g TSS/m3.
+wf:bsm1_closedLoop_settler_S_I0_2 a qudt:QuantityValue ;
+    rdfs:label "S_I(0) = 30 in settler layer 2"@en ;
+    wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_S_I ; wf:forCellOrdinal 2 ;
+    wf:numericValue 30 ; wf:hasUnit unit:GM-PER-M3 .
+wf:bsm1_closedLoop_settler_S_S0_2 a qudt:QuantityValue ;
+    rdfs:label "S_S(0) = 0.80801 in settler layer 2"@en ;
+    wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_S_S ; wf:forCellOrdinal 2 ;
+    wf:numericValue 0.80801 ; wf:hasUnit unit:GM-PER-M3 .
+wf:bsm1_closedLoop_settler_X_I0_2 a qudt:QuantityValue ;
+    rdfs:label "X_I(0) = 6.36231 in settler layer 2"@en ;
+    wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_X_I ; wf:forCellOrdinal 2 ;
+    wf:numericValue 6.36231 ; wf:hasUnit unit:GM-PER-M3 .
+wf:bsm1_closedLoop_settler_X_S0_2 a qudt:QuantityValue ;
+    rdfs:label "X_S(0) = 0.246277 in settler layer 2"@en ;
+    wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_X_S ; wf:forCellOrdinal 2 ;
+    wf:numericValue 0.246277 ; wf:hasUnit unit:GM-PER-M3 .
+wf:bsm1_closedLoop_settler_X_BH0_2 a qudt:QuantityValue ;
+    rdfs:label "X_BH(0) = 14.1891 in settler layer 2"@en ;
+    wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_X_BH ; wf:forCellOrdinal 2 ;
+    wf:numericValue 14.1891 ; wf:hasUnit unit:GM-PER-M3 .
+wf:bsm1_closedLoop_settler_X_BA0_2 a qudt:QuantityValue ;
+    rdfs:label "X_BA(0) = 0.853515 in settler layer 2"@en ;
+    wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_X_BA ; wf:forCellOrdinal 2 ;
+    wf:numericValue 0.853515 ; wf:hasUnit unit:GM-PER-M3 .
+wf:bsm1_closedLoop_settler_X_P0_2 a qudt:QuantityValue ;
+    rdfs:label "X_P(0) = 2.50655 in settler layer 2"@en ;
+    wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_X_P ; wf:forCellOrdinal 2 ;
+    wf:numericValue 2.50655 ; wf:hasUnit unit:GM-PER-M3 .
+wf:bsm1_closedLoop_settler_S_O0_2 a qudt:QuantityValue ;
+    rdfs:label "S_O(0) = 2 in settler layer 2"@en ;
+    wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_S_O ; wf:forCellOrdinal 2 ;
+    wf:numericValue 2 ; wf:hasUnit unit:GM-PER-M3 .
+wf:bsm1_closedLoop_settler_S_NO0_2 a qudt:QuantityValue ;
+    rdfs:label "S_NO(0) = 13.5243 in settler layer 2"@en ;
+    wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_S_NO ; wf:forCellOrdinal 2 ;
+    wf:numericValue 13.5243 ; wf:hasUnit unit:GM-PER-M3 .
+wf:bsm1_closedLoop_settler_S_NH0_2 a qudt:QuantityValue ;
+    rdfs:label "S_NH(0) = 0.67193 in settler layer 2"@en ;
+    wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_S_NH ; wf:forCellOrdinal 2 ;
+    wf:numericValue 0.67193 ; wf:hasUnit unit:GM-PER-M3 .
+wf:bsm1_closedLoop_settler_S_ND0_2 a qudt:QuantityValue ;
+    rdfs:label "S_ND(0) = 0.6645 in settler layer 2"@en ;
+    wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_S_ND ; wf:forCellOrdinal 2 ;
+    wf:numericValue 0.6645 ; wf:hasUnit unit:GM-PER-M3 .
+wf:bsm1_closedLoop_settler_X_ND0_2 a qudt:QuantityValue ;
+    rdfs:label "X_ND(0) = 0.0180516 in settler layer 2"@en ;
+    wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_X_ND ; wf:forCellOrdinal 2 ;
+    wf:numericValue 0.0180516 ; wf:hasUnit unit:GM-PER-M3 .
+wf:bsm1_closedLoop_settler_S_ALK0_2 a qudt:QuantityValue ;
+    rdfs:label "S_ALK(0) = 3.8277 in settler layer 2"@en ;
+    wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_S_ALK ; wf:forCellOrdinal 2 ;
+    wf:numericValue 3.8277 ; wf:hasUnit unit:GM-PER-M3 .
+
+## Layer 3 of ten, 29.548 g TSS/m3.
+wf:bsm1_closedLoop_settler_S_I0_3 a qudt:QuantityValue ;
+    rdfs:label "S_I(0) = 30 in settler layer 3"@en ;
+    wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_S_I ; wf:forCellOrdinal 3 ;
+    wf:numericValue 30 ; wf:hasUnit unit:GM-PER-M3 .
+wf:bsm1_closedLoop_settler_S_S0_3 a qudt:QuantityValue ;
+    rdfs:label "S_S(0) = 0.80801 in settler layer 3"@en ;
+    wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_S_S ; wf:forCellOrdinal 3 ;
+    wf:numericValue 0.80801 ; wf:hasUnit unit:GM-PER-M3 .
+wf:bsm1_closedLoop_settler_X_I0_3 a qudt:QuantityValue ;
+    rdfs:label "X_I(0) = 10.3759 in settler layer 3"@en ;
+    wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_X_I ; wf:forCellOrdinal 3 ;
+    wf:numericValue 10.3759 ; wf:hasUnit unit:GM-PER-M3 .
+wf:bsm1_closedLoop_settler_X_S0_3 a qudt:QuantityValue ;
+    rdfs:label "X_S(0) = 0.401637 in settler layer 3"@en ;
+    wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_X_S ; wf:forCellOrdinal 3 ;
+    wf:numericValue 0.401637 ; wf:hasUnit unit:GM-PER-M3 .
+wf:bsm1_closedLoop_settler_X_BH0_3 a qudt:QuantityValue ;
+    rdfs:label "X_BH(0) = 23.1401 in settler layer 3"@en ;
+    wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_X_BH ; wf:forCellOrdinal 3 ;
+    wf:numericValue 23.1401 ; wf:hasUnit unit:GM-PER-M3 .
+wf:bsm1_closedLoop_settler_X_BA0_3 a qudt:QuantityValue ;
+    rdfs:label "X_BA(0) = 1.39194 in settler layer 3"@en ;
+    wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_X_BA ; wf:forCellOrdinal 3 ;
+    wf:numericValue 1.39194 ; wf:hasUnit unit:GM-PER-M3 .
+wf:bsm1_closedLoop_settler_X_P0_3 a qudt:QuantityValue ;
+    rdfs:label "X_P(0) = 4.08778 in settler layer 3"@en ;
+    wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_X_P ; wf:forCellOrdinal 3 ;
+    wf:numericValue 4.08778 ; wf:hasUnit unit:GM-PER-M3 .
+wf:bsm1_closedLoop_settler_S_O0_3 a qudt:QuantityValue ;
+    rdfs:label "S_O(0) = 2 in settler layer 3"@en ;
+    wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_S_O ; wf:forCellOrdinal 3 ;
+    wf:numericValue 2 ; wf:hasUnit unit:GM-PER-M3 .
+wf:bsm1_closedLoop_settler_S_NO0_3 a qudt:QuantityValue ;
+    rdfs:label "S_NO(0) = 13.5243 in settler layer 3"@en ;
+    wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_S_NO ; wf:forCellOrdinal 3 ;
+    wf:numericValue 13.5243 ; wf:hasUnit unit:GM-PER-M3 .
+wf:bsm1_closedLoop_settler_S_NH0_3 a qudt:QuantityValue ;
+    rdfs:label "S_NH(0) = 0.67193 in settler layer 3"@en ;
+    wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_S_NH ; wf:forCellOrdinal 3 ;
+    wf:numericValue 0.67193 ; wf:hasUnit unit:GM-PER-M3 .
+wf:bsm1_closedLoop_settler_S_ND0_3 a qudt:QuantityValue ;
+    rdfs:label "S_ND(0) = 0.6645 in settler layer 3"@en ;
+    wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_S_ND ; wf:forCellOrdinal 3 ;
+    wf:numericValue 0.6645 ; wf:hasUnit unit:GM-PER-M3 .
+wf:bsm1_closedLoop_settler_X_ND0_3 a qudt:QuantityValue ;
+    rdfs:label "X_ND(0) = 0.0294392 in settler layer 3"@en ;
+    wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_X_ND ; wf:forCellOrdinal 3 ;
+    wf:numericValue 0.0294392 ; wf:hasUnit unit:GM-PER-M3 .
+wf:bsm1_closedLoop_settler_S_ALK0_3 a qudt:QuantityValue ;
+    rdfs:label "S_ALK(0) = 3.8277 in settler layer 3"@en ;
+    wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_S_ALK ; wf:forCellOrdinal 3 ;
+    wf:numericValue 3.8277 ; wf:hasUnit unit:GM-PER-M3 .
+
+## Layer 4 of ten, 69.0015 g TSS/m3.
+wf:bsm1_closedLoop_settler_S_I0_4 a qudt:QuantityValue ;
+    rdfs:label "S_I(0) = 30 in settler layer 4"@en ;
+    wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_S_I ; wf:forCellOrdinal 4 ;
+    wf:numericValue 30 ; wf:hasUnit unit:GM-PER-M3 .
+wf:bsm1_closedLoop_settler_S_S0_4 a qudt:QuantityValue ;
+    rdfs:label "S_S(0) = 0.80801 in settler layer 4"@en ;
+    wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_S_S ; wf:forCellOrdinal 4 ;
+    wf:numericValue 0.80801 ; wf:hasUnit unit:GM-PER-M3 .
+wf:bsm1_closedLoop_settler_X_I0_4 a qudt:QuantityValue ;
+    rdfs:label "X_I(0) = 24.2301 in settler layer 4"@en ;
+    wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_X_I ; wf:forCellOrdinal 4 ;
+    wf:numericValue 24.2301 ; wf:hasUnit unit:GM-PER-M3 .
+wf:bsm1_closedLoop_settler_X_S0_4 a qudt:QuantityValue ;
+    rdfs:label "X_S(0) = 0.937916 in settler layer 4"@en ;
+    wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_X_S ; wf:forCellOrdinal 4 ;
+    wf:numericValue 0.937916 ; wf:hasUnit unit:GM-PER-M3 .
+wf:bsm1_closedLoop_settler_X_BH0_4 a qudt:QuantityValue ;
+    rdfs:label "X_BH(0) = 54.0375 in settler layer 4"@en ;
+    wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_X_BH ; wf:forCellOrdinal 4 ;
+    wf:numericValue 54.0375 ; wf:hasUnit unit:GM-PER-M3 .
+wf:bsm1_closedLoop_settler_X_BA0_4 a qudt:QuantityValue ;
+    rdfs:label "X_BA(0) = 3.25052 in settler layer 4"@en ;
+    wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_X_BA ; wf:forCellOrdinal 4 ;
+    wf:numericValue 3.25052 ; wf:hasUnit unit:GM-PER-M3 .
+wf:bsm1_closedLoop_settler_X_P0_4 a qudt:QuantityValue ;
+    rdfs:label "X_P(0) = 9.54592 in settler layer 4"@en ;
+    wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_X_P ; wf:forCellOrdinal 4 ;
+    wf:numericValue 9.54592 ; wf:hasUnit unit:GM-PER-M3 .
+wf:bsm1_closedLoop_settler_S_O0_4 a qudt:QuantityValue ;
+    rdfs:label "S_O(0) = 2 in settler layer 4"@en ;
+    wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_S_O ; wf:forCellOrdinal 4 ;
+    wf:numericValue 2 ; wf:hasUnit unit:GM-PER-M3 .
+wf:bsm1_closedLoop_settler_S_NO0_4 a qudt:QuantityValue ;
+    rdfs:label "S_NO(0) = 13.5243 in settler layer 4"@en ;
+    wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_S_NO ; wf:forCellOrdinal 4 ;
+    wf:numericValue 13.5243 ; wf:hasUnit unit:GM-PER-M3 .
+wf:bsm1_closedLoop_settler_S_NH0_4 a qudt:QuantityValue ;
+    rdfs:label "S_NH(0) = 0.67193 in settler layer 4"@en ;
+    wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_S_NH ; wf:forCellOrdinal 4 ;
+    wf:numericValue 0.67193 ; wf:hasUnit unit:GM-PER-M3 .
+wf:bsm1_closedLoop_settler_S_ND0_4 a qudt:QuantityValue ;
+    rdfs:label "S_ND(0) = 0.6645 in settler layer 4"@en ;
+    wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_S_ND ; wf:forCellOrdinal 4 ;
+    wf:numericValue 0.6645 ; wf:hasUnit unit:GM-PER-M3 .
+wf:bsm1_closedLoop_settler_X_ND0_4 a qudt:QuantityValue ;
+    rdfs:label "X_ND(0) = 0.0687474 in settler layer 4"@en ;
+    wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_X_ND ; wf:forCellOrdinal 4 ;
+    wf:numericValue 0.0687474 ; wf:hasUnit unit:GM-PER-M3 .
+wf:bsm1_closedLoop_settler_S_ALK0_4 a qudt:QuantityValue ;
+    rdfs:label "S_ALK(0) = 3.8277 in settler layer 4"@en ;
+    wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_S_ALK ; wf:forCellOrdinal 4 ;
+    wf:numericValue 3.8277 ; wf:hasUnit unit:GM-PER-M3 .
+
+## Layer 5 of ten, 356.283 g TSS/m3.
+wf:bsm1_closedLoop_settler_S_I0_5 a qudt:QuantityValue ;
+    rdfs:label "S_I(0) = 30 in settler layer 5"@en ;
+    wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_S_I ; wf:forCellOrdinal 5 ;
+    wf:numericValue 30 ; wf:hasUnit unit:GM-PER-M3 .
+wf:bsm1_closedLoop_settler_S_S0_5 a qudt:QuantityValue ;
+    rdfs:label "S_S(0) = 0.80801 in settler layer 5"@en ;
+    wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_S_S ; wf:forCellOrdinal 5 ;
+    wf:numericValue 0.80801 ; wf:hasUnit unit:GM-PER-M3 .
+wf:bsm1_closedLoop_settler_X_I0_5 a qudt:QuantityValue ;
+    rdfs:label "X_I(0) = 125.11 in settler layer 5"@en ;
+    wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_X_I ; wf:forCellOrdinal 5 ;
+    wf:numericValue 125.11 ; wf:hasUnit unit:GM-PER-M3 .
+wf:bsm1_closedLoop_settler_X_S0_5 a qudt:QuantityValue ;
+    rdfs:label "X_S(0) = 4.84284 in settler layer 5"@en ;
+    wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_X_S ; wf:forCellOrdinal 5 ;
+    wf:numericValue 4.84284 ; wf:hasUnit unit:GM-PER-M3 .
+wf:bsm1_closedLoop_settler_X_BH0_5 a qudt:QuantityValue ;
+    rdfs:label "X_BH(0) = 279.017 in settler layer 5"@en ;
+    wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_X_BH ; wf:forCellOrdinal 5 ;
+    wf:numericValue 279.017 ; wf:hasUnit unit:GM-PER-M3 .
+wf:bsm1_closedLoop_settler_X_BA0_5 a qudt:QuantityValue ;
+    rdfs:label "X_BA(0) = 16.7837 in settler layer 5"@en ;
+    wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_X_BA ; wf:forCellOrdinal 5 ;
+    wf:numericValue 16.7837 ; wf:hasUnit unit:GM-PER-M3 .
+wf:bsm1_closedLoop_settler_X_P0_5 a qudt:QuantityValue ;
+    rdfs:label "X_P(0) = 49.2894 in settler layer 5"@en ;
+    wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_X_P ; wf:forCellOrdinal 5 ;
+    wf:numericValue 49.2894 ; wf:hasUnit unit:GM-PER-M3 .
+wf:bsm1_closedLoop_settler_S_O0_5 a qudt:QuantityValue ;
+    rdfs:label "S_O(0) = 2 in settler layer 5"@en ;
+    wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_S_O ; wf:forCellOrdinal 5 ;
+    wf:numericValue 2 ; wf:hasUnit unit:GM-PER-M3 .
+wf:bsm1_closedLoop_settler_S_NO0_5 a qudt:QuantityValue ;
+    rdfs:label "S_NO(0) = 13.5243 in settler layer 5"@en ;
+    wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_S_NO ; wf:forCellOrdinal 5 ;
+    wf:numericValue 13.5243 ; wf:hasUnit unit:GM-PER-M3 .
+wf:bsm1_closedLoop_settler_S_NH0_5 a qudt:QuantityValue ;
+    rdfs:label "S_NH(0) = 0.67193 in settler layer 5"@en ;
+    wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_S_NH ; wf:forCellOrdinal 5 ;
+    wf:numericValue 0.67193 ; wf:hasUnit unit:GM-PER-M3 .
+wf:bsm1_closedLoop_settler_S_ND0_5 a qudt:QuantityValue ;
+    rdfs:label "S_ND(0) = 0.6645 in settler layer 5"@en ;
+    wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_S_ND ; wf:forCellOrdinal 5 ;
+    wf:numericValue 0.6645 ; wf:hasUnit unit:GM-PER-M3 .
+wf:bsm1_closedLoop_settler_X_ND0_5 a qudt:QuantityValue ;
+    rdfs:label "X_ND(0) = 0.35497 in settler layer 5"@en ;
+    wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_X_ND ; wf:forCellOrdinal 5 ;
+    wf:numericValue 0.35497 ; wf:hasUnit unit:GM-PER-M3 .
+wf:bsm1_closedLoop_settler_S_ALK0_5 a qudt:QuantityValue ;
+    rdfs:label "S_ALK(0) = 3.8277 in settler layer 5"@en ;
+    wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_S_ALK ; wf:forCellOrdinal 5 ;
+    wf:numericValue 3.8277 ; wf:hasUnit unit:GM-PER-M3 .
+
+## Layer 6 of ten, 356.283 g TSS/m3.
+wf:bsm1_closedLoop_settler_S_I0_6 a qudt:QuantityValue ;
+    rdfs:label "S_I(0) = 30 in settler layer 6"@en ;
+    wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_S_I ; wf:forCellOrdinal 6 ;
+    wf:numericValue 30 ; wf:hasUnit unit:GM-PER-M3 .
+wf:bsm1_closedLoop_settler_S_S0_6 a qudt:QuantityValue ;
+    rdfs:label "S_S(0) = 0.80801 in settler layer 6"@en ;
+    wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_S_S ; wf:forCellOrdinal 6 ;
+    wf:numericValue 0.80801 ; wf:hasUnit unit:GM-PER-M3 .
+wf:bsm1_closedLoop_settler_X_I0_6 a qudt:QuantityValue ;
+    rdfs:label "X_I(0) = 125.11 in settler layer 6"@en ;
+    wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_X_I ; wf:forCellOrdinal 6 ;
+    wf:numericValue 125.11 ; wf:hasUnit unit:GM-PER-M3 .
+wf:bsm1_closedLoop_settler_X_S0_6 a qudt:QuantityValue ;
+    rdfs:label "X_S(0) = 4.84284 in settler layer 6"@en ;
+    wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_X_S ; wf:forCellOrdinal 6 ;
+    wf:numericValue 4.84284 ; wf:hasUnit unit:GM-PER-M3 .
+wf:bsm1_closedLoop_settler_X_BH0_6 a qudt:QuantityValue ;
+    rdfs:label "X_BH(0) = 279.017 in settler layer 6"@en ;
+    wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_X_BH ; wf:forCellOrdinal 6 ;
+    wf:numericValue 279.017 ; wf:hasUnit unit:GM-PER-M3 .
+wf:bsm1_closedLoop_settler_X_BA0_6 a qudt:QuantityValue ;
+    rdfs:label "X_BA(0) = 16.7837 in settler layer 6"@en ;
+    wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_X_BA ; wf:forCellOrdinal 6 ;
+    wf:numericValue 16.7837 ; wf:hasUnit unit:GM-PER-M3 .
+wf:bsm1_closedLoop_settler_X_P0_6 a qudt:QuantityValue ;
+    rdfs:label "X_P(0) = 49.2894 in settler layer 6"@en ;
+    wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_X_P ; wf:forCellOrdinal 6 ;
+    wf:numericValue 49.2894 ; wf:hasUnit unit:GM-PER-M3 .
+wf:bsm1_closedLoop_settler_S_O0_6 a qudt:QuantityValue ;
+    rdfs:label "S_O(0) = 2 in settler layer 6"@en ;
+    wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_S_O ; wf:forCellOrdinal 6 ;
+    wf:numericValue 2 ; wf:hasUnit unit:GM-PER-M3 .
+wf:bsm1_closedLoop_settler_S_NO0_6 a qudt:QuantityValue ;
+    rdfs:label "S_NO(0) = 13.5243 in settler layer 6"@en ;
+    wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_S_NO ; wf:forCellOrdinal 6 ;
+    wf:numericValue 13.5243 ; wf:hasUnit unit:GM-PER-M3 .
+wf:bsm1_closedLoop_settler_S_NH0_6 a qudt:QuantityValue ;
+    rdfs:label "S_NH(0) = 0.67193 in settler layer 6"@en ;
+    wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_S_NH ; wf:forCellOrdinal 6 ;
+    wf:numericValue 0.67193 ; wf:hasUnit unit:GM-PER-M3 .
+wf:bsm1_closedLoop_settler_S_ND0_6 a qudt:QuantityValue ;
+    rdfs:label "S_ND(0) = 0.6645 in settler layer 6"@en ;
+    wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_S_ND ; wf:forCellOrdinal 6 ;
+    wf:numericValue 0.6645 ; wf:hasUnit unit:GM-PER-M3 .
+wf:bsm1_closedLoop_settler_X_ND0_6 a qudt:QuantityValue ;
+    rdfs:label "X_ND(0) = 0.35497 in settler layer 6"@en ;
+    wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_X_ND ; wf:forCellOrdinal 6 ;
+    wf:numericValue 0.35497 ; wf:hasUnit unit:GM-PER-M3 .
+wf:bsm1_closedLoop_settler_S_ALK0_6 a qudt:QuantityValue ;
+    rdfs:label "S_ALK(0) = 3.8277 in settler layer 6"@en ;
+    wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_S_ALK ; wf:forCellOrdinal 6 ;
+    wf:numericValue 3.8277 ; wf:hasUnit unit:GM-PER-M3 .
+
+## Layer 7 of ten, 356.283 g TSS/m3.
+wf:bsm1_closedLoop_settler_S_I0_7 a qudt:QuantityValue ;
+    rdfs:label "S_I(0) = 30 in settler layer 7"@en ;
+    wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_S_I ; wf:forCellOrdinal 7 ;
+    wf:numericValue 30 ; wf:hasUnit unit:GM-PER-M3 .
+wf:bsm1_closedLoop_settler_S_S0_7 a qudt:QuantityValue ;
+    rdfs:label "S_S(0) = 0.80801 in settler layer 7"@en ;
+    wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_S_S ; wf:forCellOrdinal 7 ;
+    wf:numericValue 0.80801 ; wf:hasUnit unit:GM-PER-M3 .
+wf:bsm1_closedLoop_settler_X_I0_7 a qudt:QuantityValue ;
+    rdfs:label "X_I(0) = 125.11 in settler layer 7"@en ;
+    wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_X_I ; wf:forCellOrdinal 7 ;
+    wf:numericValue 125.11 ; wf:hasUnit unit:GM-PER-M3 .
+wf:bsm1_closedLoop_settler_X_S0_7 a qudt:QuantityValue ;
+    rdfs:label "X_S(0) = 4.84284 in settler layer 7"@en ;
+    wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_X_S ; wf:forCellOrdinal 7 ;
+    wf:numericValue 4.84284 ; wf:hasUnit unit:GM-PER-M3 .
+wf:bsm1_closedLoop_settler_X_BH0_7 a qudt:QuantityValue ;
+    rdfs:label "X_BH(0) = 279.017 in settler layer 7"@en ;
+    wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_X_BH ; wf:forCellOrdinal 7 ;
+    wf:numericValue 279.017 ; wf:hasUnit unit:GM-PER-M3 .
+wf:bsm1_closedLoop_settler_X_BA0_7 a qudt:QuantityValue ;
+    rdfs:label "X_BA(0) = 16.7837 in settler layer 7"@en ;
+    wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_X_BA ; wf:forCellOrdinal 7 ;
+    wf:numericValue 16.7837 ; wf:hasUnit unit:GM-PER-M3 .
+wf:bsm1_closedLoop_settler_X_P0_7 a qudt:QuantityValue ;
+    rdfs:label "X_P(0) = 49.2894 in settler layer 7"@en ;
+    wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_X_P ; wf:forCellOrdinal 7 ;
+    wf:numericValue 49.2894 ; wf:hasUnit unit:GM-PER-M3 .
+wf:bsm1_closedLoop_settler_S_O0_7 a qudt:QuantityValue ;
+    rdfs:label "S_O(0) = 2 in settler layer 7"@en ;
+    wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_S_O ; wf:forCellOrdinal 7 ;
+    wf:numericValue 2 ; wf:hasUnit unit:GM-PER-M3 .
+wf:bsm1_closedLoop_settler_S_NO0_7 a qudt:QuantityValue ;
+    rdfs:label "S_NO(0) = 13.5243 in settler layer 7"@en ;
+    wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_S_NO ; wf:forCellOrdinal 7 ;
+    wf:numericValue 13.5243 ; wf:hasUnit unit:GM-PER-M3 .
+wf:bsm1_closedLoop_settler_S_NH0_7 a qudt:QuantityValue ;
+    rdfs:label "S_NH(0) = 0.67193 in settler layer 7"@en ;
+    wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_S_NH ; wf:forCellOrdinal 7 ;
+    wf:numericValue 0.67193 ; wf:hasUnit unit:GM-PER-M3 .
+wf:bsm1_closedLoop_settler_S_ND0_7 a qudt:QuantityValue ;
+    rdfs:label "S_ND(0) = 0.6645 in settler layer 7"@en ;
+    wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_S_ND ; wf:forCellOrdinal 7 ;
+    wf:numericValue 0.6645 ; wf:hasUnit unit:GM-PER-M3 .
+wf:bsm1_closedLoop_settler_X_ND0_7 a qudt:QuantityValue ;
+    rdfs:label "X_ND(0) = 0.35497 in settler layer 7"@en ;
+    wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_X_ND ; wf:forCellOrdinal 7 ;
+    wf:numericValue 0.35497 ; wf:hasUnit unit:GM-PER-M3 .
+wf:bsm1_closedLoop_settler_S_ALK0_7 a qudt:QuantityValue ;
+    rdfs:label "S_ALK(0) = 3.8277 in settler layer 7"@en ;
+    wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_S_ALK ; wf:forCellOrdinal 7 ;
+    wf:numericValue 3.8277 ; wf:hasUnit unit:GM-PER-M3 .
+
+## Layer 8 of ten, 356.283 g TSS/m3.
+wf:bsm1_closedLoop_settler_S_I0_8 a qudt:QuantityValue ;
+    rdfs:label "S_I(0) = 30 in settler layer 8"@en ;
+    wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_S_I ; wf:forCellOrdinal 8 ;
+    wf:numericValue 30 ; wf:hasUnit unit:GM-PER-M3 .
+wf:bsm1_closedLoop_settler_S_S0_8 a qudt:QuantityValue ;
+    rdfs:label "S_S(0) = 0.80801 in settler layer 8"@en ;
+    wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_S_S ; wf:forCellOrdinal 8 ;
+    wf:numericValue 0.80801 ; wf:hasUnit unit:GM-PER-M3 .
+wf:bsm1_closedLoop_settler_X_I0_8 a qudt:QuantityValue ;
+    rdfs:label "X_I(0) = 125.11 in settler layer 8"@en ;
+    wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_X_I ; wf:forCellOrdinal 8 ;
+    wf:numericValue 125.11 ; wf:hasUnit unit:GM-PER-M3 .
+wf:bsm1_closedLoop_settler_X_S0_8 a qudt:QuantityValue ;
+    rdfs:label "X_S(0) = 4.84284 in settler layer 8"@en ;
+    wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_X_S ; wf:forCellOrdinal 8 ;
+    wf:numericValue 4.84284 ; wf:hasUnit unit:GM-PER-M3 .
+wf:bsm1_closedLoop_settler_X_BH0_8 a qudt:QuantityValue ;
+    rdfs:label "X_BH(0) = 279.017 in settler layer 8"@en ;
+    wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_X_BH ; wf:forCellOrdinal 8 ;
+    wf:numericValue 279.017 ; wf:hasUnit unit:GM-PER-M3 .
+wf:bsm1_closedLoop_settler_X_BA0_8 a qudt:QuantityValue ;
+    rdfs:label "X_BA(0) = 16.7837 in settler layer 8"@en ;
+    wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_X_BA ; wf:forCellOrdinal 8 ;
+    wf:numericValue 16.7837 ; wf:hasUnit unit:GM-PER-M3 .
+wf:bsm1_closedLoop_settler_X_P0_8 a qudt:QuantityValue ;
+    rdfs:label "X_P(0) = 49.2894 in settler layer 8"@en ;
+    wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_X_P ; wf:forCellOrdinal 8 ;
+    wf:numericValue 49.2894 ; wf:hasUnit unit:GM-PER-M3 .
+wf:bsm1_closedLoop_settler_S_O0_8 a qudt:QuantityValue ;
+    rdfs:label "S_O(0) = 2 in settler layer 8"@en ;
+    wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_S_O ; wf:forCellOrdinal 8 ;
+    wf:numericValue 2 ; wf:hasUnit unit:GM-PER-M3 .
+wf:bsm1_closedLoop_settler_S_NO0_8 a qudt:QuantityValue ;
+    rdfs:label "S_NO(0) = 13.5243 in settler layer 8"@en ;
+    wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_S_NO ; wf:forCellOrdinal 8 ;
+    wf:numericValue 13.5243 ; wf:hasUnit unit:GM-PER-M3 .
+wf:bsm1_closedLoop_settler_S_NH0_8 a qudt:QuantityValue ;
+    rdfs:label "S_NH(0) = 0.67193 in settler layer 8"@en ;
+    wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_S_NH ; wf:forCellOrdinal 8 ;
+    wf:numericValue 0.67193 ; wf:hasUnit unit:GM-PER-M3 .
+wf:bsm1_closedLoop_settler_S_ND0_8 a qudt:QuantityValue ;
+    rdfs:label "S_ND(0) = 0.6645 in settler layer 8"@en ;
+    wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_S_ND ; wf:forCellOrdinal 8 ;
+    wf:numericValue 0.6645 ; wf:hasUnit unit:GM-PER-M3 .
+wf:bsm1_closedLoop_settler_X_ND0_8 a qudt:QuantityValue ;
+    rdfs:label "X_ND(0) = 0.35497 in settler layer 8"@en ;
+    wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_X_ND ; wf:forCellOrdinal 8 ;
+    wf:numericValue 0.35497 ; wf:hasUnit unit:GM-PER-M3 .
+wf:bsm1_closedLoop_settler_S_ALK0_8 a qudt:QuantityValue ;
+    rdfs:label "S_ALK(0) = 3.8277 in settler layer 8"@en ;
+    wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_S_ALK ; wf:forCellOrdinal 8 ;
+    wf:numericValue 3.8277 ; wf:hasUnit unit:GM-PER-M3 .
+
+## Layer 9 of ten, 356.283 g TSS/m3.
+wf:bsm1_closedLoop_settler_S_I0_9 a qudt:QuantityValue ;
+    rdfs:label "S_I(0) = 30 in settler layer 9"@en ;
+    wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_S_I ; wf:forCellOrdinal 9 ;
+    wf:numericValue 30 ; wf:hasUnit unit:GM-PER-M3 .
+wf:bsm1_closedLoop_settler_S_S0_9 a qudt:QuantityValue ;
+    rdfs:label "S_S(0) = 0.80801 in settler layer 9"@en ;
+    wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_S_S ; wf:forCellOrdinal 9 ;
+    wf:numericValue 0.80801 ; wf:hasUnit unit:GM-PER-M3 .
+wf:bsm1_closedLoop_settler_X_I0_9 a qudt:QuantityValue ;
+    rdfs:label "X_I(0) = 125.11 in settler layer 9"@en ;
+    wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_X_I ; wf:forCellOrdinal 9 ;
+    wf:numericValue 125.11 ; wf:hasUnit unit:GM-PER-M3 .
+wf:bsm1_closedLoop_settler_X_S0_9 a qudt:QuantityValue ;
+    rdfs:label "X_S(0) = 4.84284 in settler layer 9"@en ;
+    wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_X_S ; wf:forCellOrdinal 9 ;
+    wf:numericValue 4.84284 ; wf:hasUnit unit:GM-PER-M3 .
+wf:bsm1_closedLoop_settler_X_BH0_9 a qudt:QuantityValue ;
+    rdfs:label "X_BH(0) = 279.017 in settler layer 9"@en ;
+    wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_X_BH ; wf:forCellOrdinal 9 ;
+    wf:numericValue 279.017 ; wf:hasUnit unit:GM-PER-M3 .
+wf:bsm1_closedLoop_settler_X_BA0_9 a qudt:QuantityValue ;
+    rdfs:label "X_BA(0) = 16.7837 in settler layer 9"@en ;
+    wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_X_BA ; wf:forCellOrdinal 9 ;
+    wf:numericValue 16.7837 ; wf:hasUnit unit:GM-PER-M3 .
+wf:bsm1_closedLoop_settler_X_P0_9 a qudt:QuantityValue ;
+    rdfs:label "X_P(0) = 49.2894 in settler layer 9"@en ;
+    wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_X_P ; wf:forCellOrdinal 9 ;
+    wf:numericValue 49.2894 ; wf:hasUnit unit:GM-PER-M3 .
+wf:bsm1_closedLoop_settler_S_O0_9 a qudt:QuantityValue ;
+    rdfs:label "S_O(0) = 2 in settler layer 9"@en ;
+    wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_S_O ; wf:forCellOrdinal 9 ;
+    wf:numericValue 2 ; wf:hasUnit unit:GM-PER-M3 .
+wf:bsm1_closedLoop_settler_S_NO0_9 a qudt:QuantityValue ;
+    rdfs:label "S_NO(0) = 13.5243 in settler layer 9"@en ;
+    wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_S_NO ; wf:forCellOrdinal 9 ;
+    wf:numericValue 13.5243 ; wf:hasUnit unit:GM-PER-M3 .
+wf:bsm1_closedLoop_settler_S_NH0_9 a qudt:QuantityValue ;
+    rdfs:label "S_NH(0) = 0.67193 in settler layer 9"@en ;
+    wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_S_NH ; wf:forCellOrdinal 9 ;
+    wf:numericValue 0.67193 ; wf:hasUnit unit:GM-PER-M3 .
+wf:bsm1_closedLoop_settler_S_ND0_9 a qudt:QuantityValue ;
+    rdfs:label "S_ND(0) = 0.6645 in settler layer 9"@en ;
+    wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_S_ND ; wf:forCellOrdinal 9 ;
+    wf:numericValue 0.6645 ; wf:hasUnit unit:GM-PER-M3 .
+wf:bsm1_closedLoop_settler_X_ND0_9 a qudt:QuantityValue ;
+    rdfs:label "X_ND(0) = 0.35497 in settler layer 9"@en ;
+    wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_X_ND ; wf:forCellOrdinal 9 ;
+    wf:numericValue 0.35497 ; wf:hasUnit unit:GM-PER-M3 .
+wf:bsm1_closedLoop_settler_S_ALK0_9 a qudt:QuantityValue ;
+    rdfs:label "S_ALK(0) = 3.8277 in settler layer 9"@en ;
+    wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_S_ALK ; wf:forCellOrdinal 9 ;
+    wf:numericValue 3.8277 ; wf:hasUnit unit:GM-PER-M3 .
+
+## Layer 10 of ten, 6399.3 g TSS/m3.
+wf:bsm1_closedLoop_settler_S_I0_10 a qudt:QuantityValue ;
+    rdfs:label "S_I(0) = 30 in settler layer 10"@en ;
+    wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_S_I ; wf:forCellOrdinal 10 ;
+    wf:numericValue 30 ; wf:hasUnit unit:GM-PER-M3 .
+wf:bsm1_closedLoop_settler_S_S0_10 a qudt:QuantityValue ;
+    rdfs:label "S_S(0) = 0.80801 in settler layer 10"@en ;
+    wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_S_S ; wf:forCellOrdinal 10 ;
+    wf:numericValue 0.80801 ; wf:hasUnit unit:GM-PER-M3 .
+wf:bsm1_closedLoop_settler_X_I0_10 a qudt:QuantityValue ;
+    rdfs:label "X_I(0) = 2247.14 in settler layer 10"@en ;
+    wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_X_I ; wf:forCellOrdinal 10 ;
+    wf:numericValue 2247.14 ; wf:hasUnit unit:GM-PER-M3 .
+wf:bsm1_closedLoop_settler_X_S0_10 a qudt:QuantityValue ;
+    rdfs:label "X_S(0) = 86.9837 in settler layer 10"@en ;
+    wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_X_S ; wf:forCellOrdinal 10 ;
+    wf:numericValue 86.9837 ; wf:hasUnit unit:GM-PER-M3 .
+wf:bsm1_closedLoop_settler_X_BH0_10 a qudt:QuantityValue ;
+    rdfs:label "X_BH(0) = 5011.52 in settler layer 10"@en ;
+    wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_X_BH ; wf:forCellOrdinal 10 ;
+    wf:numericValue 5011.52 ; wf:hasUnit unit:GM-PER-M3 .
+wf:bsm1_closedLoop_settler_X_BA0_10 a qudt:QuantityValue ;
+    rdfs:label "X_BA(0) = 301.457 in settler layer 10"@en ;
+    wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_X_BA ; wf:forCellOrdinal 10 ;
+    wf:numericValue 301.457 ; wf:hasUnit unit:GM-PER-M3 .
+wf:bsm1_closedLoop_settler_X_P0_10 a qudt:QuantityValue ;
+    rdfs:label "X_P(0) = 885.302 in settler layer 10"@en ;
+    wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_X_P ; wf:forCellOrdinal 10 ;
+    wf:numericValue 885.302 ; wf:hasUnit unit:GM-PER-M3 .
+wf:bsm1_closedLoop_settler_S_O0_10 a qudt:QuantityValue ;
+    rdfs:label "S_O(0) = 2 in settler layer 10"@en ;
+    wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_S_O ; wf:forCellOrdinal 10 ;
+    wf:numericValue 2 ; wf:hasUnit unit:GM-PER-M3 .
+wf:bsm1_closedLoop_settler_S_NO0_10 a qudt:QuantityValue ;
+    rdfs:label "S_NO(0) = 13.5243 in settler layer 10"@en ;
+    wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_S_NO ; wf:forCellOrdinal 10 ;
+    wf:numericValue 13.5243 ; wf:hasUnit unit:GM-PER-M3 .
+wf:bsm1_closedLoop_settler_S_NH0_10 a qudt:QuantityValue ;
+    rdfs:label "S_NH(0) = 0.67193 in settler layer 10"@en ;
+    wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_S_NH ; wf:forCellOrdinal 10 ;
+    wf:numericValue 0.67193 ; wf:hasUnit unit:GM-PER-M3 .
+wf:bsm1_closedLoop_settler_S_ND0_10 a qudt:QuantityValue ;
+    rdfs:label "S_ND(0) = 0.6645 in settler layer 10"@en ;
+    wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_S_ND ; wf:forCellOrdinal 10 ;
+    wf:numericValue 0.6645 ; wf:hasUnit unit:GM-PER-M3 .
+wf:bsm1_closedLoop_settler_X_ND0_10 a qudt:QuantityValue ;
+    rdfs:label "X_ND(0) = 6.37573 in settler layer 10"@en ;
+    wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_X_ND ; wf:forCellOrdinal 10 ;
+    wf:numericValue 6.37573 ; wf:hasUnit unit:GM-PER-M3 .
+wf:bsm1_closedLoop_settler_S_ALK0_10 a qudt:QuantityValue ;
+    rdfs:label "S_ALK(0) = 3.8277 in settler layer 10"@en ;
+    wf:forSymbol wf:Takacs_C ; wf:forComponent wf:ASM1_S_ALK ; wf:forCellOrdinal 10 ;
+    wf:numericValue 3.8277 ; wf:hasUnit unit:GM-PER-M3 .
+

@@ -1,8 +1,8 @@
 # Reach tier 1 by the protocol's own run
 
 - **type:** `wayfinder:task`
-- **status:** open
-- **assignee:** _unclaimed_
+- **status:** closed
+- **assignee:** claude (session 2026-08-26)
 - **blocked by:** —
 - **map:** [[map]]
 
@@ -56,3 +56,52 @@ What has to end up true is the bar w26 was written for, reached the protocol's w
 steady configuration, 100 days, from the benchmark's initial state, reproducing the published
 steady state to within 1% on both loops — and the existing fixed-point comparison in
 `tests/test_bsm1.py` still passing beside it.
+
+## Resolution
+
+**Tier 1 is met, by the protocol's own procedure.** `run` over both steady configurations, 100
+days of constant input from the benchmark's initial state, integrated with the tolerances the
+graph declares. Every one of the 110 published values matches on both loops: worst deviation
+0.0040% open-loop (reactor 5 S_NH, 1.73333 against 1.7334) and 0.0036% closed-loop (effluent
+X_ND). The gate is 1%.
+
+The open-loop run takes 32 s and the closed-loop 10 s, against hours before. Both are ordinary
+tests now — `tests/test_bsm1.py` holds the protocol run and the fixed-point comparison side by
+side, and the whole superproject suite takes 47 s.
+
+### What made it fast
+
+Two changes, and their measured effects are separable.
+
+- **The algebra evaluates over a flat array.** Every slot has a fixed position — states first,
+  then constants, then derived slots in computation order — and each leaf closure reads its
+  operands by position rather than looking a `Slot` up in a dict. One right-hand side over the
+  open-loop plant went from 1.01 ms to 0.293 ms, **3.4x**. `System.environment` still returns the
+  slot-keyed instant, computed through the array, so the hand-worked arithmetic in
+  `tests/test_pipeline.py` reads the same as before.
+- **The solver is handed the sparsity pattern.** It comes from the algebra, not from probing: the
+  read graph carried down in computation order and projected onto the state vector. It declares
+  3080 nonzeros where the true Jacobian has 1087 — a superset, because both branches of a
+  conditional count, which is the safe direction — and colours into **29 groups against 195
+  columns**. Over one day at rtol 1e-6, BDF needs 13 905 right-hand-side calls where LSODA needs
+  148 698.
+
+Over one simulated day, open loop: LSODA 44.8 s, BDF with the pattern 4.7 s. At the tolerances the
+graph declares, 1e-8 and 1e-10, a day is 16.9 s; the whole 100 are 32 s, because the steps grow by
+orders of magnitude once the plant settles.
+
+### What this cost the design
+
+`System` no longer carries `order`, `closures`, `derivatives` and `constants`. In their place are
+`index`, `template`, `steps`, `derivative_steps` and `sparsity`. Two tests in
+`tests/test_pipeline.py` reached into the dicts and now go through `rhs`.
+
+`run` also takes `progress`, defaulting to on when stderr is a terminal, which draws the furthest
+time the solver has asked about as a bar with an ETA.
+
+### What is not settled
+
+The declared tolerances, 1e-8 relative and 1e-10 absolute, buy nothing the 1% bar needs and cost
+3.6x on the first simulated day. They were left alone because they are the graph's own
+declaration and the run finishes as it stands; a dynamic tier under a fourteen-day horizon per
+weather file may want them revisited.

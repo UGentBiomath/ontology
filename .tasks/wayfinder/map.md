@@ -522,6 +522,27 @@ differ from it by up to 6% at identical flows.
   that blocks it; [[w28-author-bsm1-dynamic-runs]] holds the missing run individual, horizon and
   evaluation window every dynamic tier needs.
 
+- [Reach tier 1 by the protocol's own run](w27-reach-tier-1-by-the-protocols-own-run.md) —
+  **Tier 1 is met, the benchmark's way.** `run` over both steady configurations, 100 simulated days
+  of constant input from the benchmark's initial state, matches every one of the 110 published
+  values on both loops: worst deviation **0.0040%** open-loop and 0.0036% closed-loop against a 1%
+  gate. Open loop takes 32 seconds and closed loop 10, where the run took hours. Two changes did it,
+  and they are separable. **The algebra evaluates over a flat array** — every slot at a fixed
+  position, states then constants then derived slots in computation order, each leaf closure
+  reading its operands by position instead of hashing a `Slot` into a dict — which took one
+  right-hand side from 1.01 ms to 0.293 ms, **3.4x**. **The solver is handed the sparsity pattern,
+  computed from the algebra rather than probed**: the read graph carried down in computation order
+  and projected onto the state vector. It declares 3080 nonzeros where the true Jacobian has 1087
+  — deliberately a superset, since both branches of a conditional count — and colours into **29
+  groups against 195 columns**, so a day at rtol 1e-6 costs 13 905 right-hand-side calls under BDF
+  where LSODA needs 148 698, 4.7 seconds against 44.8. This is what the switch to `wf:bdf` was for:
+  SciPy's LSODA wrapper takes a bandwidth, and the plant's two recycles make its half-bandwidth 182
+  of 195. `System` traded `order`/`closures`/`derivatives`/`constants` for
+  `index`/`template`/`steps`/`derivative_steps`/`sparsity`; `environment` still returns the
+  slot-keyed instant, computed through the array. `run` also draws a progress bar with an ETA when
+  stderr is a terminal. The declared tolerances, 1e-8 and 1e-10, cost 3.6x on the first simulated
+  day and buy nothing the 1% bar needs — left alone, worth revisiting under a dynamic horizon.
+
 ## Not yet specified
 
 - **Performance indices.** Closed by [[w7-simulation-as-activity-domain]] on one side —

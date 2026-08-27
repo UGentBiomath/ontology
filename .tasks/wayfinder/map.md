@@ -572,6 +572,45 @@ differ from it by up to 6% at identical flows.
   pipeline tests. Two tickets raised: [[w29-run-the-protocols-weather-runs]] and
   [[w30-where-a-performance-index-lives]].
 
+- [Where a performance index lives](w30-where-a-performance-index-lives.md) — **an index is a
+  published recipe, and a plant supplies its symbols by binding them.** Not a symbol, because
+  `wf:SymbolDeclaration` names a quantity *of a model family* and an influent quality index —
+  an aggregate over a forcing, no model involved — would need one minted to hold it. So
+  `wf:PerformanceIndex` is an information content entity stating two halves: an **integrand**,
+  an expression tree over w15's existing nineteen operators, and a **statistic** sitting outside
+  the tree, so the expression language gains no operator and no sort. Seven statistics, each
+  declaring what it does to the integrand's *unit*, which is what lets `dimcheck` check an index
+  end to end instead of stopping at the tree. An index **never states its subject**: which plant
+  an EQI is of is walked — binding to variable to model to unit — the same refusal w7, w8 and w9
+  each made against a stated one. The window is the **run configuration's**, so one EQI serves
+  all six weather runs and, later, a calendar month for a permit. Aeration energy binds `V` and
+  `kLa` five times over, which is what tells five tanks apart without the tree knowing they
+  exist. **One deviation from the design settled in the ticket:** it refused composition of
+  indices on the linearity of time-averaging, and that is arithmetically right but structurally
+  impossible — an operating cost sums per-tank energies against per-plant sludge and carbon, and
+  one integrand over one binding cannot hold both multiplicities. `wf:CompositeIndex` was minted;
+  the refusal survives where it was aimed, since no index's *tree* may reference another index's
+  value (`cq217`) and a composite of composites is refused (`cq216`). Pollution unit joined w15's
+  substance axis, so EQI's weights are substance conversions and one authored with `B_NKj` on a
+  COD concentration fails the check rather than returning a plausible number. `evaluate` is a
+  sixth pipeline stage reading the file `record` wrote — an expensive integration is durable
+  before anything can throw, and Q8's sampling rule means the aggregation's input *is* that file.
+  The unit conversion is walked, not stated: EQI's integrand computes g PU/d and is read in
+  kg PU/d, mixing energy computes kilowatts and is read in kW⋅h/d, and branches of a sum or a
+  conditional that disagree on scale are refused — which forced `unit:KiloW` into the vendored
+  QUDT subset. Two shipped bugs surfaced: a **held forcing read one sample late for the whole
+  run**, because a time from `numpy.arange` is not bit-identical to the same time parsed from the
+  file, and a **composition coefficient that was algebra silently read as zero**, which no row
+  had been until Kjeldahl nitrogen and biodegradable COD arrived. With the first fixed, the
+  indices the influent alone fixes — mean flow, influent quality — match the published table to
+  seven figures, and aeration, pumping and mixing energy to five; the effluent averages sit
+  1–7% off because the protocol reaches its dynamic cycle by running fourteen days of dry weather
+  *before* the fourteen it scores, which is [[w29-run-the-protocols-weather-runs]]'s to chain.
+  Thirteen CQs (`cq208`–`cq220`), each mutation-verified, 204 sound, both gates green, 44
+  pipeline tests. Raised [[w31-reference-individuals-as-modules]]: the category this settled —
+  published reference individuals inside modules — is what the model families in
+  `ontology/tests/` are in the wrong place for.
+
 ## Not yet specified
 
 - **Violation counts and durations.** Tier 4, reported and never gated. These are
@@ -590,14 +629,6 @@ differ from it by up to 6% at identical flows.
   where there is nothing to name.
 - **Demo surface.** Notebook and/or interactive flowsheet with matrix drill-down. In scope,
   shape unknown until there is a pipeline to surface.
-- **Model families live in test ABoxes.** `wf:ASM1`, `wf:CSTR`, `wf:Takacs1991`, the join
-  families and both BSM1 controllers are declared as individuals in `ontology/tests/instances_*.ttl`,
-  not in a module. A family is not plant content and a deployment would ship it as one, so a plant
-  graph is not self-contained today: `ontology/examples/minimal-plant.ttl` declares its own four
-  families and reuses three from the test ABoxes it is loaded beside, and since
-  [[w22-bsm1-plant-in-current-vocabulary]] `bsm1-plant.ttl` reuses eight of them the same way — the
-  benchmark's plant cannot be handed to anyone without the test directory. Whether families get a
-  module of their own, and what that does to the roster in `core/model.ttl`, is undecided.
 - **The benchmark's sensor and actuator dynamics are unauthored.** Section 7 of the specification —
   response times as chains of first-order lags, 2.5%-of-range noise from a file, the non-ideal
   aeration actuator — has no vocabulary and no instances. Tier 1 runs on ideal actuators and no

@@ -298,3 +298,20 @@ file stays the plan of record for module integration and imports.
 
 ## Review
 _(to be filled as phases complete)_
+
+## w30 — where a performance index lives (implementation, 2026-08-27)
+
+- [x] `core/units.ttl`: pollution unit, Kjeldahl nitrogen and BOD5 as substances; the energy,
+      mass-rate and ratio units the indices are written in
+- [x] `core/model.ttl`: `wf:valueOf` range union widened; `wf:declaresSymbol` domain relaxed;
+      the five new conservatives
+- [x] `core/evaluation.ttl`: `wf:PerformanceIndex`, the binding, the seven statistics
+- [x] `core/simulation.ttl`: `wf:reportsIndex`, `wf:hasOutputInterpolation`
+- [x] `ontology/index.ttl`, catalog, gate scripts
+- [x] `domain/performance.ttl`: EQI, IQI, OCI, effluent averages, controller statistics
+- [x] ASM1 and Takács gain COD, N_Kj, N_tot, BOD5 aggregates; BOD5 factor a parameter symbol
+- [x] `examples/bsm1-plant.ttl` split; `examples/bsm1-benchmark.ttl` with the runs and bindings
+- [x] `support/dimcheck.py` reads the statistic's unit transform
+- [x] pipeline: extract the indices, build the slots, check the bindings, record the columns,
+      evaluate as a stage of its own
+- [x] CQs, each mutation-verified; both gates green

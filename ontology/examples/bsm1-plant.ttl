@@ -1371,7 +1371,9 @@ wf:bsm1_storm_S_ALKColumn a wf:SeriesColumn ;
 
 ## The eight configurations. Open loop and closed loop differ in the model they
 ## name and in the values they supply; the influent file is what separates the
-## four of each.
+## four of each. All eight integrate with backward differentiation formulas: the
+## plant is stiff and its Jacobian is sparse but not banded, since the two
+## recycles reach across the whole flowsheet.
 wf:bsm1_steadyOpenLoopConfiguration a wf:RunConfiguration ;
     rdfs:label "BSM1 stabilisation open-loop configuration"@en ;
     wf:configuredModel wf:bsm1_openLoop_model ;
@@ -1384,7 +1386,7 @@ wf:bsm1_steadyOpenLoopConfiguration a wf:RunConfiguration ;
                               wf:bsm1_openLoop_r5_initialState,
                               wf:bsm1_openLoop_settler_initialState ;
     wf:hasForcing wf:bsm1_constantInfluent ;
-    wf:solver wf:lsoda ;
+    wf:solver wf:bdf ;
     wf:relativeTolerance 1e-8 ;
     wf:absoluteTolerance 1e-10 .
 
@@ -1400,7 +1402,7 @@ wf:bsm1_steadyClosedLoopConfiguration a wf:RunConfiguration ;
                               wf:bsm1_closedLoop_r5_initialState,
                               wf:bsm1_closedLoop_settler_initialState ;
     wf:hasForcing wf:bsm1_constantInfluent ;
-    wf:solver wf:lsoda ;
+    wf:solver wf:bdf ;
     wf:relativeTolerance 1e-8 ;
     wf:absoluteTolerance 1e-10 .
 
@@ -1416,7 +1418,7 @@ wf:bsm1_dryOpenLoopConfiguration a wf:RunConfiguration ;
                               wf:bsm1_openLoop_r5_initialState,
                               wf:bsm1_openLoop_settler_initialState ;
     wf:hasForcing wf:bsm1_dryWeatherInfluent ;
-    wf:solver wf:lsoda ;
+    wf:solver wf:bdf ;
     wf:relativeTolerance 1e-8 ;
     wf:absoluteTolerance 1e-10 .
 
@@ -1432,7 +1434,7 @@ wf:bsm1_dryClosedLoopConfiguration a wf:RunConfiguration ;
                               wf:bsm1_closedLoop_r5_initialState,
                               wf:bsm1_closedLoop_settler_initialState ;
     wf:hasForcing wf:bsm1_dryWeatherInfluent ;
-    wf:solver wf:lsoda ;
+    wf:solver wf:bdf ;
     wf:relativeTolerance 1e-8 ;
     wf:absoluteTolerance 1e-10 .
 
@@ -1448,7 +1450,7 @@ wf:bsm1_rainOpenLoopConfiguration a wf:RunConfiguration ;
                               wf:bsm1_openLoop_r5_initialState,
                               wf:bsm1_openLoop_settler_initialState ;
     wf:hasForcing wf:bsm1_rainInfluent ;
-    wf:solver wf:lsoda ;
+    wf:solver wf:bdf ;
     wf:relativeTolerance 1e-8 ;
     wf:absoluteTolerance 1e-10 .
 
@@ -1464,7 +1466,7 @@ wf:bsm1_rainClosedLoopConfiguration a wf:RunConfiguration ;
                               wf:bsm1_closedLoop_r5_initialState,
                               wf:bsm1_closedLoop_settler_initialState ;
     wf:hasForcing wf:bsm1_rainInfluent ;
-    wf:solver wf:lsoda ;
+    wf:solver wf:bdf ;
     wf:relativeTolerance 1e-8 ;
     wf:absoluteTolerance 1e-10 .
 
@@ -1480,7 +1482,7 @@ wf:bsm1_stormOpenLoopConfiguration a wf:RunConfiguration ;
                               wf:bsm1_openLoop_r5_initialState,
                               wf:bsm1_openLoop_settler_initialState ;
     wf:hasForcing wf:bsm1_stormInfluent ;
-    wf:solver wf:lsoda ;
+    wf:solver wf:bdf ;
     wf:relativeTolerance 1e-8 ;
     wf:absoluteTolerance 1e-10 .
 
@@ -1496,7 +1498,7 @@ wf:bsm1_stormClosedLoopConfiguration a wf:RunConfiguration ;
                               wf:bsm1_closedLoop_r5_initialState,
                               wf:bsm1_closedLoop_settler_initialState ;
     wf:hasForcing wf:bsm1_stormInfluent ;
-    wf:solver wf:lsoda ;
+    wf:solver wf:bdf ;
     wf:relativeTolerance 1e-8 ;
     wf:absoluteTolerance 1e-10 .
 

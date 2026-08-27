@@ -1,0 +1,10 @@
+# cq: "Does any composite index weigh another composite index?"
+# expect: ask false
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# Arithmetic between indices over one occasion is one layer deep. A composite of
+# composites would let a weight be applied twice with nothing in the graph
+# saying so.
+ASK {
+  ?composite a wf:CompositeIndex ; wf:hasTerm/wf:termIndex ?term .
+  ?term a wf:CompositeIndex .
+}

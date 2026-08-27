@@ -1,0 +1,13 @@
+# cq: "What is the external carbon term of the operating cost worth at a plant that doses none?"
+# expect: rows == 1
+PREFIX qudt: <http://qudt.org/schema/qudt/>
+PREFIX wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# A published index carries every term of its definition whether or not a
+# particular plant has the equipment. Where there is no variable to bind, the
+# binding supplies the constant the plant holds that quantity at.
+SELECT ?dose WHERE {
+  ?binding wf:bindsIndex wf:ExternalCarbonAddition ;
+           wf:hasSymbolBinding ?sb .
+  ?sb wf:bindsSymbol wf:pi_q_carbon ; wf:boundTo ?value .
+  ?value a qudt:QuantityValue ; wf:numericValue ?dose .
+}

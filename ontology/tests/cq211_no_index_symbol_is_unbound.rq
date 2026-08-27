@@ -1,0 +1,14 @@
+# cq: "Does any configuration report an index one of whose symbols its model binds nothing to?"
+# expect: ask false
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# The failure the pipeline would otherwise hit after an expensive integration:
+# an index whose integrand reads a symbol no binding supplies. Composite indices
+# declare no symbols of their own and are reached through their terms.
+ASK {
+  ?config wf:reportsIndex ?index ; wf:configuredModel ?model .
+  ?index wf:declaresSymbol ?symbol .
+  FILTER NOT EXISTS {
+    ?binding wf:bindsIndex ?index ; wf:bindsInModel ?model ;
+             wf:hasSymbolBinding/wf:bindsSymbol ?symbol .
+  }
+}

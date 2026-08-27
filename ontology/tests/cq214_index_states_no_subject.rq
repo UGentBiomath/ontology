@@ -1,0 +1,13 @@
+# cq: "Does any performance index say which plant, unit or stream it is about?"
+# expect: ask false
+PREFIX obo: <http://purl.obolibrary.org/obo/>
+PREFIX wf:  <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# An index is a recipe, and which water it is read on is walked — binding to
+# variable to model to unit — rather than asserted. A stated subject could
+# disagree with the bindings, and then two answers to one question would both be
+# in the graph.
+ASK {
+  ?index a wf:PerformanceIndex .
+  { ?index wf:modelOf ?thing } UNION { ?index obo:IAO_0000136 ?thing }
+  UNION { ?index wf:representsQuantity ?thing }
+}

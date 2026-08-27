@@ -1,0 +1,14 @@
+# cq: "How many times is the aeration energy bound in the BSM1 plant, and to which tanks?"
+# expect: rows == 3
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# One index, three bindings: what the statistic aggregates is their sum. The
+# integrand names a volume and a transfer coefficient and knows nothing about
+# five tanks, so a plant with six aerated basins binds it six times and needs no
+# second index.
+SELECT DISTINCT ?binding ?volume ?transfer WHERE {
+  ?binding wf:bindsIndex wf:AerationEnergy ;
+           wf:bindsInModel wf:bsm1_openLoop_model ;
+           wf:hasSymbolBinding ?vb, ?kb .
+  ?vb wf:bindsSymbol wf:pi_V ; wf:boundTo ?volume .
+  ?kb wf:bindsSymbol wf:pi_kLa ; wf:boundTo ?transfer .
+}

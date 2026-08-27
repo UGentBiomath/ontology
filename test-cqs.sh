@@ -24,6 +24,7 @@ uv run "$R/support/audit.py" \
              "$R/ontology/core/expression.ttl" \
              "$R/ontology/core/reaction.ttl" \
              "$R/ontology/core/time.ttl" \
+             "$R/ontology/core/evaluation.ttl" \
              "$R/ontology/core/simulation.ttl" \
              "$R/ontology/bridges/observation.ttl" \
              "$R/ontology/bridges/provenance.ttl" \
@@ -36,6 +37,7 @@ uv run "$R/support/audit.py" \
              "$R/ontology/domain/compliance.ttl" \
              "$R/ontology/domain/flowsheet.ttl" \
              "$R/ontology/domain/control.ttl" \
+             "$R/ontology/domain/performance.ttl" \
   --data     "$R/ontology/tests/instances.ttl" \
              "$R/ontology/tests/instances_process.ttl" \
              "$R/ontology/tests/instances_observation.ttl" \
@@ -46,6 +48,7 @@ uv run "$R/support/audit.py" \
              "$R/ontology/tests/instances_expression.ttl" \
              "$R/ontology/tests/instances_time.ttl" \
              "$R/ontology/tests/instances_simulation.ttl" \
+             "$R/ontology/tests/instances_evaluation.ttl" \
              "$R/ontology/tests/instances_treatment.ttl" \
              "$R/ontology/tests/instances_units.ttl" \
              "$R/ontology/tests/instances_qualities.ttl" \
@@ -55,6 +58,7 @@ uv run "$R/support/audit.py" \
              "$R/ontology/tests/instances_binding.ttl" \
              "$R/ontology/examples/minimal-plant.ttl" \
              "$R/ontology/examples/bsm1-plant.ttl" \
+             "$R/ontology/examples/bsm1-benchmark.ttl" \
              "$R/ontology/examples/bsm1-initial-state.ttl" \
              "$R/ontology/imports/qudt-units-subset.ttl" \
   --queries  "$R/ontology/tests/" \
@@ -77,6 +81,7 @@ uv run "$R/support/audit.py" \
 uv run "$R/support/dimcheck.py" \
   "$R/ontology/core/units.ttl" \
   "$R/ontology/core/expression.ttl" \
+  "$R/ontology/core/evaluation.ttl" \
   "$R/ontology/imports/qudt-units-subset.ttl" \
   "$R/ontology/tests/instances_model.ttl" \
   "$R/ontology/tests/instances_expression.ttl" \
@@ -84,6 +89,8 @@ uv run "$R/support/dimcheck.py" \
   "$R/ontology/tests/instances_control.ttl" \
   "$R/ontology/examples/minimal-plant.ttl" \
   "$R/ontology/examples/bsm1-plant.ttl" \
+  "$R/ontology/examples/bsm1-benchmark.ttl" \
+  "$R/ontology/domain/performance.ttl" \
   | tee -a "$R/ontology/tests/audit-report.md"
 
 # Continuity is arithmetic over evaluated expressions — a cell is -1/Y_H, not a

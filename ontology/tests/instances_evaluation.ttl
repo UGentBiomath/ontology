@@ -1,0 +1,32 @@
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix qudt: <http://qudt.org/schema/qudt/> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#> .
+
+# Test ABox for core/evaluation.ttl: what a run concludes about a stretch of
+# itself. The run and its repeat are instances_simulation.ttl's; the index is
+# domain/performance.ttl's, unchanged.
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology/tests/instances_evaluation.ttl>
+    a owl:Ontology ;
+    rdfs:comment "Index values two runs left behind."@en .
+
+## A value node states the index it is a number of and the run that produced it.
+## That pair is the whole address: nothing groups a run's indices into a report,
+## and nothing on the index side points back.
+wf:plant1_dry_EQI a qudt:QuantityValue ;
+    rdfs:label "EQI of plant 1's dry-weather run"@en ;
+    wf:forIndex wf:EffluentQualityIndex ;
+    wf:numericValue 6690.1 ;
+    wf:hasUnit wf:KiloGM-PU-PER-DAY ;
+    prov:wasGeneratedBy wf:plant1_dry_run .
+
+## One index, two numbers. qudt:quantityValue is not functional, so a definition
+## evaluated on every run of a protocol carries one value per run.
+wf:plant1_dry_rerun_EQI a qudt:QuantityValue ;
+    rdfs:label "EQI of plant 1's repeated dry-weather run"@en ;
+    wf:forIndex wf:EffluentQualityIndex ;
+    wf:numericValue 6690.1 ;
+    wf:hasUnit wf:KiloGM-PU-PER-DAY ;
+    prov:wasGeneratedBy wf:plant1_dry_rerun .

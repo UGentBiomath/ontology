@@ -1,8 +1,8 @@
 # Run the BSM1 plant through the pipeline
 
 - **type:** `wayfinder:task`
-- **status:** open
-- **assignee:** _unclaimed_
+- **status:** closed
+- **assignee:** claude (session 2026-08-26)
 - **blocked by:** —
 - **map:** [[map]]
 
@@ -37,3 +37,70 @@ here: the plant declares no simulated horizon or evaluation window (`wf:DynamicR
 no run individual exists yet), and the sensor and actuator dynamics of the benchmark's Section 7 —
 response times, noise, the non-ideal aeration actuator — are not authored at all. The steady-state
 protocol uses ideal actuators and no noise, so tier 1 does not need them; tiers 2 and above do.
+
+## Resolution (2026-08-26)
+
+**Tier 1 is met on both loops.** The steady state the graph produces matches the published one to
+within **0.004%** on every value the benchmark tabulates — the thirteen ASM1 states in each of the
+five reactors, the solids in all ten settler layers, the thirteen states plus solids at the
+overflow and the underflow, and the flows through the recycle, the return, the wastage and the
+settler feed. 145 values compared per loop, none over 0.01%. The bar was 1%.
+
+**The steady state is found as a fixed point, not as a long run.** The benchmark defines its
+steady state as the end of a 100-day constant-input simulation; it is the same point as the root of
+the right-hand side, and a root-finder reaches it in four seconds where the integrator needs hours.
+The variables and the residuals are scaled by their starting magnitudes so one tolerance means the
+same thing to a state near 1e-4 and one near 1e4.
+
+**Nine things the pipeline could not yet do.** Each was found by running, not by reading:
+
+1. **A feed partition refines the interior.** `build` knew only first, interior and last. A unit
+   declaring `wf:feedCellOrdinal` cuts its interior in three — bulk flow runs one way above the
+   feed volume and the other way below it — and the settler has a balance for each.
+2. **The substance axis names the components.** The component roster was every state of every
+   family with a process, which made the transfer model's generic concentration a fourteenth
+   component. A component's quantity kind is qualified by a substance; a family generic in the
+   transported component states its unit on the neutral scale. That distinction is what the axis
+   was minted for and now it does the work.
+3. **A unit binds every aspect, not two.** Only the first non-biokinetic aspect had its generic
+   state aliased onto the components, so reactors carrying hydraulics, biokinetics *and* aeration
+   left thirteen states each with no balance.
+4. **`wf:filledByCoefficient` was declared and never read.** A settleability or transferability
+   coefficient fills a generic row per component — that is what makes one settling law serve
+   thirteen components and one transfer law reach only oxygen.
+5. **A family declares more than a plant reads.** The two-film family carries an on/off switching
+   law for tanks that have one; reactors 3 to 5 do not. A symbol with no value that nothing reaches
+   is a warning and is dropped; one that a balance does reach is a build error naming it.
+6. **A demand-driven join computes its own inlet.** The settler passes down whatever the return and
+   wastage pumps draw, so the value travels against the stream. Wiring only ever pushed downstream,
+   which left the underflow flow with nothing feeding it.
+7. **`wf:drawsFromCellRegion` was ignored.** By convention an outlet exposes the last volume. The
+   settler has an outlet at each end, so the effluent would have been drawn from the floor — a
+   wrong answer with nothing to signal it.
+8. **A conservative aggregate had no arithmetic.** `wf:aggregatesConservative` totals the
+   composition matrix into solids. Genericity travels with the algebra to get there — a settling
+   flux is a flux of something because the concentration under it is — and stops at the aggregate,
+   which sums the component axis away.
+9. **A balance sums every reacting aspect.** Only the first contributed, so the oxygen transfer
+   never entered the oxygen balance and the aerated tanks ran anoxic. This is the one that made the
+   first complete run numerically wrong rather than refuse to build.
+
+**One gap was in the plant, not the code.** The oxygen controller sensed `wf:TFT_C`, the transfer
+model's generic concentration, which names no component and so names no signal. It now reads
+reactor 5's `wf:ASM1_S_O`, the way the nitrate loop reads reactor 2's `wf:ASM1_S_NO`.
+
+**What the plant leaves warned rather than blocked.** Forty-five symbols have no value and nothing
+reads them: the on/off aeration law the transfer family carries for other tanks, and
+`wf:TFT_aerationEnergy`, which the steady-state protocol does not need and the operational cost
+index does.
+
+`ontology/examples/bsm1-plant.ttl` and the two steady configurations are now a test:
+`tests/test_bsm1.py` in the superproject checks both loops against
+`ontology/data/bsm1/steady_state.csv` on every published value, and `waterframe/pipeline.py` names
+the plant's files as `BSM1_PLANT` beside the minimal one.
+
+**What this leaves for the tiers above.** Integrating is too slow to be practical — a 100-day run
+takes hours, because a stiff 195-state system re-derives its Jacobian from a right-hand side that
+costs a millisecond a call. That is [[w27-make-the-run-fast-enough]]. The plant also declares no
+run individual, no simulated horizon and no evaluation window, which every dynamic tier needs:
+[[w28-author-bsm1-dynamic-runs]].

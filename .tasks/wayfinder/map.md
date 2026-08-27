@@ -498,6 +498,29 @@ differ from it by up to 6% at identical flows.
   201 CQs, both gates green. Raised [[w26-run-the-bsm1-plant]]: the pipeline runs the minimal plant,
   and nothing has yet tried to put this one through it.
 
+- [Run the BSM1 plant through the pipeline](w26-run-the-bsm1-plant.md) —
+  **Tier 1, both loops, 0.004% worst deviation** across the 145 values the benchmark publishes:
+  thirteen states in each of five reactors, solids in all ten settler layers, both settler outlets,
+  and every flow. The steady state is found as the **root of the right-hand side**, which is the
+  same point as the 100-day constant-input run and four seconds rather than hours; variables and
+  residuals are scaled by their starting magnitudes so one tolerance suits a state near 1e-4 and one
+  near 1e4. Nine things `build` could not yet do, every one found by running: a **feed ordinal**
+  refines the interior into before/at/after; the **substance axis** separates a component from a
+  family's generic transported state, so the roster is thirteen and not fourteen; a unit binds
+  **every** aspect rather than two; `wf:filledByCoefficient` fills a generic row per component;
+  an unfed symbol nothing reaches is a warning and one a balance reaches is an error; a
+  **demand-driven** join pushes its inlet upstream; `wf:drawsFromCellRegion` decides which end an
+  outlet draws from — ignoring it drew the effluent off the floor, silently; a conservative
+  aggregate totals the composition matrix and genericity travels the algebra to reach it; and a
+  balance sums **every** reacting aspect, which is what was keeping oxygen transfer out of the
+  oxygen balance and the aerated tanks anoxic. One gap was in the plant: the oxygen loop sensed the
+  transfer model's generic concentration, which names no component, and now reads reactor 5's
+  `wf:ASM1_S_O`. Both loops are a test — `tests/test_bsm1.py` against
+  `ontology/data/bsm1/steady_state.csv` — and `BSM1_PLANT` names the plant's files beside the
+  minimal one. Raised [[w27-make-the-run-fast-enough]] (integrating 195 stiff states is hours, not
+  minutes) and [[w28-author-bsm1-dynamic-runs]] (no run individual, horizon or evaluation window
+  exists).
+
 ## Not yet specified
 
 - **Performance indices.** Closed by [[w7-simulation-as-activity-domain]] on one side —

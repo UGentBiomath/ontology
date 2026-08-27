@@ -18,6 +18,12 @@ quantity kind ride alongside as further axes. A sum of grams of nitrogen and
 grams of COD fails on the second vector while passing the first, and that is the
 transcription error a Petersen matrix actually attracts.
 
+A performance index is checked the same way, one step further. Its integrand is
+a tree like any other, and its statistic says what aggregating that tree over a
+window does to the unit — a time average leaves it alone, an integral multiplies
+it by time, a variance squares it. The index declares the unit it reports in, so
+the two have to agree.
+
 Shapes check the structure this relies on; see ontology/shapes/expression-shapes.ttl.
 """
 
@@ -230,12 +236,51 @@ def roots(g: Graph) -> list:
     """Trees nothing else contains, plus every derivative and every defined
     symbol — what a report is about. The last of those is where a process rate
     is checked: its declared unit has to be what its expression computes."""
-    contained = set(g.objects(None, WF.operand)) | set(g.objects(None, WF.condition))
+    contained = (set(g.objects(None, WF.operand)) | set(g.objects(None, WF.condition))
+                 | set(g.objects(None, WF.hasIntegrand)))
     tops = [e for e in g.subjects(RDF.type, WF.Expression) if e not in contained]
     defined = [s for s in g.subjects(RDF.type, WF.DerivedSymbol)
                if g.value(s, WF.definedBy) is not None]
     return sorted(set(tops) | set(g.subjects(RDF.type, WF.TimeDerivative)) | set(defined),
                   key=str)
+
+
+def indices(g: Graph) -> list:
+    """Every performance index, composite ones last: a composite reads its terms."""
+    return sorted(set(g.subjects(RDF.type, WF.PerformanceIndex))
+                  | set(g.subjects(RDF.type, WF.CompositeIndex)),
+                  key=lambda i: ((i, RDF.type, WF.CompositeIndex) in g, str(i)))
+
+
+def _integer(g: Graph, node, predicate, default: int = 0) -> int:
+    value = g.value(node, predicate)
+    return default if value is None else int(str(value))
+
+
+def index_dimension(g: Graph, index) -> Dim:
+    """What an index's number is in: its integrand, put through its statistic."""
+    if (index, RDF.type, WF.CompositeIndex) in g:
+        terms = list(g.objects(index, WF.hasTerm))
+        if not terms:
+            raise Failure(index, f"{_short(index)} is composite and states no terms")
+        dims = []
+        for term in terms:
+            of = g.value(term, WF.termIndex)
+            weight = g.value(term, WF.termWeight)
+            if of is None or weight is None:
+                raise Failure(index, f"a term of {_short(index)} is incomplete")
+            dims.append(index_dimension(g, of) + leaf_dimension(g, weight))
+        return _same(index, dims, "sums")
+
+    integrand = g.value(index, WF.hasIntegrand)
+    if integrand is None:
+        raise Failure(index, f"{_short(index)} states no integrand")
+    statistic = g.value(index, WF.hasStatistic)
+    if statistic is None:
+        raise Failure(index, f"{_short(index)} states no statistic")
+    signal = dimension(g, integrand)
+    return (signal.scaled(_integer(g, statistic, WF.statisticValueExponent, 1))
+            + Dim({"T": _integer(g, statistic, WF.statisticTimeExponent)}))
 
 
 def check(g: Graph) -> tuple[list[str], list[str]]:
@@ -253,6 +298,18 @@ def check(g: Graph) -> tuple[list[str], list[str]]:
                 raise Failure(root, f"{_short(root)} is defined by no expression")
             else:
                 passed.append(f"{label} — {dimension(g, root)}")
+        except Failure as f:
+            failed.append(f"{label} — {f.message}")
+
+    for index in indices(g):
+        label = g.value(index, RDFS.label) or _short(index)
+        try:
+            computed = index_dimension(g, index)
+            declared = leaf_dimension(g, index)
+            if computed != declared:
+                raise Failure(index, f"{_short(index)} reports {declared} "
+                                     f"but its recipe computes {computed}")
+            passed.append(f"{label} — reports {declared}")
         except Failure as f:
             failed.append(f"{label} — {f.message}")
     return passed, failed

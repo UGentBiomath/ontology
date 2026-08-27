@@ -19,21 +19,38 @@ Jacobian by finite differences — 195 extra right-hand-side calls each time. On
 dynamic protocols on top of this are 14 days each, from that steady state, over eight
 configurations.
 
-The cost is in how a right-hand side is evaluated: `System.environment` rebuilds a dictionary keyed
-by `Slot` objects at every call and walks a closure per slot in topological order. Nothing about
-that is wrong; it is the straightest reading of what `build` produces, and it is what made the
-pipeline testable against hand-worked arithmetic. Profile it before choosing — the millisecond has
-not been attributed to dictionary construction, closure dispatch or the arithmetic itself.
+### Where the time goes
 
-What to decide is where the speed comes from, and what it costs in legibility:
+Measured, not guessed. One right-hand side over the open-loop plant: 833 ordered slots on top of
+195 states, 1.01 ms a call, of which `environment` is 0.70 ms.
 
-- evaluating into a flat array indexed by position rather than a dict keyed by `Slot`, with the
-  ordering `build` already computes as the index map;
-- handing the solver the Jacobian's sparsity — a plant's balances are local, so the matrix is
-  nearly banded — which needs a solver that accepts one, and `wf:SolverProvider` currently names
-  LSODA;
-- whether any of this belongs in `build` at all, or in a compilation step after it that `run`
-  reads, so the slot-keyed form stays the one tests assert against.
+- **About 40% of a call is dictionary keying.** 5600 `Slot.__hash__` and 3400 `Slot.__eq__` per
+  call — `environment` builds a dict keyed by a four-field frozen dataclass and every leaf closure
+  looks a slot up in it. The ordering `build` already computes is an index map, so a flat array
+  indexed by position removes essentially all of that. Worth roughly 1.6–2x.
+- **The Jacobian is 2.9% dense — 1087 nonzeros — but not banded.** Half-bandwidth is 182 of 195,
+  because the two recycles reach across the whole plant, so LSODA's `lband`/`uband` buy nothing.
+  Column colouring on the sparsity pattern needs **22** right-hand-side calls where a dense
+  finite difference needs 195. Worth roughly 9x.
+
+Together that is 14–18x: the protocol's 100 days goes from about three hours to ten or fifteen
+minutes, and a 14-day dynamic run to under a minute.
+
+### What to decide
+
+- **The declared solver has to change, and that is a statement in the graph.** `scipy`'s LSODA
+  wrapper accepts a bandwidth and not a sparsity pattern; BDF and Radau accept `jac_sparsity`.
+  BSM1's configurations declare `wf:lsoda` and the provider roster offers it, so taking the 9x
+  means the run configuration names a different solver. The benchmark mandates results within
+  tolerance rather than a method, so this is allowed — but it is the graph saying something new
+  about how the plant is integrated, and the fixed-point comparison is the check that it still
+  lands in the same place.
+- **Where the sparsity pattern comes from.** `build` already knows which slots each derivative
+  reaches; the pattern is that reachability projected onto the state vector, so it can be computed
+  from the algebra rather than probed numerically at runtime.
+- **Where the flat-array form lives** — in `build`, or in a compilation step after it that `run`
+  reads, so the slot-keyed environment stays the one the tests assert hand-worked arithmetic
+  against.
 
 What has to end up true is the bar w26 was written for, reached the protocol's way: `run` over the
 steady configuration, 100 days, from the benchmark's initial state, reproducing the published

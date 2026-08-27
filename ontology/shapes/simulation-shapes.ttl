@@ -42,25 +42,32 @@ wf:RunConfigurationHasModelShape
     ] .
 
 ## ---------------------------------------------------------------------------
-## A dynamic run is bounded in simulated time
+## A configuration is bounded in simulated time
 ## ---------------------------------------------------------------------------
 ##
-## A forcing alone does not say how far to integrate or which stretch to report
-## over. Without both, a run has nothing to compare against a reference result.
+## How far to integrate is a fact every configuration states, and it states it
+## itself: a forcing file's span is a fact about the file, and a run that covers
+## less of one than it holds, or that runs a constant one for a century, is a
+## legitimate run rather than a mis-declared one.
+##
+## Which stretch to report over is not demanded here, because only a
+## configuration reporting over a stretch has one. A stabilisation run reports
+## the state it ends at, and its horizon is what says when that is; a weather run
+## reports indices integrated over a window, and declares one.
 
-wf:DynamicRunIsBoundedShape
+wf:RunConfigurationIsBoundedShape
     a sh:NodeShape ;
-    sh:targetClass wf:DynamicRun ;
-    rdfs:label "Dynamic run is bounded shape"@en ;
+    sh:targetClass wf:RunConfiguration ;
+    rdfs:label "Run configuration is bounded shape"@en ;
     sh:property [
-        sh:path ( wf:hasRunConfiguration wf:hasSimulatedHorizon ) ;
+        sh:path wf:hasSimulatedHorizon ;
         sh:minCount 1 ;
-        sh:message "Dynamic run {$this} declares no simulated horizon." ;
+        sh:message "Run configuration {$this} declares no simulated horizon." ;
     ] ;
     sh:property [
-        sh:path ( wf:hasRunConfiguration wf:hasEvaluationWindow ) ;
+        sh:path ( wf:hasSimulatedHorizon wf:hasSpan ) ;
         sh:minCount 1 ;
-        sh:message "Dynamic run {$this} declares no evaluation window." ;
+        sh:message "The simulated horizon of run configuration {$this} states no span, so how far to integrate is undeclared." ;
     ] .
 
 ## ---------------------------------------------------------------------------

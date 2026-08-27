@@ -1,0 +1,12 @@
+# cq: "Does stating a span turn a temporal interval into a time series?"
+# expect: ask false
+PREFIX obo: <http://purl.obolibrary.org/obo/>
+PREFIX wf:  <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# wf:hasSpan takes either as its subject, so its domain is a union and membership
+# in the union entails membership in neither half. A horizon that came back typed
+# as a file would classify against every shape written for one.
+ASK {
+  ?interval a obo:BFO_0000202 ;                            # temporal interval
+            wf:hasSpan ?span ;
+            a wf:TimeSeries .
+}

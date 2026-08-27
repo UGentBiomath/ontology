@@ -51,10 +51,12 @@ wf:hasResolution
 
 wf:hasSpan
     a owl:ObjectProperty, owl:FunctionalProperty ;
-    rdfs:domain wf:TimeSeries ;
+    rdfs:domain [ a owl:Class ;
+                  owl:unionOf ( wf:TimeSeries obo:BFO_0000202 ) ] ;
     rdfs:range qudt:QuantityValue ;
     rdfs:label "has span"@en ;
-    obo:IAO_0000115 "Has span relates a time series to the quantity value stating the total duration it covers."@en .
+    obo:IAO_0000115 "Has span relates a time series or a temporal interval to the quantity value stating the total duration it covers."@en ;
+    rdfs:comment "The two subjects need the same statement: a file covers a stretch of time and so does an interval, and neither is positioned by wf:startOffset and wf:endOffset, which say where an interval sits inside a containing one rather than how long it is."@en .
 
 ## What a series states about the moments between its samples. A solver asks for
 ## a value at an arbitrary instant and a file holds values at a resolution, so

@@ -1187,12 +1187,21 @@ wf:mini_steadySubstrateColumn a wf:SeriesColumn ;
     wf:columnTarget wf:MB_S ;
     wf:hasUnit wf:GM-COD-PER-M3 .
 
+wf:mini_steadyHorizon a obo:BFO_0000202 ;                     # temporal interval
+    rdfs:label "Minimal plant steady-state horizon"@en ;
+    wf:hasSpan wf:mini_steadyHorizon_span .
+
+wf:mini_steadyHorizon_span a qudt:QuantityValue ;
+    rdfs:label "100 days"@en ;
+    wf:numericValue 100 ; wf:hasUnit unit:DAY .
+
 wf:mini_steady_config a wf:RunConfiguration ;
     rdfs:label "Minimal plant steady-state configuration"@en ;
     wf:configuredModel wf:mini_model ;
     wf:configuredParameterSet wf:mini_r1_initialState, wf:mini_r2_initialState,
                               wf:mini_controller_initialState, wf:mini_run_decay ;
     wf:hasForcing wf:mini_steadyInfluentForcing ;
+    wf:hasSimulatedHorizon wf:mini_steadyHorizon ;
     wf:solver wf:lsoda ;
     wf:relativeTolerance 1e-8 ;
     wf:absoluteTolerance 1e-10 .
@@ -1278,12 +1287,26 @@ wf:mini_r2_b_value a qudt:QuantityValue ;
 
 ## The dynamic configuration: the same plant and the same declared initial
 ## state, driven by the influent file for a fortnight.
+wf:mini_dynamicHorizon a obo:BFO_0000202 ;                    # temporal interval
+    rdfs:label "Minimal plant dynamic horizon"@en ;
+    wf:hasSpan wf:mini_dynamicHorizon_span .
+
+wf:mini_dynamicHorizon_span a qudt:QuantityValue ;
+    rdfs:label "14 days"@en ;
+    wf:numericValue 14 ; wf:hasUnit unit:DAY .
+
+wf:mini_dynamicOutputStep a qudt:QuantityValue ;
+    rdfs:label "6 hours"@en ;
+    wf:numericValue 6 ; wf:hasUnit unit:HR .
+
 wf:mini_dynamic_config a wf:RunConfiguration ;
     rdfs:label "Minimal plant dynamic configuration"@en ;
     wf:configuredModel wf:mini_model ;
     wf:configuredParameterSet wf:mini_r1_initialState, wf:mini_r2_initialState,
                               wf:mini_controller_initialState, wf:mini_run_decay ;
     wf:hasForcing wf:mini_influentForcing ;
+    wf:hasSimulatedHorizon wf:mini_dynamicHorizon ;
+    wf:hasOutputStep wf:mini_dynamicOutputStep ;
     wf:solver wf:lsoda ;
     wf:relativeTolerance 1e-6 ;
     wf:absoluteTolerance 1e-8 .

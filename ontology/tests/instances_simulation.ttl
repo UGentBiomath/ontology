@@ -37,9 +37,17 @@ wf:waterframe_runner a prov:SoftwareAgent ;
 ## The steady-state run: no forcing, and its output is a state vector
 ## ---------------------------------------------------------------------------
 
+wf:plant1_steadyHorizon a obo:BFO_0000202 ;                # temporal interval
+    rdfs:label "Plant 1 steady-state horizon"@en ;
+    wf:hasSpan wf:plant1_steadyHorizon_span .
+
+wf:plant1_steadyHorizon_span a qudt:QuantityValue ;
+    wf:numericValue 100 ; wf:hasUnit unit:DAY .
+
 wf:plant1_steady_config a wf:RunConfiguration ;
     rdfs:label "Plant 1 steady-state configuration"@en ;
     wf:configuredModel wf:plant1_model ;
+    wf:hasSimulatedHorizon wf:plant1_steadyHorizon ;
     wf:solver wf:cvode ;
     wf:relativeTolerance 1e-8 ;
     wf:absoluteTolerance 1e-10 .

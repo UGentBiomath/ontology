@@ -1,7 +1,9 @@
 @prefix obo:  <http://purl.obolibrary.org/obo/> .
 @prefix owl:  <http://www.w3.org/2002/07/owl#> .
 @prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix qudt: <http://qudt.org/schema/qudt/> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix unit: <http://qudt.org/vocab/unit/> .
 @prefix wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#> .
 @prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
 
@@ -65,19 +67,31 @@ wf:dassl a wf:Solver ; rdfs:label "DASSL"@en .
 ## conditional, which is legal and must stay legal.
 ## ---------------------------------------------------------------------------
 
+## The three share one horizon: what they probe is the solver, and how far each
+## runs is the same fortnight.
+wf:binding_horizon a obo:BFO_0000202 ;                     # temporal interval
+    rdfs:label "Binding fixture horizon"@en ;
+    wf:hasSpan wf:binding_horizon_span .
+
+wf:binding_horizon_span a qudt:QuantityValue ;
+    wf:numericValue 14 ; wf:hasUnit unit:DAY .
+
 wf:unprovided_config a wf:RunConfiguration ;
     rdfs:label "Configuration naming an unprovided solver"@en ;
     wf:configuredModel wf:plant1_model ;
+    wf:hasSimulatedHorizon wf:binding_horizon ;
     wf:solver wf:dassl .
 
 wf:switching_config a wf:RunConfiguration ;
     rdfs:label "Switching model on a fixed-step solver"@en ;
     wf:configuredModel wf:plant1_model ;
+    wf:hasSimulatedHorizon wf:binding_horizon ;
     wf:solver wf:rk4 .
 
 wf:digester_config a wf:RunConfiguration ;
     rdfs:label "Digester alone on a fixed-step solver"@en ;
     wf:configuredModel wf:digester1_model ;
+    wf:hasSimulatedHorizon wf:binding_horizon ;
     wf:solver wf:rk4 .
 
 ## ---------------------------------------------------------------------------

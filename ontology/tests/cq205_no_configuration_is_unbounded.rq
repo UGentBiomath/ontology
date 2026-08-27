@@ -1,0 +1,9 @@
+# cq: "Is there a run configuration that leaves how far to integrate undeclared?"
+# expect: ask false
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# A forcing file's span is a fact about the file, so nothing about a run follows
+# from it: a configuration says how long it runs, or it says nothing.
+ASK {
+  ?config a wf:RunConfiguration .
+  FILTER NOT EXISTS { ?config wf:hasSimulatedHorizon [ wf:hasSpan [ wf:numericValue ?days ] ] }
+}

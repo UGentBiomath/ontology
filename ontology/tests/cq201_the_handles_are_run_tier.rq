@@ -1,0 +1,17 @@
+# cq: "Which values does an open-loop configuration supply that a closed-loop one leaves to its controllers?"
+# expect: rows == 2
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# The internal recycle flow and the transfer coefficient of reactor 5. Under
+# control they have no value at any tier — a constant at the instance tier
+# would be one the controller has to fight — and the pairing of a run-tier
+# value here with a controller output there is what the two protocols differ by.
+SELECT DISTINCT ?value ?symbol WHERE {
+  wf:bsm1_dryOpenLoopConfiguration wf:configuredParameterSet ?set .
+  ?set wf:hasParameterValue ?value .
+  ?value wf:forSymbol ?symbol .
+  FILTER NOT EXISTS {
+    wf:bsm1_dryClosedLoopConfiguration wf:configuredParameterSet ?other .
+    ?other wf:hasParameterValue/wf:forSymbol ?symbol .
+  }
+  ?output wf:writesVariable/wf:declaredAs ?symbol .
+}

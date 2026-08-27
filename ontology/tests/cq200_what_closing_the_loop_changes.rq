@@ -1,0 +1,9 @@
+# cq: "Which submodels does the closed-loop plant model carry that the open-loop one does not?"
+# expect: rows == 2
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# The two protocols are two models over one plant, and the whole difference is
+# the two controllers. Every unit model is shared between them.
+SELECT ?model WHERE {
+  wf:bsm1_closedLoop_model wf:hasSubmodel ?model .
+  FILTER NOT EXISTS { wf:bsm1_openLoop_model wf:hasSubmodel ?model }
+}

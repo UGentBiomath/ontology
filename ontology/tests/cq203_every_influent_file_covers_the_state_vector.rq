@@ -1,0 +1,12 @@
+# cq: "Is there an influent file the benchmark drives the plant with that leaves an ASM1 state unsupplied?"
+# expect: ask false
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# A forcing stands where an upstream unit's outlet would, so it owes the port it
+# drives every component that port carries. A missing column is a variable the
+# integrator holds at whatever it last contained, with nothing reporting it.
+ASK {
+  ?forcing wf:forcesModelPort wf:bsm1_rasMixer_mInA .
+  wf:ASM1 wf:declaresSymbol ?symbol .
+  ?symbol a wf:StateSymbol .
+  FILTER NOT EXISTS { ?forcing wf:hasColumn/wf:columnTarget ?symbol }
+}

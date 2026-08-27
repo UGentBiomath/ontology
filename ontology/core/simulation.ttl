@@ -13,6 +13,7 @@
     a owl:Ontology ;
     owl:imports <http://purl.obolibrary.org/obo/bfo.owl> ;
     owl:imports <https://ugentbiomath.github.io/WaterFRAME/ontology/core/time.ttl> ;
+    owl:imports <https://ugentbiomath.github.io/WaterFRAME/ontology/core/evaluation.ttl> ;
     dc:title "waterFRAME: Simulation module"@en ;
     dc:creator "Jean-David Therrien" ;
     rdfs:comment """Running a model: what a run is, what configures it, and what it produces.
@@ -118,7 +119,31 @@ wf:hasOutputStep
     rdfs:range qudt:QuantityValue ;
     rdfs:label "has output step"@en ;
     obo:IAO_0000115 "Has output step relates a run configuration to the quantity value stating the interval at which the run records its state."@en ;
-    rdfs:comment "A duration, and therefore a value node with a unit — the same discipline wf:hasResolution keeps for a time series. Distinct from whatever internal step the solver takes."@en .
+    rdfs:comment "A duration, and therefore a value node with a unit — the same discipline wf:hasResolution keeps for a time series. Distinct from whatever internal step the solver takes. It is also the interval an index is aggregated over, so the samples a run keeps and the samples a statistic reads are one set."@en .
+
+## Which indices this occasion reports, and how their aggregation reads the
+## samples between them. A configuration that reports none is legal and silent;
+## a stabilisation run declares no evaluation window and reports no index for the
+## same reason.
+##
+## The window is the configuration's wf:hasEvaluationWindow. An index carries no
+## window of its own, so one effluent quality index serves every weather file
+## the benchmark runs and, later, a calendar month of a permit.
+
+wf:reportsIndex
+    a owl:ObjectProperty ;
+    rdfs:domain wf:RunConfiguration ;
+    rdfs:range wf:PerformanceIndex ;
+    rdfs:label "reports index"@en ;
+    obo:IAO_0000115 "Reports index relates a run configuration to a performance index the run is to compute over its evaluation window."@en .
+
+wf:hasOutputInterpolation
+    a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:domain wf:RunConfiguration ;
+    rdfs:range wf:InterpolationRule ;
+    rdfs:label "has output interpolation"@en ;
+    obo:IAO_0000115 "Has output interpolation relates a run configuration to what its recorded samples are worth between two of them."@en ;
+    rdfs:comment "What an integral over the run's own output means. A rectangular rule and a trapezoidal one over the same fifteen-minute samples differ by more than rounding, so it is declared rather than left to whatever aggregates them."@en .
 
 ## ---------------------------------------------------------------------------
 ## 3. Solver and solver provider

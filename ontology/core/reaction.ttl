@@ -114,10 +114,12 @@ wf:hasStoichiometricCoefficient
 ## (process, component) intersection. A value node supplying a number for a
 ## symbol its family declares generically — one symbol for whatever the vessel
 ## transports — says with it which of the plant's components the number is for.
-## Both name a component and neither is a number of one, so it is one property.
+## An index's symbol binding (core/evaluation.ttl) says the same thing a third
+## time, about which component of a generic symbol the index reads. All three
+## name a component and none is a number of one, so it is one property.
 wf:forComponent
     a owl:ObjectProperty, owl:FunctionalProperty ;
-    rdfs:domain [ a owl:Class ; owl:unionOf ( wf:StoichiometricCoefficient qudt:QuantityValue ) ] ;
+    rdfs:domain obo:IAO_0000030 ;                          # information content entity
     rdfs:range wf:SymbolDeclaration ;
     rdfs:label "for component"@en ;
-    obo:IAO_0000115 "For component relates a stoichiometric coefficient or a value node to the symbol declaration standing for the component it is for."@en .
+    obo:IAO_0000115 "For component relates an information content entity to the symbol declaration standing for the component it is for."@en .

@@ -652,10 +652,11 @@ wf:InitialCondition
 
 wf:declaresSymbol
     a owl:ObjectProperty ;
-    rdfs:domain wf:ModelFamily ;
+    rdfs:domain obo:IAO_0000030 ;                          # information content entity
     rdfs:range wf:SymbolDeclaration ;
     rdfs:label "declares symbol"@en ;
-    obo:IAO_0000115 "Declares symbol relates a model family to one of the symbols making up its state vector and parameter set."@en .
+    obo:IAO_0000115 "Declares symbol relates an information content entity to one of the symbols its own statements are written over."@en ;
+    rdfs:comment "Two things declare symbols. A model family declares the ones making up its state vector and parameter set. A performance index (core/evaluation.ttl) declares the ones its integrand reads, which a plant then binds to variables of its own."@en .
 
 wf:declaredAs
     a owl:ObjectProperty, owl:FunctionalProperty ;
@@ -729,9 +730,10 @@ wf:valueOf
     a owl:ObjectProperty, owl:FunctionalProperty ;
     rdfs:subPropertyOf obo:IAO_0000136 ;                   # is about
     rdfs:domain qudt:QuantityValue ;
-    rdfs:range [ a owl:Class ; owl:unionOf ( wf:MeasurableQuantity wf:SymbolDeclaration ) ] ;
+    rdfs:range [ a owl:Class ; owl:unionOf ( wf:MeasurableQuantity obo:IAO_0000030 ) ] ;
     rdfs:label "value of"@en ;
-    obo:IAO_0000115 "Value of relates a quantity value to the measurable quantity or symbol declaration whose magnitude it states."@en .
+    obo:IAO_0000115 "Value of relates a quantity value to the measurable quantity, or to the information content entity naming one, whose magnitude it states."@en ;
+    rdfs:comment "Two subproperties narrow the second half: wf:forSymbol where the number is a value of a model family's symbol, wf:forIndex (core/evaluation.ttl) where it is a value of a performance index."@en .
 
 ## Stub, not a redeclaration: the full definition of this QUDT property is in
 ## core/units.ttl. This module adds the one axiom that belongs to it, since
@@ -769,10 +771,10 @@ wf:forSymbol
 
 wf:forCellOrdinal
     a owl:DatatypeProperty, owl:FunctionalProperty ;
-    rdfs:domain qudt:QuantityValue ;
+    rdfs:domain obo:IAO_0000030 ;                          # information content entity
     rdfs:range xsd:positiveInteger ;
     rdfs:label "for cell ordinal"@en ;
-    obo:IAO_0000115 "For cell ordinal is the position, in a model's control-volume numbering, of the one volume a value node supplies its number for."@en ;
+    obo:IAO_0000115 "For cell ordinal is the position, in a model's control-volume numbering, of the one volume a value node or a symbol binding is for."@en ;
     rdfs:comment "Which end ordinal 1 sits at is wf:hasCellOrdering's answer, so the same integer means the same volume to everyone reading the model. This is a coordinate on a number and not a description of a volume: no control volume is named, and a model still carries a count and no cells."@en .
 
 ## ---------------------------------------------------------------------------
@@ -895,6 +897,23 @@ wf:TotalPhosphorus  a wf:ReactionConservative ; rdfs:label "Total phosphorus"@en
 wf:Charge           a wf:ReactionConservative ; rdfs:label "Ionic charge"@en .
 wf:TSS              a wf:Conservative ; rdfs:label "Total suspended solids"@en ;
     rdfs:comment "A conservative and not a reaction one: solids are made and destroyed by conversion, and only conserved across mixing, splitting and interface conversion."@en .
+
+## Five more that close across mixing and splitting and not across conversion.
+## The first four are the fractions of a water's component vector a laboratory
+## reports and a permit bounds, each a row of the composition matrix of its own;
+## the fifth is the currency an effluent quality index weighs the others onto,
+## so that a weight quoted per gram of one substance cannot be applied to a gram
+## of another unnoticed.
+wf:OrganicCOD       a wf:Conservative ; rdfs:label "Organic COD"@en ;
+    rdfs:comment "The chemical oxygen demand of a water's organic matter — what a COD test returns. Distinct from wf:COD, which is the signed electron-equivalent balance and counts dissolved oxygen and nitrate as negative demand."@en .
+wf:KjeldahlNitrogen a wf:Conservative ; rdfs:label "Kjeldahl nitrogen"@en ;
+    rdfs:comment "Organic and ammoniacal nitrogen: total nitrogen less its oxidised forms."@en .
+wf:BOD5             a wf:Conservative ; rdfs:label "Five-day biochemical oxygen demand"@en ;
+    rdfs:comment "The oxygen a water's biodegradable organics take up over five days, a fraction of its COD read on a scale of its own."@en .
+wf:BiodegradableCOD a wf:Conservative ; rdfs:label "Biodegradable COD"@en ;
+    rdfs:comment "The part of a water's organic COD that is available to biomass. What a five-day test reads a fixed fraction of."@en .
+wf:PollutionUnit    a wf:Conservative ; rdfs:label "Pollution unit"@en ;
+    rdfs:comment "The common scale an effluent quality index weighs solids, organics and nitrogen onto. A pollution unit is defined by the weights the index publishes and by nothing else."@en .
 
 wf:CompositionCoefficient
     a owl:Class ;

@@ -3,7 +3,7 @@
 - **type:** `wayfinder:task`
 - **status:** open
 - **assignee:** _unclaimed_
-- **blocked by:** [[w27-make-the-run-fast-enough]]
+- **blocked by:** [[w27-reach-tier-1-by-the-protocols-own-run]]
 - **map:** [[map]]
 
 ## Question

@@ -499,12 +499,12 @@ differ from it by up to 6% at identical flows.
   and nothing has yet tried to put this one through it.
 
 - [Run the BSM1 plant through the pipeline](w26-run-the-bsm1-plant.md) —
-  **Tier 1, both loops, 0.004% worst deviation** across the 145 values the benchmark publishes:
-  thirteen states in each of five reactors, solids in all ten settler layers, both settler outlets,
-  and every flow. The steady state is found as the **root of the right-hand side**, which is the
-  same point as the 100-day constant-input run and four seconds rather than hours; variables and
-  residuals are scaled by their starting magnitudes so one tolerance suits a state near 1e-4 and one
-  near 1e4. Nine things `build` could not yet do, every one found by running: a **feed ordinal**
+  **Tier 1 is not met: the protocol's 100-day run does not finish in usable time.** What is
+  established is that the plant's **fixed point** — the root of the right-hand side, the same point
+  the run converges to, reached in four seconds — matches the published steady state to **0.004%**
+  across the 145 values the benchmark publishes: thirteen states in each of five reactors, solids in
+  all ten settler layers, both settler outlets, and every flow. That is evidence the algebra is
+  right, not the benchmark's test, which names a run. Nine things `build` could not yet do, every one found by running: a **feed ordinal**
   refines the interior into before/at/after; the **substance axis** separates a component from a
   family's generic transported state, so the roster is thirteen and not fourteen; a unit binds
   **every** aspect rather than two; `wf:filledByCoefficient` fills a generic row per component;
@@ -517,9 +517,10 @@ differ from it by up to 6% at identical flows.
   transfer model's generic concentration, which names no component, and now reads reactor 5's
   `wf:ASM1_S_O`. Both loops are a test — `tests/test_bsm1.py` against
   `ontology/data/bsm1/steady_state.csv` — and `BSM1_PLANT` names the plant's files beside the
-  minimal one. Raised [[w27-make-the-run-fast-enough]] (integrating 195 stiff states is hours, not
-  minutes) and [[w28-author-bsm1-dynamic-runs]] (no run individual, horizon or evaluation window
-  exists).
+  minimal one — a regression test on the algebra, not the protocol. Tier 1 itself passes to
+  [[w27-reach-tier-1-by-the-protocols-own-run]], which carries the unmet bar as well as the speed
+  that blocks it; [[w28-author-bsm1-dynamic-runs]] holds the missing run individual, horizon and
+  evaluation window every dynamic tier needs.
 
 ## Not yet specified
 

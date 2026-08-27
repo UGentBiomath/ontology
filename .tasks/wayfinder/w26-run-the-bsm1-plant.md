@@ -40,15 +40,19 @@ protocol uses ideal actuators and no noise, so tier 1 does not need them; tiers 
 
 ## Resolution (2026-08-26)
 
-**Tier 1 is met on both loops.** The steady state the graph produces matches the published one to
-within **0.004%** on every value the benchmark tabulates — the thirteen ASM1 states in each of the
-five reactors, the solids in all ten settler layers, the thirteen states plus solids at the
-overflow and the underflow, and the flows through the recycle, the return, the wastage and the
-settler feed. 145 values compared per loop, none over 0.01%. The bar was 1%.
+**Tier 1 is not met, and what stands in the way is speed.** The bar is the steady-state *run*
+reproducing the published values, and the run does not finish: a 195-state stiff system costs about
+0.1 s per integrator step, so the protocol's 100 days take hours. Tier 1 stays open, and
+[[w27-reach-tier-1-by-the-protocols-own-run]] carries it.
 
-**The steady state is found as a fixed point, not as a long run.** The benchmark defines its
-steady state as the end of a 100-day constant-input simulation; it is the same point as the root of
-the right-hand side, and a root-finder reaches it in four seconds where the integrator needs hours.
+**What is established instead is that the plant's fixed point matches.** The benchmark's steady
+state is the end of a 100-day constant-input simulation, which is the same point as the root of the
+right-hand side; root-finding reaches it in four seconds. On that comparison the graph matches the
+published values to within **0.004%** — the thirteen ASM1 states in each of the five reactors, the
+solids in all ten settler layers, the thirteen states plus solids at the overflow and the
+underflow, and the flows through the recycle, the return, the wastage and the settler feed; 145
+values per loop, none over 0.01%. That is strong evidence the model is right and it is not the
+benchmark's own test, because the protocol names a run and this is not one.
 The variables and the residuals are scaled by their starting magnitudes so one tolerance means the
 same thing to a state near 1e-4 and one near 1e4.
 
@@ -94,13 +98,12 @@ reads them: the on/off aeration law the transfer family carries for other tanks,
 `wf:TFT_aerationEnergy`, which the steady-state protocol does not need and the operational cost
 index does.
 
-`ontology/examples/bsm1-plant.ttl` and the two steady configurations are now a test:
-`tests/test_bsm1.py` in the superproject checks both loops against
+`tests/test_bsm1.py` in the superproject checks the fixed point of both loops against
 `ontology/data/bsm1/steady_state.csv` on every published value, and `waterframe/pipeline.py` names
-the plant's files as `BSM1_PLANT` beside the minimal one.
+the plant's files as `BSM1_PLANT` beside the minimal one. It is a regression test on the algebra,
+not the protocol's run; when w27 lands, the run is what the comparison should be made against.
 
-**What this leaves for the tiers above.** Integrating is too slow to be practical — a 100-day run
-takes hours, because a stiff 195-state system re-derives its Jacobian from a right-hand side that
-costs a millisecond a call. That is [[w27-make-the-run-fast-enough]]. The plant also declares no
-run individual, no simulated horizon and no evaluation window, which every dynamic tier needs:
+**What is left.** Speed, and it blocks the bar this ticket was written for:
+[[w27-reach-tier-1-by-the-protocols-own-run]]. The plant also declares no run individual, no
+simulated horizon and no evaluation window, which every dynamic tier needs:
 [[w28-author-bsm1-dynamic-runs]].

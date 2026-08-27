@@ -479,6 +479,25 @@ differ from it by up to 6% at identical flows.
   depth-downward ordering fits, the feed sits at ordinal 5. Seven CQs added, each mutation-tested;
   194 CQs, both gates green. [[w22-bsm1-plant-in-current-vocabulary]] unblocked.
 
+- [Author BSM1's plant in the vocabulary the ontology now has](w22-bsm1-plant-in-current-vocabulary.md) —
+  The plant is `ontology/examples/bsm1-plant.ttl`: ten units, eleven streams, two flowsheet models,
+  four influent files, the eight configurations of the protocol, with the two published steady
+  states in `bsm1-initial-state.ttl` beside it. It is **one graph valued two ways** — closed loop is
+  open loop plus two controller submodels — and the two handles sit at the **run tier on the
+  open-loop configurations only**, because a constant at the instance tier is one the controller has
+  to fight. Six decisions: an aerated basin's organics-removal function is realized in *two*
+  processes so `wf:enacts` reaches the gas-liquid one the SHACL aeration rule looks for, and no
+  gas-transfer function class was minted; a model variable is minted only where a port or a
+  controller points at one, four per reactor rather than twenty-two; both controller offsets are
+  integrator initial conditions, which is the same trajectory as an offset term the law does not
+  have; the settler's ten layers are the published solids profile split in reactor 5's proportions,
+  checked against the published overflow and underflow to 1e-4 g/m3; ordinals run surface-down per
+  w25, not the benchmark's numbering; and the fictional aeration switch moved off reactor 3 onto a
+  tank of its own, since BSM1 has exactly two controllers. BSM1's plant content left the test
+  ABoxes, which now hold only the families they test. Seven CQs added, three moved with the content;
+  201 CQs, both gates green. Raised [[w26-run-the-bsm1-plant]]: the pipeline runs the minimal plant,
+  and nothing has yet tried to put this one through it.
+
 ## Not yet specified
 
 - **Performance indices.** Closed by [[w7-simulation-as-activity-domain]] on one side —
@@ -505,8 +524,15 @@ differ from it by up to 6% at identical flows.
   families and both BSM1 controllers are declared as individuals in `ontology/tests/instances_*.ttl`,
   not in a module. A family is not plant content and a deployment would ship it as one, so a plant
   graph is not self-contained today: `ontology/examples/minimal-plant.ttl` declares its own four
-  families and reuses three from the test ABoxes it is loaded beside. Whether families get a module
-  of their own, and what that does to the roster in `core/model.ttl`, is undecided.
+  families and reuses three from the test ABoxes it is loaded beside, and since
+  [[w22-bsm1-plant-in-current-vocabulary]] `bsm1-plant.ttl` reuses eight of them the same way — the
+  benchmark's plant cannot be handed to anyone without the test directory. Whether families get a
+  module of their own, and what that does to the roster in `core/model.ttl`, is undecided.
+- **The benchmark's sensor and actuator dynamics are unauthored.** Section 7 of the specification —
+  response times as chains of first-order lags, 2.5%-of-range noise from a file, the non-ideal
+  aeration actuator — has no vocabulary and no instances. Tier 1 runs on ideal actuators and no
+  noise so nothing is blocked yet; every tier above it needs them, and whether a lag is a model
+  family, a property of the sensor, or something the binding layer applies is undecided.
 - **`docs/imports_summary.md` is now stale.** Its 🟡 Drafted statuses point at dead drafts and
   its integrated set is well behind `ontology/`. Needs rewriting or retiring; not yet decided which.
 - **Publishing.** GitHub Pages so document IRIs dereference is parked in `.tasks/todo.md`

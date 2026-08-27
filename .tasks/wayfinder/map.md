@@ -543,16 +543,41 @@ differ from it by up to 6% at identical flows.
   stderr is a terminal. The declared tolerances, 1e-8 and 1e-10, cost 3.6x on the first simulated
   day and buy nothing the 1% bar needs — left alone, worth revisiting under a dynamic horizon.
 
+- [Author BSM1's dynamic runs](w28-author-bsm1-dynamic-runs.md) — **the horizon is the
+  configuration's, and a forcing file's span never implied it.** A file's span is a fact about the
+  file: a run may cover less of one than it holds or hold a constant one for a hundred days, and
+  the tell was that every constant-influent CSV in the repo is two rows whose second exists only
+  to make `build` infer the right number. The inference is deleted, `wf:hasSimulatedHorizon` is
+  the only source, and its absence is a blocking `check` finding. The ticket's premise was wrong
+  in one way: **a run individual was never the missing thing** — both properties sit on the
+  *configuration*, so neither needs a run to exist, and `record` mints the run when one actually
+  happens. The eight configurations now carry the protocol, 100 days for the two stabilisation
+  runs and 14 for the six weather ones, evaluated over days 7 to 14. The stabilisation
+  configurations declare **no window**, which is the substantive half: a window is the stretch
+  results are reported *over*, and a stabilisation run reports the state it *ends at*. That
+  retired `wf:DynamicRunIsBoundedShape` rather than moving it — it demanded a window of every
+  dynamic run, and a run with constant forcing is one — for
+  `wf:RunConfigurationIsBoundedShape`, which also fires on the plant file itself where the old
+  shape could only ever reach a test ABox. An interval states its length with `wf:hasSpan`, whose
+  domain widened to a union rather than minting a property, since BFO's own layer has nothing for
+  an interval's length and the offsets say where one *sits*; `cq207` guards the union, because
+  under the bare domain every horizon came back entailed as a time series. QUDT's
+  `qudt:conversionMultiplier` puts fifteen minutes and a hundred days on one scale, so both are
+  authored in the unit their source used — the pipeline's first unit conversion, and the time
+  base it assumes is now on `core/simulation.ttl` §7's closed list. `wf:hasOutputStep` stopped
+  being extracted and read by nothing. Two things found by running: the weather influent files
+  are **tab-separated** and `Forcing` parsed only commas, so no weather run could be built at all;
+  and with that fixed `check` clears **all eight** configurations, where the test had covered only
+  the two. Four CQs (`cq204`–`cq207`), each mutation-tested, 205 CQs, both gates green, 39
+  pipeline tests. Two tickets raised: [[w29-run-the-protocols-weather-runs]] and
+  [[w30-where-a-performance-index-lives]].
+
 ## Not yet specified
 
-- **Performance indices.** Closed by [[w7-simulation-as-activity-domain]] on one side —
-  a result is a trajectory or a value node, both reaching their run by `prov:wasGeneratedBy`,
-  and the evaluation window an index is computed over is now declared. What remains is what
-  an index is a value *of*. The patch also split in two on inspection: **violation counts**
-  really are `domain/compliance.ttl`'s `wf:QualityLimit`/`wf:unmetLimit` machinery (tier 4,
-  reported never gated, so the question is what the graph should say about a limit crossing),
-  but **EQI and OCI** are weighted aggregates over a window and are neither limits nor
-  crossings — they may want a home neither module currently offers.
+- **Violation counts and durations.** Tier 4, reported and never gated. These are
+  `domain/compliance.ttl`'s `wf:QualityLimit`/`wf:unmetLimit` machinery rather than an
+  aggregate, so the question is what the graph should say about a limit crossing. The
+  aggregate half of this patch graduated as [[w30-where-a-performance-index-lives]].
 - **Trajectories in the graph.** w7 kept run output external behind `wf:samplesLocation`,
   on the line that the graph holds only what one run hands another. Whether a trajectory
   should later be materialized — for querying a run's behaviour rather than plotting it —

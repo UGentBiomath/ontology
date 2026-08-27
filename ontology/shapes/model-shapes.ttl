@@ -214,12 +214,16 @@ wf:StateBundleLocalityShape
 ## ---------------------------------------------------------------------------
 ## 7. The two coordinates a value node may carry beyond its symbol.
 ##
-## A cell ordinal is read against one model's numbering, so the set carrying it
-## must reach exactly one model and that model must be discretized: an ordinal
-## on a lumped model names a volume that does not exist, and an ordinal in a set
-## serving two models is two different volumes at once. The model must also
-## declare which end its numbering starts at, or the ordinal picks out nothing,
-## and the ordinal itself must fall inside the count.
+## A cell ordinal is read against one model's numbering, so exactly one
+## discretized model must be in scope for it: an ordinal on a lumped model names
+## a volume that does not exist, and an ordinal in a set serving two models is
+## two different volumes at once. The model must also declare which end its
+## numbering starts at, or the ordinal picks out nothing, and the ordinal itself
+## must fall inside the count.
+##
+## Two kinds of node carry the coordinate and reach their model two ways. A value
+## node reaches it through the parameter set supplying it; a performance index's
+## symbol binding reaches it through the variable it is bound to.
 ##
 ## A component coordinate says which of the plant's components a number is for,
 ## and only a symbol its family declares generically leaves that open. A symbol
@@ -240,10 +244,15 @@ wf:CellOrdinalScopeShape
             SELECT $this WHERE {
               $this wf:forCellOrdinal ?ordinal .
               FILTER NOT EXISTS {
-                ?set wf:hasParameterValue $this ; wf:parameterSetFor ?model .
-                ?model wf:cellCount ?count .
-                FILTER NOT EXISTS {
-                  ?set wf:parameterSetFor ?other . FILTER (?other != ?model)
+                {
+                  ?set wf:hasParameterValue $this ; wf:parameterSetFor ?model .
+                  ?model wf:cellCount ?count .
+                  FILTER NOT EXISTS {
+                    ?set wf:parameterSetFor ?other . FILTER (?other != ?model)
+                  }
+                } UNION {
+                  $this wf:boundTo ?variable .
+                  ?model wf:hasModelVariable ?variable ; wf:cellCount ?count .
                 }
               }
             }
@@ -256,7 +265,9 @@ wf:CellOrdinalScopeShape
         sh:select """
             SELECT $this WHERE {
               $this wf:forCellOrdinal ?ordinal .
-              ?set wf:hasParameterValue $this ; wf:parameterSetFor ?model .
+              { ?set wf:hasParameterValue $this ; wf:parameterSetFor ?model }
+              UNION
+              { $this wf:boundTo ?variable . ?model wf:hasModelVariable ?variable }
               ?model wf:cellCount ?count .
               FILTER NOT EXISTS { ?model wf:hasCellOrdering ?ordering }
             }
@@ -269,7 +280,9 @@ wf:CellOrdinalScopeShape
         sh:select """
             SELECT $this WHERE {
               $this wf:forCellOrdinal ?ordinal .
-              ?set wf:hasParameterValue $this ; wf:parameterSetFor ?model .
+              { ?set wf:hasParameterValue $this ; wf:parameterSetFor ?model }
+              UNION
+              { $this wf:boundTo ?variable . ?model wf:hasModelVariable ?variable }
               ?model wf:cellCount ?count .
               FILTER (?ordinal > ?count)
             }
@@ -282,11 +295,14 @@ wf:ComponentCoordinateShape
     rdfs:label "Component coordinate shape"@en ;
     sh:sparql [
         a sh:SPARQLConstraint ;
-        sh:message "Value {$this} names a component, but the symbol it supplies a number for already carries a substance in its unit — the symbol is not generic, so there is nothing for the component to pick out." ;
+        sh:message "Node {$this} names a component, but the symbol it is about already carries a substance in its unit — the symbol is not generic, so there is nothing for the component to pick out." ;
         sh:prefixes wf: ;
         sh:select """
             SELECT $this WHERE {
-              $this wf:forComponent ?component ; wf:forSymbol ?symbol .
+              { $this wf:forComponent ?component ; wf:forSymbol ?symbol }
+              UNION
+              { $this wf:forComponent ?component ; wf:boundTo ?variable .
+                ?variable wf:declaredAs ?symbol }
               ?symbol wf:hasUnit ?unit .
               ?unit qudt:hasQuantityKind ?kind .
               ?kind wf:qualifiedBySubstance ?qualification .

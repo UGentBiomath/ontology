@@ -10,7 +10,7 @@
 
 <https://ugentbiomath.github.io/WaterFRAME/ontology/examples/bsm1-plant.ttl>
     a owl:Ontology ;
-    rdfs:comment "Benchmark Simulation Model no. 1: the plant, its models, its parameters and the eight run configurations of its protocol."@en .
+    rdfs:comment "Benchmark Simulation Model no. 1: the plant, its models and its parameters. The protocol that runs it — the influent files, the horizons, the evaluation window and the eight run configurations — is examples/bsm1-benchmark.ttl, so that the plant can be simulated without it."@en .
 
 ## BSM1 is a fixed activated-sludge plant with a fixed influent and a fixed
 ## protocol, published so that control strategies can be compared on identical
@@ -424,9 +424,9 @@ wf:bsm1_returnSludgeStream a wf:Stream ;
 ## and the three aerated ones transfer oxygen across the interface as well.
 ##
 ## A model variable is minted only where something points at one — a port that
-## exposes it, or a controller that reads or writes it. Everything else a
-## family declares is reached through the family, and a value for it names the
-## symbol rather than a variable.
+## exposes it, a controller that reads or writes it, or a performance index
+## bound to it. Everything else a family declares is reached through the family,
+## and a value for it names the symbol rather than a variable.
 ##
 ## Two flowsheet models over the same units. Closing the loop adds the two
 ## controllers and nothing else.
@@ -465,7 +465,7 @@ wf:bsm1_r1_hydraulics a wf:MathematicalModel ;
     wf:conformsTo wf:CSTR ;
     wf:modelOfProcess wf:bsm1_r1_mixing ;
     wf:appliesLawDirectly wf:cstr_massBalance ;
-    wf:hasModelVariable wf:bsm1_r1_Q, wf:bsm1_r1_C, wf:bsm1_r1_C_in .
+    wf:hasModelVariable wf:bsm1_r1_Q, wf:bsm1_r1_C, wf:bsm1_r1_C_in, wf:bsm1_r1_V .
 
 wf:bsm1_r1_biokinetics a wf:MathematicalModel ;
     rdfs:label "ASM1 in reactor 1"@en ;
@@ -479,6 +479,8 @@ wf:bsm1_r1_C a wf:ModelVariable ; rdfs:label "C (reactor 1)"@en ;
     wf:declaredAs wf:CSTR_C .
 wf:bsm1_r1_C_in a wf:ModelVariable ; rdfs:label "C_in (reactor 1)"@en ;
     wf:declaredAs wf:CSTR_C_in .
+wf:bsm1_r1_V a wf:ModelVariable ; rdfs:label "V (reactor 1)"@en ;
+    wf:declaredAs wf:CSTR_V .
 
 wf:bsm1_r2_model a wf:MathematicalModel ;
     rdfs:label "Reactor 2 unit model"@en ;
@@ -496,7 +498,7 @@ wf:bsm1_r2_hydraulics a wf:MathematicalModel ;
     wf:conformsTo wf:CSTR ;
     wf:modelOfProcess wf:bsm1_r2_mixing ;
     wf:appliesLawDirectly wf:cstr_massBalance ;
-    wf:hasModelVariable wf:bsm1_r2_Q, wf:bsm1_r2_C, wf:bsm1_r2_C_in .
+    wf:hasModelVariable wf:bsm1_r2_Q, wf:bsm1_r2_C, wf:bsm1_r2_C_in, wf:bsm1_r2_V .
 
 wf:bsm1_r2_biokinetics a wf:MathematicalModel ;
     rdfs:label "ASM1 in reactor 2"@en ;
@@ -511,6 +513,8 @@ wf:bsm1_r2_C a wf:ModelVariable ; rdfs:label "C (reactor 2)"@en ;
     wf:declaredAs wf:CSTR_C .
 wf:bsm1_r2_C_in a wf:ModelVariable ; rdfs:label "C_in (reactor 2)"@en ;
     wf:declaredAs wf:CSTR_C_in .
+wf:bsm1_r2_V a wf:ModelVariable ; rdfs:label "V (reactor 2)"@en ;
+    wf:declaredAs wf:CSTR_V .
 
 wf:bsm1_r3_model a wf:MathematicalModel ;
     rdfs:label "Reactor 3 unit model"@en ;
@@ -528,7 +532,7 @@ wf:bsm1_r3_hydraulics a wf:MathematicalModel ;
     wf:conformsTo wf:CSTR ;
     wf:modelOfProcess wf:bsm1_r3_mixing ;
     wf:appliesLawDirectly wf:cstr_massBalance ;
-    wf:hasModelVariable wf:bsm1_r3_Q, wf:bsm1_r3_C, wf:bsm1_r3_C_in .
+    wf:hasModelVariable wf:bsm1_r3_Q, wf:bsm1_r3_C, wf:bsm1_r3_C_in, wf:bsm1_r3_V .
 
 wf:bsm1_r3_biokinetics a wf:MathematicalModel ;
     rdfs:label "ASM1 in reactor 3"@en ;
@@ -542,12 +546,18 @@ wf:bsm1_r3_C a wf:ModelVariable ; rdfs:label "C (reactor 3)"@en ;
     wf:declaredAs wf:CSTR_C .
 wf:bsm1_r3_C_in a wf:ModelVariable ; rdfs:label "C_in (reactor 3)"@en ;
     wf:declaredAs wf:CSTR_C_in .
+wf:bsm1_r3_V a wf:ModelVariable ; rdfs:label "V (reactor 3)"@en ;
+    wf:declaredAs wf:CSTR_V .
 
 wf:bsm1_r3_aeration a wf:MathematicalModel ;
     rdfs:label "Two-film oxygen transfer in reactor 3"@en ;
     wf:conformsTo wf:TwoFilmTransfer ;
     wf:modelOfProcess wf:bsm1_r3_transfer ;
-    wf:appliesLawDirectly wf:twoFilm_transferRate .
+    wf:appliesLawDirectly wf:twoFilm_transferRate ;
+    wf:hasModelVariable wf:bsm1_r3_kLa .
+
+wf:bsm1_r3_kLa a wf:ModelVariable ; rdfs:label "kLa (reactor 3)"@en ;
+    wf:declaredAs wf:TFT_kLa .
 
 wf:bsm1_r4_model a wf:MathematicalModel ;
     rdfs:label "Reactor 4 unit model"@en ;
@@ -565,7 +575,7 @@ wf:bsm1_r4_hydraulics a wf:MathematicalModel ;
     wf:conformsTo wf:CSTR ;
     wf:modelOfProcess wf:bsm1_r4_mixing ;
     wf:appliesLawDirectly wf:cstr_massBalance ;
-    wf:hasModelVariable wf:bsm1_r4_Q, wf:bsm1_r4_C, wf:bsm1_r4_C_in .
+    wf:hasModelVariable wf:bsm1_r4_Q, wf:bsm1_r4_C, wf:bsm1_r4_C_in, wf:bsm1_r4_V .
 
 wf:bsm1_r4_biokinetics a wf:MathematicalModel ;
     rdfs:label "ASM1 in reactor 4"@en ;
@@ -579,12 +589,18 @@ wf:bsm1_r4_C a wf:ModelVariable ; rdfs:label "C (reactor 4)"@en ;
     wf:declaredAs wf:CSTR_C .
 wf:bsm1_r4_C_in a wf:ModelVariable ; rdfs:label "C_in (reactor 4)"@en ;
     wf:declaredAs wf:CSTR_C_in .
+wf:bsm1_r4_V a wf:ModelVariable ; rdfs:label "V (reactor 4)"@en ;
+    wf:declaredAs wf:CSTR_V .
 
 wf:bsm1_r4_aeration a wf:MathematicalModel ;
     rdfs:label "Two-film oxygen transfer in reactor 4"@en ;
     wf:conformsTo wf:TwoFilmTransfer ;
     wf:modelOfProcess wf:bsm1_r4_transfer ;
-    wf:appliesLawDirectly wf:twoFilm_transferRate .
+    wf:appliesLawDirectly wf:twoFilm_transferRate ;
+    wf:hasModelVariable wf:bsm1_r4_kLa .
+
+wf:bsm1_r4_kLa a wf:ModelVariable ; rdfs:label "kLa (reactor 4)"@en ;
+    wf:declaredAs wf:TFT_kLa .
 
 wf:bsm1_r5_model a wf:MathematicalModel ;
     rdfs:label "Reactor 5 unit model"@en ;
@@ -602,7 +618,7 @@ wf:bsm1_r5_hydraulics a wf:MathematicalModel ;
     wf:conformsTo wf:CSTR ;
     wf:modelOfProcess wf:bsm1_r5_mixing ;
     wf:appliesLawDirectly wf:cstr_massBalance ;
-    wf:hasModelVariable wf:bsm1_r5_Q, wf:bsm1_r5_C, wf:bsm1_r5_C_in .
+    wf:hasModelVariable wf:bsm1_r5_Q, wf:bsm1_r5_C, wf:bsm1_r5_C_in, wf:bsm1_r5_V .
 
 wf:bsm1_r5_biokinetics a wf:MathematicalModel ;
     rdfs:label "ASM1 in reactor 5"@en ;
@@ -617,6 +633,8 @@ wf:bsm1_r5_C a wf:ModelVariable ; rdfs:label "C (reactor 5)"@en ;
     wf:declaredAs wf:CSTR_C .
 wf:bsm1_r5_C_in a wf:ModelVariable ; rdfs:label "C_in (reactor 5)"@en ;
     wf:declaredAs wf:CSTR_C_in .
+wf:bsm1_r5_V a wf:ModelVariable ; rdfs:label "V (reactor 5)"@en ;
+    wf:declaredAs wf:CSTR_V .
 
 wf:bsm1_r5_aeration a wf:MathematicalModel ;
     rdfs:label "Two-film oxygen transfer in reactor 5"@en ;
@@ -650,7 +668,10 @@ wf:bsm1_settler_model a wf:MathematicalModel ;
     wf:hasModelPort wf:bsm1_settler_mIn, wf:bsm1_settler_mOutOverflow,
                     wf:bsm1_settler_mOutUnderflow ;
     wf:hasModelVariable wf:bsm1_settler_Qf, wf:bsm1_settler_Cf, wf:bsm1_settler_C,
-                        wf:bsm1_settler_Qe, wf:bsm1_settler_Qu .
+                        wf:bsm1_settler_Qe, wf:bsm1_settler_Qu,
+                        wf:bsm1_settler_X_TSS, wf:bsm1_settler_COD,
+                        wf:bsm1_settler_N_Kj, wf:bsm1_settler_N_tot,
+                        wf:bsm1_settler_bCOD .
 
 wf:bsm1_settler_mIn a wf:ModelInletPort ; rdfs:label "Settler model inlet"@en ;
     wf:portVariable wf:bsm1_settler_Qf, wf:bsm1_settler_Cf .
@@ -672,6 +693,20 @@ wf:bsm1_settler_Qe a wf:ModelVariable ; rdfs:label "Q_e of the settler"@en ;
 wf:bsm1_settler_Qu a wf:ModelVariable ; rdfs:label "Q_u of the settler"@en ;
     wf:declaredAs wf:Takacs_Q_u .
 
+## What a laboratory would report on a sample drawn from a layer. Each is a
+## total over the layer's contents, so which layer is a coordinate on whatever
+## reads it rather than five more variables.
+wf:bsm1_settler_X_TSS a wf:ModelVariable ; rdfs:label "X_TSS of the settler"@en ;
+    wf:declaredAs wf:Takacs_X_TSS .
+wf:bsm1_settler_COD a wf:ModelVariable ; rdfs:label "COD of the settler"@en ;
+    wf:declaredAs wf:Takacs_COD .
+wf:bsm1_settler_N_Kj a wf:ModelVariable ; rdfs:label "N_Kj of the settler"@en ;
+    wf:declaredAs wf:Takacs_N_Kj .
+wf:bsm1_settler_N_tot a wf:ModelVariable ; rdfs:label "N_tot of the settler"@en ;
+    wf:declaredAs wf:Takacs_N_tot .
+wf:bsm1_settler_bCOD a wf:ModelVariable ; rdfs:label "bCOD of the settler"@en ;
+    wf:declaredAs wf:Takacs_bCOD .
+
 ## The joins. Each conforms to one of the three join families and exposes its
 ## symbols at the ports that carry them. Which branch a flow belongs to is
 ## stated by nothing but the port the variable hangs on — there is no slot
@@ -690,7 +725,9 @@ wf:bsm1_rasMixer_model a wf:MathematicalModel ;
     wf:hasModelPort wf:bsm1_rasMixer_mInA, wf:bsm1_rasMixer_mInB, wf:bsm1_rasMixer_mOut ;
     wf:hasModelVariable wf:bsm1_rasMixer_Qa, wf:bsm1_rasMixer_Ca,
                         wf:bsm1_rasMixer_Qb, wf:bsm1_rasMixer_Cb,
-                        wf:bsm1_rasMixer_Qout, wf:bsm1_rasMixer_Cout .
+                        wf:bsm1_rasMixer_Qout, wf:bsm1_rasMixer_Cout,
+                        wf:bsm1_rasMixer_X_TSS_a, wf:bsm1_rasMixer_COD_a,
+                        wf:bsm1_rasMixer_N_Kj_a, wf:bsm1_rasMixer_bCOD_a .
 
 wf:bsm1_rasMixer_mInA a wf:ModelInletPort ; rdfs:label "Influent-side model inlet"@en ;
     wf:portVariable wf:bsm1_rasMixer_Qa, wf:bsm1_rasMixer_Ca .
@@ -711,6 +748,17 @@ wf:bsm1_rasMixer_Qout a wf:ModelVariable ; rdfs:label "Q_out of the RAS mixer"@e
     wf:declaredAs wf:MIX_Q_out .
 wf:bsm1_rasMixer_Cout a wf:ModelVariable ; rdfs:label "C_out of the RAS mixer"@en ;
     wf:declaredAs wf:MIX_C_out .
+
+## The influent side of the merge is the plant's raw water, so the totals a
+## quality index reads at the inlet are totals over this mixer's first stream.
+wf:bsm1_rasMixer_X_TSS_a a wf:ModelVariable ; rdfs:label "X_TSS of the influent"@en ;
+    wf:declaredAs wf:MIX_X_TSS_a .
+wf:bsm1_rasMixer_COD_a a wf:ModelVariable ; rdfs:label "COD of the influent"@en ;
+    wf:declaredAs wf:MIX_COD_a .
+wf:bsm1_rasMixer_N_Kj_a a wf:ModelVariable ; rdfs:label "N_Kj of the influent"@en ;
+    wf:declaredAs wf:MIX_N_Kj_a .
+wf:bsm1_rasMixer_bCOD_a a wf:ModelVariable ; rdfs:label "bCOD of the influent"@en ;
+    wf:declaredAs wf:MIX_bCOD_a .
 
 wf:bsm1_intMixer_model a wf:MathematicalModel ;
     rdfs:label "Internal-recycle mixer model"@en ;
@@ -775,7 +823,8 @@ wf:bsm1_underflowSplitter_model a wf:MathematicalModel ;
     wf:hasModelPort wf:bsm1_underflowSplitter_mIn, wf:bsm1_underflowSplitter_mOutReturn, wf:bsm1_underflowSplitter_mOutWastage ;
     wf:hasModelVariable wf:bsm1_underflowSplitter_Qin, wf:bsm1_underflowSplitter_C,
                         wf:bsm1_underflowSplitter_Qreturn, wf:bsm1_underflowSplitter_Creturn,
-                        wf:bsm1_underflowSplitter_Qwastage, wf:bsm1_underflowSplitter_Cwastage .
+                        wf:bsm1_underflowSplitter_Qwastage, wf:bsm1_underflowSplitter_Cwastage,
+                        wf:bsm1_underflowSplitter_X_TSS_b .
 
 wf:bsm1_underflowSplitter_mIn a wf:ModelInletPort ; rdfs:label "Underflow model inlet"@en ;
     wf:portVariable wf:bsm1_underflowSplitter_Qin, wf:bsm1_underflowSplitter_C .
@@ -790,6 +839,7 @@ wf:bsm1_underflowSplitter_Qreturn a wf:ModelVariable ; wf:declaredAs wf:DRW_Q_a 
 wf:bsm1_underflowSplitter_Creturn a wf:ModelVariable ; wf:declaredAs wf:DRW_C_a ; rdfs:label "C of the return sludge"@en .
 wf:bsm1_underflowSplitter_Qwastage a wf:ModelVariable ; wf:declaredAs wf:DRW_Q_b ; rdfs:label "Q_w"@en .
 wf:bsm1_underflowSplitter_Cwastage a wf:ModelVariable ; wf:declaredAs wf:DRW_C_b ; rdfs:label "C of the wastage"@en .
+wf:bsm1_underflowSplitter_X_TSS_b a wf:ModelVariable ; wf:declaredAs wf:DRW_X_TSS_b ; rdfs:label "X_TSS of the wastage"@en .
 
 ## The controllers. The oxygen loop reads a state variable of reactor 5's
 ## biokinetic model and writes the transfer coefficient of that reactor's
@@ -1044,525 +1094,3 @@ wf:bsm1_no_umin_value a qudt:QuantityValue ; rdfs:label "Q_int,min = 0 m3/d"@en 
     wf:forSymbol wf:NOPI_u_min ; wf:numericValue 0.0 ; wf:hasUnit unit:M3-PER-DAY .
 wf:bsm1_no_umax_value a qudt:QuantityValue ; rdfs:label "Q_int,max = 92230 m3/d"@en ;
     wf:forSymbol wf:NOPI_u_max ; wf:numericValue 92230.0 ; wf:hasUnit unit:M3-PER-DAY .
-
-## ---------------------------------------------------------------------------
-## 4. The runs
-##
-## Four influent files and two operating modes make eight configurations. The
-## forcing names the model inlet port it plugs into and belongs to the run
-## configuration, not to the plant: nothing above marks the RAS mixer as the
-## head of the train, and a configuration forcing reactor 3's inlet would
-## simulate the last three reactors off the same graph.
-##
-## The constant influent is the flow-weighted average of the dry weather file.
-## It is what the benchmark stabilises the plant on before any dynamic run.
-##
-## The two handles arrive here rather than at the instance tier. Open loop
-## supplies both as run-tier constants; closed loop supplies neither, and the
-## controllers write them instead — a value at the instance tier would be a
-## constant the controller has to fight.
-## ---------------------------------------------------------------------------
-
-wf:bsm1_openLoop_handles a wf:RunParameterSet ;
-    rdfs:label "BSM1 open-loop internal recycle flow"@en ;
-    wf:parameterSetFor wf:bsm1_r5Splitter_model ;
-    wf:hasParameterValue wf:bsm1_Q_int_value .
-
-wf:bsm1_Q_int_value a qudt:QuantityValue ;
-    rdfs:label "Q_int = 55338 m3/d"@en ;
-    wf:forSymbol wf:SPL_Q_branch ;
-    wf:numericValue 55338.0 ;
-    wf:hasUnit unit:M3-PER-DAY .
-
-wf:bsm1_openLoop_r5_aeration a wf:RunParameterSet ;
-    rdfs:label "BSM1 open-loop reactor 5 transfer coefficient"@en ;
-    wf:parameterSetFor wf:bsm1_r5_aeration ;
-    wf:hasParameterValue wf:bsm1_r5_kLa_value .
-
-wf:bsm1_r5_kLa_value a qudt:QuantityValue ;
-    rdfs:label "kLa = 84 /d"@en ;
-    wf:forSymbol wf:TFT_kLa ;
-    wf:numericValue 84.0 ;
-    wf:hasUnit unit:PER-DAY .
-
-## Where each controller's integrator starts. The benchmark states these as an
-## offset added to the controller output; the law here has no offset term, and
-## an integrator holding the offset at time zero is the same trajectory.
-wf:bsm1_oxygenController_initialState a wf:RunParameterSet ;
-    rdfs:label "Oxygen controller initial state"@en ;
-    wf:parameterSetFor wf:bsm1_oxygenController_model ;
-    wf:hasParameterValue wf:bsm1_o2_I0_value .
-
-wf:bsm1_o2_I0_value a qudt:QuantityValue ;
-    rdfs:label "I(0) = 144 /d"@en ;
-    wf:forSymbol wf:DOPI_I ;
-    wf:numericValue 144.0 ;
-    wf:hasUnit unit:PER-DAY .
-
-wf:bsm1_nitrateController_initialState a wf:RunParameterSet ;
-    rdfs:label "Nitrate controller initial state"@en ;
-    wf:parameterSetFor wf:bsm1_nitrateController_model ;
-    wf:hasParameterValue wf:bsm1_no_I0_value .
-
-wf:bsm1_no_I0_value a qudt:QuantityValue ;
-    rdfs:label "I(0) = 18500 m3/d"@en ;
-    wf:forSymbol wf:NOPI_I ;
-    wf:numericValue 18500.0 ;
-    wf:hasUnit unit:M3-PER-DAY .
-
-## The influent files. Each is sampled every fifteen minutes and holds its
-## value between samples, so the column set is the same fourteen every time:
-## ASM1's thirteen states and the flow.
-wf:bsm1_constantInfluent a wf:Forcing ;
-    rdfs:label "BSM1 constant influent"@en ;
-    wf:hasInterpolationRule wf:ZeroOrderHold ;
-    wf:samplesLocation "file:///ontology/examples/bsm1-constant-influent.csv"^^xsd:anyURI ;
-    wf:contentHash "sha256:8c194fefe24c529f708b6dfef9da8738b1e2788a6d43f8d62a368f7e0af18650" ;
-    wf:forcesModelPort wf:bsm1_rasMixer_mInA ;
-    wf:hasColumn wf:bsm1_constant_QColumn,
-                wf:bsm1_constant_S_IColumn,
-                wf:bsm1_constant_S_SColumn,
-                wf:bsm1_constant_X_IColumn,
-                wf:bsm1_constant_X_SColumn,
-                wf:bsm1_constant_X_BHColumn,
-                wf:bsm1_constant_X_BAColumn,
-                wf:bsm1_constant_X_PColumn,
-                wf:bsm1_constant_S_OColumn,
-                wf:bsm1_constant_S_NOColumn,
-                wf:bsm1_constant_S_NHColumn,
-                wf:bsm1_constant_S_NDColumn,
-                wf:bsm1_constant_X_NDColumn,
-                wf:bsm1_constant_S_ALKColumn .
-
-wf:bsm1_constant_QColumn a wf:SeriesColumn ;
-    rdfs:label "Influent flow column"@en ;
-    wf:columnHeader "Q" ; wf:columnTarget wf:MIX_Q_a ; wf:hasUnit unit:M3-PER-DAY .
-wf:bsm1_constant_S_IColumn a wf:SeriesColumn ;
-    rdfs:label "Influent S_I column"@en ;
-    wf:columnHeader "Si" ; wf:columnTarget wf:ASM1_S_I ; wf:hasUnit wf:GM-COD-PER-M3 .
-wf:bsm1_constant_S_SColumn a wf:SeriesColumn ;
-    rdfs:label "Influent S_S column"@en ;
-    wf:columnHeader "Ss" ; wf:columnTarget wf:ASM1_S_S ; wf:hasUnit wf:GM-COD-PER-M3 .
-wf:bsm1_constant_X_IColumn a wf:SeriesColumn ;
-    rdfs:label "Influent X_I column"@en ;
-    wf:columnHeader "Xi" ; wf:columnTarget wf:ASM1_X_I ; wf:hasUnit wf:GM-COD-PER-M3 .
-wf:bsm1_constant_X_SColumn a wf:SeriesColumn ;
-    rdfs:label "Influent X_S column"@en ;
-    wf:columnHeader "Xs" ; wf:columnTarget wf:ASM1_X_S ; wf:hasUnit wf:GM-COD-PER-M3 .
-wf:bsm1_constant_X_BHColumn a wf:SeriesColumn ;
-    rdfs:label "Influent X_BH column"@en ;
-    wf:columnHeader "Xbh" ; wf:columnTarget wf:ASM1_X_BH ; wf:hasUnit wf:GM-COD-PER-M3 .
-wf:bsm1_constant_X_BAColumn a wf:SeriesColumn ;
-    rdfs:label "Influent X_BA column"@en ;
-    wf:columnHeader "Xba" ; wf:columnTarget wf:ASM1_X_BA ; wf:hasUnit wf:GM-COD-PER-M3 .
-wf:bsm1_constant_X_PColumn a wf:SeriesColumn ;
-    rdfs:label "Influent X_P column"@en ;
-    wf:columnHeader "Xp" ; wf:columnTarget wf:ASM1_X_P ; wf:hasUnit wf:GM-COD-PER-M3 .
-wf:bsm1_constant_S_OColumn a wf:SeriesColumn ;
-    rdfs:label "Influent S_O column"@en ;
-    wf:columnHeader "So" ; wf:columnTarget wf:ASM1_S_O ; wf:hasUnit wf:GM-COD-PER-M3 .
-wf:bsm1_constant_S_NOColumn a wf:SeriesColumn ;
-    rdfs:label "Influent S_NO column"@en ;
-    wf:columnHeader "Sno" ; wf:columnTarget wf:ASM1_S_NO ; wf:hasUnit wf:GM-N-PER-M3 .
-wf:bsm1_constant_S_NHColumn a wf:SeriesColumn ;
-    rdfs:label "Influent S_NH column"@en ;
-    wf:columnHeader "Snh" ; wf:columnTarget wf:ASM1_S_NH ; wf:hasUnit wf:GM-N-PER-M3 .
-wf:bsm1_constant_S_NDColumn a wf:SeriesColumn ;
-    rdfs:label "Influent S_ND column"@en ;
-    wf:columnHeader "Snd" ; wf:columnTarget wf:ASM1_S_ND ; wf:hasUnit wf:GM-N-PER-M3 .
-wf:bsm1_constant_X_NDColumn a wf:SeriesColumn ;
-    rdfs:label "Influent X_ND column"@en ;
-    wf:columnHeader "Xnd" ; wf:columnTarget wf:ASM1_X_ND ; wf:hasUnit wf:GM-N-PER-M3 .
-wf:bsm1_constant_S_ALKColumn a wf:SeriesColumn ;
-    rdfs:label "Influent S_ALK column"@en ;
-    wf:columnHeader "Salk" ; wf:columnTarget wf:ASM1_S_ALK ; wf:hasUnit wf:MOL-CHG-PER-M3 .
-
-wf:bsm1_dryWeatherInfluent a wf:Forcing ;
-    rdfs:label "BSM1 dry weather influent"@en ;
-    wf:hasInterpolationRule wf:ZeroOrderHold ;
-    wf:samplesLocation "file:///data/bsm1/Inf_dry_2006.txt"^^xsd:anyURI ;
-    wf:contentHash "sha256:2a3776651012d004835870dde73857acec36202efb86ba69f589d6b4fb7601e0" ;
-    wf:forcesModelPort wf:bsm1_rasMixer_mInA ;
-    wf:hasColumn wf:bsm1_dry_QColumn,
-                wf:bsm1_dry_S_IColumn,
-                wf:bsm1_dry_S_SColumn,
-                wf:bsm1_dry_X_IColumn,
-                wf:bsm1_dry_X_SColumn,
-                wf:bsm1_dry_X_BHColumn,
-                wf:bsm1_dry_X_BAColumn,
-                wf:bsm1_dry_X_PColumn,
-                wf:bsm1_dry_S_OColumn,
-                wf:bsm1_dry_S_NOColumn,
-                wf:bsm1_dry_S_NHColumn,
-                wf:bsm1_dry_S_NDColumn,
-                wf:bsm1_dry_X_NDColumn,
-                wf:bsm1_dry_S_ALKColumn .
-
-wf:bsm1_dry_QColumn a wf:SeriesColumn ;
-    rdfs:label "Influent flow column"@en ;
-    wf:columnHeader "Q" ; wf:columnTarget wf:MIX_Q_a ; wf:hasUnit unit:M3-PER-DAY .
-wf:bsm1_dry_S_IColumn a wf:SeriesColumn ;
-    rdfs:label "Influent S_I column"@en ;
-    wf:columnHeader "Si" ; wf:columnTarget wf:ASM1_S_I ; wf:hasUnit wf:GM-COD-PER-M3 .
-wf:bsm1_dry_S_SColumn a wf:SeriesColumn ;
-    rdfs:label "Influent S_S column"@en ;
-    wf:columnHeader "Ss" ; wf:columnTarget wf:ASM1_S_S ; wf:hasUnit wf:GM-COD-PER-M3 .
-wf:bsm1_dry_X_IColumn a wf:SeriesColumn ;
-    rdfs:label "Influent X_I column"@en ;
-    wf:columnHeader "Xi" ; wf:columnTarget wf:ASM1_X_I ; wf:hasUnit wf:GM-COD-PER-M3 .
-wf:bsm1_dry_X_SColumn a wf:SeriesColumn ;
-    rdfs:label "Influent X_S column"@en ;
-    wf:columnHeader "Xs" ; wf:columnTarget wf:ASM1_X_S ; wf:hasUnit wf:GM-COD-PER-M3 .
-wf:bsm1_dry_X_BHColumn a wf:SeriesColumn ;
-    rdfs:label "Influent X_BH column"@en ;
-    wf:columnHeader "Xbh" ; wf:columnTarget wf:ASM1_X_BH ; wf:hasUnit wf:GM-COD-PER-M3 .
-wf:bsm1_dry_X_BAColumn a wf:SeriesColumn ;
-    rdfs:label "Influent X_BA column"@en ;
-    wf:columnHeader "Xba" ; wf:columnTarget wf:ASM1_X_BA ; wf:hasUnit wf:GM-COD-PER-M3 .
-wf:bsm1_dry_X_PColumn a wf:SeriesColumn ;
-    rdfs:label "Influent X_P column"@en ;
-    wf:columnHeader "Xp" ; wf:columnTarget wf:ASM1_X_P ; wf:hasUnit wf:GM-COD-PER-M3 .
-wf:bsm1_dry_S_OColumn a wf:SeriesColumn ;
-    rdfs:label "Influent S_O column"@en ;
-    wf:columnHeader "So" ; wf:columnTarget wf:ASM1_S_O ; wf:hasUnit wf:GM-COD-PER-M3 .
-wf:bsm1_dry_S_NOColumn a wf:SeriesColumn ;
-    rdfs:label "Influent S_NO column"@en ;
-    wf:columnHeader "Sno" ; wf:columnTarget wf:ASM1_S_NO ; wf:hasUnit wf:GM-N-PER-M3 .
-wf:bsm1_dry_S_NHColumn a wf:SeriesColumn ;
-    rdfs:label "Influent S_NH column"@en ;
-    wf:columnHeader "Snh" ; wf:columnTarget wf:ASM1_S_NH ; wf:hasUnit wf:GM-N-PER-M3 .
-wf:bsm1_dry_S_NDColumn a wf:SeriesColumn ;
-    rdfs:label "Influent S_ND column"@en ;
-    wf:columnHeader "Snd" ; wf:columnTarget wf:ASM1_S_ND ; wf:hasUnit wf:GM-N-PER-M3 .
-wf:bsm1_dry_X_NDColumn a wf:SeriesColumn ;
-    rdfs:label "Influent X_ND column"@en ;
-    wf:columnHeader "Xnd" ; wf:columnTarget wf:ASM1_X_ND ; wf:hasUnit wf:GM-N-PER-M3 .
-wf:bsm1_dry_S_ALKColumn a wf:SeriesColumn ;
-    rdfs:label "Influent S_ALK column"@en ;
-    wf:columnHeader "Salk" ; wf:columnTarget wf:ASM1_S_ALK ; wf:hasUnit wf:MOL-CHG-PER-M3 .
-
-wf:bsm1_rainInfluent a wf:Forcing ;
-    rdfs:label "BSM1 rain weather influent"@en ;
-    wf:hasInterpolationRule wf:ZeroOrderHold ;
-    wf:samplesLocation "file:///data/bsm1/Inf_rain_2006.txt"^^xsd:anyURI ;
-    wf:contentHash "sha256:c84a4e49d8c0f9bea27a427f528cd00344575c19900c8813eeffb66b0d1f5dd7" ;
-    wf:forcesModelPort wf:bsm1_rasMixer_mInA ;
-    wf:hasColumn wf:bsm1_rain_QColumn,
-                wf:bsm1_rain_S_IColumn,
-                wf:bsm1_rain_S_SColumn,
-                wf:bsm1_rain_X_IColumn,
-                wf:bsm1_rain_X_SColumn,
-                wf:bsm1_rain_X_BHColumn,
-                wf:bsm1_rain_X_BAColumn,
-                wf:bsm1_rain_X_PColumn,
-                wf:bsm1_rain_S_OColumn,
-                wf:bsm1_rain_S_NOColumn,
-                wf:bsm1_rain_S_NHColumn,
-                wf:bsm1_rain_S_NDColumn,
-                wf:bsm1_rain_X_NDColumn,
-                wf:bsm1_rain_S_ALKColumn .
-
-wf:bsm1_rain_QColumn a wf:SeriesColumn ;
-    rdfs:label "Influent flow column"@en ;
-    wf:columnHeader "Q" ; wf:columnTarget wf:MIX_Q_a ; wf:hasUnit unit:M3-PER-DAY .
-wf:bsm1_rain_S_IColumn a wf:SeriesColumn ;
-    rdfs:label "Influent S_I column"@en ;
-    wf:columnHeader "Si" ; wf:columnTarget wf:ASM1_S_I ; wf:hasUnit wf:GM-COD-PER-M3 .
-wf:bsm1_rain_S_SColumn a wf:SeriesColumn ;
-    rdfs:label "Influent S_S column"@en ;
-    wf:columnHeader "Ss" ; wf:columnTarget wf:ASM1_S_S ; wf:hasUnit wf:GM-COD-PER-M3 .
-wf:bsm1_rain_X_IColumn a wf:SeriesColumn ;
-    rdfs:label "Influent X_I column"@en ;
-    wf:columnHeader "Xi" ; wf:columnTarget wf:ASM1_X_I ; wf:hasUnit wf:GM-COD-PER-M3 .
-wf:bsm1_rain_X_SColumn a wf:SeriesColumn ;
-    rdfs:label "Influent X_S column"@en ;
-    wf:columnHeader "Xs" ; wf:columnTarget wf:ASM1_X_S ; wf:hasUnit wf:GM-COD-PER-M3 .
-wf:bsm1_rain_X_BHColumn a wf:SeriesColumn ;
-    rdfs:label "Influent X_BH column"@en ;
-    wf:columnHeader "Xbh" ; wf:columnTarget wf:ASM1_X_BH ; wf:hasUnit wf:GM-COD-PER-M3 .
-wf:bsm1_rain_X_BAColumn a wf:SeriesColumn ;
-    rdfs:label "Influent X_BA column"@en ;
-    wf:columnHeader "Xba" ; wf:columnTarget wf:ASM1_X_BA ; wf:hasUnit wf:GM-COD-PER-M3 .
-wf:bsm1_rain_X_PColumn a wf:SeriesColumn ;
-    rdfs:label "Influent X_P column"@en ;
-    wf:columnHeader "Xp" ; wf:columnTarget wf:ASM1_X_P ; wf:hasUnit wf:GM-COD-PER-M3 .
-wf:bsm1_rain_S_OColumn a wf:SeriesColumn ;
-    rdfs:label "Influent S_O column"@en ;
-    wf:columnHeader "So" ; wf:columnTarget wf:ASM1_S_O ; wf:hasUnit wf:GM-COD-PER-M3 .
-wf:bsm1_rain_S_NOColumn a wf:SeriesColumn ;
-    rdfs:label "Influent S_NO column"@en ;
-    wf:columnHeader "Sno" ; wf:columnTarget wf:ASM1_S_NO ; wf:hasUnit wf:GM-N-PER-M3 .
-wf:bsm1_rain_S_NHColumn a wf:SeriesColumn ;
-    rdfs:label "Influent S_NH column"@en ;
-    wf:columnHeader "Snh" ; wf:columnTarget wf:ASM1_S_NH ; wf:hasUnit wf:GM-N-PER-M3 .
-wf:bsm1_rain_S_NDColumn a wf:SeriesColumn ;
-    rdfs:label "Influent S_ND column"@en ;
-    wf:columnHeader "Snd" ; wf:columnTarget wf:ASM1_S_ND ; wf:hasUnit wf:GM-N-PER-M3 .
-wf:bsm1_rain_X_NDColumn a wf:SeriesColumn ;
-    rdfs:label "Influent X_ND column"@en ;
-    wf:columnHeader "Xnd" ; wf:columnTarget wf:ASM1_X_ND ; wf:hasUnit wf:GM-N-PER-M3 .
-wf:bsm1_rain_S_ALKColumn a wf:SeriesColumn ;
-    rdfs:label "Influent S_ALK column"@en ;
-    wf:columnHeader "Salk" ; wf:columnTarget wf:ASM1_S_ALK ; wf:hasUnit wf:MOL-CHG-PER-M3 .
-
-wf:bsm1_stormInfluent a wf:Forcing ;
-    rdfs:label "BSM1 storm weather influent"@en ;
-    wf:hasInterpolationRule wf:ZeroOrderHold ;
-    wf:samplesLocation "file:///data/bsm1/Inf_strm_2006.txt"^^xsd:anyURI ;
-    wf:contentHash "sha256:8e600c737710767da0116283bab5ba567c9b5114c5859faeb7383ed962b72c65" ;
-    wf:forcesModelPort wf:bsm1_rasMixer_mInA ;
-    wf:hasColumn wf:bsm1_storm_QColumn,
-                wf:bsm1_storm_S_IColumn,
-                wf:bsm1_storm_S_SColumn,
-                wf:bsm1_storm_X_IColumn,
-                wf:bsm1_storm_X_SColumn,
-                wf:bsm1_storm_X_BHColumn,
-                wf:bsm1_storm_X_BAColumn,
-                wf:bsm1_storm_X_PColumn,
-                wf:bsm1_storm_S_OColumn,
-                wf:bsm1_storm_S_NOColumn,
-                wf:bsm1_storm_S_NHColumn,
-                wf:bsm1_storm_S_NDColumn,
-                wf:bsm1_storm_X_NDColumn,
-                wf:bsm1_storm_S_ALKColumn .
-
-wf:bsm1_storm_QColumn a wf:SeriesColumn ;
-    rdfs:label "Influent flow column"@en ;
-    wf:columnHeader "Q" ; wf:columnTarget wf:MIX_Q_a ; wf:hasUnit unit:M3-PER-DAY .
-wf:bsm1_storm_S_IColumn a wf:SeriesColumn ;
-    rdfs:label "Influent S_I column"@en ;
-    wf:columnHeader "Si" ; wf:columnTarget wf:ASM1_S_I ; wf:hasUnit wf:GM-COD-PER-M3 .
-wf:bsm1_storm_S_SColumn a wf:SeriesColumn ;
-    rdfs:label "Influent S_S column"@en ;
-    wf:columnHeader "Ss" ; wf:columnTarget wf:ASM1_S_S ; wf:hasUnit wf:GM-COD-PER-M3 .
-wf:bsm1_storm_X_IColumn a wf:SeriesColumn ;
-    rdfs:label "Influent X_I column"@en ;
-    wf:columnHeader "Xi" ; wf:columnTarget wf:ASM1_X_I ; wf:hasUnit wf:GM-COD-PER-M3 .
-wf:bsm1_storm_X_SColumn a wf:SeriesColumn ;
-    rdfs:label "Influent X_S column"@en ;
-    wf:columnHeader "Xs" ; wf:columnTarget wf:ASM1_X_S ; wf:hasUnit wf:GM-COD-PER-M3 .
-wf:bsm1_storm_X_BHColumn a wf:SeriesColumn ;
-    rdfs:label "Influent X_BH column"@en ;
-    wf:columnHeader "Xbh" ; wf:columnTarget wf:ASM1_X_BH ; wf:hasUnit wf:GM-COD-PER-M3 .
-wf:bsm1_storm_X_BAColumn a wf:SeriesColumn ;
-    rdfs:label "Influent X_BA column"@en ;
-    wf:columnHeader "Xba" ; wf:columnTarget wf:ASM1_X_BA ; wf:hasUnit wf:GM-COD-PER-M3 .
-wf:bsm1_storm_X_PColumn a wf:SeriesColumn ;
-    rdfs:label "Influent X_P column"@en ;
-    wf:columnHeader "Xp" ; wf:columnTarget wf:ASM1_X_P ; wf:hasUnit wf:GM-COD-PER-M3 .
-wf:bsm1_storm_S_OColumn a wf:SeriesColumn ;
-    rdfs:label "Influent S_O column"@en ;
-    wf:columnHeader "So" ; wf:columnTarget wf:ASM1_S_O ; wf:hasUnit wf:GM-COD-PER-M3 .
-wf:bsm1_storm_S_NOColumn a wf:SeriesColumn ;
-    rdfs:label "Influent S_NO column"@en ;
-    wf:columnHeader "Sno" ; wf:columnTarget wf:ASM1_S_NO ; wf:hasUnit wf:GM-N-PER-M3 .
-wf:bsm1_storm_S_NHColumn a wf:SeriesColumn ;
-    rdfs:label "Influent S_NH column"@en ;
-    wf:columnHeader "Snh" ; wf:columnTarget wf:ASM1_S_NH ; wf:hasUnit wf:GM-N-PER-M3 .
-wf:bsm1_storm_S_NDColumn a wf:SeriesColumn ;
-    rdfs:label "Influent S_ND column"@en ;
-    wf:columnHeader "Snd" ; wf:columnTarget wf:ASM1_S_ND ; wf:hasUnit wf:GM-N-PER-M3 .
-wf:bsm1_storm_X_NDColumn a wf:SeriesColumn ;
-    rdfs:label "Influent X_ND column"@en ;
-    wf:columnHeader "Xnd" ; wf:columnTarget wf:ASM1_X_ND ; wf:hasUnit wf:GM-N-PER-M3 .
-wf:bsm1_storm_S_ALKColumn a wf:SeriesColumn ;
-    rdfs:label "Influent S_ALK column"@en ;
-    wf:columnHeader "Salk" ; wf:columnTarget wf:ASM1_S_ALK ; wf:hasUnit wf:MOL-CHG-PER-M3 .
-
-## The two horizons of the protocol, and the stretch a weather run is scored
-## over. A stabilisation run holds the constant influent for a hundred days and
-## reports the state it ends at; a weather run covers the fourteen days of its
-## file and reports over the last seven, the first seven being what it takes to
-## forget the state it started from.
-wf:bsm1_stabilisationHorizon a obo:BFO_0000202 ;              # temporal interval
-    rdfs:label "BSM1 stabilisation horizon"@en ;
-    wf:hasSpan wf:bsm1_stabilisationHorizon_span .
-
-wf:bsm1_stabilisationHorizon_span a qudt:QuantityValue ;
-    rdfs:label "100 days"@en ;
-    wf:numericValue 100 ; wf:hasUnit unit:DAY .
-
-wf:bsm1_weatherHorizon a obo:BFO_0000202 ;                    # temporal interval
-    rdfs:label "BSM1 weather horizon"@en ;
-    wf:hasSpan wf:bsm1_weatherHorizon_span .
-
-wf:bsm1_weatherHorizon_span a qudt:QuantityValue ;
-    rdfs:label "14 days"@en ;
-    wf:numericValue 14 ; wf:hasUnit unit:DAY .
-
-wf:bsm1_evaluationWindow a obo:BFO_0000202 ;                  # temporal interval
-    rdfs:label "BSM1 evaluation window"@en ;
-    obo:BFO_0000139 wf:bsm1_weatherHorizon ;                  # temporal part of
-    wf:startOffset wf:bsm1_evaluationWindow_start ;
-    wf:endOffset wf:bsm1_evaluationWindow_end .
-
-wf:bsm1_evaluationWindow_start a qudt:QuantityValue ;
-    rdfs:label "Day 7"@en ;
-    wf:numericValue 7 ; wf:hasUnit unit:DAY .
-
-wf:bsm1_evaluationWindow_end a qudt:QuantityValue ;
-    rdfs:label "Day 14"@en ;
-    wf:numericValue 14 ; wf:hasUnit unit:DAY .
-
-## Every published dynamic quantity is an average or a percentile over samples
-## taken every fifteen minutes, which is also the interval the influent files
-## are sampled at.
-wf:bsm1_outputStep a qudt:QuantityValue ;
-    rdfs:label "15 minutes"@en ;
-    wf:numericValue 15 ; wf:hasUnit unit:MIN .
-
-## The eight configurations. Open loop and closed loop differ in the model they
-## name and in the values they supply; the influent file is what separates the
-## four of each. All eight integrate with backward differentiation formulas: the
-## plant is stiff and its Jacobian is sparse but not banded, since the two
-## recycles reach across the whole flowsheet.
-wf:bsm1_steadyOpenLoopConfiguration a wf:RunConfiguration ;
-    rdfs:label "BSM1 stabilisation open-loop configuration"@en ;
-    wf:configuredModel wf:bsm1_openLoop_model ;
-    wf:configuredParameterSet wf:bsm1_openLoop_handles,
-                              wf:bsm1_openLoop_r5_aeration,
-                              wf:bsm1_openLoop_r1_initialState,
-                              wf:bsm1_openLoop_r2_initialState,
-                              wf:bsm1_openLoop_r3_initialState,
-                              wf:bsm1_openLoop_r4_initialState,
-                              wf:bsm1_openLoop_r5_initialState,
-                              wf:bsm1_openLoop_settler_initialState ;
-    wf:hasForcing wf:bsm1_constantInfluent ;
-    wf:hasSimulatedHorizon wf:bsm1_stabilisationHorizon ;
-    wf:solver wf:bdf ;
-    wf:relativeTolerance 1e-8 ;
-    wf:absoluteTolerance 1e-10 .
-
-wf:bsm1_steadyClosedLoopConfiguration a wf:RunConfiguration ;
-    rdfs:label "BSM1 stabilisation closed-loop configuration"@en ;
-    wf:configuredModel wf:bsm1_closedLoop_model ;
-    wf:configuredParameterSet wf:bsm1_oxygenController_initialState,
-                              wf:bsm1_nitrateController_initialState,
-                              wf:bsm1_closedLoop_r1_initialState,
-                              wf:bsm1_closedLoop_r2_initialState,
-                              wf:bsm1_closedLoop_r3_initialState,
-                              wf:bsm1_closedLoop_r4_initialState,
-                              wf:bsm1_closedLoop_r5_initialState,
-                              wf:bsm1_closedLoop_settler_initialState ;
-    wf:hasForcing wf:bsm1_constantInfluent ;
-    wf:hasSimulatedHorizon wf:bsm1_stabilisationHorizon ;
-    wf:solver wf:bdf ;
-    wf:relativeTolerance 1e-8 ;
-    wf:absoluteTolerance 1e-10 .
-
-wf:bsm1_dryOpenLoopConfiguration a wf:RunConfiguration ;
-    rdfs:label "BSM1 dry weather open-loop configuration"@en ;
-    wf:configuredModel wf:bsm1_openLoop_model ;
-    wf:configuredParameterSet wf:bsm1_openLoop_handles,
-                              wf:bsm1_openLoop_r5_aeration,
-                              wf:bsm1_openLoop_r1_initialState,
-                              wf:bsm1_openLoop_r2_initialState,
-                              wf:bsm1_openLoop_r3_initialState,
-                              wf:bsm1_openLoop_r4_initialState,
-                              wf:bsm1_openLoop_r5_initialState,
-                              wf:bsm1_openLoop_settler_initialState ;
-    wf:hasForcing wf:bsm1_dryWeatherInfluent ;
-    wf:hasSimulatedHorizon wf:bsm1_weatherHorizon ;
-    wf:hasEvaluationWindow wf:bsm1_evaluationWindow ;
-    wf:hasOutputStep wf:bsm1_outputStep ;
-    wf:solver wf:bdf ;
-    wf:relativeTolerance 1e-8 ;
-    wf:absoluteTolerance 1e-10 .
-
-wf:bsm1_dryClosedLoopConfiguration a wf:RunConfiguration ;
-    rdfs:label "BSM1 dry weather closed-loop configuration"@en ;
-    wf:configuredModel wf:bsm1_closedLoop_model ;
-    wf:configuredParameterSet wf:bsm1_oxygenController_initialState,
-                              wf:bsm1_nitrateController_initialState,
-                              wf:bsm1_closedLoop_r1_initialState,
-                              wf:bsm1_closedLoop_r2_initialState,
-                              wf:bsm1_closedLoop_r3_initialState,
-                              wf:bsm1_closedLoop_r4_initialState,
-                              wf:bsm1_closedLoop_r5_initialState,
-                              wf:bsm1_closedLoop_settler_initialState ;
-    wf:hasForcing wf:bsm1_dryWeatherInfluent ;
-    wf:hasSimulatedHorizon wf:bsm1_weatherHorizon ;
-    wf:hasEvaluationWindow wf:bsm1_evaluationWindow ;
-    wf:hasOutputStep wf:bsm1_outputStep ;
-    wf:solver wf:bdf ;
-    wf:relativeTolerance 1e-8 ;
-    wf:absoluteTolerance 1e-10 .
-
-wf:bsm1_rainOpenLoopConfiguration a wf:RunConfiguration ;
-    rdfs:label "BSM1 rain weather open-loop configuration"@en ;
-    wf:configuredModel wf:bsm1_openLoop_model ;
-    wf:configuredParameterSet wf:bsm1_openLoop_handles,
-                              wf:bsm1_openLoop_r5_aeration,
-                              wf:bsm1_openLoop_r1_initialState,
-                              wf:bsm1_openLoop_r2_initialState,
-                              wf:bsm1_openLoop_r3_initialState,
-                              wf:bsm1_openLoop_r4_initialState,
-                              wf:bsm1_openLoop_r5_initialState,
-                              wf:bsm1_openLoop_settler_initialState ;
-    wf:hasForcing wf:bsm1_rainInfluent ;
-    wf:hasSimulatedHorizon wf:bsm1_weatherHorizon ;
-    wf:hasEvaluationWindow wf:bsm1_evaluationWindow ;
-    wf:hasOutputStep wf:bsm1_outputStep ;
-    wf:solver wf:bdf ;
-    wf:relativeTolerance 1e-8 ;
-    wf:absoluteTolerance 1e-10 .
-
-wf:bsm1_rainClosedLoopConfiguration a wf:RunConfiguration ;
-    rdfs:label "BSM1 rain weather closed-loop configuration"@en ;
-    wf:configuredModel wf:bsm1_closedLoop_model ;
-    wf:configuredParameterSet wf:bsm1_oxygenController_initialState,
-                              wf:bsm1_nitrateController_initialState,
-                              wf:bsm1_closedLoop_r1_initialState,
-                              wf:bsm1_closedLoop_r2_initialState,
-                              wf:bsm1_closedLoop_r3_initialState,
-                              wf:bsm1_closedLoop_r4_initialState,
-                              wf:bsm1_closedLoop_r5_initialState,
-                              wf:bsm1_closedLoop_settler_initialState ;
-    wf:hasForcing wf:bsm1_rainInfluent ;
-    wf:hasSimulatedHorizon wf:bsm1_weatherHorizon ;
-    wf:hasEvaluationWindow wf:bsm1_evaluationWindow ;
-    wf:hasOutputStep wf:bsm1_outputStep ;
-    wf:solver wf:bdf ;
-    wf:relativeTolerance 1e-8 ;
-    wf:absoluteTolerance 1e-10 .
-
-wf:bsm1_stormOpenLoopConfiguration a wf:RunConfiguration ;
-    rdfs:label "BSM1 storm weather open-loop configuration"@en ;
-    wf:configuredModel wf:bsm1_openLoop_model ;
-    wf:configuredParameterSet wf:bsm1_openLoop_handles,
-                              wf:bsm1_openLoop_r5_aeration,
-                              wf:bsm1_openLoop_r1_initialState,
-                              wf:bsm1_openLoop_r2_initialState,
-                              wf:bsm1_openLoop_r3_initialState,
-                              wf:bsm1_openLoop_r4_initialState,
-                              wf:bsm1_openLoop_r5_initialState,
-                              wf:bsm1_openLoop_settler_initialState ;
-    wf:hasForcing wf:bsm1_stormInfluent ;
-    wf:hasSimulatedHorizon wf:bsm1_weatherHorizon ;
-    wf:hasEvaluationWindow wf:bsm1_evaluationWindow ;
-    wf:hasOutputStep wf:bsm1_outputStep ;
-    wf:solver wf:bdf ;
-    wf:relativeTolerance 1e-8 ;
-    wf:absoluteTolerance 1e-10 .
-
-wf:bsm1_stormClosedLoopConfiguration a wf:RunConfiguration ;
-    rdfs:label "BSM1 storm weather closed-loop configuration"@en ;
-    wf:configuredModel wf:bsm1_closedLoop_model ;
-    wf:configuredParameterSet wf:bsm1_oxygenController_initialState,
-                              wf:bsm1_nitrateController_initialState,
-                              wf:bsm1_closedLoop_r1_initialState,
-                              wf:bsm1_closedLoop_r2_initialState,
-                              wf:bsm1_closedLoop_r3_initialState,
-                              wf:bsm1_closedLoop_r4_initialState,
-                              wf:bsm1_closedLoop_r5_initialState,
-                              wf:bsm1_closedLoop_settler_initialState ;
-    wf:hasForcing wf:bsm1_stormInfluent ;
-    wf:hasSimulatedHorizon wf:bsm1_weatherHorizon ;
-    wf:hasEvaluationWindow wf:bsm1_evaluationWindow ;
-    wf:hasOutputStep wf:bsm1_outputStep ;
-    wf:solver wf:bdf ;
-    wf:relativeTolerance 1e-8 ;
-    wf:absoluteTolerance 1e-10 .
-
-## The initial state each configuration starts from — the plant's own steady
-## state, one bundle per operating mode — is ontology/examples/bsm1-initial-state.ttl.

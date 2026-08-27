@@ -119,6 +119,7 @@ quantitykind:SpecificVolume a qudt:QuantityKind .
 unit:KiloW-HR a qudt:Unit .
 unit:PER-DAY a qudt:Unit .
 unit:W a qudt:Unit .
+unit:KiloW a qudt:Unit .
 unit:KiloGM-PER-M3 a qudt:Unit .
 
 ## Stub, not a redeclaration: wf:forConservative is defined in core/model.ttl,
@@ -509,6 +510,330 @@ wf:MOL-CHG-PER-M3 a qudt:Unit ;
     qudt:hasDimensionVector qkdv:A1E0L-3I0M0H0T0D0 ;
     qudt:hasQuantityKind wf:ChargeConcentration ;
     obo:IAO_0000115 "Mole charge per cubic metre is the unit that expresses a charge concentration as moles of ionic charge per cubic metre."@en .
+
+## ---------------------------------------------------------------------------
+## Substances a performance index is written over
+## ---------------------------------------------------------------------------
+##
+## Two further substances join COD, nitrogen, TSS and charge. Five-day
+## biochemical oxygen demand is a fraction of a water's COD read on a scale of
+## its own, so the factor between them is a conversion and not a number. A
+## pollution unit is the currency an effluent quality index converts solids,
+## organics and nitrogen into, and is a substance for the same reason the others
+## are: a weight quoted per gram of COD applied to a gram of nitrogen is an error
+## no dimension vector alone objects to.
+##
+## Kjeldahl nitrogen and the organic fraction of COD get no substance of their
+## own. Each is a fraction of a substance already here, measured on that
+## substance's scale — grams of nitrogen, grams of COD — and told from the whole
+## by which row of the composition matrix totals it.
+
+qkdv:A0E0L0I0M1H0T-1D0 a qudt:QuantityKindDimensionVector ;
+    rdfs:label "M1 T-1 — the dimension of a mass flow rate"@en .
+qkdv:A0E0L-1I0M1H0T-2D0 a qudt:QuantityKindDimensionVector ;
+    rdfs:label "L-1 M1 T-2 — the dimension of an energy per unit volume"@en .
+qkdv:A0E0L-1I0M1H0T-3D0 a qudt:QuantityKindDimensionVector ;
+    rdfs:label "L-1 M1 T-3 — the dimension of a power per unit volume"@en .
+qkdv:A0E0L2I0M0H0T-2D0 a qudt:QuantityKindDimensionVector ;
+    rdfs:label "L2 T-2 — the dimension of an energy per unit mass"@en .
+qkdv:A0E0L-3I0M1H0T1D0 a qudt:QuantityKindDimensionVector ;
+    rdfs:label "L-3 M1 T1 — the dimension of a mass concentration integrated over time"@en .
+
+## Concentrations. Each is a mass density told apart from its neighbours by the
+## substance it is a density of.
+
+wf:BOD5Concentration a qudt:QuantityKind ;
+    wf:broaderKind quantitykind:MassDensity ;
+    qudt:hasDimensionVector qkdv:A0E0L-3I0M1H0T0D0 ;
+    rdfs:label "BOD5 concentration"@en ;
+    obo:IAO_0000115 "BOD5 concentration is a mass density that states an amount of five-day biochemical oxygen demand per unit volume of a water matrix."@en .
+
+wf:PollutionUnitConcentration a qudt:QuantityKind ;
+    wf:broaderKind quantitykind:MassDensity ;
+    qudt:hasDimensionVector qkdv:A0E0L-3I0M1H0T0D0 ;
+    rdfs:label "Pollution unit concentration"@en ;
+    obo:IAO_0000115 "Pollution unit concentration is a mass density that states an amount of pollution units per unit volume of a water matrix."@en .
+
+## Mass rates. A load leaving a plant is a mass per unit time, and QUDT carries
+## no substance-qualified kind at that dimension, so each names no external
+## parent.
+
+wf:PollutionUnitMassRate a qudt:QuantityKind ;
+    qudt:hasDimensionVector qkdv:A0E0L0I0M1H0T-1D0 ;
+    rdfs:label "Pollution unit mass rate"@en ;
+    obo:IAO_0000115 "Pollution unit mass rate is a quantity kind that states an amount of pollution units passing a boundary per unit time."@en .
+
+wf:TSSMassRate a qudt:QuantityKind ;
+    qudt:hasDimensionVector qkdv:A0E0L0I0M1H0T-1D0 ;
+    rdfs:label "TSS mass rate"@en ;
+    obo:IAO_0000115 "TSS mass rate is a quantity kind that states an amount of total suspended solids passing a boundary per unit time."@en .
+
+wf:CODMassRate a qudt:QuantityKind ;
+    qudt:hasDimensionVector qkdv:A0E0L0I0M1H0T-1D0 ;
+    rdfs:label "COD mass rate"@en ;
+    obo:IAO_0000115 "COD mass rate is a quantity kind that states an amount of chemical oxygen demand passing a boundary per unit time."@en .
+
+## Energy per unit volume pumped or aerated, and power per unit volume mixed:
+## what an operating cost is quoted against. Neither is a special case of the
+## energy or the power it is a density of, so neither names one as a broader
+## kind: a magnitude and the same magnitude per cubic metre are two dimensions.
+
+wf:VolumetricEnergyDemand a qudt:QuantityKind ;
+    qudt:hasDimensionVector qkdv:A0E0L-1I0M1H0T-2D0 ;
+    rdfs:label "Volumetric energy demand"@en ;
+    obo:IAO_0000115 "Volumetric energy demand is a quantity kind that states an amount of energy spent per unit volume handled."@en .
+
+wf:VolumetricPowerDemand a qudt:QuantityKind ;
+    qudt:hasDimensionVector qkdv:A0E0L-1I0M1H0T-3D0 ;
+    rdfs:label "Volumetric power demand"@en ;
+    obo:IAO_0000115 "Volumetric power demand is a quantity kind that states a power drawn per unit volume held."@en .
+
+wf:SpecificEnergyPerTSS a qudt:QuantityKind ;
+    qudt:hasDimensionVector qkdv:A0E0L2I0M0H0T-2D0 ;
+    rdfs:label "Specific energy per TSS"@en ;
+    obo:IAO_0000115 "Specific energy per TSS is a quantity kind that states an amount of energy spent per unit mass of total suspended solids."@en .
+
+wf:SpecificEnergyPerCOD a qudt:QuantityKind ;
+    qudt:hasDimensionVector qkdv:A0E0L2I0M0H0T-2D0 ;
+    rdfs:label "Specific energy per COD"@en ;
+    obo:IAO_0000115 "Specific energy per COD is a quantity kind that states an amount of energy spent per unit mass of chemical oxygen demand."@en .
+
+## A concentration integrated over time: the dimension a controller's integral
+## absolute error carries.
+
+wf:CODConcentrationTimeIntegral a qudt:QuantityKind ;
+    qudt:hasDimensionVector qkdv:A0E0L-3I0M1H0T1D0 ;
+    rdfs:label "COD concentration time integral"@en ;
+    obo:IAO_0000115 "COD concentration time integral is a quantity kind that states a COD concentration accumulated over a stretch of time."@en .
+
+wf:NitrogenConcentrationTimeIntegral a qudt:QuantityKind ;
+    qudt:hasDimensionVector qkdv:A0E0L-3I0M1H0T1D0 ;
+    rdfs:label "Nitrogen concentration time integral"@en ;
+    obo:IAO_0000115 "Nitrogen concentration time integral is a quantity kind that states a nitrogen concentration accumulated over a stretch of time."@en .
+
+## Composition and weighting ratios. All dimensionless, told apart by substance.
+
+wf:BOD5PerCODRatio a qudt:QuantityKind ;
+    wf:broaderKind quantitykind:MassFraction ;
+    qudt:hasDimensionVector qkdv:A0E0L0I0M0H0T0D1 ;
+    rdfs:label "BOD5 per COD ratio"@en ;
+    obo:IAO_0000115 "BOD5 per COD ratio is a mass fraction that states an amount of five-day biochemical oxygen demand carried per unit amount of chemical oxygen demand."@en .
+
+wf:PollutionUnitPerCODRatio a qudt:QuantityKind ;
+    wf:broaderKind quantitykind:MassFraction ;
+    qudt:hasDimensionVector qkdv:A0E0L0I0M0H0T0D1 ;
+    rdfs:label "Pollution unit per COD ratio"@en ;
+    obo:IAO_0000115 "Pollution unit per COD ratio is a mass fraction that states how many pollution units a unit amount of chemical oxygen demand counts for."@en .
+
+wf:PollutionUnitPerNitrogenRatio a qudt:QuantityKind ;
+    wf:broaderKind quantitykind:MassFraction ;
+    qudt:hasDimensionVector qkdv:A0E0L0I0M0H0T0D1 ;
+    rdfs:label "Pollution unit per nitrogen ratio"@en ;
+    obo:IAO_0000115 "Pollution unit per nitrogen ratio is a mass fraction that states how many pollution units a unit amount of nitrogen counts for."@en .
+
+wf:PollutionUnitPerTSSRatio a qudt:QuantityKind ;
+    wf:broaderKind quantitykind:MassFraction ;
+    qudt:hasDimensionVector qkdv:A0E0L0I0M0H0T0D1 ;
+    rdfs:label "Pollution unit per TSS ratio"@en ;
+    obo:IAO_0000115 "Pollution unit per TSS ratio is a mass fraction that states how many pollution units a unit amount of total suspended solids counts for."@en .
+
+wf:PollutionUnitPerBOD5Ratio a qudt:QuantityKind ;
+    wf:broaderKind quantitykind:MassFraction ;
+    qudt:hasDimensionVector qkdv:A0E0L0I0M0H0T0D1 ;
+    rdfs:label "Pollution unit per BOD5 ratio"@en ;
+    obo:IAO_0000115 "Pollution unit per BOD5 ratio is a mass fraction that states how many pollution units a unit amount of five-day biochemical oxygen demand counts for."@en .
+
+## The substance exponents of everything above.
+
+wf:BOD5Concentration wf:qualifiedBySubstance
+    [ wf:forConservative wf:BOD5 ; wf:substanceExponent 1 ] .
+wf:PollutionUnitConcentration wf:qualifiedBySubstance
+    [ wf:forConservative wf:PollutionUnit ; wf:substanceExponent 1 ] .
+wf:PollutionUnitMassRate wf:qualifiedBySubstance
+    [ wf:forConservative wf:PollutionUnit ; wf:substanceExponent 1 ] .
+wf:TSSMassRate wf:qualifiedBySubstance
+    [ wf:forConservative wf:TSS ; wf:substanceExponent 1 ] .
+wf:CODMassRate wf:qualifiedBySubstance
+    [ wf:forConservative wf:COD ; wf:substanceExponent 1 ] .
+wf:SpecificEnergyPerTSS wf:qualifiedBySubstance
+    [ wf:forConservative wf:TSS ; wf:substanceExponent -1 ] .
+wf:SpecificEnergyPerCOD wf:qualifiedBySubstance
+    [ wf:forConservative wf:COD ; wf:substanceExponent -1 ] .
+wf:CODConcentrationTimeIntegral wf:qualifiedBySubstance
+    [ wf:forConservative wf:COD ; wf:substanceExponent 1 ] .
+wf:NitrogenConcentrationTimeIntegral wf:qualifiedBySubstance
+    [ wf:forConservative wf:TotalNitrogen ; wf:substanceExponent 1 ] .
+wf:BOD5PerCODRatio wf:qualifiedBySubstance
+    [ wf:forConservative wf:BOD5 ; wf:substanceExponent 1 ] ,
+    [ wf:forConservative wf:COD ; wf:substanceExponent -1 ] .
+wf:PollutionUnitPerCODRatio wf:qualifiedBySubstance
+    [ wf:forConservative wf:PollutionUnit ; wf:substanceExponent 1 ] ,
+    [ wf:forConservative wf:COD ; wf:substanceExponent -1 ] .
+wf:PollutionUnitPerNitrogenRatio wf:qualifiedBySubstance
+    [ wf:forConservative wf:PollutionUnit ; wf:substanceExponent 1 ] ,
+    [ wf:forConservative wf:TotalNitrogen ; wf:substanceExponent -1 ] .
+wf:PollutionUnitPerTSSRatio wf:qualifiedBySubstance
+    [ wf:forConservative wf:PollutionUnit ; wf:substanceExponent 1 ] ,
+    [ wf:forConservative wf:TSS ; wf:substanceExponent -1 ] .
+wf:PollutionUnitPerBOD5Ratio wf:qualifiedBySubstance
+    [ wf:forConservative wf:PollutionUnit ; wf:substanceExponent 1 ] ,
+    [ wf:forConservative wf:BOD5 ; wf:substanceExponent -1 ] .
+
+## The units themselves.
+
+wf:GM-BOD5-PER-M3 a qudt:Unit ;
+    rdfs:label "Gram BOD5 per Cubic Metre"@en ;
+    qudt:symbol "g BOD5/m3" ;
+    qudt:conversionMultiplier 0.001 ;
+    qudt:hasDimensionVector qkdv:A0E0L-3I0M1H0T0D0 ;
+    qudt:hasQuantityKind wf:BOD5Concentration ;
+    obo:IAO_0000115 "Gram BOD5 per cubic metre is the unit that expresses a BOD5 concentration as grams of five-day biochemical oxygen demand per cubic metre."@en .
+
+wf:GM-PU-PER-M3 a qudt:Unit ;
+    rdfs:label "Gram Pollution Unit per Cubic Metre"@en ;
+    qudt:symbol "g PU/m3" ;
+    qudt:conversionMultiplier 0.001 ;
+    qudt:hasDimensionVector qkdv:A0E0L-3I0M1H0T0D0 ;
+    qudt:hasQuantityKind wf:PollutionUnitConcentration ;
+    obo:IAO_0000115 "Gram pollution unit per cubic metre is the unit that expresses a pollution unit concentration as grams of pollution units per cubic metre."@en .
+
+wf:GM-PU-PER-DAY a qudt:Unit ;
+    rdfs:label "Gram Pollution Unit per Day"@en ;
+    qudt:symbol "g PU/d" ;
+    qudt:conversionMultiplier 1.1574074074074074e-8 ;
+    qudt:hasDimensionVector qkdv:A0E0L0I0M1H0T-1D0 ;
+    qudt:hasQuantityKind wf:PollutionUnitMassRate ;
+    obo:IAO_0000115 "Gram pollution unit per day is the unit that expresses a pollution unit mass rate as grams of pollution units crossing a boundary in one day."@en .
+
+wf:KiloGM-PU-PER-DAY a qudt:Unit ;
+    rdfs:label "Kilogram Pollution Unit per Day"@en ;
+    qudt:symbol "kg PU/d" ;
+    qudt:conversionMultiplier 1.1574074074074074e-5 ;
+    qudt:hasDimensionVector qkdv:A0E0L0I0M1H0T-1D0 ;
+    qudt:hasQuantityKind wf:PollutionUnitMassRate ;
+    obo:IAO_0000115 "Kilogram pollution unit per day is the unit that expresses a pollution unit mass rate as kilograms of pollution units crossing a boundary in one day."@en .
+
+wf:KiloGM-TSS-PER-DAY a qudt:Unit ;
+    rdfs:label "Kilogram TSS per Day"@en ;
+    qudt:symbol "kg SS/d" ;
+    qudt:conversionMultiplier 1.1574074074074074e-5 ;
+    qudt:hasDimensionVector qkdv:A0E0L0I0M1H0T-1D0 ;
+    qudt:hasQuantityKind wf:TSSMassRate ;
+    obo:IAO_0000115 "Kilogram TSS per day is the unit that expresses a TSS mass rate as kilograms of total suspended solids crossing a boundary in one day."@en .
+
+wf:KiloGM-TSS a qudt:Unit ;
+    rdfs:label "Kilogram TSS"@en ;
+    qudt:symbol "kg SS" ;
+    qudt:conversionMultiplier 1.0 ;
+    qudt:hasDimensionVector qkdv:A0E0L0I0M1H0T0D0 ;
+    qudt:hasQuantityKind wf:TSSMass ;
+    obo:IAO_0000115 "Kilogram TSS is the unit that expresses a mass of total suspended solids in kilograms."@en .
+
+wf:TSSMass a qudt:QuantityKind ;
+    qudt:hasDimensionVector qkdv:A0E0L0I0M1H0T0D0 ;
+    rdfs:label "TSS mass"@en ;
+    obo:IAO_0000115 "TSS mass is a quantity kind that states an amount of total suspended solids as a mass."@en ;
+    wf:qualifiedBySubstance [ wf:forConservative wf:TSS ; wf:substanceExponent 1 ] .
+
+qkdv:A0E0L0I0M1H0T0D0 a qudt:QuantityKindDimensionVector ;
+    rdfs:label "M1 — the dimension of mass"@en .
+
+wf:KiloGM-COD-PER-DAY a qudt:Unit ;
+    rdfs:label "Kilogram COD per Day"@en ;
+    qudt:symbol "kg COD/d" ;
+    qudt:conversionMultiplier 1.1574074074074074e-5 ;
+    qudt:hasDimensionVector qkdv:A0E0L0I0M1H0T-1D0 ;
+    qudt:hasQuantityKind wf:CODMassRate ;
+    obo:IAO_0000115 "Kilogram COD per day is the unit that expresses a COD mass rate as kilograms of chemical oxygen demand crossing a boundary in one day."@en .
+
+wf:KiloW-HR-PER-M3 a qudt:Unit ;
+    rdfs:label "Kilowatt Hour per Cubic Metre"@en ;
+    qudt:symbol "kW⋅h/m3" ;
+    qudt:conversionMultiplier 3600000.0 ;
+    qudt:hasDimensionVector qkdv:A0E0L-1I0M1H0T-2D0 ;
+    qudt:hasQuantityKind wf:VolumetricEnergyDemand ;
+    obo:IAO_0000115 "Kilowatt hour per cubic metre is the unit that expresses a volumetric energy demand as kilowatt hours spent per cubic metre handled."@en .
+
+wf:KiloW-PER-M3 a qudt:Unit ;
+    rdfs:label "Kilowatt per Cubic Metre"@en ;
+    qudt:symbol "kW/m3" ;
+    qudt:conversionMultiplier 1000.0 ;
+    qudt:hasDimensionVector qkdv:A0E0L-1I0M1H0T-3D0 ;
+    qudt:hasQuantityKind wf:VolumetricPowerDemand ;
+    obo:IAO_0000115 "Kilowatt per cubic metre is the unit that expresses a volumetric power demand as kilowatts drawn per cubic metre held."@en .
+
+wf:KiloW-HR-PER-KiloGM-TSS a qudt:Unit ;
+    rdfs:label "Kilowatt Hour per Kilogram TSS"@en ;
+    qudt:symbol "kW⋅h/kg SS" ;
+    qudt:conversionMultiplier 3600000.0 ;
+    qudt:hasDimensionVector qkdv:A0E0L2I0M0H0T-2D0 ;
+    qudt:hasQuantityKind wf:SpecificEnergyPerTSS ;
+    obo:IAO_0000115 "Kilowatt hour per kilogram TSS is the unit that expresses a specific energy per TSS as kilowatt hours spent per kilogram of total suspended solids."@en .
+
+wf:KiloW-HR-PER-KiloGM-COD a qudt:Unit ;
+    rdfs:label "Kilowatt Hour per Kilogram COD"@en ;
+    qudt:symbol "kW⋅h/kg COD" ;
+    qudt:conversionMultiplier 3600000.0 ;
+    qudt:hasDimensionVector qkdv:A0E0L2I0M0H0T-2D0 ;
+    qudt:hasQuantityKind wf:SpecificEnergyPerCOD ;
+    obo:IAO_0000115 "Kilowatt hour per kilogram COD is the unit that expresses a specific energy per COD as kilowatt hours spent per kilogram of chemical oxygen demand."@en .
+
+wf:GM-COD-DAY-PER-M3 a qudt:Unit ;
+    rdfs:label "Gram COD Day per Cubic Metre"@en ;
+    qudt:symbol "g COD⋅d/m3" ;
+    qudt:conversionMultiplier 86.4 ;
+    qudt:hasDimensionVector qkdv:A0E0L-3I0M1H0T1D0 ;
+    qudt:hasQuantityKind wf:CODConcentrationTimeIntegral ;
+    obo:IAO_0000115 "Gram COD day per cubic metre is the unit that expresses a COD concentration time integral as one gram of chemical oxygen demand per cubic metre held for one day."@en .
+
+wf:GM-N-DAY-PER-M3 a qudt:Unit ;
+    rdfs:label "Gram N Day per Cubic Metre"@en ;
+    qudt:symbol "g N⋅d/m3" ;
+    qudt:conversionMultiplier 86.4 ;
+    qudt:hasDimensionVector qkdv:A0E0L-3I0M1H0T1D0 ;
+    qudt:hasQuantityKind wf:NitrogenConcentrationTimeIntegral ;
+    obo:IAO_0000115 "Gram N day per cubic metre is the unit that expresses a nitrogen concentration time integral as one gram of nitrogen per cubic metre held for one day."@en .
+
+wf:GM-BOD5-PER-GM-COD a qudt:Unit ;
+    rdfs:label "Gram BOD5 per Gram COD"@en ;
+    qudt:symbol "g BOD5/g COD" ;
+    qudt:conversionMultiplier 1.0 ;
+    qudt:hasDimensionVector qkdv:A0E0L0I0M0H0T0D1 ;
+    qudt:hasQuantityKind wf:BOD5PerCODRatio ;
+    obo:IAO_0000115 "Gram BOD5 per gram COD is the unit that expresses a BOD5 per COD ratio as grams of five-day biochemical oxygen demand per gram of chemical oxygen demand."@en .
+
+wf:GM-PU-PER-GM-COD a qudt:Unit ;
+    rdfs:label "Gram Pollution Unit per Gram COD"@en ;
+    qudt:symbol "g PU/g COD" ;
+    qudt:conversionMultiplier 1.0 ;
+    qudt:hasDimensionVector qkdv:A0E0L0I0M0H0T0D1 ;
+    qudt:hasQuantityKind wf:PollutionUnitPerCODRatio ;
+    obo:IAO_0000115 "Gram pollution unit per gram COD is the unit that expresses a pollution unit per COD ratio as grams of pollution units per gram of chemical oxygen demand."@en .
+
+wf:GM-PU-PER-GM-N a qudt:Unit ;
+    rdfs:label "Gram Pollution Unit per Gram N"@en ;
+    qudt:symbol "g PU/g N" ;
+    qudt:conversionMultiplier 1.0 ;
+    qudt:hasDimensionVector qkdv:A0E0L0I0M0H0T0D1 ;
+    qudt:hasQuantityKind wf:PollutionUnitPerNitrogenRatio ;
+    obo:IAO_0000115 "Gram pollution unit per gram N is the unit that expresses a pollution unit per nitrogen ratio as grams of pollution units per gram of nitrogen."@en .
+
+wf:GM-PU-PER-GM-TSS a qudt:Unit ;
+    rdfs:label "Gram Pollution Unit per Gram TSS"@en ;
+    qudt:symbol "g PU/g SS" ;
+    qudt:conversionMultiplier 1.0 ;
+    qudt:hasDimensionVector qkdv:A0E0L0I0M0H0T0D1 ;
+    qudt:hasQuantityKind wf:PollutionUnitPerTSSRatio ;
+    obo:IAO_0000115 "Gram pollution unit per gram TSS is the unit that expresses a pollution unit per TSS ratio as grams of pollution units per gram of total suspended solids."@en .
+
+wf:GM-PU-PER-GM-BOD5 a qudt:Unit ;
+    rdfs:label "Gram Pollution Unit per Gram BOD5"@en ;
+    qudt:symbol "g PU/g BOD5" ;
+    qudt:conversionMultiplier 1.0 ;
+    qudt:hasDimensionVector qkdv:A0E0L0I0M0H0T0D1 ;
+    qudt:hasQuantityKind wf:PollutionUnitPerBOD5Ratio ;
+    obo:IAO_0000115 "Gram pollution unit per gram BOD5 is the unit that expresses a pollution unit per BOD5 ratio as grams of pollution units per gram of five-day biochemical oxygen demand."@en .
+
 
 obo:IAO_0000115 a owl:AnnotationProperty ;
     rdfs:label "definition"@en ;

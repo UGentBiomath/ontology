@@ -741,3 +741,92 @@ wf:if_settler1_digester1 a wf:ModelInterface ;
 ## carried in ontology/imports/qudt-units-subset.ttl and loaded as test data.
 ## cq41 is the guard: any QUDT IRI used here with no backing triple in the
 ## subset fails the gate.
+
+## ---------------------------------------------------------------------------
+## What a laboratory reports, as further rows of the composition matrix
+##
+## Organic COD, Kjeldahl nitrogen and biodegradable COD are each a subset of the
+## same thirteen components, so each is a column of coefficients over them and
+## totalling one is the same move X_TSS already is. Only the non-zero
+## coefficients are written; a component absent from a row carries none of it.
+## ---------------------------------------------------------------------------
+
+## Organic COD is what a COD test returns: the demand of the organic matter,
+## with the dissolved oxygen and nitrate that carry negative demand in the
+## electron balance left out.
+wf:ASM1_S_I  wf:hasCompositionCoefficient
+    [ wf:forConservative wf:OrganicCOD ; wf:numericValue 1.000 ; wf:hasUnit wf:GM-COD-PER-GM-COD ] .
+wf:ASM1_S_S  wf:hasCompositionCoefficient
+    [ wf:forConservative wf:OrganicCOD ; wf:numericValue 1.000 ; wf:hasUnit wf:GM-COD-PER-GM-COD ] .
+wf:ASM1_X_I  wf:hasCompositionCoefficient
+    [ wf:forConservative wf:OrganicCOD ; wf:numericValue 1.000 ; wf:hasUnit wf:GM-COD-PER-GM-COD ] .
+wf:ASM1_X_S  wf:hasCompositionCoefficient
+    [ wf:forConservative wf:OrganicCOD ; wf:numericValue 1.000 ; wf:hasUnit wf:GM-COD-PER-GM-COD ] .
+wf:ASM1_X_BH wf:hasCompositionCoefficient
+    [ wf:forConservative wf:OrganicCOD ; wf:numericValue 1.000 ; wf:hasUnit wf:GM-COD-PER-GM-COD ] .
+wf:ASM1_X_BA wf:hasCompositionCoefficient
+    [ wf:forConservative wf:OrganicCOD ; wf:numericValue 1.000 ; wf:hasUnit wf:GM-COD-PER-GM-COD ] .
+wf:ASM1_X_P  wf:hasCompositionCoefficient
+    [ wf:forConservative wf:OrganicCOD ; wf:numericValue 1.000 ; wf:hasUnit wf:GM-COD-PER-GM-COD ] .
+
+## Kjeldahl nitrogen is the nitrogen row again with the oxidised forms dropped,
+## so the biomass and inert coefficients are the same parameters the nitrogen
+## row names rather than copies of them.
+wf:ASM1_S_NH wf:hasCompositionCoefficient
+    [ wf:forConservative wf:KjeldahlNitrogen ; wf:numericValue 1.000 ; wf:hasUnit wf:GM-N-PER-GM-N ] .
+wf:ASM1_S_ND wf:hasCompositionCoefficient
+    [ wf:forConservative wf:KjeldahlNitrogen ; wf:numericValue 1.000 ; wf:hasUnit wf:GM-N-PER-GM-N ] .
+wf:ASM1_X_ND wf:hasCompositionCoefficient
+    [ wf:forConservative wf:KjeldahlNitrogen ; wf:numericValue 1.000 ; wf:hasUnit wf:GM-N-PER-GM-N ] .
+wf:ASM1_X_BH wf:hasCompositionCoefficient
+    [ wf:forConservative wf:KjeldahlNitrogen ; wf:definedBy wf:ASM1_i_XB ; wf:hasUnit wf:GM-N-PER-GM-COD ] .
+wf:ASM1_X_BA wf:hasCompositionCoefficient
+    [ wf:forConservative wf:KjeldahlNitrogen ; wf:definedBy wf:ASM1_i_XB ; wf:hasUnit wf:GM-N-PER-GM-COD ] .
+wf:ASM1_X_P  wf:hasCompositionCoefficient
+    [ wf:forConservative wf:KjeldahlNitrogen ; wf:definedBy wf:ASM1_i_XP ; wf:hasUnit wf:GM-N-PER-GM-COD ] .
+wf:ASM1_X_I  wf:hasCompositionCoefficient
+    [ wf:forConservative wf:KjeldahlNitrogen ; wf:definedBy wf:ASM1_i_XP ; wf:hasUnit wf:GM-N-PER-GM-COD ] .
+
+## Biodegradable COD: the substrates whole, and the fraction of biomass that
+## does not end as inert particulate product.
+wf:asm1_biodegradableBiomass a wf:Expression ;
+    rdfs:label "1 - f_P"@en ;
+    wf:hasOperator wf:Subtraction ;
+    wf:leftOperand wf:asm1_one ;
+    wf:rightOperand wf:ASM1_f_P .
+
+wf:ASM1_S_S  wf:hasCompositionCoefficient
+    [ wf:forConservative wf:BiodegradableCOD ; wf:numericValue 1.000 ; wf:hasUnit wf:GM-COD-PER-GM-COD ] .
+wf:ASM1_X_S  wf:hasCompositionCoefficient
+    [ wf:forConservative wf:BiodegradableCOD ; wf:numericValue 1.000 ; wf:hasUnit wf:GM-COD-PER-GM-COD ] .
+wf:ASM1_X_BH wf:hasCompositionCoefficient
+    [ wf:forConservative wf:BiodegradableCOD ; wf:definedBy wf:asm1_biodegradableBiomass ; wf:hasUnit wf:GM-COD-PER-GM-COD ] .
+wf:ASM1_X_BA wf:hasCompositionCoefficient
+    [ wf:forConservative wf:BiodegradableCOD ; wf:definedBy wf:asm1_biodegradableBiomass ; wf:hasUnit wf:GM-COD-PER-GM-COD ] .
+
+## The four totals themselves, each the same aggregate shape as X_TSS.
+wf:ASM1 wf:declaresSymbol wf:ASM1_COD, wf:ASM1_N_Kj, wf:ASM1_N_tot, wf:ASM1_bCOD .
+
+wf:ASM1_COD a wf:DerivedSymbol ;
+    rdfs:label "COD"@en ;
+    obo:IAO_0000115 "COD is the derived symbol of the ASM1 family standing for the organic chemical oxygen demand of a water."@en ;
+    wf:hasUnit wf:GM-COD-PER-M3 ;
+    wf:aggregatesConservative wf:OrganicCOD .
+
+wf:ASM1_N_Kj a wf:DerivedSymbol ;
+    rdfs:label "N_Kj"@en ;
+    obo:IAO_0000115 "N_Kj is the derived symbol of the ASM1 family standing for the Kjeldahl nitrogen of a water."@en ;
+    wf:hasUnit wf:GM-N-PER-M3 ;
+    wf:aggregatesConservative wf:KjeldahlNitrogen .
+
+wf:ASM1_N_tot a wf:DerivedSymbol ;
+    rdfs:label "N_tot"@en ;
+    obo:IAO_0000115 "N_tot is the derived symbol of the ASM1 family standing for the total nitrogen of a water."@en ;
+    wf:hasUnit wf:GM-N-PER-M3 ;
+    wf:aggregatesConservative wf:TotalNitrogen .
+
+wf:ASM1_bCOD a wf:DerivedSymbol ;
+    rdfs:label "bCOD"@en ;
+    obo:IAO_0000115 "bCOD is the derived symbol of the ASM1 family standing for the biodegradable chemical oxygen demand of a water."@en ;
+    wf:hasUnit wf:GM-COD-PER-M3 ;
+    wf:aggregatesConservative wf:BiodegradableCOD .

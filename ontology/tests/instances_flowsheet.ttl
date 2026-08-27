@@ -199,3 +199,51 @@ wf:drw_inletSum a wf:Expression, wf:MassBalanceLaw ;
     rdfs:label "Q_a + Q_b"@en ;
     wf:hasOperator wf:Addition ;
     wf:operand wf:DRW_Q_a, wf:DRW_Q_b .
+
+## ---------------------------------------------------------------------------
+## Totals at a join
+##
+## A join is generic in the transported component, so a total over it names the
+## branch it totals: what arrives on a mixer's first inlet is one water and what
+## arrives on its second is another.
+## ---------------------------------------------------------------------------
+
+wf:FlowMixer wf:declaresSymbol
+    wf:MIX_X_TSS_a, wf:MIX_COD_a, wf:MIX_N_Kj_a, wf:MIX_bCOD_a .
+
+wf:MIX_X_TSS_a a wf:DerivedSymbol ;
+    rdfs:label "X_TSS,a"@en ;
+    obo:IAO_0000115 "X_TSS,a is the derived symbol of the flow mixer family standing for the total suspended solids of the first stream entering a mixer."@en ;
+    wf:hasUnit wf:GM-TSS-PER-M3 ;
+    wf:aggregatesConservative wf:TSS ;
+    wf:aggregatesOver wf:MIX_C_a .
+
+wf:MIX_COD_a a wf:DerivedSymbol ;
+    rdfs:label "COD_a"@en ;
+    obo:IAO_0000115 "COD_a is the derived symbol of the flow mixer family standing for the organic chemical oxygen demand of the first stream entering a mixer."@en ;
+    wf:hasUnit wf:GM-COD-PER-M3 ;
+    wf:aggregatesConservative wf:OrganicCOD ;
+    wf:aggregatesOver wf:MIX_C_a .
+
+wf:MIX_N_Kj_a a wf:DerivedSymbol ;
+    rdfs:label "N_Kj,a"@en ;
+    obo:IAO_0000115 "N_Kj,a is the derived symbol of the flow mixer family standing for the Kjeldahl nitrogen of the first stream entering a mixer."@en ;
+    wf:hasUnit wf:GM-N-PER-M3 ;
+    wf:aggregatesConservative wf:KjeldahlNitrogen ;
+    wf:aggregatesOver wf:MIX_C_a .
+
+wf:MIX_bCOD_a a wf:DerivedSymbol ;
+    rdfs:label "bCOD_a"@en ;
+    obo:IAO_0000115 "bCOD_a is the derived symbol of the flow mixer family standing for the biodegradable chemical oxygen demand of the first stream entering a mixer."@en ;
+    wf:hasUnit wf:GM-COD-PER-M3 ;
+    wf:aggregatesConservative wf:BiodegradableCOD ;
+    wf:aggregatesOver wf:MIX_C_a .
+
+wf:DrawoffSplitter wf:declaresSymbol wf:DRW_X_TSS_b .
+
+wf:DRW_X_TSS_b a wf:DerivedSymbol ;
+    rdfs:label "X_TSS,b"@en ;
+    obo:IAO_0000115 "X_TSS,b is the derived symbol of the drawoff splitter family standing for the total suspended solids drawn into the second branch."@en ;
+    wf:hasUnit wf:GM-TSS-PER-M3 ;
+    wf:aggregatesConservative wf:TSS ;
+    wf:aggregatesOver wf:DRW_C_b .

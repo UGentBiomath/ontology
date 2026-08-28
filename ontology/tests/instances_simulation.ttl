@@ -207,6 +207,25 @@ wf:plant1_dry_rerun a wf:SimulationRun ;
     prov:startedAtTime "2026-08-06T14:30:00Z"^^xsd:dateTime ;
     prov:endedAtTime   "2026-08-06T14:33:52Z"^^xsd:dateTime .
 
+## ---------------------------------------------------------------------------
+## A leg that starts where an earlier one stopped
+## ---------------------------------------------------------------------------
+##
+## A benchmark protocol is a chain of runs, and a configuration cannot name a
+## parameter set no run has produced yet. The chain is declared between
+## configurations instead: the leg below states no start of its own and reaches
+## the four sets the stabilisation run left behind.
+
+wf:plant1_warmup_config a wf:RunConfiguration ;
+    rdfs:label "Plant 1 warm-up configuration"@en ;
+    wf:configuredModel wf:plant1_model ;
+    wf:continuesFrom wf:plant1_steady_config ;
+    wf:hasForcing wf:DryWeatherForcing ;
+    wf:hasSimulatedHorizon wf:BSM1_SimulatedHorizon ;
+    wf:solver wf:cvode ;
+    wf:relativeTolerance 1e-6 ;
+    wf:absoluteTolerance 1e-8 .
+
 ## The forcing gets its pin here rather than in instances_time.ttl, which
 ## declares the file's shape and knows nothing about running against it.
 wf:DryWeatherForcing wf:contentHash "sha256:6b1f0e2c8a4d7e93f5c0b28e1a7d46f8c39be5027a41d8b6e0f92c374a5d8e10" .

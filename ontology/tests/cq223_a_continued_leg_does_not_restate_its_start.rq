@@ -1,0 +1,19 @@
+# cq: "Does a leg that continues from another also name its own start for a model that leg leaves a state for?"
+# expect: ask false
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# Two equally aimed values for one model's state, and nothing ranks them: the
+# set the predecessor's run produced and the set the configuration names are
+# both run-tier and both for the same model.
+#
+# Handles are not a start, so the clash is stated per model rather than per
+# configuration. A configuration may keep naming run-tier values — an aeration
+# coefficient, a recycle flow — for models the predecessor's run left no state
+# for.
+ASK {
+  ?config wf:continuesFrom ?predecessor ;
+          wf:configuredParameterSet ?own .
+  ?own wf:parameterSetFor ?model .
+  ?run wf:hasRunConfiguration ?predecessor .
+  ?inherited wf:producedParameterSet ?run ;
+             wf:parameterSetFor ?model .
+}

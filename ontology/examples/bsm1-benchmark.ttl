@@ -376,11 +376,18 @@ wf:bsm1_outputStep a qudt:QuantityValue ;
     rdfs:label "15 minutes"@en ;
     wf:numericValue 15 ; wf:hasUnit unit:MIN .
 
-## The eight configurations. Open loop and closed loop differ in the model they
+## The ten configurations. Open loop and closed loop differ in the model they
 ## name and in the values they supply; the influent file is what separates the
-## four of each. All eight integrate with backward differentiation formulas: the
+## five of each. All ten integrate with backward differentiation formulas: the
 ## plant is stiff and its Jacobian is sparse but not banded, since the two
 ## recycles reach across the whole flowsheet.
+##
+## The protocol runs them in a chain of three legs. A stabilisation run settles
+## the plant on the constant influent; a warm-up run drives it through a
+## fortnight of dry weather, which is what puts it on its diurnal cycle; and a
+## scored run plays the weather file it is named for. Each leg but the first
+## starts where the one before it stopped, through wf:continuesFrom, so only the
+## stabilisation configurations state initial states of their own.
 wf:bsm1_steadyOpenLoopConfiguration a wf:RunConfiguration ;
     rdfs:label "BSM1 stabilisation open-loop configuration"@en ;
     wf:configuredModel wf:bsm1_openLoop_model ;
@@ -415,17 +422,37 @@ wf:bsm1_steadyClosedLoopConfiguration a wf:RunConfiguration ;
     wf:relativeTolerance 1e-8 ;
     wf:absoluteTolerance 1e-10 .
 
+## The warm-up leg. Fourteen days of dry weather from the settled plant, on the
+## same handles the stabilisation run held: it reports no index and declares no
+## window, because what it hands on is the state it ends at.
+wf:bsm1_dryWarmupOpenLoopConfiguration a wf:RunConfiguration ;
+    rdfs:label "BSM1 dry weather warm-up open-loop configuration"@en ;
+    wf:configuredModel wf:bsm1_openLoop_model ;
+    wf:configuredParameterSet wf:bsm1_openLoop_handles,
+                              wf:bsm1_openLoop_r5_aeration ;
+    wf:continuesFrom wf:bsm1_steadyOpenLoopConfiguration ;
+    wf:hasForcing wf:bsm1_dryWeatherInfluent ;
+    wf:hasSimulatedHorizon wf:bsm1_weatherHorizon ;
+    wf:solver wf:bdf ;
+    wf:relativeTolerance 1e-8 ;
+    wf:absoluteTolerance 1e-10 .
+
+wf:bsm1_dryWarmupClosedLoopConfiguration a wf:RunConfiguration ;
+    rdfs:label "BSM1 dry weather warm-up closed-loop configuration"@en ;
+    wf:configuredModel wf:bsm1_closedLoop_model ;
+    wf:continuesFrom wf:bsm1_steadyClosedLoopConfiguration ;
+    wf:hasForcing wf:bsm1_dryWeatherInfluent ;
+    wf:hasSimulatedHorizon wf:bsm1_weatherHorizon ;
+    wf:solver wf:bdf ;
+    wf:relativeTolerance 1e-8 ;
+    wf:absoluteTolerance 1e-10 .
+
 wf:bsm1_dryOpenLoopConfiguration a wf:RunConfiguration ;
     rdfs:label "BSM1 dry weather open-loop configuration"@en ;
     wf:configuredModel wf:bsm1_openLoop_model ;
     wf:configuredParameterSet wf:bsm1_openLoop_handles,
-                              wf:bsm1_openLoop_r5_aeration,
-                              wf:bsm1_openLoop_r1_initialState,
-                              wf:bsm1_openLoop_r2_initialState,
-                              wf:bsm1_openLoop_r3_initialState,
-                              wf:bsm1_openLoop_r4_initialState,
-                              wf:bsm1_openLoop_r5_initialState,
-                              wf:bsm1_openLoop_settler_initialState ;
+                              wf:bsm1_openLoop_r5_aeration ;
+    wf:continuesFrom wf:bsm1_dryWarmupOpenLoopConfiguration ;
     wf:hasForcing wf:bsm1_dryWeatherInfluent ;
     wf:hasSimulatedHorizon wf:bsm1_weatherHorizon ;
     wf:hasEvaluationWindow wf:bsm1_evaluationWindow ;
@@ -453,14 +480,7 @@ wf:bsm1_dryOpenLoopConfiguration a wf:RunConfiguration ;
 wf:bsm1_dryClosedLoopConfiguration a wf:RunConfiguration ;
     rdfs:label "BSM1 dry weather closed-loop configuration"@en ;
     wf:configuredModel wf:bsm1_closedLoop_model ;
-    wf:configuredParameterSet wf:bsm1_oxygenController_initialState,
-                              wf:bsm1_nitrateController_initialState,
-                              wf:bsm1_closedLoop_r1_initialState,
-                              wf:bsm1_closedLoop_r2_initialState,
-                              wf:bsm1_closedLoop_r3_initialState,
-                              wf:bsm1_closedLoop_r4_initialState,
-                              wf:bsm1_closedLoop_r5_initialState,
-                              wf:bsm1_closedLoop_settler_initialState ;
+    wf:continuesFrom wf:bsm1_dryWarmupClosedLoopConfiguration ;
     wf:hasForcing wf:bsm1_dryWeatherInfluent ;
     wf:hasSimulatedHorizon wf:bsm1_weatherHorizon ;
     wf:hasEvaluationWindow wf:bsm1_evaluationWindow ;
@@ -497,13 +517,8 @@ wf:bsm1_rainOpenLoopConfiguration a wf:RunConfiguration ;
     rdfs:label "BSM1 rain weather open-loop configuration"@en ;
     wf:configuredModel wf:bsm1_openLoop_model ;
     wf:configuredParameterSet wf:bsm1_openLoop_handles,
-                              wf:bsm1_openLoop_r5_aeration,
-                              wf:bsm1_openLoop_r1_initialState,
-                              wf:bsm1_openLoop_r2_initialState,
-                              wf:bsm1_openLoop_r3_initialState,
-                              wf:bsm1_openLoop_r4_initialState,
-                              wf:bsm1_openLoop_r5_initialState,
-                              wf:bsm1_openLoop_settler_initialState ;
+                              wf:bsm1_openLoop_r5_aeration ;
+    wf:continuesFrom wf:bsm1_dryWarmupOpenLoopConfiguration ;
     wf:hasForcing wf:bsm1_rainInfluent ;
     wf:hasSimulatedHorizon wf:bsm1_weatherHorizon ;
     wf:hasEvaluationWindow wf:bsm1_evaluationWindow ;
@@ -531,14 +546,7 @@ wf:bsm1_rainOpenLoopConfiguration a wf:RunConfiguration ;
 wf:bsm1_rainClosedLoopConfiguration a wf:RunConfiguration ;
     rdfs:label "BSM1 rain weather closed-loop configuration"@en ;
     wf:configuredModel wf:bsm1_closedLoop_model ;
-    wf:configuredParameterSet wf:bsm1_oxygenController_initialState,
-                              wf:bsm1_nitrateController_initialState,
-                              wf:bsm1_closedLoop_r1_initialState,
-                              wf:bsm1_closedLoop_r2_initialState,
-                              wf:bsm1_closedLoop_r3_initialState,
-                              wf:bsm1_closedLoop_r4_initialState,
-                              wf:bsm1_closedLoop_r5_initialState,
-                              wf:bsm1_closedLoop_settler_initialState ;
+    wf:continuesFrom wf:bsm1_dryWarmupClosedLoopConfiguration ;
     wf:hasForcing wf:bsm1_rainInfluent ;
     wf:hasSimulatedHorizon wf:bsm1_weatherHorizon ;
     wf:hasEvaluationWindow wf:bsm1_evaluationWindow ;
@@ -575,13 +583,8 @@ wf:bsm1_stormOpenLoopConfiguration a wf:RunConfiguration ;
     rdfs:label "BSM1 storm weather open-loop configuration"@en ;
     wf:configuredModel wf:bsm1_openLoop_model ;
     wf:configuredParameterSet wf:bsm1_openLoop_handles,
-                              wf:bsm1_openLoop_r5_aeration,
-                              wf:bsm1_openLoop_r1_initialState,
-                              wf:bsm1_openLoop_r2_initialState,
-                              wf:bsm1_openLoop_r3_initialState,
-                              wf:bsm1_openLoop_r4_initialState,
-                              wf:bsm1_openLoop_r5_initialState,
-                              wf:bsm1_openLoop_settler_initialState ;
+                              wf:bsm1_openLoop_r5_aeration ;
+    wf:continuesFrom wf:bsm1_dryWarmupOpenLoopConfiguration ;
     wf:hasForcing wf:bsm1_stormInfluent ;
     wf:hasSimulatedHorizon wf:bsm1_weatherHorizon ;
     wf:hasEvaluationWindow wf:bsm1_evaluationWindow ;
@@ -609,14 +612,7 @@ wf:bsm1_stormOpenLoopConfiguration a wf:RunConfiguration ;
 wf:bsm1_stormClosedLoopConfiguration a wf:RunConfiguration ;
     rdfs:label "BSM1 storm weather closed-loop configuration"@en ;
     wf:configuredModel wf:bsm1_closedLoop_model ;
-    wf:configuredParameterSet wf:bsm1_oxygenController_initialState,
-                              wf:bsm1_nitrateController_initialState,
-                              wf:bsm1_closedLoop_r1_initialState,
-                              wf:bsm1_closedLoop_r2_initialState,
-                              wf:bsm1_closedLoop_r3_initialState,
-                              wf:bsm1_closedLoop_r4_initialState,
-                              wf:bsm1_closedLoop_r5_initialState,
-                              wf:bsm1_closedLoop_settler_initialState ;
+    wf:continuesFrom wf:bsm1_dryWarmupClosedLoopConfiguration ;
     wf:hasForcing wf:bsm1_stormInfluent ;
     wf:hasSimulatedHorizon wf:bsm1_weatherHorizon ;
     wf:hasEvaluationWindow wf:bsm1_evaluationWindow ;

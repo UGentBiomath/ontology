@@ -1,0 +1,13 @@
+# cq: "Which effluent averages are taken over the flow that carries them, and what flow does the plant give each?"
+# expect: rows == 18
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# A mean effluent concentration is a property of the water discharged over the
+# window rather than of the outlet's reading, so the statistic weighs each
+# instant by the flow at it. Which flow is the plant's answer, through the same
+# binding that supplies the integrand.
+SELECT DISTINCT ?index ?weight ?flow WHERE {
+  ?index wf:hasStatistic wf:WeightedTimeAverage ;
+         wf:hasWeight ?weight .
+  ?binding wf:bindsIndex ?index ;
+           wf:hasSymbolBinding [ wf:bindsSymbol ?weight ; wf:boundTo ?flow ] .
+}

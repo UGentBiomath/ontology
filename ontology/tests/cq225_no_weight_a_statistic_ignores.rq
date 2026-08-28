@@ -1,0 +1,9 @@
+# cq: "Does any index carry a weight its statistic never reads?"
+# expect: ask false
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# A weight is inert under every statistic but the weighted average, so one
+# declared beside any other statistic is a claim the number does not answer to.
+ASK {
+  ?index wf:hasWeight ?weight .
+  FILTER NOT EXISTS { ?index wf:hasStatistic wf:WeightedTimeAverage }
+}

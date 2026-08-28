@@ -650,6 +650,23 @@ differ from it by up to 6% at identical flows.
   three sludge indices, which omit the change in solids inventory the reference adds to the
   wasted load, raised as [[w34-sludge-production-reads-the-windows-ends]].
 
+- [Run the protocol's closed-loop legs](w35-run-the-protocols-closed-loop-legs.md) — **41 of 99
+  against the ring test's ideal-sensor column, where the open loop scores 42, and the controllers
+  cost nothing**: five legs in 1537 s against 1554 s. The ring test reports the closed loop twice,
+  ideal sensors and noisy, and a plant with nothing between the tank and the controller runs the
+  ideal column. Mean effluent oxygen lands within 0.02% everywhere, so the loop holds — and the
+  nitrogen signature is unmoved from the open loop's, S_NH −6.1 to −11.7% with X_BA +1.6 to +4.3%.
+  Two loops supplying oxygen by different means over-oxidise ammonia by the same amount, which
+  says [[w33-why-the-plant-over-nitrifies]]'s fault is not the oxygen the tank is given. All
+  sixteen controller indices evaluate; every error statistic comes out below the published Matlab
+  column by 3–61%, the direction ideal sensors predict against a noisy reference, and both
+  manipulated-variable means land within 3.5%. One is a definition fault rather than a sensor
+  one: the benchmark's "standard deviation of MV" is the spread of the variable's *increments*,
+  raised as [[w37-the-manipulated-variables-statistics-are-over-its-increments]]. The sludge trio
+  repeats [[w34-sludge-production-reads-the-windows-ends]]'s signature. `check` cleared all five
+  legs untouched; the ring-test reader had been ignoring the `sensors` column, which is harmless
+  while only the open loop runs and ambiguous the moment a closed-loop metric appears twice.
+
 ## Not yet specified
 
 - **Violation counts and durations.** Tier 4, reported and never gated. These are
@@ -668,11 +685,6 @@ differ from it by up to 6% at identical flows.
   where there is nothing to name.
 - **Demo surface.** Notebook and/or interactive flowsheet with matrix drill-down. In scope,
   shape unknown until there is a pipeline to surface.
-- **The benchmark's sensor and actuator dynamics are unauthored.** Section 7 of the specification —
-  response times as chains of first-order lags, 2.5%-of-range noise from a file, the non-ideal
-  aeration actuator — has no vocabulary and no instances. Tier 1 runs on ideal actuators and no
-  noise so nothing is blocked yet; every tier above it needs them, and whether a lag is a model
-  family, a property of the sensor, or something the binding layer applies is undecided.
 - **`docs/imports_summary.md` is now stale.** Its 🟡 Drafted statuses point at dead drafts and
   its integrated set is well behind `ontology/`. Needs rewriting or retiring; not yet decided which.
 - **Publishing.** GitHub Pages so document IRIs dereference is parked in `.tasks/todo.md`

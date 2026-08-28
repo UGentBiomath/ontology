@@ -37,6 +37,19 @@ all eight printed digits (see *Verification*), so they are the canonical files. 
 licence is likewise unstated — the BSM1 distribution publishes them for the express
 purpose of implementing the benchmark, but no terms accompany them.
 
+**The `Si` column of the rain and storm files is restored, not as supplied.** As supplied
+both carried a constant 30 g COD·m⁻³ while every other component was scaled by the
+dry-to-weather flow ratio. S_I is inert and soluble, so rain and stormwater dilute it like
+anything else: the benchmark's own files carry `S_I(t) = 30 · Q_dry(t)/Q_weather(t)` on
+every diluted row — 197 in rain, 71 in storm. That is the column here, recomputed from the
+`Q` columns of these files alone, and it agrees with the reference implementation's
+`raininfluent.ascii` and `storminfluent.ascii` to 4·10⁻⁸ relative. Nothing else differs
+between the two sets.
+
+`Salk` is a constant 7 mol HCO₃⁻·m⁻³ in all three weathers and is meant to be: the
+reference implementation's `convert.m` writes that column as a constant rather than
+reading one from its data files.
+
 `LICENSES.md` records all three, under *Reference data*.
 
 ## Files

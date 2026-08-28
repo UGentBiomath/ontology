@@ -632,6 +632,24 @@ differ from it by up to 6% at identical flows.
   3–5% with every aggregate that reads them low with it, a dynamic error over a steady state
   already met to 1%. Both graduated as [[w32-close-tier-2-on-the-open-loop]].
 
+- [Close tier 2 on the open loop](w32-close-tier-2-on-the-open-loop.md) — **both faults were
+  one fault: the benchmark's effluent averages are flow-weighted, and reading them as time
+  averages is what made the influent files look wrong and dry weather look biased.** The Lund
+  implementation's own `raininfluent.ascii`/`storminfluent.ascii` dilute `S_I` per row by
+  exactly `30·Q_dry(t)/Q_w(t)`, and `S_ALK` is a constant 7 in all three weathers by
+  `convert.m`'s own hand, so the vendored files' undiluted alkalinity was never a fault.
+  Recomputing the column from the `Q` columns already in git reproduces the official one to
+  4e-8. w29's objection — that a per-row column time-averages to 25.5, not 22.84 — dissolves
+  the same way: its *flow-weighted* mean over the scored window is 22.874. `core/evaluation.ttl`
+  gained `wf:hasWeight` and `wf:WeightedTimeAverage`, an eighth statistic whose weight is read
+  through the index's own bindings and whose unit cancels; the eighteen mean concentrations
+  weigh by the flow, and mean flow, the quality indices and the loads stay plain averages.
+  **42 of 99, from 29.** Effluent S_I and COD land in band for all three weathers and IQI is
+  exact for all three. What is left is one signature that grows with the weather — S_NH −6.5
+  to −10.8%, X_BA +2.5 to +5.4% — raised as [[w33-why-the-plant-over-nitrifies]]; and the
+  three sludge indices, which omit the change in solids inventory the reference adds to the
+  wasted load, raised as [[w34-sludge-production-reads-the-windows-ends]].
+
 ## Not yet specified
 
 - **Violation counts and durations.** Tier 4, reported and never gated. These are

@@ -315,3 +315,14 @@ _(to be filled as phases complete)_
 - [x] pipeline: extract the indices, build the slots, check the bindings, record the columns,
       evaluate as a stage of its own
 - [x] CQs, each mutation-verified; both gates green
+
+## w29 — run the protocol's weather runs (implementation, 2026-08-27)
+
+- [x] `core/simulation.ttl`: `wf:continuesFrom`, a configuration to the one it starts after
+- [x] `examples/bsm1-benchmark.ttl`: two warm-up configurations; the six weather runs rewired
+      from a declared initial state to the leg before them
+- [x] pipeline: `extract` resolves the chain to the predecessor's produced sets, `build` takes
+      them alongside the configuration's own, `check` blocks on none and on several
+- [x] `pipeline.protocol` runs a chain, recording each leg before the next is extracted
+- [x] `scripts/bsm1_protocol.py`: the open-loop protocol scored against the ring test
+- [x] CQs, each mutation-verified; both gates green

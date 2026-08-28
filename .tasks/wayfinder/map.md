@@ -611,6 +611,27 @@ differ from it by up to 6% at identical flows.
   published reference individuals inside modules — is what the model families in
   `ontology/tests/` are in the wrong place for.
 
+- [Run the protocol's weather runs](w29-run-the-protocols-weather-runs.md) — **a protocol is a
+  chain declared between configurations, not between runs.** A configuration cannot name a
+  parameter set no run has produced yet, so `wf:continuesFrom` points a leg at the configuration
+  whose run leaves the state it starts at, and `extract` resolves it the other way round —
+  predecessor, runs recorded of it, sets those runs produced. No sequence entity was minted; one
+  restating the closure of the edges could disagree with it, the refusal w7, w8 and w9 each made.
+  A predecessor run zero or several times blocks, since nothing ranks two runs of one
+  configuration, and while a leg waits on one `check` reports that instead of the 195 missing
+  initial conditions it causes. BSM1 is now ten configurations, five per loop, and the three
+  weather files branch off one warm-up. **Cost:** fourteen forced days are twenty times a hundred
+  constant ones — 375 s against 32 s — and the five-leg open-loop chain is 1554 s; the zero-order
+  hold is not the driver (identical evaluation count with `max_step` capped at one interval, 3%
+  saved by segmenting on the breakpoints) and the declared tolerances cost half the time for a
+  0.018% state deviation, measured and left unspent. **Tier 3 passes** — all nine percentiles
+  within 7% against a 25% bar. **Tier 2 does not**, 29/99 inside the band, and the two faults
+  under it are separate: rain and storm are the influent files, whose `Si` and `Salk` columns are
+  never diluted while every other component scales by the flow ratio, which accounts for the
+  effluent COD and IQI misses exactly; dry weather needs no dilution and still runs solids low by
+  3–5% with every aggregate that reads them low with it, a dynamic error over a steady state
+  already met to 1%. Both graduated as [[w32-close-tier-2-on-the-open-loop]].
+
 ## Not yet specified
 
 - **Violation counts and durations.** Tier 4, reported and never gated. These are

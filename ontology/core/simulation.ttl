@@ -90,6 +90,21 @@ wf:configuredParameterSet
     obo:IAO_0000115 "Configured parameter set relates a run configuration to a run-tier parameter set supplying its values."@en ;
     rdfs:comment "The top tier of the three in core/model.ttl; its state-symbol values are what wf:InitialCondition is defined over. Not functional, because a run starts every model of the plant from its own numbers: five reactors conforming to one family hold five different states, and a set reaches the model it is for through wf:parameterSetFor."@en .
 
+## The protocol a benchmark states is a chain of runs, not one run: a plant is
+## stabilised on a constant input, driven through a warm-up fortnight, and only
+## then scored. Each leg starts where the one before it stopped, and a
+## configuration cannot name parameter sets no run has produced yet — so the
+## chain is declared between configurations and resolved to sets once the
+## earlier run exists.
+
+wf:continuesFrom
+    a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:domain wf:RunConfiguration ;
+    rdfs:range wf:RunConfiguration ;
+    rdfs:label "continues from"@en ;
+    obo:IAO_0000115 "Continues from relates a run configuration to the configuration whose run leaves the state it starts at."@en ;
+    rdfs:comment "A configuration either states where it starts, through wf:configuredParameterSet, or continues from one that does; stating both for one model offers two equally aimed values that nothing ranks."@en .
+
 wf:hasForcing
     a owl:ObjectProperty ;
     rdfs:domain wf:RunConfiguration ;

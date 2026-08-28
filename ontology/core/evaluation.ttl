@@ -57,6 +57,14 @@ wf:hasStatistic
     rdfs:label "has statistic"@en ;
     obo:IAO_0000115 "Has statistic relates a performance index to the aggregation reducing its integrand's signal to one number."@en .
 
+wf:hasWeight
+    a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:domain wf:PerformanceIndex ;
+    rdfs:range [ a owl:Class ; owl:unionOf ( wf:Expression wf:SymbolDeclaration qudt:QuantityValue ) ] ;
+    rdfs:label "has weight"@en ;
+    obo:IAO_0000115 "Has weight relates a performance index to the expression whose signal decides how much each instant of its integrand's signal counts."@en ;
+    rdfs:comment "Only a weighted statistic reads it. A concentration weighted by flow is the concentration of the water that passed, which is not the average of the outlet's readings."@en .
+
 ## No integrand reads an index's value: a number about an interval inside an
 ## algebra about instants is a category error, and it is what would let an index
 ## be defined in terms of a window it does not carry.
@@ -115,7 +123,7 @@ wf:termWeight
 ## ---------------------------------------------------------------------------
 ## 2. The statistic
 ##
-## Seven, enumerated. Each says what it does to its integrand's unit, as a power
+## Eight, enumerated. Each says what it does to its integrand's unit, as a power
 ## of that unit and a power of time, which is what lets a dimensional check
 ## carry through the aggregation instead of stopping at the tree.
 ## ---------------------------------------------------------------------------
@@ -144,6 +152,12 @@ wf:TimeAverage a wf:AggregationStatistic ;
     rdfs:label "time average"@en ;
     wf:statisticValueExponent 1 ; wf:statisticTimeExponent 0 ;
     obo:IAO_0000115 "Time average is the aggregation statistic returning the integral of a signal over an interval divided by the length of that interval."@en .
+
+wf:WeightedTimeAverage a wf:AggregationStatistic ;
+    rdfs:label "weighted time average"@en ;
+    wf:statisticValueExponent 1 ; wf:statisticTimeExponent 0 ;
+    obo:IAO_0000115 "Weighted time average is the aggregation statistic returning the integral of a signal multiplied by a weight over an interval divided by the integral of that weight."@en ;
+    rdfs:comment "The weight's own unit cancels, so what it returns is in the integrand's unit exactly as a plain time average is."@en .
 
 wf:TimeIntegral a wf:AggregationStatistic ;
     rdfs:label "time integral"@en ;
@@ -177,8 +191,8 @@ wf:MaximumSampleChange a wf:AggregationStatistic ;
     rdfs:comment "Not a rate: the samples are a fixed interval apart, so what it returns is in the signal's own unit and how far apart they are is the occasion's statement."@en .
 
 [] a owl:AllDifferent ; owl:distinctMembers
-   ( wf:TimeAverage wf:TimeIntegral wf:WindowMaximum wf:StandardDeviation
-     wf:Variance wf:Percentile95 wf:MaximumSampleChange ) .
+   ( wf:TimeAverage wf:WeightedTimeAverage wf:TimeIntegral wf:WindowMaximum
+     wf:StandardDeviation wf:Variance wf:Percentile95 wf:MaximumSampleChange ) .
 
 ## An aggregation is over a sampled series read under a stated rule, never over
 ## a continuous trajectory: what a signal is worth between two samples decides

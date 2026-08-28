@@ -212,6 +212,11 @@ wf:pi_minusOne a qudt:QuantityValue ; rdfs:label "-1"@en ;
 ##
 ## One index per quantity, each the plainest case there is: an integrand that is
 ## a single symbol, and a statistic over it.
+##
+## The mean concentrations are weighted by the flow that carries them: a mean
+## effluent concentration is a property of the water discharged over the window,
+## not of the outlet's reading, so an hour at twice the flow counts twice. The
+## mean flow itself, and every load and energy below, are plain time averages.
 ## ---------------------------------------------------------------------------
 
 wf:MeanFlow a wf:PerformanceIndex ;
@@ -223,122 +228,139 @@ wf:MeanFlow a wf:PerformanceIndex ;
     wf:hasUnit unit:M3-PER-DAY .
 wf:MeanConcentration_S_I a wf:PerformanceIndex ;
     rdfs:label "Mean S_I concentration"@en ;
-    obo:IAO_0000115 "Mean S_I concentration is the performance index whose value is the time average of the concentration of soluble inert organic matter over an evaluation window."@en ;
-    wf:declaresSymbol wf:pi_C_S_I ;
+    obo:IAO_0000115 "Mean S_I concentration is the performance index whose value is the flow-weighted average of the concentration of soluble inert organic matter over an evaluation window."@en ;
+    wf:declaresSymbol wf:pi_C_S_I, wf:pi_Q ;
     wf:hasIntegrand wf:pi_C_S_I ;
-    wf:hasStatistic wf:TimeAverage ;
+    wf:hasWeight wf:pi_Q ;
+    wf:hasStatistic wf:WeightedTimeAverage ;
     wf:hasUnit wf:GM-COD-PER-M3 .
 wf:MeanConcentration_S_S a wf:PerformanceIndex ;
     rdfs:label "Mean S_S concentration"@en ;
-    obo:IAO_0000115 "Mean S_S concentration is the performance index whose value is the time average of the concentration of readily biodegradable substrate over an evaluation window."@en ;
-    wf:declaresSymbol wf:pi_C_S_S ;
+    obo:IAO_0000115 "Mean S_S concentration is the performance index whose value is the flow-weighted average of the concentration of readily biodegradable substrate over an evaluation window."@en ;
+    wf:declaresSymbol wf:pi_C_S_S, wf:pi_Q ;
     wf:hasIntegrand wf:pi_C_S_S ;
-    wf:hasStatistic wf:TimeAverage ;
+    wf:hasWeight wf:pi_Q ;
+    wf:hasStatistic wf:WeightedTimeAverage ;
     wf:hasUnit wf:GM-COD-PER-M3 .
 wf:MeanConcentration_X_I a wf:PerformanceIndex ;
     rdfs:label "Mean X_I concentration"@en ;
-    obo:IAO_0000115 "Mean X_I concentration is the performance index whose value is the time average of the concentration of particulate inert organic matter over an evaluation window."@en ;
-    wf:declaresSymbol wf:pi_C_X_I ;
+    obo:IAO_0000115 "Mean X_I concentration is the performance index whose value is the flow-weighted average of the concentration of particulate inert organic matter over an evaluation window."@en ;
+    wf:declaresSymbol wf:pi_C_X_I, wf:pi_Q ;
     wf:hasIntegrand wf:pi_C_X_I ;
-    wf:hasStatistic wf:TimeAverage ;
+    wf:hasWeight wf:pi_Q ;
+    wf:hasStatistic wf:WeightedTimeAverage ;
     wf:hasUnit wf:GM-COD-PER-M3 .
 wf:MeanConcentration_X_S a wf:PerformanceIndex ;
     rdfs:label "Mean X_S concentration"@en ;
-    obo:IAO_0000115 "Mean X_S concentration is the performance index whose value is the time average of the concentration of slowly biodegradable substrate over an evaluation window."@en ;
-    wf:declaresSymbol wf:pi_C_X_S ;
+    obo:IAO_0000115 "Mean X_S concentration is the performance index whose value is the flow-weighted average of the concentration of slowly biodegradable substrate over an evaluation window."@en ;
+    wf:declaresSymbol wf:pi_C_X_S, wf:pi_Q ;
     wf:hasIntegrand wf:pi_C_X_S ;
-    wf:hasStatistic wf:TimeAverage ;
+    wf:hasWeight wf:pi_Q ;
+    wf:hasStatistic wf:WeightedTimeAverage ;
     wf:hasUnit wf:GM-COD-PER-M3 .
 wf:MeanConcentration_X_BH a wf:PerformanceIndex ;
     rdfs:label "Mean X_BH concentration"@en ;
-    obo:IAO_0000115 "Mean X_BH concentration is the performance index whose value is the time average of the concentration of heterotrophic biomass over an evaluation window."@en ;
-    wf:declaresSymbol wf:pi_C_X_BH ;
+    obo:IAO_0000115 "Mean X_BH concentration is the performance index whose value is the flow-weighted average of the concentration of heterotrophic biomass over an evaluation window."@en ;
+    wf:declaresSymbol wf:pi_C_X_BH, wf:pi_Q ;
     wf:hasIntegrand wf:pi_C_X_BH ;
-    wf:hasStatistic wf:TimeAverage ;
+    wf:hasWeight wf:pi_Q ;
+    wf:hasStatistic wf:WeightedTimeAverage ;
     wf:hasUnit wf:GM-COD-PER-M3 .
 wf:MeanConcentration_X_BA a wf:PerformanceIndex ;
     rdfs:label "Mean X_BA concentration"@en ;
-    obo:IAO_0000115 "Mean X_BA concentration is the performance index whose value is the time average of the concentration of autotrophic biomass over an evaluation window."@en ;
-    wf:declaresSymbol wf:pi_C_X_BA ;
+    obo:IAO_0000115 "Mean X_BA concentration is the performance index whose value is the flow-weighted average of the concentration of autotrophic biomass over an evaluation window."@en ;
+    wf:declaresSymbol wf:pi_C_X_BA, wf:pi_Q ;
     wf:hasIntegrand wf:pi_C_X_BA ;
-    wf:hasStatistic wf:TimeAverage ;
+    wf:hasWeight wf:pi_Q ;
+    wf:hasStatistic wf:WeightedTimeAverage ;
     wf:hasUnit wf:GM-COD-PER-M3 .
 wf:MeanConcentration_X_P a wf:PerformanceIndex ;
     rdfs:label "Mean X_P concentration"@en ;
-    obo:IAO_0000115 "Mean X_P concentration is the performance index whose value is the time average of the concentration of inert particulate products of decay over an evaluation window."@en ;
-    wf:declaresSymbol wf:pi_C_X_P ;
+    obo:IAO_0000115 "Mean X_P concentration is the performance index whose value is the flow-weighted average of the concentration of inert particulate products of decay over an evaluation window."@en ;
+    wf:declaresSymbol wf:pi_C_X_P, wf:pi_Q ;
     wf:hasIntegrand wf:pi_C_X_P ;
-    wf:hasStatistic wf:TimeAverage ;
+    wf:hasWeight wf:pi_Q ;
+    wf:hasStatistic wf:WeightedTimeAverage ;
     wf:hasUnit wf:GM-COD-PER-M3 .
 wf:MeanConcentration_S_O a wf:PerformanceIndex ;
     rdfs:label "Mean S_O concentration"@en ;
-    obo:IAO_0000115 "Mean S_O concentration is the performance index whose value is the time average of the concentration of dissolved oxygen over an evaluation window."@en ;
-    wf:declaresSymbol wf:pi_C_S_O ;
+    obo:IAO_0000115 "Mean S_O concentration is the performance index whose value is the flow-weighted average of the concentration of dissolved oxygen over an evaluation window."@en ;
+    wf:declaresSymbol wf:pi_C_S_O, wf:pi_Q ;
     wf:hasIntegrand wf:pi_C_S_O ;
-    wf:hasStatistic wf:TimeAverage ;
+    wf:hasWeight wf:pi_Q ;
+    wf:hasStatistic wf:WeightedTimeAverage ;
     wf:hasUnit wf:GM-COD-PER-M3 .
 wf:MeanConcentration_S_NO a wf:PerformanceIndex ;
     rdfs:label "Mean S_NO concentration"@en ;
-    obo:IAO_0000115 "Mean S_NO concentration is the performance index whose value is the time average of the concentration of nitrate and nitrite nitrogen over an evaluation window."@en ;
-    wf:declaresSymbol wf:pi_C_S_NO ;
+    obo:IAO_0000115 "Mean S_NO concentration is the performance index whose value is the flow-weighted average of the concentration of nitrate and nitrite nitrogen over an evaluation window."@en ;
+    wf:declaresSymbol wf:pi_C_S_NO, wf:pi_Q ;
     wf:hasIntegrand wf:pi_C_S_NO ;
-    wf:hasStatistic wf:TimeAverage ;
+    wf:hasWeight wf:pi_Q ;
+    wf:hasStatistic wf:WeightedTimeAverage ;
     wf:hasUnit wf:GM-N-PER-M3 .
 wf:MeanConcentration_S_NH a wf:PerformanceIndex ;
     rdfs:label "Mean S_NH concentration"@en ;
-    obo:IAO_0000115 "Mean S_NH concentration is the performance index whose value is the time average of the concentration of ammonium and ammonia nitrogen over an evaluation window."@en ;
-    wf:declaresSymbol wf:pi_C_S_NH ;
+    obo:IAO_0000115 "Mean S_NH concentration is the performance index whose value is the flow-weighted average of the concentration of ammonium and ammonia nitrogen over an evaluation window."@en ;
+    wf:declaresSymbol wf:pi_C_S_NH, wf:pi_Q ;
     wf:hasIntegrand wf:pi_C_S_NH ;
-    wf:hasStatistic wf:TimeAverage ;
+    wf:hasWeight wf:pi_Q ;
+    wf:hasStatistic wf:WeightedTimeAverage ;
     wf:hasUnit wf:GM-N-PER-M3 .
 wf:MeanConcentration_S_ND a wf:PerformanceIndex ;
     rdfs:label "Mean S_ND concentration"@en ;
-    obo:IAO_0000115 "Mean S_ND concentration is the performance index whose value is the time average of the concentration of soluble biodegradable organic nitrogen over an evaluation window."@en ;
-    wf:declaresSymbol wf:pi_C_S_ND ;
+    obo:IAO_0000115 "Mean S_ND concentration is the performance index whose value is the flow-weighted average of the concentration of soluble biodegradable organic nitrogen over an evaluation window."@en ;
+    wf:declaresSymbol wf:pi_C_S_ND, wf:pi_Q ;
     wf:hasIntegrand wf:pi_C_S_ND ;
-    wf:hasStatistic wf:TimeAverage ;
+    wf:hasWeight wf:pi_Q ;
+    wf:hasStatistic wf:WeightedTimeAverage ;
     wf:hasUnit wf:GM-N-PER-M3 .
 wf:MeanConcentration_X_ND a wf:PerformanceIndex ;
     rdfs:label "Mean X_ND concentration"@en ;
-    obo:IAO_0000115 "Mean X_ND concentration is the performance index whose value is the time average of the concentration of particulate biodegradable organic nitrogen over an evaluation window."@en ;
-    wf:declaresSymbol wf:pi_C_X_ND ;
+    obo:IAO_0000115 "Mean X_ND concentration is the performance index whose value is the flow-weighted average of the concentration of particulate biodegradable organic nitrogen over an evaluation window."@en ;
+    wf:declaresSymbol wf:pi_C_X_ND, wf:pi_Q ;
     wf:hasIntegrand wf:pi_C_X_ND ;
-    wf:hasStatistic wf:TimeAverage ;
+    wf:hasWeight wf:pi_Q ;
+    wf:hasStatistic wf:WeightedTimeAverage ;
     wf:hasUnit wf:GM-N-PER-M3 .
 wf:MeanConcentration_S_ALK a wf:PerformanceIndex ;
     rdfs:label "Mean S_ALK concentration"@en ;
-    obo:IAO_0000115 "Mean S_ALK concentration is the performance index whose value is the time average of the concentration of alkalinity over an evaluation window."@en ;
-    wf:declaresSymbol wf:pi_C_S_ALK ;
+    obo:IAO_0000115 "Mean S_ALK concentration is the performance index whose value is the flow-weighted average of the concentration of alkalinity over an evaluation window."@en ;
+    wf:declaresSymbol wf:pi_C_S_ALK, wf:pi_Q ;
     wf:hasIntegrand wf:pi_C_S_ALK ;
-    wf:hasStatistic wf:TimeAverage ;
+    wf:hasWeight wf:pi_Q ;
+    wf:hasStatistic wf:WeightedTimeAverage ;
     wf:hasUnit wf:MOL-CHG-PER-M3 .
 wf:MeanConcentration_TSS a wf:PerformanceIndex ;
     rdfs:label "Mean TSS concentration"@en ;
-    obo:IAO_0000115 "Mean TSS concentration is the performance index whose value is the time average of the concentration of total suspended solids over an evaluation window."@en ;
-    wf:declaresSymbol wf:pi_C_TSS ;
+    obo:IAO_0000115 "Mean TSS concentration is the performance index whose value is the flow-weighted average of the concentration of total suspended solids over an evaluation window."@en ;
+    wf:declaresSymbol wf:pi_C_TSS, wf:pi_Q ;
     wf:hasIntegrand wf:pi_C_TSS ;
-    wf:hasStatistic wf:TimeAverage ;
+    wf:hasWeight wf:pi_Q ;
+    wf:hasStatistic wf:WeightedTimeAverage ;
     wf:hasUnit wf:GM-TSS-PER-M3 .
 wf:MeanConcentration_COD a wf:PerformanceIndex ;
     rdfs:label "Mean COD concentration"@en ;
-    obo:IAO_0000115 "Mean COD concentration is the performance index whose value is the time average of the concentration of organic chemical oxygen demand over an evaluation window."@en ;
-    wf:declaresSymbol wf:pi_C_COD ;
+    obo:IAO_0000115 "Mean COD concentration is the performance index whose value is the flow-weighted average of the concentration of organic chemical oxygen demand over an evaluation window."@en ;
+    wf:declaresSymbol wf:pi_C_COD, wf:pi_Q ;
     wf:hasIntegrand wf:pi_C_COD ;
-    wf:hasStatistic wf:TimeAverage ;
+    wf:hasWeight wf:pi_Q ;
+    wf:hasStatistic wf:WeightedTimeAverage ;
     wf:hasUnit wf:GM-COD-PER-M3 .
 wf:MeanConcentration_N_Kj a wf:PerformanceIndex ;
     rdfs:label "Mean N_Kj concentration"@en ;
-    obo:IAO_0000115 "Mean N_Kj concentration is the performance index whose value is the time average of the concentration of Kjeldahl nitrogen over an evaluation window."@en ;
-    wf:declaresSymbol wf:pi_C_N_Kj ;
+    obo:IAO_0000115 "Mean N_Kj concentration is the performance index whose value is the flow-weighted average of the concentration of Kjeldahl nitrogen over an evaluation window."@en ;
+    wf:declaresSymbol wf:pi_C_N_Kj, wf:pi_Q ;
     wf:hasIntegrand wf:pi_C_N_Kj ;
-    wf:hasStatistic wf:TimeAverage ;
+    wf:hasWeight wf:pi_Q ;
+    wf:hasStatistic wf:WeightedTimeAverage ;
     wf:hasUnit wf:GM-N-PER-M3 .
 wf:MeanConcentration_N_tot a wf:PerformanceIndex ;
     rdfs:label "Mean N_tot concentration"@en ;
-    obo:IAO_0000115 "Mean N_tot concentration is the performance index whose value is the time average of the concentration of total nitrogen over an evaluation window."@en ;
-    wf:declaresSymbol wf:pi_C_N_tot ;
+    obo:IAO_0000115 "Mean N_tot concentration is the performance index whose value is the flow-weighted average of the concentration of total nitrogen over an evaluation window."@en ;
+    wf:declaresSymbol wf:pi_C_N_tot, wf:pi_Q ;
     wf:hasIntegrand wf:pi_C_N_tot ;
-    wf:hasStatistic wf:TimeAverage ;
+    wf:hasWeight wf:pi_Q ;
+    wf:hasStatistic wf:WeightedTimeAverage ;
     wf:hasUnit wf:GM-N-PER-M3 .
 ## The one mean concentration that is not a symbol on its own: five-day oxygen
 ## demand is a fixed fraction of a water's biodegradable COD, and which fraction
@@ -350,10 +372,11 @@ wf:bod5Concentration a wf:Expression ;
 
 wf:MeanConcentration_BOD5 a wf:PerformanceIndex ;
     rdfs:label "Mean BOD5 concentration"@en ;
-    obo:IAO_0000115 "Mean BOD5 concentration is the performance index whose value is the time average of the five-day biochemical oxygen demand of a water over an evaluation window."@en ;
-    wf:declaresSymbol wf:pi_f_BOD5, wf:pi_C_bCOD ;
+    obo:IAO_0000115 "Mean BOD5 concentration is the performance index whose value is the flow-weighted average of the five-day biochemical oxygen demand of a water over an evaluation window."@en ;
+    wf:declaresSymbol wf:pi_f_BOD5, wf:pi_C_bCOD, wf:pi_Q ;
     wf:hasIntegrand wf:bod5Concentration ;
-    wf:hasStatistic wf:TimeAverage ;
+    wf:hasWeight wf:pi_Q ;
+    wf:hasStatistic wf:WeightedTimeAverage ;
     wf:hasUnit wf:GM-BOD5-PER-M3 .
 
 wf:Percentile95Concentration_S_NH a wf:PerformanceIndex ;

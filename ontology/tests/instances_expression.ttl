@@ -166,6 +166,20 @@ wf:Takacs_A a wf:ParameterSymbol ;
     obo:IAO_0000115 "A is the parameter symbol of Takács 1991 standing for the horizontal area the settler's flows cross."@en ;
     wf:hasUnit unit:M2 .
 
+## The volume of one control volume, as its share of the vessel. The area and
+## the layer depth are stated; their product is not, and a mass held in a layer
+## is read on it.
+wf:Takacs_V a wf:DerivedSymbol ;
+    rdfs:label "V"@en ;
+    obo:IAO_0000115 "V is the derived symbol of Takács 1991 standing for the volume of one control volume of the settler."@en ;
+    wf:hasUnit wf:M3 ;
+    wf:definedBy wf:takacs_layerVolume .
+
+wf:takacs_layerVolume a wf:Expression ;
+    rdfs:label "A z"@en ;
+    wf:hasOperator wf:Multiplication ;
+    wf:operand wf:Takacs_A, wf:Takacs_z .
+
 ## ---------------------------------------------------------------------------
 ## ASM1 process 1 — aerobic growth of heterotrophs
 ##
@@ -1138,9 +1152,10 @@ wf:tank1_nitrification wf:declaredBy wf:asm1_aerobicGrowthH .
 ## and each balance says which one it releases and which one it receives.
 ## ---------------------------------------------------------------------------
 
-wf:Takacs1991 wf:declaresSymbol wf:Takacs_C, wf:Takacs_z, wf:Takacs_J_c, wf:Takacs_J_t,
-        wf:Takacs_Q_e, wf:Takacs_v_in, wf:Takacs_v_up, wf:Takacs_v_dn ;
-    wf:declaresExpression wf:takacs_clarificationFlux, wf:takacs_limitedFlux,
+wf:Takacs1991 wf:declaresSymbol wf:Takacs_C, wf:Takacs_z, wf:Takacs_V, wf:Takacs_J_c,
+        wf:Takacs_J_t, wf:Takacs_Q_e, wf:Takacs_v_in, wf:Takacs_v_up, wf:Takacs_v_dn ;
+    wf:declaresExpression wf:takacs_layerVolume,
+        wf:takacs_clarificationFlux, wf:takacs_limitedFlux,
         wf:takacs_effluentFlow, wf:takacs_inletVelocity, wf:takacs_upflowVelocity,
         wf:takacs_downflowVelocity ;
     wf:declaresDerivative wf:takacs_topLayerSolidsBalance,

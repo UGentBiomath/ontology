@@ -110,3 +110,28 @@ temporary edit, copy the file first and copy it back — and verify the restore
 (`diff -q`) before believing any result that followed it. Corollary: a
 mutation-test loop that reports every mutation as harmless is more likely a
 broken harness than seven weak tests.
+
+## Do not assert an absence you have not searched for (2026-08-29)
+
+Opening w34 I reported two "real gaps" the ticket had missed: that the ASM1
+reactor family declared no `X_TSS`, and that the Takács family declared no
+layer volume. The first was wrong. `wf:ASM1_X_TSS` had existed since w24, as a
+derived symbol aggregating `wf:TSS`, with its own competency question. What was
+actually missing was much smaller — the five reactors never hung it as a model
+variable, so four of them were unreachable from a binding. I had grepped the
+plant file and not the family instances, then reported the absence as a fact
+about the ontology rather than about the file I had looked in.
+
+JD's reply was four questions in a row asking what any of it meant, which is
+what an overstated finding buys: the conversation went to repairing my framing
+instead of to the decision the ticket existed to make.
+
+**Rule:** before writing "X does not exist", grep the whole `ontology/` tree for
+the term, including `tests/instances_*.ttl` — families are declared there, not
+beside the plant that uses them. Then state the gap at the size it actually is.
+"The symbol exists and nothing binds it" and "the symbol does not exist" call
+for different work, and only one of them was true.
+
+**Corollary:** do not open a HITL question with the findings compressed. Put the
+concrete numbers and the mechanism in plain English first, and ask once the
+reader has what the options are made of.

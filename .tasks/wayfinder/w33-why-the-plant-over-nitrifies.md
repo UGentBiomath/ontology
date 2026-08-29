@@ -1,7 +1,7 @@
 # Why the plant over-nitrifies
 
 - **type:** `wayfinder:task`
-- **status:** open
+- **status:** closed
 - **assignee:** _unclaimed_
 - **blocked by:**
 - **map:** [[map]]

@@ -115,3 +115,17 @@ The warm-up leg writes a 347 MB sample file against 2.3 MB for each scored leg: 
 output step, having nothing to report, so `record` writes every step the solver takes. The open
 loop does the same. Nobody has decided whether a leg that reports nothing should be sampled at
 all.
+
+## Re-scored 2026-08-29
+
+The 41/99 above was scored under the settler that
+[[w33-why-the-plant-over-nitrifies]] replaced, and the closed loop had not run since. Re-run
+as part of [[w34-sludge-production-reads-the-windows-ends]]'s verification, on the current
+settler and the sludge production this ticket's successor corrected: **83/99**, ideal sensors,
+three weathers. Dry 29/33, rain 26/33, storm 28/33.
+
+Sixteen misses remain, none of them solids inventory. Storm carries three sludge indices
+about 0.1% above a band roughly 30 kg wide, and every sludge index in every weather reads
+0.06–0.10% above the Matlab column — a systematic sliver that clears the wide bands and not
+the narrow ones. Aeration energy on dry and rain sits 0.01% above a band whose maximum is the
+Matlab value itself, and pumping energy 0.02% below one whose minimum is.

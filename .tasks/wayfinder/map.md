@@ -682,6 +682,24 @@ differ from it by up to 6% at identical flows.
   non-zero value marks a component it carries no state for — and the numbers it does not fix are
   [[w34-sludge-production-reads-the-windows-ends]]'s three, which carry every remaining miss.
 
+- [Sludge production reads the window's ends](w34-sludge-production-reads-the-windows-ends.md) —
+  **answered, and the open loop is at 89 of 99, from 79**. A production is a balance over the
+  window, and the vocabulary states it as one without a second reduction mechanism beside
+  `wf:AggregationStatistic`: that class already reduces windows it does not read every sample
+  of — a maximum reads one, a sample-to-sample change reads pairs — so an endpoint difference
+  bends nothing. `wf:WindowChange` and `wf:MeanRateOfChange` are minted because the benchmark
+  publishes the production both as a mass and as a rate, and the three published productions
+  become composites of a wasted-load term and an inventory term over `C_TSS · V`, at unit
+  weight, on the machinery the operating cost already uses. Two observables the plant could
+  not reach: four of the five reactors had no MLSS — `wf:ASM1_X_TSS` existed and was hung on
+  nothing — and a Takács layer had no volume, `A` and `z` both being parameters whose product
+  the law used and nothing named. Fifteen volumes now carry the inventory, each read twice off
+  one pair of symbol bindings. All four sludge indices land in band in all three weathers,
+  within 0.1% of Matlab; the storm `SolidsDisposedOf` miss is a ring-test artifact, its band
+  drawn from four implementations where the identical per-day figure's is drawn from five.
+  Closed loop re-run on the current settler at the same time: **83 of 99, from a stale 41**,
+  refreshing [[w35-run-the-protocols-closed-loop-legs]]. 231 CQs, both gates green.
+
 ## Not yet specified
 
 - **Violation counts and durations.** Tier 4, reported and never gated. These are

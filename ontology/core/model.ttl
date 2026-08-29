@@ -947,7 +947,7 @@ wf:SettleabilityCoefficient
     rdfs:subClassOf qudt:QuantityValue ;
     rdfs:label "Settleability coefficient"@en ;
     obo:IAO_0000115 "A settleability coefficient is a quantity value that states what multiple of a field-driven separation's characteristic velocity the component a symbol stands for travels at."@en ;
-    rdfs:comment "Dimensionless, and a multiplier on a velocity rather than a fraction of mass — which is what tells it apart from a composition coefficient of the same shape. Zero for anything dissolved, so a balance generic in the transported component loses its separation term by arithmetic rather than by a rule about which components to skip. A negative value states that the component travels against the field, the case a flotation model is written for; nothing in this ontology yet supplies a velocity law that a negative one would be meaningful under."@en .
+    rdfs:comment "Dimensionless, and a multiplier on a velocity rather than a fraction of mass — which is what tells it apart from a composition coefficient of the same shape. Zero for anything dissolved. A negative value states that the component travels against the field, the case a flotation model is written for; nothing in this ontology yet supplies a velocity law that a negative one would be meaningful under."@en .
 
 wf:hasSettleabilityCoefficient
     a owl:ObjectProperty, owl:FunctionalProperty ;
@@ -984,6 +984,19 @@ wf:filledByCoefficient
     rdfs:domain wf:ParameterSymbol ;
     rdfs:label "filled by coefficient"@en ;
     obo:IAO_0000115 "Filled by coefficient relates a parameter symbol standing for a per-component multiplier to the kind of coefficient a component carries to supply it."@en .
+
+## The other use a coefficient is put to: not filling a multiplier but deciding
+## which components a symbol is instantiated for at all. A model may resolve
+## fewer components than the plant carries — a settler transporting its solids
+## in total holds no dissolved concentration for anything that settles — and the
+## number that decides is the one the component already carries.
+
+wf:lumpedByCoefficient
+    a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:domain wf:StateSymbol ;
+    rdfs:label "lumped by coefficient"@en ;
+    obo:IAO_0000115 "Lumped by coefficient relates a state symbol generic in the transported component to the kind of coefficient whose non-zero value marks the components the symbol carries no state for and stands at zero for."@en ;
+    rdfs:comment "The components it excludes are carried by another of the family's states, in aggregate."@en .
 
 ## ---------------------------------------------------------------------------
 ## 10. Ports and the interface between unit models

@@ -126,11 +126,11 @@ wf:Takacs_f_ns a wf:ParameterSymbol ;
     wf:hasUnit wf:UNITLESS .
 
 ## The generic slot the per-component settleability coefficient fills. A soluble
-## carries zero here and its settling term goes to zero with it, which is why
-## one balance serves solubles and particulates alike.
+## carries zero here and a particulate one, which is what splits an outlet's
+## composition between the suspension and what is in solution.
 wf:Takacs_f_s a wf:ParameterSymbol ;
     rdfs:label "f_s"@en ;
-    obo:IAO_0000115 "f_s is the parameter symbol of Takács 1991 standing for the multiple of the suspension's settling velocity at which the transported component travels."@en ;
+    obo:IAO_0000115 "f_s is the parameter symbol of Takács 1991 standing for the share of the transported component that travels with the suspension rather than in solution."@en ;
     wf:hasUnit wf:UNITLESS ;
     wf:filledByCoefficient wf:SettleabilityCoefficient .
 
@@ -301,14 +301,14 @@ wf:twoFilm_unity a qudt:QuantityValue ;
 ## Takács settling velocity, and the flux it carries
 ##
 ##   v_s = max(0, min(v_0', v_0 (exp(-r_h X*) - exp(-r_p X*))))   X* = X_TSS - f_ns X_f
-##   J_s = f_s v_s C
+##   J_s = v_s X_TSS
 ##
-## The velocity is a property of the suspension: it reads the volume's total
+## Both are properties of the suspension. The velocity reads the volume's total
 ## solids against the floor below which solids are too fine to settle, which is
-## a fixed share of what the feed carries rather than anything the volume holds.
-## The flux is the transported component's, so the two are separate symbols — a
-## volume settles at one velocity and carries as many fluxes as it has
-## components.
+## a fixed share of what the feed carries rather than anything the volume holds;
+## the flux is that velocity applied to the same solids. Gravity moves the
+## suspension, not the components it is made of, so neither symbol has a
+## component axis.
 ##
 ## The one expression carrying both non-smooth operators. Its literal zero is a
 ## velocity rather than a bare number, because max compares its operands.
@@ -317,14 +317,12 @@ wf:twoFilm_unity a qudt:QuantityValue ;
 wf:Takacs1991 wf:declaresExpression wf:takacs_solidsFlux, wf:takacs_settlingVelocity ;
               wf:declaresSymbol wf:Takacs_X_TSS, wf:Takacs_v_s, wf:Takacs_J_s .
 
-## An aggregate totals a family's state, so this is the solids standing in the
-## control volume. What the feed carries is X_f, supplied.
-wf:Takacs_X_TSS a wf:DerivedSymbol ;
+## The suspension the settler transports, one number per control volume. What
+## the feed carries is X_f, supplied.
+wf:Takacs_X_TSS a wf:StateSymbol ;
     rdfs:label "X_TSS"@en ;
-    obo:IAO_0000115 "X_TSS is the derived symbol of Takács 1991 standing for the total suspended solids held in one control volume."@en ;
-    wf:hasUnit wf:GM-TSS-PER-M3 ;
-    wf:aggregatesConservative wf:TSS ;
-    wf:aggregatesOver wf:Takacs_C .
+    obo:IAO_0000115 "X_TSS is the state symbol of Takács 1991 standing for the total suspended solids held in one control volume."@en ;
+    wf:hasUnit wf:GM-TSS-PER-M3 .
 
 wf:Takacs_v_s a wf:DerivedSymbol ;
     rdfs:label "v_s"@en ;
@@ -334,14 +332,14 @@ wf:Takacs_v_s a wf:DerivedSymbol ;
 
 wf:Takacs_J_s a wf:DerivedSymbol ;
     rdfs:label "J_s"@en ;
-    obo:IAO_0000115 "J_s is the derived symbol of Takács 1991 standing for the mass of the transported component gravity carries out of one control volume, per unit of the settler's area and per unit time."@en ;
-    wf:hasUnit wf:GM-PER-M2-DAY ;
+    obo:IAO_0000115 "J_s is the derived symbol of Takács 1991 standing for the mass of suspended solids gravity carries out of one control volume, per unit of the settler's area and per unit time."@en ;
+    wf:hasUnit wf:GM-TSS-PER-M2-DAY ;
     wf:definedBy wf:takacs_solidsFlux .
 
 wf:takacs_solidsFlux a wf:Expression, wf:SolidsFluxLaw ;
-    rdfs:label "f_s v_s C"@en ;
+    rdfs:label "v_s X_TSS"@en ;
     wf:hasOperator wf:Multiplication ;
-    wf:operand wf:Takacs_f_s, wf:Takacs_v_s, wf:Takacs_C .
+    wf:operand wf:Takacs_v_s, wf:Takacs_X_TSS .
 
 wf:takacs_settlingVelocity a wf:Expression ;
     rdfs:label "max(0, min(v_0', v_0(exp(-r_h X*) - exp(-r_p X*))))"@en ;
@@ -1124,13 +1122,14 @@ wf:tank1_nitrification wf:declaredBy wf:asm1_aerobicGrowthH .
 ## flux limiter
 ##
 ## A settler resolves its depth into control volumes numbered from the surface
-## down, and each volume's balance reads the ones beside it. Gravity always
-## carries the component toward the floor. Water carries it toward whichever
-## outlet the volume drains to — up to the overflow above the feed, down to the
-## underflow below it — and that is what makes the feed partition a hydraulic
-## one and gives the three interior regions three different balances. No
-## expression names a volume by index, and the position the feed enters at is
-## stated once, on the model.
+## down, and each volume's balance reads the ones beside it. Two things move
+## through the stack: the suspension, which gravity carries toward the floor and
+## water carries along with it, and what is in solution, which only the water
+## moves. Water runs toward whichever outlet the volume drains to — up to the
+## overflow above the feed, down to the underflow below it — and that is what
+## makes the feed partition a hydraulic one and gives the three interior regions
+## three different balances. No expression names a volume by index, and the
+## position the feed enters at is stated once, on the model.
 ##
 ## The flux leaving a volume is the smaller of what it can release and what the
 ## volume beneath can pass on. The exception is the clarification zone, where a
@@ -1144,14 +1143,21 @@ wf:Takacs1991 wf:declaresSymbol wf:Takacs_C, wf:Takacs_z, wf:Takacs_J_c, wf:Taka
     wf:declaresExpression wf:takacs_clarificationFlux, wf:takacs_limitedFlux,
         wf:takacs_effluentFlow, wf:takacs_inletVelocity, wf:takacs_upflowVelocity,
         wf:takacs_downflowVelocity ;
-    wf:declaresDerivative wf:takacs_topLayerBalance, wf:takacs_aboveFeedBalance,
-        wf:takacs_feedLayerBalance, wf:takacs_belowFeedBalance,
-        wf:takacs_bottomLayerBalance .
+    wf:declaresDerivative wf:takacs_topLayerSolidsBalance,
+        wf:takacs_aboveFeedSolidsBalance, wf:takacs_feedLayerSolidsBalance,
+        wf:takacs_belowFeedSolidsBalance, wf:takacs_bottomLayerSolidsBalance,
+        wf:takacs_topLayerDissolvedBalance, wf:takacs_aboveFeedDissolvedBalance,
+        wf:takacs_feedLayerDissolvedBalance, wf:takacs_belowFeedDissolvedBalance,
+        wf:takacs_bottomLayerDissolvedBalance .
 
+## The settler resolves what is in solution component by component and what is
+## in suspension only in total, so a component that settles carries no C: all of
+## it stands in X_TSS.
 wf:Takacs_C a wf:StateSymbol ;
     rdfs:label "C"@en ;
-    obo:IAO_0000115 "C is the state symbol of the Takács family standing for the concentration of the transported component in one control volume."@en ;
-    wf:hasUnit unit:GM-PER-M3 .
+    obo:IAO_0000115 "C is the state symbol of the Takács family standing for the concentration, in solution in one control volume, of the transported component."@en ;
+    wf:hasUnit unit:GM-PER-M3 ;
+    wf:lumpedByCoefficient wf:SettleabilityCoefficient .
 
 wf:Takacs_z a wf:ParameterSymbol ;
     rdfs:label "z"@en ;
@@ -1216,8 +1222,8 @@ wf:takacs_downflowVelocity a wf:Expression ;
 
 wf:Takacs_J_t a wf:DerivedSymbol ;
     rdfs:label "J_t"@en ;
-    obo:IAO_0000115 "J_t is the derived symbol of Takács 1991 standing for the flux gravity carries out of a control volume in the thickening zone."@en ;
-    wf:hasUnit wf:GM-PER-M2-DAY ;
+    obo:IAO_0000115 "J_t is the derived symbol of Takács 1991 standing for the solids flux gravity carries out of a control volume in the thickening zone."@en ;
+    wf:hasUnit wf:GM-TSS-PER-M2-DAY ;
     wf:definedBy wf:takacs_limitedFlux .
 
 wf:takacs_limitedFlux a wf:Expression ;
@@ -1232,8 +1238,8 @@ wf:takacs_nextOwnFlux a wf:Expression ;
 
 wf:Takacs_J_c a wf:DerivedSymbol ;
     rdfs:label "J_c"@en ;
-    obo:IAO_0000115 "J_c is the derived symbol of Takács 1991 standing for the flux gravity carries out of a control volume in the clarification zone."@en ;
-    wf:hasUnit wf:GM-PER-M2-DAY ;
+    obo:IAO_0000115 "J_c is the derived symbol of Takács 1991 standing for the solids flux gravity carries out of a control volume in the clarification zone."@en ;
+    wf:hasUnit wf:GM-TSS-PER-M2-DAY ;
     wf:definedBy wf:takacs_clarificationFlux .
 
 wf:takacs_clarificationFlux a wf:Expression ;
@@ -1269,93 +1275,123 @@ wf:takacs_settlingInFromThickening a wf:Expression ;
     wf:hasOperator wf:PreviousCell ;
     wf:operand wf:Takacs_J_t .
 
-## Bulk flow, one term per face. The water carries whatever concentration it
-## comes from, which is this volume's on the way out and the neighbour's on the
-## way in.
+## Bulk flow, one term per face, for each of the two things the stack carries.
+## The water carries whatever the volume it comes from holds, which is this
+## volume's on the way out and the neighbour's on the way in.
 
-wf:takacs_previousConcentration a wf:Expression ;
+wf:takacs_previousSolids a wf:Expression ;
+    rdfs:label "prev(X_TSS)"@en ;
+    wf:hasOperator wf:PreviousCell ;
+    wf:operand wf:Takacs_X_TSS .
+
+wf:takacs_upflowIn a wf:Expression ;
+    rdfs:label "v_up next(X_TSS)"@en ;
+    wf:hasOperator wf:Multiplication ;
+    wf:operand wf:Takacs_v_up, wf:takacs_nextSolids .
+
+wf:takacs_upflowOut a wf:Expression ;
+    rdfs:label "v_up X_TSS"@en ;
+    wf:hasOperator wf:Multiplication ;
+    wf:operand wf:Takacs_v_up, wf:Takacs_X_TSS .
+
+wf:takacs_downflowIn a wf:Expression ;
+    rdfs:label "v_dn prev(X_TSS)"@en ;
+    wf:hasOperator wf:Multiplication ;
+    wf:operand wf:Takacs_v_dn, wf:takacs_previousSolids .
+
+wf:takacs_downflowOut a wf:Expression ;
+    rdfs:label "v_dn X_TSS"@en ;
+    wf:hasOperator wf:Multiplication ;
+    wf:operand wf:Takacs_v_dn, wf:Takacs_X_TSS .
+
+wf:takacs_feedLoad a wf:Expression ;
+    rdfs:label "v_in X_f"@en ;
+    wf:hasOperator wf:Multiplication ;
+    wf:operand wf:Takacs_v_in, wf:Takacs_X_f .
+
+wf:takacs_previousDissolved a wf:Expression ;
     rdfs:label "prev(C)"@en ;
     wf:hasOperator wf:PreviousCell ;
     wf:operand wf:Takacs_C .
 
-wf:takacs_nextConcentration a wf:Expression ;
+wf:takacs_nextDissolved a wf:Expression ;
     rdfs:label "next(C)"@en ;
     wf:hasOperator wf:NextCell ;
     wf:operand wf:Takacs_C .
 
-wf:takacs_upflowIn a wf:Expression ;
+wf:takacs_dissolvedUpflowIn a wf:Expression ;
     rdfs:label "v_up next(C)"@en ;
     wf:hasOperator wf:Multiplication ;
-    wf:operand wf:Takacs_v_up, wf:takacs_nextConcentration .
+    wf:operand wf:Takacs_v_up, wf:takacs_nextDissolved .
 
-wf:takacs_upflowOut a wf:Expression ;
+wf:takacs_dissolvedUpflowOut a wf:Expression ;
     rdfs:label "v_up C"@en ;
     wf:hasOperator wf:Multiplication ;
     wf:operand wf:Takacs_v_up, wf:Takacs_C .
 
-wf:takacs_downflowIn a wf:Expression ;
+wf:takacs_dissolvedDownflowIn a wf:Expression ;
     rdfs:label "v_dn prev(C)"@en ;
     wf:hasOperator wf:Multiplication ;
-    wf:operand wf:Takacs_v_dn, wf:takacs_previousConcentration .
+    wf:operand wf:Takacs_v_dn, wf:takacs_previousDissolved .
 
-wf:takacs_downflowOut a wf:Expression ;
+wf:takacs_dissolvedDownflowOut a wf:Expression ;
     rdfs:label "v_dn C"@en ;
     wf:hasOperator wf:Multiplication ;
     wf:operand wf:Takacs_v_dn, wf:Takacs_C .
 
-wf:takacs_feedLoad a wf:Expression ;
+wf:takacs_dissolvedFeedLoad a wf:Expression ;
     rdfs:label "v_in C_f"@en ;
     wf:hasOperator wf:Multiplication ;
     wf:operand wf:Takacs_v_in, wf:Takacs_C_f .
 
-## The five balances. Each is what the volume gains less what it loses, over its
-## depth. The first and last differ from the regions beside them in one term
-## only: nothing settles in through the surface and nothing settles out through
-## the floor.
+## The five balances the suspension follows. Each is what the volume gains less
+## what it loses, over its depth. The first and last differ from the regions
+## beside them in one term only: nothing settles in through the surface and
+## nothing settles out through the floor.
 
-wf:takacs_topLayerBalance a wf:TimeDerivative, wf:MassBalanceLaw ;
-    rdfs:label "dC/dt in the first control volume"@en ;
+wf:takacs_topLayerSolidsBalance a wf:TimeDerivative, wf:MassBalanceLaw ;
+    rdfs:label "dX_TSS/dt in the first control volume"@en ;
     wf:appliesToCellRegion wf:FirstCell ;
-    wf:derivativeOf wf:Takacs_C ;
+    wf:derivativeOf wf:Takacs_X_TSS ;
     wf:definedBy wf:takacs_topLayerRhs .
 
 wf:takacs_topLayerRhs a wf:Expression ;
-    rdfs:label "(v_up next(C) - (v_up C + J_c)) / z"@en ;
+    rdfs:label "(v_up next(X_TSS) - (v_up X_TSS + J_c)) / z"@en ;
     wf:hasOperator wf:Division ;
     wf:leftOperand wf:takacs_topLayerNet ;
     wf:rightOperand wf:Takacs_z .
 
 wf:takacs_topLayerNet a wf:Expression ;
-    rdfs:label "v_up next(C) - (v_up C + J_c)"@en ;
+    rdfs:label "v_up next(X_TSS) - (v_up X_TSS + J_c)"@en ;
     wf:hasOperator wf:Subtraction ;
     wf:leftOperand wf:takacs_upflowIn ;
     wf:rightOperand wf:takacs_clarificationLosses .
 
-wf:takacs_aboveFeedBalance a wf:TimeDerivative, wf:MassBalanceLaw ;
-    rdfs:label "dC/dt in a control volume above the feed"@en ;
+wf:takacs_aboveFeedSolidsBalance a wf:TimeDerivative, wf:MassBalanceLaw ;
+    rdfs:label "dX_TSS/dt in a control volume above the feed"@en ;
     wf:appliesToCellRegion wf:BeforeFeedCell ;
-    wf:derivativeOf wf:Takacs_C ;
+    wf:derivativeOf wf:Takacs_X_TSS ;
     wf:definedBy wf:takacs_aboveFeedRhs .
 
 wf:takacs_aboveFeedRhs a wf:Expression ;
-    rdfs:label "((v_up next(C) + prev(J_c)) - (v_up C + J_c)) / z"@en ;
+    rdfs:label "((v_up next(X_TSS) + prev(J_c)) - (v_up X_TSS + J_c)) / z"@en ;
     wf:hasOperator wf:Division ;
     wf:leftOperand wf:takacs_aboveFeedNet ;
     wf:rightOperand wf:Takacs_z .
 
 wf:takacs_aboveFeedNet a wf:Expression ;
-    rdfs:label "(v_up next(C) + prev(J_c)) - (v_up C + J_c)"@en ;
+    rdfs:label "(v_up next(X_TSS) + prev(J_c)) - (v_up X_TSS + J_c)"@en ;
     wf:hasOperator wf:Subtraction ;
     wf:leftOperand wf:takacs_aboveFeedGains ;
     wf:rightOperand wf:takacs_clarificationLosses .
 
 wf:takacs_aboveFeedGains a wf:Expression ;
-    rdfs:label "v_up next(C) + prev(J_c)"@en ;
+    rdfs:label "v_up next(X_TSS) + prev(J_c)"@en ;
     wf:hasOperator wf:Addition ;
     wf:operand wf:takacs_upflowIn, wf:takacs_settlingInFromClarification .
 
 wf:takacs_clarificationLosses a wf:Expression ;
-    rdfs:label "v_up C + J_c"@en ;
+    rdfs:label "v_up X_TSS + J_c"@en ;
     wf:hasOperator wf:Addition ;
     wf:operand wf:takacs_upflowOut, wf:Takacs_J_c .
 
@@ -1363,108 +1399,222 @@ wf:takacs_clarificationLosses a wf:Expression ;
 ## clarification zone above releases and releases what the thickening zone
 ## below limits, and it drains both ways at once.
 
-wf:takacs_feedLayerBalance a wf:TimeDerivative, wf:MassBalanceLaw ;
-    rdfs:label "dC/dt in the control volume the feed enters"@en ;
+wf:takacs_feedLayerSolidsBalance a wf:TimeDerivative, wf:MassBalanceLaw ;
+    rdfs:label "dX_TSS/dt in the control volume the feed enters"@en ;
     wf:appliesToCellRegion wf:FeedCell ;
-    wf:derivativeOf wf:Takacs_C ;
+    wf:derivativeOf wf:Takacs_X_TSS ;
     wf:definedBy wf:takacs_feedLayerRhs .
 
 wf:takacs_feedLayerRhs a wf:Expression ;
-    rdfs:label "((v_in C_f + prev(J_c)) - (v_up C + v_dn C + J_t)) / z"@en ;
+    rdfs:label "((v_in X_f + prev(J_c)) - (v_up X_TSS + v_dn X_TSS + J_t)) / z"@en ;
     wf:hasOperator wf:Division ;
     wf:leftOperand wf:takacs_feedLayerNet ;
     wf:rightOperand wf:Takacs_z .
 
 wf:takacs_feedLayerNet a wf:Expression ;
-    rdfs:label "(v_in C_f + prev(J_c)) - (v_up C + v_dn C + J_t)"@en ;
+    rdfs:label "(v_in X_f + prev(J_c)) - (v_up X_TSS + v_dn X_TSS + J_t)"@en ;
     wf:hasOperator wf:Subtraction ;
     wf:leftOperand wf:takacs_feedLayerGains ;
     wf:rightOperand wf:takacs_feedLayerLosses .
 
 wf:takacs_feedLayerGains a wf:Expression ;
-    rdfs:label "v_in C_f + prev(J_c)"@en ;
+    rdfs:label "v_in X_f + prev(J_c)"@en ;
     wf:hasOperator wf:Addition ;
     wf:operand wf:takacs_feedLoad, wf:takacs_settlingInFromClarification .
 
 wf:takacs_feedLayerLosses a wf:Expression ;
-    rdfs:label "v_up C + v_dn C + J_t"@en ;
+    rdfs:label "v_up X_TSS + v_dn X_TSS + J_t"@en ;
     wf:hasOperator wf:Addition ;
     wf:operand wf:takacs_upflowOut, wf:takacs_downflowOut, wf:Takacs_J_t .
 
-wf:takacs_belowFeedBalance a wf:TimeDerivative, wf:MassBalanceLaw ;
-    rdfs:label "dC/dt in a control volume below the feed"@en ;
+wf:takacs_belowFeedSolidsBalance a wf:TimeDerivative, wf:MassBalanceLaw ;
+    rdfs:label "dX_TSS/dt in a control volume below the feed"@en ;
     wf:appliesToCellRegion wf:AfterFeedCell ;
-    wf:derivativeOf wf:Takacs_C ;
+    wf:derivativeOf wf:Takacs_X_TSS ;
     wf:definedBy wf:takacs_belowFeedRhs .
 
 wf:takacs_belowFeedRhs a wf:Expression ;
-    rdfs:label "((v_dn prev(C) + prev(J_t)) - (v_dn C + J_t)) / z"@en ;
+    rdfs:label "((v_dn prev(X_TSS) + prev(J_t)) - (v_dn X_TSS + J_t)) / z"@en ;
     wf:hasOperator wf:Division ;
     wf:leftOperand wf:takacs_belowFeedNet ;
     wf:rightOperand wf:Takacs_z .
 
 wf:takacs_belowFeedNet a wf:Expression ;
-    rdfs:label "(v_dn prev(C) + prev(J_t)) - (v_dn C + J_t)"@en ;
+    rdfs:label "(v_dn prev(X_TSS) + prev(J_t)) - (v_dn X_TSS + J_t)"@en ;
     wf:hasOperator wf:Subtraction ;
     wf:leftOperand wf:takacs_thickeningGains ;
     wf:rightOperand wf:takacs_thickeningLosses .
 
 wf:takacs_thickeningGains a wf:Expression ;
-    rdfs:label "v_dn prev(C) + prev(J_t)"@en ;
+    rdfs:label "v_dn prev(X_TSS) + prev(J_t)"@en ;
     wf:hasOperator wf:Addition ;
     wf:operand wf:takacs_downflowIn, wf:takacs_settlingInFromThickening .
 
 wf:takacs_thickeningLosses a wf:Expression ;
-    rdfs:label "v_dn C + J_t"@en ;
+    rdfs:label "v_dn X_TSS + J_t"@en ;
     wf:hasOperator wf:Addition ;
     wf:operand wf:takacs_downflowOut, wf:Takacs_J_t .
 
-wf:takacs_bottomLayerBalance a wf:TimeDerivative, wf:MassBalanceLaw ;
-    rdfs:label "dC/dt in the last control volume"@en ;
+wf:takacs_bottomLayerSolidsBalance a wf:TimeDerivative, wf:MassBalanceLaw ;
+    rdfs:label "dX_TSS/dt in the last control volume"@en ;
     wf:appliesToCellRegion wf:LastCell ;
-    wf:derivativeOf wf:Takacs_C ;
+    wf:derivativeOf wf:Takacs_X_TSS ;
     wf:definedBy wf:takacs_bottomLayerRhs .
 
 wf:takacs_bottomLayerRhs a wf:Expression ;
-    rdfs:label "((v_dn prev(C) + prev(J_t)) - v_dn C) / z"@en ;
+    rdfs:label "((v_dn prev(X_TSS) + prev(J_t)) - v_dn X_TSS) / z"@en ;
     wf:hasOperator wf:Division ;
     wf:leftOperand wf:takacs_bottomLayerNet ;
     wf:rightOperand wf:Takacs_z .
 
 wf:takacs_bottomLayerNet a wf:Expression ;
-    rdfs:label "(v_dn prev(C) + prev(J_t)) - v_dn C"@en ;
+    rdfs:label "(v_dn prev(X_TSS) + prev(J_t)) - v_dn X_TSS"@en ;
     wf:hasOperator wf:Subtraction ;
     wf:leftOperand wf:takacs_thickeningGains ;
     wf:rightOperand wf:takacs_downflowOut .
 
-## The same four totals a settler's layer carries, over the one symbol it
-## transports every component in.
+## The five a dissolved component follows. Nothing settles, so a volume gains
+## and loses across one face on each side and the region only says which way the
+## water runs — which leaves the two volumes above the feed the same balance and
+## the two below it another. The feed volume drains both ways at once.
+
+wf:takacs_topLayerDissolvedBalance a wf:TimeDerivative, wf:MassBalanceLaw ;
+    rdfs:label "dC/dt in the first control volume"@en ;
+    wf:appliesToCellRegion wf:FirstCell ;
+    wf:derivativeOf wf:Takacs_C ;
+    wf:definedBy wf:takacs_upflowZoneRhs .
+
+wf:takacs_aboveFeedDissolvedBalance a wf:TimeDerivative, wf:MassBalanceLaw ;
+    rdfs:label "dC/dt in a control volume above the feed"@en ;
+    wf:appliesToCellRegion wf:BeforeFeedCell ;
+    wf:derivativeOf wf:Takacs_C ;
+    wf:definedBy wf:takacs_upflowZoneRhs .
+
+wf:takacs_upflowZoneRhs a wf:Expression ;
+    rdfs:label "(v_up next(C) - v_up C) / z"@en ;
+    wf:hasOperator wf:Division ;
+    wf:leftOperand wf:takacs_upflowZoneNet ;
+    wf:rightOperand wf:Takacs_z .
+
+wf:takacs_upflowZoneNet a wf:Expression ;
+    rdfs:label "v_up next(C) - v_up C"@en ;
+    wf:hasOperator wf:Subtraction ;
+    wf:leftOperand wf:takacs_dissolvedUpflowIn ;
+    wf:rightOperand wf:takacs_dissolvedUpflowOut .
+
+wf:takacs_feedLayerDissolvedBalance a wf:TimeDerivative, wf:MassBalanceLaw ;
+    rdfs:label "dC/dt in the control volume the feed enters"@en ;
+    wf:appliesToCellRegion wf:FeedCell ;
+    wf:derivativeOf wf:Takacs_C ;
+    wf:definedBy wf:takacs_feedLayerDissolvedRhs .
+
+wf:takacs_feedLayerDissolvedRhs a wf:Expression ;
+    rdfs:label "(v_in C_f - (v_up C + v_dn C)) / z"@en ;
+    wf:hasOperator wf:Division ;
+    wf:leftOperand wf:takacs_feedLayerDissolvedNet ;
+    wf:rightOperand wf:Takacs_z .
+
+wf:takacs_feedLayerDissolvedNet a wf:Expression ;
+    rdfs:label "v_in C_f - (v_up C + v_dn C)"@en ;
+    wf:hasOperator wf:Subtraction ;
+    wf:leftOperand wf:takacs_dissolvedFeedLoad ;
+    wf:rightOperand wf:takacs_dissolvedFeedLayerLosses .
+
+wf:takacs_dissolvedFeedLayerLosses a wf:Expression ;
+    rdfs:label "v_up C + v_dn C"@en ;
+    wf:hasOperator wf:Addition ;
+    wf:operand wf:takacs_dissolvedUpflowOut, wf:takacs_dissolvedDownflowOut .
+
+wf:takacs_belowFeedDissolvedBalance a wf:TimeDerivative, wf:MassBalanceLaw ;
+    rdfs:label "dC/dt in a control volume below the feed"@en ;
+    wf:appliesToCellRegion wf:AfterFeedCell ;
+    wf:derivativeOf wf:Takacs_C ;
+    wf:definedBy wf:takacs_downflowZoneRhs .
+
+wf:takacs_bottomLayerDissolvedBalance a wf:TimeDerivative, wf:MassBalanceLaw ;
+    rdfs:label "dC/dt in the last control volume"@en ;
+    wf:appliesToCellRegion wf:LastCell ;
+    wf:derivativeOf wf:Takacs_C ;
+    wf:definedBy wf:takacs_downflowZoneRhs .
+
+wf:takacs_downflowZoneRhs a wf:Expression ;
+    rdfs:label "(v_dn prev(C) - v_dn C) / z"@en ;
+    wf:hasOperator wf:Division ;
+    wf:leftOperand wf:takacs_downflowZoneNet ;
+    wf:rightOperand wf:Takacs_z .
+
+wf:takacs_downflowZoneNet a wf:Expression ;
+    rdfs:label "v_dn prev(C) - v_dn C"@en ;
+    wf:hasOperator wf:Subtraction ;
+    wf:leftOperand wf:takacs_dissolvedDownflowIn ;
+    wf:rightOperand wf:takacs_dissolvedDownflowOut .
+
+## ---------------------------------------------------------------------------
+## What an outlet carries
+##
+##   C_out = f_s C_f (X_TSS / X_f) + C
+##
+## A volume holds its solids as one suspension and cannot say what they are made
+## of, so a stream drawn from it takes the composition of the feed, scaled by
+## where the volume stands against the feed's solids. What is in solution the
+## volume does hold component by component, and reports as it stands. The two
+## terms never both fire: a settleable component's C is zero, and a dissolved
+## one's f_s is.
+## ---------------------------------------------------------------------------
+
+wf:Takacs1991 wf:declaresSymbol wf:Takacs_C_out ;
+              wf:declaresExpression wf:takacs_outletComposition .
+
+wf:Takacs_C_out a wf:DerivedSymbol ;
+    rdfs:label "C_out"@en ;
+    obo:IAO_0000115 "C_out is the derived symbol of Takács 1991 standing for the concentration of the transported component in a stream drawn from one control volume."@en ;
+    wf:hasUnit unit:GM-PER-M3 ;
+    wf:definedBy wf:takacs_outletComposition .
+
+wf:takacs_outletComposition a wf:Expression ;
+    rdfs:label "f_s C_f (X_TSS / X_f) + C"@en ;
+    wf:hasOperator wf:Addition ;
+    wf:operand wf:takacs_settledShare, wf:Takacs_C .
+
+wf:takacs_settledShare a wf:Expression ;
+    rdfs:label "f_s C_f (X_TSS / X_f)"@en ;
+    wf:hasOperator wf:Multiplication ;
+    wf:operand wf:Takacs_f_s, wf:Takacs_C_f, wf:takacs_solidsRatio .
+
+wf:takacs_solidsRatio a wf:Expression ;
+    rdfs:label "X_TSS / X_f"@en ;
+    wf:hasOperator wf:Division ;
+    wf:leftOperand wf:Takacs_X_TSS ;
+    wf:rightOperand wf:Takacs_X_f .
+
+## The same four totals a laboratory would report on a sample, over the one
+## symbol that says what a stream out of the settler is made of.
 wf:Takacs1991 wf:declaresSymbol wf:Takacs_COD, wf:Takacs_N_Kj, wf:Takacs_N_tot, wf:Takacs_bCOD .
 
 wf:Takacs_COD a wf:DerivedSymbol ;
     rdfs:label "COD"@en ;
-    obo:IAO_0000115 "COD is the derived symbol of the Takács settler family standing for the organic chemical oxygen demand of a layer's contents."@en ;
+    obo:IAO_0000115 "COD is the derived symbol of the Takács settler family standing for the organic chemical oxygen demand of a stream drawn from one control volume."@en ;
     wf:hasUnit wf:GM-COD-PER-M3 ;
     wf:aggregatesConservative wf:OrganicCOD ;
-    wf:aggregatesOver wf:Takacs_C .
+    wf:aggregatesOver wf:Takacs_C_out .
 
 wf:Takacs_N_Kj a wf:DerivedSymbol ;
     rdfs:label "N_Kj"@en ;
-    obo:IAO_0000115 "N_Kj is the derived symbol of the Takács settler family standing for the Kjeldahl nitrogen of a layer's contents."@en ;
+    obo:IAO_0000115 "N_Kj is the derived symbol of the Takács settler family standing for the Kjeldahl nitrogen of a stream drawn from one control volume."@en ;
     wf:hasUnit wf:GM-N-PER-M3 ;
     wf:aggregatesConservative wf:KjeldahlNitrogen ;
-    wf:aggregatesOver wf:Takacs_C .
+    wf:aggregatesOver wf:Takacs_C_out .
 
 wf:Takacs_N_tot a wf:DerivedSymbol ;
     rdfs:label "N_tot"@en ;
-    obo:IAO_0000115 "N_tot is the derived symbol of the Takács settler family standing for the total nitrogen of a layer's contents."@en ;
+    obo:IAO_0000115 "N_tot is the derived symbol of the Takács settler family standing for the total nitrogen of a stream drawn from one control volume."@en ;
     wf:hasUnit wf:GM-N-PER-M3 ;
     wf:aggregatesConservative wf:TotalNitrogen ;
-    wf:aggregatesOver wf:Takacs_C .
+    wf:aggregatesOver wf:Takacs_C_out .
 
 wf:Takacs_bCOD a wf:DerivedSymbol ;
     rdfs:label "bCOD"@en ;
-    obo:IAO_0000115 "bCOD is the derived symbol of the Takács settler family standing for the biodegradable chemical oxygen demand of a layer's contents."@en ;
+    obo:IAO_0000115 "bCOD is the derived symbol of the Takács settler family standing for the biodegradable chemical oxygen demand of a stream drawn from one control volume."@en ;
     wf:hasUnit wf:GM-COD-PER-M3 ;
     wf:aggregatesConservative wf:BiodegradableCOD ;
-    wf:aggregatesOver wf:Takacs_C .
+    wf:aggregatesOver wf:Takacs_C_out .

@@ -651,11 +651,11 @@ wf:bsm1_r5_kLa a wf:ModelVariable ; rdfs:label "kLa (reactor 5)"@en ;
     wf:declaredAs wf:TFT_kLa .
 
 ## The settler. Ten layers, numbered from the surface down, with the feed
-## entering the fifth; the state symbol is generic in the transported
-## component, so one balance per region covers every component the feed
-## carries. A settler has an outlet at each end of its axis, so neither can
-## rely on the convention that an outlet exposes the last volume: each names
-## the layer it draws from.
+## entering the fifth. It carries two states per layer — the suspension in
+## total, and each dissolved component on its own — and its outlets report what
+## a stream drawn from a layer is made of. A settler has an outlet at each end
+## of its axis, so neither can rely on the convention that an outlet exposes the
+## last volume: each names the layer it draws from.
 wf:bsm1_settler_model a wf:MathematicalModel ;
     rdfs:label "Takács settler model, 10 layers"@en ;
     wf:conformsTo wf:Takacs1991 ;
@@ -668,7 +668,7 @@ wf:bsm1_settler_model a wf:MathematicalModel ;
     wf:hasModelPort wf:bsm1_settler_mIn, wf:bsm1_settler_mOutOverflow,
                     wf:bsm1_settler_mOutUnderflow ;
     wf:hasModelVariable wf:bsm1_settler_Qf, wf:bsm1_settler_Cf, wf:bsm1_settler_C,
-                        wf:bsm1_settler_Qe, wf:bsm1_settler_Qu,
+                        wf:bsm1_settler_C_out, wf:bsm1_settler_Qe, wf:bsm1_settler_Qu,
                         wf:bsm1_settler_X_TSS, wf:bsm1_settler_COD,
                         wf:bsm1_settler_N_Kj, wf:bsm1_settler_N_tot,
                         wf:bsm1_settler_bCOD .
@@ -677,10 +677,10 @@ wf:bsm1_settler_mIn a wf:ModelInletPort ; rdfs:label "Settler model inlet"@en ;
     wf:portVariable wf:bsm1_settler_Qf, wf:bsm1_settler_Cf .
 wf:bsm1_settler_mOutOverflow a wf:ModelOutletPort ; rdfs:label "Weir model outlet"@en ;
     wf:drawsFromCellRegion wf:FirstCell ;
-    wf:portVariable wf:bsm1_settler_Qe, wf:bsm1_settler_C .
+    wf:portVariable wf:bsm1_settler_Qe, wf:bsm1_settler_C_out .
 wf:bsm1_settler_mOutUnderflow a wf:ModelOutletPort ; rdfs:label "Underflow model outlet"@en ;
     wf:drawsFromCellRegion wf:LastCell ;
-    wf:portVariable wf:bsm1_settler_Qu, wf:bsm1_settler_C .
+    wf:portVariable wf:bsm1_settler_Qu, wf:bsm1_settler_C_out .
 
 wf:bsm1_settler_Qf a wf:ModelVariable ; rdfs:label "Q_f of the settler"@en ;
     wf:declaredAs wf:Takacs_Q_f .
@@ -688,14 +688,16 @@ wf:bsm1_settler_Cf a wf:ModelVariable ; rdfs:label "C_f of the settler"@en ;
     wf:declaredAs wf:Takacs_C_f .
 wf:bsm1_settler_C a wf:ModelVariable ; rdfs:label "C of the settler"@en ;
     wf:declaredAs wf:Takacs_C .
+wf:bsm1_settler_C_out a wf:ModelVariable ; rdfs:label "C_out of the settler"@en ;
+    wf:declaredAs wf:Takacs_C_out .
 wf:bsm1_settler_Qe a wf:ModelVariable ; rdfs:label "Q_e of the settler"@en ;
     wf:declaredAs wf:Takacs_Q_e .
 wf:bsm1_settler_Qu a wf:ModelVariable ; rdfs:label "Q_u of the settler"@en ;
     wf:declaredAs wf:Takacs_Q_u .
 
 ## What a laboratory would report on a sample drawn from a layer. Each is a
-## total over the layer's contents, so which layer is a coordinate on whatever
-## reads it rather than five more variables.
+## total over what a stream out of that layer carries, so which layer is a
+## coordinate on whatever reads it rather than five more variables.
 wf:bsm1_settler_X_TSS a wf:ModelVariable ; rdfs:label "X_TSS of the settler"@en ;
     wf:declaredAs wf:Takacs_X_TSS .
 wf:bsm1_settler_COD a wf:ModelVariable ; rdfs:label "COD of the settler"@en ;

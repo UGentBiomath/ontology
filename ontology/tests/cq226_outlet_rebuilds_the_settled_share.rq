@@ -1,0 +1,13 @@
+# cq: "Where does what an outlet carries of a settling component come from?"
+# expect: ask true
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# From the feed, scaled by where the volume stands against the feed's solids —
+# not from the volume, which holds one suspension and cannot say what it is made
+# of. The scaling is the whole content of the rule: the same three symbols
+# multiplied without X_f would hand every layer the feed's concentrations
+# outright, and the settler would thicken nothing.
+ASK {
+  wf:Takacs_C_out wf:definedBy/wf:hasPart ?term .
+  ?term wf:hasOperator wf:Multiplication ;
+        wf:hasPart wf:Takacs_f_s, wf:Takacs_C_f, wf:Takacs_X_TSS, wf:Takacs_X_f .
+}

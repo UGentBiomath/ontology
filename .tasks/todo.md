@@ -326,3 +326,16 @@ _(to be filled as phases complete)_
 - [x] `pipeline.protocol` runs a chain, recording each leg before the next is extracted
 - [x] `scripts/bsm1_protocol.py`: the open-loop protocol scored against the ring test
 - [x] CQs, each mutation-verified; both gates green
+
+## Takács as a total-solids model (w33)
+
+- [x] `wf:lumpedByCoefficient` in `core/model.ttl` — a state symbol names the
+      coefficient whose non-zero value marks a component it carries no state for
+- [x] extract/build: a generic symbol's range narrows to what it does not lump;
+      the lumped components stand at zero
+- [x] Takács family: `X_TSS` becomes the suspension state, `C` the dissolved
+      one, `C_out` the outlet composition; solids and dissolved balances split
+- [x] BSM1 plant: settler outlets expose `C_out`; initial state becomes the
+      published solids profile plus reactor 5's solubles
+- [x] CQs: restate `cq177`/`cq202`, add three for the new shape
+- [x] `./validate.sh`, `./test-cqs.sh`, dry open loop 7/23 → 22/23

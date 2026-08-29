@@ -667,6 +667,21 @@ differ from it by up to 6% at identical flows.
   legs untouched; the ring-test reader had been ignoring the `sensors` column, which is harmless
   while only the open loop runs and ambiguous the moment a closed-loop metric appears twice.
 
+- [Why the plant over-nitrifies](w33-why-the-plant-over-nitrifies.md) — **answered, and the open
+  loop is at 79 of 99, from 41**. A numpy transcription of `asm1.c` and `settler1dv4.c` that
+  reproduces the published steady state scores 22/23 where ours scored 7/23, and differencing the
+  two right-hand sides on recorded states put the whole disagreement in one rule: BSM1's settler
+  rebuilds every particulate at its outlets from the feed's composition scaled by the layer's
+  share of the feed's solids, while ours reported what the layer held. Not a defect on either
+  side — BSM1's settler conserves only total solids and cannot carry composition into the
+  blanket; ours conserved every component and did, and under the diurnal cycle a 0.1% bias in a
+  return stream carrying four times the influent flow integrates over a nine-day sludge age. The
+  module is now the total-solids model it is named after: `X_TSS` is the suspension state, `C`
+  stands for what is in solution, and an outlet's composition is derived. 195 states become 145.
+  `wf:lumpedByCoefficient` is the one new predicate — a state symbol names the coefficient whose
+  non-zero value marks a component it carries no state for — and the numbers it does not fix are
+  [[w34-sludge-production-reads-the-windows-ends]]'s three, which carry every remaining miss.
+
 ## Not yet specified
 
 - **Violation counts and durations.** Tier 4, reported and never gated. These are

@@ -123,9 +123,13 @@ wf:termWeight
 ## ---------------------------------------------------------------------------
 ## 2. The statistic
 ##
-## Eight, enumerated. Each says what it does to its integrand's unit, as a power
+## Ten, enumerated. Each says what it does to its integrand's unit, as a power
 ## of that unit and a power of time, which is what lets a dimensional check
 ## carry through the aggregation instead of stopping at the tree.
+##
+## A statistic reduces a window to one number; it does not have to read every
+## sample of it to do so. A maximum reads one, a sample-to-sample change reads
+## consecutive pairs, and the two changes below read the window's ends.
 ## ---------------------------------------------------------------------------
 
 wf:AggregationStatistic
@@ -190,9 +194,22 @@ wf:MaximumSampleChange a wf:AggregationStatistic ;
     obo:IAO_0000115 "Maximum sample-to-sample change is the aggregation statistic returning the largest absolute difference between consecutive samples of an interval."@en ;
     rdfs:comment "Not a rate: the samples are a fixed interval apart, so what it returns is in the signal's own unit and how far apart they are is the occasion's statement."@en .
 
+wf:WindowChange a wf:AggregationStatistic ;
+    rdfs:label "window change"@en ;
+    wf:statisticValueExponent 1 ; wf:statisticTimeExponent 0 ;
+    obo:IAO_0000115 "Window change is the aggregation statistic returning the value a signal takes at the last sample of an interval less the value it takes at the first."@en ;
+    rdfs:comment "A stock's change over a window, in the stock's own unit."@en .
+
+wf:MeanRateOfChange a wf:AggregationStatistic ;
+    rdfs:label "mean rate of change"@en ;
+    wf:statisticValueExponent 1 ; wf:statisticTimeExponent -1 ;
+    obo:IAO_0000115 "Mean rate of change is the aggregation statistic returning a signal's change across an interval divided by the length of that interval."@en ;
+    rdfs:comment "The same change as wf:WindowChange, per unit time, which is the rate a stock would have had to change at steadily to arrive where it did."@en .
+
 [] a owl:AllDifferent ; owl:distinctMembers
    ( wf:TimeAverage wf:WeightedTimeAverage wf:TimeIntegral wf:WindowMaximum
-     wf:StandardDeviation wf:Variance wf:Percentile95 wf:MaximumSampleChange ) .
+     wf:StandardDeviation wf:Variance wf:Percentile95 wf:MaximumSampleChange
+     wf:WindowChange wf:MeanRateOfChange ) .
 
 ## An aggregation is over a sampled series read under a stated rule, never over
 ## a continuous trajectory: what a signal is worth between two samples decides

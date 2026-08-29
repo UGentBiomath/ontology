@@ -1,0 +1,12 @@
+# cq: "Do the two window-change statistics differ in the unit they return?"
+# expect: ask true
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# The same difference between the window's ends, read as a mass and as a rate.
+# A statistic states what it does to time as an exponent, so a stock and the
+# rate it changes at cannot be summed into one another by accident.
+ASK {
+  wf:WindowChange wf:statisticTimeExponent 0 .
+  wf:MeanRateOfChange wf:statisticTimeExponent -1 .
+  wf:WindowChange wf:statisticValueExponent ?e .
+  wf:MeanRateOfChange wf:statisticValueExponent ?e .
+}

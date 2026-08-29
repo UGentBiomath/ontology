@@ -204,6 +204,9 @@ wf:oci_sludgeWeight a qudt:QuantityValue ; rdfs:label "5 kW⋅h/kg SS"@en ;
 wf:oci_carbonWeight a qudt:QuantityValue ; rdfs:label "3 kW⋅h/kg COD"@en ;
     wf:numericValue 3.0 ; wf:hasUnit wf:KiloW-HR-PER-KiloGM-COD .
 
+wf:pi_one a qudt:QuantityValue ; rdfs:label "1"@en ;
+    wf:numericValue 1.0 ; wf:hasUnit wf:UNITLESS .
+
 wf:pi_minusOne a qudt:QuantityValue ; rdfs:label "-1"@en ;
     wf:numericValue -1.0 ; wf:hasUnit wf:UNITLESS .
 
@@ -450,9 +453,9 @@ wf:InfluentQualityIndex a wf:PerformanceIndex ;
 ## ---------------------------------------------------------------------------
 ## 5. Sludge and energy
 ##
-## Three of these are read once per aerated tank rather than once per plant. The
-## index says so by nothing: a plant binds it as many times as it has tanks, and
-## what the statistic aggregates is the sum of those bindings.
+## Several of these are read once per vessel rather than once per plant. The
+## index says so by nothing: a plant binds it as many times as it has vessels,
+## and what the statistic aggregates is the sum of those bindings.
 ## ---------------------------------------------------------------------------
 
 wf:pi_solidsLoad a wf:Expression ;
@@ -460,13 +463,64 @@ wf:pi_solidsLoad a wf:Expression ;
     wf:hasOperator wf:Multiplication ;
     wf:operand wf:pi_C_TSS, wf:pi_Q .
 
-wf:SludgeProductionForDisposal a wf:PerformanceIndex ;
-    rdfs:label "Sludge production for disposal"@en ;
-    obo:IAO_0000115 "Sludge production for disposal is the performance index whose value is the time average of the solids a plant wastes over an evaluation window."@en ;
+wf:pi_solidsHeld a wf:Expression ;
+    rdfs:label "C_TSS * V"@en ;
+    wf:hasOperator wf:Multiplication ;
+    wf:operand wf:pi_C_TSS, wf:pi_V .
+
+wf:WastedSolidsRate a wf:PerformanceIndex ;
+    rdfs:label "Wasted solids rate"@en ;
+    obo:IAO_0000115 "Wasted solids rate is the performance index whose value is the time average of the solids a plant draws off for disposal over an evaluation window."@en ;
     wf:declaresSymbol wf:pi_C_TSS, wf:pi_Q ;
     wf:hasIntegrand wf:pi_solidsLoad ;
     wf:hasStatistic wf:TimeAverage ;
     wf:hasUnit wf:KiloGM-TSS-PER-DAY .
+
+wf:WastedSolidsMass a wf:PerformanceIndex ;
+    rdfs:label "Wasted solids mass"@en ;
+    obo:IAO_0000115 "Wasted solids mass is the performance index whose value is the mass of solids a plant draws off for disposal over the whole of an evaluation window."@en ;
+    wf:declaresSymbol wf:pi_C_TSS, wf:pi_Q ;
+    wf:hasIntegrand wf:pi_solidsLoad ;
+    wf:hasStatistic wf:TimeIntegral ;
+    wf:hasUnit wf:KiloGM-TSS .
+
+wf:SolidsInventoryChange a wf:PerformanceIndex ;
+    rdfs:label "Solids inventory change"@en ;
+    obo:IAO_0000115 "Solids inventory change is the performance index whose value is the mass of solids a plant holds at the end of an evaluation window less the mass it held at the start."@en ;
+    wf:declaresSymbol wf:pi_C_TSS, wf:pi_V ;
+    wf:hasIntegrand wf:pi_solidsHeld ;
+    wf:hasStatistic wf:WindowChange ;
+    wf:hasUnit wf:KiloGM-TSS ;
+    rdfs:comment "Bound once per volume the plant holds solids in, so what the statistic reads is the sum over the whole inventory."@en .
+
+wf:SolidsInventoryChangeRate a wf:PerformanceIndex ;
+    rdfs:label "Solids inventory change rate"@en ;
+    obo:IAO_0000115 "Solids inventory change rate is the performance index whose value is the change in the mass of solids a plant holds across an evaluation window divided by the length of that window."@en ;
+    wf:declaresSymbol wf:pi_C_TSS, wf:pi_V ;
+    wf:hasIntegrand wf:pi_solidsHeld ;
+    wf:hasStatistic wf:MeanRateOfChange ;
+    wf:hasUnit wf:KiloGM-TSS-PER-DAY .
+
+## Solids leave a plant by two routes, and a plant that ends a window holding
+## less than it started has produced that difference too. A production is
+## therefore a balance over the window, not an average across it: the wasted
+## load and the change in the stock, in the same unit.
+
+wf:SludgeProductionForDisposal a wf:CompositeIndex ;
+    rdfs:label "Sludge production for disposal"@en ;
+    obo:IAO_0000115 "Sludge production for disposal is the composite index whose value is the rate at which a plant wastes solids plus the rate at which its own solids inventory falls over an evaluation window."@en ;
+    wf:hasTerm
+        [ a wf:IndexTerm ; wf:termIndex wf:WastedSolidsRate ; wf:termWeight wf:pi_one ] ,
+        [ a wf:IndexTerm ; wf:termIndex wf:SolidsInventoryChangeRate ; wf:termWeight wf:pi_one ] ;
+    wf:hasUnit wf:KiloGM-TSS-PER-DAY .
+
+wf:SolidsDisposedOf a wf:CompositeIndex ;
+    rdfs:label "Solids disposed of"@en ;
+    obo:IAO_0000115 "Solids disposed of is the composite index whose value is the mass of solids a plant wastes over the whole of an evaluation window plus the change in the mass it holds across that window."@en ;
+    wf:hasTerm
+        [ a wf:IndexTerm ; wf:termIndex wf:WastedSolidsMass ; wf:termWeight wf:pi_one ] ,
+        [ a wf:IndexTerm ; wf:termIndex wf:SolidsInventoryChange ; wf:termWeight wf:pi_one ] ;
+    wf:hasUnit wf:KiloGM-TSS .
 
 wf:SludgeProductionInEffluent a wf:PerformanceIndex ;
     rdfs:label "Sludge production in the effluent"@en ;
@@ -476,22 +530,13 @@ wf:SludgeProductionInEffluent a wf:PerformanceIndex ;
     wf:hasStatistic wf:TimeAverage ;
     wf:hasUnit wf:KiloGM-TSS-PER-DAY .
 
-wf:SludgeProductionTotal a wf:PerformanceIndex ;
+wf:SludgeProductionTotal a wf:CompositeIndex ;
     rdfs:label "Total sludge production"@en ;
-    obo:IAO_0000115 "Total sludge production is the performance index whose value is the time average of the solids a plant loses by every route over an evaluation window."@en ;
-    wf:declaresSymbol wf:pi_C_TSS, wf:pi_Q ;
-    wf:hasIntegrand wf:pi_solidsLoad ;
-    wf:hasStatistic wf:TimeAverage ;
-    wf:hasUnit wf:KiloGM-TSS-PER-DAY ;
-    rdfs:comment "The same recipe as the two above, bound once per route a plant loses solids by."@en .
-
-wf:SolidsDisposedOf a wf:PerformanceIndex ;
-    rdfs:label "Solids disposed of"@en ;
-    obo:IAO_0000115 "Solids disposed of is the performance index whose value is the mass of solids a plant wastes over the whole of an evaluation window."@en ;
-    wf:declaresSymbol wf:pi_C_TSS, wf:pi_Q ;
-    wf:hasIntegrand wf:pi_solidsLoad ;
-    wf:hasStatistic wf:TimeIntegral ;
-    wf:hasUnit wf:KiloGM-TSS .
+    obo:IAO_0000115 "Total sludge production is the composite index whose value is a plant's sludge production for disposal plus the solids it loses over its weir."@en ;
+    wf:hasTerm
+        [ a wf:IndexTerm ; wf:termIndex wf:SludgeProductionForDisposal ; wf:termWeight wf:pi_one ] ,
+        [ a wf:IndexTerm ; wf:termIndex wf:SludgeProductionInEffluent ; wf:termWeight wf:pi_one ] ;
+    wf:hasUnit wf:KiloGM-TSS-PER-DAY .
 
 wf:pi_aerationDemand a wf:Expression ;
     rdfs:label "aeration factor * V * kLa"@en ;

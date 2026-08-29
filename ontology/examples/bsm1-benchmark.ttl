@@ -472,7 +472,7 @@ wf:bsm1_dryOpenLoopConfiguration a wf:RunConfiguration ;
                     wf:InfluentQualityIndex, wf:AerationEnergy, wf:PumpingEnergy,
                     wf:MixingEnergy, wf:ExternalCarbonAddition, wf:SludgeProductionForDisposal,
                     wf:SolidsDisposedOf, wf:SludgeProductionInEffluent,
-                    wf:SludgeProductionTotal, wf:OperationalCostIndex ;
+                    wf:SludgeProductionTotal, wf:SolidsInventoryChange, wf:OperationalCostIndex ;
     wf:solver wf:bdf ;
     wf:relativeTolerance 1e-8 ;
     wf:absoluteTolerance 1e-10 .
@@ -500,7 +500,7 @@ wf:bsm1_dryClosedLoopConfiguration a wf:RunConfiguration ;
                     wf:InfluentQualityIndex, wf:AerationEnergy, wf:PumpingEnergy,
                     wf:MixingEnergy, wf:ExternalCarbonAddition, wf:SludgeProductionForDisposal,
                     wf:SolidsDisposedOf, wf:SludgeProductionInEffluent,
-                    wf:SludgeProductionTotal, wf:OperationalCostIndex, wf:MeanError_COD,
+                    wf:SludgeProductionTotal, wf:SolidsInventoryChange, wf:OperationalCostIndex, wf:MeanError_COD,
                     wf:MeanAbsoluteError_COD, wf:IntegralAbsoluteError_COD,
                     wf:MaximumError_COD, wf:ErrorStandardDeviation_COD, wf:MeanError_N,
                     wf:MeanAbsoluteError_N, wf:IntegralAbsoluteError_N, wf:MaximumError_N,
@@ -538,7 +538,7 @@ wf:bsm1_rainOpenLoopConfiguration a wf:RunConfiguration ;
                     wf:InfluentQualityIndex, wf:AerationEnergy, wf:PumpingEnergy,
                     wf:MixingEnergy, wf:ExternalCarbonAddition, wf:SludgeProductionForDisposal,
                     wf:SolidsDisposedOf, wf:SludgeProductionInEffluent,
-                    wf:SludgeProductionTotal, wf:OperationalCostIndex ;
+                    wf:SludgeProductionTotal, wf:SolidsInventoryChange, wf:OperationalCostIndex ;
     wf:solver wf:bdf ;
     wf:relativeTolerance 1e-8 ;
     wf:absoluteTolerance 1e-10 .
@@ -566,7 +566,7 @@ wf:bsm1_rainClosedLoopConfiguration a wf:RunConfiguration ;
                     wf:InfluentQualityIndex, wf:AerationEnergy, wf:PumpingEnergy,
                     wf:MixingEnergy, wf:ExternalCarbonAddition, wf:SludgeProductionForDisposal,
                     wf:SolidsDisposedOf, wf:SludgeProductionInEffluent,
-                    wf:SludgeProductionTotal, wf:OperationalCostIndex, wf:MeanError_COD,
+                    wf:SludgeProductionTotal, wf:SolidsInventoryChange, wf:OperationalCostIndex, wf:MeanError_COD,
                     wf:MeanAbsoluteError_COD, wf:IntegralAbsoluteError_COD,
                     wf:MaximumError_COD, wf:ErrorStandardDeviation_COD, wf:MeanError_N,
                     wf:MeanAbsoluteError_N, wf:IntegralAbsoluteError_N, wf:MaximumError_N,
@@ -604,7 +604,7 @@ wf:bsm1_stormOpenLoopConfiguration a wf:RunConfiguration ;
                     wf:InfluentQualityIndex, wf:AerationEnergy, wf:PumpingEnergy,
                     wf:MixingEnergy, wf:ExternalCarbonAddition, wf:SludgeProductionForDisposal,
                     wf:SolidsDisposedOf, wf:SludgeProductionInEffluent,
-                    wf:SludgeProductionTotal, wf:OperationalCostIndex ;
+                    wf:SludgeProductionTotal, wf:SolidsInventoryChange, wf:OperationalCostIndex ;
     wf:solver wf:bdf ;
     wf:relativeTolerance 1e-8 ;
     wf:absoluteTolerance 1e-10 .
@@ -632,7 +632,7 @@ wf:bsm1_stormClosedLoopConfiguration a wf:RunConfiguration ;
                     wf:InfluentQualityIndex, wf:AerationEnergy, wf:PumpingEnergy,
                     wf:MixingEnergy, wf:ExternalCarbonAddition, wf:SludgeProductionForDisposal,
                     wf:SolidsDisposedOf, wf:SludgeProductionInEffluent,
-                    wf:SludgeProductionTotal, wf:OperationalCostIndex, wf:MeanError_COD,
+                    wf:SludgeProductionTotal, wf:SolidsInventoryChange, wf:OperationalCostIndex, wf:MeanError_COD,
                     wf:MeanAbsoluteError_COD, wf:IntegralAbsoluteError_COD,
                     wf:MaximumError_COD, wf:ErrorStandardDeviation_COD, wf:MeanError_N,
                     wf:MeanAbsoluteError_N, wf:IntegralAbsoluteError_N, wf:MaximumError_N,
@@ -934,17 +934,17 @@ wf:bsm1_externalCarbon a wf:IndexBinding ;
                         [ wf:bindsSymbol wf:pi_COD_carbon ; wf:boundTo wf:bsm1_carbonStrength ] .
 
 ## Solids. The two routes solids leave by are the same recipe read in two
-## places; the total is that recipe bound to both at once.
-wf:bsm1_sludgeToDisposal a wf:IndexBinding ;
+## places, and the total is their sum.
+wf:bsm1_wastedSolidsRate a wf:IndexBinding ;
     rdfs:label "Solids wasted"@en ;
-    wf:bindsIndex wf:SludgeProductionForDisposal ;
+    wf:bindsIndex wf:WastedSolidsRate ;
     wf:bindsInModel wf:bsm1_openLoop_model, wf:bsm1_closedLoop_model ;
     wf:hasSymbolBinding [ wf:bindsSymbol wf:pi_C_TSS ; wf:boundTo wf:bsm1_underflowSplitter_X_TSS_b ] ,
                         [ wf:bindsSymbol wf:pi_Q ; wf:boundTo wf:bsm1_underflowSplitter_Qwastage ] .
 
-wf:bsm1_solidsDisposedOf a wf:IndexBinding ;
+wf:bsm1_wastedSolidsMass a wf:IndexBinding ;
     rdfs:label "Solids wasted, accumulated"@en ;
-    wf:bindsIndex wf:SolidsDisposedOf ;
+    wf:bindsIndex wf:WastedSolidsMass ;
     wf:bindsInModel wf:bsm1_openLoop_model, wf:bsm1_closedLoop_model ;
     wf:hasSymbolBinding [ wf:bindsSymbol wf:pi_C_TSS ; wf:boundTo wf:bsm1_underflowSplitter_X_TSS_b ] ,
                         [ wf:bindsSymbol wf:pi_Q ; wf:boundTo wf:bsm1_underflowSplitter_Qwastage ] .
@@ -956,19 +956,264 @@ wf:bsm1_sludgeInEffluent a wf:IndexBinding ;
     wf:hasSymbolBinding [ wf:bindsSymbol wf:pi_C_TSS ; wf:boundTo wf:bsm1_settler_X_TSS ; wf:forCellOrdinal 1 ] ,
                         [ wf:bindsSymbol wf:pi_Q ; wf:boundTo wf:bsm1_settler_Qe ] .
 
-wf:bsm1_sludgeTotal_wastage a wf:IndexBinding ;
-    rdfs:label "Total sludge production, the wasted half"@en ;
-    wf:bindsIndex wf:SludgeProductionTotal ;
-    wf:bindsInModel wf:bsm1_openLoop_model, wf:bsm1_closedLoop_model ;
-    wf:hasSymbolBinding [ wf:bindsSymbol wf:pi_C_TSS ; wf:boundTo wf:bsm1_underflowSplitter_X_TSS_b ] ,
-                        [ wf:bindsSymbol wf:pi_Q ; wf:boundTo wf:bsm1_underflowSplitter_Qwastage ] .
+## The inventory. Fifteen volumes hold solids at this plant — five reactors and
+## the settler's ten layers — and each is read twice, once for the mass held and
+## once for the rate it changes at. The pair of readings on one volume is the
+## same pair of variables, so both indices name the same two symbol bindings.
+wf:bsm1_held_r1_X_TSS a wf:SymbolBinding ;
+    wf:bindsSymbol wf:pi_C_TSS ; wf:boundTo wf:bsm1_r1_X_TSS .
+wf:bsm1_held_r1_V a wf:SymbolBinding ;
+    wf:bindsSymbol wf:pi_V ; wf:boundTo wf:bsm1_r1_V .
 
-wf:bsm1_sludgeTotal_effluent a wf:IndexBinding ;
-    rdfs:label "Total sludge production, the half over the weir"@en ;
-    wf:bindsIndex wf:SludgeProductionTotal ;
+wf:bsm1_inventory_r1 a wf:IndexBinding ;
+    rdfs:label "Solids held in reactor 1"@en ;
+    wf:bindsIndex wf:SolidsInventoryChange ;
     wf:bindsInModel wf:bsm1_openLoop_model, wf:bsm1_closedLoop_model ;
-    wf:hasSymbolBinding [ wf:bindsSymbol wf:pi_C_TSS ; wf:boundTo wf:bsm1_settler_X_TSS ; wf:forCellOrdinal 1 ] ,
-                        [ wf:bindsSymbol wf:pi_Q ; wf:boundTo wf:bsm1_settler_Qe ] .
+    wf:hasSymbolBinding wf:bsm1_held_r1_X_TSS, wf:bsm1_held_r1_V .
+
+wf:bsm1_inventoryRate_r1 a wf:IndexBinding ;
+    rdfs:label "Rate the solids held in reactor 1 change at"@en ;
+    wf:bindsIndex wf:SolidsInventoryChangeRate ;
+    wf:bindsInModel wf:bsm1_openLoop_model, wf:bsm1_closedLoop_model ;
+    wf:hasSymbolBinding wf:bsm1_held_r1_X_TSS, wf:bsm1_held_r1_V .
+
+wf:bsm1_held_r2_X_TSS a wf:SymbolBinding ;
+    wf:bindsSymbol wf:pi_C_TSS ; wf:boundTo wf:bsm1_r2_X_TSS .
+wf:bsm1_held_r2_V a wf:SymbolBinding ;
+    wf:bindsSymbol wf:pi_V ; wf:boundTo wf:bsm1_r2_V .
+
+wf:bsm1_inventory_r2 a wf:IndexBinding ;
+    rdfs:label "Solids held in reactor 2"@en ;
+    wf:bindsIndex wf:SolidsInventoryChange ;
+    wf:bindsInModel wf:bsm1_openLoop_model, wf:bsm1_closedLoop_model ;
+    wf:hasSymbolBinding wf:bsm1_held_r2_X_TSS, wf:bsm1_held_r2_V .
+
+wf:bsm1_inventoryRate_r2 a wf:IndexBinding ;
+    rdfs:label "Rate the solids held in reactor 2 change at"@en ;
+    wf:bindsIndex wf:SolidsInventoryChangeRate ;
+    wf:bindsInModel wf:bsm1_openLoop_model, wf:bsm1_closedLoop_model ;
+    wf:hasSymbolBinding wf:bsm1_held_r2_X_TSS, wf:bsm1_held_r2_V .
+
+wf:bsm1_held_r3_X_TSS a wf:SymbolBinding ;
+    wf:bindsSymbol wf:pi_C_TSS ; wf:boundTo wf:bsm1_r3_X_TSS .
+wf:bsm1_held_r3_V a wf:SymbolBinding ;
+    wf:bindsSymbol wf:pi_V ; wf:boundTo wf:bsm1_r3_V .
+
+wf:bsm1_inventory_r3 a wf:IndexBinding ;
+    rdfs:label "Solids held in reactor 3"@en ;
+    wf:bindsIndex wf:SolidsInventoryChange ;
+    wf:bindsInModel wf:bsm1_openLoop_model, wf:bsm1_closedLoop_model ;
+    wf:hasSymbolBinding wf:bsm1_held_r3_X_TSS, wf:bsm1_held_r3_V .
+
+wf:bsm1_inventoryRate_r3 a wf:IndexBinding ;
+    rdfs:label "Rate the solids held in reactor 3 change at"@en ;
+    wf:bindsIndex wf:SolidsInventoryChangeRate ;
+    wf:bindsInModel wf:bsm1_openLoop_model, wf:bsm1_closedLoop_model ;
+    wf:hasSymbolBinding wf:bsm1_held_r3_X_TSS, wf:bsm1_held_r3_V .
+
+wf:bsm1_held_r4_X_TSS a wf:SymbolBinding ;
+    wf:bindsSymbol wf:pi_C_TSS ; wf:boundTo wf:bsm1_r4_X_TSS .
+wf:bsm1_held_r4_V a wf:SymbolBinding ;
+    wf:bindsSymbol wf:pi_V ; wf:boundTo wf:bsm1_r4_V .
+
+wf:bsm1_inventory_r4 a wf:IndexBinding ;
+    rdfs:label "Solids held in reactor 4"@en ;
+    wf:bindsIndex wf:SolidsInventoryChange ;
+    wf:bindsInModel wf:bsm1_openLoop_model, wf:bsm1_closedLoop_model ;
+    wf:hasSymbolBinding wf:bsm1_held_r4_X_TSS, wf:bsm1_held_r4_V .
+
+wf:bsm1_inventoryRate_r4 a wf:IndexBinding ;
+    rdfs:label "Rate the solids held in reactor 4 change at"@en ;
+    wf:bindsIndex wf:SolidsInventoryChangeRate ;
+    wf:bindsInModel wf:bsm1_openLoop_model, wf:bsm1_closedLoop_model ;
+    wf:hasSymbolBinding wf:bsm1_held_r4_X_TSS, wf:bsm1_held_r4_V .
+
+wf:bsm1_held_r5_X_TSS a wf:SymbolBinding ;
+    wf:bindsSymbol wf:pi_C_TSS ; wf:boundTo wf:bsm1_r5_X_TSS .
+wf:bsm1_held_r5_V a wf:SymbolBinding ;
+    wf:bindsSymbol wf:pi_V ; wf:boundTo wf:bsm1_r5_V .
+
+wf:bsm1_inventory_r5 a wf:IndexBinding ;
+    rdfs:label "Solids held in reactor 5"@en ;
+    wf:bindsIndex wf:SolidsInventoryChange ;
+    wf:bindsInModel wf:bsm1_openLoop_model, wf:bsm1_closedLoop_model ;
+    wf:hasSymbolBinding wf:bsm1_held_r5_X_TSS, wf:bsm1_held_r5_V .
+
+wf:bsm1_inventoryRate_r5 a wf:IndexBinding ;
+    rdfs:label "Rate the solids held in reactor 5 change at"@en ;
+    wf:bindsIndex wf:SolidsInventoryChangeRate ;
+    wf:bindsInModel wf:bsm1_openLoop_model, wf:bsm1_closedLoop_model ;
+    wf:hasSymbolBinding wf:bsm1_held_r5_X_TSS, wf:bsm1_held_r5_V .
+
+wf:bsm1_held_layer1_X_TSS a wf:SymbolBinding ;
+    wf:bindsSymbol wf:pi_C_TSS ; wf:boundTo wf:bsm1_settler_X_TSS ; wf:forCellOrdinal 1 .
+wf:bsm1_held_layer1_V a wf:SymbolBinding ;
+    wf:bindsSymbol wf:pi_V ; wf:boundTo wf:bsm1_settler_V .
+
+wf:bsm1_inventory_layer1 a wf:IndexBinding ;
+    rdfs:label "Solids held in settler layer 1"@en ;
+    wf:bindsIndex wf:SolidsInventoryChange ;
+    wf:bindsInModel wf:bsm1_openLoop_model, wf:bsm1_closedLoop_model ;
+    wf:hasSymbolBinding wf:bsm1_held_layer1_X_TSS, wf:bsm1_held_layer1_V .
+
+wf:bsm1_inventoryRate_layer1 a wf:IndexBinding ;
+    rdfs:label "Rate the solids held in settler layer 1 change at"@en ;
+    wf:bindsIndex wf:SolidsInventoryChangeRate ;
+    wf:bindsInModel wf:bsm1_openLoop_model, wf:bsm1_closedLoop_model ;
+    wf:hasSymbolBinding wf:bsm1_held_layer1_X_TSS, wf:bsm1_held_layer1_V .
+
+wf:bsm1_held_layer2_X_TSS a wf:SymbolBinding ;
+    wf:bindsSymbol wf:pi_C_TSS ; wf:boundTo wf:bsm1_settler_X_TSS ; wf:forCellOrdinal 2 .
+wf:bsm1_held_layer2_V a wf:SymbolBinding ;
+    wf:bindsSymbol wf:pi_V ; wf:boundTo wf:bsm1_settler_V .
+
+wf:bsm1_inventory_layer2 a wf:IndexBinding ;
+    rdfs:label "Solids held in settler layer 2"@en ;
+    wf:bindsIndex wf:SolidsInventoryChange ;
+    wf:bindsInModel wf:bsm1_openLoop_model, wf:bsm1_closedLoop_model ;
+    wf:hasSymbolBinding wf:bsm1_held_layer2_X_TSS, wf:bsm1_held_layer2_V .
+
+wf:bsm1_inventoryRate_layer2 a wf:IndexBinding ;
+    rdfs:label "Rate the solids held in settler layer 2 change at"@en ;
+    wf:bindsIndex wf:SolidsInventoryChangeRate ;
+    wf:bindsInModel wf:bsm1_openLoop_model, wf:bsm1_closedLoop_model ;
+    wf:hasSymbolBinding wf:bsm1_held_layer2_X_TSS, wf:bsm1_held_layer2_V .
+
+wf:bsm1_held_layer3_X_TSS a wf:SymbolBinding ;
+    wf:bindsSymbol wf:pi_C_TSS ; wf:boundTo wf:bsm1_settler_X_TSS ; wf:forCellOrdinal 3 .
+wf:bsm1_held_layer3_V a wf:SymbolBinding ;
+    wf:bindsSymbol wf:pi_V ; wf:boundTo wf:bsm1_settler_V .
+
+wf:bsm1_inventory_layer3 a wf:IndexBinding ;
+    rdfs:label "Solids held in settler layer 3"@en ;
+    wf:bindsIndex wf:SolidsInventoryChange ;
+    wf:bindsInModel wf:bsm1_openLoop_model, wf:bsm1_closedLoop_model ;
+    wf:hasSymbolBinding wf:bsm1_held_layer3_X_TSS, wf:bsm1_held_layer3_V .
+
+wf:bsm1_inventoryRate_layer3 a wf:IndexBinding ;
+    rdfs:label "Rate the solids held in settler layer 3 change at"@en ;
+    wf:bindsIndex wf:SolidsInventoryChangeRate ;
+    wf:bindsInModel wf:bsm1_openLoop_model, wf:bsm1_closedLoop_model ;
+    wf:hasSymbolBinding wf:bsm1_held_layer3_X_TSS, wf:bsm1_held_layer3_V .
+
+wf:bsm1_held_layer4_X_TSS a wf:SymbolBinding ;
+    wf:bindsSymbol wf:pi_C_TSS ; wf:boundTo wf:bsm1_settler_X_TSS ; wf:forCellOrdinal 4 .
+wf:bsm1_held_layer4_V a wf:SymbolBinding ;
+    wf:bindsSymbol wf:pi_V ; wf:boundTo wf:bsm1_settler_V .
+
+wf:bsm1_inventory_layer4 a wf:IndexBinding ;
+    rdfs:label "Solids held in settler layer 4"@en ;
+    wf:bindsIndex wf:SolidsInventoryChange ;
+    wf:bindsInModel wf:bsm1_openLoop_model, wf:bsm1_closedLoop_model ;
+    wf:hasSymbolBinding wf:bsm1_held_layer4_X_TSS, wf:bsm1_held_layer4_V .
+
+wf:bsm1_inventoryRate_layer4 a wf:IndexBinding ;
+    rdfs:label "Rate the solids held in settler layer 4 change at"@en ;
+    wf:bindsIndex wf:SolidsInventoryChangeRate ;
+    wf:bindsInModel wf:bsm1_openLoop_model, wf:bsm1_closedLoop_model ;
+    wf:hasSymbolBinding wf:bsm1_held_layer4_X_TSS, wf:bsm1_held_layer4_V .
+
+wf:bsm1_held_layer5_X_TSS a wf:SymbolBinding ;
+    wf:bindsSymbol wf:pi_C_TSS ; wf:boundTo wf:bsm1_settler_X_TSS ; wf:forCellOrdinal 5 .
+wf:bsm1_held_layer5_V a wf:SymbolBinding ;
+    wf:bindsSymbol wf:pi_V ; wf:boundTo wf:bsm1_settler_V .
+
+wf:bsm1_inventory_layer5 a wf:IndexBinding ;
+    rdfs:label "Solids held in settler layer 5"@en ;
+    wf:bindsIndex wf:SolidsInventoryChange ;
+    wf:bindsInModel wf:bsm1_openLoop_model, wf:bsm1_closedLoop_model ;
+    wf:hasSymbolBinding wf:bsm1_held_layer5_X_TSS, wf:bsm1_held_layer5_V .
+
+wf:bsm1_inventoryRate_layer5 a wf:IndexBinding ;
+    rdfs:label "Rate the solids held in settler layer 5 change at"@en ;
+    wf:bindsIndex wf:SolidsInventoryChangeRate ;
+    wf:bindsInModel wf:bsm1_openLoop_model, wf:bsm1_closedLoop_model ;
+    wf:hasSymbolBinding wf:bsm1_held_layer5_X_TSS, wf:bsm1_held_layer5_V .
+
+wf:bsm1_held_layer6_X_TSS a wf:SymbolBinding ;
+    wf:bindsSymbol wf:pi_C_TSS ; wf:boundTo wf:bsm1_settler_X_TSS ; wf:forCellOrdinal 6 .
+wf:bsm1_held_layer6_V a wf:SymbolBinding ;
+    wf:bindsSymbol wf:pi_V ; wf:boundTo wf:bsm1_settler_V .
+
+wf:bsm1_inventory_layer6 a wf:IndexBinding ;
+    rdfs:label "Solids held in settler layer 6"@en ;
+    wf:bindsIndex wf:SolidsInventoryChange ;
+    wf:bindsInModel wf:bsm1_openLoop_model, wf:bsm1_closedLoop_model ;
+    wf:hasSymbolBinding wf:bsm1_held_layer6_X_TSS, wf:bsm1_held_layer6_V .
+
+wf:bsm1_inventoryRate_layer6 a wf:IndexBinding ;
+    rdfs:label "Rate the solids held in settler layer 6 change at"@en ;
+    wf:bindsIndex wf:SolidsInventoryChangeRate ;
+    wf:bindsInModel wf:bsm1_openLoop_model, wf:bsm1_closedLoop_model ;
+    wf:hasSymbolBinding wf:bsm1_held_layer6_X_TSS, wf:bsm1_held_layer6_V .
+
+wf:bsm1_held_layer7_X_TSS a wf:SymbolBinding ;
+    wf:bindsSymbol wf:pi_C_TSS ; wf:boundTo wf:bsm1_settler_X_TSS ; wf:forCellOrdinal 7 .
+wf:bsm1_held_layer7_V a wf:SymbolBinding ;
+    wf:bindsSymbol wf:pi_V ; wf:boundTo wf:bsm1_settler_V .
+
+wf:bsm1_inventory_layer7 a wf:IndexBinding ;
+    rdfs:label "Solids held in settler layer 7"@en ;
+    wf:bindsIndex wf:SolidsInventoryChange ;
+    wf:bindsInModel wf:bsm1_openLoop_model, wf:bsm1_closedLoop_model ;
+    wf:hasSymbolBinding wf:bsm1_held_layer7_X_TSS, wf:bsm1_held_layer7_V .
+
+wf:bsm1_inventoryRate_layer7 a wf:IndexBinding ;
+    rdfs:label "Rate the solids held in settler layer 7 change at"@en ;
+    wf:bindsIndex wf:SolidsInventoryChangeRate ;
+    wf:bindsInModel wf:bsm1_openLoop_model, wf:bsm1_closedLoop_model ;
+    wf:hasSymbolBinding wf:bsm1_held_layer7_X_TSS, wf:bsm1_held_layer7_V .
+
+wf:bsm1_held_layer8_X_TSS a wf:SymbolBinding ;
+    wf:bindsSymbol wf:pi_C_TSS ; wf:boundTo wf:bsm1_settler_X_TSS ; wf:forCellOrdinal 8 .
+wf:bsm1_held_layer8_V a wf:SymbolBinding ;
+    wf:bindsSymbol wf:pi_V ; wf:boundTo wf:bsm1_settler_V .
+
+wf:bsm1_inventory_layer8 a wf:IndexBinding ;
+    rdfs:label "Solids held in settler layer 8"@en ;
+    wf:bindsIndex wf:SolidsInventoryChange ;
+    wf:bindsInModel wf:bsm1_openLoop_model, wf:bsm1_closedLoop_model ;
+    wf:hasSymbolBinding wf:bsm1_held_layer8_X_TSS, wf:bsm1_held_layer8_V .
+
+wf:bsm1_inventoryRate_layer8 a wf:IndexBinding ;
+    rdfs:label "Rate the solids held in settler layer 8 change at"@en ;
+    wf:bindsIndex wf:SolidsInventoryChangeRate ;
+    wf:bindsInModel wf:bsm1_openLoop_model, wf:bsm1_closedLoop_model ;
+    wf:hasSymbolBinding wf:bsm1_held_layer8_X_TSS, wf:bsm1_held_layer8_V .
+
+wf:bsm1_held_layer9_X_TSS a wf:SymbolBinding ;
+    wf:bindsSymbol wf:pi_C_TSS ; wf:boundTo wf:bsm1_settler_X_TSS ; wf:forCellOrdinal 9 .
+wf:bsm1_held_layer9_V a wf:SymbolBinding ;
+    wf:bindsSymbol wf:pi_V ; wf:boundTo wf:bsm1_settler_V .
+
+wf:bsm1_inventory_layer9 a wf:IndexBinding ;
+    rdfs:label "Solids held in settler layer 9"@en ;
+    wf:bindsIndex wf:SolidsInventoryChange ;
+    wf:bindsInModel wf:bsm1_openLoop_model, wf:bsm1_closedLoop_model ;
+    wf:hasSymbolBinding wf:bsm1_held_layer9_X_TSS, wf:bsm1_held_layer9_V .
+
+wf:bsm1_inventoryRate_layer9 a wf:IndexBinding ;
+    rdfs:label "Rate the solids held in settler layer 9 change at"@en ;
+    wf:bindsIndex wf:SolidsInventoryChangeRate ;
+    wf:bindsInModel wf:bsm1_openLoop_model, wf:bsm1_closedLoop_model ;
+    wf:hasSymbolBinding wf:bsm1_held_layer9_X_TSS, wf:bsm1_held_layer9_V .
+
+wf:bsm1_held_layer10_X_TSS a wf:SymbolBinding ;
+    wf:bindsSymbol wf:pi_C_TSS ; wf:boundTo wf:bsm1_settler_X_TSS ; wf:forCellOrdinal 10 .
+wf:bsm1_held_layer10_V a wf:SymbolBinding ;
+    wf:bindsSymbol wf:pi_V ; wf:boundTo wf:bsm1_settler_V .
+
+wf:bsm1_inventory_layer10 a wf:IndexBinding ;
+    rdfs:label "Solids held in settler layer 10"@en ;
+    wf:bindsIndex wf:SolidsInventoryChange ;
+    wf:bindsInModel wf:bsm1_openLoop_model, wf:bsm1_closedLoop_model ;
+    wf:hasSymbolBinding wf:bsm1_held_layer10_X_TSS, wf:bsm1_held_layer10_V .
+
+wf:bsm1_inventoryRate_layer10 a wf:IndexBinding ;
+    rdfs:label "Rate the solids held in settler layer 10 change at"@en ;
+    wf:bindsIndex wf:SolidsInventoryChangeRate ;
+    wf:bindsInModel wf:bsm1_openLoop_model, wf:bsm1_closedLoop_model ;
+    wf:hasSymbolBinding wf:bsm1_held_layer10_X_TSS, wf:bsm1_held_layer10_V .
 
 ## The two loops, and the two handles they hold. A controller's error is a
 ## variable of its own model, so an index over it reads the loop rather than the

@@ -1,0 +1,13 @@
+# cq: "Is a reactor entailed to bear its working volume, and a probe its precision?"
+# expect: rows == 2
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+PREFIX obo: <http://purl.obolibrary.org/obo/>
+# Neither triple is asserted. Both links are subproperties of BFO's bearer-of,
+# so a plant that states a volume or a precision has said the thing bears it.
+SELECT ?bearer ?quality WHERE {
+  VALUES ( ?bearer ?quality ) {
+    ( wf:bsm1_r1 wf:bsm1_r1_volume )
+    ( wf:bsm1_r5_oxygenProbe wf:bsm1_r5_oxygenProbe_precision )
+  }
+  ?bearer obo:BFO_0000196 ?quality .
+}

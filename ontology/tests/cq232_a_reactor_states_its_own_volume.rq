@@ -1,0 +1,12 @@
+# cq: "Where does a reactor's volume live — with the reactor, or with the model of it?"
+# expect: rows == 5
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+PREFIX obo: <http://purl.obolibrary.org/obo/>
+# With the reactor. A volume is a quality of the vessel, true of it whether or
+# not anyone models it, and the model parameter reaches it rather than
+# restating its number.
+SELECT ?reactor ?number WHERE {
+  ?reactor wf:hasWorkingVolume ?volume .
+  ?volume wf:hasMagnitude/wf:numericValue ?number .
+  ?variable wf:declaredAs wf:CSTR_V ; wf:representsQuantity ?volume .
+}

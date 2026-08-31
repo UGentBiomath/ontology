@@ -1,0 +1,9 @@
+# cq: "Whose limits does a controller's anti-windup clamp against?"
+# expect: rows == 4
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# The equipment's. A blower delivers no more than it can, and the controller
+# reads that bound rather than owning a tuning constant that happens to equal it.
+SELECT ?variable ?limit WHERE {
+  { ?actuator wf:hasUpperSettingLimit ?limit } UNION { ?actuator wf:hasLowerSettingLimit ?limit }
+  ?variable wf:representsQuantity ?limit .
+}

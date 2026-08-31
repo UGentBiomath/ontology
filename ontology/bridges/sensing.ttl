@@ -13,6 +13,7 @@
 <https://ugentbiomath.github.io/WaterFRAME/ontology/bridges/sensing.ttl>
     a owl:Ontology ;
     owl:imports <https://ugentbiomath.github.io/WaterFRAME/ontology/bridges/observation.ttl> ;
+    owl:imports <https://ugentbiomath.github.io/WaterFRAME/ontology/core/system.ttl> ;
     dc:title "waterFRAME: sensing (what instruments measure, and what they are)"@en ;
     dc:creator "Jean-David Therrien" ;
     rdfs:comment "The water-quality parameter list as quantity kinds, what a sensor is capable of observing, how it does the measuring, and the tag data that says whether its reading can be trusted. Kept separate from bridges/observation.ttl, which maps SOSA onto BFO: an observation event and an instrument catalogue are different jobs. Nothing here defines a device type — see the note on measurement principle below."@en .
@@ -177,3 +178,46 @@ wf:mountPointLabel a owl:DatatypeProperty ;
     rdfs:label "mount point label"@en ;
     rdfs:comment "Where the instrument is mounted, as the maintenance system spells it — \"AT-1 north wall, handrail bracket\"."@en .
 
+
+## ---------------------------------------------------------------------------
+## 5. What an instrument is, apart from what it measures
+## ---------------------------------------------------------------------------
+##
+## A probe is slow, it reads over a bounded interval and its reading scatters.
+## These are facts about the device, true of it in its crate, and a sensor model
+## reads them through wf:representsQuantity rather than restating their numbers.
+
+wf:MeasurementFunction
+    a owl:Class ;
+    rdfs:subClassOf wf:Function ;
+    rdfs:label "Measurement function"@en ;
+    obo:IAO_0000115 "A measurement function is a function borne by an instrument, whose realization is the reporting of a magnitude of one quantity kind."@en .
+
+wf:hasResponseTime a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:subPropertyOf obo:BFO_0000196 ;                   # bearer of
+    rdfs:range obo:BFO_0000019 ;                           # quality
+    rdfs:label "has response time"@en ;
+    obo:IAO_0000115 "Has response time relates an instrument to the quality that is the time its output takes to cover ninety percent of a step change at its input."@en ;
+    rdfs:comment "No domain: a sensor and an actuator are both slow in this sense, and they are declared in different modules."@en .
+
+wf:hasLowerRangeLimit a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:subPropertyOf obo:BFO_0000196 ;                   # bearer of
+    rdfs:domain sosa:Sensor ;
+    rdfs:range obo:BFO_0000019 ;                           # quality
+    rdfs:label "has lower range limit"@en ;
+    obo:IAO_0000115 "Has lower range limit relates a sensor to the quality that is the smallest magnitude it can report."@en .
+
+wf:hasUpperRangeLimit a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:subPropertyOf obo:BFO_0000196 ;                   # bearer of
+    rdfs:domain sosa:Sensor ;
+    rdfs:range obo:BFO_0000019 ;                           # quality
+    rdfs:label "has upper range limit"@en ;
+    obo:IAO_0000115 "Has upper range limit relates a sensor to the quality that is the largest magnitude it can report."@en ;
+    rdfs:comment "A reading outside the two limits is not reported as it stands: the instrument returns the limit. That is a property of the instrument, distinct from an actuator's saturation and from a permit's quality limit."@en .
+
+wf:hasMeasurementPrecision a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:subPropertyOf obo:BFO_0000196 ;                   # bearer of
+    rdfs:domain sosa:Sensor ;
+    rdfs:range obo:BFO_0000019 ;                           # quality
+    rdfs:label "has measurement precision"@en ;
+    obo:IAO_0000115 "Has measurement precision relates a sensor to the quality that is the standard deviation of its reading about the value it is reading."@en .

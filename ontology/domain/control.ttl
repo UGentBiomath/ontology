@@ -38,7 +38,7 @@ obo:IAO_0000115 a owl:AnnotationProperty ; rdfs:label "definition"@en ;
 ## ─────────────────────────────────────────────────────────────────────────
 ## 1. The function a controller bears
 ##
-## The third branch of the objective axis, after wf:TreatmentFunction and
+## A branch of the objective axis alongside wf:TreatmentFunction and
 ## wf:HydraulicFunction. A controller cleans nothing and routes nothing.
 ## ─────────────────────────────────────────────────────────────────────────
 
@@ -85,6 +85,31 @@ wf:sets
     rdfs:label "sets"@en ;
     obo:IAO_0000115 "Sets relates an actuator to a quantity kind it is capable of setting."@en ;
     rdfs:comment "The mirror of sosa:observes, and used the same way: one triple per device per quantity."@en .
+
+wf:ActuationFunction
+    a owl:Class ;
+    rdfs:subClassOf wf:Function ;
+    rdfs:label "Actuation function"@en ;
+    obo:IAO_0000115 "An actuation function is a function borne by an actuator, whose realization is the driving of one quantity of a plant to a value the actuator is given."@en ;
+    rdfs:comment "Distinct from wf:ControlFunction: the controller decides the value, the actuator delivers it, and a blower asked for more air than it can move delivers what it can."@en .
+
+## What the equipment can actually deliver. A blower has a largest transfer
+## coefficient and a pump a largest flow; both are facts about the machine, and
+## a controller's anti-windup reads them rather than owning them.
+
+wf:hasLowerSettingLimit a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:subPropertyOf obo:BFO_0000196 ;                   # bearer of
+    rdfs:domain sosa:Actuator ;
+    rdfs:range obo:BFO_0000019 ;                           # quality
+    rdfs:label "has lower setting limit"@en ;
+    obo:IAO_0000115 "Has lower setting limit relates an actuator to the quality that is the smallest magnitude it can deliver."@en .
+
+wf:hasUpperSettingLimit a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:subPropertyOf obo:BFO_0000196 ;                   # bearer of
+    rdfs:domain sosa:Actuator ;
+    rdfs:range obo:BFO_0000019 ;                           # quality
+    rdfs:label "has upper setting limit"@en ;
+    obo:IAO_0000115 "Has upper setting limit relates an actuator to the quality that is the largest magnitude it can deliver."@en .
 
 wf:readsSensor
     a owl:ObjectProperty ;

@@ -339,3 +339,24 @@ _(to be filled as phases complete)_
       published solids profile plus reactor 5's solubles
 - [x] CQs: restate `cq177`/`cq202`, add three for the new shape
 - [x] `./validate.sh`, `./test-cqs.sh`, dry open loop 7/23 → 22/23
+
+## Non-ideal sensors and actuators (w36)
+
+The plant grows a world side: physical facts become qualities of the things that bear them, and
+a model parameter that has a physical counterpart points at it instead of restating its number.
+
+- [x] `core/process.ttl`: `wf:hasMagnitude`, a measurable quantity to its quantity value
+- [x] `domain/treatment.ttl`: `wf:hasWorkingVolume`, `wf:hasSurfaceArea` on a process unit
+- [x] `bridges/sensing.ttl`: response time, range limits, precision; `wf:MeasurementFunction`
+- [x] `domain/control.ttl`: setting limits on an actuator; `wf:ActuationFunction`
+- [x] `core/time.ttl` + `domain/flowsheet.ttl`: a forcing may drive a model variable that is
+      not an inlet port's
+- [x] `core/model.ttl`: the lag-chain families
+- [x] instances: symbols, expressions and derivatives for the three
+- [x] `examples/bsm1-plant.ttl`: reactor volumes and settler area as qualities; the three
+      instruments' qualities; the controller clamps read the equipment's limits
+- [ ] `examples/bsm1-plant.ttl`: the instrument models; the noisy flowsheet model
+- [ ] one writer per parameter becomes one writer per flowsheet, so two variants of a plant
+      may drive the same handle differently
+- [ ] `examples/bsm1-benchmark.ttl`: the controller error indices score the true state
+- [ ] CQs, each mutation-verified; both gates green

@@ -55,6 +55,7 @@ uv run "$R/support/audit.py" \
              "$R/ontology/tests/instances_compliance.ttl" \
              "$R/ontology/tests/instances_flowsheet.ttl" \
              "$R/ontology/tests/instances_control.ttl" \
+             "$R/ontology/tests/instances_instrument.ttl" \
              "$R/ontology/tests/instances_binding.ttl" \
              "$R/ontology/examples/minimal-plant.ttl" \
              "$R/ontology/examples/bsm1-plant.ttl" \
@@ -87,6 +88,7 @@ uv run "$R/support/dimcheck.py" \
   "$R/ontology/tests/instances_expression.ttl" \
   "$R/ontology/tests/instances_flowsheet.ttl" \
   "$R/ontology/tests/instances_control.ttl" \
+  "$R/ontology/tests/instances_instrument.ttl" \
   "$R/ontology/examples/minimal-plant.ttl" \
   "$R/ontology/examples/bsm1-plant.ttl" \
   "$R/ontology/examples/bsm1-benchmark.ttl" \

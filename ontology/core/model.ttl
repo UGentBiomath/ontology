@@ -555,6 +555,35 @@ wf:NitratePIController a wf:ModelFamily ;
     dc:date "2006" ;
     dc:source "Advanced PID Control, ISA, Ch. 3." .
 
+## The instruments. A probe is slow, it scatters and it reads over a bounded
+## interval; a blower is slow and delivers no more than it can. All three
+## families are a chain of identical first-order lags followed by a clamp, and
+## differ in the length of the chain and in the unit of what passes through it.
+## The chain length is a modelling choice — an instrument has no integer number
+## of internal stages — while the response time, the range and the scatter are
+## qualities of the device, which a model of it reads through
+## wf:representsQuantity rather than restating.
+
+wf:DissolvedOxygenSensorDynamics a wf:ModelFamily ;
+    rdfs:label "Dissolved oxygen sensor dynamics"@en ;
+    obo:IAO_0000115 "Dissolved oxygen sensor dynamics is the model family that passes an oxygen concentration through two identical first-order lags, adds a scatter proportional to a supplied unit-variance signal, and holds the result between the probe's range limits."@en ;
+    dc:creator "Rieger, Alex, Winkler, Boehler, Thomann & Siegrist" ;
+    dc:date "2003" ;
+    dc:source "Progress in sensor technology — progress in process control? Water Science and Technology 47(2), 103–112." .
+
+wf:NitrateSensorDynamics a wf:ModelFamily ;
+    rdfs:label "Nitrate sensor dynamics"@en ;
+    obo:IAO_0000115 "Nitrate sensor dynamics is the model family that passes a nitrate-nitrogen concentration through eight identical first-order lags, adds a scatter proportional to a supplied unit-variance signal, and holds the result between the probe's range limits."@en ;
+    rdfs:comment "Eight stages rather than the oxygen probe's two: a longer chain of the same total response time delays the signal before it moves, which is how an analyser with a sampling cycle differs from a probe in the water."@en ;
+    dc:creator "Rieger, Alex, Winkler, Boehler, Thomann & Siegrist" ;
+    dc:date "2003" ;
+    dc:source "Progress in sensor technology — progress in process control? Water Science and Technology 47(2), 103–112." .
+
+wf:TransferCoefficientActuatorDynamics a wf:ModelFamily ;
+    rdfs:label "Transfer coefficient actuator dynamics"@en ;
+    obo:IAO_0000115 "Transfer coefficient actuator dynamics is the model family that passes a demanded oxygen transfer coefficient through two identical first-order lags and holds the result between the limits the aeration equipment can deliver."@en ;
+    rdfs:comment "No scatter term: a blower delivers less than it is asked for, and later than it is asked, but it does not deliver a random amount."@en .
+
 ## ---------------------------------------------------------------------------
 ## 6. Symbols
 ##

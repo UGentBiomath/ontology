@@ -700,6 +700,37 @@ differ from it by up to 6% at identical flows.
   Closed loop re-run on the current settler at the same time: **83 of 99, from a stale 41**,
   refreshing [[w35-run-the-protocols-closed-loop-legs]]. 231 CQs, both gates green.
 
+- [The scored count is not the tiered bar](w38-the-scored-count-is-not-the-tiered-bar.md) —
+  `scripts/bsm1_protocol`'s `report()` now applies each metric's own tier's rule instead of one
+  band-membership check for all: tier 2 passes inside the ring-test band (3% of Matlab where no
+  band exists, unexercised today), tier 3 passes within 25% of Matlab regardless of band. The
+  uniform `<n>/33 inside the ring-test band` line is gone, replaced by `<n>/30 tier-2, <n>/3
+  tier-3`. JD's call: `report_controller` gates only the two manipulated-variable means at 3% —
+  the fourteen indices confounded by the ideal-vs-noisy sensor comparison or by
+  [[w37-the-manipulated-variables-statistics-are-over-its-increments]]'s open definition stay
+  reported with a reason, not gated on a placeholder tolerance. `tests/test_bsm1.py` carried the
+  same tier-blind assertion and got the matching fix. Verification surfaced the WaterFRAME
+  submodule sitting nine commits stale — already [[w20-ci-and-submodule-staleness]], not new —
+  and, once run against the real checkout, confirmed the fix: all three tier-3 percentiles now
+  read `yes`, the sole open-loop dry-weather miss left is a genuine tier-2 one
+  (`wf:MeanConcentration_X_P`), which is exactly [[w39-the-last-sub-percent-of-tier-two]]'s to
+  chase. [[w39-the-last-sub-percent-of-tier-two]] now unblocked.
+
+- [The benchmark's sensors and actuators](w36-the-benchmarks-sensors-and-actuators.md), first
+  pass — the plant grows a world side. A quantity measurable without a model is a quality of the
+  thing that has it (`wf:hasMagnitude` in `core/process.ttl`, the qualities themselves in the
+  module owning the bearer); a quantity that exists because the equations do stays the model's.
+  BSM1's five reactor volumes, the settler's area and the instruments' response times, ranges,
+  precisions and capacities moved onto the devices, and six parameter values were deleted rather
+  than mirrored — the parameters reach them by `wf:representsQuantity`. Three lag-chain families,
+  a forcing that may enter a model at one variable, and
+  `wf:bsm1_closedLoopOnInstruments_model` as a third flowsheet: an ideal instrument is a run's
+  choice of flowsheet, not a setting on a controller, so the probes stay declared either way.
+  One writer per parameter became one writer per flowsheet. CQs 232–238, both gates green but
+  for `cq216`, red at HEAD before this. **Not settled:** the noisy column is not scored — the
+  noise forcings, an index that scores the true error rather than the measured one, and a
+  pipeline that follows `wf:representsQuantity` are all still owed.
+
 ## Not yet specified
 
 - **Violation counts and durations.** Tier 4, reported and never gated. These are

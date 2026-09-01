@@ -29,9 +29,11 @@ what stands between the map and its tier-2 claim.
 
 ## Notes
 
-- Blocked on [[w38-the-scored-count-is-not-the-tiered-bar]]: what counts as a miss has to be
-  settled before chasing one, or the percentiles get chased too.
-- The open loop is 89/99, the closed loop 83/99, both on the uniform count.
+- [[w38-the-scored-count-is-not-the-tiered-bar]] is answered: `scripts/bsm1_protocol` now reports
+  a tier-2 count and a tier-3 count separately, and the three percentiles all pass tier 3's 25%
+  bar. What is left to chase here is tier-2 misses only.
+- The open loop was 89/99 and the closed loop 83/99 on the old uniform count, before the
+  percentiles were split out; re-run to get each loop's tier-2-only figure.
 - Run either loop with `uv run python -m scripts.bsm1_protocol --loop open|closed --ontology
   <this working tree>` from the super-repo; the submodule copy is a second checkout and is not
   what an edit here lands in.

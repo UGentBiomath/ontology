@@ -94,6 +94,7 @@ uv run "$R/support/dimcheck.py" \
   "$R/ontology/examples/bsm1-plant.ttl" \
   "$R/ontology/examples/bsm1-benchmark.ttl" \
   "$R/ontology/domain/performance.ttl" \
+  "$R/ontology/tests/instances_evaluation.ttl" \
   | tee -a "$R/ontology/tests/audit-report.md"
 
 # Continuity is arithmetic over evaluated expressions — a cell is -1/Y_H, not a

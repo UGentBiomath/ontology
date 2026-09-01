@@ -1,3 +1,4 @@
+@prefix obo:  <http://purl.obolibrary.org/obo/> .
 @prefix owl:  <http://www.w3.org/2002/07/owl#> .
 @prefix prov: <http://www.w3.org/ns/prov#> .
 @prefix qudt: <http://qudt.org/schema/qudt/> .
@@ -5,8 +6,8 @@
 @prefix wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#> .
 
 # Test ABox for core/evaluation.ttl: what a run concludes about a stretch of
-# itself. The run and its repeat are instances_simulation.ttl's; the index is
-# domain/performance.ttl's, unchanged.
+# itself, and one index of a kind domain/performance.ttl does not carry. The run
+# and its repeat are instances_simulation.ttl's.
 
 <https://ugentbiomath.github.io/WaterFRAME/ontology/tests/instances_evaluation.ttl>
     a owl:Ontology ;
@@ -30,3 +31,47 @@ wf:plant1_dry_rerun_EQI a qudt:QuantityValue ;
     wf:numericValue 6690.1 ;
     wf:hasUnit wf:KiloGM-PU-PER-DAY ;
     prov:wasGeneratedBy wf:plant1_dry_rerun .
+
+
+## A count of limit crossings is this module's machinery, not a mechanism of its
+## own: an indicator of the limit as the integrand, the series of its rises as
+## what is reduced, and accumulation as the reduction. Every rise contributes
+## the width of the interval it spans divided by that same width, so what
+## accumulates is one per occasion. Which limits a plant is held to, and what
+## the graph should say about a crossing, is domain/compliance.ttl's.
+wf:testAmmoniumOverLimit a wf:BooleanExpression ;
+    rdfs:label "C_S_NH > 4 g N/m3"@en ;
+    wf:hasOperator wf:GreaterThan ;
+    wf:leftOperand wf:pi_C_S_NH ;
+    wf:rightOperand wf:testAmmoniumLimit .
+
+wf:testAmmoniumLimit a qudt:QuantityValue ;
+    rdfs:label "4 g N/m3"@en ;
+    wf:numericValue 4.0 ;
+    wf:hasUnit wf:GM-N-PER-M3 .
+
+wf:testInViolation a wf:Expression ;
+    rdfs:label "if C_S_NH > 4 then 1 else 0"@en ;
+    wf:hasOperator wf:Conditional ;
+    wf:condition wf:testAmmoniumOverLimit ;
+    wf:leftOperand wf:testRaised ;
+    wf:rightOperand wf:testLowered .
+
+wf:testRaised a qudt:QuantityValue ;
+    rdfs:label "1"@en ;
+    wf:numericValue 1.0 ;
+    wf:hasUnit wf:UNITLESS .
+
+wf:testLowered a qudt:QuantityValue ;
+    rdfs:label "0"@en ;
+    wf:numericValue 0.0 ;
+    wf:hasUnit wf:UNITLESS .
+
+wf:testAmmoniumViolationCount a wf:PerformanceIndex ;
+    rdfs:label "Ammonium violation count"@en ;
+    obo:IAO_0000115 "Ammonium violation count is the performance index whose value is the number of occasions on which an effluent ammonium concentration rises above its limit over an evaluation window."@en ;
+    wf:declaresSymbol wf:pi_C_S_NH ;
+    wf:hasIntegrand wf:testInViolation ;
+    wf:hasSampleTransform wf:UpwardRate ;
+    wf:hasStatistic wf:TimeIntegral ;
+    wf:hasUnit wf:UNITLESS .

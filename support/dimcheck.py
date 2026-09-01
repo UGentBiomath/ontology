@@ -279,6 +279,9 @@ def index_dimension(g: Graph, index) -> Dim:
     if statistic is None:
         raise Failure(index, f"{_short(index)} states no statistic")
     signal = dimension(g, integrand)
+    transform = g.value(index, WF.hasSampleTransform)
+    if transform is not None:
+        signal = signal + Dim({"T": _integer(g, transform, WF.transformTimeExponent)})
     return (signal.scaled(_integer(g, statistic, WF.statisticValueExponent, 1))
             + Dim({"T": _integer(g, statistic, WF.statisticTimeExponent)}))
 

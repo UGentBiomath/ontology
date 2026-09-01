@@ -497,7 +497,8 @@ wf:SolidsInventoryChange a wf:PerformanceIndex ;
     obo:IAO_0000115 "Solids inventory change is the performance index whose value is the mass of solids a plant holds at the end of an evaluation window less the mass it held at the start."@en ;
     wf:declaresSymbol wf:pi_C_TSS, wf:pi_V ;
     wf:hasIntegrand wf:pi_solidsHeld ;
-    wf:hasStatistic wf:WindowChange ;
+    wf:hasSampleTransform wf:SignedRate ;
+    wf:hasStatistic wf:TimeIntegral ;
     wf:hasUnit wf:KiloGM-TSS ;
     rdfs:comment "Bound once per volume the plant holds solids in, so what the statistic reads is the sum over the whole inventory."@en .
 
@@ -506,7 +507,8 @@ wf:SolidsInventoryChangeRate a wf:PerformanceIndex ;
     obo:IAO_0000115 "Solids inventory change rate is the performance index whose value is the change in the mass of solids a plant holds across an evaluation window divided by the length of that window."@en ;
     wf:declaresSymbol wf:pi_C_TSS, wf:pi_V ;
     wf:hasIntegrand wf:pi_solidsHeld ;
-    wf:hasStatistic wf:MeanRateOfChange ;
+    wf:hasSampleTransform wf:SignedRate ;
+    wf:hasStatistic wf:TimeAverage ;
     wf:hasUnit wf:KiloGM-TSS-PER-DAY .
 
 ## Solids leave a plant by two routes, and a plant that ends a window holding
@@ -755,20 +757,31 @@ wf:MeanManipulatedVariable_perDay a wf:PerformanceIndex ;
     wf:hasStatistic wf:TimeAverage ;
     wf:hasUnit unit:PER-DAY .
 
-wf:ManipulatedVariableStandardDeviation_perDay a wf:PerformanceIndex ;
-    rdfs:label "Manipulated variable standard deviation, a first-order rate"@en ;
-    obo:IAO_0000115 "Manipulated variable standard deviation is the performance index whose value is the spread about its own mean of a first-order rate a controller sets over an evaluation window."@en ;
+wf:ManipulatedVariableIncrementStandardDeviation_perDay a wf:PerformanceIndex ;
+    rdfs:label "Manipulated variable increment standard deviation, a first-order rate"@en ;
+    obo:IAO_0000115 "Manipulated variable increment standard deviation is the performance index whose value is the spread, about its own mean over an evaluation window, of the magnitude of the change a controller makes to a first-order rate from each sample to the next."@en ;
     wf:declaresSymbol wf:pi_u_perDay ;
     wf:hasIntegrand wf:pi_u_perDay ;
+    wf:hasSampleTransform wf:AbsoluteIncrement ;
     wf:hasStatistic wf:StandardDeviation ;
+    wf:hasUnit unit:PER-DAY ;
+    rdfs:comment "How hard the controller works, not how far the handle travels. The spread of the variable itself is wf:ManipulatedVariableRange_perDay's business, and over a diurnal cycle the two differ by a factor of several."@en .
+
+wf:ManipulatedVariableLargestRise_perDay a wf:PerformanceIndex ;
+    rdfs:label "Manipulated variable largest rise, a first-order rate"@en ;
+    obo:IAO_0000115 "Manipulated variable largest rise is the performance index whose value is the largest increase a controller makes to a first-order rate from one sample to the next of an evaluation window."@en ;
+    wf:declaresSymbol wf:pi_u_perDay ;
+    wf:hasIntegrand wf:pi_u_perDay ;
+    wf:hasSampleTransform wf:SignedIncrement ;
+    wf:hasStatistic wf:WindowMaximum ;
     wf:hasUnit unit:PER-DAY .
 
-wf:ManipulatedVariableSampleChange_perDay a wf:PerformanceIndex ;
-    rdfs:label "Manipulated variable sample-to-sample change, a first-order rate"@en ;
-    obo:IAO_0000115 "Manipulated variable sample-to-sample change is the performance index whose value is the largest step a controller makes to a first-order rate between two consecutive samples of an evaluation window."@en ;
+wf:ManipulatedVariableRange_perDay a wf:PerformanceIndex ;
+    rdfs:label "Manipulated variable range, a first-order rate"@en ;
+    obo:IAO_0000115 "Manipulated variable range is the performance index whose value is the largest first-order rate a controller sets over an evaluation window less the smallest it sets."@en ;
     wf:declaresSymbol wf:pi_u_perDay ;
     wf:hasIntegrand wf:pi_u_perDay ;
-    wf:hasStatistic wf:MaximumSampleChange ;
+    wf:hasStatistic wf:WindowRange ;
     wf:hasUnit unit:PER-DAY .
 
 wf:MeanManipulatedVariable_flow a wf:PerformanceIndex ;
@@ -779,19 +792,29 @@ wf:MeanManipulatedVariable_flow a wf:PerformanceIndex ;
     wf:hasStatistic wf:TimeAverage ;
     wf:hasUnit unit:M3-PER-DAY .
 
-wf:ManipulatedVariableStandardDeviation_flow a wf:PerformanceIndex ;
-    rdfs:label "Manipulated variable standard deviation, a volumetric flow"@en ;
-    obo:IAO_0000115 "Manipulated variable standard deviation is the performance index whose value is the spread about its own mean of a volumetric flow a controller sets over an evaluation window."@en ;
+wf:ManipulatedVariableIncrementStandardDeviation_flow a wf:PerformanceIndex ;
+    rdfs:label "Manipulated variable increment standard deviation, a volumetric flow"@en ;
+    obo:IAO_0000115 "Manipulated variable increment standard deviation is the performance index whose value is the spread, about its own mean over an evaluation window, of the magnitude of the change a controller makes to a volumetric flow from each sample to the next."@en ;
     wf:declaresSymbol wf:pi_u_flow ;
     wf:hasIntegrand wf:pi_u_flow ;
+    wf:hasSampleTransform wf:AbsoluteIncrement ;
     wf:hasStatistic wf:StandardDeviation ;
     wf:hasUnit unit:M3-PER-DAY .
 
-wf:ManipulatedVariableSampleChange_flow a wf:PerformanceIndex ;
-    rdfs:label "Manipulated variable sample-to-sample change, a volumetric flow"@en ;
-    obo:IAO_0000115 "Manipulated variable sample-to-sample change is the performance index whose value is the largest step a controller makes to a volumetric flow between two consecutive samples of an evaluation window."@en ;
+wf:ManipulatedVariableLargestRise_flow a wf:PerformanceIndex ;
+    rdfs:label "Manipulated variable largest rise, a volumetric flow"@en ;
+    obo:IAO_0000115 "Manipulated variable largest rise is the performance index whose value is the largest increase a controller makes to a volumetric flow from one sample to the next of an evaluation window."@en ;
     wf:declaresSymbol wf:pi_u_flow ;
     wf:hasIntegrand wf:pi_u_flow ;
-    wf:hasStatistic wf:MaximumSampleChange ;
+    wf:hasSampleTransform wf:SignedIncrement ;
+    wf:hasStatistic wf:WindowMaximum ;
+    wf:hasUnit unit:M3-PER-DAY .
+
+wf:ManipulatedVariableRange_flow a wf:PerformanceIndex ;
+    rdfs:label "Manipulated variable range, a volumetric flow"@en ;
+    obo:IAO_0000115 "Manipulated variable range is the performance index whose value is the largest volumetric flow a controller sets over an evaluation window less the smallest it sets."@en ;
+    wf:declaresSymbol wf:pi_u_flow ;
+    wf:hasIntegrand wf:pi_u_flow ;
+    wf:hasStatistic wf:WindowRange ;
     wf:hasUnit unit:M3-PER-DAY .
 

@@ -16,7 +16,7 @@
     dc:creator "Jean-David Therrien" ;
     rdfs:comment """How a stretch of a plant's behaviour is reduced to a number.
 
-A performance index states a recipe in two halves. Its integrand is an expression over instantaneous quantities, written in the algebra of core/expression.ttl and gaining it no operator. Its statistic is a named aggregation applied to that signal over a window — a time average, an integral, a percentile — and sits outside the tree, so the expression language stays a language about instants.
+A performance index states a recipe in two halves. Its integrand is an expression over instantaneous quantities, written in the algebra of core/expression.ttl and gaining it no operator. Its statistic is a named aggregation applied to that signal over a window — a time average, an integral, a percentile — and sits outside the tree, so the expression language stays a language about instants. Where what is published is a statistic of how the signal changes rather than of the signal, a named sample transform stands between the two, and it sits outside the tree for the same reason.
 
 An index is generic. Its integrand reads the index's own symbols, and a plant supplies one binding per symbol to a variable of its own models. An effluent quality index is written once and evaluated at every plant that binds it; an aeration energy is bound once per aerated tank, which is what tells five tanks apart without the integrand knowing they exist. Where an index carries several bindings for one model, the signal it aggregates is their sum.
 
@@ -56,6 +56,14 @@ wf:hasStatistic
     rdfs:range wf:AggregationStatistic ;
     rdfs:label "has statistic"@en ;
     obo:IAO_0000115 "Has statistic relates a performance index to the aggregation reducing its integrand's signal to one number."@en .
+
+wf:hasSampleTransform
+    a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:domain wf:PerformanceIndex ;
+    rdfs:range wf:SampleTransform ;
+    rdfs:label "has sample transform"@en ;
+    obo:IAO_0000115 "Has sample transform relates a performance index to the derivation standing between its integrand's signal and the statistic that reduces it."@en ;
+    rdfs:comment "Absent means the statistic reduces the integrand's own signal."@en .
 
 wf:hasWeight
     a owl:ObjectProperty, owl:FunctionalProperty ;
@@ -123,13 +131,16 @@ wf:termWeight
 ## ---------------------------------------------------------------------------
 ## 2. The statistic
 ##
-## Ten, enumerated. Each says what it does to its integrand's unit, as a power
+## Eight, enumerated. Each says what it does to its integrand's unit, as a power
 ## of that unit and a power of time, which is what lets a dimensional check
 ## carry through the aggregation instead of stopping at the tree.
 ##
 ## A statistic reduces a window to one number; it does not have to read every
-## sample of it to do so. A maximum reads one, a sample-to-sample change reads
-## consecutive pairs, and the two changes below read the window's ends.
+## sample of it to do so. A maximum reads one and a range reads two.
+##
+## What a statistic reduces is a signal, never a difference between two of its
+## samples. A number about how a signal changes is this roster applied to the
+## series a sample transform derives.
 ## ---------------------------------------------------------------------------
 
 wf:AggregationStatistic
@@ -173,6 +184,12 @@ wf:WindowMaximum a wf:AggregationStatistic ;
     wf:statisticValueExponent 1 ; wf:statisticTimeExponent 0 ;
     obo:IAO_0000115 "Maximum is the aggregation statistic returning the largest value a signal takes at any sample of an interval."@en .
 
+wf:WindowRange a wf:AggregationStatistic ;
+    rdfs:label "range"@en ;
+    wf:statisticValueExponent 1 ; wf:statisticTimeExponent 0 ;
+    obo:IAO_0000115 "Range is the aggregation statistic returning the largest value a signal takes at any sample of an interval less the smallest it takes at any."@en ;
+    rdfs:comment "How far a handle travels across a window, which is not how hard it is worked: a signal covering the same ground in one slow sweep and in many fast ones has the same range."@en .
+
 wf:StandardDeviation a wf:AggregationStatistic ;
     rdfs:label "standard deviation"@en ;
     wf:statisticValueExponent 1 ; wf:statisticTimeExponent 0 ;
@@ -188,28 +205,9 @@ wf:Percentile95 a wf:AggregationStatistic ;
     wf:statisticValueExponent 1 ; wf:statisticTimeExponent 0 ;
     obo:IAO_0000115 "95th percentile is the aggregation statistic returning the value a signal stays below at ninety-five per cent of the samples of an interval."@en .
 
-wf:MaximumSampleChange a wf:AggregationStatistic ;
-    rdfs:label "maximum sample-to-sample change"@en ;
-    wf:statisticValueExponent 1 ; wf:statisticTimeExponent 0 ;
-    obo:IAO_0000115 "Maximum sample-to-sample change is the aggregation statistic returning the largest absolute difference between consecutive samples of an interval."@en ;
-    rdfs:comment "Not a rate: the samples are a fixed interval apart, so what it returns is in the signal's own unit and how far apart they are is the occasion's statement."@en .
-
-wf:WindowChange a wf:AggregationStatistic ;
-    rdfs:label "window change"@en ;
-    wf:statisticValueExponent 1 ; wf:statisticTimeExponent 0 ;
-    obo:IAO_0000115 "Window change is the aggregation statistic returning the value a signal takes at the last sample of an interval less the value it takes at the first."@en ;
-    rdfs:comment "A stock's change over a window, in the stock's own unit."@en .
-
-wf:MeanRateOfChange a wf:AggregationStatistic ;
-    rdfs:label "mean rate of change"@en ;
-    wf:statisticValueExponent 1 ; wf:statisticTimeExponent -1 ;
-    obo:IAO_0000115 "Mean rate of change is the aggregation statistic returning a signal's change across an interval divided by the length of that interval."@en ;
-    rdfs:comment "The same change as wf:WindowChange, per unit time, which is the rate a stock would have had to change at steadily to arrive where it did."@en .
-
 [] a owl:AllDifferent ; owl:distinctMembers
    ( wf:TimeAverage wf:WeightedTimeAverage wf:TimeIntegral wf:WindowMaximum
-     wf:StandardDeviation wf:Variance wf:Percentile95 wf:MaximumSampleChange
-     wf:WindowChange wf:MeanRateOfChange ) .
+     wf:WindowRange wf:StandardDeviation wf:Variance wf:Percentile95 ) .
 
 ## An aggregation is over a sampled series read under a stated rule, never over
 ## a continuous trajectory: what a signal is worth between two samples decides
@@ -217,7 +215,69 @@ wf:MeanRateOfChange a wf:AggregationStatistic ;
 ## (core/time.ttl) to say.
 
 ## ---------------------------------------------------------------------------
-## 3. Binding an index to a plant
+## 3. The sample transform
+##
+## Some published numbers are statistics of how a signal changes rather than of
+## the signal. The spread reported for a manipulated variable is the spread of
+## its sample-to-sample change; a stock's change across a window is the
+## accumulation of those changes; a count of limit violations is the number of
+## times an indicator rises.
+##
+## A transform derives one series from another and stops there. The statistic
+## roster above applies to what it derives unchanged, and the expression
+## language gains no operator and no time.
+##
+## A change belongs to the interval between two samples rather than to an
+## instant, so a series of n samples yields n - 1 changes, each carried by the
+## gap it spans. A time-weighted statistic reduces a derived series the way it
+## reduces any other.
+##
+## Four, enumerated. Each says what it does to time, the way a statistic says
+## what it does to the integrand's unit, and the two compose: a rate of change
+## accumulated over a window is back in the signal's own unit.
+## ---------------------------------------------------------------------------
+
+wf:SampleTransform
+    a owl:Class ;
+    rdfs:subClassOf obo:IAO_0000030 ;                      # information content entity
+    rdfs:label "Sample transform"@en ;
+    obo:IAO_0000115 "A sample transform is an information content entity that names one way of deriving, from a sampled signal, the series of its changes between consecutive samples."@en .
+
+wf:transformTimeExponent
+    a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:domain wf:SampleTransform ;
+    rdfs:range xsd:integer ;
+    rdfs:label "transform time exponent"@en ;
+    obo:IAO_0000115 "Transform time exponent is the power to which time enters the unit of the series a transform derives, over the unit of the signal it derives it from."@en .
+
+wf:SignedIncrement a wf:SampleTransform ;
+    rdfs:label "signed increment"@en ;
+    wf:transformTimeExponent 0 ;
+    obo:IAO_0000115 "Signed increment is the sample transform deriving the series of a signal's change from each sample to the next, negative across an interval in which the signal falls."@en .
+
+wf:AbsoluteIncrement a wf:SampleTransform ;
+    rdfs:label "absolute increment"@en ;
+    wf:transformTimeExponent 0 ;
+    obo:IAO_0000115 "Absolute increment is the sample transform deriving the series of the magnitude of a signal's change from each sample to the next."@en ;
+    rdfs:comment "How hard a handle is worked. A signal swinging once across a diurnal cycle and one hunting across the same ground every sample have similar ranges and very different increments."@en .
+
+wf:SignedRate a wf:SampleTransform ;
+    rdfs:label "signed rate"@en ;
+    wf:transformTimeExponent -1 ;
+    obo:IAO_0000115 "Signed rate is the sample transform deriving the series of a signal's change from each sample to the next divided by the time between them."@en ;
+    rdfs:comment "Accumulated across a window it returns what a stock ended at less what it started at, at any sampling; averaged across one it returns the rate a stock would have had to change at steadily to arrive where it did."@en .
+
+wf:UpwardRate a wf:SampleTransform ;
+    rdfs:label "upward rate"@en ;
+    wf:transformTimeExponent -1 ;
+    obo:IAO_0000115 "Upward rate is the sample transform deriving the series of a signal's rise from each sample to the next divided by the time between them, and zero across an interval in which the signal does not rise."@en ;
+    rdfs:comment "Accumulated over an indicator it counts the occasions on which the indicator rose. A window that opens with the indicator already raised counts no occasion for it."@en .
+
+[] a owl:AllDifferent ; owl:distinctMembers
+   ( wf:SignedIncrement wf:AbsoluteIncrement wf:SignedRate wf:UpwardRate ) .
+
+## ---------------------------------------------------------------------------
+## 4. Binding an index to a plant
 ##
 ## An index's symbols are formal. A binding is what makes them a plant's: one
 ## symbol binding per symbol the integrand reads, naming the model variable that
@@ -286,7 +346,7 @@ wf:boundTo
 ## absent.
 
 ## ---------------------------------------------------------------------------
-## 4. The number an index is worth
+## 5. The number an index is worth
 ## ---------------------------------------------------------------------------
 
 wf:forIndex

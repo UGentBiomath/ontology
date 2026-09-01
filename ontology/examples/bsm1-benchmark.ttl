@@ -628,10 +628,11 @@ wf:bsm1_dryClosedLoopConfiguration a wf:RunConfiguration ;
                     wf:MaximumError_COD, wf:ErrorStandardDeviation_COD, wf:MeanError_N,
                     wf:MeanAbsoluteError_N, wf:IntegralAbsoluteError_N, wf:MaximumError_N,
                     wf:ErrorStandardDeviation_N, wf:MeanManipulatedVariable_perDay,
-                    wf:ManipulatedVariableStandardDeviation_perDay,
-                    wf:ManipulatedVariableSampleChange_perDay, wf:MeanManipulatedVariable_flow,
-                    wf:ManipulatedVariableStandardDeviation_flow,
-                    wf:ManipulatedVariableSampleChange_flow ;
+                    wf:ManipulatedVariableIncrementStandardDeviation_perDay,
+                    wf:ManipulatedVariableLargestRise_perDay, wf:MeanManipulatedVariable_flow,
+                    wf:ManipulatedVariableIncrementStandardDeviation_flow,
+                    wf:ManipulatedVariableLargestRise_flow,
+                    wf:ManipulatedVariableRange_perDay, wf:ManipulatedVariableRange_flow ;
     wf:solver wf:bdf ;
     wf:relativeTolerance 1e-8 ;
     wf:absoluteTolerance 1e-10 .
@@ -694,10 +695,11 @@ wf:bsm1_rainClosedLoopConfiguration a wf:RunConfiguration ;
                     wf:MaximumError_COD, wf:ErrorStandardDeviation_COD, wf:MeanError_N,
                     wf:MeanAbsoluteError_N, wf:IntegralAbsoluteError_N, wf:MaximumError_N,
                     wf:ErrorStandardDeviation_N, wf:MeanManipulatedVariable_perDay,
-                    wf:ManipulatedVariableStandardDeviation_perDay,
-                    wf:ManipulatedVariableSampleChange_perDay, wf:MeanManipulatedVariable_flow,
-                    wf:ManipulatedVariableStandardDeviation_flow,
-                    wf:ManipulatedVariableSampleChange_flow ;
+                    wf:ManipulatedVariableIncrementStandardDeviation_perDay,
+                    wf:ManipulatedVariableLargestRise_perDay, wf:MeanManipulatedVariable_flow,
+                    wf:ManipulatedVariableIncrementStandardDeviation_flow,
+                    wf:ManipulatedVariableLargestRise_flow,
+                    wf:ManipulatedVariableRange_perDay, wf:ManipulatedVariableRange_flow ;
     wf:solver wf:bdf ;
     wf:relativeTolerance 1e-8 ;
     wf:absoluteTolerance 1e-10 .
@@ -760,10 +762,11 @@ wf:bsm1_stormClosedLoopConfiguration a wf:RunConfiguration ;
                     wf:MaximumError_COD, wf:ErrorStandardDeviation_COD, wf:MeanError_N,
                     wf:MeanAbsoluteError_N, wf:IntegralAbsoluteError_N, wf:MaximumError_N,
                     wf:ErrorStandardDeviation_N, wf:MeanManipulatedVariable_perDay,
-                    wf:ManipulatedVariableStandardDeviation_perDay,
-                    wf:ManipulatedVariableSampleChange_perDay, wf:MeanManipulatedVariable_flow,
-                    wf:ManipulatedVariableStandardDeviation_flow,
-                    wf:ManipulatedVariableSampleChange_flow ;
+                    wf:ManipulatedVariableIncrementStandardDeviation_perDay,
+                    wf:ManipulatedVariableLargestRise_perDay, wf:MeanManipulatedVariable_flow,
+                    wf:ManipulatedVariableIncrementStandardDeviation_flow,
+                    wf:ManipulatedVariableLargestRise_flow,
+                    wf:ManipulatedVariableRange_perDay, wf:ManipulatedVariableRange_flow ;
     wf:solver wf:bdf ;
     wf:relativeTolerance 1e-8 ;
     wf:absoluteTolerance 1e-10 .
@@ -1609,16 +1612,16 @@ wf:bsm1_perDay_MeanManipulatedVariable a wf:IndexBinding ;
                     wf:bsm1_closedLoopOnInstruments_model ;
     wf:hasSymbolBinding [ wf:bindsSymbol wf:pi_u_perDay ; wf:boundTo wf:bsm1_r5_kLa ] .
 
-wf:bsm1_perDay_ManipulatedVariableStandardDeviation a wf:IndexBinding ;
-    rdfs:label "transfer coefficient of reactor 5, ManipulatedVariableStandardDeviation"@en ;
-    wf:bindsIndex wf:ManipulatedVariableStandardDeviation_perDay ;
+wf:bsm1_perDay_ManipulatedVariableIncrementStandardDeviation a wf:IndexBinding ;
+    rdfs:label "transfer coefficient of reactor 5, ManipulatedVariableIncrementStandardDeviation"@en ;
+    wf:bindsIndex wf:ManipulatedVariableIncrementStandardDeviation_perDay ;
     wf:bindsInModel wf:bsm1_openLoop_model, wf:bsm1_closedLoop_model,
                     wf:bsm1_closedLoopOnInstruments_model ;
     wf:hasSymbolBinding [ wf:bindsSymbol wf:pi_u_perDay ; wf:boundTo wf:bsm1_r5_kLa ] .
 
-wf:bsm1_perDay_ManipulatedVariableSampleChange a wf:IndexBinding ;
-    rdfs:label "transfer coefficient of reactor 5, ManipulatedVariableSampleChange"@en ;
-    wf:bindsIndex wf:ManipulatedVariableSampleChange_perDay ;
+wf:bsm1_perDay_ManipulatedVariableLargestRise a wf:IndexBinding ;
+    rdfs:label "transfer coefficient of reactor 5, ManipulatedVariableLargestRise"@en ;
+    wf:bindsIndex wf:ManipulatedVariableLargestRise_perDay ;
     wf:bindsInModel wf:bsm1_openLoop_model, wf:bsm1_closedLoop_model,
                     wf:bsm1_closedLoopOnInstruments_model ;
     wf:hasSymbolBinding [ wf:bindsSymbol wf:pi_u_perDay ; wf:boundTo wf:bsm1_r5_kLa ] .
@@ -1630,16 +1633,30 @@ wf:bsm1_flow_MeanManipulatedVariable a wf:IndexBinding ;
                     wf:bsm1_closedLoopOnInstruments_model ;
     wf:hasSymbolBinding [ wf:bindsSymbol wf:pi_u_flow ; wf:boundTo wf:bsm1_r5Splitter_Qrecycle ] .
 
-wf:bsm1_flow_ManipulatedVariableStandardDeviation a wf:IndexBinding ;
-    rdfs:label "internal recycle flow, ManipulatedVariableStandardDeviation"@en ;
-    wf:bindsIndex wf:ManipulatedVariableStandardDeviation_flow ;
+wf:bsm1_flow_ManipulatedVariableIncrementStandardDeviation a wf:IndexBinding ;
+    rdfs:label "internal recycle flow, ManipulatedVariableIncrementStandardDeviation"@en ;
+    wf:bindsIndex wf:ManipulatedVariableIncrementStandardDeviation_flow ;
     wf:bindsInModel wf:bsm1_openLoop_model, wf:bsm1_closedLoop_model,
                     wf:bsm1_closedLoopOnInstruments_model ;
     wf:hasSymbolBinding [ wf:bindsSymbol wf:pi_u_flow ; wf:boundTo wf:bsm1_r5Splitter_Qrecycle ] .
 
-wf:bsm1_flow_ManipulatedVariableSampleChange a wf:IndexBinding ;
-    rdfs:label "internal recycle flow, ManipulatedVariableSampleChange"@en ;
-    wf:bindsIndex wf:ManipulatedVariableSampleChange_flow ;
+wf:bsm1_flow_ManipulatedVariableLargestRise a wf:IndexBinding ;
+    rdfs:label "internal recycle flow, ManipulatedVariableLargestRise"@en ;
+    wf:bindsIndex wf:ManipulatedVariableLargestRise_flow ;
+    wf:bindsInModel wf:bsm1_openLoop_model, wf:bsm1_closedLoop_model,
+                    wf:bsm1_closedLoopOnInstruments_model ;
+    wf:hasSymbolBinding [ wf:bindsSymbol wf:pi_u_flow ; wf:boundTo wf:bsm1_r5Splitter_Qrecycle ] .
+
+wf:bsm1_perDay_ManipulatedVariableRange a wf:IndexBinding ;
+    rdfs:label "transfer coefficient of reactor 5, ManipulatedVariableRange"@en ;
+    wf:bindsIndex wf:ManipulatedVariableRange_perDay ;
+    wf:bindsInModel wf:bsm1_openLoop_model, wf:bsm1_closedLoop_model,
+                    wf:bsm1_closedLoopOnInstruments_model ;
+    wf:hasSymbolBinding [ wf:bindsSymbol wf:pi_u_perDay ; wf:boundTo wf:bsm1_r5_kLa ] .
+
+wf:bsm1_flow_ManipulatedVariableRange a wf:IndexBinding ;
+    rdfs:label "internal recycle flow, ManipulatedVariableRange"@en ;
+    wf:bindsIndex wf:ManipulatedVariableRange_flow ;
     wf:bindsInModel wf:bsm1_openLoop_model, wf:bsm1_closedLoop_model,
                     wf:bsm1_closedLoopOnInstruments_model ;
     wf:hasSymbolBinding [ wf:bindsSymbol wf:pi_u_flow ; wf:boundTo wf:bsm1_r5Splitter_Qrecycle ] .

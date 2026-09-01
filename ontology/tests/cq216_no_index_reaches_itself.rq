@@ -1,0 +1,9 @@
+# cq: "Does any composite index reach itself through the indices it weighs?"
+# expect: ask false
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# Composition nests: a plant's sludge production for disposal is itself a term of
+# its total sludge production and of its operating cost. What nesting must not do
+# is close a loop, which would leave the index with no value to compute.
+ASK {
+  ?index (wf:hasTerm/wf:termIndex)+ ?index .
+}

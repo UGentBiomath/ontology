@@ -223,7 +223,8 @@ wf:bsm1_r2_mixing a wf:HydraulicTransportProcess ;
 wf:bsm1_r2_denitrification a wf:DenitrificationProcess ;
     rdfs:label "Denitrification in reactor 2"@en .
 wf:bsm1_r2_contents a obo:BFO_0000040 ;
-    rdfs:label "Contents of reactor 2"@en .
+    rdfs:label "Contents of reactor 2"@en ;
+    wf:hasStateVariable wf:bsm1_r2_nitrateNitrogen .
 
 wf:bsm1_r3_conversion a wf:BiologicalConversionProcess ;
     rdfs:label "Biological conversion in reactor 3"@en .
@@ -253,7 +254,8 @@ wf:bsm1_r5_mixing a wf:HydraulicTransportProcess ;
 wf:bsm1_r5_transfer a wf:GasLiquidTransferProcess ;
     rdfs:label "Oxygen transfer in reactor 5"@en .
 wf:bsm1_r5_contents a obo:BFO_0000040 ;
-    rdfs:label "Contents of reactor 5"@en .
+    rdfs:label "Contents of reactor 5"@en ;
+    wf:hasStateVariable wf:bsm1_r5_dissolvedOxygen .
 
 wf:bsm1_settler_settling a wf:SedimentationProcess ;
     rdfs:label "Settling in the secondary settler"@en .
@@ -360,6 +362,33 @@ wf:bsm1_settler_area a obo:BFO_0000019 ;
 wf:bsm1_settler_A a wf:ModelVariable ; rdfs:label "A (settler)"@en ;
     wf:declaredAs wf:Takacs_A ;
     wf:representsQuantity wf:bsm1_settler_area .
+
+## What the plant is operated to hold. These two qualities carry no number: an
+## oxygen concentration and a nitrate concentration vary with the hour, and what
+## is fixed about each is the target set for it. A controller and a performance
+## index reach the same target — the controller through the variable it declares
+## y_sp against, the index through the symbol it scores the plant on.
+wf:bsm1_r5_dissolvedOxygen a obo:BFO_0000019 ;
+    rdfs:label "Dissolved oxygen of reactor 5"@en ;
+    obo:IAO_0000115 "Dissolved oxygen of reactor 5 is the quality that is the concentration of dissolved oxygen in the reactor's contents."@en ;
+    wf:hasQuantityKind wf:DissolvedOxygenConcentration .
+
+wf:bsm1_r2_nitrateNitrogen a obo:BFO_0000019 ;
+    rdfs:label "Nitrate nitrogen of reactor 2"@en ;
+    obo:IAO_0000115 "Nitrate nitrogen of reactor 2 is the quality that is the concentration of nitrate and nitrite nitrogen in the reactor's contents."@en ;
+    wf:hasQuantityKind wf:NitrateNitrogenConcentration .
+
+wf:bsm1_o2_target a wf:OperatingTarget ;
+    rdfs:label "Reactor 5 dissolved oxygen target"@en ;
+    obo:IAO_0000115 "Reactor 5 dissolved oxygen target is the operating target that states the dissolved oxygen concentration reactor 5 is held at under closed-loop operation."@en ;
+    obo:IAO_0000136 wf:bsm1_r5_dissolvedOxygen ;
+    wf:hasMagnitude [ a qudt:QuantityValue ; wf:numericValue 2.0 ; wf:hasUnit wf:GM-COD-PER-M3 ] .
+
+wf:bsm1_no_target a wf:OperatingTarget ;
+    rdfs:label "Reactor 2 nitrate nitrogen target"@en ;
+    obo:IAO_0000115 "Reactor 2 nitrate nitrogen target is the operating target that states the nitrate nitrogen concentration reactor 2 is held at under closed-loop operation."@en ;
+    obo:IAO_0000136 wf:bsm1_r2_nitrateNitrogen ;
+    wf:hasMagnitude [ a qudt:QuantityValue ; wf:numericValue 1.0 ; wf:hasUnit wf:GM-N-PER-M3 ] .
 
 ## The two probes. A response time is quoted as the time to cover ninety percent
 ## of a step; the scatter is quoted by the benchmark as a fraction of the range,
@@ -838,9 +867,11 @@ wf:bsm1_r5_aeration a wf:MathematicalModel ;
     wf:hasModelVariable wf:bsm1_r5_kLa .
 
 wf:bsm1_r2_S_NO a wf:ModelVariable ; rdfs:label "S_NO (reactor 2)"@en ;
-    wf:declaredAs wf:ASM1_S_NO .
+    wf:declaredAs wf:ASM1_S_NO ;
+    wf:representsQuantity wf:bsm1_r2_nitrateNitrogen .
 wf:bsm1_r5_S_O a wf:ModelVariable ; rdfs:label "S_O (reactor 5)"@en ;
-    wf:declaredAs wf:ASM1_S_O .
+    wf:declaredAs wf:ASM1_S_O ;
+    wf:representsQuantity wf:bsm1_r5_dissolvedOxygen .
 wf:bsm1_r5_kLa a wf:ModelVariable ; rdfs:label "kLa (reactor 5)"@en ;
     wf:declaredAs wf:TFT_kLa .
 
@@ -1059,7 +1090,8 @@ wf:bsm1_oxygenController_model a wf:MathematicalModel ;
 wf:bsm1_o2_y a wf:ModelVariable ; rdfs:label "y of the oxygen controller"@en ;
     wf:declaredAs wf:DOPI_y ;
     wf:readsVariable wf:bsm1_r5_S_O .
-wf:bsm1_o2_sp a wf:ModelVariable ; wf:declaredAs wf:DOPI_sp ; rdfs:label "y_sp of the oxygen controller"@en .
+wf:bsm1_o2_sp a wf:ModelVariable ; wf:declaredAs wf:DOPI_sp ; rdfs:label "y_sp of the oxygen controller"@en ;
+    wf:representsQuantity wf:bsm1_o2_target .
 wf:bsm1_o2_e a wf:ModelVariable ; wf:declaredAs wf:DOPI_e ; rdfs:label "e of the oxygen controller"@en .
 wf:bsm1_o2_K a wf:ModelVariable ; wf:declaredAs wf:DOPI_K ; rdfs:label "K of the oxygen controller"@en .
 wf:bsm1_o2_eref a wf:ModelVariable ; wf:declaredAs wf:DOPI_e_ref ; rdfs:label "e_ref of the oxygen controller"@en .
@@ -1089,7 +1121,8 @@ wf:bsm1_nitrateController_model a wf:MathematicalModel ;
 wf:bsm1_no_y a wf:ModelVariable ; rdfs:label "y of the nitrate controller"@en ;
     wf:declaredAs wf:NOPI_y ;
     wf:readsVariable wf:bsm1_r2_S_NO .
-wf:bsm1_no_sp a wf:ModelVariable ; wf:declaredAs wf:NOPI_sp ; rdfs:label "y_sp of the nitrate controller"@en .
+wf:bsm1_no_sp a wf:ModelVariable ; wf:declaredAs wf:NOPI_sp ; rdfs:label "y_sp of the nitrate controller"@en ;
+    wf:representsQuantity wf:bsm1_no_target .
 wf:bsm1_no_e a wf:ModelVariable ; wf:declaredAs wf:NOPI_e ; rdfs:label "e of the nitrate controller"@en .
 wf:bsm1_no_K a wf:ModelVariable ; wf:declaredAs wf:NOPI_K ; rdfs:label "K of the nitrate controller"@en .
 wf:bsm1_no_eref a wf:ModelVariable ; wf:declaredAs wf:NOPI_e_ref ; rdfs:label "e_ref of the nitrate controller"@en .
@@ -1237,7 +1270,8 @@ wf:bsm1_oxygenControllerNoisy_model a wf:MathematicalModel ;
 wf:bsm1_o2n_y a wf:ModelVariable ; rdfs:label "y of the oxygen controller on the probe"@en ;
     wf:declaredAs wf:DOPI_y ;
     wf:readsVariable wf:bsm1_do_y .
-wf:bsm1_o2n_sp a wf:ModelVariable ; wf:declaredAs wf:DOPI_sp ; rdfs:label "y_sp of the oxygen controller on the probe"@en .
+wf:bsm1_o2n_sp a wf:ModelVariable ; wf:declaredAs wf:DOPI_sp ; rdfs:label "y_sp of the oxygen controller on the probe"@en ;
+    wf:representsQuantity wf:bsm1_o2_target .
 wf:bsm1_o2n_e a wf:ModelVariable ; wf:declaredAs wf:DOPI_e ; rdfs:label "e of the oxygen controller on the probe"@en .
 wf:bsm1_o2n_K a wf:ModelVariable ; wf:declaredAs wf:DOPI_K ; rdfs:label "K of the oxygen controller on the probe"@en .
 wf:bsm1_o2n_eref a wf:ModelVariable ; wf:declaredAs wf:DOPI_e_ref ; rdfs:label "e_ref of the oxygen controller on the probe"@en .
@@ -1267,7 +1301,8 @@ wf:bsm1_nitrateControllerNoisy_model a wf:MathematicalModel ;
 wf:bsm1_non_y a wf:ModelVariable ; rdfs:label "y of the nitrate controller on the probe"@en ;
     wf:declaredAs wf:NOPI_y ;
     wf:readsVariable wf:bsm1_nos_y .
-wf:bsm1_non_sp a wf:ModelVariable ; wf:declaredAs wf:NOPI_sp ; rdfs:label "y_sp of the nitrate controller on the probe"@en .
+wf:bsm1_non_sp a wf:ModelVariable ; wf:declaredAs wf:NOPI_sp ; rdfs:label "y_sp of the nitrate controller on the probe"@en ;
+    wf:representsQuantity wf:bsm1_no_target .
 wf:bsm1_non_e a wf:ModelVariable ; wf:declaredAs wf:NOPI_e ; rdfs:label "e of the nitrate controller on the probe"@en .
 wf:bsm1_non_K a wf:ModelVariable ; wf:declaredAs wf:NOPI_K ; rdfs:label "K of the nitrate controller on the probe"@en .
 wf:bsm1_non_eref a wf:ModelVariable ; wf:declaredAs wf:NOPI_e_ref ; rdfs:label "e_ref of the nitrate controller on the probe"@en .
@@ -1390,12 +1425,10 @@ wf:bsm1_Q_w_value a qudt:QuantityValue ;
 ## produced with; the specification text gives 240.
 wf:bsm1_oxygenController_parameters a wf:InstanceParameterSet ;
     rdfs:label "Reactor 5 oxygen controller tuning"@en ;
-    wf:parameterSetFor wf:bsm1_oxygenController_model ;
-    wf:hasParameterValue wf:bsm1_o2_sp_value, wf:bsm1_o2_K_value, wf:bsm1_o2_eref_value,
+    wf:parameterSetFor wf:bsm1_oxygenController_model, wf:bsm1_oxygenControllerNoisy_model ;
+    wf:hasParameterValue wf:bsm1_o2_K_value, wf:bsm1_o2_eref_value,
                          wf:bsm1_o2_Ti_value, wf:bsm1_o2_Tt_value .
 
-wf:bsm1_o2_sp_value a qudt:QuantityValue ; rdfs:label "S_O setpoint = 2 g/m3"@en ;
-    wf:forSymbol wf:DOPI_sp ; wf:numericValue 2.0 ; wf:hasUnit wf:GM-COD-PER-M3 .
 wf:bsm1_o2_K_value a qudt:QuantityValue ; rdfs:label "K = 25 /d"@en ;
     wf:forSymbol wf:DOPI_K ; wf:numericValue 25.0 ; wf:hasUnit unit:PER-DAY .
 wf:bsm1_o2_eref_value a qudt:QuantityValue ; rdfs:label "e_ref = 1 g/m3"@en ;
@@ -1407,12 +1440,10 @@ wf:bsm1_o2_Tt_value a qudt:QuantityValue ; rdfs:label "T_t = 0.001 d"@en ;
 
 wf:bsm1_nitrateController_parameters a wf:InstanceParameterSet ;
     rdfs:label "Reactor 2 nitrate controller tuning"@en ;
-    wf:parameterSetFor wf:bsm1_nitrateController_model ;
-    wf:hasParameterValue wf:bsm1_no_sp_value, wf:bsm1_no_K_value, wf:bsm1_no_eref_value,
+    wf:parameterSetFor wf:bsm1_nitrateController_model, wf:bsm1_nitrateControllerNoisy_model ;
+    wf:hasParameterValue wf:bsm1_no_K_value, wf:bsm1_no_eref_value,
                          wf:bsm1_no_Ti_value, wf:bsm1_no_Tt_value .
 
-wf:bsm1_no_sp_value a qudt:QuantityValue ; rdfs:label "S_NO setpoint = 1 g N/m3"@en ;
-    wf:forSymbol wf:NOPI_sp ; wf:numericValue 1.0 ; wf:hasUnit wf:GM-N-PER-M3 .
 wf:bsm1_no_K_value a qudt:QuantityValue ; rdfs:label "K = 10000 m3/d"@en ;
     wf:forSymbol wf:NOPI_K ; wf:numericValue 10000.0 ; wf:hasUnit unit:M3-PER-DAY .
 wf:bsm1_no_eref_value a qudt:QuantityValue ; rdfs:label "e_ref = 1 g N/m3"@en ;

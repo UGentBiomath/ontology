@@ -1,0 +1,15 @@
+# cq: "Does a tracking-error index reach one quality of the plant by both of its bindings?"
+# expect: rows == 2
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+PREFIX obo: <http://purl.obolibrary.org/obo/>
+# Reactor 5's oxygen and reactor 2's nitrate. One binding names the target, which
+# is about the quality; the other names the state variable, which represents it.
+# The index scores the two against each other without stating the quality itself.
+SELECT DISTINCT ?quality WHERE {
+  ?index wf:hasSymbolBinding ?stated, ?solved .
+  ?stated wf:boundTo ?target .
+  ?target a wf:OperatingTarget ;
+          obo:IAO_0000136 ?quality .
+  ?solved wf:boundTo ?variable .
+  ?variable wf:representsQuantity ?quality .
+}

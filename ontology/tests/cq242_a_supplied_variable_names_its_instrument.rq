@@ -1,0 +1,10 @@
+# cq: "Which instruments does the sensor noise reach?"
+# expect: rows == 2
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# The two probes, walked rather than stated: the forcing names a variable, the
+# variable belongs to a model, and the model is of a device in the yard. The
+# blower is not among them, because an actuator delivers rather than reads.
+SELECT DISTINCT ?instrument WHERE {
+  wf:bsm1_sensorNoise wf:forcesModelVariable ?variable .
+  ?model wf:hasModelVariable ?variable ; wf:modelOf ?instrument .
+}

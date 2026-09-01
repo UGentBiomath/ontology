@@ -144,14 +144,22 @@ wf:pi_COD_carbon a wf:SymbolDeclaration ;
     rdfs:label "COD_carbon"@en ;
     wf:hasUnit wf:GM-COD-PER-M3 ;
     obo:IAO_0000115 "COD_carbon is the symbol declaration of a performance index standing for the chemical oxygen demand concentration of an external carbon source."@en .
-wf:pi_e_COD a wf:SymbolDeclaration ;
-    rdfs:label "e_COD"@en ;
+wf:pi_y_COD a wf:SymbolDeclaration ;
+    rdfs:label "y_COD"@en ;
     wf:hasUnit wf:GM-COD-PER-M3 ;
-    obo:IAO_0000115 "e_COD is the symbol declaration of a performance index standing for the control error of a loop whose measurement is on the COD scale."@en .
-wf:pi_e_N a wf:SymbolDeclaration ;
-    rdfs:label "e_N"@en ;
+    obo:IAO_0000115 "y_COD is the symbol declaration of a performance index standing for the quantity a target is set for, on the COD scale."@en .
+wf:pi_y_sp_COD a wf:SymbolDeclaration ;
+    rdfs:label "y_sp_COD"@en ;
+    wf:hasUnit wf:GM-COD-PER-M3 ;
+    obo:IAO_0000115 "y_sp_COD is the symbol declaration of a performance index standing for the magnitude an operating target states, on the COD scale."@en .
+wf:pi_y_N a wf:SymbolDeclaration ;
+    rdfs:label "y_N"@en ;
     wf:hasUnit wf:GM-N-PER-M3 ;
-    obo:IAO_0000115 "e_N is the symbol declaration of a performance index standing for the control error of a loop whose measurement is on the nitrogen scale."@en .
+    obo:IAO_0000115 "y_N is the symbol declaration of a performance index standing for the quantity a target is set for, on the nitrogen scale."@en .
+wf:pi_y_sp_N a wf:SymbolDeclaration ;
+    rdfs:label "y_sp_N"@en ;
+    wf:hasUnit wf:GM-N-PER-M3 ;
+    obo:IAO_0000115 "y_sp_N is the symbol declaration of a performance index standing for the magnitude an operating target states, on the nitrogen scale."@en .
 wf:pi_u_perDay a wf:SymbolDeclaration ;
     rdfs:label "u_perDay"@en ;
     wf:hasUnit unit:PER-DAY ;
@@ -629,99 +637,113 @@ wf:OperationalCostIndex a wf:CompositeIndex ;
     wf:hasUnit wf:KiloW-HR-PER-DAY .
 
 ## ---------------------------------------------------------------------------
-## 7. How well a loop holds its setpoint, and how hard it works its handle
+## 7. How closely a target is held, and how hard a handle is worked
+##
+## The tracking error is the difference between what an operating target states
+## and the quantity it is set for. A controller's own error is against what its
+## instrument reads instead; where the two differ, these indices score the
+## target against the quantity itself.
 ## ---------------------------------------------------------------------------
 
+wf:pi_trackingError_COD a wf:Expression ;
+    rdfs:label "y_sp - y on the COD scale"@en ;
+    wf:hasOperator wf:Subtraction ;
+    wf:leftOperand wf:pi_y_sp_COD ; wf:rightOperand wf:pi_y_COD .
 wf:pi_absoluteError_COD a wf:Expression ;
-    rdfs:label "|e| on the COD scale"@en ;
+    rdfs:label "|y_sp - y| on the COD scale"@en ;
     wf:hasOperator wf:Maximum ;
-    wf:operand wf:pi_e_COD, wf:pi_negatedError_COD .
-wf:pi_negatedError_COD a wf:Expression ; rdfs:label "-e on the COD scale"@en ;
-    wf:hasOperator wf:Multiplication ; wf:operand wf:pi_minusOne, wf:pi_e_COD .
+    wf:operand wf:pi_trackingError_COD, wf:pi_negatedError_COD .
+wf:pi_negatedError_COD a wf:Expression ; rdfs:label "y - y_sp on the COD scale"@en ;
+    wf:hasOperator wf:Multiplication ; wf:operand wf:pi_minusOne, wf:pi_trackingError_COD .
 
+wf:pi_trackingError_N a wf:Expression ;
+    rdfs:label "y_sp - y on the nitrogen scale"@en ;
+    wf:hasOperator wf:Subtraction ;
+    wf:leftOperand wf:pi_y_sp_N ; wf:rightOperand wf:pi_y_N .
 wf:pi_absoluteError_N a wf:Expression ;
-    rdfs:label "|e| on the nitrogen scale"@en ;
+    rdfs:label "|y_sp - y| on the nitrogen scale"@en ;
     wf:hasOperator wf:Maximum ;
-    wf:operand wf:pi_e_N, wf:pi_negatedError_N .
-wf:pi_negatedError_N a wf:Expression ; rdfs:label "-e on the nitrogen scale"@en ;
-    wf:hasOperator wf:Multiplication ; wf:operand wf:pi_minusOne, wf:pi_e_N .
+    wf:operand wf:pi_trackingError_N, wf:pi_negatedError_N .
+wf:pi_negatedError_N a wf:Expression ; rdfs:label "y - y_sp on the nitrogen scale"@en ;
+    wf:hasOperator wf:Multiplication ; wf:operand wf:pi_minusOne, wf:pi_trackingError_N .
+
 wf:MeanError_COD a wf:PerformanceIndex ;
-    rdfs:label "Mean control error on the COD scale"@en ;
-    obo:IAO_0000115 "Mean control error on the COD scale is the performance index whose value is the time average of a control loop's signed error over an evaluation window."@en ;
-    wf:declaresSymbol wf:pi_e_COD ;
-    wf:hasIntegrand wf:pi_e_COD ;
+    rdfs:label "Mean tracking error on the COD scale"@en ;
+    obo:IAO_0000115 "Mean tracking error on the COD scale is the performance index whose value is the time average of the signed difference between a target's stated magnitude and the quantity it is set for, over an evaluation window."@en ;
+    wf:declaresSymbol wf:pi_y_COD, wf:pi_y_sp_COD ;
+    wf:hasIntegrand wf:pi_trackingError_COD ;
     wf:hasStatistic wf:TimeAverage ;
     wf:hasUnit wf:GM-COD-PER-M3 .
 
 wf:MeanAbsoluteError_COD a wf:PerformanceIndex ;
-    rdfs:label "Mean absolute control error on the COD scale"@en ;
-    obo:IAO_0000115 "Mean absolute control error on the COD scale is the performance index whose value is the time average of the magnitude of a control loop's error over an evaluation window."@en ;
-    wf:declaresSymbol wf:pi_e_COD ;
+    rdfs:label "Mean absolute tracking error on the COD scale"@en ;
+    obo:IAO_0000115 "Mean absolute tracking error on the COD scale is the performance index whose value is the time average of the magnitude of the difference between a target's stated magnitude and the quantity it is set for, over an evaluation window."@en ;
+    wf:declaresSymbol wf:pi_y_COD, wf:pi_y_sp_COD ;
     wf:hasIntegrand wf:pi_absoluteError_COD ;
     wf:hasStatistic wf:TimeAverage ;
     wf:hasUnit wf:GM-COD-PER-M3 .
 
 wf:IntegralAbsoluteError_COD a wf:PerformanceIndex ;
-    rdfs:label "Integral absolute control error on the COD scale"@en ;
-    obo:IAO_0000115 "Integral absolute control error on the COD scale is the performance index whose value is the magnitude of a control loop's error accumulated over the whole of an evaluation window."@en ;
-    wf:declaresSymbol wf:pi_e_COD ;
+    rdfs:label "Integral absolute tracking error on the COD scale"@en ;
+    obo:IAO_0000115 "Integral absolute tracking error on the COD scale is the performance index whose value is the magnitude of the difference between a target's stated magnitude and the quantity it is set for, accumulated over the whole of an evaluation window."@en ;
+    wf:declaresSymbol wf:pi_y_COD, wf:pi_y_sp_COD ;
     wf:hasIntegrand wf:pi_absoluteError_COD ;
     wf:hasStatistic wf:TimeIntegral ;
     wf:hasUnit wf:GM-COD-DAY-PER-M3 .
 
 wf:MaximumError_COD a wf:PerformanceIndex ;
-    rdfs:label "Maximum control error on the COD scale"@en ;
-    obo:IAO_0000115 "Maximum control error on the COD scale is the performance index whose value is the largest magnitude a control loop's error reaches at any sample of an evaluation window."@en ;
-    wf:declaresSymbol wf:pi_e_COD ;
+    rdfs:label "Maximum tracking error on the COD scale"@en ;
+    obo:IAO_0000115 "Maximum tracking error on the COD scale is the performance index whose value is the largest magnitude the difference between a target's stated magnitude and the quantity it is set for reaches at any sample of an evaluation window."@en ;
+    wf:declaresSymbol wf:pi_y_COD, wf:pi_y_sp_COD ;
     wf:hasIntegrand wf:pi_absoluteError_COD ;
     wf:hasStatistic wf:WindowMaximum ;
     wf:hasUnit wf:GM-COD-PER-M3 .
 
 wf:ErrorStandardDeviation_COD a wf:PerformanceIndex ;
-    rdfs:label "Control error standard deviation on the COD scale"@en ;
-    obo:IAO_0000115 "Control error standard deviation on the COD scale is the performance index whose value is the spread of a control loop's error about its own mean over an evaluation window."@en ;
-    wf:declaresSymbol wf:pi_e_COD ;
-    wf:hasIntegrand wf:pi_e_COD ;
+    rdfs:label "Tracking error standard deviation on the COD scale"@en ;
+    obo:IAO_0000115 "Tracking error standard deviation on the COD scale is the performance index whose value is the spread, about its own mean over an evaluation window, of the difference between a target's stated magnitude and the quantity it is set for."@en ;
+    wf:declaresSymbol wf:pi_y_COD, wf:pi_y_sp_COD ;
+    wf:hasIntegrand wf:pi_trackingError_COD ;
     wf:hasStatistic wf:StandardDeviation ;
     wf:hasUnit wf:GM-COD-PER-M3 .
 
 wf:MeanError_N a wf:PerformanceIndex ;
-    rdfs:label "Mean control error on the nitrogen scale"@en ;
-    obo:IAO_0000115 "Mean control error on the nitrogen scale is the performance index whose value is the time average of a control loop's signed error over an evaluation window."@en ;
-    wf:declaresSymbol wf:pi_e_N ;
-    wf:hasIntegrand wf:pi_e_N ;
+    rdfs:label "Mean tracking error on the nitrogen scale"@en ;
+    obo:IAO_0000115 "Mean tracking error on the nitrogen scale is the performance index whose value is the time average of the signed difference between a target's stated magnitude and the quantity it is set for, over an evaluation window."@en ;
+    wf:declaresSymbol wf:pi_y_N, wf:pi_y_sp_N ;
+    wf:hasIntegrand wf:pi_trackingError_N ;
     wf:hasStatistic wf:TimeAverage ;
     wf:hasUnit wf:GM-N-PER-M3 .
 
 wf:MeanAbsoluteError_N a wf:PerformanceIndex ;
-    rdfs:label "Mean absolute control error on the nitrogen scale"@en ;
-    obo:IAO_0000115 "Mean absolute control error on the nitrogen scale is the performance index whose value is the time average of the magnitude of a control loop's error over an evaluation window."@en ;
-    wf:declaresSymbol wf:pi_e_N ;
+    rdfs:label "Mean absolute tracking error on the nitrogen scale"@en ;
+    obo:IAO_0000115 "Mean absolute tracking error on the nitrogen scale is the performance index whose value is the time average of the magnitude of the difference between a target's stated magnitude and the quantity it is set for, over an evaluation window."@en ;
+    wf:declaresSymbol wf:pi_y_N, wf:pi_y_sp_N ;
     wf:hasIntegrand wf:pi_absoluteError_N ;
     wf:hasStatistic wf:TimeAverage ;
     wf:hasUnit wf:GM-N-PER-M3 .
 
 wf:IntegralAbsoluteError_N a wf:PerformanceIndex ;
-    rdfs:label "Integral absolute control error on the nitrogen scale"@en ;
-    obo:IAO_0000115 "Integral absolute control error on the nitrogen scale is the performance index whose value is the magnitude of a control loop's error accumulated over the whole of an evaluation window."@en ;
-    wf:declaresSymbol wf:pi_e_N ;
+    rdfs:label "Integral absolute tracking error on the nitrogen scale"@en ;
+    obo:IAO_0000115 "Integral absolute tracking error on the nitrogen scale is the performance index whose value is the magnitude of the difference between a target's stated magnitude and the quantity it is set for, accumulated over the whole of an evaluation window."@en ;
+    wf:declaresSymbol wf:pi_y_N, wf:pi_y_sp_N ;
     wf:hasIntegrand wf:pi_absoluteError_N ;
     wf:hasStatistic wf:TimeIntegral ;
     wf:hasUnit wf:GM-N-DAY-PER-M3 .
 
 wf:MaximumError_N a wf:PerformanceIndex ;
-    rdfs:label "Maximum control error on the nitrogen scale"@en ;
-    obo:IAO_0000115 "Maximum control error on the nitrogen scale is the performance index whose value is the largest magnitude a control loop's error reaches at any sample of an evaluation window."@en ;
-    wf:declaresSymbol wf:pi_e_N ;
+    rdfs:label "Maximum tracking error on the nitrogen scale"@en ;
+    obo:IAO_0000115 "Maximum tracking error on the nitrogen scale is the performance index whose value is the largest magnitude the difference between a target's stated magnitude and the quantity it is set for reaches at any sample of an evaluation window."@en ;
+    wf:declaresSymbol wf:pi_y_N, wf:pi_y_sp_N ;
     wf:hasIntegrand wf:pi_absoluteError_N ;
     wf:hasStatistic wf:WindowMaximum ;
     wf:hasUnit wf:GM-N-PER-M3 .
 
 wf:ErrorStandardDeviation_N a wf:PerformanceIndex ;
-    rdfs:label "Control error standard deviation on the nitrogen scale"@en ;
-    obo:IAO_0000115 "Control error standard deviation on the nitrogen scale is the performance index whose value is the spread of a control loop's error about its own mean over an evaluation window."@en ;
-    wf:declaresSymbol wf:pi_e_N ;
-    wf:hasIntegrand wf:pi_e_N ;
+    rdfs:label "Tracking error standard deviation on the nitrogen scale"@en ;
+    obo:IAO_0000115 "Tracking error standard deviation on the nitrogen scale is the performance index whose value is the spread, about its own mean over an evaluation window, of the difference between a target's stated magnitude and the quantity it is set for."@en ;
+    wf:declaresSymbol wf:pi_y_N, wf:pi_y_sp_N ;
+    wf:hasIntegrand wf:pi_trackingError_N ;
     wf:hasStatistic wf:StandardDeviation ;
     wf:hasUnit wf:GM-N-PER-M3 .
 

@@ -1,0 +1,13 @@
+# cq: "Which model parameters stand for a quantity quoted in a unit other than the one they are declared in?"
+# expect: rows == 3
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# The three response times. A datasheet quotes a probe's in minutes and the
+# families declare theirs in days, so the number a run reads is the quality's
+# converted, not the quality's restated.
+SELECT DISTINCT ?symbol WHERE {
+  ?variable wf:declaredAs ?symbol ; wf:representsQuantity ?quality .
+  ?quality wf:hasMagnitude ?magnitude .
+  ?magnitude wf:hasUnit ?stated .
+  ?symbol wf:hasUnit ?declared .
+  FILTER ( ?stated != ?declared )
+}

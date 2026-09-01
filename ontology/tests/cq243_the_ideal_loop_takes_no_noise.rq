@@ -1,0 +1,10 @@
+# cq: "Does a leg of the ideal closed loop take a forcing that supplies a variable?"
+# expect: ask false
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# No. Its controllers read the reactors outright, so there is no instrument in
+# that flowsheet for a scatter to enter, and its four legs take influent alone.
+ASK {
+  ?configuration wf:configuredModel wf:bsm1_closedLoop_model ;
+                 wf:hasForcing ?forcing .
+  ?forcing wf:forcesModelVariable ?variable .
+}

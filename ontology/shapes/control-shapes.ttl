@@ -14,19 +14,35 @@
 ## logic — they are contradictions in the arithmetic the graph compiles to.
 
 ## ---------------------------------------------------------------------------
-## 1. One writer per parameter. Two controllers writing one variable is an
-##    over-determined system, and it is silent: both edges are well-formed and
-##    the model runs on one of the two values.
+## 1. One writer per parameter, within one flowsheet. Two controllers writing
+##    one variable is an over-determined system, and it is silent: both edges
+##    are well-formed and the model runs on one of the two values.
+##
+##    Per flowsheet rather than per graph: a plant may be modelled twice over
+##    the same units, once with a controller on the reactor and once with the
+##    same controller on its probe, and the handle then has a writer in each.
+##    Only two writers assembled into the same system are the error.
 ## ---------------------------------------------------------------------------
 
 wf:SingleWriterShape
     a sh:NodeShape ;
     sh:targetObjectsOf wf:writesVariable ;
     rdfs:label "Single writer shape"@en ;
-    sh:property [
-        sh:path [ sh:inversePath wf:writesVariable ] ;
-        sh:maxCount 1 ;
-        sh:message "A model variable is written by at most one controller output; two writers over-determine it." ] .
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "Model variable {$this} is written by {?one} and by {?other}, both assembled into flowsheet {?flowsheet}; two writers over-determine it." ;
+        sh:prefixes wf: ;
+        sh:select """
+            SELECT $this ?one ?other ?flowsheet WHERE {
+              ?one wf:writesVariable $this .
+              ?other wf:writesVariable $this .
+              FILTER ( STR(?one) < STR(?other) )
+              ?oneModel wf:hasModelVariable ?one .
+              ?otherModel wf:hasModelVariable ?other .
+              ?flowsheet wf:hasSubmodel ?oneModel, ?otherModel .
+            }
+        """ ;
+    ] .
 
 ## ---------------------------------------------------------------------------
 ## 2. What may be written, and what may be read. A controller supplies a

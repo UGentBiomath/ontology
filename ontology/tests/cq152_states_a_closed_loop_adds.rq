@@ -5,12 +5,13 @@ PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
 # applied to a plant but a model that enlarges its state vector. Nothing here is
 # typed as a state variable: the classification comes off wf:declaredAs.
 #
-# Scoped to one plant's two loops, so the count stays the number of states those
-# loops add rather than the number every loaded plant adds between them.
+# Asked of one flowsheet, because a plant carries more than one model of the
+# same loop and a state belongs to the system it is assembled into.
 SELECT ?variable WHERE {
-  VALUES ?controller { wf:bsm1_oxygenController wf:bsm1_nitrateController }
-  ?model wf:modelOf ?controller ;
-         wf:hasModelVariable ?variable .
+  VALUES ?flowsheet { wf:bsm1_closedLoop_model }
+  ?flowsheet wf:hasSubmodel ?model .
+  ?model wf:modelOf ?controller .
   ?controller a wf:Controller .
+  ?model wf:hasModelVariable ?variable .
   ?variable a wf:StateModelVariable .
 }

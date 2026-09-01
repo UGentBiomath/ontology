@@ -1,0 +1,13 @@
+# cq: "What does the oxygen controller read, in each of the plant's closed loops?"
+# expect: rows == 2
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# The reactor's own oxygen in one, the probe's reading of it in the other. That
+# is the whole difference between an ideal instrument and a modelled one: not a
+# setting on the controller, but what its input is wired to.
+SELECT ?flowsheet ?source WHERE {
+  VALUES ?flowsheet { wf:bsm1_closedLoop_model wf:bsm1_closedLoopOnInstruments_model }
+  ?flowsheet wf:hasSubmodel ?model .
+  ?model wf:modelOf wf:bsm1_oxygenController ;
+         wf:hasModelVariable ?input .
+  ?input wf:declaredAs wf:DOPI_y ; wf:readsVariable ?source .
+}

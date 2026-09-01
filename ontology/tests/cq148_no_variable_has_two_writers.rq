@@ -3,8 +3,16 @@
 PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
 # An over-determined system that still solves: both edges are well-formed and
 # the compiler emits whichever value it reached last.
+#
+# Two writers assembled into the same flowsheet, not two anywhere in the graph.
+# A plant modelled twice over the same units — once with a controller on the
+# reactor, once with it on the reactor's probe — has a writer for the handle in
+# each, and neither run sees the other's.
 ASK {
   ?a wf:writesVariable ?target .
   ?b wf:writesVariable ?target .
   FILTER (?a != ?b)
+  ?aModel wf:hasModelVariable ?a .
+  ?bModel wf:hasModelVariable ?b .
+  ?flowsheet wf:hasSubmodel ?aModel, ?bModel .
 }

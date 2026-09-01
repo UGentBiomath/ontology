@@ -586,8 +586,10 @@ wf:bsm1_returnSludgeStream a wf:Stream ;
 ## bound to it. Everything else a family declares is reached through the family,
 ## and a value for it names the symbol rather than a variable.
 ##
-## Two flowsheet models over the same units. Closing the loop adds the two
-## controllers and nothing else.
+## Three flowsheet models over the same units. Closing the loop adds the two
+## controllers; closing it on the instruments puts the probes and the blower
+## between them and the plant, which is two more models rather than a setting
+## on the same one, because a controller model reads one variable.
 ## ---------------------------------------------------------------------------
 
 wf:bsm1_openLoop_model a wf:MathematicalModel ;
@@ -606,6 +608,17 @@ wf:bsm1_closedLoop_model a wf:MathematicalModel ;
                    wf:bsm1_r5Splitter_model, wf:bsm1_settler_model,
                    wf:bsm1_underflowSplitter_model,
                    wf:bsm1_oxygenController_model, wf:bsm1_nitrateController_model .
+
+wf:bsm1_closedLoopOnInstruments_model a wf:MathematicalModel ;
+    rdfs:label "BSM1 plant under closed-loop control on its instruments"@en ;
+    wf:hasSubmodel wf:bsm1_rasMixer_model, wf:bsm1_intMixer_model,
+                   wf:bsm1_r1_model, wf:bsm1_r2_model, wf:bsm1_r3_model,
+                   wf:bsm1_r4_model, wf:bsm1_r5_model,
+                   wf:bsm1_r5Splitter_model, wf:bsm1_settler_model,
+                   wf:bsm1_underflowSplitter_model,
+                   wf:bsm1_r5_oxygenProbe_model, wf:bsm1_r2_nitrateProbe_model,
+                   wf:bsm1_r5_blower_model,
+                   wf:bsm1_oxygenControllerNoisy_model, wf:bsm1_nitrateControllerNoisy_model .
 
 wf:bsm1_r1_model a wf:MathematicalModel ;
     rdfs:label "Reactor 1 unit model"@en ;
@@ -1091,6 +1104,184 @@ wf:bsm1_no_umax a wf:ModelVariable ; wf:declaredAs wf:NOPI_u_max ;
     rdfs:label "u_max of the nitrate controller"@en ;
     wf:representsQuantity wf:bsm1_recyclePump_upperLimit .
 wf:bsm1_no_u a wf:ModelVariable ; rdfs:label "u of the nitrate controller"@en ;
+    wf:declaredAs wf:NOPI_u ;
+    wf:writesVariable wf:bsm1_r5Splitter_Qrecycle .
+
+## ---------------------------------------------------------------------------
+## The instruments, modelled
+##
+## Each conforms to a lag-chain family and reads its own response time, range
+## and scatter off the device it is a model of. Only the stage constant is a
+## number of the model's own, and it follows from the length of the chain.
+##
+## Nothing here is in the ideal closed loop: there, the controller reads the
+## reactor and writes the handle, which is what an ideal instrument comes to.
+## The instruments stay declared either way — a plant does not lose its probes
+## when a run chooses to believe them.
+## ---------------------------------------------------------------------------
+
+wf:bsm1_r5_oxygenProbe_model a wf:MathematicalModel ;
+    rdfs:label "Reactor 5 oxygen probe model"@en ;
+    wf:conformsTo wf:DissolvedOxygenSensorDynamics ;
+    wf:modelOf wf:bsm1_r5_oxygenProbe ;
+    wf:appliesLawDirectly wf:dos_output ;
+    wf:hasModelVariable wf:bsm1_do_u, wf:bsm1_do_T90, wf:bsm1_do_c, wf:bsm1_do_w,
+                        wf:bsm1_do_sigma, wf:bsm1_do_ymin, wf:bsm1_do_ymax, wf:bsm1_do_y .
+
+wf:bsm1_do_u a wf:ModelVariable ; rdfs:label "u of the oxygen probe"@en ;
+    wf:declaredAs wf:DOS_u ;
+    wf:readsVariable wf:bsm1_r5_S_O .
+wf:bsm1_do_T90 a wf:ModelVariable ; rdfs:label "T_90 of the oxygen probe"@en ;
+    wf:declaredAs wf:DOS_T90 ;
+    wf:representsQuantity wf:bsm1_r5_oxygenProbe_responseTime .
+wf:bsm1_do_c a wf:ModelVariable ; wf:declaredAs wf:DOS_c ; rdfs:label "c of the oxygen probe"@en .
+wf:bsm1_do_w a wf:ModelVariable ; wf:declaredAs wf:DOS_w ; rdfs:label "w of the oxygen probe"@en .
+wf:bsm1_do_sigma a wf:ModelVariable ; rdfs:label "sigma of the oxygen probe"@en ;
+    wf:declaredAs wf:DOS_sigma ;
+    wf:representsQuantity wf:bsm1_r5_oxygenProbe_precision .
+wf:bsm1_do_ymin a wf:ModelVariable ; rdfs:label "y_min of the oxygen probe"@en ;
+    wf:declaredAs wf:DOS_y_min ;
+    wf:representsQuantity wf:bsm1_r5_oxygenProbe_lowerLimit .
+wf:bsm1_do_ymax a wf:ModelVariable ; rdfs:label "y_max of the oxygen probe"@en ;
+    wf:declaredAs wf:DOS_y_max ;
+    wf:representsQuantity wf:bsm1_r5_oxygenProbe_upperLimit .
+wf:bsm1_do_y a wf:ModelVariable ; wf:declaredAs wf:DOS_y ; rdfs:label "y of the oxygen probe"@en .
+
+wf:bsm1_r2_nitrateProbe_model a wf:MathematicalModel ;
+    rdfs:label "Reactor 2 nitrate probe model"@en ;
+    wf:conformsTo wf:NitrateSensorDynamics ;
+    wf:modelOf wf:bsm1_r2_nitrateProbe ;
+    wf:appliesLawDirectly wf:nos_output ;
+    wf:hasModelVariable wf:bsm1_nos_u, wf:bsm1_nos_T90, wf:bsm1_nos_c, wf:bsm1_nos_w,
+                        wf:bsm1_nos_sigma, wf:bsm1_nos_ymin, wf:bsm1_nos_ymax, wf:bsm1_nos_y .
+
+wf:bsm1_nos_u a wf:ModelVariable ; rdfs:label "u of the nitrate probe"@en ;
+    wf:declaredAs wf:NOS_u ;
+    wf:readsVariable wf:bsm1_r2_S_NO .
+wf:bsm1_nos_T90 a wf:ModelVariable ; rdfs:label "T_90 of the nitrate probe"@en ;
+    wf:declaredAs wf:NOS_T90 ;
+    wf:representsQuantity wf:bsm1_r2_nitrateProbe_responseTime .
+wf:bsm1_nos_c a wf:ModelVariable ; wf:declaredAs wf:NOS_c ; rdfs:label "c of the nitrate probe"@en .
+wf:bsm1_nos_w a wf:ModelVariable ; wf:declaredAs wf:NOS_w ; rdfs:label "w of the nitrate probe"@en .
+wf:bsm1_nos_sigma a wf:ModelVariable ; rdfs:label "sigma of the nitrate probe"@en ;
+    wf:declaredAs wf:NOS_sigma ;
+    wf:representsQuantity wf:bsm1_r2_nitrateProbe_precision .
+wf:bsm1_nos_ymin a wf:ModelVariable ; rdfs:label "y_min of the nitrate probe"@en ;
+    wf:declaredAs wf:NOS_y_min ;
+    wf:representsQuantity wf:bsm1_r2_nitrateProbe_lowerLimit .
+wf:bsm1_nos_ymax a wf:ModelVariable ; rdfs:label "y_max of the nitrate probe"@en ;
+    wf:declaredAs wf:NOS_y_max ;
+    wf:representsQuantity wf:bsm1_r2_nitrateProbe_upperLimit .
+wf:bsm1_nos_y a wf:ModelVariable ; wf:declaredAs wf:NOS_y ; rdfs:label "y of the nitrate probe"@en .
+
+wf:bsm1_r5_blower_model a wf:MathematicalModel ;
+    rdfs:label "Reactor 5 blower model"@en ;
+    wf:conformsTo wf:TransferCoefficientActuatorDynamics ;
+    wf:modelOf wf:bsm1_r5_blower ;
+    wf:appliesLawDirectly wf:tca_output ;
+    wf:hasModelVariable wf:bsm1_tca_u, wf:bsm1_tca_T90, wf:bsm1_tca_c,
+                        wf:bsm1_tca_ymin, wf:bsm1_tca_ymax, wf:bsm1_tca_y .
+
+wf:bsm1_tca_u a wf:ModelVariable ; wf:declaredAs wf:TCA_u ; rdfs:label "u of the blower"@en .
+wf:bsm1_tca_T90 a wf:ModelVariable ; rdfs:label "T_90 of the blower"@en ;
+    wf:declaredAs wf:TCA_T90 ;
+    wf:representsQuantity wf:bsm1_r5_blower_responseTime .
+wf:bsm1_tca_c a wf:ModelVariable ; wf:declaredAs wf:TCA_c ; rdfs:label "c of the blower"@en .
+wf:bsm1_tca_ymin a wf:ModelVariable ; rdfs:label "y_min of the blower"@en ;
+    wf:declaredAs wf:TCA_y_min ;
+    wf:representsQuantity wf:bsm1_r5_blower_lowerLimit .
+wf:bsm1_tca_ymax a wf:ModelVariable ; rdfs:label "y_max of the blower"@en ;
+    wf:declaredAs wf:TCA_y_max ;
+    wf:representsQuantity wf:bsm1_r5_blower_upperLimit .
+wf:bsm1_tca_y a wf:ModelVariable ; rdfs:label "y of the blower"@en ;
+    wf:declaredAs wf:TCA_y ;
+    wf:writesVariable wf:bsm1_r5_kLa .
+
+## The stage constant. Two lags reach ninety percent of a step in 3.8897 stage
+## time constants, eight in 11.7709: the number follows from the length of the
+## chain and from nothing about the instrument.
+wf:bsm1_oxygenProbe_parameters a wf:InstanceParameterSet ;
+    rdfs:label "Oxygen probe chain constant"@en ;
+    wf:parameterSetFor wf:bsm1_r5_oxygenProbe_model ;
+    wf:hasParameterValue wf:bsm1_do_c_value .
+wf:bsm1_do_c_value a qudt:QuantityValue ; rdfs:label "c = 3.8897"@en ;
+    wf:forSymbol wf:DOS_c ; wf:numericValue 3.8897 ; wf:hasUnit wf:UNITLESS .
+
+wf:bsm1_nitrateProbe_parameters a wf:InstanceParameterSet ;
+    rdfs:label "Nitrate probe chain constant"@en ;
+    wf:parameterSetFor wf:bsm1_r2_nitrateProbe_model ;
+    wf:hasParameterValue wf:bsm1_nos_c_value .
+wf:bsm1_nos_c_value a qudt:QuantityValue ; rdfs:label "c = 11.7709"@en ;
+    wf:forSymbol wf:NOS_c ; wf:numericValue 11.7709 ; wf:hasUnit wf:UNITLESS .
+
+wf:bsm1_blower_parameters a wf:InstanceParameterSet ;
+    rdfs:label "Blower chain constant"@en ;
+    wf:parameterSetFor wf:bsm1_r5_blower_model ;
+    wf:hasParameterValue wf:bsm1_tca_c_value .
+wf:bsm1_tca_c_value a qudt:QuantityValue ; rdfs:label "c = 3.8897"@en ;
+    wf:forSymbol wf:TCA_c ; wf:numericValue 3.8897 ; wf:hasUnit wf:UNITLESS .
+
+## The two controllers again, reading their probes rather than their reactors
+## and, for oxygen, asking the blower rather than setting the handle. A
+## controller model reads one variable, so a loop closed on an instrument and
+## the same loop closed on the truth are two models, not one model twice.
+wf:bsm1_oxygenControllerNoisy_model a wf:MathematicalModel ;
+    rdfs:label "Reactor 5 dissolved-oxygen controller model, on the probe"@en ;
+    wf:conformsTo wf:DissolvedOxygenPIController ;
+    wf:modelOf wf:bsm1_oxygenController ;
+    wf:appliesLawDirectly wf:dopi_saturated ;
+    wf:hasModelVariable wf:bsm1_o2n_y, wf:bsm1_o2n_sp, wf:bsm1_o2n_e, wf:bsm1_o2n_K,
+                        wf:bsm1_o2n_eref, wf:bsm1_o2n_Ti, wf:bsm1_o2n_Tt, wf:bsm1_o2n_I,
+                        wf:bsm1_o2n_uraw, wf:bsm1_o2n_umin, wf:bsm1_o2n_umax, wf:bsm1_o2n_u .
+
+wf:bsm1_o2n_y a wf:ModelVariable ; rdfs:label "y of the oxygen controller on the probe"@en ;
+    wf:declaredAs wf:DOPI_y ;
+    wf:readsVariable wf:bsm1_do_y .
+wf:bsm1_o2n_sp a wf:ModelVariable ; wf:declaredAs wf:DOPI_sp ; rdfs:label "y_sp of the oxygen controller on the probe"@en .
+wf:bsm1_o2n_e a wf:ModelVariable ; wf:declaredAs wf:DOPI_e ; rdfs:label "e of the oxygen controller on the probe"@en .
+wf:bsm1_o2n_K a wf:ModelVariable ; wf:declaredAs wf:DOPI_K ; rdfs:label "K of the oxygen controller on the probe"@en .
+wf:bsm1_o2n_eref a wf:ModelVariable ; wf:declaredAs wf:DOPI_e_ref ; rdfs:label "e_ref of the oxygen controller on the probe"@en .
+wf:bsm1_o2n_Ti a wf:ModelVariable ; wf:declaredAs wf:DOPI_Ti ; rdfs:label "T_i of the oxygen controller on the probe"@en .
+wf:bsm1_o2n_Tt a wf:ModelVariable ; wf:declaredAs wf:DOPI_Tt ; rdfs:label "T_t of the oxygen controller on the probe"@en .
+wf:bsm1_o2n_I a wf:ModelVariable ; wf:declaredAs wf:DOPI_I ; rdfs:label "I of the oxygen controller on the probe"@en .
+wf:bsm1_o2n_uraw a wf:ModelVariable ; wf:declaredAs wf:DOPI_u_raw ; rdfs:label "u_raw of the oxygen controller on the probe"@en .
+wf:bsm1_o2n_umin a wf:ModelVariable ; rdfs:label "u_min of the oxygen controller on the probe"@en ;
+    wf:declaredAs wf:DOPI_u_min ;
+    wf:representsQuantity wf:bsm1_r5_blower_lowerLimit .
+wf:bsm1_o2n_umax a wf:ModelVariable ; rdfs:label "u_max of the oxygen controller on the probe"@en ;
+    wf:declaredAs wf:DOPI_u_max ;
+    wf:representsQuantity wf:bsm1_r5_blower_upperLimit .
+wf:bsm1_o2n_u a wf:ModelVariable ; rdfs:label "u of the oxygen controller on the probe"@en ;
+    wf:declaredAs wf:DOPI_u ;
+    wf:writesVariable wf:bsm1_tca_u .
+
+wf:bsm1_nitrateControllerNoisy_model a wf:MathematicalModel ;
+    rdfs:label "Reactor 2 nitrate controller model, on the probe"@en ;
+    wf:conformsTo wf:NitratePIController ;
+    wf:modelOf wf:bsm1_nitrateController ;
+    wf:appliesLawDirectly wf:nopi_saturated ;
+    wf:hasModelVariable wf:bsm1_non_y, wf:bsm1_non_sp, wf:bsm1_non_e, wf:bsm1_non_K,
+                        wf:bsm1_non_eref, wf:bsm1_non_Ti, wf:bsm1_non_Tt, wf:bsm1_non_I,
+                        wf:bsm1_non_uraw, wf:bsm1_non_umin, wf:bsm1_non_umax, wf:bsm1_non_u .
+
+wf:bsm1_non_y a wf:ModelVariable ; rdfs:label "y of the nitrate controller on the probe"@en ;
+    wf:declaredAs wf:NOPI_y ;
+    wf:readsVariable wf:bsm1_nos_y .
+wf:bsm1_non_sp a wf:ModelVariable ; wf:declaredAs wf:NOPI_sp ; rdfs:label "y_sp of the nitrate controller on the probe"@en .
+wf:bsm1_non_e a wf:ModelVariable ; wf:declaredAs wf:NOPI_e ; rdfs:label "e of the nitrate controller on the probe"@en .
+wf:bsm1_non_K a wf:ModelVariable ; wf:declaredAs wf:NOPI_K ; rdfs:label "K of the nitrate controller on the probe"@en .
+wf:bsm1_non_eref a wf:ModelVariable ; wf:declaredAs wf:NOPI_e_ref ; rdfs:label "e_ref of the nitrate controller on the probe"@en .
+wf:bsm1_non_Ti a wf:ModelVariable ; wf:declaredAs wf:NOPI_Ti ; rdfs:label "T_i of the nitrate controller on the probe"@en .
+wf:bsm1_non_Tt a wf:ModelVariable ; wf:declaredAs wf:NOPI_Tt ; rdfs:label "T_t of the nitrate controller on the probe"@en .
+wf:bsm1_non_I a wf:ModelVariable ; wf:declaredAs wf:NOPI_I ; rdfs:label "I of the nitrate controller on the probe"@en .
+wf:bsm1_non_uraw a wf:ModelVariable ; wf:declaredAs wf:NOPI_u_raw ; rdfs:label "u_raw of the nitrate controller on the probe"@en .
+wf:bsm1_non_umin a wf:ModelVariable ; rdfs:label "u_min of the nitrate controller on the probe"@en ;
+    wf:declaredAs wf:NOPI_u_min ;
+    wf:representsQuantity wf:bsm1_recyclePump_lowerLimit .
+wf:bsm1_non_umax a wf:ModelVariable ; rdfs:label "u_max of the nitrate controller on the probe"@en ;
+    wf:declaredAs wf:NOPI_u_max ;
+    wf:representsQuantity wf:bsm1_recyclePump_upperLimit .
+wf:bsm1_non_u a wf:ModelVariable ; rdfs:label "u of the nitrate controller on the probe"@en ;
     wf:declaredAs wf:NOPI_u ;
     wf:writesVariable wf:bsm1_r5Splitter_Qrecycle .
 

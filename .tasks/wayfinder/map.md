@@ -743,12 +743,55 @@ differ from it by up to 6% at identical flows.
   fitting to the benchmark, not modelling it — and it yields no term. The six stay reported, not
   gated, on the argument the map already made for tier 4.
 
+- [The manipulated variable's statistics are taken over its increments](w37-the-manipulated-variables-statistics-are-over-its-increments.md)
+  — **a statistic reduces a signal, so a statistic of how the signal changes names the
+  derivation beside it.** `wf:hasSampleTransform`, outside the tree, which is w30's argument for
+  keeping the statistic out of it applied one level down. The shape has **two axes** — a change
+  read as a difference or per unit of the time it spans, and signed, absolute or positive-part —
+  and that is what makes it answer more than the ticket asked. Four transforms, each declaring
+  what it does to time the way a statistic declares what it does to the integrand's unit, and the
+  two exponents compose so `dimcheck` carries through the aggregation instead of stopping at it.
+  **The statistic roster shrinks from ten to eight**: `std(delta u)` is
+  `StandardDeviation ∘ AbsoluteIncrement`, `max delta` is `WindowMaximum ∘ SignedIncrement`
+  (retiring `wf:MaximumSampleChange`, its sign convention fixed by construction rather than
+  patched), a stock's change is `TimeIntegral ∘ SignedRate` since `Σ Δt·(Δu/Δt) = u_n − u_1`, and
+  the rate it changed at is `TimeAverage ∘ SignedRate` — so
+  [[w34-sludge-production-reads-the-windows-ends]]'s pair is **subsumed rather than split**, its
+  differing units now derived from the composition instead of asserted, and numerically inert
+  (the open-loop dry protocol returns bit-identical values). `wf:WindowRange` is the one new
+  statistic: max less min reads two samples of the whole window, so it is a reduction and not a
+  per-sample map, and it states the two published `max_variation` figures no index had. A change
+  belongs to an **interval and not an instant** — n samples yield n − 1 changes, each carried by
+  the gap it spans — which is what reproduces `perf_controller.m` line for line rather than one
+  sample off. JD overruled deferring the count of limit crossings to the fog, and that is what
+  produced the second axis: `perf_plant.m` counts maximal runs of violating samples, so a count
+  is `TimeIntegral ∘ UpwardRate`, and the deferred shape would have been a one-axis `SampleSum`
+  subsuming neither w34 nor the count. All four manipulated-variable indices were renamed and
+  redefined — the two spreads said "about its own mean", false of what the benchmark prints — and
+  a sweep found the misreading confined to those four, `wf:ErrorStandardDeviation_*` next door
+  being correct. Six CQs (`cq230` rewritten, `cq250`–`cq254`, one negative), 254 CQs, 281
+  dimensional checks sound, both gates green. Closed loop **84/99** from 83: kLa₅ and Q_int were
+  145–545% high and are now 42–78% low, no longer a different quantity but the same ideal-sensor
+  deficit the largest-rise siblings always showed, which is
+  [[w36-the-benchmarks-sensors-and-actuators]]'s — the control being `wf:WindowRange` on the same
+  variable in the same run at −5.8%. Two things found in passing, neither this ticket's:
+  `WaterFRAME/ontology` is a submodule, so the pipeline tests read a **pinned** ontology and ran
+  new code against an old graph until `WATERFRAME_ONTOLOGY` was repointed, an ordinary-workflow
+  instance of [[w20-ci-and-submodule-staleness]]; and the open-loop dry test is **red on main** on
+  `wf:MeanConcentration_X_P`, the residual [[w39-the-last-sub-percent-of-tier-two]] named and
+  left, verified identical at HEAD.
+
 ## Not yet specified
 
-- **Violation counts and durations.** Tier 4, reported and never gated. These are
-  `domain/compliance.ttl`'s `wf:QualityLimit`/`wf:unmetLimit` machinery rather than an
-  aggregate, so the question is what the graph should say about a limit crossing. The
-  aggregate half of this patch graduated as [[w30-where-a-performance-index-lives]].
+- **Violation counts and durations.** Tier 4, reported and never gated. The reduction is no
+  longer the open part: a duration is a time integral of an indicator and a count is that same
+  integral over `wf:UpwardRate`, both proved by
+  [[w37-the-manipulated-variables-statistics-are-over-its-increments]] against a toy index. What
+  remains is `domain/compliance.ttl`'s `wf:QualityLimit`/`wf:unmetLimit` machinery — which limits
+  a plant is held to, and what the graph should say about a crossing — plus the boundary
+  convention, the reference counting a window that opens in violation as an occasion where an
+  up-crossing does not. The aggregate half of this patch graduated as
+  [[w30-where-a-performance-index-lives]].
 - **Trajectories in the graph.** w7 kept run output external behind `wf:samplesLocation`,
   on the line that the graph holds only what one run hands another. Whether a trajectory
   should later be materialized — for querying a run's behaviour rather than plotting it —

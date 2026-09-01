@@ -34,10 +34,10 @@ echo "OK: WaterFRAME is consistent and all classes are satisfiable."
 # index.ttl therefore covers every module it imports, each at its own
 # granularity — a violation is reported against the module that declares it.
 #
-# Standalone bridges are the exception: bridges/sewernet.ttl is imported by
-# nothing (deliberately — see its header), so index.ttl's closure never reaches
-# it and it needs its own invocation. Any future crosswalk that index.ttl does
-# not import belongs on this list too.
+# What index.ttl does not import needs its own invocation: bridges/sewernet.ttl,
+# imported by nothing (deliberately — see its header), and the two worked
+# examples, which import the ontology rather than being part of it. Any future
+# crosswalk that index.ttl does not import belongs on this list too.
 #
 # Checked one closure at a time rather than module by module: every invocation
 # refetches the external imports, and eighteen of them in a row earns an HTTP 429
@@ -45,7 +45,8 @@ echo "OK: WaterFRAME is consistent and all classes are satisfiable."
 # repair, and the QUDT subset is out of profile but is loaded as test data by
 # test-cqs.sh, never imported.
 profile_failed=0
-for f in "$O/index.ttl" "$O/bridges/sewernet.ttl"; do
+for f in "$O/index.ttl" "$O/bridges/sewernet.ttl" \
+         "$O/examples/minimal-plant.ttl" "$O/examples/bsm1-plant.ttl"; do
   # ROBOT exits non-zero on a violation, so the `|| true` keeps `set -e` from
   # killing the run before the report is read. Failure is matched on "NOT in
   # profile" — the success string contains "in profile" as a substring.

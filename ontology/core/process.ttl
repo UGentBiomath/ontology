@@ -120,6 +120,40 @@ wf:MeasurableQuantity
     rdfs:label "Measurable quantity"@en ;
     rdfs:comment "Anything with a magnitude a sensor can read or a balance can solve for: a quality of a material entity, or a profile of a process."@en .
 
+## IAO stubs — IAO is not vendored or imported, so each module using one
+## declares it, the way core/model.ttl does.
+obo:IAO_0000030 a owl:Class ;
+    rdfs:subClassOf obo:BFO_0000031 ;                      # generically dependent continuant
+    rdfs:label "information content entity"@en ;
+    rdfs:isDefinedBy <http://purl.obolibrary.org/obo/iao.owl> .
+
+obo:IAO_0000136 a owl:ObjectProperty ;                     # is about
+    rdfs:label "is about"@en ;
+    rdfs:isDefinedBy <http://purl.obolibrary.org/obo/iao.owl> .
+
+## A setpoint is not measurable — no instrument reads one — so it is not a
+## quality of anything. It is what an operation intends, and both a controller
+## pursuing it and a performance index scoring against it consult the same
+## statement of it.
+
+wf:OperatingTarget
+    a owl:Class ;
+    rdfs:subClassOf obo:IAO_0000030 ;                      # information content entity
+    rdfs:subClassOf [ a owl:Restriction ;
+        owl:onProperty wf:hasMagnitude ; owl:someValuesFrom qudt:QuantityValue ] ;
+    rdfs:subClassOf [ a owl:Restriction ;
+        owl:onProperty obo:IAO_0000136 ; owl:someValuesFrom obo:BFO_0000019 ] ;
+    rdfs:label "Operating target"@en ;
+    obo:IAO_0000115 "An operating target is an information content entity that states the magnitude a quality of an operated system is intended to hold."@en ;
+    rdfs:comment "What it is about is the quality itself, not the quantity kind: a plant holds two grams of oxygen per cubic metre in reactor five, not in every reactor it has."@en .
+
+wf:StatedQuantity
+    a owl:Class ;
+    owl:equivalentClass [ a owl:Class ;
+        owl:unionOf ( wf:MeasurableQuantity wf:OperatingTarget ) ] ;
+    rdfs:label "Stated quantity"@en ;
+    obo:IAO_0000115 "A stated quantity is a measurable quantity or an operating target, that is, anything of which one magnitude of one kind is stated."@en .
+
 ## Object properties
 
 wf:consumes
@@ -167,15 +201,15 @@ wf:profileOf
 wf:hasQuantityKind
     a owl:ObjectProperty ;
     owl:propertyChainAxiom ( wf:hasQuantityKind wf:broaderKind ) ;
-    rdfs:domain wf:MeasurableQuantity ;
+    rdfs:domain wf:StatedQuantity ;
     rdfs:range qudt:QuantityKind ;
     rdfs:label "has quantity kind"@en ;
-    rdfs:comment "Relates a quality or a rate to its QUDT quantity kind (mass concentration, volumetric flow rate, temperature)."@en .
+    rdfs:comment "Relates a quality, a rate or an operating target to its QUDT quantity kind (mass concentration, volumetric flow rate, temperature)."@en .
 
 wf:hasMagnitude
     a owl:ObjectProperty, owl:FunctionalProperty ;
-    rdfs:domain wf:MeasurableQuantity ;
+    rdfs:domain wf:StatedQuantity ;
     rdfs:range qudt:QuantityValue ;
     rdfs:label "has magnitude"@en ;
-    obo:IAO_0000115 "Has magnitude relates a measurable quantity to the quantity value stating how much of its kind it is."@en ;
+    obo:IAO_0000115 "Has magnitude relates a stated quantity to the quantity value stating how much of its kind it is."@en ;
     rdfs:comment "For quantities that stand still while a run happens — a tank's working volume, an instrument's response time. A quantity the run solves for has its magnitude in the run's output, not here."@en .

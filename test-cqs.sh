@@ -74,6 +74,7 @@ uv run "$R/support/audit.py" \
              "$R/ontology/shapes/simulation-shapes.ttl" \
              "$R/ontology/shapes/flowsheet-shapes.ttl" \
              "$R/ontology/shapes/control-shapes.ttl" \
+             "$R/ontology/shapes/process-shapes.ttl" \
   | tee "$R/ontology/tests/audit-report.md"
 
 # Dimensional soundness is arithmetic over dimension and substance exponents,

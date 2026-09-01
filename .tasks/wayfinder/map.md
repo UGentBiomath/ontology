@@ -781,6 +781,35 @@ differ from it by up to 6% at identical flows.
   `wf:MeanConcentration_X_P`, the residual [[w39-the-last-sub-percent-of-tier-two]] named and
   left, verified identical at HEAD.
 
+- [Published reference individuals belong in modules](w31-reference-individuals-as-modules.md) —
+  **the module is the citation.** A new fourth tier `ontology/models/`, beside `core/`, `domain/`
+  and `bridges/`, one file per published source: ASM1, Takács, CSTR, tanks-in-series, two-film, the
+  point settler, both PI controllers under one Åström & Hägglund citation, all three instrument
+  families under Rieger's. The three joins go to `domain/flowsheet.ttl` instead — no citation, no
+  equations beyond arithmetic. The premise needed correcting first: families have been individuals
+  in `core/model.ttl` since [[w6-model-family-canon]], and what sits in `ontology/tests/` is each
+  family's *body*, so the defect was a family cited in one file and executable in another. The
+  header follows the body out and §5 becomes a comment with no roster; the directory is the roster.
+  JD's call moved `wf:TanksInSeries` and `wf:PointSettler` out of `minimal-plant.ttl` as textbook
+  models, leaving the two genuinely invented families behind — which is the rule working, since the
+  category is *published* reference individuals. Three things found by checking rather than
+  assuming: `wf:CSTR` and `wf:TanksInSeries` are two families and `core/model.ttl`'s sentence
+  saying otherwise is false; the examples declare **no imports and have no catalog entries**, so
+  they gain both — a file that stops depending on the test directory but still cannot state its
+  dependencies has only moved the undocumented load list; and HermiT over the whole tier in
+  `index.ttl`'s closure costs **22s → 44s**, measured, so the reasoner is not a constraint on any
+  of this. Lands in three commits, the first atomic by necessity. **Implemented the same day**,
+  with four corrections the move itself found: all three of `instances_expression.ttl`,
+  `instances_flowsheet.ttl` and `instances_instrument.ttl` empty rather than one, since a
+  join's totals and the aeration switch are declared on their families like everything else;
+  the solver roster had the same defect and moved to `core/simulation.ttl`; two-film
+  contributes a stoichiometric row so it needs `core/reaction.ttl` too, and deriving imports
+  from term usage rather than by hand cut every module to one import line; and two bare
+  dimensionless literals shared between the minimal plant's settler and its biokinetic family
+  could not be split, which the continuity check caught. Both gates green at 254 CQs, and the
+  minimal plant's golden extract differs from its pre-move self by exactly the one renamed
+  literal — the evidence that no equation moved.
+
 ## Not yet specified
 
 - **Violation counts and durations.** Tier 4, reported and never gated. The reduction is no

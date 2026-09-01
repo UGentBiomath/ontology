@@ -135,3 +135,44 @@ for different work, and only one of them was true.
 **Corollary:** do not open a HITL question with the findings compressed. Put the
 concrete numbers and the mechanism in plain English first, and ask once the
 reader has what the options are made of.
+
+## A number about the plant is not a number about the model (2026-08-31)
+
+Opening w36 I put the frontier to JD as five questions about where a sensor's
+lag should live, and recommended stating the measuring range as a parameter of
+the sensor's model family and the blower's saturation as a constant of the
+controller law. He rejected the framing whole:
+
+> "we were always making sure to split the model-side ontology and the
+> real-world side ontology. Your set of questions seems to want to patch the
+> real world and focus on the model, and that's wrong. hysteresis and max/min
+> ranges are about a sensor, not its model"
+
+He was right, and the check is one question: **is this measurable independently
+of any model?** A response time, a measuring range, a precision, a tank volume,
+a pump's capacity — yes, all of them, with a tape measure or a step test. A
+lag-stage count, a settler's ten layers, ASM1's µ̂_H — no: they exist because
+the equations do. The first set are qualities of the thing and belong to the
+module that owns the thing; the second are the model's own.
+
+**Rule:** before writing a number into a parameter set, ask whether the number
+is true of the plant when nobody is simulating it. If it is, it belongs on the
+bearer, and the parameter reaches it with `wf:representsQuantity`.
+
+**Second rule, from the same exchange.** I proposed doing this for the
+instruments only and leaving the reactor volumes where they were, on the
+grounds that a plant-wide retrofit was a separate effort. JD: *"nope. If we use
+real-life attributes in the models (which is super important!) we need to make
+that happen now, not treat different entities differently."* A rule applied to
+one kind of entity and not its neighbour is not a rule, it is an exception with
+a plan attached. Land the whole domain or do not start it — the same lesson as
+[[design in domains, not concepts]], reached from the other side.
+
+**Third, on where a new term goes.** I defaulted the new quality vocabulary to
+`core/`. JD was surprised, and the repo already had the answer: `sewer.ttl`
+mints `wf:hasCategory` and `wf:hasDefect` for conduits, `treatment.ttl` mints
+`wf:hasStage` for process units. The module that owns the bearer owns the link.
+Core keeps only what a volume, a diameter and a response time genuinely share —
+here, one relation from a quality to its magnitude. A generic property with
+domain "material entity" and range "quality" would have been an alias of
+`obo:BFO_0000196` carrying no constraint, which is code for nothing.

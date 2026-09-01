@@ -731,6 +731,18 @@ differ from it by up to 6% at identical flows.
   noise forcings, an index that scores the true error rather than the measured one, and a
   pipeline that follows `wf:representsQuantity` are all still owed.
 
+- [The last sub-percent of tier two](w39-the-last-sub-percent-of-tier-two.md) — **a bias, not an
+  integrator difference, and the chase is declined.** The open loop scores 84/90 tier-2, 9/9
+  tier-3 (93/99); rain is clean, dry misses only `wf:MeanConcentration_X_P` at −0.10%, and the
+  other five misses are all storm, all 0.23–0.25% low but for `wf:SolidsDisposedOf` at +0.10%
+  high. Four independent particulate species biased the same way by the same amount is not what a
+  different integrator produces; effluent low against waste high is the settler's split rather
+  than the mass; and X_P missing at −0.10% dry and −0.24% storm scales the effect with hydraulic
+  load. Consistent with the Takács discretisation under storm's overflow rate. Closing it would
+  mean tuning that discretisation until the numbers sit where the ring test's participants sat —
+  fitting to the benchmark, not modelling it — and it yields no term. The six stay reported, not
+  gated, on the argument the map already made for tier 4.
+
 ## Not yet specified
 
 - **Violation counts and durations.** Tier 4, reported and never gated. These are

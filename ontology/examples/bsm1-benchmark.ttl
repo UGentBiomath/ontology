@@ -8,6 +8,9 @@
 
 <https://ugentbiomath.github.io/WaterFRAME/ontology/examples/bsm1-benchmark.ttl>
     a owl:Ontology ;
+    owl:imports <https://ugentbiomath.github.io/WaterFRAME/ontology/examples/bsm1-plant.ttl> ;
+    owl:imports <https://ugentbiomath.github.io/WaterFRAME/ontology/core/simulation.ttl> ;
+    owl:imports <https://ugentbiomath.github.io/WaterFRAME/ontology/domain/performance.ttl> ;
     rdfs:comment "The protocol Benchmark Simulation Model no. 1 is run under: the four influent files, the horizons, the evaluation window and the sampling rule, the eight run configurations, and the bindings that make the published performance indices this plant's. The plant it runs is examples/bsm1-plant.ttl."@en .
 
 ## ---------------------------------------------------------------------------
@@ -777,9 +780,9 @@ wf:bsm1_stormClosedLoopConfiguration a wf:RunConfiguration ;
 ## every dynamic leg; the stabilisation leg is a hundred days and reads its probes
 ## at zero scatter instead.
 ##
-## These legs report the effluent, energy and sludge indices only. A controller's
-## own indices are scored against the true reactor state rather than against the
-## reading, and the two are one number only where the sensor is ideal.
+## These legs report what the ideal closed loop reports, the tracking errors
+## included: an error index scores a target against the reactor's own state, so
+## a probe between the two changes the number without changing what is read.
 wf:bsm1_steadyClosedLoopOnInstrumentsConfiguration a wf:RunConfiguration ;
     rdfs:label "BSM1 stabilisation closed-loop configuration on the instruments"@en ;
     wf:configuredModel wf:bsm1_closedLoopOnInstruments_model ;
@@ -834,7 +837,16 @@ wf:bsm1_dryClosedLoopOnInstrumentsConfiguration a wf:RunConfiguration ;
                     wf:InfluentQualityIndex, wf:AerationEnergy, wf:PumpingEnergy,
                     wf:MixingEnergy, wf:ExternalCarbonAddition, wf:SludgeProductionForDisposal,
                     wf:SolidsDisposedOf, wf:SludgeProductionInEffluent,
-                    wf:SludgeProductionTotal, wf:SolidsInventoryChange, wf:OperationalCostIndex ;
+                    wf:SludgeProductionTotal, wf:SolidsInventoryChange, wf:OperationalCostIndex, wf:MeanError_COD,
+                    wf:MeanAbsoluteError_COD, wf:IntegralAbsoluteError_COD,
+                    wf:MaximumError_COD, wf:ErrorStandardDeviation_COD, wf:MeanError_N,
+                    wf:MeanAbsoluteError_N, wf:IntegralAbsoluteError_N, wf:MaximumError_N,
+                    wf:ErrorStandardDeviation_N, wf:MeanManipulatedVariable_perDay,
+                    wf:ManipulatedVariableIncrementStandardDeviation_perDay,
+                    wf:ManipulatedVariableLargestRise_perDay, wf:MeanManipulatedVariable_flow,
+                    wf:ManipulatedVariableIncrementStandardDeviation_flow,
+                    wf:ManipulatedVariableLargestRise_flow,
+                    wf:ManipulatedVariableRange_perDay, wf:ManipulatedVariableRange_flow ;
     wf:solver wf:bdf ;
     wf:relativeTolerance 1e-8 ;
     wf:absoluteTolerance 1e-10 .
@@ -862,7 +874,16 @@ wf:bsm1_rainClosedLoopOnInstrumentsConfiguration a wf:RunConfiguration ;
                     wf:InfluentQualityIndex, wf:AerationEnergy, wf:PumpingEnergy,
                     wf:MixingEnergy, wf:ExternalCarbonAddition, wf:SludgeProductionForDisposal,
                     wf:SolidsDisposedOf, wf:SludgeProductionInEffluent,
-                    wf:SludgeProductionTotal, wf:SolidsInventoryChange, wf:OperationalCostIndex ;
+                    wf:SludgeProductionTotal, wf:SolidsInventoryChange, wf:OperationalCostIndex, wf:MeanError_COD,
+                    wf:MeanAbsoluteError_COD, wf:IntegralAbsoluteError_COD,
+                    wf:MaximumError_COD, wf:ErrorStandardDeviation_COD, wf:MeanError_N,
+                    wf:MeanAbsoluteError_N, wf:IntegralAbsoluteError_N, wf:MaximumError_N,
+                    wf:ErrorStandardDeviation_N, wf:MeanManipulatedVariable_perDay,
+                    wf:ManipulatedVariableIncrementStandardDeviation_perDay,
+                    wf:ManipulatedVariableLargestRise_perDay, wf:MeanManipulatedVariable_flow,
+                    wf:ManipulatedVariableIncrementStandardDeviation_flow,
+                    wf:ManipulatedVariableLargestRise_flow,
+                    wf:ManipulatedVariableRange_perDay, wf:ManipulatedVariableRange_flow ;
     wf:solver wf:bdf ;
     wf:relativeTolerance 1e-8 ;
     wf:absoluteTolerance 1e-10 .
@@ -890,7 +911,16 @@ wf:bsm1_stormClosedLoopOnInstrumentsConfiguration a wf:RunConfiguration ;
                     wf:InfluentQualityIndex, wf:AerationEnergy, wf:PumpingEnergy,
                     wf:MixingEnergy, wf:ExternalCarbonAddition, wf:SludgeProductionForDisposal,
                     wf:SolidsDisposedOf, wf:SludgeProductionInEffluent,
-                    wf:SludgeProductionTotal, wf:SolidsInventoryChange, wf:OperationalCostIndex ;
+                    wf:SludgeProductionTotal, wf:SolidsInventoryChange, wf:OperationalCostIndex, wf:MeanError_COD,
+                    wf:MeanAbsoluteError_COD, wf:IntegralAbsoluteError_COD,
+                    wf:MaximumError_COD, wf:ErrorStandardDeviation_COD, wf:MeanError_N,
+                    wf:MeanAbsoluteError_N, wf:IntegralAbsoluteError_N, wf:MaximumError_N,
+                    wf:ErrorStandardDeviation_N, wf:MeanManipulatedVariable_perDay,
+                    wf:ManipulatedVariableIncrementStandardDeviation_perDay,
+                    wf:ManipulatedVariableLargestRise_perDay, wf:MeanManipulatedVariable_flow,
+                    wf:ManipulatedVariableIncrementStandardDeviation_flow,
+                    wf:ManipulatedVariableLargestRise_flow,
+                    wf:ManipulatedVariableRange_perDay, wf:ManipulatedVariableRange_flow ;
     wf:solver wf:bdf ;
     wf:relativeTolerance 1e-8 ;
     wf:absoluteTolerance 1e-10 .

@@ -1,0 +1,105 @@
+@prefix obo:  <http://purl.obolibrary.org/obo/> .
+@prefix dc:   <http://purl.org/dc/terms/> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix unit: <http://qudt.org/vocab/unit/> .
+@prefix wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#> .
+
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology/models/cstr.ttl>
+    a owl:Ontology ;
+    owl:imports <https://ugentbiomath.github.io/WaterFRAME/ontology/core/expression.ttl> ;
+    dc:title "waterFRAME: Completely stirred tank reactor"@en ;
+    dc:creator "Jean-David Therrien" ;
+    rdfs:comment """One completely mixed control volume, whose outlet composition equals its bulk composition.
+
+The balance is one equation over the family's own generic symbols: nothing is written per tank and nothing per component. Which component a variable stands for is fixed when the hydraulic aspect model is bound to a biokinetic one.
+
+A vessel resolved into several control volumes through which the throughflow passes in order is models/tanks-in-series.ttl, a different family with a different balance set."""@en .
+
+dc:title a owl:AnnotationProperty .
+dc:creator a owl:AnnotationProperty .
+dc:date a owl:AnnotationProperty .
+dc:source a owl:AnnotationProperty .
+
+obo:IAO_0000115 a owl:AnnotationProperty ; rdfs:label "definition"@en ;
+    rdfs:isDefinedBy <http://purl.obolibrary.org/obo/iao.owl> .
+
+wf:CSTR a wf:ModelFamily ;
+    rdfs:label "CSTR"@en ;
+    obo:IAO_0000115 "CSTR is the model family that treats a unit as one completely mixed control volume, so that its outlet composition equals its bulk composition."@en ;
+    dc:source "Henze, van Loosdrecht, Ekama & Brdjanovic (2008), Biological Wastewater Treatment, Ch. 14." .
+
+wf:CSTR wf:declaresSymbol wf:CSTR_Q .
+
+wf:CSTR_Q a wf:ParameterSymbol ;
+    rdfs:label "Q"@en ;
+    obo:IAO_0000115 "Q is the parameter symbol of the CSTR family standing for the volumetric flow passing through a control volume."@en ;
+    wf:hasUnit unit:M3-PER-DAY .
+
+## The CSTR's symbols stand for a generic transported component, which is why
+## its concentrations carry a substance-neutral unit: the balance is
+## dimensionally sound for any component, and which component it is applied to
+## is fixed when the hydraulic aspect model is bound to a biokinetic one.
+wf:CSTR wf:declaresSymbol wf:CSTR_C, wf:CSTR_C_in, wf:CSTR_V, wf:CSTR_r .
+
+wf:CSTR_C a wf:StateSymbol ;
+    rdfs:label "C"@en ;
+    obo:IAO_0000115 "C is the state symbol of the CSTR family standing for the bulk concentration of the transported component in a control volume."@en ;
+    wf:hasUnit unit:GM-PER-M3 .
+
+wf:CSTR_C_in a wf:ParameterSymbol ;
+    rdfs:label "C_in"@en ;
+    obo:IAO_0000115 "C_in is the parameter symbol of the CSTR family standing for the concentration of the transported component in the stream entering a control volume."@en ;
+    wf:hasUnit unit:GM-PER-M3 .
+
+wf:CSTR_V a wf:ParameterSymbol ;
+    rdfs:label "V"@en ;
+    obo:IAO_0000115 "V is the parameter symbol of the CSTR family standing for the volume of a control volume."@en ;
+    wf:hasUnit wf:M3 .
+
+wf:CSTR_r a wf:ParameterSymbol ;
+    rdfs:label "r"@en ;
+    obo:IAO_0000115 "r is the parameter symbol of the CSTR family standing for the net rate at which the transported component is produced within a control volume."@en ;
+    wf:hasUnit wf:GM-PER-M3-DAY .
+
+## ---------------------------------------------------------------------------
+## The CSTR mass balance
+##
+##   dC/dt = (Q / V) * (C_in - C) + r
+##
+## One equation on the family, over the family's own generic symbols. Nothing
+## is written per tank and nothing is written per component: binding C to a
+## particular biokinetic family's state roster is a relation between two aspect
+## models, and belongs to the executable-binding layer rather than here.
+## ---------------------------------------------------------------------------
+
+wf:CSTR wf:declaresDerivative wf:cstr_massBalance .
+
+wf:cstr_massBalance a wf:TimeDerivative, wf:MassBalanceLaw ;
+    rdfs:label "dC/dt over a completely mixed control volume"@en ;
+    wf:derivativeOf wf:CSTR_C ;
+    wf:definedBy wf:cstr_balanceRHS .
+
+wf:cstr_balanceRHS a wf:Expression ;
+    rdfs:label "(Q/V)(C_in - C) + r"@en ;
+    wf:hasOperator wf:Addition ;
+    wf:operand wf:cstr_convectiveTerm, wf:CSTR_r .
+
+wf:cstr_convectiveTerm a wf:Expression ;
+    rdfs:label "(Q/V)(C_in - C)"@en ;
+    wf:hasOperator wf:Multiplication ;
+    wf:operand wf:cstr_dilutionRate, wf:cstr_concentrationDifference .
+
+wf:cstr_dilutionRate a wf:Expression ;
+    rdfs:label "Q/V"@en ;
+    wf:hasOperator wf:Division ;
+    wf:leftOperand wf:CSTR_Q ;
+    wf:rightOperand wf:CSTR_V .
+
+wf:cstr_concentrationDifference a wf:Expression ;
+    rdfs:label "C_in - C"@en ;
+    wf:hasOperator wf:Subtraction ;
+    wf:leftOperand wf:CSTR_C_in ;
+    wf:rightOperand wf:CSTR_C .
+

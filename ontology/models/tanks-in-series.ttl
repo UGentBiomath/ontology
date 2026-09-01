@@ -1,0 +1,169 @@
+@prefix obo:  <http://purl.obolibrary.org/obo/> .
+@prefix dc:   <http://purl.org/dc/terms/> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix unit: <http://qudt.org/vocab/unit/> .
+@prefix wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#> .
+
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology/models/tanks-in-series.ttl>
+    a owl:Ontology ;
+    owl:imports <https://ugentbiomath.github.io/WaterFRAME/ontology/core/expression.ttl> ;
+    dc:title "waterFRAME: Tanks in series"@en ;
+    dc:creator "Jean-David Therrien" ;
+    rdfs:comment """A vessel resolved into equal completely mixed control volumes through which the throughflow passes in order.
+
+One control volume's balance, in three versions. A volume takes its feed from the volume before it, except the first, which takes it from the model's inlet port — so the family declares one balance per region of the first/interior/last partition and no balance names a volume by index.
+
+A single completely mixed volume fed from its port is models/cstr.ttl. This family is the residence-time-distribution model built from N of those, not that one with a larger cell count."""@en .
+
+dc:title a owl:AnnotationProperty .
+dc:creator a owl:AnnotationProperty .
+dc:date a owl:AnnotationProperty .
+dc:source a owl:AnnotationProperty .
+
+obo:IAO_0000115 a owl:AnnotationProperty ; rdfs:label "definition"@en ;
+    rdfs:isDefinedBy <http://purl.obolibrary.org/obo/iao.owl> .
+
+## ---------------------------------------------------------------------------
+## The tanks-in-series family
+##
+## One control volume's balance, in three versions. A volume takes its feed from
+## the volume before it, except the first, which takes it from the model's inlet
+## port — so the family declares one balance per region of the first/interior/
+## last partition and no balance names a volume by index.
+##
+## The interior and last balances are identical arithmetic written twice. An
+## operand is a part, so a node reused in two trees would make one tree part of
+## the other.
+## ---------------------------------------------------------------------------
+
+wf:TanksInSeries a wf:ModelFamily ;
+    rdfs:label "Tanks in series"@en ;
+    obo:IAO_0000115 "Tanks in series is the model family that resolves a vessel into equal completely mixed control volumes through which the throughflow passes in order."@en ;
+    wf:declaresSymbol wf:TIS_C, wf:TIS_C_feed, wf:TIS_Q, wf:TIS_V, wf:TIS_r ;
+    wf:declaresDerivative wf:tis_firstVolumeBalance, wf:tis_interiorVolumeBalance,
+                          wf:tis_lastVolumeBalance .
+
+wf:TIS_C a wf:StateSymbol ;
+    rdfs:label "C"@en ;
+    obo:IAO_0000115 "C is the state symbol of the tanks-in-series family standing for the bulk concentration of the transported component in a control volume."@en ;
+    wf:hasUnit unit:GM-PER-M3 .
+
+wf:TIS_C_feed a wf:ParameterSymbol ;
+    rdfs:label "C_feed"@en ;
+    obo:IAO_0000115 "C_feed is the parameter symbol of the tanks-in-series family standing for the concentration of the transported component in the stream entering the first control volume."@en ;
+    wf:hasUnit unit:GM-PER-M3 .
+
+wf:TIS_Q a wf:ParameterSymbol ;
+    rdfs:label "Q"@en ;
+    obo:IAO_0000115 "Q is the parameter symbol of the tanks-in-series family standing for the volumetric flow passing through every control volume."@en ;
+    wf:hasUnit unit:M3-PER-DAY .
+
+wf:TIS_V a wf:ParameterSymbol ;
+    rdfs:label "V"@en ;
+    obo:IAO_0000115 "V is the parameter symbol of the tanks-in-series family standing for the volume of one control volume."@en ;
+    wf:hasUnit wf:M3 .
+
+wf:TIS_r a wf:ParameterSymbol ;
+    rdfs:label "r"@en ;
+    obo:IAO_0000115 "r is the parameter symbol of the tanks-in-series family standing for the net rate at which the transported component is produced within a control volume."@en ;
+    wf:hasUnit wf:GM-PER-M3-DAY .
+
+## dC/dt = (Q/V)(C_feed - C) + r, in the volume the inflow enters.
+wf:tis_firstVolumeBalance a wf:TimeDerivative, wf:MassBalanceLaw ;
+    rdfs:label "dC/dt in the first control volume"@en ;
+    wf:derivativeOf wf:TIS_C ;
+    wf:appliesToCellRegion wf:FirstCell ;
+    wf:definedBy wf:tis_firstVolumeRHS .
+
+wf:tis_firstVolumeRHS a wf:Expression ;
+    rdfs:label "(Q/V)(C_feed - C) + r"@en ;
+    wf:hasOperator wf:Addition ;
+    wf:operand wf:tis_firstConvectiveTerm, wf:TIS_r .
+
+wf:tis_firstConvectiveTerm a wf:Expression ;
+    rdfs:label "(Q/V)(C_feed - C)"@en ;
+    wf:hasOperator wf:Multiplication ;
+    wf:operand wf:tis_firstDilutionRate, wf:tis_feedDifference .
+
+wf:tis_firstDilutionRate a wf:Expression ;
+    rdfs:label "Q/V"@en ;
+    wf:hasOperator wf:Division ;
+    wf:leftOperand wf:TIS_Q ;
+    wf:rightOperand wf:TIS_V .
+
+wf:tis_feedDifference a wf:Expression ;
+    rdfs:label "C_feed - C"@en ;
+    wf:hasOperator wf:Subtraction ;
+    wf:leftOperand wf:TIS_C_feed ;
+    wf:rightOperand wf:TIS_C .
+
+## dC/dt = (Q/V)(prev(C) - C) + r, in every volume that is neither first nor last.
+wf:tis_interiorVolumeBalance a wf:TimeDerivative, wf:MassBalanceLaw ;
+    rdfs:label "dC/dt in an interior control volume"@en ;
+    wf:derivativeOf wf:TIS_C ;
+    wf:appliesToCellRegion wf:InteriorCell ;
+    wf:definedBy wf:tis_interiorVolumeRHS .
+
+wf:tis_interiorVolumeRHS a wf:Expression ;
+    rdfs:label "(Q/V)(prev(C) - C) + r"@en ;
+    wf:hasOperator wf:Addition ;
+    wf:operand wf:tis_interiorConvectiveTerm, wf:TIS_r .
+
+wf:tis_interiorConvectiveTerm a wf:Expression ;
+    rdfs:label "(Q/V)(prev(C) - C)"@en ;
+    wf:hasOperator wf:Multiplication ;
+    wf:operand wf:tis_interiorDilutionRate, wf:tis_interiorDifference .
+
+wf:tis_interiorDilutionRate a wf:Expression ;
+    rdfs:label "Q/V"@en ;
+    wf:hasOperator wf:Division ;
+    wf:leftOperand wf:TIS_Q ;
+    wf:rightOperand wf:TIS_V .
+
+wf:tis_interiorDifference a wf:Expression ;
+    rdfs:label "prev(C) - C"@en ;
+    wf:hasOperator wf:Subtraction ;
+    wf:leftOperand wf:tis_interiorUpstream ;
+    wf:rightOperand wf:TIS_C .
+
+wf:tis_interiorUpstream a wf:Expression ;
+    rdfs:label "prev(C)"@en ;
+    wf:hasOperator wf:PreviousCell ;
+    wf:operand wf:TIS_C .
+
+## The last volume's balance is the interior one. It is written out rather than
+## shared for the parthood reason above.
+wf:tis_lastVolumeBalance a wf:TimeDerivative, wf:MassBalanceLaw ;
+    rdfs:label "dC/dt in the last control volume"@en ;
+    wf:derivativeOf wf:TIS_C ;
+    wf:appliesToCellRegion wf:LastCell ;
+    wf:definedBy wf:tis_lastVolumeRHS .
+
+wf:tis_lastVolumeRHS a wf:Expression ;
+    rdfs:label "(Q/V)(prev(C) - C) + r"@en ;
+    wf:hasOperator wf:Addition ;
+    wf:operand wf:tis_lastConvectiveTerm, wf:TIS_r .
+
+wf:tis_lastConvectiveTerm a wf:Expression ;
+    rdfs:label "(Q/V)(prev(C) - C)"@en ;
+    wf:hasOperator wf:Multiplication ;
+    wf:operand wf:tis_lastDilutionRate, wf:tis_lastDifference .
+
+wf:tis_lastDilutionRate a wf:Expression ;
+    rdfs:label "Q/V"@en ;
+    wf:hasOperator wf:Division ;
+    wf:leftOperand wf:TIS_Q ;
+    wf:rightOperand wf:TIS_V .
+
+wf:tis_lastDifference a wf:Expression ;
+    rdfs:label "prev(C) - C"@en ;
+    wf:hasOperator wf:Subtraction ;
+    wf:leftOperand wf:tis_lastUpstream ;
+    wf:rightOperand wf:TIS_C .
+
+wf:tis_lastUpstream a wf:Expression ;
+    rdfs:label "prev(C)"@en ;
+    wf:hasOperator wf:PreviousCell ;
+    wf:operand wf:TIS_C .

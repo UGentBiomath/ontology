@@ -457,8 +457,12 @@ wf:appliesLaw
 ## the way a tank instantiates ProcessUnit, it is *built to* ASM1, and the
 ## family carries an author, a year and a source the way any other citable
 ## record does.
+##
+## The published families live one per source under ontology/models/, each
+## carrying its own symbols, expressions and stoichiometry beside its citation.
+## A family invented for a single plant stays in that plant's file; the tier is
+## for families a reader can look up.
 ## ---------------------------------------------------------------------------
-
 wf:ModelFamily
     a owl:Class ;
     rdfs:subClassOf obo:IAO_0000030 ;                      # information content entity
@@ -480,110 +484,6 @@ wf:hasConformingModel
     rdfs:range wf:MathematicalModel ;
     rdfs:label "has conforming model"@en ;
     obo:IAO_0000115 "Has conforming model relates a model family to a mathematical model built to its structure."@en .
-
-wf:ASM1 a wf:ModelFamily ;
-    rdfs:label "ASM1"@en ;
-    obo:IAO_0000115 "ASM1 is the model family whose thirteen state variables and eight processes describe carbon oxidation, nitrification and denitrification in an activated sludge reactor, with Monod-type switching between electron acceptors."@en ;
-    dc:creator "Henze, Grady, Gujer, Marais & Matsuo" ;
-    dc:date "1987" ;
-    dc:source "Activated Sludge Model No. 1, IAWPRC Scientific and Technical Report No. 1." .
-
-wf:CSTR a wf:ModelFamily ;
-    rdfs:label "CSTR"@en ;
-    obo:IAO_0000115 "CSTR is the model family that treats a unit as one completely mixed control volume, so that its outlet composition equals its bulk composition."@en ;
-    rdfs:comment "A cell count above one makes it a tanks-in-series train, which is how axial mixing short of complete is represented."@en ;
-    dc:source "Henze, van Loosdrecht, Ekama & Brdjanovic (2008), Biological Wastewater Treatment, Ch. 14." .
-
-wf:TwoFilmTransfer a wf:ModelFamily ;
-    rdfs:label "Two-film transfer"@en ;
-    obo:IAO_0000115 "Two-film transfer is the model family that expresses gas–liquid transfer as kLa times the saturation deficit, locating the resistance in stagnant films either side of the interface."@en ;
-    dc:creator "Whitman" ;
-    dc:date "1923" ;
-    dc:source "The two-film theory of gas absorption, Chemical and Metallurgical Engineering 29, 146–148." .
-
-## The flowsheet's joins. Each is binary: flow-weighted mixing is associative,
-## so a three-way merge is two mixers in series and the result is exact rather
-## than approximate. Fixed arity is what keeps the balance one tree over a fixed
-## symbol roster, the same factoring every other family here uses.
-
-wf:FlowMixer a wf:ModelFamily ;
-    rdfs:label "Flow mixer"@en ;
-    obo:IAO_0000115 "Flow mixer is the model family that combines two streams into one, summing their flows and averaging their compositions in proportion to those flows."@en .
-
-## The two splitters differ in what is supplied and what is computed, which is a
-## property of the symbol and therefore of the family. A pumped drawoff sets
-## every branch and leaves the inlet to follow; a split off a gravity main takes
-## the inlet from upstream and leaves one branch as the remainder.
-
-wf:FlowSplitter a wf:ModelFamily ;
-    rdfs:label "Flow splitter"@en ;
-    obo:IAO_0000115 "Flow splitter is the model family that divides one stream into two of unchanged composition, where the inlet flow and one branch flow are supplied and the other branch is their difference."@en .
-
-wf:DrawoffSplitter a wf:ModelFamily ;
-    rdfs:label "Drawoff splitter"@en ;
-    obo:IAO_0000115 "Drawoff splitter is the model family that divides one stream into two of unchanged composition, where both branch flows are supplied and the inlet flow is their sum."@en ;
-    rdfs:comment "BSM1's settler underflow is the case: the return and wastage pumps each set a flow, and what the settler must pass down is whatever those two take."@en .
-
-wf:Takacs1991 a wf:ModelFamily ;
-    rdfs:label "Takács 1991"@en ;
-    obo:IAO_0000115 "Takács 1991 is the model family that resolves a secondary settler over depth into layers, each balancing solids against a double-exponential settling flux."@en ;
-    dc:creator "Takács, Patry & Nolasco" ;
-    dc:date "1991" ;
-    dc:source "A dynamic model of the clarification-thickening process, Water Research 25(10), 1263–1271." .
-
-## The controllers. A controller is a family like the rest: a state vector, a
-## symbol set and a published structure. Its integrator is a state symbol with a
-## derivative of its own, so a plant under closed-loop control carries more
-## states than the same plant open-loop.
-##
-## Two of them for one structure, because a family fixes the units of its
-## symbols and a gain carries the dimension of what is set over the dimension of
-## what is read. The proportional-integral structure they share is stated once,
-## as the wf:ControlLaw typing on their expressions.
-
-wf:DissolvedOxygenPIController a wf:ModelFamily ;
-    rdfs:label "Dissolved oxygen PI controller"@en ;
-    obo:IAO_0000115 "Dissolved oxygen PI controller is the model family that sets an oxygen transfer coefficient from a gain on the dissolved-oxygen error plus an integral of past error, clamps it between two bounds, and returns the clamped difference to the integrator so it stops accumulating while the output is saturated."@en ;
-    dc:creator "Åström & Hägglund" ;
-    dc:date "2006" ;
-    dc:source "Advanced PID Control, ISA, Ch. 3." .
-
-wf:NitratePIController a wf:ModelFamily ;
-    rdfs:label "Nitrate PI controller"@en ;
-    obo:IAO_0000115 "Nitrate PI controller is the model family that sets a volumetric recycle flow from a gain on the nitrate-nitrogen error plus an integral of past error, clamps it between two bounds, and returns the clamped difference to the integrator so it stops accumulating while the output is saturated."@en ;
-    dc:creator "Åström & Hägglund" ;
-    dc:date "2006" ;
-    dc:source "Advanced PID Control, ISA, Ch. 3." .
-
-## The instruments. A probe is slow, it scatters and it reads over a bounded
-## interval; a blower is slow and delivers no more than it can. All three
-## families are a chain of identical first-order lags followed by a clamp, and
-## differ in the length of the chain and in the unit of what passes through it.
-## The chain length is a modelling choice — an instrument has no integer number
-## of internal stages — while the response time, the range and the scatter are
-## qualities of the device, which a model of it reads through
-## wf:representsQuantity rather than restating.
-
-wf:DissolvedOxygenSensorDynamics a wf:ModelFamily ;
-    rdfs:label "Dissolved oxygen sensor dynamics"@en ;
-    obo:IAO_0000115 "Dissolved oxygen sensor dynamics is the model family that passes an oxygen concentration through two identical first-order lags, adds a scatter proportional to a supplied unit-variance signal, and holds the result between the probe's range limits."@en ;
-    dc:creator "Rieger, Alex, Winkler, Boehler, Thomann & Siegrist" ;
-    dc:date "2003" ;
-    dc:source "Progress in sensor technology — progress in process control? Water Science and Technology 47(2), 103–112." .
-
-wf:NitrateSensorDynamics a wf:ModelFamily ;
-    rdfs:label "Nitrate sensor dynamics"@en ;
-    obo:IAO_0000115 "Nitrate sensor dynamics is the model family that passes a nitrate-nitrogen concentration through eight identical first-order lags, adds a scatter proportional to a supplied unit-variance signal, and holds the result between the probe's range limits."@en ;
-    rdfs:comment "Eight stages rather than the oxygen probe's two: a longer chain of the same total response time delays the signal before it moves, which is how an analyser with a sampling cycle differs from a probe in the water."@en ;
-    dc:creator "Rieger, Alex, Winkler, Boehler, Thomann & Siegrist" ;
-    dc:date "2003" ;
-    dc:source "Progress in sensor technology — progress in process control? Water Science and Technology 47(2), 103–112." .
-
-wf:TransferCoefficientActuatorDynamics a wf:ModelFamily ;
-    rdfs:label "Transfer coefficient actuator dynamics"@en ;
-    obo:IAO_0000115 "Transfer coefficient actuator dynamics is the model family that passes a demanded oxygen transfer coefficient through two identical first-order lags and holds the result between the limits the aeration equipment can deliver."@en ;
-    rdfs:comment "No scatter term: a blower delivers less than it is asked for, and later than it is asked, but it does not deliver a random amount."@en .
-
 ## ---------------------------------------------------------------------------
 ## 6. Symbols
 ##

@@ -36,261 +36,14 @@
 ## Nine state variables in total: two in the aeration tank, six across the three
 ## control volumes of the tank in series, one in the controller.
 ##
-## The model families the plant reuses — wf:CSTR, wf:FlowMixer, wf:FlowSplitter
-## — are declared in ontology/tests/. Families are not plant content and a
-## deployment would ship them as modules; today they live in test ABoxes, so
-## this file is loaded alongside them.
+## The families it reuses are modules and are imported: tanks-in-series and the
+## point settler from ontology/models/, the joins from domain/flowsheet.ttl. The
+## two it invents — wf:MiniBiokinetics and wf:SludgeFlowPIController — are here,
+## because a family with no published source behind it is fixture rather than
+## reference.
 
 ## ---------------------------------------------------------------------------
-## 1. The tank-in-series family
-##
-## One control volume's balance, in three versions. A volume takes its feed from
-## the volume before it, except the first, which takes it from the model's inlet
-## port — so the family declares one balance per region of the first/interior/
-## last partition and no balance names a volume by index.
-##
-## The interior and last balances are identical arithmetic written twice. An
-## operand is a part, so a node reused in two trees would make one tree part of
-## the other.
-## ---------------------------------------------------------------------------
-
-wf:TanksInSeries a wf:ModelFamily ;
-    rdfs:label "Tanks in series"@en ;
-    obo:IAO_0000115 "Tanks in series is the model family that resolves a vessel into equal completely mixed control volumes through which the throughflow passes in order."@en ;
-    wf:declaresSymbol wf:TIS_C, wf:TIS_C_feed, wf:TIS_Q, wf:TIS_V, wf:TIS_r ;
-    wf:declaresDerivative wf:tis_firstVolumeBalance, wf:tis_interiorVolumeBalance,
-                          wf:tis_lastVolumeBalance .
-
-wf:TIS_C a wf:StateSymbol ;
-    rdfs:label "C"@en ;
-    obo:IAO_0000115 "C is the state symbol of the tanks-in-series family standing for the bulk concentration of the transported component in a control volume."@en ;
-    wf:hasUnit unit:GM-PER-M3 .
-
-wf:TIS_C_feed a wf:ParameterSymbol ;
-    rdfs:label "C_feed"@en ;
-    obo:IAO_0000115 "C_feed is the parameter symbol of the tanks-in-series family standing for the concentration of the transported component in the stream entering the first control volume."@en ;
-    wf:hasUnit unit:GM-PER-M3 .
-
-wf:TIS_Q a wf:ParameterSymbol ;
-    rdfs:label "Q"@en ;
-    obo:IAO_0000115 "Q is the parameter symbol of the tanks-in-series family standing for the volumetric flow passing through every control volume."@en ;
-    wf:hasUnit unit:M3-PER-DAY .
-
-wf:TIS_V a wf:ParameterSymbol ;
-    rdfs:label "V"@en ;
-    obo:IAO_0000115 "V is the parameter symbol of the tanks-in-series family standing for the volume of one control volume."@en ;
-    wf:hasUnit wf:M3 .
-
-wf:TIS_r a wf:ParameterSymbol ;
-    rdfs:label "r"@en ;
-    obo:IAO_0000115 "r is the parameter symbol of the tanks-in-series family standing for the net rate at which the transported component is produced within a control volume."@en ;
-    wf:hasUnit wf:GM-PER-M3-DAY .
-
-## dC/dt = (Q/V)(C_feed - C) + r, in the volume the inflow enters.
-wf:tis_firstVolumeBalance a wf:TimeDerivative, wf:MassBalanceLaw ;
-    rdfs:label "dC/dt in the first control volume"@en ;
-    wf:derivativeOf wf:TIS_C ;
-    wf:appliesToCellRegion wf:FirstCell ;
-    wf:definedBy wf:tis_firstVolumeRHS .
-
-wf:tis_firstVolumeRHS a wf:Expression ;
-    rdfs:label "(Q/V)(C_feed - C) + r"@en ;
-    wf:hasOperator wf:Addition ;
-    wf:operand wf:tis_firstConvectiveTerm, wf:TIS_r .
-
-wf:tis_firstConvectiveTerm a wf:Expression ;
-    rdfs:label "(Q/V)(C_feed - C)"@en ;
-    wf:hasOperator wf:Multiplication ;
-    wf:operand wf:tis_firstDilutionRate, wf:tis_feedDifference .
-
-wf:tis_firstDilutionRate a wf:Expression ;
-    rdfs:label "Q/V"@en ;
-    wf:hasOperator wf:Division ;
-    wf:leftOperand wf:TIS_Q ;
-    wf:rightOperand wf:TIS_V .
-
-wf:tis_feedDifference a wf:Expression ;
-    rdfs:label "C_feed - C"@en ;
-    wf:hasOperator wf:Subtraction ;
-    wf:leftOperand wf:TIS_C_feed ;
-    wf:rightOperand wf:TIS_C .
-
-## dC/dt = (Q/V)(prev(C) - C) + r, in every volume that is neither first nor last.
-wf:tis_interiorVolumeBalance a wf:TimeDerivative, wf:MassBalanceLaw ;
-    rdfs:label "dC/dt in an interior control volume"@en ;
-    wf:derivativeOf wf:TIS_C ;
-    wf:appliesToCellRegion wf:InteriorCell ;
-    wf:definedBy wf:tis_interiorVolumeRHS .
-
-wf:tis_interiorVolumeRHS a wf:Expression ;
-    rdfs:label "(Q/V)(prev(C) - C) + r"@en ;
-    wf:hasOperator wf:Addition ;
-    wf:operand wf:tis_interiorConvectiveTerm, wf:TIS_r .
-
-wf:tis_interiorConvectiveTerm a wf:Expression ;
-    rdfs:label "(Q/V)(prev(C) - C)"@en ;
-    wf:hasOperator wf:Multiplication ;
-    wf:operand wf:tis_interiorDilutionRate, wf:tis_interiorDifference .
-
-wf:tis_interiorDilutionRate a wf:Expression ;
-    rdfs:label "Q/V"@en ;
-    wf:hasOperator wf:Division ;
-    wf:leftOperand wf:TIS_Q ;
-    wf:rightOperand wf:TIS_V .
-
-wf:tis_interiorDifference a wf:Expression ;
-    rdfs:label "prev(C) - C"@en ;
-    wf:hasOperator wf:Subtraction ;
-    wf:leftOperand wf:tis_interiorUpstream ;
-    wf:rightOperand wf:TIS_C .
-
-wf:tis_interiorUpstream a wf:Expression ;
-    rdfs:label "prev(C)"@en ;
-    wf:hasOperator wf:PreviousCell ;
-    wf:operand wf:TIS_C .
-
-## The last volume's balance is the interior one. It is written out rather than
-## shared for the parthood reason above.
-wf:tis_lastVolumeBalance a wf:TimeDerivative, wf:MassBalanceLaw ;
-    rdfs:label "dC/dt in the last control volume"@en ;
-    wf:derivativeOf wf:TIS_C ;
-    wf:appliesToCellRegion wf:LastCell ;
-    wf:definedBy wf:tis_lastVolumeRHS .
-
-wf:tis_lastVolumeRHS a wf:Expression ;
-    rdfs:label "(Q/V)(prev(C) - C) + r"@en ;
-    wf:hasOperator wf:Addition ;
-    wf:operand wf:tis_lastConvectiveTerm, wf:TIS_r .
-
-wf:tis_lastConvectiveTerm a wf:Expression ;
-    rdfs:label "(Q/V)(prev(C) - C)"@en ;
-    wf:hasOperator wf:Multiplication ;
-    wf:operand wf:tis_lastDilutionRate, wf:tis_lastDifference .
-
-wf:tis_lastDilutionRate a wf:Expression ;
-    rdfs:label "Q/V"@en ;
-    wf:hasOperator wf:Division ;
-    wf:leftOperand wf:TIS_Q ;
-    wf:rightOperand wf:TIS_V .
-
-wf:tis_lastDifference a wf:Expression ;
-    rdfs:label "prev(C) - C"@en ;
-    wf:hasOperator wf:Subtraction ;
-    wf:leftOperand wf:tis_lastUpstream ;
-    wf:rightOperand wf:TIS_C .
-
-wf:tis_lastUpstream a wf:Expression ;
-    rdfs:label "prev(C)"@en ;
-    wf:hasOperator wf:PreviousCell ;
-    wf:operand wf:TIS_C .
-
-## ---------------------------------------------------------------------------
-## 2. The point-settler family
-##
-## Separation without depth: the unit holds no inventory, and both its outlets
-## are algebraic functions of what enters. A fraction f of the entering load
-## leaves in the underflow and the rest leaves over the weir.
-##
-## The one family here with no state symbol, which is what makes the order
-## symbols are computed in matter. C_e is three steps from the inputs: it reads
-## Q_e, which reads Q_in and Q_u.
-## ---------------------------------------------------------------------------
-
-wf:PointSettler a wf:ModelFamily ;
-    rdfs:label "Point settler"@en ;
-    obo:IAO_0000115 "Point settler is the model family that divides an entering stream into a thickened underflow and a clarified overflow in fixed proportion, holding no inventory."@en ;
-    wf:declaresSymbol wf:PS_Q_in, wf:PS_C_in, wf:PS_f, wf:PS_Q_u,
-                      wf:PS_Q_e, wf:PS_C_u, wf:PS_C_e ;
-    wf:declaresExpression wf:ps_overflowFlow, wf:ps_underflowConcentration,
-                          wf:ps_overflowConcentration .
-
-wf:PS_Q_in a wf:ParameterSymbol ;
-    rdfs:label "Q_in"@en ;
-    obo:IAO_0000115 "Q_in is the parameter symbol of the point settler family standing for the volumetric flow of the stream entering a settler."@en ;
-    wf:hasUnit unit:M3-PER-DAY .
-
-wf:PS_C_in a wf:ParameterSymbol ;
-    rdfs:label "C_in"@en ;
-    obo:IAO_0000115 "C_in is the parameter symbol of the point settler family standing for the concentration of the transported component in the stream entering a settler."@en ;
-    wf:hasUnit unit:GM-PER-M3 .
-
-wf:PS_f a wf:ParameterSymbol ;
-    rdfs:label "f"@en ;
-    obo:IAO_0000115 "f is the parameter symbol of the point settler family standing for the fraction of the entering load of the transported component that leaves in the underflow."@en ;
-    wf:hasUnit wf:UNITLESS .
-
-wf:PS_Q_u a wf:ParameterSymbol ;
-    rdfs:label "Q_u"@en ;
-    obo:IAO_0000115 "Q_u is the parameter symbol of the point settler family standing for the volumetric flow drawn from the bottom of a settler."@en ;
-    wf:hasUnit unit:M3-PER-DAY .
-
-wf:PS_Q_e a wf:DerivedSymbol ;
-    rdfs:label "Q_e"@en ;
-    obo:IAO_0000115 "Q_e is the derived symbol of the point settler family standing for the volumetric flow leaving over the weir of a settler."@en ;
-    wf:hasUnit unit:M3-PER-DAY ;
-    wf:definedBy wf:ps_overflowFlow .
-
-wf:PS_C_u a wf:DerivedSymbol ;
-    rdfs:label "C_u"@en ;
-    obo:IAO_0000115 "C_u is the derived symbol of the point settler family standing for the concentration of the transported component in the underflow."@en ;
-    wf:hasUnit unit:GM-PER-M3 ;
-    wf:definedBy wf:ps_underflowConcentration .
-
-wf:PS_C_e a wf:DerivedSymbol ;
-    rdfs:label "C_e"@en ;
-    obo:IAO_0000115 "C_e is the derived symbol of the point settler family standing for the concentration of the transported component in the overflow."@en ;
-    wf:hasUnit unit:GM-PER-M3 ;
-    wf:definedBy wf:ps_overflowConcentration .
-
-## Q_e = Q_in - Q_u
-wf:ps_overflowFlow a wf:Expression, wf:MassBalanceLaw ;
-    rdfs:label "Q_in - Q_u"@en ;
-    wf:hasOperator wf:Subtraction ;
-    wf:leftOperand wf:PS_Q_in ;
-    wf:rightOperand wf:PS_Q_u .
-
-## C_u = f Q_in C_in / Q_u
-wf:ps_underflowConcentration a wf:Expression, wf:MassBalanceLaw ;
-    rdfs:label "f Q_in C_in / Q_u"@en ;
-    wf:hasOperator wf:Division ;
-    wf:leftOperand wf:ps_capturedLoad ;
-    wf:rightOperand wf:PS_Q_u .
-
-wf:ps_capturedLoad a wf:Expression ;
-    rdfs:label "f Q_in C_in"@en ;
-    wf:hasOperator wf:Multiplication ;
-    wf:operand wf:PS_f, wf:PS_Q_in, wf:PS_C_in .
-
-## C_e = (1 - f) Q_in C_in / Q_e
-##
-## The denominator is the symbol Q_e, not a second copy of its definition: a
-## symbol is a leaf, so naming one is a reference rather than a nesting, and the
-## dependency it creates is exactly what the ordering step exists to resolve.
-wf:ps_overflowConcentration a wf:Expression, wf:MassBalanceLaw ;
-    rdfs:label "(1 - f) Q_in C_in / Q_e"@en ;
-    wf:hasOperator wf:Division ;
-    wf:leftOperand wf:ps_escapingLoad ;
-    wf:rightOperand wf:PS_Q_e .
-
-wf:ps_escapingLoad a wf:Expression ;
-    rdfs:label "(1 - f) Q_in C_in"@en ;
-    wf:hasOperator wf:Multiplication ;
-    wf:operand wf:ps_passingFraction, wf:PS_Q_in, wf:PS_C_in .
-
-wf:ps_passingFraction a wf:Expression ;
-    rdfs:label "1 - f"@en ;
-    wf:hasOperator wf:Subtraction ;
-    wf:leftOperand wf:mini_one ;
-    wf:rightOperand wf:PS_f .
-
-wf:mini_one a qudt:QuantityValue ;
-    rdfs:label "1"@en ; wf:numericValue 1.0 ; wf:hasUnit wf:UNITLESS .
-
-wf:mini_minusOne a qudt:QuantityValue ;
-    rdfs:label "-1"@en ; wf:numericValue -1.0 ; wf:hasUnit wf:UNITLESS .
-
-## ---------------------------------------------------------------------------
-## 3. The biokinetic family
+## 1. The biokinetic family
 ##
 ## Growth of biomass on a single substrate, and decay returning it. Two rows and
 ## three components, so the stoichiometric matrix is a matrix.
@@ -455,7 +208,7 @@ wf:mini_p2_S a wf:StoichiometricCoefficient ;
     wf:definedBy wf:mini_unityCODYield .
 
 ## ---------------------------------------------------------------------------
-## 4. The controller family
+## 2. The controller family
 ##
 ## PI with anti-windup, reading a biomass concentration and setting a flow. The
 ## gain is quoted against a reference error, so it carries the unit of what it
@@ -621,7 +374,7 @@ wf:sfpi_windupError a wf:Expression ;
     wf:rightOperand wf:SFPI_u_raw .
 
 ## ---------------------------------------------------------------------------
-## 5. The plant
+## 3. The plant
 ##
 ## influent ──▶ mixer ──▶ aeration tank ──▶ tank in series ──▶ settler ──▶ effluent
 ##                ▲                                              │
@@ -796,7 +549,7 @@ wf:mini_returnStream a wf:Stream ;
     wf:hasTargetPort wf:mini_mixer_inReturn .
 
 ## ---------------------------------------------------------------------------
-## 6. The models
+## 4. The models
 ##
 ## One unit model per unit, each carrying the aspect models that say what it
 ## does. The tank in series is the only one resolving control volumes.
@@ -1042,10 +795,10 @@ wf:mini_ctrl_u a wf:ModelVariable ; rdfs:label "u of the controller"@en ;
     wf:writesVariable wf:mini_splitter_Qreturn .
 
 ## ---------------------------------------------------------------------------
-## 7. The values
+## 5. The values
 ##
 ## Family tier for what belongs to a family, instance tier for what belongs to
-## this plant. The run tier is in section 8, where the configuration reaches it.
+## this plant. The run tier is in section 6, where the configuration reaches it.
 ## ---------------------------------------------------------------------------
 
 wf:MiniBiokinetics_defaults a wf:FamilyDefaultSet ;
@@ -1137,7 +890,7 @@ wf:mini_umax_value a qudt:QuantityValue ;
     wf:forSymbol wf:SFPI_u_max ; wf:numericValue 8000.0 ; wf:hasUnit unit:M3-PER-DAY .
 
 ## ---------------------------------------------------------------------------
-## 8. The run
+## 6. The run
 ##
 ## The forcing plugs into one model inlet port and belongs to the run
 ## configuration, not to the plant. A second configuration forcing the tank in
@@ -1310,3 +1063,13 @@ wf:mini_dynamic_config a wf:RunConfiguration ;
     wf:solver wf:lsoda ;
     wf:relativeTolerance 1e-6 ;
     wf:absoluteTolerance 1e-8 .
+
+## The bare numbers the biokinetic rows are written over. A dimensionless
+## literal belongs to the family that reads it: sharing one node between two
+## families makes each a part of the other's tree.
+
+wf:mini_one a qudt:QuantityValue ;
+    rdfs:label "1"@en ; wf:numericValue 1.0 ; wf:hasUnit wf:UNITLESS .
+
+wf:mini_minusOne a qudt:QuantityValue ;
+    rdfs:label "-1"@en ; wf:numericValue -1.0 ; wf:hasUnit wf:UNITLESS .

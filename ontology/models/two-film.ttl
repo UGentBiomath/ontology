@@ -1,0 +1,170 @@
+@prefix obo:  <http://purl.obolibrary.org/obo/> .
+@prefix dc:   <http://purl.org/dc/terms/> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix qudt: <http://qudt.org/schema/qudt/> .
+@prefix unit: <http://qudt.org/vocab/unit/> .
+@prefix wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#> .
+
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology/models/two-film.ttl>
+    a owl:Ontology ;
+    owl:imports <https://ugentbiomath.github.io/WaterFRAME/ontology/core/reaction.ttl> ;
+    dc:title "waterFRAME: Two-film gas-liquid transfer"@en ;
+    dc:creator "Jean-David Therrien" ;
+    rdfs:comment """Gas-liquid transfer as kLa times the saturation deficit, with the resistance located in stagnant films either side of the interface.
+
+The family is generic in the transferred component the way a reactor is generic in the transported one: the film resistance is the same arithmetic whatever crosses the interface. Which component actually crosses is a property of the component — its transferability, zero for a solute that stays in the liquid — so the row written here vanishes by arithmetic wherever it does not apply.
+
+The on/off form at the foot sets kLa from a comparison rather than from a controller. The condition reaches a relational operator, so the crossing carries a root function and an integrator can stop at it."""@en .
+
+dc:title a owl:AnnotationProperty .
+dc:creator a owl:AnnotationProperty .
+dc:date a owl:AnnotationProperty .
+dc:source a owl:AnnotationProperty .
+
+obo:IAO_0000115 a owl:AnnotationProperty ; rdfs:label "definition"@en ;
+    rdfs:isDefinedBy <http://purl.obolibrary.org/obo/iao.owl> .
+
+wf:TwoFilmTransfer a wf:ModelFamily ;
+    rdfs:label "Two-film transfer"@en ;
+    obo:IAO_0000115 "Two-film transfer is the model family that expresses gas–liquid transfer as kLa times the saturation deficit, locating the resistance in stagnant films either side of the interface."@en ;
+    dc:creator "Whitman" ;
+    dc:date "1923" ;
+    dc:source "The two-film theory of gas absorption, Chemical and Metallurgical Engineering 29, 146–148." .
+
+
+wf:TwoFilmTransfer wf:declaresSymbol wf:TFT_kLa, wf:TFT_aerationEnergy .
+
+wf:TFT_kLa a wf:ParameterSymbol ;
+    rdfs:label "kLa"@en ;
+    wf:hasUnit unit:PER-DAY .
+
+## Neither a state nor a parameter: the blower's demand is computed from kLa and
+## the tank's volume rather than solved for or supplied, so it is declared as a
+## plain symbol. It carries the first unit WaterFRAME itself mints
+## (wf:KiloW-HR-PER-DAY, core/units.ttl).
+wf:TFT_aerationEnergy a wf:SymbolDeclaration ;
+    rdfs:label "Aeration energy demand"@en ;
+    wf:hasUnit wf:KiloW-HR-PER-DAY .
+
+## Two-film transfer is generic in the transferred component the way the CSTR is
+## generic in the transported one: the film resistance is the same arithmetic
+## whatever crosses the interface. Which component actually crosses is a
+## property of the component — its transferability, zero for a solute that stays
+## in the liquid — so the term written here vanishes by arithmetic wherever it
+## does not apply.
+wf:TwoFilmTransfer wf:declaresSymbol wf:TFT_C, wf:TFT_C_sat, wf:TFT_f_t .
+
+wf:TFT_C a wf:StateSymbol ;
+    rdfs:label "C"@en ;
+    obo:IAO_0000115 "C is the state symbol of the two-film transfer family standing for the liquid-phase concentration of the transferred component."@en ;
+    wf:hasUnit unit:GM-PER-M3 .
+
+wf:TFT_C_sat a wf:ParameterSymbol ;
+    rdfs:label "C_sat"@en ;
+    obo:IAO_0000115 "C_sat is the parameter symbol of the two-film transfer family standing for the liquid-phase concentration the transferred component reaches at equilibrium with the gas phase."@en ;
+    wf:hasUnit unit:GM-PER-M3 .
+
+## The generic slot the per-component transferability coefficient fills, the
+## counterpart of the settler's f_s.
+wf:TFT_f_t a wf:ParameterSymbol ;
+    rdfs:label "f_t"@en ;
+    obo:IAO_0000115 "f_t is the parameter symbol of the two-film transfer family standing for the multiple of the vessel's transfer coefficient at which the transferred component crosses the interface."@en ;
+    wf:hasUnit wf:UNITLESS ;
+    wf:filledByCoefficient wf:TransferabilityCoefficient .
+
+## ---------------------------------------------------------------------------
+## Two-film transfer, and the row it contributes
+##
+##   rho_T = f_t kLa (C_sat - C)
+##
+## One row of a matrix, like any conversion: a rate and one coefficient per
+## component it touches. The component it touches is whatever the family is
+## instantiated over, so the cell names the family's own generic symbol and the
+## transferability decides where the row amounts to anything.
+##
+## The row conserves nothing. Mass crosses the vessel's boundary here rather
+## than moving between components inside it, which is why the continuity check
+## finds no conservative to close it over.
+## ---------------------------------------------------------------------------
+
+wf:TwoFilmTransfer wf:declaresExpression wf:twoFilm_transferRate ;
+                   wf:declaresSymbol wf:TFT_rho ;
+                   wf:declaresProcess wf:twoFilm_transfer .
+
+wf:TFT_rho a wf:DerivedSymbol ;
+    rdfs:label "rho_T"@en ;
+    obo:IAO_0000115 "rho_T is the derived symbol of the two-film transfer family standing for the mass of the transferred component entering a unit volume of liquid across the interface per unit time."@en ;
+    wf:hasUnit wf:GM-PER-M3-DAY ;
+    wf:definedBy wf:twoFilm_transferRate .
+
+wf:twoFilm_transferRate a wf:Expression, wf:TwoFilmTransferLaw ;
+    rdfs:label "f_t kLa (C_sat - C)"@en ;
+    wf:hasOperator wf:Multiplication ;
+    wf:operand wf:TFT_f_t, wf:TFT_kLa, wf:twoFilm_saturationDeficit .
+
+wf:twoFilm_saturationDeficit a wf:Expression ;
+    rdfs:label "C_sat - C"@en ;
+    wf:hasOperator wf:Subtraction ;
+    wf:leftOperand wf:TFT_C_sat ;
+    wf:rightOperand wf:TFT_C .
+
+wf:twoFilm_transfer a wf:ProcessDeclaration ;
+    rdfs:label "Transfer across a gas-liquid interface"@en ;
+    obo:IAO_0000115 "Transfer across a gas-liquid interface is the process declaration of the two-film transfer family stating that the transferred component enters the liquid at the rate the transfer term gives."@en ;
+    wf:hasRateSymbol wf:TFT_rho ;
+    wf:hasStoichiometricCoefficient wf:twoFilm_p1_C .
+
+wf:twoFilm_p1_C a wf:StoichiometricCoefficient ;
+    rdfs:label "The transferred component in interphase transfer"@en ;
+    wf:forComponent wf:TFT_C ;
+    wf:definedBy wf:twoFilm_unity .
+
+wf:twoFilm_unity a qudt:QuantityValue ;
+    rdfs:label "1"@en ; wf:numericValue 1.0 ; wf:hasUnit wf:UNITLESS .
+
+
+## ---------------------------------------------------------------------------
+## An aeration switch — the boolean sort and the event seam
+##
+##   kLa = if (C < C_setpoint) then kLa_on else 0
+##
+## The condition reaches a relational operator, so the crossing has a root
+## function without anything further being declared: the compiler subtracts the
+## comparison's two sides and hands the difference to the integrator as an event
+## to stop at. Hysteresis and dwell time are not stated, and are not the
+## algebra's to state.
+## ---------------------------------------------------------------------------
+
+wf:TwoFilmTransfer wf:declaresExpression wf:aeration_onOffControl ;
+                   wf:declaresSymbol wf:TFT_C_setpoint, wf:TFT_kLa_on .
+
+wf:TFT_C_setpoint a wf:ParameterSymbol ;
+    rdfs:label "C_setpoint"@en ;
+    obo:IAO_0000115 "C_setpoint is the parameter symbol of the two-film transfer family standing for the liquid-phase concentration below which transfer is called for."@en ;
+    wf:hasUnit unit:GM-PER-M3 .
+
+wf:TFT_kLa_on a wf:ParameterSymbol ;
+    rdfs:label "kLa_on"@en ;
+    obo:IAO_0000115 "kLa_on is the parameter symbol of the two-film transfer family standing for the oxygen transfer coefficient a blower delivers while it is running."@en ;
+    wf:hasUnit unit:PER-DAY .
+
+wf:aeration_onOffControl a wf:Expression ;
+    rdfs:label "kLa under on/off aeration control"@en ;
+    wf:hasOperator wf:Conditional ;
+    wf:condition wf:aeration_oxygenBelowSetpoint ;
+    wf:leftOperand wf:TFT_kLa_on ;
+    wf:rightOperand wf:aeration_zeroTransfer .
+
+wf:aeration_oxygenBelowSetpoint a wf:BooleanExpression ;
+    rdfs:label "C < C_setpoint"@en ;
+    wf:hasOperator wf:LessThan ;
+    wf:leftOperand wf:TFT_C ;
+    wf:rightOperand wf:TFT_C_setpoint .
+
+wf:aeration_zeroTransfer a qudt:QuantityValue ;
+    rdfs:label "0 /d"@en ;
+    wf:numericValue 0.0 ;
+    wf:hasUnit unit:PER-DAY .
+

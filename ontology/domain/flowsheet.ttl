@@ -4,6 +4,8 @@
 @prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
 @prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix qudt: <http://qudt.org/schema/qudt/> .
+@prefix unit: <http://qudt.org/vocab/unit/> .
 @prefix wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#> .
 
 
@@ -11,6 +13,8 @@
     a owl:Ontology ;
     owl:imports <https://ugentbiomath.github.io/WaterFRAME/ontology/domain/treatment.ttl> ;
     owl:imports <https://ugentbiomath.github.io/WaterFRAME/ontology/core/time.ttl> ;
+    owl:imports <https://ugentbiomath.github.io/WaterFRAME/ontology/core/expression.ttl> ;
+    owl:imports <https://ugentbiomath.github.io/WaterFRAME/ontology/core/units.ttl> ;
     dc:title "waterFRAME: Flowsheet module"@en ;
     dc:creator "Jean-David Therrien" ;
     rdfs:comment """Where streams meet, where they divide, and where a train is fed from outside it.
@@ -98,3 +102,262 @@ wf:forcesModelVariable
     rdfs:label "forces model variable"@en ;
     obo:IAO_0000115 "Forces model variable relates a forcing to the model variable it supplies directly, where the supply enters a model at one variable rather than across a port."@en ;
     rdfs:comment "For a signal no upstream unit produces: the noise on an instrument's reading, an ambient temperature. Such a variable is a model input the run does not solve for, and without a forcing it has no value."@en .
+
+
+## ---------------------------------------------------------------------------
+## The join families
+##
+## Three families, each binary: flow-weighted mixing is associative, so a
+## three-way merge is two mixers in series and the result is exact rather than
+## approximate. Fixed arity is what keeps the balance one tree over a fixed
+## symbol roster.
+##
+## Their symbols are generic in the transported component the way a reactor's
+## are: a mixing rule is the same arithmetic whatever is being mixed, and which
+## component a variable stands for is fixed when the join model is bound to a
+## biokinetic one.
+##
+## They live here rather than under ontology/models/ because there is no paper
+## to cite and no equation beyond arithmetic — a join family is this module's
+## vocabulary written out, not a published model somebody built.
+## ---------------------------------------------------------------------------
+
+wf:FlowMixer a wf:ModelFamily ;
+    rdfs:label "Flow mixer"@en ;
+    obo:IAO_0000115 "Flow mixer is the model family that combines two streams into one, summing their flows and averaging their compositions in proportion to those flows."@en .
+
+## The two splitters differ in what is supplied and what is computed, which is a
+## property of the symbol and therefore of the family. A pumped drawoff sets
+## every branch and leaves the inlet to follow; a split off a gravity main takes
+## the inlet from upstream and leaves one branch as the remainder.
+
+wf:FlowSplitter a wf:ModelFamily ;
+    rdfs:label "Flow splitter"@en ;
+    obo:IAO_0000115 "Flow splitter is the model family that divides one stream into two of unchanged composition, where the inlet flow and one branch flow are supplied and the other branch is their difference."@en .
+
+wf:DrawoffSplitter a wf:ModelFamily ;
+    rdfs:label "Drawoff splitter"@en ;
+    obo:IAO_0000115 "Drawoff splitter is the model family that divides one stream into two of unchanged composition, where both branch flows are supplied and the inlet flow is their sum."@en ;
+    rdfs:comment "BSM1's settler underflow is the case: the return and wastage pumps each set a flow, and what the settler must pass down is whatever those two take."@en .
+
+wf:FlowMixer wf:declaresSymbol
+    wf:MIX_Q_a, wf:MIX_Q_b, wf:MIX_C_a, wf:MIX_C_b, wf:MIX_Q_out, wf:MIX_C_out .
+
+wf:MIX_Q_a a wf:ParameterSymbol ;
+    rdfs:label "Q_a"@en ;
+    obo:IAO_0000115 "Q_a is the parameter symbol of the flow mixer family standing for the volumetric flow of the first stream entering a mixer."@en ;
+    wf:hasUnit unit:M3-PER-DAY .
+
+wf:MIX_Q_b a wf:ParameterSymbol ;
+    rdfs:label "Q_b"@en ;
+    obo:IAO_0000115 "Q_b is the parameter symbol of the flow mixer family standing for the volumetric flow of the second stream entering a mixer."@en ;
+    wf:hasUnit unit:M3-PER-DAY .
+
+wf:MIX_C_a a wf:ParameterSymbol ;
+    rdfs:label "C_a"@en ;
+    obo:IAO_0000115 "C_a is the parameter symbol of the flow mixer family standing for the concentration of the transported component in the first stream entering a mixer."@en ;
+    wf:hasUnit unit:GM-PER-M3 .
+
+wf:MIX_C_b a wf:ParameterSymbol ;
+    rdfs:label "C_b"@en ;
+    obo:IAO_0000115 "C_b is the parameter symbol of the flow mixer family standing for the concentration of the transported component in the second stream entering a mixer."@en ;
+    wf:hasUnit unit:GM-PER-M3 .
+
+wf:MIX_Q_out a wf:DerivedSymbol ;
+    rdfs:label "Q_out"@en ;
+    obo:IAO_0000115 "Q_out is the derived symbol of the flow mixer family standing for the volumetric flow of the combined stream leaving a mixer."@en ;
+    wf:hasUnit unit:M3-PER-DAY ;
+    wf:definedBy wf:mix_flowSum .
+
+wf:MIX_C_out a wf:DerivedSymbol ;
+    rdfs:label "C_out"@en ;
+    obo:IAO_0000115 "C_out is the derived symbol of the flow mixer family standing for the concentration of the transported component in the combined stream leaving a mixer."@en ;
+    wf:hasUnit unit:GM-PER-M3 ;
+    wf:definedBy wf:mix_flowWeightedMean .
+
+## Q_out = Q_a + Q_b
+wf:mix_flowSum a wf:Expression, wf:MassBalanceLaw ;
+    rdfs:label "Q_a + Q_b"@en ;
+    wf:hasOperator wf:Addition ;
+    wf:operand wf:MIX_Q_a, wf:MIX_Q_b .
+
+## C_out = (Q_a C_a + Q_b C_b) / (Q_a + Q_b)
+##
+## The root wall of the flowsheet, and the whole reason a merge needed a unit: a
+## constant coefficient is only the degenerate case of this, holding when the
+## two flows never change relative to each other. In BSM1 one of them arrives
+## from a file and another is written by a controller.
+wf:mix_flowWeightedMean a wf:Expression, wf:MassBalanceLaw ;
+    rdfs:label "(Q_a C_a + Q_b C_b) / (Q_a + Q_b)"@en ;
+    wf:hasOperator wf:Division ;
+    wf:leftOperand wf:mix_loadSum ;
+    wf:rightOperand wf:mix_flowSumDenominator .
+
+wf:mix_loadSum a wf:Expression ;
+    rdfs:label "Q_a C_a + Q_b C_b"@en ;
+    wf:hasOperator wf:Addition ;
+    wf:operand wf:mix_loadA, wf:mix_loadB .
+
+wf:mix_loadA a wf:Expression ;
+    rdfs:label "Q_a C_a"@en ;
+    wf:hasOperator wf:Multiplication ;
+    wf:operand wf:MIX_Q_a, wf:MIX_C_a .
+
+wf:mix_loadB a wf:Expression ;
+    rdfs:label "Q_b C_b"@en ;
+    wf:hasOperator wf:Multiplication ;
+    wf:operand wf:MIX_Q_b, wf:MIX_C_b .
+
+## Written out a second time rather than pointing at wf:mix_flowSum: an operand
+## is a part, and parthood of a tree is what the dependency closure walks, so a
+## node reused in two places would make one tree a part of the other.
+wf:mix_flowSumDenominator a wf:Expression ;
+    rdfs:label "Q_a + Q_b"@en ;
+    wf:hasOperator wf:Addition ;
+    wf:operand wf:MIX_Q_a, wf:MIX_Q_b .
+
+## ---------------------------------------------------------------------------
+## The supply-driven splitter: the inlet arrives from upstream, one branch is
+## drawn at a set flow, and the other takes what is left.
+## ---------------------------------------------------------------------------
+
+wf:FlowSplitter wf:declaresSymbol
+    wf:SPL_Q_in, wf:SPL_Q_branch, wf:SPL_Q_remainder, wf:SPL_C,
+    wf:SPL_C_branch, wf:SPL_C_remainder .
+
+wf:SPL_Q_in a wf:ParameterSymbol ;
+    rdfs:label "Q_in"@en ;
+    obo:IAO_0000115 "Q_in is the parameter symbol of the flow splitter family standing for the volumetric flow of the stream entering a splitter."@en ;
+    wf:hasUnit unit:M3-PER-DAY .
+
+wf:SPL_Q_branch a wf:ParameterSymbol ;
+    rdfs:label "Q_branch"@en ;
+    obo:IAO_0000115 "Q_branch is the parameter symbol of the flow splitter family standing for the volumetric flow drawn off into the set branch."@en ;
+    wf:hasUnit unit:M3-PER-DAY .
+
+wf:SPL_Q_remainder a wf:DerivedSymbol ;
+    rdfs:label "Q_remainder"@en ;
+    obo:IAO_0000115 "Q_remainder is the derived symbol of the flow splitter family standing for the volumetric flow left to the unset branch."@en ;
+    wf:hasUnit unit:M3-PER-DAY ;
+    wf:definedBy wf:spl_remainder .
+
+wf:SPL_C a wf:ParameterSymbol ;
+    rdfs:label "C"@en ;
+    obo:IAO_0000115 "C is the parameter symbol of the flow splitter family standing for the concentration of the transported component in the stream entering a splitter."@en ;
+    wf:hasUnit unit:GM-PER-M3 .
+
+## Both branches carry the inlet composition unchanged, which is what makes a
+## splitter a splitter rather than a separation unit. Stated with wf:definedBy
+## naming the symbol directly — a definition that is one symbol needs no
+## expression wrapped around it.
+wf:SPL_C_branch a wf:DerivedSymbol ;
+    rdfs:label "C_branch"@en ;
+    obo:IAO_0000115 "C_branch is the derived symbol of the flow splitter family standing for the concentration of the transported component in the set branch."@en ;
+    wf:hasUnit unit:GM-PER-M3 ;
+    wf:definedBy wf:SPL_C .
+
+wf:SPL_C_remainder a wf:DerivedSymbol ;
+    rdfs:label "C_remainder"@en ;
+    obo:IAO_0000115 "C_remainder is the derived symbol of the flow splitter family standing for the concentration of the transported component in the unset branch."@en ;
+    wf:hasUnit unit:GM-PER-M3 ;
+    wf:definedBy wf:SPL_C .
+
+wf:spl_remainder a wf:Expression, wf:MassBalanceLaw ;
+    rdfs:label "Q_in - Q_branch"@en ;
+    wf:hasOperator wf:Subtraction ;
+    wf:leftOperand wf:SPL_Q_in ;
+    wf:rightOperand wf:SPL_Q_branch .
+
+## ---------------------------------------------------------------------------
+## The demand-driven splitter: both branches are pumped, and the inlet is
+## whatever those pumps between them take.
+## ---------------------------------------------------------------------------
+
+wf:DrawoffSplitter wf:declaresSymbol
+    wf:DRW_Q_a, wf:DRW_Q_b, wf:DRW_Q_in, wf:DRW_C, wf:DRW_C_a, wf:DRW_C_b .
+
+wf:DRW_Q_a a wf:ParameterSymbol ;
+    rdfs:label "Q_a"@en ;
+    obo:IAO_0000115 "Q_a is the parameter symbol of the drawoff splitter family standing for the volumetric flow pumped into the first branch."@en ;
+    wf:hasUnit unit:M3-PER-DAY .
+
+wf:DRW_Q_b a wf:ParameterSymbol ;
+    rdfs:label "Q_b"@en ;
+    obo:IAO_0000115 "Q_b is the parameter symbol of the drawoff splitter family standing for the volumetric flow pumped into the second branch."@en ;
+    wf:hasUnit unit:M3-PER-DAY .
+
+wf:DRW_Q_in a wf:DerivedSymbol ;
+    rdfs:label "Q_in"@en ;
+    obo:IAO_0000115 "Q_in is the derived symbol of the drawoff splitter family standing for the volumetric flow the branches together draw from upstream."@en ;
+    wf:hasUnit unit:M3-PER-DAY ;
+    wf:definedBy wf:drw_inletSum .
+
+wf:DRW_C a wf:ParameterSymbol ;
+    rdfs:label "C"@en ;
+    obo:IAO_0000115 "C is the parameter symbol of the drawoff splitter family standing for the concentration of the transported component in the stream entering a drawoff splitter."@en ;
+    wf:hasUnit unit:GM-PER-M3 .
+
+wf:DRW_C_a a wf:DerivedSymbol ;
+    rdfs:label "C_a"@en ;
+    obo:IAO_0000115 "C_a is the derived symbol of the drawoff splitter family standing for the concentration of the transported component in the first branch."@en ;
+    wf:hasUnit unit:GM-PER-M3 ;
+    wf:definedBy wf:DRW_C .
+
+wf:DRW_C_b a wf:DerivedSymbol ;
+    rdfs:label "C_b"@en ;
+    obo:IAO_0000115 "C_b is the derived symbol of the drawoff splitter family standing for the concentration of the transported component in the second branch."@en ;
+    wf:hasUnit unit:GM-PER-M3 ;
+    wf:definedBy wf:DRW_C .
+
+wf:drw_inletSum a wf:Expression, wf:MassBalanceLaw ;
+    rdfs:label "Q_a + Q_b"@en ;
+    wf:hasOperator wf:Addition ;
+    wf:operand wf:DRW_Q_a, wf:DRW_Q_b .
+
+## ---------------------------------------------------------------------------
+## Totals at a join
+##
+## A join is generic in the transported component, so a total over it names the
+## branch it totals: what arrives on a mixer's first inlet is one water and what
+## arrives on its second is another.
+## ---------------------------------------------------------------------------
+
+wf:FlowMixer wf:declaresSymbol
+    wf:MIX_X_TSS_a, wf:MIX_COD_a, wf:MIX_N_Kj_a, wf:MIX_bCOD_a .
+
+wf:MIX_X_TSS_a a wf:DerivedSymbol ;
+    rdfs:label "X_TSS,a"@en ;
+    obo:IAO_0000115 "X_TSS,a is the derived symbol of the flow mixer family standing for the total suspended solids of the first stream entering a mixer."@en ;
+    wf:hasUnit wf:GM-TSS-PER-M3 ;
+    wf:aggregatesConservative wf:TSS ;
+    wf:aggregatesOver wf:MIX_C_a .
+
+wf:MIX_COD_a a wf:DerivedSymbol ;
+    rdfs:label "COD_a"@en ;
+    obo:IAO_0000115 "COD_a is the derived symbol of the flow mixer family standing for the organic chemical oxygen demand of the first stream entering a mixer."@en ;
+    wf:hasUnit wf:GM-COD-PER-M3 ;
+    wf:aggregatesConservative wf:OrganicCOD ;
+    wf:aggregatesOver wf:MIX_C_a .
+
+wf:MIX_N_Kj_a a wf:DerivedSymbol ;
+    rdfs:label "N_Kj,a"@en ;
+    obo:IAO_0000115 "N_Kj,a is the derived symbol of the flow mixer family standing for the Kjeldahl nitrogen of the first stream entering a mixer."@en ;
+    wf:hasUnit wf:GM-N-PER-M3 ;
+    wf:aggregatesConservative wf:KjeldahlNitrogen ;
+    wf:aggregatesOver wf:MIX_C_a .
+
+wf:MIX_bCOD_a a wf:DerivedSymbol ;
+    rdfs:label "bCOD_a"@en ;
+    obo:IAO_0000115 "bCOD_a is the derived symbol of the flow mixer family standing for the biodegradable chemical oxygen demand of the first stream entering a mixer."@en ;
+    wf:hasUnit wf:GM-COD-PER-M3 ;
+    wf:aggregatesConservative wf:BiodegradableCOD ;
+    wf:aggregatesOver wf:MIX_C_a .
+
+wf:DrawoffSplitter wf:declaresSymbol wf:DRW_X_TSS_b .
+
+wf:DRW_X_TSS_b a wf:DerivedSymbol ;
+    rdfs:label "X_TSS,b"@en ;
+    obo:IAO_0000115 "X_TSS,b is the derived symbol of the drawoff splitter family standing for the total suspended solids drawn into the second branch."@en ;
+    wf:hasUnit wf:GM-TSS-PER-M3 ;
+    wf:aggregatesConservative wf:TSS ;
+    wf:aggregatesOver wf:DRW_C_b .

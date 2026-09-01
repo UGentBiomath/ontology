@@ -17,10 +17,13 @@
 ##    this tank, and overridden again for one run. And the output vector of one
 ##    unit converts into the input vector of the next."
 ##
-## ASM1's own composition coefficients are literature values, since the
-## reaction network below is checked for continuity against them. The ADM1
-## symbols across the converting interface carry the nitrogen content that
-## makes that conversion close, which is what an interface test needs; real
+## The families the scenario is built on are modules — ontology/models/asm1.ttl,
+## cstr.ttl, two-film.ttl and takacs1991.ttl. What is here is the plant that
+## reuses them: the units, their aspect models, the three tiers a parameter
+## value can arrive at, and the interfaces between unit models.
+##
+## The ADM1 symbols across the converting interface carry the nitrogen content
+## that makes that conversion close, which is what an interface test needs; real
 ## flowsheets carry per-fraction values.
 
 ## ---------------------------------------------------------------------------
@@ -45,279 +48,13 @@ wf:settler1_throughflow a wf:HydraulicTransportProcess ; rdfs:label "Throughflow
 wf:digester1_digestion a wf:BiologicalConversionProcess  ; rdfs:label "Anaerobic digestion in digester 1"@en .
 
 ## ---------------------------------------------------------------------------
-## The symbols each family declares
+## Symbols of a family this ontology does not roster
 ##
-## Unit and composition sit here, once per symbol, and every tank's occurrence
-## of that symbol reaches them through wf:declaredAs.
+## The published families and their symbols are under ontology/models/. What is
+## left here is the digester's, which has no module: an interface into ADM1 is
+## checkable without ADM1 being modelled, because unit and composition sit on
+## the symbol.
 ## ---------------------------------------------------------------------------
-
-wf:ASM1 wf:declaresSymbol wf:ASM1_S_I, wf:ASM1_S_S, wf:ASM1_X_I, wf:ASM1_X_S,
-                          wf:ASM1_X_BH, wf:ASM1_X_BA, wf:ASM1_S_NH,
-                          wf:ASM1_S_NO, wf:ASM1_S_N2, wf:ASM1_X_P,
-                          wf:ASM1_S_ND, wf:ASM1_X_ND, wf:ASM1_S_ALK,
-                          wf:ASM1_X_TSS,
-                          wf:ASM1_mu_H, wf:ASM1_K_S, wf:ASM1_Y_H, wf:ASM1_i_XB,
-                          wf:ASM1_i_XP, wf:ASM1_f_P, wf:ASM1_b_H, wf:ASM1_eta_g,
-                          wf:ASM1_K_NO, wf:ASM1_Y_A, wf:ASM1_mu_A, wf:ASM1_K_NH,
-                          wf:ASM1_K_OA, wf:ASM1_b_A, wf:ASM1_k_a, wf:ASM1_k_h,
-                          wf:ASM1_K_X, wf:ASM1_eta_h .
-
-wf:ASM1_S_S a wf:StateSymbol ;
-    rdfs:label "S_S"@en ;
-    wf:hasUnit wf:GM-COD-PER-M3 ;
-    wf:hasCompositionCoefficient
-        [ wf:forConservative wf:COD ; wf:numericValue 1.000 ; wf:hasUnit wf:GM-COD-PER-GM-COD ] ,
-        [ wf:forConservative wf:TotalNitrogen ; wf:numericValue 0.000 ; wf:hasUnit wf:GM-N-PER-GM-COD ] .
-
-wf:ASM1_X_S a wf:StateSymbol ;
-    rdfs:label "X_S"@en ;
-    wf:hasUnit wf:GM-COD-PER-M3 ;
-    wf:hasCompositionCoefficient
-        [ wf:forConservative wf:TSS ; wf:numericValue 0.750 ; wf:hasUnit wf:GM-TSS-PER-GM-COD ] ,
-        [ wf:forConservative wf:COD ; wf:numericValue 1.000 ; wf:hasUnit wf:GM-COD-PER-GM-COD ] ,
-        [ wf:forConservative wf:TotalNitrogen ; wf:numericValue 0.000 ; wf:hasUnit wf:GM-N-PER-GM-COD ] .
-
-## The nitrogen content of biomass is i_XB, the same quantity the rate
-## expressions read — so the coefficient names the parameter instead of copying
-## its number. Overriding i_XB in a run moves the composition matrix with it.
-wf:ASM1_X_BH a wf:StateSymbol ;
-    rdfs:label "X_BH"@en ;
-    wf:hasUnit wf:GM-COD-PER-M3 ;
-    wf:hasCompositionCoefficient
-        [ wf:forConservative wf:TSS ; wf:numericValue 0.750 ; wf:hasUnit wf:GM-TSS-PER-GM-COD ] ,
-        [ wf:forConservative wf:COD ; wf:numericValue 1.000 ; wf:hasUnit wf:GM-COD-PER-GM-COD ] ,
-        [ wf:forConservative wf:TotalNitrogen ; wf:definedBy wf:ASM1_i_XB ; wf:hasUnit wf:GM-N-PER-GM-COD ] .
-
-wf:ASM1_S_NH a wf:StateSymbol ;
-    rdfs:label "S_NH"@en ;
-    wf:hasUnit wf:GM-N-PER-M3 ;
-    wf:hasCompositionCoefficient
-        [ wf:forConservative wf:Charge ; wf:numericValue 0.0714286 ; wf:hasUnit wf:MOL-CHG-PER-GM-N ] ,
-        [ wf:forConservative wf:COD ; wf:numericValue 0.000 ; wf:hasUnit wf:GM-COD-PER-GM-N ] ,
-        [ wf:forConservative wf:TotalNitrogen ; wf:numericValue 1.000 ; wf:hasUnit wf:GM-N-PER-GM-N ] .
-
-## Nitrate is negative COD: reducing one gram of nitrate nitrogen accepts the
-## electrons of 64/14 grams of oxygen demand.
-wf:ASM1_S_NO a wf:StateSymbol ;
-    rdfs:label "S_NO"@en ;
-    wf:hasUnit wf:GM-N-PER-M3 ;
-    wf:hasCompositionCoefficient
-        [ wf:forConservative wf:Charge ; wf:numericValue -0.0714286 ; wf:hasUnit wf:MOL-CHG-PER-GM-N ] ,
-        [ wf:forConservative wf:COD ; wf:numericValue -4.5714286 ; wf:hasUnit wf:GM-COD-PER-GM-N ] ,
-        [ wf:forConservative wf:TotalNitrogen ; wf:numericValue 1.000 ; wf:hasUnit wf:GM-N-PER-GM-N ] .
-
-## Dinitrogen: neither solved for nor supplied. ASM1 does not carry it in the
-## state vector, but anoxic growth produces it, and a COD balance over that
-## process without it closes on 4.57 where the published matrix says 2.86.
-wf:ASM1_S_N2 a wf:UntrackedSymbol ;
-    rdfs:label "S_N2"@en ;
-    wf:hasUnit wf:GM-N-PER-M3 ;
-    wf:hasCompositionCoefficient
-        [ wf:forConservative wf:COD ; wf:numericValue -1.7142857 ; wf:hasUnit wf:GM-COD-PER-GM-N ] ,
-        [ wf:forConservative wf:TotalNitrogen ; wf:numericValue 1.000 ; wf:hasUnit wf:GM-N-PER-GM-N ] .
-
-wf:ASM1_X_P a wf:StateSymbol ;
-    rdfs:label "X_P"@en ;
-    wf:hasUnit wf:GM-COD-PER-M3 ;
-    wf:hasCompositionCoefficient
-        [ wf:forConservative wf:TSS ; wf:numericValue 0.750 ; wf:hasUnit wf:GM-TSS-PER-GM-COD ] ,
-        [ wf:forConservative wf:COD ; wf:numericValue 1.000 ; wf:hasUnit wf:GM-COD-PER-GM-COD ] ,
-        [ wf:forConservative wf:TotalNitrogen ; wf:definedBy wf:ASM1_i_XP ; wf:hasUnit wf:GM-N-PER-GM-COD ] .
-
-wf:ASM1_X_ND a wf:StateSymbol ;
-    rdfs:label "X_ND"@en ;
-    wf:hasUnit wf:GM-N-PER-M3 ;
-    wf:hasCompositionCoefficient
-        [ wf:forConservative wf:COD ; wf:numericValue 0.000 ; wf:hasUnit wf:GM-COD-PER-GM-N ] ,
-        [ wf:forConservative wf:TotalNitrogen ; wf:numericValue 1.000 ; wf:hasUnit wf:GM-N-PER-GM-N ] .
-
-wf:ASM1_S_I a wf:StateSymbol ;
-    rdfs:label "S_I"@en ;
-    wf:hasUnit wf:GM-COD-PER-M3 ;
-    wf:hasCompositionCoefficient
-        [ wf:forConservative wf:COD ; wf:numericValue 1.000 ; wf:hasUnit wf:GM-COD-PER-GM-COD ] ,
-        [ wf:forConservative wf:TotalNitrogen ; wf:numericValue 0.000 ; wf:hasUnit wf:GM-N-PER-GM-COD ] .
-
-## Inert particulate matter carries the nitrogen content of biomass products,
-## which is the convention the plant's TKN is totalled under.
-wf:ASM1_X_I a wf:StateSymbol ;
-    rdfs:label "X_I"@en ;
-    wf:hasUnit wf:GM-COD-PER-M3 ;
-    wf:hasCompositionCoefficient
-        [ wf:forConservative wf:TSS ; wf:numericValue 0.750 ; wf:hasUnit wf:GM-TSS-PER-GM-COD ] ,
-        [ wf:forConservative wf:COD ; wf:numericValue 1.000 ; wf:hasUnit wf:GM-COD-PER-GM-COD ] ,
-        [ wf:forConservative wf:TotalNitrogen ; wf:definedBy wf:ASM1_i_XP ; wf:hasUnit wf:GM-N-PER-GM-COD ] .
-
-wf:ASM1_X_BA a wf:StateSymbol ;
-    rdfs:label "X_BA"@en ;
-    wf:hasUnit wf:GM-COD-PER-M3 ;
-    wf:hasCompositionCoefficient
-        [ wf:forConservative wf:TSS ; wf:numericValue 0.750 ; wf:hasUnit wf:GM-TSS-PER-GM-COD ] ,
-        [ wf:forConservative wf:COD ; wf:numericValue 1.000 ; wf:hasUnit wf:GM-COD-PER-GM-COD ] ,
-        [ wf:forConservative wf:TotalNitrogen ; wf:definedBy wf:ASM1_i_XB ; wf:hasUnit wf:GM-N-PER-GM-COD ] .
-
-wf:ASM1_S_ND a wf:StateSymbol ;
-    rdfs:label "S_ND"@en ;
-    wf:hasUnit wf:GM-N-PER-M3 ;
-    wf:hasCompositionCoefficient
-        [ wf:forConservative wf:COD ; wf:numericValue 0.000 ; wf:hasUnit wf:GM-COD-PER-GM-N ] ,
-        [ wf:forConservative wf:TotalNitrogen ; wf:numericValue 1.000 ; wf:hasUnit wf:GM-N-PER-GM-N ] .
-
-## Alkalinity is carried on the charge scale, one mole of bicarbonate to one
-## mole of negative charge, the way dissolved oxygen is carried on the COD one.
-wf:ASM1_S_ALK a wf:StateSymbol ;
-    rdfs:label "S_ALK"@en ;
-    wf:hasUnit wf:MOL-CHG-PER-M3 ;
-    wf:hasCompositionCoefficient
-        [ wf:forConservative wf:Charge ; wf:numericValue -1.000 ; wf:hasUnit wf:MOL-CHG-PER-MOL-CHG ] .
-
-## The aggregate case of a derived symbol: its whole content is which
-## conservative it totals. Every coefficient of the sum is already a
-## composition coefficient of the family's other symbols.
-wf:ASM1_X_TSS a wf:DerivedSymbol ;
-    rdfs:label "X_TSS"@en ;
-    wf:hasUnit wf:GM-TSS-PER-M3 ;
-    wf:aggregatesConservative wf:TSS .
-
-## Settleability, one number per component: what multiple of the suspension's
-## settling velocity the component travels at. Neither the TSS composition nor
-## derivable from it — X_ND is organic nitrogen held inside the floc, carries no
-## solids coefficient of its own, and rides down with the floc all the same. A
-## soluble carries zero, which is what lets one balance serve every component.
-wf:ASM1_X_I   wf:hasSettleabilityCoefficient [ wf:numericValue 1.000 ; wf:hasUnit wf:UNITLESS ] .
-wf:ASM1_X_S   wf:hasSettleabilityCoefficient [ wf:numericValue 1.000 ; wf:hasUnit wf:UNITLESS ] .
-wf:ASM1_X_BH  wf:hasSettleabilityCoefficient [ wf:numericValue 1.000 ; wf:hasUnit wf:UNITLESS ] .
-wf:ASM1_X_BA  wf:hasSettleabilityCoefficient [ wf:numericValue 1.000 ; wf:hasUnit wf:UNITLESS ] .
-wf:ASM1_X_P   wf:hasSettleabilityCoefficient [ wf:numericValue 1.000 ; wf:hasUnit wf:UNITLESS ] .
-wf:ASM1_X_ND  wf:hasSettleabilityCoefficient [ wf:numericValue 1.000 ; wf:hasUnit wf:UNITLESS ] .
-wf:ASM1_S_I   wf:hasSettleabilityCoefficient [ wf:numericValue 0.000 ; wf:hasUnit wf:UNITLESS ] .
-wf:ASM1_S_S   wf:hasSettleabilityCoefficient [ wf:numericValue 0.000 ; wf:hasUnit wf:UNITLESS ] .
-wf:ASM1_S_O   wf:hasSettleabilityCoefficient [ wf:numericValue 0.000 ; wf:hasUnit wf:UNITLESS ] .
-wf:ASM1_S_NO  wf:hasSettleabilityCoefficient [ wf:numericValue 0.000 ; wf:hasUnit wf:UNITLESS ] .
-wf:ASM1_S_NH  wf:hasSettleabilityCoefficient [ wf:numericValue 0.000 ; wf:hasUnit wf:UNITLESS ] .
-wf:ASM1_S_ND  wf:hasSettleabilityCoefficient [ wf:numericValue 0.000 ; wf:hasUnit wf:UNITLESS ] .
-wf:ASM1_S_ALK wf:hasSettleabilityCoefficient [ wf:numericValue 0.000 ; wf:hasUnit wf:UNITLESS ] .
-
-## Transferability, the same one number per component one interface over: what
-## multiple of the vessel's transfer coefficient the component crosses the
-## gas-liquid boundary at. A vessel's coefficient is quoted for oxygen, so
-## oxygen carries one and every other component of ASM1 carries zero — the
-## transfer term written over a generic component is then zero in the twelve
-## places it does not belong, by arithmetic rather than by a rule.
-wf:ASM1_S_O   wf:hasTransferabilityCoefficient [ wf:numericValue 1.000 ; wf:hasUnit wf:UNITLESS ] .
-wf:ASM1_S_I   wf:hasTransferabilityCoefficient [ wf:numericValue 0.000 ; wf:hasUnit wf:UNITLESS ] .
-wf:ASM1_S_S   wf:hasTransferabilityCoefficient [ wf:numericValue 0.000 ; wf:hasUnit wf:UNITLESS ] .
-wf:ASM1_S_NO  wf:hasTransferabilityCoefficient [ wf:numericValue 0.000 ; wf:hasUnit wf:UNITLESS ] .
-wf:ASM1_S_NH  wf:hasTransferabilityCoefficient [ wf:numericValue 0.000 ; wf:hasUnit wf:UNITLESS ] .
-wf:ASM1_S_ND  wf:hasTransferabilityCoefficient [ wf:numericValue 0.000 ; wf:hasUnit wf:UNITLESS ] .
-wf:ASM1_S_ALK wf:hasTransferabilityCoefficient [ wf:numericValue 0.000 ; wf:hasUnit wf:UNITLESS ] .
-wf:ASM1_X_I   wf:hasTransferabilityCoefficient [ wf:numericValue 0.000 ; wf:hasUnit wf:UNITLESS ] .
-wf:ASM1_X_S   wf:hasTransferabilityCoefficient [ wf:numericValue 0.000 ; wf:hasUnit wf:UNITLESS ] .
-wf:ASM1_X_BH  wf:hasTransferabilityCoefficient [ wf:numericValue 0.000 ; wf:hasUnit wf:UNITLESS ] .
-wf:ASM1_X_BA  wf:hasTransferabilityCoefficient [ wf:numericValue 0.000 ; wf:hasUnit wf:UNITLESS ] .
-wf:ASM1_X_P   wf:hasTransferabilityCoefficient [ wf:numericValue 0.000 ; wf:hasUnit wf:UNITLESS ] .
-wf:ASM1_X_ND  wf:hasTransferabilityCoefficient [ wf:numericValue 0.000 ; wf:hasUnit wf:UNITLESS ] .
-
-wf:ASM1_mu_H a wf:ParameterSymbol ;
-    rdfs:label "mu_H"@en ;
-    wf:hasUnit unit:PER-DAY .
-
-wf:ASM1_K_S a wf:ParameterSymbol ;
-    rdfs:label "K_S"@en ;
-    wf:hasUnit wf:GM-COD-PER-M3 .
-
-wf:ASM1_Y_H a wf:ParameterSymbol ;
-    rdfs:label "Y_H"@en ;
-    wf:hasUnit wf:GM-COD-PER-GM-COD .
-
-wf:ASM1_i_XB a wf:ParameterSymbol ;
-    rdfs:label "i_XB"@en ;
-    wf:hasUnit wf:GM-N-PER-GM-COD .
-
-wf:ASM1_i_XP a wf:ParameterSymbol ;
-    rdfs:label "i_XP"@en ;
-    wf:hasUnit wf:GM-N-PER-GM-COD .
-
-wf:ASM1_f_P a wf:ParameterSymbol ;
-    rdfs:label "f_P"@en ;
-    wf:hasUnit wf:GM-COD-PER-GM-COD .
-
-wf:ASM1_b_H a wf:ParameterSymbol ;
-    rdfs:label "b_H"@en ;
-    wf:hasUnit unit:PER-DAY .
-
-wf:ASM1_eta_g a wf:ParameterSymbol ;
-    rdfs:label "eta_g"@en ;
-    wf:hasUnit wf:UNITLESS .
-
-wf:ASM1_K_NO a wf:ParameterSymbol ;
-    rdfs:label "K_NO"@en ;
-    wf:hasUnit wf:GM-N-PER-M3 .
-
-wf:ASM1_Y_A a wf:ParameterSymbol ;
-    rdfs:label "Y_A"@en ;
-    wf:hasUnit wf:GM-COD-PER-GM-N .
-
-wf:ASM1_mu_A a wf:ParameterSymbol ;
-    rdfs:label "mu_A"@en ;
-    wf:hasUnit unit:PER-DAY .
-
-wf:ASM1_K_NH a wf:ParameterSymbol ;
-    rdfs:label "K_NH"@en ;
-    wf:hasUnit wf:GM-N-PER-M3 .
-
-wf:ASM1_K_OA a wf:ParameterSymbol ;
-    rdfs:label "K_OA"@en ;
-    wf:hasUnit wf:GM-COD-PER-M3 .
-
-wf:ASM1_b_A a wf:ParameterSymbol ;
-    rdfs:label "b_A"@en ;
-    wf:hasUnit unit:PER-DAY .
-
-## Ammonification is second order in a concentration and a biomass, so its rate
-## constant is an inverse concentration per day.
-wf:ASM1_k_a a wf:ParameterSymbol ;
-    rdfs:label "k_a"@en ;
-    wf:hasUnit wf:M3-PER-GM-COD-DAY .
-
-wf:ASM1_k_h a wf:ParameterSymbol ;
-    rdfs:label "k_h"@en ;
-    wf:hasUnit unit:PER-DAY .
-
-wf:ASM1_K_X a wf:ParameterSymbol ;
-    rdfs:label "K_X"@en ;
-    wf:hasUnit wf:GM-COD-PER-GM-COD .
-
-wf:ASM1_eta_h a wf:ParameterSymbol ;
-    rdfs:label "eta_h"@en ;
-    wf:hasUnit wf:UNITLESS .
-
-wf:CSTR wf:declaresSymbol wf:CSTR_Q .
-
-wf:CSTR_Q a wf:ParameterSymbol ;
-    rdfs:label "Q"@en ;
-    obo:IAO_0000115 "Q is the parameter symbol of the CSTR family standing for the volumetric flow passing through a control volume."@en ;
-    wf:hasUnit unit:M3-PER-DAY .
-
-wf:TwoFilmTransfer wf:declaresSymbol wf:TFT_kLa, wf:TFT_aerationEnergy .
-
-wf:TFT_kLa a wf:ParameterSymbol ;
-    rdfs:label "kLa"@en ;
-    wf:hasUnit unit:PER-DAY .
-
-## Neither a state nor a parameter: the blower's demand is computed from kLa and
-## the tank's volume rather than solved for or supplied, so it is declared as a
-## plain symbol. It carries the first unit WaterFRAME itself mints
-## (wf:KiloW-HR-PER-DAY, core/units.ttl).
-wf:TFT_aerationEnergy a wf:SymbolDeclaration ;
-    rdfs:label "Aeration energy demand"@en ;
-    wf:hasUnit wf:KiloW-HR-PER-DAY .
-
-wf:Takacs1991 wf:declaresSymbol wf:Takacs_X_t .
-
-wf:Takacs_X_t a wf:ParameterSymbol ;
-    rdfs:label "X_t"@en ;
-    wf:hasUnit wf:GM-TSS-PER-M3 .
 
 ## The digester's family is ADM1, which this ontology does not roster. Its
 ## symbols still carry unit and composition, so the interface into it is
@@ -335,6 +72,10 @@ wf:adm1_X_I a wf:StateSymbol ;
     wf:hasCompositionCoefficient
         [ wf:forConservative wf:COD ; wf:numericValue 1.000 ; wf:hasUnit wf:GM-COD-PER-GM-COD ] ,
         [ wf:forConservative wf:TotalNitrogen ; wf:numericValue 0.040 ; wf:hasUnit wf:GM-N-PER-GM-COD ] .
+
+## The tank's ASM1 model is the model of a real conversion, and that conversion
+## reaches its numbers through the declaration rather than carrying a copy.
+wf:tank1_nitrification wf:declaredBy wf:asm1_aerobicGrowthH .
 
 ## ---------------------------------------------------------------------------
 ## Parameter values in three tiers, all for one symbol, so precedence is

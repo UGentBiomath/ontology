@@ -38,6 +38,14 @@ uv run "$R/support/audit.py" \
              "$R/ontology/domain/flowsheet.ttl" \
              "$R/ontology/domain/control.ttl" \
              "$R/ontology/domain/performance.ttl" \
+             "$R/ontology/models/asm1.ttl" \
+             "$R/ontology/models/cstr.ttl" \
+             "$R/ontology/models/two-film.ttl" \
+             "$R/ontology/models/takacs1991.ttl" \
+             "$R/ontology/models/pi-controller.ttl" \
+             "$R/ontology/models/instrument-dynamics.ttl" \
+             "$R/ontology/models/tanks-in-series.ttl" \
+             "$R/ontology/models/point-settler.ttl" \
   --data     "$R/ontology/tests/instances.ttl" \
              "$R/ontology/tests/instances_process.ttl" \
              "$R/ontology/tests/instances_observation.ttl" \
@@ -45,7 +53,6 @@ uv run "$R/support/audit.py" \
              "$R/ontology/tests/instances_sensing.ttl" \
              "$R/ontology/tests/instances_sewer.ttl" \
              "$R/ontology/tests/instances_model.ttl" \
-             "$R/ontology/tests/instances_expression.ttl" \
              "$R/ontology/tests/instances_time.ttl" \
              "$R/ontology/tests/instances_simulation.ttl" \
              "$R/ontology/tests/instances_evaluation.ttl" \
@@ -53,9 +60,7 @@ uv run "$R/support/audit.py" \
              "$R/ontology/tests/instances_units.ttl" \
              "$R/ontology/tests/instances_qualities.ttl" \
              "$R/ontology/tests/instances_compliance.ttl" \
-             "$R/ontology/tests/instances_flowsheet.ttl" \
              "$R/ontology/tests/instances_control.ttl" \
-             "$R/ontology/tests/instances_instrument.ttl" \
              "$R/ontology/tests/instances_binding.ttl" \
              "$R/ontology/examples/minimal-plant.ttl" \
              "$R/ontology/examples/bsm1-plant.ttl" \
@@ -85,11 +90,17 @@ uv run "$R/support/dimcheck.py" \
   "$R/ontology/core/expression.ttl" \
   "$R/ontology/core/evaluation.ttl" \
   "$R/ontology/imports/qudt-units-subset.ttl" \
+  "$R/ontology/models/asm1.ttl" \
+  "$R/ontology/models/cstr.ttl" \
+  "$R/ontology/models/two-film.ttl" \
+  "$R/ontology/models/takacs1991.ttl" \
+  "$R/ontology/models/pi-controller.ttl" \
+  "$R/ontology/models/instrument-dynamics.ttl" \
+  "$R/ontology/models/tanks-in-series.ttl" \
+  "$R/ontology/models/point-settler.ttl" \
+  "$R/ontology/domain/flowsheet.ttl" \
   "$R/ontology/tests/instances_model.ttl" \
-  "$R/ontology/tests/instances_expression.ttl" \
-  "$R/ontology/tests/instances_flowsheet.ttl" \
   "$R/ontology/tests/instances_control.ttl" \
-  "$R/ontology/tests/instances_instrument.ttl" \
   "$R/ontology/examples/minimal-plant.ttl" \
   "$R/ontology/examples/bsm1-plant.ttl" \
   "$R/ontology/examples/bsm1-benchmark.ttl" \
@@ -103,8 +114,9 @@ uv run "$R/support/dimcheck.py" \
 uv run "$R/support/continuity.py" \
   "$R/ontology/core/model.ttl" \
   "$R/ontology/core/reaction.ttl" \
+  "$R/ontology/models/asm1.ttl" \
+  "$R/ontology/models/two-film.ttl" \
   "$R/ontology/tests/instances_model.ttl" \
-  "$R/ontology/tests/instances_expression.ttl" \
   "$R/ontology/examples/minimal-plant.ttl" \
   "$R/ontology/examples/bsm1-plant.ttl" \
   | tee -a "$R/ontology/tests/audit-report.md"

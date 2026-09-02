@@ -905,8 +905,14 @@ Ruled beyond this destination. Returns only as a fresh effort, if the destinatio
 
 - **Scenario / hypothetical systems** — `CanonicalSystem`/`HypotheticalSystem`, design
   variants, component-swap experiments. Excluded while charting: a run is not a scenario, and
-  the slice proves itself without modal machinery.
-- **Optimization** of any kind — design, calibration, operational.
+  the slice proves itself without modal machinery. **Superseded 2026-09-02** for a successor
+  effort, not for this one: `.tasks/design-studies/map.md` admits candidate flowsheets, and does
+  it without modal machinery — a candidate is a document, and the hypothetical is which graphs
+  are loaded rather than an operator in the logic. This map's destination is unchanged and
+  candidates stay out of `index.ttl`.
+- **Optimization** of any kind — design, calibration, operational. **Superseded 2026-09-02** on
+  the same terms, by `.tasks/design-studies/d1-the-layer-above-the-run.md`. Still out of scope
+  here.
 - **Model families beyond BSM1's needs** — ASM2d, ADM1, and the 31 unmapped OntoCAPE law
   classes listed at the foot of `core/model.ttl`.
 - **Sewer-coupled or multi-plant simulation.** `domain/sewer.ttl` exists and flow is traceable

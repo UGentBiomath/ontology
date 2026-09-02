@@ -1,0 +1,58 @@
+# The two gates CLAUDE.md names, run on every push and pull request:
+#   validate.sh  — the ontology is consistent and in the OWL 2 DL profile
+#   test-cqs.sh  — it answers its competency questions, and the dimensional and
+#                  continuity passes hold
+# Both resolve their whole import closure from this checkout, so neither reaches
+# the network once the tools are installed.
+name: gates
+
+on:
+  push:
+    branches: [main, newstart]
+  pull_request:
+  workflow_dispatch:
+
+env:
+  # ROBOT is pinned: a reasoner is not a moving target, and a silent upgrade that
+  # changes what HermiT accepts would read as an ontology defect.
+  ROBOT_VERSION: v1.9.10
+  ROBOT_JAVA_ARGS: -Xmx4g
+
+jobs:
+  gates:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Install ROBOT
+        run: |
+          mkdir -p "$HOME/.local/bin"
+          curl -sSL --fail -o "$HOME/.local/bin/robot.jar" \
+            "https://github.com/ontodev/robot/releases/download/${ROBOT_VERSION}/robot.jar"
+          printf '#!/bin/sh\nexec java $ROBOT_JAVA_ARGS -jar "$HOME/.local/bin/robot.jar" "$@"\n' \
+            > "$HOME/.local/bin/robot"
+          chmod +x "$HOME/.local/bin/robot"
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+
+      - run: ./validate.sh
+
+      - run: ./test-cqs.sh
+
+      # The report test-cqs.sh writes is gitignored, so it is kept here instead —
+      # a failing run is read from the report, not from the log.
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: audit-report
+          path: ontology/tests/audit-report.md
+          if-no-files-found: ignore

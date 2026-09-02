@@ -942,6 +942,12 @@ wf:lumpedByCoefficient
 ## between heterogeneous models. A sparse set of (source, target, coefficient)
 ## triples IS the conversion matrix, and vector order stays the simulator's
 ## business. Add a slot index only if a competency question demands one.
+##
+## A port's variables are what one unit model exposes to the next, and matching
+## them across a stream is by quantity kind and substance, never by symbol name.
+## That is what a unit model may be replaced without disturbing: a replacement
+## exposing the same quantities composes with the same flowsheet, and one that
+## reads a quantity nothing supplies leaves a variable unfed.
 ## ---------------------------------------------------------------------------
 
 wf:ModelPort
@@ -1002,7 +1008,7 @@ wf:ModelInterface
     rdfs:subClassOf [ a owl:Restriction ;
         owl:onProperty wf:interfaceTo ; owl:cardinality "1"^^xsd:nonNegativeInteger ] ;
     rdfs:label "Model interface"@en ;
-    rdfs:comment "The conversion that carries one model's output vector into the next model's input vector."@en .
+    rdfs:comment "The conversion that carries one model's output vector into the next model's input vector. Needed only where two models do not line up on quantity kind and substance alone; BSM1's plant declares none."@en .
 
 wf:interfaceFrom
     a owl:ObjectProperty, owl:FunctionalProperty ;

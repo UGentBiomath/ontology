@@ -83,10 +83,28 @@ as a model of a unit, which moves a pipeline's entry point without anyone editin
 a pipeline (`cq84`).
 
 *The system as an interface* — a model is faithful only where the interfaces it
-exposes match those of what it stands in for — is not implemented here. It is a
-constraint on ports and on the flowsheet that connects them, not on the model
-canon, and it has its own ticket:
-[w11 faithful concretisation](../../.tasks/wayfinder/w11-faithful-concretisation-check.md).
+exposes match those of what it stands in for — is a constraint on ports and on the
+flowsheet that connects them, not on the model canon. It is enforced where a
+flowsheet is turned into equations, not by an axiom or a shape.
+
+The enforcement is the wiring rule. A stream joins an upstream outlet port to a
+downstream inlet port, and the two ports' variables are matched by **what each
+number is** — its quantity kind and its substance — never by the symbol's name.
+A model variable no upstream port supplies is unfed; an unfed variable an
+equation reads is an error, and the flowsheet does not build. Replace a unit's
+model with one that reads something the plant does not supply, or one that stops
+supplying something downstream reads, and that error is what reports it.
+
+Matching on the quantity rather than on the name is what lets two families meet
+with no conversion between them: ASM1's reactors hand the Takács settler
+concentrations of the same components under different symbols. Where two models
+do not line up on quantity alone, `wf:ModelInterface` states the conversion
+explicitly and `cq27` holds it to a mass balance. BSM1 declares none.
+
+Cell count is outside the interface. A model's control volumes are shape, never
+variables, so a ten-layer settler and a lumped one declare the same symbols and
+the same ports and differ in one integer — the substitution the rule exists to
+police is, in this plant, faithful by construction.
 
 ## What a model family is
 

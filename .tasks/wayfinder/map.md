@@ -859,6 +859,24 @@ differ from it by up to 6% at identical flows.
   the ontology cannot trigger it without a stored credential, and `floating` runs nightly
   instead. Neither workflow has fired yet — see the resolution for what the push needs.
 
+- [Land Spriet's faithful-concretisation rule as a flowsheet check](w11-faithful-concretisation-check.md)
+  — **the rule is implemented, and not in the ontology.** It is the wiring rule in `build`: a
+  stream matches an upstream outlet port's variables to a downstream inlet's by **quantity kind
+  and substance, never by symbol name**, and a variable no port supplies that an equation reads is
+  an unfed error the flowsheet does not build through. Swap a unit's model for one that reads a
+  quantity the plant does not supply, or one that stops supplying a quantity downstream reads, and
+  that error reports it. Matching on what a number *is* rather than what it is called is what lets
+  ASM1's reactors feed the Takács settler with no conversion; symbol identity was rejected for
+  forbidding exactly that. **No substitution subject was minted, because there is none to have** —
+  a pairwise claim needs both models in one graph, and `.tasks/design-studies/` made a candidate a
+  whole world that never loads beside its sibling. BSM1's one candidate substitution is faithful by
+  construction: cells are shape, so the ten-layer settler and a lumped one differ in `wf:cellCount`
+  alone. `wf:portModeledBy` is a second axis and holds for free — `build` reaches a model port only
+  through the physical one. `wf:ModelInterface` **stays** unexercised: it carries the case the
+  wiring rule cannot see, two models agreeing on quantity and disagreeing on composition, which is
+  `cq27`'s job. No terms, no shapes, no CQs; the design note and `core/model.ttl`'s section 10
+  carry the rule. Both gates green.
+
 ## Not yet specified
 
 - **Violation counts and durations.** Tier 4, reported and never gated. The reduction is no

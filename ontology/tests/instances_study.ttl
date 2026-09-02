@@ -1,0 +1,179 @@
+@prefix obo:  <http://purl.obolibrary.org/obo/> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix qudt: <http://qudt.org/schema/qudt/> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix unit: <http://qudt.org/vocab/unit/> .
+@prefix wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+
+# Test ABox for core/study.ttl. Two studies over plant 1, of the two shapes the
+# module has to hold: a sweep, whose runs differ in one declared variable and
+# are ranked, and a protocol, whose runs differ in nothing declared here and are
+# only reported on. The runs, models and symbols come from instances_model.ttl
+# and instances_simulation.ttl.
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology/tests/instances_study.ttl>
+    a owl:Ontology ;
+    rdfs:comment "Test instances for the Study module."@en .
+
+## ---------------------------------------------------------------------------
+## The sweep: three runs over the aeration tank's volume
+##
+## The design states the range and how many points come out of it; the runs
+## state which value each of them took. Nothing lists the three numbers twice.
+## ---------------------------------------------------------------------------
+
+wf:volumeSweep a wf:Study ;
+    rdfs:label "Aeration volume sweep on plant 1"@en ;
+    wf:hasStudyDesign wf:volumeSweep_design ;
+    obo:BFO_0000117 wf:volumeSweep_run1, wf:volumeSweep_run2, wf:volumeSweep_run3 ;
+    wf:bestRun wf:volumeSweep_run2 ;
+    prov:wasAssociatedWith wf:waterframe_runner ;
+    prov:startedAtTime "2026-08-20T08:00:00Z"^^xsd:dateTime ;
+    prov:endedAtTime   "2026-08-20T08:41:03Z"^^xsd:dateTime .
+
+wf:volumeSweep_design a wf:StudyDesign ;
+    rdfs:label "Aeration volume sweep design"@en ;
+    wf:hasDesignVariable wf:volumeSweep_V ;
+    wf:hasCriterion wf:volumeSweep_minimiseEQI, wf:volumeSweep_bod5Compliance ;
+    wf:studySolver wf:fullFactorialGrid .
+
+wf:volumeSweep_V a wf:DesignVariable ;
+    rdfs:label "Aeration tank volume"@en ;
+    wf:variableSymbol wf:CSTR_V ;
+    wf:lowerBound wf:volumeSweep_V_low ;
+    wf:upperBound wf:volumeSweep_V_high ;
+    wf:hasSpacing wf:LinearSpacing ;
+    wf:pointCount 3 .
+
+wf:volumeSweep_V_low a qudt:QuantityValue ;
+    rdfs:label "1000 m3"@en ;
+    wf:numericValue 1000.0 ; wf:hasUnit wf:M3 .
+
+wf:volumeSweep_V_high a qudt:QuantityValue ;
+    rdfs:label "4000 m3"@en ;
+    wf:numericValue 4000.0 ; wf:hasUnit wf:M3 .
+
+## Two criteria of the two kinds. The first ranks and carries no value; the
+## second bounds, carries one, and names where the bound comes from.
+
+wf:volumeSweep_minimiseEQI a wf:StudyCriterion ;
+    rdfs:label "Minimise effluent quality index"@en ;
+    wf:criterionIndex wf:EffluentQualityIndex ;
+    wf:criterionSense wf:Minimise .
+
+wf:volumeSweep_bod5Compliance a wf:StudyCriterion ;
+    rdfs:label "Hold mean BOD5 under the discharge limit"@en ;
+    wf:criterionIndex wf:MeanConcentration_BOD5 ;
+    wf:criterionSense wf:AtMost ;
+    wf:criterionValue wf:volumeSweep_bod5Bound ;
+    wf:criterionSource wf:UWWTD_BOD5Limit .
+
+wf:volumeSweep_bod5Bound a qudt:QuantityValue ;
+    rdfs:label "25 g BOD5/m3"@en ;
+    wf:numericValue 25.0 ; wf:hasUnit wf:GM-BOD5-PER-M3 .
+
+## The three points. Each run has its own configuration and its own run-tier
+## parameter set overriding the tank's volume; everything else is the dry-
+## weather configuration's.
+
+wf:volumeSweep_config1 a wf:RunConfiguration ;
+    rdfs:label "Volume sweep configuration, 1000 m3"@en ;
+    wf:configuredModel wf:plant1_model ;
+    wf:configuredParameterSet wf:volumeSweep_params1 ;
+    wf:hasForcing wf:DryWeatherForcing ;
+    wf:hasSimulatedHorizon wf:BSM1_SimulatedHorizon ;
+    wf:hasEvaluationWindow wf:BSM1_EvalWindow ;
+    wf:solver wf:cvode ;
+    wf:relativeTolerance 1e-6 ;
+    wf:absoluteTolerance 1e-8 .
+
+wf:volumeSweep_params1 a wf:RunParameterSet ;
+    rdfs:label "Volume sweep parameters, 1000 m3"@en ;
+    wf:parameterSetFor wf:tank1_cstr ;
+    wf:hasParameterValue wf:volumeSweep_V1 .
+
+wf:volumeSweep_V1 a qudt:QuantityValue ;
+    wf:forSymbol wf:CSTR_V ; wf:numericValue 1000.0 ; wf:hasUnit wf:M3 .
+
+wf:volumeSweep_run1 a wf:SimulationRun ;
+    rdfs:label "Volume sweep run, 1000 m3"@en ;
+    wf:hasRunConfiguration wf:volumeSweep_config1 ;
+    prov:wasAssociatedWith wf:waterframe_runner ;
+    prov:startedAtTime "2026-08-20T08:00:00Z"^^xsd:dateTime ;
+    prov:endedAtTime   "2026-08-20T08:12:44Z"^^xsd:dateTime .
+
+wf:volumeSweep_config2 a wf:RunConfiguration ;
+    rdfs:label "Volume sweep configuration, 2500 m3"@en ;
+    wf:configuredModel wf:plant1_model ;
+    wf:configuredParameterSet wf:volumeSweep_params2 ;
+    wf:hasForcing wf:DryWeatherForcing ;
+    wf:hasSimulatedHorizon wf:BSM1_SimulatedHorizon ;
+    wf:hasEvaluationWindow wf:BSM1_EvalWindow ;
+    wf:solver wf:cvode ;
+    wf:relativeTolerance 1e-6 ;
+    wf:absoluteTolerance 1e-8 .
+
+wf:volumeSweep_params2 a wf:RunParameterSet ;
+    rdfs:label "Volume sweep parameters, 2500 m3"@en ;
+    wf:parameterSetFor wf:tank1_cstr ;
+    wf:hasParameterValue wf:volumeSweep_V2 .
+
+wf:volumeSweep_V2 a qudt:QuantityValue ;
+    wf:forSymbol wf:CSTR_V ; wf:numericValue 2500.0 ; wf:hasUnit wf:M3 .
+
+wf:volumeSweep_run2 a wf:SimulationRun ;
+    rdfs:label "Volume sweep run, 2500 m3"@en ;
+    wf:hasRunConfiguration wf:volumeSweep_config2 ;
+    prov:wasAssociatedWith wf:waterframe_runner ;
+    prov:startedAtTime "2026-08-20T08:13:00Z"^^xsd:dateTime ;
+    prov:endedAtTime   "2026-08-20T08:26:19Z"^^xsd:dateTime .
+
+wf:volumeSweep_config3 a wf:RunConfiguration ;
+    rdfs:label "Volume sweep configuration, 4000 m3"@en ;
+    wf:configuredModel wf:plant1_model ;
+    wf:configuredParameterSet wf:volumeSweep_params3 ;
+    wf:hasForcing wf:DryWeatherForcing ;
+    wf:hasSimulatedHorizon wf:BSM1_SimulatedHorizon ;
+    wf:hasEvaluationWindow wf:BSM1_EvalWindow ;
+    wf:solver wf:cvode ;
+    wf:relativeTolerance 1e-6 ;
+    wf:absoluteTolerance 1e-8 .
+
+wf:volumeSweep_params3 a wf:RunParameterSet ;
+    rdfs:label "Volume sweep parameters, 4000 m3"@en ;
+    wf:parameterSetFor wf:tank1_cstr ;
+    wf:hasParameterValue wf:volumeSweep_V3 .
+
+wf:volumeSweep_V3 a qudt:QuantityValue ;
+    wf:forSymbol wf:CSTR_V ; wf:numericValue 4000.0 ; wf:hasUnit wf:M3 .
+
+wf:volumeSweep_run3 a wf:SimulationRun ;
+    rdfs:label "Volume sweep run, 4000 m3"@en ;
+    wf:hasRunConfiguration wf:volumeSweep_config3 ;
+    prov:wasAssociatedWith wf:waterframe_runner ;
+    prov:startedAtTime "2026-08-20T08:27:00Z"^^xsd:dateTime ;
+    prov:endedAtTime   "2026-08-20T08:41:03Z"^^xsd:dateTime .
+
+## ---------------------------------------------------------------------------
+## The protocol: a run and its repeat, grouped and reported on
+##
+## No design variable, no ranking, no best run. What makes the two one study is
+## that the same question is being asked of both.
+## ---------------------------------------------------------------------------
+
+wf:dryWeatherProtocol a wf:Study ;
+    rdfs:label "Dry-weather protocol on plant 1"@en ;
+    wf:hasStudyDesign wf:dryWeatherProtocol_design ;
+    obo:BFO_0000117 wf:plant1_dry_run, wf:plant1_dry_rerun ;
+    prov:wasAssociatedWith wf:waterframe_runner .
+
+wf:dryWeatherProtocol_design a wf:StudyDesign ;
+    rdfs:label "Dry-weather protocol design"@en ;
+    wf:hasCriterion wf:dryWeatherProtocol_reportEQI .
+
+wf:dryWeatherProtocol_reportEQI a wf:StudyCriterion ;
+    rdfs:label "Report effluent quality index"@en ;
+    wf:criterionIndex wf:EffluentQualityIndex ;
+    wf:criterionSense wf:Report .

@@ -1,0 +1,11 @@
+# cq: "Which studies target the effluent quality index, and in which sense?"
+# expect: rows >= 2
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# The reason direction sits on the criterion and not on the index: one index,
+# minimised by a design study and merely reported by a protocol.
+SELECT ?study ?sense WHERE {
+  ?study wf:hasStudyDesign ?design .
+  ?design wf:hasCriterion ?criterion .
+  ?criterion wf:criterionIndex wf:EffluentQualityIndex ;
+             wf:criterionSense ?sense .
+}

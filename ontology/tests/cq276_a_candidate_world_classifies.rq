@@ -1,0 +1,12 @@
+# cq: "Do a candidate world's models classify as unit models, and its whole as a plant model?"
+# expect: ask true
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# The reason a candidate asserts world-side units rather than models alone.
+# wf:UnitModel is defined over being about a process unit and wf:PlantModel over
+# having a unit model beneath it, so a candidate that carried models and no
+# units would classify as neither.
+ASK {
+  wf:cand_b_r1_model a wf:UnitModel .
+  wf:cand_b_r3_model a wf:UnitModel .
+  wf:cand_b_model    a wf:PlantModel .
+}

@@ -1,0 +1,11 @@
+# cq: "Which of a study's criteria take their bound from a regulatory limit?"
+# expect: rows >= 1
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# What separates a bound the study may relax from one it may not.
+SELECT ?criterion ?limit ?bound WHERE {
+  ?design wf:hasCriterion ?criterion .
+  ?criterion wf:criterionSource ?limit ;
+             wf:criterionValue ?value .
+  ?limit a wf:QualityLimit .
+  ?value wf:numericValue ?bound .
+}

@@ -1,0 +1,14 @@
+# cq: "Which symbol does a study vary, over what bounds, under what spacing?"
+# expect: rows >= 1
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+SELECT ?study ?symbol ?lo ?hi ?spacing ?points WHERE {
+  ?study wf:hasStudyDesign ?design .
+  ?design wf:hasDesignVariable ?variable .
+  ?variable wf:variableSymbol ?symbol ;
+            wf:lowerBound ?lower ;
+            wf:upperBound ?upper ;
+            wf:hasSpacing ?spacing ;
+            wf:pointCount ?points .
+  ?lower wf:numericValue ?lo .
+  ?upper wf:numericValue ?hi .
+}

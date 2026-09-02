@@ -1,0 +1,28 @@
+@prefix qudt: <http://qudt.org/schema/qudt/> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix unit: <http://qudt.org/vocab/unit/> .
+@prefix wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#> .
+
+## Negative fixture for wf:ValueLocalityShape.
+##
+## One value node is supplied by two parameter sets in different tiers, so the
+## run > instance > family precedence has no answer for it.
+
+wf:vloc_model a wf:MathematicalModel ;
+    rdfs:label "Violation fixture ASM1 model"@en ;
+    wf:conformsTo wf:ASM1 .
+
+wf:vloc_mu_H_value a qudt:QuantityValue ;
+    wf:forSymbol wf:ASM1_mu_H ;
+    wf:numericValue 5.0 ;
+    wf:hasUnit unit:PER-DAY .
+
+wf:vloc_instance_params a wf:InstanceParameterSet ;
+    rdfs:label "Violation fixture instance parameters"@en ;
+    wf:parameterSetFor wf:vloc_model ;
+    wf:hasParameterValue wf:vloc_mu_H_value .
+
+wf:vloc_run_params a wf:RunParameterSet ;
+    rdfs:label "Violation fixture run overrides"@en ;
+    wf:parameterSetFor wf:vloc_model ;
+    wf:hasParameterValue wf:vloc_mu_H_value .

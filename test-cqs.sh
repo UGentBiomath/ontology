@@ -131,4 +131,45 @@ uv run "$R/support/continuity.py" \
   "$R/ontology/examples/bsm1-plant.ttl" \
   | tee -a "$R/ontology/tests/audit-report.md"
 
+# Nothing above proves a shape still *rejects* what it claims to: the graph the
+# harness validates has to conform, so no committed ABox can trip one. This pass
+# runs the mirror image — one fixture per shape, built to violate it, checked to
+# see the shape fire. See support/negatives.py.
+uv run "$R/support/negatives.py" \
+  --ontology "$R/ontology/imports/bfo-core.ttl" \
+             "$R/ontology/core/system.ttl" \
+             "$R/ontology/core/units.ttl" \
+             "$R/ontology/core/process.ttl" \
+             "$R/ontology/core/model.ttl" \
+             "$R/ontology/core/expression.ttl" \
+             "$R/ontology/core/reaction.ttl" \
+             "$R/ontology/core/time.ttl" \
+             "$R/ontology/core/evaluation.ttl" \
+             "$R/ontology/core/simulation.ttl" \
+             "$R/ontology/core/study.ttl" \
+             "$R/ontology/bridges/observation.ttl" \
+             "$R/ontology/bridges/provenance.ttl" \
+             "$R/ontology/bridges/sensing.ttl" \
+             "$R/ontology/imports/prov-core.ttl" \
+             "$R/ontology/imports/foaf-core.ttl" \
+             "$R/ontology/imports/qudt-units-subset.ttl" \
+             "$R/ontology/domain/sewer.ttl" \
+             "$R/ontology/domain/treatment.ttl" \
+             "$R/ontology/domain/qualities.ttl" \
+             "$R/ontology/domain/compliance.ttl" \
+             "$R/ontology/domain/flowsheet.ttl" \
+             "$R/ontology/domain/control.ttl" \
+             "$R/ontology/domain/performance.ttl" \
+             "$R/ontology/models/asm1.ttl" \
+             "$R/ontology/models/cstr.ttl" \
+             "$R/ontology/models/two-film.ttl" \
+             "$R/ontology/models/takacs1991.ttl" \
+             "$R/ontology/models/pi-controller.ttl" \
+             "$R/ontology/models/instrument-dynamics.ttl" \
+             "$R/ontology/models/tanks-in-series.ttl" \
+             "$R/ontology/models/point-settler.ttl" \
+  --shapes   "$R/ontology/shapes/"*.ttl \
+  --violations "$R/ontology/tests/violations/" \
+  | tee -a "$R/ontology/tests/audit-report.md"
+
 echo "OK: all competency questions passed (see ontology/tests/audit-report.md)."

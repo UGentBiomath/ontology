@@ -1,7 +1,7 @@
 # The scored error is against the truth, not the reading
 
 - **type:** `wayfinder:task`
-- **status:** open
+- **status:** closed
 - **assignee:** claude (session)
 - **blocked by:** —
 - **map:** [[map]]
@@ -129,3 +129,39 @@ proposal and a miss at 8% is a finding, not a threshold to loosen.
 - CQs to ship: a target's unit agrees with the kind it is about (negative case included); a
   model variable and a performance index reach one target by their two different routes; an
   index that scores a target against a state names no controller.
+
+## Resolution — 2026-09-01
+
+Built as designed; nothing in the design changed on contact.
+
+`wf:OperatingTarget` and `wf:StatedQuantity` are in `core/process.ttl`, the four
+widenings are made, and `shapes/process-shapes.ttl` holds a target to one
+magnitude, one quality, and a unit of that quality's dimension. The dimension
+check compares vectors rather than quantity kinds: `wf:GM-COD-PER-M3` broadens to
+`MassDensity` and `wf:DissolvedOxygenConcentration` to `MassConcentration`, so a
+shared-kind test would have flagged every world quality BSM1 already states.
+
+BSM1 mints reactor 5's dissolved oxygen and reactor 2's nitrate nitrogen with no
+magnitude, the two targets set on them, and binds each index to the reactor's
+state variable and to the target. The setpoint values are deleted. The ten
+indices keep their IRIs. CQs 245–248, plus 216 and 249 on composition.
+
+### The threshold, from the numbers rather than in advance
+
+3% of Matlab, the same bar the rest of tier 2 uses, on the on-instruments chain
+only — and on the ideal chain they stay reported, as w38 settled. Two exemptions,
+neither about the sensor:
+
+- The signed mean errors are **zero by construction**. A PI loop drives its mean
+  tracking error to zero; Matlab's dry figure is −4.0e-4 against our +1.9e-4, and
+  a percentage between two noise floors is not a test. Ungated, and named so.
+- The six manipulated-variable spread, rise and range statistics are
+  [[w37-the-manipulated-variables-statistics-are-over-its-increments]]'s open
+  definition, which a matching basis does not settle.
+
+That leaves eight gated. **28 of 30 pass across the three weathers**; rain and
+storm are clean at 10/10. Dry weather's `IntegralAbsoluteError_N` and
+`MeanAbsoluteError_N` read 3.77% and 3.78% — one quantity in two units, their
+ratio the seven-day window exactly. The ticket said a miss here is a finding and
+not a threshold to loosen, so it stays a recorded `NO` and leaves as
+[[w41-the-nitrate-loop-tracks-a-little-worse]].

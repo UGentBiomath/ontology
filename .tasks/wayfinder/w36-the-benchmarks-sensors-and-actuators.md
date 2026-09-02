@@ -1,7 +1,7 @@
 # The benchmark's sensors and actuators
 
 - **type:** `wayfinder:grilling`
-- **status:** open
+- **status:** closed
 - **assignee:** claude (session)
 - **blocked by:** [[w35-run-the-protocols-closed-loop-legs]]
 - **map:** [[map]]
@@ -111,7 +111,35 @@ qualities whichever loop a run assembles; `cq238` holds that.
 CQs 232–238, each mutation-verified. Both gates green but for `cq216`, which is
 red at HEAD from the previous commit and untouched here.
 
-### What is left before the noisy column can be scored
+### What was left, and what closed it — 2026-09-01
+
+All three landed, and the noisy column is scored.
+
+- **The noise forcings and the noisy run configurations.** `wf:bsm1_sensorNoise`
+  supplies each probe at one variable rather than across a port, from a pinned
+  gzip of the reference noise; five more run configurations carry the protocol
+  over the on-instruments flowsheet. Each loop variant starts its own
+  integrator, a state belonging to one model and a value to one parameter set.
+- **The controller-error indices scored the wrong error.** Settled and built as
+  [[w40-the-scored-error-is-against-the-truth]]: an operating target is
+  world-side, the ten indices integrate a target against the reactor's own
+  state, and no controller appears in their definitions.
+- **The pipeline resolves `wf:representsQuantity`.** `_days()` generalised to
+  `_converted()`, a ratio of QUDT multipliers, so a datasheet's minutes reach a
+  symbol declared in days.
+
+**The settlement condition, met.** The closed loop on the instruments scores
+**73/90 tier-2, 9/9 tier-3 (82/99)** across the three weathers, against the ring
+test's noisy column — beside the ideal column's own 83/99. Its tracking errors
+are gated on the matching basis for the first time, 28 of 30 controller indices
+inside 3% of Matlab. The two misses are one quantity, the nitrate loop's
+absolute tracking error, carried out as
+[[w41-the-nitrate-loop-tracks-a-little-worse]].
+
+`cq216` is no longer red: its claim that composition is one layer deep was the
+wrong one, and it now asks that no index reaches itself.
+
+### The original list, for the record
 
 - The noise forcings and the noisy run configurations, in `bsm1-benchmark.ttl`:
   `wf:bsm1_do_w` and `wf:bsm1_nos_w` have no supply yet, which is correct for a

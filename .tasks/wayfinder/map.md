@@ -810,6 +810,43 @@ differ from it by up to 6% at identical flows.
   minimal plant's golden extract differs from its pre-move self by exactly the one renamed
   literal — the evidence that no equation moved.
 
+- [The benchmark's sensors and actuators](w36-the-benchmarks-sensors-and-actuators.md) —
+  **closed: the noisy column is scored.** The three items the first pass left owed all
+  landed. `wf:bsm1_sensorNoise` supplies each probe at one model variable rather than
+  across a port, out of a pinned gzip of the reference noise, and five run configurations
+  carry the protocol over the on-instruments flowsheet; the pipeline follows
+  `wf:representsQuantity` to a quality's magnitude and reads it in whatever unit the
+  symbol was declared in, `_days()` having generalised to a ratio of QUDT multipliers; and
+  the error indices score the right error, which was [[w40]]'s design. The closed loop on
+  the instruments scores **73/90 tier-2, 9/9 tier-3 (82/99)** against the ring test's noisy
+  column, beside the ideal column's 83/99.
+
+- [The scored error is against the truth, not the reading](w40-the-scored-error-is-against-the-truth.md) —
+  **a setpoint is a statement, not a quality of anything.** Nobody puts a meter on a
+  setpoint, so w36's world-side rule does not reach it; what does is that a target is an
+  operating decision a controller and an evaluator consult alike and neither owns.
+  `wf:OperatingTarget` is an information content entity carrying a magnitude and reaching
+  what it specifies through `obo:IAO_0000136`; `wf:StatedQuantity` unions it with
+  `wf:MeasurableQuantity` and becomes the domain of `wf:hasMagnitude`. The triangle the
+  design turns on: the target is *about* a quality, the model variable *represents* it, and
+  the index scores one against the other while naming no controller. `wf:pi_e_COD` and
+  `wf:pi_e_N` retired — an IRI reading "e" cannot denote a quantity with no loop in it.
+  Unit agreement is checked as dimension vectors, not shared quantity kinds: broadening puts
+  `wf:GM-COD-PER-M3` under `MassDensity` and `wf:DissolvedOxygenConcentration` under
+  `MassConcentration`, so the obvious test would have flagged every world quality BSM1
+  already states. The gate is the same 3% the rest of tier 2 uses, on the matching chain
+  only, with two exemptions named for reasons that are not the sensor — a signed mean
+  tracking error is zero by construction, and six manipulated-variable statistics are
+  [[w37-the-manipulated-variables-statistics-are-over-its-increments]]'s open definition.
+  28 of 30 gated.
+
+- [The nitrate loop tracks a little worse](w41-the-nitrate-loop-tracks-a-little-worse.md) —
+  opened, not chased. The nitrate loop's absolute tracking error reads 2.4-3.8% above
+  Matlab in all three weathers while every oxygen-scale statistic sits inside 0.8% and
+  changes sign between them. One quantity, not two: the integral and the mean differ by
+  exactly the seven-day window. A consistent one-scale bias is a finding, so it is gated
+  and reads `NO` on dry weather rather than being fitted around.
+
 ## Not yet specified
 
 - **Violation counts and durations.** Tier 4, reported and never gated. The reduction is no

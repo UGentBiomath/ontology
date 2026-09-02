@@ -847,6 +847,18 @@ differ from it by up to 6% at identical flows.
   exactly the seven-day window. A consistent one-scale bias is a finding, so it is gated
   and reads `NO` on dry weather rather than being fitted around.
 
+- [Give both repos a CI gate, and stop the submodule drifting](w20-ci-and-submodule-staleness.md) —
+  both gates now run on GitHub Actions. The ontology's workflow runs `validate.sh` and
+  `test-cqs.sh` on every push and pull request (~5 min, ROBOT pinned at v1.9.10), and the
+  network flakiness turned out to be **one import**: SOSA was the last IRI in the closure
+  still fetched live, now vendored verbatim under its canonical IRI beside BFO and proved
+  offline against a dead proxy. The superproject runs its suite twice — `pinned` against the
+  recorded submodule commit, blocking; `floating` against ontology `newstart` HEAD,
+  reporting — because testing the pin is exactly what hides the ontology drifting out from
+  under the pipeline. The pin bump is **not** the checkpoint: the superproject is private, so
+  the ontology cannot trigger it without a stored credential, and `floating` runs nightly
+  instead. Neither workflow has fired yet — see the resolution for what the push needs.
+
 ## Not yet specified
 
 - **Violation counts and durations.** Tier 4, reported and never gated. The reduction is no
@@ -868,6 +880,13 @@ differ from it by up to 6% at identical flows.
   rate on that scale. w24 also found the ceiling: a minted kind can sit at a dimension QUDT has
   no term for, so `wf:broaderKind` cannot always reach QUDT and `cq55` no longer demands it
   where there is nothing to name.
+- **The superproject's main line.** The whole pipeline lives on a local, unpushed
+  `refactor-ontology`; `origin/main` there carries neither the pipeline nor the submodule, and
+  `src/case_studies/` is legacy that no longer imports. Nothing gates any of it until that
+  branch is published, which is what [[w20-ci-and-submodule-staleness]] left open. What becomes
+  the superproject's main line, and what happens to `main`'s current contents when it does, is
+  repo governance rather than a step on the route — but the route runs through it.
+
 - **Demo surface.** Notebook and/or interactive flowsheet with matrix drill-down. In scope,
   shape unknown until there is a pipeline to surface.
 - **`docs/imports_summary.md` is now stale.** Its 🟡 Drafted statuses point at dead drafts and

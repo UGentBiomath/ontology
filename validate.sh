@@ -28,6 +28,20 @@ robot reason \
 
 echo "OK: WaterFRAME is consistent and all classes are satisfiable."
 
+# Candidate flowsheets are outside index.ttl and each gets its own invocation.
+# They share the flat wf: namespace and are kept apart by document and prefix,
+# so two of them in one closure would be one plant with two of everything —
+# consistent, and not what either document says. One world at a time is the
+# whole isolation mechanism, and this loop is where it is enforced.
+for c in "$O"/examples/candidate-*.ttl; do
+  robot reason \
+    --reasoner hermit \
+    --catalog "$O/catalog-v001.xml" \
+    --input "$c" \
+    --output "$OUT"
+  echo "OK: ${c#"$O"/} is consistent on its own."
+done
+
 # Profile conformance is judged per declaring module, not against the merged
 # closure: an axiom in core/units.ttl is checked against what core/units.ttl
 # itself imports, so a term another module declares does not count. One check on
@@ -44,7 +58,8 @@ echo "OK: WaterFRAME is consistent and all classes are satisfiable."
 # never imported.
 profile_failed=0
 for f in "$O/index.ttl" "$O/bridges/sewernet.ttl" \
-         "$O/examples/minimal-plant.ttl" "$O/examples/bsm1-plant.ttl"; do
+         "$O/examples/minimal-plant.ttl" "$O/examples/bsm1-plant.ttl" \
+         "$O/examples/candidate-a.ttl" "$O/examples/candidate-b.ttl"; do
   # ROBOT exits non-zero on a violation, so the `|| true` keeps `set -e` from
   # killing the run before the report is read. Failure is matched on "NOT in
   # profile" — the success string contains "in profile" as a substring.

@@ -26,6 +26,7 @@ uv run "$R/support/audit.py" \
              "$R/ontology/core/time.ttl" \
              "$R/ontology/core/evaluation.ttl" \
              "$R/ontology/core/simulation.ttl" \
+             "$R/ontology/core/study.ttl" \
              "$R/ontology/bridges/observation.ttl" \
              "$R/ontology/bridges/provenance.ttl" \
              "$R/ontology/bridges/sensing.ttl" \
@@ -55,6 +56,7 @@ uv run "$R/support/audit.py" \
              "$R/ontology/tests/instances_model.ttl" \
              "$R/ontology/tests/instances_time.ttl" \
              "$R/ontology/tests/instances_simulation.ttl" \
+             "$R/ontology/tests/instances_study.ttl" \
              "$R/ontology/tests/instances_evaluation.ttl" \
              "$R/ontology/tests/instances_treatment.ttl" \
              "$R/ontology/tests/instances_units.ttl" \
@@ -66,6 +68,7 @@ uv run "$R/support/audit.py" \
              "$R/ontology/examples/bsm1-plant.ttl" \
              "$R/ontology/examples/bsm1-benchmark.ttl" \
              "$R/ontology/examples/bsm1-initial-state.ttl" \
+             "$R/ontology/examples/candidate-b.ttl" \
              "$R/ontology/imports/qudt-units-subset.ttl" \
   --queries  "$R/ontology/tests/" \
   --shapes   "$R/ontology/shapes/model-shapes.ttl" \
@@ -80,7 +83,14 @@ uv run "$R/support/audit.py" \
              "$R/ontology/shapes/flowsheet-shapes.ttl" \
              "$R/ontology/shapes/control-shapes.ttl" \
              "$R/ontology/shapes/process-shapes.ttl" \
+             "$R/ontology/shapes/study-shapes.ttl" \
   | tee "$R/ontology/tests/audit-report.md"
+
+# Candidate flowsheets are loaded one world per invocation, never two at once:
+# they share the flat wf: namespace and are kept apart by document and prefix
+# alone. The candidate above is the one the study competency questions are
+# written against; its sibling carries no CQs of its own and is checked for
+# consistency by validate.sh.
 
 # Dimensional soundness is arithmetic over dimension and substance exponents,
 # not entailment and not a shape, so it runs as its own pass over the same

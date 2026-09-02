@@ -125,7 +125,9 @@ consumes, so it is in the graph; an ensemble mean trajectory is a trajectory and
 between plant models, plus `wf:changeSummary`. This is the deliberate improvement on Eibeck et
 al., whose open problem it is, and it is semantic where a container diff is syntactic — "B is A
 with a denitrification stage added" rather than "these four graphs differ". Authorship is
-`prov:wasAttributedTo` a `prov:SoftwareAgent`, reusing what `wf:waterframe_runner` already uses.
+`prov:wasAttributedTo` a `prov:SoftwareAgent` — the agent is `wf:waterframe_runner`, but the
+property is new to the closure: the vendored PROV extract carried `wasAssociatedWith` and not
+`wasAttributedTo`, so the term list gains an IRI and the extract is regenerated.
 
 **Solvers widen.** `wf:Solver` becomes the plug-in role Claeys made it — every experiment type
 free to introduce its own reading — with `wf:IntegrationSolver` (taking the tolerances and
@@ -169,35 +171,48 @@ defined by genus and differentia, because a sampling design has none. Touches
 
 ## Competency questions
 
-Numbering continues the shared pool; the last in `ontology/tests/` is cq254.
+Numbering continues the shared pool, from cq267 — the storage-vessel work took 255 through 266
+while this was being built.
 
 | # | Question | Expect |
 |---|---|---|
-| cq255 | Which simulation runs make up a given study? | `rows >= 3` |
-| cq256 | Which symbol does a study vary, over what bounds, under what spacing? | `rows >= 1` |
-| cq257 | Is any run assigned a value outside its design variable's declared bounds? | `ask false` |
-| cq258 | From which candidates does a candidate descend, transitively? | `rows >= 2` |
-| cq259 | Which run did a study find best, and against which index? | `rows == 1` |
-| cq260 | Which of a study's criteria take their bound from a regulatory limit? | `rows >= 1` |
-| cq261 | Is any study composed of a single run? | `ask false` |
-| cq262 | Is any candidate plant model without an authoring agent? | `ask false` |
-| cq263 | Which studies target a given performance index, and in which sense? | `rows >= 2` |
-| cq264 | Do a candidate world's models classify as unit models and its whole as a plant model? | `ask true` |
+| cq267 | Which simulation runs make up a given study? | `rows >= 3` |
+| cq268 | Which symbol does a study vary, over what bounds, under what spacing? | `rows >= 1` |
+| cq269 | Is any run assigned a value outside its design variable's declared bounds? | `ask false` |
+| cq270 | From which candidates does a candidate descend, transitively? | `rows >= 2` |
+| cq271 | Which run did a study find best, and against which index? | `rows == 1` |
+| cq272 | Which of a study's criteria take their bound from a regulatory limit? | `rows >= 1` |
+| cq273 | Is any study composed of a single run? | `ask false` |
+| cq274 | Is any candidate flowsheet without an authoring agent? | `ask false` |
+| cq275 | Which studies target a given performance index, and in which sense? | `rows >= 2` |
+| cq276 | Do a candidate world's models classify as unit models and its whole as a plant model? | `ask true` |
 
-cq258 and cq264 are the two that earn the reasoner its keep — a transitive chain, and the
-defined classes of `core/model.ttl` still firing inside a candidate world. cq257, cq261 and
-cq262 are the negatives.
+cq270 and cq276 are the two that earn the reasoner its keep — a transitive chain, and the
+defined classes of `core/model.ttl` still firing inside a candidate world. cq269, cq273 and
+cq274 are the negatives.
 
 ## Work
 
-- [ ] `ontology/core/study.ttl` — the vocabulary above.
-- [ ] `ontology/core/simulation.ttl` — widen `wf:Solver`; reparent the tolerances and the four
-      integration individuals.
-- [ ] `ontology/shapes/study-shapes.ttl` — a criterion carries a value iff its sense is a bound;
-      a design variable's lower bound is below its upper; every individual declared in a
-      candidate module carries that module's prefix.
-- [ ] `ontology/tests/` — cq255–cq264 with `instances_study.ttl`, plus two candidate worlds
-      under `ontology/examples/` to exercise cq258 and cq264.
-- [ ] `validate.sh` / `test-cqs.sh` — loop over candidate documents, one world per invocation.
-- [ ] `ontology/catalog-v001.xml`, `ontology/index.ttl` — register `core/study.ttl`. Candidates
-      are **not** registered in `index.ttl`.
+- [x] `ontology/core/study.ttl` — the vocabulary above.
+- [x] `ontology/core/simulation.ttl` — widen `wf:Solver`. Only the four subclasses and the
+      retyping of CVODE, LSODA, BDF and RK4 were needed: `wf:relativeTolerance` and
+      `wf:absoluteTolerance` were already on `wf:RunConfiguration` and `wf:detectsEvents`
+      already on `wf:SolverProvider`, so nothing had to be reparented. `wf:solver`'s range
+      narrows to `wf:IntegrationSolver`, and one sampling individual is minted for
+      `wf:studySolver` to point at.
+- [x] `ontology/shapes/study-shapes.ttl` — a criterion carries a value iff its sense is a
+      bound; a design variable's lower bound is below its upper, and both bounds are in the
+      unit their symbol is declared in. **Not** the candidate prefix rule: which document a
+      triple came from is not in the merged graph a validator sees, so that one is enforced by
+      the gates loading one world at a time.
+- [x] `ontology/tests/` — cq267–cq276 with `instances_study.ttl`, plus `examples/candidate-a.ttl`
+      and `examples/candidate-b.ttl`, a two- and a three-stage aerated train.
+- [x] `validate.sh` / `test-cqs.sh` — validate.sh reasons over each candidate document in its
+      own invocation; test-cqs.sh loads the one candidate its CQs are written against.
+- [x] `support/prov-terms.txt`, `ontology/imports/prov-core.ttl` — `prov:wasAttributedTo`
+      added to the MIREOT signature and the extract regenerated. Entity-to-agent attribution
+      was not in the vendored extract, and a hand-typed stub is what that generator exists to
+      prevent.
+- [x] `ontology/catalog-v001.xml`, `ontology/index.ttl` — `core/study.ttl` registered and
+      imported; candidates registered in the catalog for offline resolution and **not**
+      imported by `index.ttl`.

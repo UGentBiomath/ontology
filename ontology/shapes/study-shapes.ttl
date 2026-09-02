@@ -1,0 +1,110 @@
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix sh:   <http://www.w3.org/ns/shacl#> .
+@prefix wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+
+## Two things a study design can state incoherently and OWL cannot catch: a
+## criterion whose value and whose sense disagree about whether there is a
+## bound, and a range whose ends are not a range.
+##
+## Isolation between candidate flowsheets is not among them. Which document a
+## triple came from is not in the merged graph the validator sees, so the rule
+## that a candidate's individuals carry its own prefix is enforced where the
+## documents are still separate: the gates load one candidate world per
+## invocation.
+
+## ---------------------------------------------------------------------------
+## 1. A bound has a value; a ranking does not
+## ---------------------------------------------------------------------------
+
+wf:BoundCriterionValueShape
+    a sh:NodeShape ;
+    sh:targetClass wf:StudyCriterion ;
+    rdfs:label "Bound criterion value shape"@en ;
+    rdfs:comment "A criterion asking that an index stay under or over something must say what."@en ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "Study criterion {$this} is a bound but states no value to bound at." ;
+        sh:prefixes <https://ugentbiomath.github.io/WaterFRAME/ontology/shapes/study-shapes.ttl> ;
+        sh:select """
+            SELECT $this WHERE {
+              $this wf:criterionSense ?sense .
+              FILTER (?sense IN (wf:AtMost, wf:AtLeast))
+              FILTER NOT EXISTS { $this wf:criterionValue ?v }
+            }
+        """ ;
+    ] .
+
+wf:RankingCriterionValueShape
+    a sh:NodeShape ;
+    sh:targetClass wf:StudyCriterion ;
+    rdfs:label "Ranking criterion value shape"@en ;
+    rdfs:comment "A value on a criterion that ranks rather than bounds is a bound nothing enforces."@en ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "Study criterion {$this} ranks by its index yet carries the value {?value}, which nothing reads." ;
+        sh:prefixes <https://ugentbiomath.github.io/WaterFRAME/ontology/shapes/study-shapes.ttl> ;
+        sh:select """
+            SELECT $this ?value WHERE {
+              $this wf:criterionSense ?sense ;
+                    wf:criterionValue ?value .
+              FILTER (?sense IN (wf:Minimise, wf:Maximise, wf:Report))
+            }
+        """ ;
+    ] .
+
+## ---------------------------------------------------------------------------
+## 2. A range runs upwards, in the unit of the symbol it is a range of
+##
+## The unit check is what stands between a sweep and a set of points placed
+## three orders of magnitude from where they were meant to be: a range written
+## in litres over a symbol declared in cubic metres passes every other check
+## here.
+## ---------------------------------------------------------------------------
+
+wf:DesignVariableRangeShape
+    a sh:NodeShape ;
+    sh:targetClass wf:DesignVariable ;
+    rdfs:label "Design variable range shape"@en ;
+    rdfs:comment "The lower bound is below the upper, compared in the one unit both are written in."@en ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "Design variable {$this} has a lower bound ({?lo}) that is not below its upper bound ({?hi})." ;
+        sh:prefixes <https://ugentbiomath.github.io/WaterFRAME/ontology/shapes/study-shapes.ttl> ;
+        sh:select """
+            SELECT $this ?lo ?hi WHERE {
+              $this wf:lowerBound ?lower ;
+                    wf:upperBound ?upper .
+              ?lower wf:numericValue ?lo ; wf:hasUnit ?unit .
+              ?upper wf:numericValue ?hi ; wf:hasUnit ?unit .
+              FILTER (?lo >= ?hi)
+            }
+        """ ;
+    ] .
+
+wf:DesignVariableUnitShape
+    a sh:NodeShape ;
+    sh:targetClass wf:DesignVariable ;
+    rdfs:label "Design variable unit shape"@en ;
+    rdfs:comment "Both bounds are written in the unit their symbol is declared in."@en ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "Design variable {$this} bounds symbol {?symbol} in {?boundUnit}, but that symbol is declared in {?symbolUnit}." ;
+        sh:prefixes <https://ugentbiomath.github.io/WaterFRAME/ontology/shapes/study-shapes.ttl> ;
+        sh:select """
+            SELECT $this ?symbol ?boundUnit ?symbolUnit WHERE {
+              $this wf:variableSymbol ?symbol .
+              ?symbol wf:hasUnit ?symbolUnit .
+              { $this wf:lowerBound ?bound } UNION { $this wf:upperBound ?bound }
+              ?bound wf:hasUnit ?boundUnit .
+              FILTER (?boundUnit != ?symbolUnit)
+            }
+        """ ;
+    ] .
+
+## sh:prefixes above points at this file's own IRI; declare it as an ontology
+## carrying the prefix map, which is what SHACL resolves that pointer against.
+<https://ugentbiomath.github.io/WaterFRAME/ontology/shapes/study-shapes.ttl>
+    a owl:Ontology ;
+    sh:declare [ sh:prefix "wf" ; sh:namespace "https://ugentbiomath.github.io/WaterFRAME/ontology#"^^xsd:anyURI ] .

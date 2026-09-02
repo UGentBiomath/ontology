@@ -877,6 +877,21 @@ differ from it by up to 6% at identical flows.
   `cq27`'s job. No terms, no shapes, no CQs; the design note and `core/model.ttl`'s section 10
   carry the rule. Both gates green.
 
+- [Give SHACL shapes a regression test](w13-shape-regression-harness.md) —
+  `support/negatives.py` runs as a third pass inside `test-cqs.sh`, alongside `dimcheck` and
+  `continuity`, never as a third gate. A fixture is
+  `ontology/tests/violations/<ShapeName>.ttl` and **the filename is the assertion**: it passes
+  when a validation result names that shape as its `sh:sourceShape`. Not exclusive — a mutation
+  routinely trips two shapes, and demanding one would make most fixtures unwritable. A fixture
+  stands **alone** on the ontology + shapes closure with OWL-RL run after it loads, so it stays
+  meaningful when `instances*.ttl` moves and so shapes targeting entailed classes can fire at
+  all. Extending `# expect:` was rejected: that runner's graph must conform and this one must
+  not. Pairing is enforced by `--enforce-pairing`, with `sh:rule`-only shapes exempt, and stays
+  off until the back-fill lands. Blast radius measured: **59 constraint-bearing shapes, 2 with
+  a fixture** — every "verified by mutation" in this map was a throwaway script. The other 57
+  are [[w43-back-fill-the-negative-fixtures]], printed by name into the generated audit report
+  on every run. Both gates green.
+
 ## Not yet specified
 
 - **Violation counts and durations.** Tier 4, reported and never gated. The reduction is no

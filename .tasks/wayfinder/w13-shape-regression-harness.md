@@ -1,8 +1,8 @@
 # Give SHACL shapes a regression test
 
 - **type:** `wayfinder:grilling`
-- **status:** open
-- **assignee:** _unclaimed_
+- **status:** closed
+- **assignee:** claude (session 2026-09-02b)
 - **blocked by:** —
 - **map:** [[map]]
 
@@ -44,3 +44,43 @@ committing the data that trips them would fail the gate. Both shapes are load-be
 the first is the *only* thing distinguishing g N/g COD from g P/g COD now that every ratio
 carries the same dimensionless vector, and the second is what keeps the run > instance > family
 precedence unambiguous. Neither is tested by anything that runs.
+
+
+## Resolution (2026-09-02)
+
+A **third pass inside `test-cqs.sh`**, not a third gate — `support/negatives.py` sits exactly
+where `dimcheck.py` and `continuity.py` sit, for the same reason: it is neither entailment nor
+conformance, so it runs as its own pass over its own graph.
+
+**The filename is the assertion.** A fixture is `ontology/tests/violations/<ShapeName>.ttl`, and
+it passes when the validation report carries a result whose `sh:sourceShape` is
+`wf:<ShapeName>`. Naming the shape rather than merely demanding non-conformance is what pins a
+fixture to a shape; not demanding *exclusivity* is what keeps fixtures writable, because a
+mutation routinely trips two shapes at once — the `NullDimensionKindIdentityShape` fixture trips
+a second one and is correct anyway. Extending `# expect:` was rejected: the CQ runner's graph
+must conform, this one must not, and a violation has a focus node and a source shape that no
+SELECT returns.
+
+**A fixture stands alone** on the ontology + shapes closure, never merged with
+`instances*.ttl`. The scaffolding cost is real — a fixture mints its own model, symbols and
+values — but a fixture built as a delta against the positive ABox shifts meaning whenever that
+ABox moves, and can pass because of something the ABox happens to say. **OWL-RL runs after the
+fixture is loaded**, then `sh:rule` in place, then validation: the same three passes `audit.py`
+runs, so a shape fires here for the same reason it would fire on production data. Several shapes
+target classes reachable only by entailment, and a fixture validated without inference would
+silently never trip them.
+
+**Pairing is enforced, but not yet switched on.** `--enforce-pairing` fails the run when a shape
+carrying a constraint has no fixture; shapes whose only content is `sh:rule` are exempt, because a
+rule derives triples rather than rejecting data and a CQ can already ask whether the derived
+triple arrived. The flag is off until the back-fill lands — one line, flipped once, no allowlist
+file to rot.
+
+**Blast radius: 59 constraint-bearing shapes**, of which two now have fixtures — w3's
+`wf:NullDimensionKindIdentityShape` and `wf:ValueLocalityShape`, the two the ticket named as
+load-bearing and unverified. The other 57 are [[w43-back-fill-the-negative-fixtures]]. Every run
+prints them by name into `ontology/tests/audit-report.md`, which is generated and gitignored —
+the coverage gap is visible on each run, not in a diff.
+
+The harness was checked the way it checks shapes: breaking `wf:ValueLocalityShape`'s SPARQL by one
+character turned its fixture red and the run non-zero. Both gates green.

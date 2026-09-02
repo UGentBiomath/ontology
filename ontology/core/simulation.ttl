@@ -180,28 +180,68 @@ wf:Solver
     a owl:Class ;
     rdfs:subClassOf obo:IAO_0000030 ;                      # information content entity
     rdfs:label "Solver"@en ;
-    obo:IAO_0000115 "A solver is an information content entity naming a numerical integration method a run may be executed with."@en .
+    obo:IAO_0000115 "A solver is an information content entity naming a numerical method a computation may be carried out by."@en .
 
-## The roster. A run configuration names one of these; what implements it is a
-## provider's business, and where no provider is declared the name is still what
-## a person reads to know how the integration was done.
+## What a solver is a method *for* varies. Integrating a system of differential
+## equations forward in time is one reading; finding where a residual vanishes,
+## placing points in a space and searching one for an optimum are three others,
+## and a run of a model is not the only thing that needs a numerical method
+## named. Nothing is shared across the four but the role, so each subclass takes
+## its own properties and none is declared here.
 
-wf:cvode a wf:Solver ; rdfs:label "CVODE"@en ;
+wf:IntegrationSolver
+    a owl:Class ;
+    rdfs:subClassOf wf:Solver ;
+    rdfs:label "Integration solver"@en ;
+    obo:IAO_0000115 "An integration solver is a solver that advances a system of differential equations over an interval of the independent variable."@en .
+
+wf:RootSolver
+    a owl:Class ;
+    rdfs:subClassOf wf:Solver ;
+    rdfs:label "Root solver"@en ;
+    obo:IAO_0000115 "A root solver is a solver that finds the values at which a system of algebraic equations is satisfied."@en .
+
+wf:SamplingSolver
+    a owl:Class ;
+    rdfs:subClassOf wf:Solver ;
+    rdfs:label "Sampling solver"@en ;
+    obo:IAO_0000115 "A sampling solver is a solver that places a set of points within a bounded space."@en .
+
+wf:OptimizationSolver
+    a owl:Class ;
+    rdfs:subClassOf wf:Solver ;
+    rdfs:label "Optimization solver"@en ;
+    obo:IAO_0000115 "An optimization solver is a solver that searches a bounded space for the point at which a stated objective is extreme."@en .
+
+[] a owl:AllDisjointClasses ;
+   owl:members ( wf:IntegrationSolver wf:RootSolver wf:SamplingSolver wf:OptimizationSolver ) .
+
+## The integration roster. A run configuration names one of these; what
+## implements it is a provider's business, and where no provider is declared the
+## name is still what a person reads to know how the integration was done.
+
+wf:cvode a wf:IntegrationSolver ; rdfs:label "CVODE"@en ;
     obo:IAO_0000115 "CVODE is the solver of variable-order, variable-step backward differentiation and Adams methods from the SUNDIALS suite."@en .
 
-wf:lsoda a wf:Solver ; rdfs:label "LSODA"@en ;
+wf:lsoda a wf:IntegrationSolver ; rdfs:label "LSODA"@en ;
     obo:IAO_0000115 "LSODA is the solver that switches automatically between a non-stiff Adams method and a stiff backward differentiation method as the problem demands."@en .
 
-wf:bdf a wf:Solver ; rdfs:label "BDF"@en ;
+wf:bdf a wf:IntegrationSolver ; rdfs:label "BDF"@en ;
     obo:IAO_0000115 "BDF is the solver of implicit backward differentiation formulae, whose stability at large steps suits a stiff system."@en .
 
-wf:rk4 a wf:Solver ; rdfs:label "Runge-Kutta 4"@en ;
+wf:rk4 a wf:IntegrationSolver ; rdfs:label "Runge-Kutta 4"@en ;
     obo:IAO_0000115 "Runge-Kutta 4 is the solver of the fixed-step, fourth-order explicit method."@en .
+
+## The one non-integration method named so far. A study design reaches it
+## through wf:studySolver in core/study.ttl.
+
+wf:fullFactorialGrid a wf:SamplingSolver ; rdfs:label "Full factorial grid"@en ;
+    obo:IAO_0000115 "Full factorial grid is the sampling solver placing one point at every combination of the values each variable's range is divided into."@en .
 
 wf:solver
     a owl:ObjectProperty, owl:FunctionalProperty ;
     rdfs:domain wf:RunConfiguration ;
-    rdfs:range wf:Solver ;
+    rdfs:range wf:IntegrationSolver ;
     rdfs:label "solver"@en ;
     obo:IAO_0000115 "Solver relates a run configuration to the numerical method its integration is carried out by."@en .
 

@@ -9,10 +9,10 @@
 #      the two checks are independent: an ontology can be consistent and out of
 #      profile at the same time.
 #
-# Local WaterFRAME module IRIs resolve offline via catalog-v001.xml; external
-# ontologies (BFO, …) are fetched from their canonical hosts (needs internet the
-# first time — OWLAPI caches them). To run fully offline, vendor snapshots into
-# ontology/imports/ and add them to the catalog.
+# The whole import closure resolves offline through catalog-v001.xml: WaterFRAME
+# module IRIs map to files in this checkout, and the two external ontologies the
+# closure needs — BFO 2020 and SOSA — are vendored under ontology/imports/ and
+# mapped to their canonical IRIs. No step of this script touches the network.
 set -euo pipefail
 
 O="$(cd "$(dirname "$0")/ontology" && pwd)"
@@ -39,11 +39,9 @@ echo "OK: WaterFRAME is consistent and all classes are satisfiable."
 # examples, which import the ontology rather than being part of it. Any future
 # crosswalk that index.ttl does not import belongs on this list too.
 #
-# Checked one closure at a time rather than module by module: every invocation
-# refetches the external imports, and eighteen of them in a row earns an HTTP 429
-# from w3.org. ontology/imports/ is excluded — vendored snapshots are not ours to
-# repair, and the QUDT subset is out of profile but is loaded as test data by
-# test-cqs.sh, never imported.
+# ontology/imports/ is excluded — vendored snapshots are not ours to repair, and
+# the QUDT subset is out of profile but is loaded as test data by test-cqs.sh,
+# never imported.
 profile_failed=0
 for f in "$O/index.ttl" "$O/bridges/sewernet.ttl" \
          "$O/examples/minimal-plant.ttl" "$O/examples/bsm1-plant.ttl"; do

@@ -1,0 +1,238 @@
+@prefix obo:  <http://purl.obolibrary.org/obo/> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix qudt: <http://qudt.org/schema/qudt/> .
+@prefix unit: <http://qudt.org/vocab/unit/> .
+@prefix quantitykind: <http://qudt.org/vocab/quantitykind/> .
+@prefix wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#> .
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology/examples/tank.ttl>
+    a owl:Ontology ;
+    owl:imports <https://ugentbiomath.github.io/WaterFRAME/ontology/core/simulation.ttl> ;
+    owl:imports <https://ugentbiomath.github.io/WaterFRAME/ontology/domain/flowsheet.ttl> ;
+    rdfs:comment "One storage vessel, filled until it spills and then drawn down to its floor."@en .
+
+## A single tank on a constant draw, fed for one day and then not.
+##
+## Both edges of the vessel are crossed in one run of two days. The feed is
+## twice the draw, so the vessel fills and spills; the feed then stops, so it
+## empties until the draw reaches the volume below which it cannot go, and
+## holds there while the draw is still asked for.
+##
+## Nothing is dissolved in the water that a process changes: the reaction rate
+## is zero and no biokinetic family is loaded, so the transported component is
+## whatever the feed carries and the balance over it is transport alone.
+
+## ---------------------------------------------------------------------------
+## 1. The plant
+## ---------------------------------------------------------------------------
+
+wf:hold a wf:System ;
+    rdfs:label "Single-vessel holding stage"@en ;
+    wf:hasPart wf:hold_tank ;
+    wf:isModeledBy wf:hold_model .
+
+wf:hold_tank a wf:StorageVessel ;
+    rdfs:label "Holding tank"@en ;
+    wf:hasFunction wf:hold_tank_buffering ;
+    wf:hasWorkingVolume wf:hold_tank_capacity ;
+    wf:hasSurfaceArea wf:hold_tank_area ;
+    wf:hasInletPort wf:hold_tank_in ;
+    wf:hasOutletPort wf:hold_tank_draw, wf:hold_tank_weir ;
+    wf:isModeledBy wf:hold_tank_model .
+
+wf:hold_tank_buffering a wf:HydraulicFunction ;
+    rdfs:label "Buffering function of the holding tank"@en ;
+    obo:BFO_0000054 wf:hold_tank_holding .
+
+wf:hold_tank_holding a wf:HydraulicTransportProcess ;
+    rdfs:label "Holding of water in the holding tank"@en ;
+    obo:BFO_0000057 wf:hold_tank_contents .
+
+wf:hold_tank_contents a obo:BFO_0000040 ;
+    rdfs:label "Contents of the holding tank"@en .
+
+wf:hold_tank_in a wf:InletPort ; rdfs:label "Holding tank inlet"@en ;
+    wf:portModeledBy wf:hold_tank_mIn .
+wf:hold_tank_draw a wf:OutletPort ; rdfs:label "Holding tank draw"@en ;
+    wf:portModeledBy wf:hold_tank_mDraw .
+wf:hold_tank_weir a wf:OutletPort ; rdfs:label "Holding tank overflow weir"@en ;
+    wf:portModeledBy wf:hold_tank_mWeir .
+
+## The capacity is fixed and the stored volume is not, so only the first
+## carries a magnitude; the second is what the run computes.
+wf:hold_tank_capacity a obo:BFO_0000019 ;
+    rdfs:label "Capacity of the holding tank"@en ;
+    wf:hasQuantityKind quantitykind:Volume ;
+    qudt:quantityValue wf:hold_tank_capacity_val .
+wf:hold_tank_capacity_val a qudt:QuantityValue ;
+    rdfs:label "10 m3"@en ;
+    wf:numericValue 10.0 ; wf:hasUnit wf:M3 .
+
+wf:hold_tank_area a obo:BFO_0000019 ;
+    rdfs:label "Surface area of the holding tank"@en ;
+    wf:hasQuantityKind quantitykind:Area ;
+    qudt:quantityValue wf:hold_tank_area_val .
+wf:hold_tank_area_val a qudt:QuantityValue ;
+    rdfs:label "2 m2"@en ;
+    wf:numericValue 2.0 ; wf:hasUnit unit:M2 .
+
+wf:hold_tank_storedVolume a obo:BFO_0000019 ;
+    rdfs:label "Stored volume of the holding tank"@en ;
+    wf:hasQuantityKind quantitykind:Volume .
+
+wf:hold_tank_level a obo:BFO_0000019 ;
+    rdfs:label "Level of the holding tank"@en ;
+    wf:hasQuantityKind quantitykind:LiquidLevel .
+
+## ---------------------------------------------------------------------------
+## 2. The model
+## ---------------------------------------------------------------------------
+
+wf:hold_model a wf:MathematicalModel ;
+    rdfs:label "Holding stage flowsheet model"@en ;
+    wf:hasSubmodel wf:hold_tank_model .
+
+wf:hold_tank_model a wf:MathematicalModel ;
+    rdfs:label "Holding tank model"@en ;
+    wf:conformsTo wf:VariableVolumeTank ;
+    wf:modelOf wf:hold_tank ;
+    wf:modelOfProcess wf:hold_tank_holding ;
+    wf:appliesLawDirectly wf:tank_volumeBalance, wf:tank_massBalance ;
+    wf:hasModelPort wf:hold_tank_mIn, wf:hold_tank_mDraw, wf:hold_tank_mWeir ;
+    wf:hasModelVariable wf:hold_tank_Q_in, wf:hold_tank_C_in, wf:hold_tank_Q_out,
+                        wf:hold_tank_A, wf:hold_tank_r,
+                        wf:hold_tank_V_min, wf:hold_tank_V_max,
+                        wf:hold_tank_V, wf:hold_tank_M,
+                        wf:hold_tank_C, wf:hold_tank_h,
+                        wf:hold_tank_Q_draw, wf:hold_tank_Q_over .
+
+wf:hold_tank_mIn a wf:ModelInletPort ; rdfs:label "Holding tank model inlet"@en ;
+    wf:portVariable wf:hold_tank_Q_in, wf:hold_tank_C_in .
+wf:hold_tank_mDraw a wf:ModelOutletPort ; rdfs:label "Holding tank model draw"@en ;
+    wf:portVariable wf:hold_tank_Q_draw, wf:hold_tank_C .
+wf:hold_tank_mWeir a wf:ModelOutletPort ; rdfs:label "Holding tank model weir"@en ;
+    wf:portVariable wf:hold_tank_Q_over, wf:hold_tank_C .
+
+wf:hold_tank_Q_in a wf:ModelVariable ; rdfs:label "Q_in of the holding tank"@en ;
+    wf:declaredAs wf:TANK_Q_in .
+wf:hold_tank_C_in a wf:ModelVariable ; rdfs:label "C_in of the holding tank"@en ;
+    wf:declaredAs wf:TANK_C_in .
+wf:hold_tank_Q_out a wf:ModelVariable ; rdfs:label "Q_out of the holding tank"@en ;
+    wf:declaredAs wf:TANK_Q_out .
+wf:hold_tank_A a wf:ModelVariable ; rdfs:label "A of the holding tank"@en ;
+    wf:declaredAs wf:TANK_A .
+wf:hold_tank_r a wf:ModelVariable ; rdfs:label "r of the holding tank"@en ;
+    wf:declaredAs wf:TANK_r .
+wf:hold_tank_V_min a wf:ModelVariable ; rdfs:label "V_min of the holding tank"@en ;
+    wf:declaredAs wf:TANK_V_min .
+wf:hold_tank_V_max a wf:ModelVariable ; rdfs:label "V_max of the holding tank"@en ;
+    wf:declaredAs wf:TANK_V_max .
+wf:hold_tank_V a wf:ModelVariable ; rdfs:label "V of the holding tank"@en ;
+    wf:declaredAs wf:TANK_V ;
+    wf:representsQuantity wf:hold_tank_storedVolume .
+wf:hold_tank_M a wf:ModelVariable ; rdfs:label "M of the holding tank"@en ;
+    wf:declaredAs wf:TANK_M .
+wf:hold_tank_C a wf:ModelVariable ; rdfs:label "C of the holding tank"@en ;
+    wf:declaredAs wf:TANK_C .
+wf:hold_tank_h a wf:ModelVariable ; rdfs:label "h of the holding tank"@en ;
+    wf:declaredAs wf:TANK_h ;
+    wf:representsQuantity wf:hold_tank_level .
+wf:hold_tank_Q_draw a wf:ModelVariable ; rdfs:label "Q_draw of the holding tank"@en ;
+    wf:declaredAs wf:TANK_Q_draw .
+wf:hold_tank_Q_over a wf:ModelVariable ; rdfs:label "Q_over of the holding tank"@en ;
+    wf:declaredAs wf:TANK_Q_over .
+
+## ---------------------------------------------------------------------------
+## 3. The values
+##
+## The floor is half a cubic metre rather than nothing, so that the vessel
+## sitting on it still has a concentration to report.
+## ---------------------------------------------------------------------------
+
+wf:hold_tank_parameters a wf:InstanceParameterSet ;
+    rdfs:label "Holding tank parameters"@en ;
+    wf:parameterSetFor wf:hold_tank_model ;
+    wf:hasParameterValue wf:hold_A_value, wf:hold_Vmin_value, wf:hold_Vmax_value,
+                         wf:hold_Qout_value, wf:hold_r_value .
+
+wf:hold_A_value a qudt:QuantityValue ;
+    rdfs:label "A = 2 m2"@en ;
+    wf:forSymbol wf:TANK_A ; wf:numericValue 2.0 ; wf:hasUnit unit:M2 .
+
+wf:hold_Vmin_value a qudt:QuantityValue ;
+    rdfs:label "V_min = 0.5 m3"@en ;
+    wf:forSymbol wf:TANK_V_min ; wf:numericValue 0.5 ; wf:hasUnit wf:M3 .
+
+wf:hold_Vmax_value a qudt:QuantityValue ;
+    rdfs:label "V_max = 10 m3"@en ;
+    wf:forSymbol wf:TANK_V_max ; wf:numericValue 10.0 ; wf:hasUnit wf:M3 .
+
+wf:hold_Qout_value a qudt:QuantityValue ;
+    rdfs:label "Q_out = 12 m3/d"@en ;
+    wf:forSymbol wf:TANK_Q_out ; wf:numericValue 12.0 ; wf:hasUnit unit:M3-PER-DAY .
+
+wf:hold_r_value a qudt:QuantityValue ;
+    rdfs:label "r = 0 g/m3/d"@en ;
+    wf:forSymbol wf:TANK_r ; wf:numericValue 0.0 ; wf:hasUnit wf:GM-PER-M3-DAY .
+
+## ---------------------------------------------------------------------------
+## 4. The run
+## ---------------------------------------------------------------------------
+
+wf:hold_feedForcing a wf:Forcing ;
+    rdfs:label "Holding tank feed"@en ;
+    wf:hasInterpolationRule wf:ZeroOrderHold ;
+    wf:samplesLocation "file:///ontology/examples/tank-draw.csv"^^xsd:anyURI ;
+    wf:contentHash "sha256:e624598e7b0a24d8e8411cd946ceda6381d5fd6f23fc091c354568872c81ccc6" ;
+    wf:forcesModelPort wf:hold_tank_mIn ;
+    wf:hasColumn wf:hold_feedFlowColumn, wf:hold_feedConcentrationColumn .
+
+wf:hold_feedFlowColumn a wf:SeriesColumn ;
+    rdfs:label "Feed flow column"@en ;
+    wf:columnHeader "Q" ;
+    wf:columnTarget wf:TANK_Q_in ;
+    wf:hasUnit unit:M3-PER-DAY .
+
+wf:hold_feedConcentrationColumn a wf:SeriesColumn ;
+    rdfs:label "Feed concentration column"@en ;
+    wf:columnHeader "C" ;
+    wf:columnTarget wf:TANK_C_in ;
+    wf:hasUnit unit:GM-PER-M3 .
+
+wf:hold_horizon a obo:BFO_0000202 ;
+    rdfs:label "Holding tank horizon"@en ;
+    wf:hasSpan wf:hold_horizon_span .
+
+wf:hold_horizon_span a qudt:QuantityValue ;
+    rdfs:label "2 days"@en ;
+    wf:numericValue 2 ; wf:hasUnit unit:DAY .
+
+wf:hold_outputStep a qudt:QuantityValue ;
+    rdfs:label "30 minutes"@en ;
+    wf:numericValue 30 ; wf:hasUnit unit:MIN .
+
+wf:hold_config a wf:RunConfiguration ;
+    rdfs:label "Holding tank configuration"@en ;
+    wf:configuredModel wf:hold_model ;
+    wf:configuredParameterSet wf:hold_tank_initialState ;
+    wf:hasForcing wf:hold_feedForcing ;
+    wf:hasSimulatedHorizon wf:hold_horizon ;
+    wf:hasOutputStep wf:hold_outputStep ;
+    wf:solver wf:lsoda ;
+    wf:relativeTolerance 1e-8 ;
+    wf:absoluteTolerance 1e-10 .
+
+wf:hold_tank_initialState a wf:RunParameterSet ;
+    rdfs:label "Holding tank initial state"@en ;
+    wf:parameterSetFor wf:hold_tank_model ;
+    wf:hasParameterValue wf:hold_V0, wf:hold_M0 .
+
+wf:hold_V0 a qudt:QuantityValue ;
+    rdfs:label "V(0) = 2 m3"@en ;
+    wf:forSymbol wf:TANK_V ; wf:numericValue 2.0 ; wf:hasUnit wf:M3 .
+
+wf:hold_M0 a qudt:QuantityValue ;
+    rdfs:label "M(0) = 0 g"@en ;
+    wf:forSymbol wf:TANK_M ; wf:numericValue 0.0 ; wf:hasUnit unit:GM .

@@ -1,0 +1,132 @@
+# [MAP] The household water-reuse system, simulated
+
+`wayfinder:map` · tracker: local markdown · tickets are the sibling `h*.md` files.
+
+Frontier — open, unblocked, unclaimed (a ticket is unblocked when every ticket it
+lists is closed):
+
+```sh
+for f in .tasks/household/h*.md; do
+  grep -q 'status:\*\* open' "$f" || continue
+  grep -q 'assignee:\*\* _unclaimed_' "$f" || continue
+  unblocked=1
+  for b in $(grep 'blocked by:' "$f" | grep -o '\[\[[^]]*\]\]' | tr -d '[]'); do
+    grep -q 'status:\*\* closed' ".tasks/household/$b.md" || unblocked=0
+  done
+  [ "$unblocked" = 1 ] && echo "$f"
+done
+```
+
+## Destination
+
+A knowledge graph of a household water-reuse system builds and runs an executable
+simulation of it — storage with levels and bounds, demand-driven draws, ranked sources,
+dynamic models for the treatment units, and the electrical energy they consume —
+demonstrated by reproducing the household case-1 topology from a house TTL, with results
+written back into the graph. `./validate.sh` and `./test-cqs.sh` stay green throughout.
+
+## Notes
+
+**Domain.** BFO-2020-aligned OWL ontology for water(-reuse) systems. Turtle serialization,
+OWL DL + SHACL, one flat `wf:` namespace. Both gates (`validate.sh`, `test-cqs.sh`) bind
+every change; every module ships competency questions and test instances.
+
+**Skills every session consults.** `ontology` (Stanford 7-step + rdflib/pyshacl/owlrl
+harness) for module design; `ontoread` for resolving BFO/OBO/QUDT CURIEs offline;
+`grilling` + `domain-modeling` for the design sessions themselves. Comment hygiene rules
+in `CLAUDE.md` are non-negotiable on anything that lands in `ontology/`.
+
+**This map carries execution.** Wayfinder is plan-only by default; this effort overrides
+that, on the same terms as `.tasks/wayfinder/`. The destination is a running simulation,
+not a specification of one.
+
+**Design in domains, not concepts.** A ticket that lands a module designs the whole domain
+it names, rather than porting one concept at a time.
+
+**Successor to `.tasks/wayfinder/`, sibling of `.tasks/design-studies/`.** That map's
+destination is reproducing the BSM1 protocol and is substantially met; this one inherits a
+working simulator and the vocabulary underneath it. It is where the *reuse* half of
+WaterFRAME gets built — the half `CLAUDE.md` names and BSM1 never exercised. Two of that
+map's tickets moved here rather than being resolved there, because buffered storage and
+named situations both sit past its destination.
+
+**The old draft is a scenario specification, not a design to port.** `main` carries
+`household_case1.ttl` and `index.ttl` from the previous attempt: a topology of four tanks,
+three treatment units and eight usage points, plus ~25 `owl:DatatypeProperty` declarations
+naming what a house run needs — minimum potable level, maximum refill and purge rates,
+external refill count, excess rainwater, per-fixture greywater concentrations, roof capture
+and area, recovery and removal efficiencies, heads and pump efficiency. It carries **no
+values and no equations**, and the legacy Python under the superproject's
+`src/case_studies/household/` integrates no level anywhere — treatment is three microservices
+applying fixed removal fractions. Read those files for what the house *is*; take no structure
+from them.
+
+**Energy is in scope as consumption, not as supply.** Pump power from head, flow and
+efficiency, and energy per unit volume treated, attach to units this map builds. Optimising
+over that number is `.tasks/design-studies/`'s business.
+
+## Decisions so far
+
+<!-- one line per closed ticket -->
+
+- [Land the storage domain](h1-storage-domain.md) — `wf:StorageVessel` and
+  `wf:VariableVolumeTank` in `domain/flowsheet.ttl`: the CSTR with its volume promoted to a
+  state and the balance rewritten over **stored mass**, because `dC/dt = (Q/V)(C_in - C)`
+  divides by a quantity that reaches zero as the vessel drains and a vessel that can empty
+  therefore cannot carry concentration as its state. `C = M/V` is guarded exactly as
+  `wf:mix_guardedMean` is, the test exact rather than a tolerance since a volume is never
+  negative. **One bound, not two**: a full vessel overflows through a real port whose flow is a
+  conditional, so only the lower edge is declared, by a new `wf:lowerBoundedBy` from a state
+  symbol to the parameter symbol that floors it — the number itself an ordinary parameter,
+  tiered like `domain/control.ttl`'s actuator limits. The overflow needed a `max` the design had
+  not named, because the fullness test still holds as a full vessel begins to drain. `h` is
+  declared so a level probe has something to point at, over the existing `wf:hasSurfaceArea`.
+  `unit:GM` added through the subset generator, which added six lines and drifted nothing;
+  `quantitykind:Volume` and `quantitykind:LiquidLevel` were already vendored for a tank that did
+  not exist. `cq266` came out general rather than tank-local — no quality a state stands for
+  carries a number, true of BSM1's `S_NO` and `S_O` as much as of a stored volume. Ten CQs
+  (`cq257`-`cq266`), two shapes, 276 CQs, `test-cqs.sh` green. Seven of the ten
+  mutation-verified in one batched run, each of six mutations flipping exactly its target and
+  the three untouched staying green; `cq259`, `cq261` and `cq264` still owe theirs, and
+  `validate.sh` was not run — both left to [[h2-pipeline-drains-a-tank]].
+
+- [Teach the pipeline the tank, and drain one dry](h2-pipeline-drains-a-tank.md) — one tank
+  fills, spills, drains and holds at its floor through the whole pipeline
+  (`ontology/examples/tank.ttl`). Two balances per family needed no code: `_derivative_for`
+  already keys on `wf:derivativeOf`. **The bound is enforced in the graph, not by the
+  compiler** — a clamp on the bounded state's derivative drains the mass with no water
+  leaving, and nothing generic tells the compiler which terms of a right-hand side are the
+  outflow, so a derived `wf:TANK_Q_draw = if V > V_min then Q_out else 0` says it in the
+  family, where the knowledge of which term a bound stops lives, and both balances read the
+  draw through it. `cq277` forbids a bound no conditional ever tests. Event detection needed
+  no new rule: `check._supply` already blocks a conditional-bearing model whose solver
+  detects none. The `check` finding the ticket named was already dead — [[h1-storage-domain]]
+  put the overflow in the family — replaced by `_floors`, blocking a state whose initial
+  condition sits below its own bound. `wf:lowerBoundedBy` reaches the pipeline in one
+  `extract.py` line. `cq259`/`cq261`/`cq264` mutation-verified, `validate.sh` green (the old
+  red was another effort's, since fixed); 280 CQs, pipeline suite green.
+
+## Not yet specified
+
+- **The rainwater supply side.** Roof capture as a forcing — area, capture coefficient, a
+  rainfall series — is arithmetic the language already writes, but nothing has decided
+  whether a roof is a unit, a forcing, or a quality of the house.
+- **Infiltration as a real model.** The house's infiltration unit takes blackwater and
+  purified-greywater overflow and puts them in the ground. Whether that is a unit with a
+  balance, a boundary the run cuts at, or a loss term is undecided.
+- **The electrical supply side.** `household_energy_timeseries.ttl` on `main` carries a
+  grid, a 3 kWp rooftop PV array, an electrical panel and ports in a second commodity.
+  A whole second flowsheet; nothing in the water side needs it first.
+- **`wf:RetentionBasin` next door.** `domain/sewer.ttl` already has a structure "that stores
+  wastewater and/or stormwater" on the asset-register side. Whether the process-side storage
+  vessel should relate to it, or stay a separate universe, is unexamined.
+- **Demo surface.** Inherited from `.tasks/wayfinder/`: notebook and/or interactive
+  flowsheet. In scope, shape unknown.
+
+## Out of scope
+
+Ruled beyond this destination. Returns only as a fresh effort, if the destination is redrawn.
+
+- **Optimisation** of any kind, over energy or anything else — `.tasks/design-studies/`.
+- **Sewer-coupled or multi-plant simulation** — inherited from `.tasks/wayfinder/`.
+- **Third-party backend adapters** — SUMO, WEST/Tornado, QSDsan.

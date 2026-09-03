@@ -1,0 +1,16 @@
+# cq: "Is the mixer's composition guarded against both inlets carrying zero flow?"
+# expect: ask true
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# The plain quotient (Q_a C_a + Q_b C_b) / (Q_a + Q_b) is 0/0 when neither
+# inlet flows. C_out must reach it through a conditional whose condition is a
+# relational operator over the mixer's own outflow, so the division is never
+# evaluated at the crossing itself.
+ASK {
+  wf:MIX_C_out wf:definedBy ?guard .
+  ?guard wf:hasOperator wf:Conditional ;
+         wf:condition ?cond ;
+         wf:leftOperand wf:mix_flowWeightedMean .
+  ?cond wf:hasOperator ?relOp ;
+        wf:leftOperand wf:MIX_Q_out .
+  FILTER (?relOp IN (wf:GreaterThan, wf:AtLeast))
+}

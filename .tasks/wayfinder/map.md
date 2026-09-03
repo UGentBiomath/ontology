@@ -859,6 +859,18 @@ differ from it by up to 6% at identical flows.
   the ontology cannot trigger it without a stored credential, and `floating` runs nightly
   instead. Neither workflow has fired yet — see the resolution for what the push needs.
 
+- [The mixer divides by a flow that can be zero](w41-the-mixer-divides-by-a-flow-that-can-be-zero.md)
+  — `wf:MIX_C_out` now reaches the flow-weighted mean through a `wf:Conditional` guarding on
+  `wf:MIX_Q_out > 0`, falling back to `wf:MIX_C_a` when both inlets are dry; the plain quotient
+  already handled the single-dry-inlet case on its own. The condition reads the mixer's own
+  output-flow symbol rather than a third copy of `Q_a + Q_b` — a symbol is a leaf and may stand
+  as an operand in more than one tree, unlike the internal `Expression` nodes the file's own
+  comment warns against duplicating. `wf:drw_inletSum` carries the same bare-sum shape but
+  nothing divides by it today, so it is not fixed, only flagged. Two CQs (`cq255`, `cq256`),
+  256 CQs, both mutation-verified. [[w17-buffered-storage-domain]] is what will make this hazard
+  live; nothing here unblocks it, since a mixer's inputs going dry is that ticket's design to
+  make and not this one's to anticipate further.
+
 - [Land Spriet's faithful-concretisation rule as a flowsheet check](w11-faithful-concretisation-check.md)
   — **the rule is implemented, and not in the ontology.** It is the wiring rule in `build`: a
   stream matches an upstream outlet port's variables to a downstream inlet's by **quantity kind

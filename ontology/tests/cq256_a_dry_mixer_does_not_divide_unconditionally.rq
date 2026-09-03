@@ -1,0 +1,9 @@
+# cq: "Does the mixer's composition still divide unconditionally when both inlets are dry?"
+# expect: ask false
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# Regression guard on cq255's fix: the division itself is untouched and stays
+# reachable through the conditional's left branch, but C_out must never point
+# at it directly again.
+ASK {
+  wf:MIX_C_out wf:definedBy wf:mix_flowWeightedMean .
+}

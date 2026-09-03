@@ -182,7 +182,7 @@ wf:MIX_C_out a wf:DerivedSymbol ;
     rdfs:label "C_out"@en ;
     obo:IAO_0000115 "C_out is the derived symbol of the flow mixer family standing for the concentration of the transported component in the combined stream leaving a mixer."@en ;
     wf:hasUnit unit:GM-PER-M3 ;
-    wf:definedBy wf:mix_flowWeightedMean .
+    wf:definedBy wf:mix_guardedMean .
 
 ## Q_out = Q_a + Q_b
 wf:mix_flowSum a wf:Expression, wf:MassBalanceLaw ;
@@ -224,6 +224,32 @@ wf:mix_flowSumDenominator a wf:Expression ;
     rdfs:label "Q_a + Q_b"@en ;
     wf:hasOperator wf:Addition ;
     wf:operand wf:MIX_Q_a, wf:MIX_Q_b .
+
+## Guarded against both inlets carrying zero flow, which the plain quotient
+## above cannot survive: Q_a and Q_b are never negative, so their sum is zero
+## only when both are, and the guard is exact rather than a numerical
+## tolerance. The condition reads wf:MIX_Q_out rather than a third copy of
+## "Q_a + Q_b" — a symbol is a leaf and may stand as an operand in more than
+## one tree, unlike the Expression nodes above. The fallback is the first
+## inlet's own composition: with Q_out at zero nothing downstream reads C_out
+## without also multiplying it by the flow that carries it.
+wf:mix_guardedMean a wf:Expression ;
+    rdfs:label "if Q_out > 0 then (Q_a C_a + Q_b C_b) / (Q_a + Q_b) else C_a"@en ;
+    wf:hasOperator wf:Conditional ;
+    wf:condition wf:mix_flowPresent ;
+    wf:leftOperand wf:mix_flowWeightedMean ;
+    wf:rightOperand wf:MIX_C_a .
+
+wf:mix_flowPresent a wf:BooleanExpression ;
+    rdfs:label "Q_out > 0"@en ;
+    wf:hasOperator wf:GreaterThan ;
+    wf:leftOperand wf:MIX_Q_out ;
+    wf:rightOperand wf:mix_zeroFlow .
+
+wf:mix_zeroFlow a qudt:QuantityValue ;
+    rdfs:label "0 m3/d"@en ;
+    wf:numericValue 0.0 ;
+    wf:hasUnit unit:M3-PER-DAY .
 
 ## ---------------------------------------------------------------------------
 ## The supply-driven splitter: the inlet arrives from upstream, one branch is

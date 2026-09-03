@@ -1,0 +1,9 @@
+# cq: "Does a vessel's composition still divide unconditionally when it is empty?"
+# expect: ask false
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# Regression guard on cq257: the quotient itself is untouched and stays
+# reachable through the conditional's left branch, but C must never point at it
+# directly.
+ASK {
+  wf:TANK_C wf:definedBy wf:tank_concentrationQuotient .
+}

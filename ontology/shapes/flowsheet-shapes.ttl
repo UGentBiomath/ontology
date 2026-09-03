@@ -208,3 +208,42 @@ wf: a owl:Ontology ;
     sh:declare [ sh:prefix "wf" ;  sh:namespace "https://ugentbiomath.github.io/WaterFRAME/ontology#"^^xsd:anyURI ] ;
     sh:declare [ sh:prefix "qudt" ; sh:namespace "http://qudt.org/schema/qudt/"^^xsd:anyURI ] ;
     sh:declare [ sh:prefix "quantitykind" ; sh:namespace "http://qudt.org/vocab/quantitykind/"^^xsd:anyURI ] .
+
+## ---------------------------------------------------------------------------
+## 5. Storage. Two checks, one on each side of the vessel.
+##
+##    A bound belongs to the family whose state it holds. A bound reached from
+##    another family is one no run can value, since a run reaches parameter
+##    sets through the models that conform to a family.
+##
+##    A vessel states its capacity, because the volume it currently holds is
+##    computed and carries no number — so a vessel with neither has nothing
+##    saying how large it is.
+## ---------------------------------------------------------------------------
+
+wf:BoundWithinItsFamilyShape
+    a sh:NodeShape ;
+    sh:targetSubjectsOf wf:lowerBoundedBy ;
+    rdfs:label "Bound within its family shape"@en ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "State {$this} is bounded by {?bound}, which the family declaring it ({?family}) does not declare, so no run can supply the bound a value." ;
+        sh:prefixes wf: ;
+        sh:select """
+            SELECT $this ?bound ?family WHERE {
+              ?family wf:declaresSymbol $this .
+              $this wf:lowerBoundedBy ?bound .
+              FILTER NOT EXISTS { ?family wf:declaresSymbol ?bound }
+            }
+        """ ;
+    ] .
+
+wf:StorageVesselCapacityShape
+    a sh:NodeShape ;
+    sh:targetClass wf:StorageVessel ;
+    rdfs:label "Storage vessel capacity shape"@en ;
+    sh:property [
+        sh:path wf:hasWorkingVolume ;
+        sh:minCount 1 ;
+        sh:message "A storage vessel states the volume it holds when full; the volume it holds at any moment is what a run computes and carries no number of its own." ;
+    ] .

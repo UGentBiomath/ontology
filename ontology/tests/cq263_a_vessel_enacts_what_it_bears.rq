@@ -1,0 +1,10 @@
+# cq: "What process does a storage vessel enact?"
+# expect: rows == 1
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# No wf:enacts is asserted on the vessel. It bears a hydraulic function, that
+# function is realized in a process, and the property chain closes the gap —
+# the same route a mixer's takes.
+SELECT ?process WHERE {
+  wf:demo_bufferTank wf:enacts ?process .
+  ?process a wf:HydraulicTransportProcess .
+}

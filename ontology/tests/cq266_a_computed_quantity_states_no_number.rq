@@ -1,0 +1,13 @@
+# cq: "Does any quality a state stands for carry a number of its own?"
+# expect: ask false
+PREFIX qudt: <http://qudt.org/schema/qudt/>
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# A vessel's capacity is a fact about the vessel and carries a magnitude; the
+# volume it currently holds is what a run computes, and a number written on it
+# would be a second answer disagreeing with the trajectory.
+ASK {
+  ?variable wf:declaredAs ?symbol ;
+            wf:representsQuantity ?quality .
+  ?symbol a wf:StateSymbol .
+  ?quality qudt:quantityValue ?value .
+}

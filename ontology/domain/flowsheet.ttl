@@ -72,7 +72,16 @@ wf:Splitter a owl:Class ; rdfs:subClassOf wf:ProcessUnit ;
     obo:IAO_0000115 "A splitter is a process unit at which one stream divides into two or more, each carrying the composition of the stream it came from."@en ;
     rdfs:comment "Composition is unchanged on every branch, which is what distinguishes a splitter from a separation unit: a clarifier also has one inlet and two outlets, but it concentrates."@en .
 
-[] a owl:AllDisjointClasses ; owl:members ( wf:Mixer wf:Splitter ) .
+wf:StorageVessel a owl:Class ; rdfs:subClassOf wf:ProcessUnit ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty wf:hasFunction ;
+        owl:someValuesFrom wf:HydraulicFunction ] ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty wf:enacts ;
+        owl:someValuesFrom wf:HydraulicTransportProcess ] ;
+    rdfs:label "Storage vessel"@en ;
+    obo:IAO_0000115 "A storage vessel is a process unit that holds an inventory of water between the units it lies among, so that what leaves it over an interval need not equal what entered."@en ;
+    rdfs:comment "The inventory is what distinguishes it from the joins: a mixer and a splitter fix their outlet flows from their inlet flows at every instant, and a vessel accumulates the difference."@en .
+
+[] a owl:AllDisjointClasses ; owl:members ( wf:Mixer wf:Splitter wf:StorageVessel ) .
 
 ## ─────────────────────────────────────────────────────────────────────────
 ## 3. The supply edge
@@ -361,3 +370,280 @@ wf:DRW_X_TSS_b a wf:DerivedSymbol ;
     wf:hasUnit wf:GM-TSS-PER-M3 ;
     wf:aggregatesConservative wf:TSS ;
     wf:aggregatesOver wf:DRW_C_b .
+
+## ---------------------------------------------------------------------------
+## The bound a state is held at
+##
+## A physical bound on a state, as wf:Minimum and wf:Maximum over parameter
+## symbols are a physical bound on a controller output (domain/control.ttl).
+## The value is an ordinary parameter symbol, valued through the three tiers
+## like any other; what this states is that the state is held at it rather than
+## integrated past it. A model that declares one asks its solver to detect the
+## crossing — an integrator that steps over it returns a plausible wrong answer
+## rather than an error.
+## ---------------------------------------------------------------------------
+
+wf:lowerBoundedBy
+    a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:domain wf:StateSymbol ;
+    rdfs:range wf:ParameterSymbol ;
+    rdfs:label "lower bounded by"@en ;
+    obo:IAO_0000115 "Lower bounded by relates a state symbol to the parameter symbol whose value it may not fall below."@en .
+
+## ---------------------------------------------------------------------------
+## The variable-volume tank
+##
+## The CSTR with its volume promoted from a parameter to a state, and the
+## balance written over stored mass rather than concentration. The two go
+## together: dC/dt = (Q/V)(C_in - C) divides by a quantity that reaches zero as
+## the vessel drains, so a vessel that can empty cannot carry concentration as
+## its state. Over mass the balance stays well posed there, and only the
+## concentration read off it is undefined — a quotient, guarded where it is
+## written, as the mixer's flow-weighted mean is.
+##
+## Generic in the transported component, like the joins and the CSTR: one
+## balance carries whatever the vessel holds, and which component a variable
+## stands for is fixed when the model is bound to a biokinetic one.
+##
+## Two outlets. The draw is supplied by whatever pulls on the vessel; the
+## overflow is the vessel's own, and is what a weir does when the water reaches
+## the top. So the upper edge needs no bound: it is a pipe, and the water that
+## crosses it is accounted for. The lower edge is a bound, because nothing
+## physical happens when a vessel runs dry except that the draw stops.
+## ---------------------------------------------------------------------------
+
+wf:VariableVolumeTank a wf:ModelFamily ;
+    rdfs:label "Variable-volume tank"@en ;
+    obo:IAO_0000115 "Variable-volume tank is the model family that treats a unit as one completely mixed control volume whose stored volume rises and falls with the difference between what enters it and what leaves it."@en .
+
+wf:VariableVolumeTank wf:declaresSymbol
+    wf:TANK_Q_in, wf:TANK_C_in, wf:TANK_Q_out, wf:TANK_A, wf:TANK_r,
+    wf:TANK_V_min, wf:TANK_V_max,
+    wf:TANK_V, wf:TANK_M,
+    wf:TANK_C, wf:TANK_h, wf:TANK_Q_draw, wf:TANK_Q_over .
+
+wf:TANK_Q_in a wf:ParameterSymbol ;
+    rdfs:label "Q_in"@en ;
+    obo:IAO_0000115 "Q_in is the parameter symbol of the variable-volume tank family standing for the volumetric flow entering a vessel."@en ;
+    wf:hasUnit unit:M3-PER-DAY .
+
+wf:TANK_C_in a wf:ParameterSymbol ;
+    rdfs:label "C_in"@en ;
+    obo:IAO_0000115 "C_in is the parameter symbol of the variable-volume tank family standing for the concentration of the transported component in the stream entering a vessel."@en ;
+    wf:hasUnit unit:GM-PER-M3 .
+
+wf:TANK_Q_out a wf:ParameterSymbol ;
+    rdfs:label "Q_out"@en ;
+    obo:IAO_0000115 "Q_out is the parameter symbol of the variable-volume tank family standing for the volumetric flow asked of a vessel by whatever draws on it."@en ;
+    wf:hasUnit unit:M3-PER-DAY .
+
+wf:TANK_A a wf:ParameterSymbol ;
+    rdfs:label "A"@en ;
+    obo:IAO_0000115 "A is the parameter symbol of the variable-volume tank family standing for the area of a vessel's liquid surface in plan."@en ;
+    wf:hasUnit unit:M2 .
+
+wf:TANK_r a wf:ParameterSymbol ;
+    rdfs:label "r"@en ;
+    obo:IAO_0000115 "r is the parameter symbol of the variable-volume tank family standing for the net rate at which the transported component is produced within a vessel."@en ;
+    wf:hasUnit wf:GM-PER-M3-DAY .
+
+wf:TANK_V_min a wf:ParameterSymbol ;
+    rdfs:label "V_min"@en ;
+    obo:IAO_0000115 "V_min is the parameter symbol of the variable-volume tank family standing for the volume below which a vessel cannot be drawn down."@en ;
+    wf:hasUnit wf:M3 .
+
+wf:TANK_V_max a wf:ParameterSymbol ;
+    rdfs:label "V_max"@en ;
+    obo:IAO_0000115 "V_max is the parameter symbol of the variable-volume tank family standing for the volume at which a vessel begins to overflow."@en ;
+    wf:hasUnit wf:M3 .
+
+wf:TANK_V a wf:StateSymbol ;
+    rdfs:label "V"@en ;
+    obo:IAO_0000115 "V is the state symbol of the variable-volume tank family standing for the volume of water a vessel holds."@en ;
+    wf:hasUnit wf:M3 ;
+    wf:lowerBoundedBy wf:TANK_V_min .
+
+wf:TANK_M a wf:StateSymbol ;
+    rdfs:label "M"@en ;
+    obo:IAO_0000115 "M is the state symbol of the variable-volume tank family standing for the mass of the transported component a vessel holds."@en ;
+    wf:hasUnit unit:GM .
+
+wf:TANK_C a wf:DerivedSymbol ;
+    rdfs:label "C"@en ;
+    obo:IAO_0000115 "C is the derived symbol of the variable-volume tank family standing for the concentration of the transported component in a vessel's contents, which is also that of the stream drawn from it."@en ;
+    wf:hasUnit unit:GM-PER-M3 ;
+    wf:definedBy wf:tank_guardedConcentration .
+
+wf:TANK_h a wf:DerivedSymbol ;
+    rdfs:label "h"@en ;
+    obo:IAO_0000115 "h is the derived symbol of the variable-volume tank family standing for the depth of water a vessel holds."@en ;
+    wf:hasUnit unit:M ;
+    wf:definedBy wf:tank_level .
+
+wf:TANK_Q_draw a wf:DerivedSymbol ;
+    rdfs:label "Q_draw"@en ;
+    obo:IAO_0000115 "Q_draw is the derived symbol of the variable-volume tank family standing for the volumetric flow a vessel actually yields to whatever draws on it."@en ;
+    wf:hasUnit unit:M3-PER-DAY ;
+    wf:definedBy wf:tank_drawRule .
+
+wf:TANK_Q_over a wf:DerivedSymbol ;
+    rdfs:label "Q_over"@en ;
+    obo:IAO_0000115 "Q_over is the derived symbol of the variable-volume tank family standing for the volumetric flow leaving a vessel over its weir."@en ;
+    wf:hasUnit unit:M3-PER-DAY ;
+    wf:definedBy wf:tank_overflowRule .
+
+## Q_draw = if V > V_min then Q_out else 0
+##
+## What wf:lowerBoundedBy states, written as arithmetic. Only the family knows
+## which of its terms a bound stops, so the family is where the stopping is
+## said: a vessel at its floor yields nothing, and both balances read the draw
+## through this symbol rather than through the flow asked of it.
+wf:tank_drawRule a wf:Expression ;
+    rdfs:label "if V > V_min then Q_out else 0"@en ;
+    wf:hasOperator wf:Conditional ;
+    wf:condition wf:tank_aboveFloor ;
+    wf:leftOperand wf:TANK_Q_out ;
+    wf:rightOperand wf:tank_zeroFlow .
+
+wf:tank_aboveFloor a wf:BooleanExpression ;
+    rdfs:label "V > V_min"@en ;
+    wf:hasOperator wf:GreaterThan ;
+    wf:leftOperand wf:TANK_V ;
+    wf:rightOperand wf:TANK_V_min .
+
+## C = M / V, and C_in where the vessel is empty
+##
+## Guarded as wf:mix_guardedMean is, and for the same reason: V is never
+## negative, so the test is exact rather than a tolerance. The fallback is
+## arbitrary by construction — V is at its lower bound only when the draw has
+## stopped, so nothing downstream reads C without multiplying it by the flow
+## that would carry it.
+wf:tank_guardedConcentration a wf:Expression ;
+    rdfs:label "if V > 0 then M / V else C_in"@en ;
+    wf:hasOperator wf:Conditional ;
+    wf:condition wf:tank_holdsWater ;
+    wf:leftOperand wf:tank_concentrationQuotient ;
+    wf:rightOperand wf:TANK_C_in .
+
+wf:tank_holdsWater a wf:BooleanExpression ;
+    rdfs:label "V > 0"@en ;
+    wf:hasOperator wf:GreaterThan ;
+    wf:leftOperand wf:TANK_V ;
+    wf:rightOperand wf:tank_zeroVolume .
+
+wf:tank_concentrationQuotient a wf:Expression ;
+    rdfs:label "M / V"@en ;
+    wf:hasOperator wf:Division ;
+    wf:leftOperand wf:TANK_M ;
+    wf:rightOperand wf:TANK_V .
+
+wf:tank_zeroVolume a qudt:QuantityValue ;
+    rdfs:label "0 m3"@en ;
+    wf:numericValue 0.0 ;
+    wf:hasUnit wf:M3 .
+
+## h = V / A
+wf:tank_level a wf:Expression ;
+    rdfs:label "V / A"@en ;
+    wf:hasOperator wf:Division ;
+    wf:leftOperand wf:TANK_V ;
+    wf:rightOperand wf:TANK_A .
+
+## Q_over = if V >= V_max then max(Q_in - Q_draw, 0) else 0
+##
+## The maximum is what keeps a full vessel from spilling while it drains: the
+## condition still holds at the instant the draw exceeds the feed, and the
+## excess is negative there.
+wf:tank_overflowRule a wf:Expression, wf:MassBalanceLaw ;
+    rdfs:label "if V >= V_max then max(Q_in - Q_draw, 0) else 0"@en ;
+    wf:hasOperator wf:Conditional ;
+    wf:condition wf:tank_vesselFull ;
+    wf:leftOperand wf:tank_excessInflow ;
+    wf:rightOperand wf:tank_zeroFlow .
+
+wf:tank_vesselFull a wf:BooleanExpression ;
+    rdfs:label "V >= V_max"@en ;
+    wf:hasOperator wf:AtLeast ;
+    wf:leftOperand wf:TANK_V ;
+    wf:rightOperand wf:TANK_V_max .
+
+wf:tank_excessInflow a wf:Expression ;
+    rdfs:label "max(Q_in - Q_draw, 0)"@en ;
+    wf:hasOperator wf:Maximum ;
+    wf:operand wf:tank_netInflow, wf:tank_zeroFlow .
+
+wf:tank_netInflow a wf:Expression ;
+    rdfs:label "Q_in - Q_draw"@en ;
+    wf:hasOperator wf:Subtraction ;
+    wf:leftOperand wf:TANK_Q_in ;
+    wf:rightOperand wf:TANK_Q_draw .
+
+wf:tank_zeroFlow a qudt:QuantityValue ;
+    rdfs:label "0 m3/d"@en ;
+    wf:numericValue 0.0 ;
+    wf:hasUnit unit:M3-PER-DAY .
+
+## ---------------------------------------------------------------------------
+## The two balances
+##
+##   dV/dt = Q_in - (Q_draw + Q_over)
+##   dM/dt = Q_in C_in - (Q_draw + Q_over) C + r V
+##
+## Each sum of the two outflows is written out where it is used: an operand is
+## a part of the tree it stands in, so a node shared between two trees would
+## make one of them a part of the other.
+## ---------------------------------------------------------------------------
+
+wf:VariableVolumeTank wf:declaresDerivative wf:tank_volumeBalance, wf:tank_massBalance .
+
+wf:tank_volumeBalance a wf:TimeDerivative, wf:MassBalanceLaw ;
+    rdfs:label "dV/dt over a vessel that fills and empties"@en ;
+    wf:derivativeOf wf:TANK_V ;
+    wf:definedBy wf:tank_volumeBalanceRHS .
+
+wf:tank_volumeBalanceRHS a wf:Expression ;
+    rdfs:label "Q_in - (Q_draw + Q_over)"@en ;
+    wf:hasOperator wf:Subtraction ;
+    wf:leftOperand wf:TANK_Q_in ;
+    wf:rightOperand wf:tank_volumetricOutflow .
+
+wf:tank_volumetricOutflow a wf:Expression ;
+    rdfs:label "Q_draw + Q_over"@en ;
+    wf:hasOperator wf:Addition ;
+    wf:operand wf:TANK_Q_draw, wf:TANK_Q_over .
+
+wf:tank_massBalance a wf:TimeDerivative, wf:MassBalanceLaw ;
+    rdfs:label "dM/dt over a vessel that fills and empties"@en ;
+    wf:derivativeOf wf:TANK_M ;
+    wf:definedBy wf:tank_massBalanceRHS .
+
+wf:tank_massBalanceRHS a wf:Expression ;
+    rdfs:label "Q_in C_in - (Q_draw + Q_over) C + r V"@en ;
+    wf:hasOperator wf:Addition ;
+    wf:operand wf:tank_advectedLoadDifference, wf:tank_reactionLoad .
+
+wf:tank_advectedLoadDifference a wf:Expression ;
+    rdfs:label "Q_in C_in - (Q_draw + Q_over) C"@en ;
+    wf:hasOperator wf:Subtraction ;
+    wf:leftOperand wf:tank_inletLoad ;
+    wf:rightOperand wf:tank_outletLoad .
+
+wf:tank_inletLoad a wf:Expression ;
+    rdfs:label "Q_in C_in"@en ;
+    wf:hasOperator wf:Multiplication ;
+    wf:operand wf:TANK_Q_in, wf:TANK_C_in .
+
+wf:tank_outletLoad a wf:Expression ;
+    rdfs:label "(Q_draw + Q_over) C"@en ;
+    wf:hasOperator wf:Multiplication ;
+    wf:operand wf:tank_drawnOutflow, wf:TANK_C .
+
+wf:tank_drawnOutflow a wf:Expression ;
+    rdfs:label "Q_draw + Q_over"@en ;
+    wf:hasOperator wf:Addition ;
+    wf:operand wf:TANK_Q_draw, wf:TANK_Q_over .
+
+wf:tank_reactionLoad a wf:Expression ;
+    rdfs:label "r V"@en ;
+    wf:hasOperator wf:Multiplication ;
+    wf:operand wf:TANK_r, wf:TANK_V .

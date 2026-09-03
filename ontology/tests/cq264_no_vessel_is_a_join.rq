@@ -1,0 +1,9 @@
+# cq: "Does any unit come out as both a storage vessel and a join?"
+# expect: ask false
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# A vessel accumulates what a join passes straight through. Stated as a query
+# as well as an axiom, because a disjointness violation under OWL-RL surfaces
+# only as a consistency complaint the audit does not read.
+ASK {
+  { ?unit a wf:StorageVessel , wf:Mixer } UNION { ?unit a wf:StorageVessel , wf:Splitter }
+}

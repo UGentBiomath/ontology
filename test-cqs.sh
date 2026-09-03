@@ -64,6 +64,7 @@ uv run "$R/support/audit.py" \
              "$R/ontology/tests/instances_compliance.ttl" \
              "$R/ontology/tests/instances_control.ttl" \
              "$R/ontology/tests/instances_binding.ttl" \
+             "$R/ontology/tests/instances_storage.ttl" \
              "$R/ontology/examples/minimal-plant.ttl" \
              "$R/ontology/examples/bsm1-plant.ttl" \
              "$R/ontology/examples/bsm1-benchmark.ttl" \

@@ -1,0 +1,11 @@
+# cq: "Which state may not be drawn below a bound, and what sets that bound?"
+# expect: rows == 1
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# The bound is a relation between two symbols, not a number on one of them: the
+# value is an ordinary parameter and reaches its magnitude through the three
+# tiers like any other.
+SELECT ?state ?bound ?unit WHERE {
+  ?state a wf:StateSymbol ;
+         wf:lowerBoundedBy ?bound .
+  ?bound wf:hasUnit ?unit .
+}

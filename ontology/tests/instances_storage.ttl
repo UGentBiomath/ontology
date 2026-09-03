@@ -1,0 +1,75 @@
+@prefix obo:  <http://purl.obolibrary.org/obo/> .
+@prefix qudt: <http://qudt.org/schema/qudt/> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix unit: <http://qudt.org/vocab/unit/> .
+@prefix quantitykind: <http://qudt.org/vocab/quantitykind/> .
+@prefix wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#> .
+
+# A buffer vessel between two units of a train: fed from upstream, drawn on by
+# whatever lies below, and spilling over a weir when it fills.
+#
+# Its capacity is a quality of the vessel and its stored volume is not — the
+# first is fixed and the second changes every hour, so the second is stated the
+# way reactor 5's dissolved oxygen is, as a quality with a kind and no
+# magnitude, reached from the model's V through wf:representsQuantity.
+
+wf:demo_bufferTank a wf:StorageVessel ;
+    rdfs:label "Demonstration buffer tank"@en ;
+    wf:hasFunction wf:demo_bufferTank_buffering ;
+    wf:hasWorkingVolume wf:demo_bufferTank_capacity ;
+    wf:hasSurfaceArea wf:demo_bufferTank_area ;
+    wf:hasInletPort wf:demo_bufferTank_in ;
+    wf:hasOutletPort wf:demo_bufferTank_draw, wf:demo_bufferTank_weir ;
+    wf:isModeledBy wf:demo_bufferTank_model .
+
+wf:demo_bufferTank_buffering a wf:HydraulicFunction ;
+    rdfs:label "Buffering function of the demonstration tank"@en ;
+    obo:BFO_0000054 wf:demo_bufferTank_holding .
+
+wf:demo_bufferTank_holding a wf:HydraulicTransportProcess ;
+    rdfs:label "Holding of water in the demonstration tank"@en .
+
+wf:demo_bufferTank_in a wf:InletPort ; rdfs:label "Buffer tank inlet"@en .
+wf:demo_bufferTank_draw a wf:OutletPort ; rdfs:label "Buffer tank draw"@en .
+wf:demo_bufferTank_weir a wf:OutletPort ; rdfs:label "Buffer tank overflow weir"@en .
+
+wf:demo_bufferTank_capacity a obo:BFO_0000019 ;
+    rdfs:label "Capacity of the demonstration buffer tank"@en ;
+    wf:hasQuantityKind quantitykind:Volume ;
+    qudt:quantityValue wf:demo_bufferTank_capacity_val .
+wf:demo_bufferTank_capacity_val a qudt:QuantityValue ;
+    wf:numericValue 40.0 ; wf:hasUnit wf:M3 .
+
+wf:demo_bufferTank_area a obo:BFO_0000019 ;
+    rdfs:label "Surface area of the demonstration buffer tank"@en ;
+    wf:hasQuantityKind quantitykind:Area ;
+    qudt:quantityValue wf:demo_bufferTank_area_val .
+wf:demo_bufferTank_area_val a qudt:QuantityValue ;
+    wf:numericValue 16.0 ; wf:hasUnit unit:M2 .
+
+# The stored volume: no magnitude, because it is what the run computes.
+wf:demo_bufferTank_storedVolume a obo:BFO_0000019 ;
+    rdfs:label "Stored volume of the demonstration buffer tank"@en ;
+    wf:hasQuantityKind quantitykind:Volume .
+
+wf:demo_bufferTank_level a obo:BFO_0000019 ;
+    rdfs:label "Level of the demonstration buffer tank"@en ;
+    wf:hasQuantityKind quantitykind:LiquidLevel .
+
+wf:demo_bufferTank_model a wf:MathematicalModel ;
+    rdfs:label "Demonstration buffer tank model"@en ;
+    wf:conformsTo wf:VariableVolumeTank ;
+    wf:modelOf wf:demo_bufferTank ;
+    wf:modelOfProcess wf:demo_bufferTank_holding ;
+    wf:appliesLawDirectly wf:tank_volumeBalance, wf:tank_massBalance ;
+    wf:hasModelVariable wf:demo_bufferTank_V, wf:demo_bufferTank_h .
+
+wf:demo_bufferTank_V a wf:ModelVariable ;
+    rdfs:label "V of the demonstration buffer tank"@en ;
+    wf:declaredAs wf:TANK_V ;
+    wf:representsQuantity wf:demo_bufferTank_storedVolume .
+
+wf:demo_bufferTank_h a wf:ModelVariable ;
+    rdfs:label "h of the demonstration buffer tank"@en ;
+    wf:declaredAs wf:TANK_h ;
+    wf:representsQuantity wf:demo_bufferTank_level .

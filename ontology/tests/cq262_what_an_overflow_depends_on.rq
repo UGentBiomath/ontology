@@ -1,0 +1,11 @@
+# cq: "Which symbols does a vessel's overflow depend on?"
+# expect: rows == 4
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# Neither the condition's symbols nor the branch's are operands of the root.
+# wf:operand and wf:condition both ride transitive wf:hasPart, so a spill that
+# tests the capacity and releases the excess feed falls out of one pattern:
+# V and V_max from the test, Q_in and Q_out from the excess.
+SELECT DISTINCT ?symbol WHERE {
+  wf:tank_overflowRule wf:hasPart ?symbol .
+  ?symbol a wf:SymbolDeclaration .
+}

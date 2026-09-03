@@ -1,8 +1,8 @@
 # Decide whether a condition being met is a nameable thing
 
 - **type:** `wayfinder:grilling`
-- **status:** open
-- **assignee:** _unclaimed_
+- **status:** closed
+- **assignee:** claude (session 2026-09-02)
 - **blocked by:** [[w17-buffered-storage-domain]]
 - **map:** [[map]]
 
@@ -35,3 +35,14 @@ simulation; nothing in it commits either way.
 Blocked on [[w17-buffered-storage-domain]] because the scenarios that make the case for named
 situations are the storage ones, and judging the idea before they are expressible means judging
 it on BSM1, where it is plainly unnecessary.
+
+## Resolution — 2026-09-02 — ruled out of scope
+
+Not resolved on this route. This ticket's own text says the map's destination "nothing in it
+commits either way" about the monitoring surface — which is the finding: a question this map's
+destination does not reach is out of its scope, not fog within it. It was also blocked on
+[[w17-buffered-storage-domain]], which moved for the same reason.
+
+Moved verbatim to `.tasks/household/h8-named-situations.md`, blocked there on the house being
+authored rather than on the storage vocabulary — the scenarios that make the case for a named
+situation are the house's, not a single tank's.

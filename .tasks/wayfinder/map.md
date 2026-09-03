@@ -840,7 +840,7 @@ differ from it by up to 6% at identical flows.
   [[w37-the-manipulated-variables-statistics-are-over-its-increments]]'s open definition.
   28 of 30 gated.
 
-- [The nitrate loop tracks a little worse](w41-the-nitrate-loop-tracks-a-little-worse.md) —
+- [The nitrate loop tracks a little worse](w42-the-nitrate-loop-tracks-a-little-worse.md) —
   opened, not chased. The nitrate loop's absolute tracking error reads 2.4-3.8% above
   Matlab in all three weathers while every oxygen-scale statistic sits inside 0.8% and
   changes sign between them. One quantity, not two: the integral and the mean differ by
@@ -967,3 +967,13 @@ Ruled beyond this destination. Returns only as a fresh effort, if the destinatio
   claims to. Ruled out by [[w9-executable-binding-domain]]; the solver-provider split is the hook
   it would hang off as a fresh effort.
 - **Third-party backend adapters** — SUMO, WEST/Tornado, QSDsan.
+
+- **Buffered storage and the reuse half.** Tanks that fill and empty, the reuse stream kinds,
+  household demand, usage points. BSM1 has no tank, so none of it serves this destination.
+  **Ruled out 2026-09-02** after the design was settled rather than deferred: closed
+  [[w17-buffered-storage-domain]] carries the decisions, and the work continues at
+  `.tasks/household/map.md`, whose destination is the household water-reuse system.
+- **The monitoring surface.** Whether "this condition currently holds" is a nameable thing —
+  DiHydro's named predicates, and the alerts, operator logs and maintenance records that would
+  hang off one. **Ruled out 2026-09-02** with the storage work its case depends on; closed
+  [[w18-named-situations]], continues as `.tasks/household/h8-named-situations.md`.

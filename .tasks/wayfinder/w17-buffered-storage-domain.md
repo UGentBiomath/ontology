@@ -1,8 +1,8 @@
 # Design the buffered-storage domain
 
 - **type:** `wayfinder:grilling`
-- **status:** open
-- **assignee:** _unclaimed_
+- **status:** closed
+- **assignee:** claude (session 2026-09-02)
 - **blocked by:** —
 - **map:** [[map]]
 
@@ -43,3 +43,25 @@ the source preference these scenarios need — `wf:supplyRank` on a stream, hyst
 on a conditional, `wf:readsVariable` over any model variable — and demonstrated all of it on
 BSM1. It is general over any model variable and will take a tank level the day one exists.
 Nothing else is missing.
+
+## Resolution — 2026-09-02 — ruled out of scope
+
+Not resolved on this route: **buffered storage sits past this map's destination.** The
+destination is reproducing the BSM1 protocol, and BSM1 has no tank — nothing in w11, w13, w41
+or w42 touches storage, so this ticket unblocks nothing here and delays nothing by moving.
+Wayfinder's rule is that fog gathers only toward the destination.
+
+The design was carried out rather than deferred: a grilling session on 2026-09-02 settled the
+whole domain, and the decisions are recorded in `.tasks/household/h1-storage-domain.md`, which
+is authoring against them. In outline — a storage vessel is a `wf:ProcessUnit` beside the
+joins; its family is native and uncited, since a balance on a variable-holdup vessel is
+conservation and arithmetic rather than a published modelling choice; the states are extensive
+(`M_i` and `V`, with `C_i` and `h` derived), because `V` plus `C_i` puts a removable
+singularity inside the integrand; the derived concentration is guarded exactly as
+[[w41-the-mixer-divides-by-a-flow-that-can-be-zero]] guarded the mixer's; and only the *lower*
+edge is a declared bound, since a full tank overflows through a real port while an empty one
+has no physical event at all.
+
+Ticket moved to `.tasks/household/`, whose destination is the household water-reuse system.
+[[w18-named-situations]] moved with it, for the same reason and because its own case rests on
+these scenarios.

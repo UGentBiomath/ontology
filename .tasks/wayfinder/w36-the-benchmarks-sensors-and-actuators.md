@@ -134,7 +134,7 @@ test's noisy column — beside the ideal column's own 83/99. Its tracking errors
 are gated on the matching basis for the first time, 28 of 30 controller indices
 inside 3% of Matlab. The two misses are one quantity, the nitrate loop's
 absolute tracking error, carried out as
-[[w41-the-nitrate-loop-tracks-a-little-worse]].
+[[w42-the-nitrate-loop-tracks-a-little-worse]].
 
 `cq216` is no longer red: its claim that composition is one layer deep was the
 wrong one, and it now asks that no index reaches itself.

@@ -164,4 +164,4 @@ storm are clean at 10/10. Dry weather's `IntegralAbsoluteError_N` and
 `MeanAbsoluteError_N` read 3.77% and 3.78% — one quantity in two units, their
 ratio the seven-day window exactly. The ticket said a miss here is a finding and
 not a threshold to loosen, so it stays a recorded `NO` and leaves as
-[[w41-the-nitrate-loop-tracks-a-little-worse]].
+[[w42-the-nitrate-loop-tracks-a-little-worse]].

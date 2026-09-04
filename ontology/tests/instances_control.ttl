@@ -155,8 +155,9 @@ wf:house_reclaimedSupply a wf:ProcessUnit ; rdfs:label "Reclaimed water supply"@
     wf:hasOutletPort wf:house_reclaimedSupply_out .
 wf:house_potableSupply a wf:ProcessUnit ; rdfs:label "Potable water supply"@en ;
     wf:hasOutletPort wf:house_potableSupply_out .
-wf:house_washingMachine a wf:ProcessUnit ; rdfs:label "Washing machine"@en ;
-    wf:hasInletPort wf:house_washingMachine_in .
+wf:house_washingMachine a wf:WashingMachine ; rdfs:label "Washing machine"@en ;
+    wf:hasInletPort wf:house_washingMachine_in ;
+    wf:hasOutletPort wf:house_washingMachine_out .
 
 wf:house_greywaterSupply_out a wf:OutletPort ; rdfs:label "Greywater supply outlet"@en ;
     wf:accepts wf:Greywater .
@@ -169,6 +170,12 @@ wf:house_potableSupply_out a wf:OutletPort ; rdfs:label "Potable water supply ou
 ## not a wiring constraint: any of the three is admissible here.
 wf:house_washingMachine_in a wf:InletPort ; rdfs:label "Washing machine supply inlet"@en ;
     wf:accepts wf:Greywater, wf:ReclaimedWater, wf:PotableWater .
+
+## What it drains is not stated here: a washing machine drains greywater by its
+## kind (domain/premise.ttl), and the port reaches that medium through the
+## reasoner.
+wf:house_washingMachine_out a wf:OutletPort ;
+    rdfs:label "Washing machine drain"@en .
 
 wf:house_greywaterFeed a wf:Stream ;
     rdfs:label "Greywater feed to the washing machine"@en ;

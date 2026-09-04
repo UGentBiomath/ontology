@@ -1,0 +1,11 @@
+# cq: "What does the water leaving each fixture's drain carry?"
+# expect: rows == 3
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# Nothing in the house says it. A kind states what its fixtures drain as a
+# universal over their outlet ports, so the medium arrives at the port from the
+# class the fixture instantiates. Three drains: a shower, a toilet and the
+# washing machine of the ranked-supply example.
+SELECT ?fixture ?port ?medium WHERE {
+  ?fixture a wf:WaterUsagePoint ; wf:hasOutletPort ?port .
+  ?port wf:accepts ?medium .
+}

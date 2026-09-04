@@ -227,6 +227,34 @@ over that number is `.tasks/design-studies/`'s business.
   declares no node shape. An aborted validation checked nothing, which is not the same as a run
   that checked everything and found violations.
 
+- [A usage point is not a process unit](h4-a-usage-point-is-not-a-process-unit.md) —
+  `domain/premise.ttl`, the water-using side of a building: `wf:WaterUsagePoint` under
+  `wf:System`, six kinds, and `domain/treatment.ttl`'s port machinery widened to
+  `wf:System` so a shower and a clarifier connect the same way. **A fixture emits a
+  composition, not a load** — the added-load form is the only one that lets a constituent
+  accumulate around a reuse loop, and it lost to the sources, which publish concentrations
+  and rarely the per-use volume a load needs. **A kind is a class**, reversing the
+  2026-09-02 call: a stream kind is *pointed at* by a property and a fixture *is* a
+  shower, and since the kind started carrying numbers it wants exactly the `owl:hasValue`
+  restriction [[h5-treatment-as-recovery-and-removal]] already uses. Each kind states what
+  it drains as a universal over its outlet ports; the garden tap states
+  `∀wf:hasOutletPort.owl:Nothing`, so a use that returns nothing is recognised rather than
+  flagged — an axiom sharp enough that giving one a drain is a contradiction, not a wrong
+  answer. `wf:FixedCompositionSource` is a fourth family beside h5's three, its `C_out` a
+  parameter because what it claims is that the composition is given. **The numbers are
+  thin, and that is the finding**: h12's rule applied strictly to h15's findings leaves
+  four values in `models/fixture-defaults.ttl`, four kinds sharing the one greywater set,
+  and no microbiology, no blackwater oxygen demand and no volumes at all. Two older CQs
+  were repaired rather than worked around — `cq282` counted every unit reaching a family,
+  `cq286` compared two numbers without asking what each was a number of. Six CQs
+  (`cq291`-`cq296`), all mutation-verified in two clean batches except `cq294`, whose only
+  mutation makes the graph inconsistent and so fires every guard at once. 296 CQs,
+  `validate.sh` and `test-cqs.sh` green. Four tickets came out of it:
+  [[h19-one-greywater-family-not-two]],
+  [[h20-a-fixture-default-says-what-it-is-about]],
+  [[h21-what-nothing-removes-accumulates]],
+  [[h22-greywater-numbers-that-can-be-traced]].
+
 ## Not yet specified
 
 - **The rainwater supply side.** Roof capture as a forcing — area, capture coefficient, a

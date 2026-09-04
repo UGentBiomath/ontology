@@ -272,3 +272,32 @@ the shapes graph declares no node shape, and `support/negatives.py` says
 
 Sits alongside the UNION lesson above: both are ways a shape can look right,
 report nothing, and be mistaken for a pass.
+
+## Recommend a form the sources can actually fill (2026-09-04)
+
+h4's grilling recommended modelling a fixture as adding a load over its feed
+rather than fixing an outlet composition, because only the added-load form lets a
+constituent accumulate around a reuse loop. The argument was sound about the
+physics and never checked the data. JD: "how do you get the volumes for the
+loads??" A load needs a per-use volume the characterization literature mostly
+does not report, and h15 had already said so in the file the recommendation was
+built on.
+
+**Rule:** before recommending a shape, ask what has to be true of the numbers to
+populate it, and check the research already in hand for whether they exist. A form
+the sources cannot fill is not a better model, it is an empty one.
+
+## A settled decision can be reopened when what it rested on changed (2026-09-04)
+
+The same round proposed a property chain to make h5's class-side arrow reach a
+roster of individuals, rather than reopening the 2026-09-02 call that made usage
+point kinds individuals. JD: "I would rather we have a consistent method of
+reaching values, so if that means turning kinds into classes I don't really mind,
+UNLESS you can explain to me that the drawback would be large." There was no large
+drawback: the reasoning for individuals came from `wf:StreamKind`, which is
+*pointed at* by a property, and it had stopped applying the day a kind started
+carrying numbers.
+
+**Rule:** when a settled decision forces a mechanism that exists nowhere else,
+check what the decision rested on before building the mechanism. Two ways of
+reaching the same thing is a worse cost than one reversal.

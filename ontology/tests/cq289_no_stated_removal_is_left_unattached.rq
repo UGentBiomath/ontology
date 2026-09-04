@@ -1,0 +1,12 @@
+# cq: "Is any stated removal left without saying what it is a removal of?"
+# expect: ask false
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# The mirror of cq285. A share with no conservative and no water quality
+# parameter is a number about nothing, and a unit that drew on it would apply
+# it to whatever it happened to be carrying.
+ASK {
+  ?node wf:forSymbol ?symbol .
+  FILTER (?symbol IN (wf:SEP_f, wf:RED_f, wf:CAP_C_cap))
+  FILTER NOT EXISTS { ?node wf:forConservative ?c }
+  FILTER NOT EXISTS { ?node wf:forParameter ?p }
+}

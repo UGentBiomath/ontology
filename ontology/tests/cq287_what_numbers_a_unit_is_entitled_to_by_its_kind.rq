@@ -1,0 +1,12 @@
+# cq: "What published numbers does this reverse osmosis skid draw on, and what is each one of?"
+# expect: rows == 4
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+PREFIX dc: <http://purl.org/dc/terms/>
+# The unit asserts nothing about its own performance. The link from unit to set
+# is entailed from an owl:hasValue restriction on its kind, so this answer is
+# the reasoner's and not the ABox's.
+SELECT ?symbol ?value ?source WHERE {
+  wf:tp_p3_ro wf:drawsDefaultsFrom ?set .
+  ?set wf:hasParameterValue ?node ; dc:source ?source .
+  ?node wf:forSymbol ?symbol ; wf:numericValue ?value .
+}

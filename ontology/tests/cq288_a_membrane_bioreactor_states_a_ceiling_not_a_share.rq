@@ -1,0 +1,11 @@
+# cq: "What water does a membrane bioreactor produce, constituent by constituent?"
+# expect: rows == 5
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# A unit published as an effluent quality rather than as a removal reaches its
+# numbers through the same link, and each of them names the conservative it is
+# a concentration of.
+SELECT ?conservative ?value WHERE {
+  wf:tp_p3_mbr wf:drawsDefaultsFrom ?set .
+  ?set wf:hasParameterValue ?node .
+  ?node wf:forSymbol wf:CAP_C_cap ; wf:forConservative ?conservative ; wf:numericValue ?value .
+}

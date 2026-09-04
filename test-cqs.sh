@@ -47,6 +47,7 @@ uv run "$R/support/audit.py" \
              "$R/ontology/models/instrument-dynamics.ttl" \
              "$R/ontology/models/tanks-in-series.ttl" \
              "$R/ontology/models/point-settler.ttl" \
+             "$R/ontology/models/removal-defaults.ttl" \
   --data     "$R/ontology/tests/instances.ttl" \
              "$R/ontology/tests/instances_process.ttl" \
              "$R/ontology/tests/instances_observation.ttl" \
@@ -170,6 +171,7 @@ uv run "$R/support/negatives.py" \
              "$R/ontology/models/instrument-dynamics.ttl" \
              "$R/ontology/models/tanks-in-series.ttl" \
              "$R/ontology/models/point-settler.ttl" \
+             "$R/ontology/models/removal-defaults.ttl" \
   --shapes   "$R/ontology/shapes/"*.ttl \
   --violations "$R/ontology/tests/violations/" \
   | tee -a "$R/ontology/tests/audit-report.md"

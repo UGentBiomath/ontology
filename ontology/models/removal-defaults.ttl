@@ -1,0 +1,158 @@
+@prefix obo:  <http://purl.obolibrary.org/obo/> .
+@prefix dc:   <http://purl.org/dc/terms/> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix qudt: <http://qudt.org/schema/qudt/> .
+@prefix unit: <http://qudt.org/vocab/unit/> .
+@prefix wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#> .
+
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology/models/removal-defaults.ttl>
+    a owl:Ontology ;
+    owl:imports <https://ugentbiomath.github.io/WaterFRAME/ontology/domain/treatment.ttl> ,
+                <https://ugentbiomath.github.io/WaterFRAME/ontology/domain/qualities.ttl> ,
+                <https://ugentbiomath.github.io/WaterFRAME/ontology/core/model.ttl> ,
+                <https://ugentbiomath.github.io/WaterFRAME/ontology/core/units.ttl> ;
+    dc:title "waterFRAME: Published performance defaults"@en ;
+    dc:creator "Jean-David Therrien" ;
+    rdfs:comment """What units of a given kind are published to achieve, as family default sets a unit of that kind draws on.
+
+A typical performance is a fact about a kind of unit rather than about any one of them, so each set is bound to the kind by an owl:hasValue restriction on wf:drawsDefaultsFrom and reaches every unit of that kind, and every unit of a subkind, through the reasoner.
+
+Numbers are read off two reference works and cited on the set. Where a source gives a range and no typical value, the value is the midpoint of that range and the range is its plausible bracket."""@en .
+
+dc:title a owl:AnnotationProperty .
+dc:creator a owl:AnnotationProperty .
+dc:source a owl:AnnotationProperty .
+
+obo:IAO_0000115 a owl:AnnotationProperty ; rdfs:label "definition"@en ;
+    rdfs:isDefinedBy <http://purl.obolibrary.org/obo/iao.owl> .
+
+## ---------------------------------------------------------------------------
+## Reverse osmosis, on municipal wastewater
+##
+## A separator: the feed leaves as a permeate and a concentrate, and both the
+## recovery and the removals are properties of the membrane and the feed
+## together rather than of the membrane alone. The set therefore states the feed
+## it is published for.
+##
+## The books state a rejection — the share of a species' concentration the
+## membrane keeps out of the permeate — and the family's removal is the share of
+## its entering mass that leaves in the concentrate. At a recovery r, one is the
+## other through f = 1 - r(1 - R), which is where these numbers come from.
+##
+## Rejection is published by species and not by aggregate parameter, so there is
+## no oxygen demand, nitrogen or phosphorus removal here to state.
+## ---------------------------------------------------------------------------
+
+wf:ReverseOsmosisUnit rdfs:subClassOf
+    [ a owl:Restriction ;
+      owl:onProperty wf:drawsDefaultsFrom ;
+      owl:hasValue wf:ro_wastewater_defaults ] .
+
+wf:ro_wastewater_defaults a wf:FamilyDefaultSet ;
+    rdfs:label "Reverse osmosis on municipal wastewater"@en ;
+    dc:source "Tchobanoglous, G., Stensel, H.D., Tsuchihashi, R., Burton, F. (2014), Wastewater Engineering: Treatment and Resource Recovery, 5th ed., Table 11-30 (p. 1208) and Table 11-34 (p. 1212)." ;
+    wf:holdsUnder wf:ro_wastewater_feed ;
+    wf:parameterSetFor wf:FractionalSeparator ;
+    wf:hasParameterValue
+        wf:ro_recovery, wf:ro_f_tds, wf:ro_f_toc, wf:ro_f_nitrate .
+
+## The condition the set is chosen on, and not one of the numbers it supplies:
+## a spread belongs to a value a family default set hands over.
+wf:ro_wastewater_feed a qudt:QuantityValue ;
+    rdfs:label "feed total dissolved solids 800 to 1200 g/m3"@en ;
+    wf:forParameter wf:TotalDissolvedSolidsConcentration ;
+    wf:numericValue 1000.0 ; wf:hasUnit unit:GM-PER-M3 .
+
+wf:ro_recovery a qudt:QuantityValue ;
+    rdfs:label "r = 0.82"@en ;
+    wf:forSymbol wf:SEP_r ;
+    wf:numericValue 0.82 ; wf:hasUnit wf:UNITLESS ;
+    wf:plausibleLow 0.80 ; wf:plausibleHigh 0.85 .
+
+wf:ro_f_tds a qudt:QuantityValue ;
+    rdfs:label "f(total dissolved solids) = 0.951"@en ;
+    wf:forSymbol wf:SEP_f ;
+    wf:forParameter wf:TotalDissolvedSolidsConcentration ;
+    wf:statedOnScale wf:FractionOfInfluent ;
+    wf:numericValue 0.951 ; wf:hasUnit wf:UNITLESS ;
+    wf:plausibleLow 0.918 ; wf:plausibleHigh 0.984 .
+
+wf:ro_f_toc a qudt:QuantityValue ;
+    rdfs:label "f(total organic carbon) = 0.951"@en ;
+    wf:forSymbol wf:SEP_f ;
+    wf:forParameter wf:TotalOrganicCarbonConcentration ;
+    wf:statedOnScale wf:FractionOfInfluent ;
+    wf:numericValue 0.951 ; wf:hasUnit wf:UNITLESS ;
+    wf:plausibleLow 0.918 ; wf:plausibleHigh 0.984 .
+
+wf:ro_f_nitrate a qudt:QuantityValue ;
+    rdfs:label "f(nitrate nitrogen) = 0.918"@en ;
+    wf:forSymbol wf:SEP_f ;
+    wf:forParameter wf:NitrateNitrogenConcentration ;
+    wf:statedOnScale wf:FractionOfInfluent ;
+    wf:numericValue 0.918 ; wf:hasUnit wf:UNITLESS ;
+    wf:plausibleLow 0.869 ; wf:plausibleHigh 0.967 .
+
+## ---------------------------------------------------------------------------
+## The membrane bioreactor
+##
+## Published as the water it produces rather than as a share of what it is fed,
+## which is what the capped reducer takes. The ceilings below are one column of
+## a table comparing treatment levels side by side, so they are the effluent of
+## a whole membrane bioreactor process and not of the membrane alone.
+##
+## The concentrations are in grams per cubic metre of the constituent each value
+## names, which is what the value's conservative says and what its unit, generic
+## across substances, does not.
+## ---------------------------------------------------------------------------
+
+wf:MembraneBioreactor rdfs:subClassOf
+    [ a owl:Restriction ;
+      owl:onProperty wf:drawsDefaultsFrom ;
+      owl:hasValue wf:mbr_effluent_defaults ] .
+
+wf:mbr_effluent_defaults a wf:FamilyDefaultSet ;
+    rdfs:label "Membrane bioreactor effluent quality"@en ;
+    dc:source "Tchobanoglous, G., Stensel, H.D., Tsuchihashi, R., Burton, F. (2014), Wastewater Engineering: Treatment and Resource Recovery, 5th ed., Table 11-5 (p. 1128), membrane bioreactor column." ;
+    wf:parameterSetFor wf:CappedReducer ;
+    wf:hasParameterValue
+        wf:mbr_cap_tss, wf:mbr_cap_bod5, wf:mbr_cap_cod,
+        wf:mbr_cap_tn, wf:mbr_cap_tp .
+
+wf:mbr_cap_tss a qudt:QuantityValue ;
+    rdfs:label "C_cap(total suspended solids) = 3 g/m3"@en ;
+    wf:forSymbol wf:CAP_C_cap ;
+    wf:forConservative wf:TSS ;
+    wf:numericValue 3.0 ; wf:hasUnit unit:GM-PER-M3 ;
+    wf:plausibleLow 1.0 ; wf:plausibleHigh 5.0 .
+
+wf:mbr_cap_bod5 a qudt:QuantityValue ;
+    rdfs:label "C_cap(five-day biochemical oxygen demand) = 3 g/m3"@en ;
+    wf:forSymbol wf:CAP_C_cap ;
+    wf:forConservative wf:BOD5 ;
+    wf:numericValue 3.0 ; wf:hasUnit unit:GM-PER-M3 ;
+    wf:plausibleLow 1.0 ; wf:plausibleHigh 5.0 .
+
+wf:mbr_cap_cod a qudt:QuantityValue ;
+    rdfs:label "C_cap(organic COD) = 20 g/m3"@en ;
+    wf:forSymbol wf:CAP_C_cap ;
+    wf:forConservative wf:OrganicCOD ;
+    wf:numericValue 20.0 ; wf:hasUnit unit:GM-PER-M3 ;
+    wf:plausibleLow 10.0 ; wf:plausibleHigh 30.0 .
+
+## The source gives an upper bound and no range, so this number carries no
+## bracket.
+wf:mbr_cap_tn a qudt:QuantityValue ;
+    rdfs:label "C_cap(total nitrogen) = 10 g/m3"@en ;
+    wf:forSymbol wf:CAP_C_cap ;
+    wf:forConservative wf:TotalNitrogen ;
+    wf:numericValue 10.0 ; wf:hasUnit unit:GM-PER-M3 .
+
+wf:mbr_cap_tp a qudt:QuantityValue ;
+    rdfs:label "C_cap(total phosphorus) = 2.65 g/m3"@en ;
+    wf:forSymbol wf:CAP_C_cap ;
+    wf:forConservative wf:TotalPhosphorus ;
+    wf:numericValue 2.65 ; wf:hasUnit unit:GM-PER-M3 ;
+    wf:plausibleLow 0.3 ; wf:plausibleHigh 5.0 .

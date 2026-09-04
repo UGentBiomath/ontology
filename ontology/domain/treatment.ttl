@@ -5,6 +5,8 @@
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
 @prefix skos: <http://www.w3.org/2004/02/skos/core#> .
 @prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix qudt: <http://qudt.org/schema/qudt/> .
+@prefix unit: <http://qudt.org/vocab/unit/> .
 @prefix wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#> .
 
 
@@ -12,6 +14,7 @@
     a owl:Ontology ;
     owl:imports <https://ugentbiomath.github.io/WaterFRAME/ontology/core/system.ttl> ;
     owl:imports <https://ugentbiomath.github.io/WaterFRAME/ontology/core/process.ttl> ;
+    owl:imports <https://ugentbiomath.github.io/WaterFRAME/ontology/core/expression.ttl> ;
     dc:title "waterFRAME: Treatment module"@en ;
     dc:creator "Jean-David Therrien" ;
     rdfs:comment """The world side of a treatment train: the physical devices, what they are for, what they do to a stream, where they connect, and what flows between them. core/model.ttl says what a unit's model looks like; this module says what the unit *is*.
@@ -145,6 +148,26 @@ wf:GranularMediaFilter a owl:Class ; rdfs:subClassOf wf:ProcessUnit ;
     wf:applicability "wastewater", "drinking water" ;
     rdfs:label "Granular media filter"@en ;
     obo:IAO_0000115 "A granular media filter is a process unit that removes particles from a water stream by passing it through a bed of sand, anthracite or comparable granular medium, and that is periodically backwashed."@en .
+
+## Two membrane devices named in their own right rather than left to
+## wf:MembraneModule. A published removal is a removal for a kind of unit, and
+## membrane modules span microfiltration to reverse osmosis over removals that
+## differ by orders of magnitude, so the kind a table hangs off has to be as
+## fine as the numbers are.
+
+wf:ReverseOsmosisUnit a owl:Class ; rdfs:subClassOf wf:MembraneModule ;
+    wf:applicability "wastewater", "drinking water" ;
+    rdfs:label "Reverse osmosis unit"@en ;
+    obo:IAO_0000115 "A reverse osmosis unit is a membrane module that separates a feed stream into a permeate and a concentrate across a dense membrane rejecting dissolved salts, driven by a pressure exceeding the feed's osmotic pressure."@en .
+
+wf:MembraneBioreactor a owl:Class ; rdfs:subClassOf wf:Bioreactor ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty wf:hasFunction ;
+        owl:someValuesFrom wf:SolidsRemovalFunction ] ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty wf:enacts ;
+        owl:someValuesFrom wf:SeparationProcess ] ;
+    wf:applicability "wastewater" ;
+    rdfs:label "Membrane bioreactor"@en ;
+    obo:IAO_0000115 "A membrane bioreactor is a bioreactor that retains its biomass by filtering the mixed liquor through a membrane rather than by settling it."@en .
 
 wf:MembraneModule a owl:Class ; rdfs:subClassOf wf:ProcessUnit ;
     rdfs:subClassOf [ a owl:Restriction ; owl:onProperty wf:hasFunction ;
@@ -554,3 +577,352 @@ wf:Pathogen a owl:Class ; rdfs:subClassOf wf:Constituent ;
 
 ## A stream flows through a unit; it is not a part of one, and not a unit.
 [] a owl:AllDisjointClasses ; owl:members ( wf:Stream wf:Port wf:ProcessUnit ) .
+
+## ─────────────────────────────────────────────────────────────────────────
+## Fractional performance
+##
+## What a unit does to a stream, stated as the fraction of what arrives that
+## does not leave with the treated water. Two families, because two things are
+## meant by that fraction and only one of them balances.
+##
+## A separator sends the missing fraction out of a second port, so what arrives
+## and what leaves can be added up and compared. Its fractions are fractions of
+## mass. A reducer has one outlet and the missing fraction leaves the water
+## altogether — oxidized, sorbed onto a medium, stripped into air, or, for an
+## organism, no longer viable. Its fractions are fractions of concentration,
+## which is what a measured inlet and outlet give directly.
+##
+## Neither family conserves anything a mass balance could check across a
+## reducer, and the reducer's expressions are not balance laws for that reason.
+## ─────────────────────────────────────────────────────────────────────────
+
+## A removal is a removal of something, and two rosters name what. A
+## conservative (core/model.ttl) is what a mass balance runs on and what a
+## laboratory reports for a water's bulk fractions — oxygen demand, nitrogen,
+## phosphorus, suspended solids — and a removal keyed to one of those reaches
+## the balance directly. A water quality parameter (domain/qualities.ttl) names
+## everything else a published table is written against: dissolved solids,
+## nitrate, an organism count. An organism is inactivated rather than moved, so
+## a disinfection credit is a credit against the count a plate reports and
+## against no conserved quantity.
+
+wf:forParameter
+    a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:domain qudt:QuantityValue ;
+    rdfs:range qudt:QuantityKind ;
+    rdfs:label "for parameter"@en ;
+    obo:IAO_0000115 "For parameter relates a quantity value to the water quality parameter whose reduction it states."@en .
+
+## How a published credit is written. A membrane's solids capture is a fraction
+## and its virus credit is a log, and the two are the same claim on different
+## scales, so the scale rides on the number rather than on the family holding it.
+
+wf:RemovalScale
+    a owl:Class ;
+    rdfs:subClassOf obo:IAO_0000030 ;                      # information content entity
+    rdfs:label "Removal scale"@en ;
+    obo:IAO_0000115 "A removal scale is an information content entity that fixes how the magnitude of a stated removal is to be read."@en .
+
+wf:FractionOfInfluent a wf:RemovalScale ;
+    rdfs:label "Fraction of influent"@en ;
+    obo:IAO_0000115 "Fraction of influent is the removal scale on which a magnitude is the share of what arrives that does not leave with the treated water, running from zero to one."@en .
+
+wf:Log10Reduction a wf:RemovalScale ;
+    rdfs:label "Log10 reduction"@en ;
+    obo:IAO_0000115 "Log10 reduction is the removal scale on which a magnitude is the base-ten logarithm of the ratio of what arrives to what leaves, so that three is a reduction to one thousandth."@en .
+
+wf:statedOnScale
+    a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:domain qudt:QuantityValue ;
+    rdfs:range wf:RemovalScale ;
+    rdfs:label "stated on scale"@en ;
+    obo:IAO_0000115 "Stated on scale relates a quantity value stating a removal to the scale its magnitude is to be read on."@en .
+
+## Which published numbers a unit is entitled to. Asserted on the kind rather
+## than on the unit — no clarifier is one that a typical clarifier's capture is
+## true of — and read off a unit by the reasoner, so a subkind inherits its
+## parent's numbers with nothing written for it. Where a subkind publishes its
+## own, both reach the unit and the more specific kind's are the ones that hold,
+## on the same precedence the parameter tiers use.
+
+wf:drawsDefaultsFrom
+    a owl:ObjectProperty ;
+    rdfs:domain wf:ProcessUnit ;
+    rdfs:range wf:FamilyDefaultSet ;
+    rdfs:label "draws defaults from"@en ;
+    obo:IAO_0000115 "Draws defaults from relates a process unit to a family default set published for units of its kind."@en .
+
+## ─────────────────────────────────────────────────────────────────────────
+## The separator: a feed divided into a treated stream and a reject
+## ─────────────────────────────────────────────────────────────────────────
+
+wf:FractionalSeparator a wf:ModelFamily ;
+    rdfs:label "Fractional separator"@en ;
+    obo:IAO_0000115 "Fractional separator is the model family that divides one stream into a product and a reject, where a recovery fixes the share of the flow leaving as product and a removal fixes the share of each constituent's mass diverted to the reject."@en .
+
+wf:FractionalSeparator wf:declaresSymbol
+    wf:SEP_Q_in, wf:SEP_C_in, wf:SEP_r, wf:SEP_f,
+    wf:SEP_Q_product, wf:SEP_Q_reject, wf:SEP_C_product, wf:SEP_C_reject .
+
+wf:SEP_Q_in a wf:ParameterSymbol ;
+    rdfs:label "Q_in"@en ;
+    obo:IAO_0000115 "Q_in is the parameter symbol of the fractional separator family standing for the volumetric flow of the stream entering a separator."@en ;
+    wf:hasUnit unit:M3-PER-DAY .
+
+wf:SEP_C_in a wf:ParameterSymbol ;
+    rdfs:label "C_in"@en ;
+    obo:IAO_0000115 "C_in is the parameter symbol of the fractional separator family standing for the concentration of the transported component in the stream entering a separator."@en ;
+    wf:hasUnit unit:GM-PER-M3 .
+
+wf:SEP_r a wf:ParameterSymbol ;
+    rdfs:label "r"@en ;
+    obo:IAO_0000115 "r is the parameter symbol of the fractional separator family standing for the share of the entering flow that leaves as product."@en ;
+    wf:hasUnit wf:UNITLESS .
+
+wf:SEP_f a wf:ParameterSymbol ;
+    rdfs:label "f"@en ;
+    obo:IAO_0000115 "f is the parameter symbol of the fractional separator family standing for the share of the transported component's entering mass that leaves in the reject."@en ;
+    wf:hasUnit wf:UNITLESS .
+
+wf:SEP_Q_product a wf:DerivedSymbol ;
+    rdfs:label "Q_product"@en ;
+    obo:IAO_0000115 "Q_product is the derived symbol of the fractional separator family standing for the volumetric flow of the treated stream leaving a separator."@en ;
+    wf:hasUnit unit:M3-PER-DAY ;
+    wf:definedBy wf:sep_productFlow .
+
+wf:SEP_Q_reject a wf:DerivedSymbol ;
+    rdfs:label "Q_reject"@en ;
+    obo:IAO_0000115 "Q_reject is the derived symbol of the fractional separator family standing for the volumetric flow of the reject stream leaving a separator."@en ;
+    wf:hasUnit unit:M3-PER-DAY ;
+    wf:definedBy wf:sep_rejectFlow .
+
+wf:SEP_C_product a wf:DerivedSymbol ;
+    rdfs:label "C_product"@en ;
+    obo:IAO_0000115 "C_product is the derived symbol of the fractional separator family standing for the concentration of the transported component in the treated stream."@en ;
+    wf:hasUnit unit:GM-PER-M3 ;
+    wf:definedBy wf:sep_guardedProductConcentration .
+
+wf:SEP_C_reject a wf:DerivedSymbol ;
+    rdfs:label "C_reject"@en ;
+    obo:IAO_0000115 "C_reject is the derived symbol of the fractional separator family standing for the concentration of the transported component in the reject stream."@en ;
+    wf:hasUnit unit:GM-PER-M3 ;
+    wf:definedBy wf:sep_guardedRejectConcentration .
+
+## Q_product = r Q_in
+wf:sep_productFlow a wf:Expression, wf:MassBalanceLaw ;
+    rdfs:label "r Q_in"@en ;
+    wf:hasOperator wf:Multiplication ;
+    wf:operand wf:SEP_r, wf:SEP_Q_in .
+
+## Q_reject = Q_in - Q_product
+wf:sep_rejectFlow a wf:Expression, wf:MassBalanceLaw ;
+    rdfs:label "Q_in - Q_product"@en ;
+    wf:hasOperator wf:Subtraction ;
+    wf:leftOperand wf:SEP_Q_in ;
+    wf:rightOperand wf:SEP_Q_product .
+
+## C_product = (1 - f) Q_in C_in / Q_product, and C_reject = f Q_in C_in /
+## Q_reject. Both are the diverted or retained share of the entering load over
+## the flow that carries it away, which is what makes the removal a removal of
+## mass: a recovery below one concentrates whatever the membrane did not reject.
+##
+## Each is guarded against its own outlet running dry, exactly as a mixer's
+## composition is. A recovery of one leaves no reject and a recovery of zero
+## leaves no product; both are legitimate settings and neither may divide.
+## The fallback is the feed's own composition, which nothing downstream reads
+## without also multiplying it by the flow that is not there.
+
+wf:sep_guardedProductConcentration a wf:Expression ;
+    rdfs:label "if Q_product > 0 then (1 - f) Q_in C_in / Q_product else C_in"@en ;
+    wf:hasOperator wf:Conditional ;
+    wf:condition wf:sep_productFlowPresent ;
+    wf:leftOperand wf:sep_productConcentration ;
+    wf:rightOperand wf:SEP_C_in .
+
+wf:sep_productFlowPresent a wf:BooleanExpression ;
+    rdfs:label "Q_product > 0"@en ;
+    wf:hasOperator wf:GreaterThan ;
+    wf:leftOperand wf:SEP_Q_product ;
+    wf:rightOperand wf:sep_zeroFlow .
+
+wf:sep_productConcentration a wf:Expression ;
+    rdfs:label "(1 - f) Q_in C_in / Q_product"@en ;
+    wf:hasOperator wf:Division ;
+    wf:leftOperand wf:sep_productLoad ;
+    wf:rightOperand wf:SEP_Q_product .
+
+wf:sep_productLoad a wf:Expression ;
+    rdfs:label "(1 - f) Q_in C_in"@en ;
+    wf:hasOperator wf:Multiplication ;
+    wf:operand wf:sep_passingShare, wf:sep_inletLoad .
+
+wf:sep_passingShare a wf:Expression ;
+    rdfs:label "1 - f"@en ;
+    wf:hasOperator wf:Subtraction ;
+    wf:leftOperand wf:sep_unity ;
+    wf:rightOperand wf:SEP_f .
+
+wf:sep_inletLoad a wf:Expression ;
+    rdfs:label "Q_in C_in"@en ;
+    wf:hasOperator wf:Multiplication ;
+    wf:operand wf:SEP_Q_in, wf:SEP_C_in .
+
+wf:sep_guardedRejectConcentration a wf:Expression ;
+    rdfs:label "if Q_reject > 0 then f Q_in C_in / Q_reject else C_in"@en ;
+    wf:hasOperator wf:Conditional ;
+    wf:condition wf:sep_rejectFlowPresent ;
+    wf:leftOperand wf:sep_rejectConcentration ;
+    wf:rightOperand wf:SEP_C_in .
+
+wf:sep_rejectFlowPresent a wf:BooleanExpression ;
+    rdfs:label "Q_reject > 0"@en ;
+    wf:hasOperator wf:GreaterThan ;
+    wf:leftOperand wf:SEP_Q_reject ;
+    wf:rightOperand wf:sep_zeroRejectFlow .
+
+wf:sep_rejectConcentration a wf:Expression ;
+    rdfs:label "f Q_in C_in / Q_reject"@en ;
+    wf:hasOperator wf:Division ;
+    wf:leftOperand wf:sep_rejectLoad ;
+    wf:rightOperand wf:SEP_Q_reject .
+
+## The entering load written a second time rather than pointed at: an operand is
+## a part of the tree it appears in, so one node standing in two trees would
+## make one a part of the other.
+wf:sep_rejectLoad a wf:Expression ;
+    rdfs:label "f Q_in C_in"@en ;
+    wf:hasOperator wf:Multiplication ;
+    wf:operand wf:SEP_f, wf:sep_inletLoadAgain .
+
+wf:sep_inletLoadAgain a wf:Expression ;
+    rdfs:label "Q_in C_in"@en ;
+    wf:hasOperator wf:Multiplication ;
+    wf:operand wf:SEP_Q_in, wf:SEP_C_in .
+
+wf:sep_unity a qudt:QuantityValue ;
+    rdfs:label "1"@en ;
+    wf:numericValue 1.0 ;
+    wf:hasUnit wf:UNITLESS .
+
+wf:sep_zeroFlow a qudt:QuantityValue ;
+    rdfs:label "0 m3/d"@en ;
+    wf:numericValue 0.0 ;
+    wf:hasUnit unit:M3-PER-DAY .
+
+wf:sep_zeroRejectFlow a qudt:QuantityValue ;
+    rdfs:label "0 m3/d"@en ;
+    wf:numericValue 0.0 ;
+    wf:hasUnit unit:M3-PER-DAY .
+
+## ─────────────────────────────────────────────────────────────────────────
+## The reducer: a feed that leaves carrying less than it arrived with
+## ─────────────────────────────────────────────────────────────────────────
+
+wf:FractionalReducer a wf:ModelFamily ;
+    rdfs:label "Fractional reducer"@en ;
+    obo:IAO_0000115 "Fractional reducer is the model family that passes one stream through unchanged in flow and reduced in composition, where a removal fixes the share of each constituent's concentration that does not leave with it."@en ;
+    rdfs:comment "Where the removed material goes is a property of the unit and not of this model: an adsorber holds it, a stripping tower releases it, a reactor converts it, and the water side of all three is one arithmetic."@en .
+
+wf:FractionalReducer wf:declaresSymbol
+    wf:RED_Q_in, wf:RED_C_in, wf:RED_f, wf:RED_Q_out, wf:RED_C_out .
+
+wf:RED_Q_in a wf:ParameterSymbol ;
+    rdfs:label "Q_in"@en ;
+    obo:IAO_0000115 "Q_in is the parameter symbol of the fractional reducer family standing for the volumetric flow of the stream entering a reducer."@en ;
+    wf:hasUnit unit:M3-PER-DAY .
+
+wf:RED_C_in a wf:ParameterSymbol ;
+    rdfs:label "C_in"@en ;
+    obo:IAO_0000115 "C_in is the parameter symbol of the fractional reducer family standing for the concentration of the transported component in the stream entering a reducer."@en ;
+    wf:hasUnit unit:GM-PER-M3 .
+
+wf:RED_f a wf:ParameterSymbol ;
+    rdfs:label "f"@en ;
+    obo:IAO_0000115 "f is the parameter symbol of the fractional reducer family standing for the share of the transported component's entering concentration that does not leave with the treated stream."@en ;
+    wf:hasUnit wf:UNITLESS .
+
+## The flow leaves as it arrived, stated by naming the symbol directly: a
+## definition that is one symbol needs no expression wrapped around it.
+wf:RED_Q_out a wf:DerivedSymbol ;
+    rdfs:label "Q_out"@en ;
+    obo:IAO_0000115 "Q_out is the derived symbol of the fractional reducer family standing for the volumetric flow of the treated stream leaving a reducer."@en ;
+    wf:hasUnit unit:M3-PER-DAY ;
+    wf:definedBy wf:RED_Q_in .
+
+wf:RED_C_out a wf:DerivedSymbol ;
+    rdfs:label "C_out"@en ;
+    obo:IAO_0000115 "C_out is the derived symbol of the fractional reducer family standing for the concentration of the transported component in the treated stream."@en ;
+    wf:hasUnit unit:GM-PER-M3 ;
+    wf:definedBy wf:red_outletConcentration .
+
+## C_out = (1 - f) C_in. No guard: nothing is divided, and a concentration of
+## zero entering leaves as zero.
+wf:red_outletConcentration a wf:Expression ;
+    rdfs:label "(1 - f) C_in"@en ;
+    wf:hasOperator wf:Multiplication ;
+    wf:operand wf:red_passingShare, wf:RED_C_in .
+
+wf:red_passingShare a wf:Expression ;
+    rdfs:label "1 - f"@en ;
+    wf:hasOperator wf:Subtraction ;
+    wf:leftOperand wf:red_unity ;
+    wf:rightOperand wf:RED_f .
+
+wf:red_unity a qudt:QuantityValue ;
+    rdfs:label "1"@en ;
+    wf:numericValue 1.0 ;
+    wf:hasUnit wf:UNITLESS .
+
+## ─────────────────────────────────────────────────────────────────────────
+## The capped reducer: a feed that leaves at what the unit can achieve
+## ─────────────────────────────────────────────────────────────────────────
+##
+## Some units are published as an effluent quality rather than as a removal.
+## A membrane bioreactor's tables give the water it produces — five grams of
+## BOD per cubic metre — because that number is what the unit reaches across a
+## wide band of feeds, while the fraction it corresponds to moves with every one
+## of them.
+##
+## The outlet is the lesser of the feed and the ceiling rather than the ceiling
+## itself, so a feed already cleaner than the unit can achieve is not made
+## dirtier by passing through it.
+
+wf:CappedReducer a wf:ModelFamily ;
+    rdfs:label "Capped reducer"@en ;
+    obo:IAO_0000115 "Capped reducer is the model family that passes one stream through unchanged in flow and leaves each constituent at the lesser of its entering concentration and a ceiling the unit achieves."@en .
+
+wf:CappedReducer wf:declaresSymbol
+    wf:CAP_Q_in, wf:CAP_C_in, wf:CAP_C_cap, wf:CAP_Q_out, wf:CAP_C_out .
+
+wf:CAP_Q_in a wf:ParameterSymbol ;
+    rdfs:label "Q_in"@en ;
+    obo:IAO_0000115 "Q_in is the parameter symbol of the capped reducer family standing for the volumetric flow of the stream entering a capped reducer."@en ;
+    wf:hasUnit unit:M3-PER-DAY .
+
+wf:CAP_C_in a wf:ParameterSymbol ;
+    rdfs:label "C_in"@en ;
+    obo:IAO_0000115 "C_in is the parameter symbol of the capped reducer family standing for the concentration of the transported component in the stream entering a capped reducer."@en ;
+    wf:hasUnit unit:GM-PER-M3 .
+
+wf:CAP_C_cap a wf:ParameterSymbol ;
+    rdfs:label "C_cap"@en ;
+    obo:IAO_0000115 "C_cap is the parameter symbol of the capped reducer family standing for the concentration of the transported component the unit achieves in the stream it produces."@en ;
+    wf:hasUnit unit:GM-PER-M3 .
+
+wf:CAP_Q_out a wf:DerivedSymbol ;
+    rdfs:label "Q_out"@en ;
+    obo:IAO_0000115 "Q_out is the derived symbol of the capped reducer family standing for the volumetric flow of the treated stream leaving a capped reducer."@en ;
+    wf:hasUnit unit:M3-PER-DAY ;
+    wf:definedBy wf:CAP_Q_in .
+
+wf:CAP_C_out a wf:DerivedSymbol ;
+    rdfs:label "C_out"@en ;
+    obo:IAO_0000115 "C_out is the derived symbol of the capped reducer family standing for the concentration of the transported component in the treated stream."@en ;
+    wf:hasUnit unit:GM-PER-M3 ;
+    wf:definedBy wf:cap_outletConcentration .
+
+## C_out = min(C_in, C_cap)
+wf:cap_outletConcentration a wf:Expression ;
+    rdfs:label "min(C_in, C_cap)"@en ;
+    wf:hasOperator wf:Minimum ;
+    wf:operand wf:CAP_C_in, wf:CAP_C_cap .

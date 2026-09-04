@@ -2,6 +2,7 @@
 @prefix owl:  <http://www.w3.org/2002/07/owl#> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
 @prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix qudt: <http://qudt.org/schema/qudt/> .
 @prefix wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#> .
 
 ## Wiring rules for treatment flowsheets. SHACL and not OWL for the usual
@@ -54,4 +55,112 @@ wf:StreamIncidenceShape
 ## carrying the prefix map SHACL-SPARQL needs to expand the queries.
 wf: a owl:Ontology ;
     sh:declare [ sh:prefix "wf" ;  sh:namespace "https://ugentbiomath.github.io/WaterFRAME/ontology#"^^xsd:anyURI ] ;
-    sh:declare [ sh:prefix "obo" ; sh:namespace "http://purl.obolibrary.org/obo/"^^xsd:anyURI ] .
+    sh:declare [ sh:prefix "obo" ; sh:namespace "http://purl.obolibrary.org/obo/"^^xsd:anyURI ] ;
+    sh:declare [ sh:prefix "qudt" ; sh:namespace "http://qudt.org/schema/qudt/"^^xsd:anyURI ] .
+
+## ---------------------------------------------------------------------------
+## 3. Stated removals. A removal is a bare number until three things are said
+##    about it: what it is a removal of, how its magnitude is to be read, and —
+##    when it is read as a share — that it is one.
+##
+##    Each constraint is its own sh:sparql rather than one query with a UNION:
+##    an initial binding for $this does not reach inside a UNION branch, so a
+##    disjunction written that way matches nothing and conforms on the data it
+##    was written to reject.
+## ---------------------------------------------------------------------------
+
+wf:StatedPerformanceShape
+    a sh:NodeShape ;
+    sh:targetClass qudt:QuantityValue ;
+    rdfs:label "Stated performance shape"@en ;
+
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "Removal {$this} states no scale, so its magnitude cannot be read as either a share or a log credit." ;
+        sh:prefixes wf: ;
+        sh:select """
+            SELECT $this WHERE {
+              $this wf:forSymbol ?symbol .
+              FILTER (?symbol IN (wf:SEP_f, wf:RED_f))
+              FILTER NOT EXISTS { $this wf:statedOnScale ?scale }
+            }
+        """ ;
+    ] ;
+
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "Performance value {$this} names neither a conservative nor a water quality parameter, so nothing says what it is about." ;
+        sh:prefixes wf: ;
+        sh:select """
+            SELECT $this WHERE {
+              $this wf:forSymbol ?symbol .
+              FILTER (?symbol IN (wf:SEP_f, wf:RED_f, wf:CAP_C_cap))
+              FILTER NOT EXISTS { $this wf:forConservative ?c }
+              FILTER NOT EXISTS { $this wf:forParameter ?p }
+            }
+        """ ;
+    ] ;
+
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "Performance value {$this} names both a conservative and a water quality parameter; it is about one thing or the other." ;
+        sh:prefixes wf: ;
+        sh:select """
+            SELECT $this WHERE {
+              $this wf:forSymbol ?symbol .
+              FILTER (?symbol IN (wf:SEP_f, wf:RED_f, wf:CAP_C_cap))
+              $this wf:forConservative ?c .
+              $this wf:forParameter ?p .
+            }
+        """ ;
+    ] ;
+
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "Ceiling {$this} is stated on a removal scale, but it is the concentration a unit achieves rather than a share of what arrives." ;
+        sh:prefixes wf: ;
+        sh:select """
+            SELECT $this WHERE {
+              $this wf:forSymbol wf:CAP_C_cap .
+              $this wf:statedOnScale ?scale .
+            }
+        """ ;
+    ] .
+
+## A share runs from none of it to all of it. The number that breaks this is
+## always the same one: a percentage written where a fraction was meant.
+wf:RemovalShareRangeShape
+    a sh:NodeShape ;
+    sh:targetClass qudt:QuantityValue ;
+    rdfs:label "Removal share range shape"@en ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "Removal {$this} is stated as a share but its magnitude {?v} lies outside zero to one." ;
+        sh:prefixes wf: ;
+        sh:select """
+            SELECT $this ?v WHERE {
+              $this wf:statedOnScale wf:FractionOfInfluent .
+              $this wf:numericValue ?v .
+              FILTER (?v < 0.0 || ?v > 1.0)
+            }
+        """ ;
+    ] .
+
+## A recovery is the share of the flow that leaves as product, and the same
+## slip puts a percentage in it.
+wf:RecoveryShareRangeShape
+    a sh:NodeShape ;
+    sh:targetClass qudt:QuantityValue ;
+    rdfs:label "Recovery share range shape"@en ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "Recovery {$this} has magnitude {?v}, which is not a share of a flow." ;
+        sh:prefixes wf: ;
+        sh:select """
+            SELECT $this ?v WHERE {
+              $this wf:forSymbol wf:SEP_r .
+              $this wf:numericValue ?v .
+              FILTER (?v < 0.0 || ?v > 1.0)
+            }
+        """ ;
+    ] .

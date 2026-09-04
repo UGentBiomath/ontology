@@ -1,0 +1,16 @@
+# cq: "What does the water draining from this shower typically carry, how much does it vary, and who says so?"
+# expect: rows == 1
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+PREFIX dc: <http://purl.org/dc/terms/>
+# The mirror of cq287, which asks the same of a treatment unit. The shower
+# asserts nothing about what it drains; the edge to the set is entailed from its
+# kind, and the conservative on the value says which constituent the number is
+# a number of.
+SELECT ?value ?low ?high ?conservative ?source WHERE {
+  wf:prem_shower wf:drawsDefaultsFrom ?set .
+  ?set wf:hasParameterValue ?node ; dc:source ?source .
+  ?node wf:forSymbol wf:SRC_C_out ;
+        wf:forConservative ?conservative ;
+        wf:numericValue ?value ;
+        wf:plausibleLow ?low ; wf:plausibleHigh ?high .
+}

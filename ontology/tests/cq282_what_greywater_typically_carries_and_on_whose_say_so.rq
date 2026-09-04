@@ -7,8 +7,14 @@ PREFIX dc: <http://purl.org/dc/terms/>
 # medium to stream, to the outlet port, to the unit, to its model, to the family,
 # to the family's defaults. Two rows because two sets serve the family and
 # disagree; the walk returns both rather than picking one.
+#
+# Scoped to one appliance's supply. A family serving many kinds is reached by
+# many units, and which of its sets a unit is entitled to is wf:drawsDefaultsFrom
+# rather than the family alone.
 SELECT ?set ?value ?low ?high ?source WHERE {
-  ?stream wf:hasMedium wf:Greywater ; wf:hasSourcePort ?port .
+  ?stream wf:hasMedium wf:Greywater ;
+          wf:hasTargetPort wf:house_washingMachine_in ;
+          wf:hasSourcePort ?port .
   ?port wf:isOutletPortOf ?unit .
   ?unit wf:isModeledBy ?model .
   ?model wf:conformsTo ?family .

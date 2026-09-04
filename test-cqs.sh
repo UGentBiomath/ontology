@@ -48,6 +48,8 @@ uv run "$R/support/audit.py" \
              "$R/ontology/models/tanks-in-series.ttl" \
              "$R/ontology/models/point-settler.ttl" \
              "$R/ontology/models/removal-defaults.ttl" \
+             "$R/ontology/domain/premise.ttl" \
+             "$R/ontology/models/fixture-defaults.ttl" \
   --data     "$R/ontology/tests/instances.ttl" \
              "$R/ontology/tests/instances_process.ttl" \
              "$R/ontology/tests/instances_observation.ttl" \
@@ -66,6 +68,7 @@ uv run "$R/support/audit.py" \
              "$R/ontology/tests/instances_control.ttl" \
              "$R/ontology/tests/instances_binding.ttl" \
              "$R/ontology/tests/instances_storage.ttl" \
+             "$R/ontology/tests/instances_premise.ttl" \
              "$R/ontology/examples/minimal-plant.ttl" \
              "$R/ontology/examples/tank.ttl" \
              "$R/ontology/examples/bsm1-plant.ttl" \
@@ -112,6 +115,7 @@ uv run "$R/support/dimcheck.py" \
   "$R/ontology/models/tanks-in-series.ttl" \
   "$R/ontology/models/point-settler.ttl" \
   "$R/ontology/domain/flowsheet.ttl" \
+  "$R/ontology/domain/premise.ttl" \
   "$R/ontology/tests/instances_model.ttl" \
   "$R/ontology/tests/instances_control.ttl" \
   "$R/ontology/examples/minimal-plant.ttl" \
@@ -172,6 +176,8 @@ uv run "$R/support/negatives.py" \
              "$R/ontology/models/tanks-in-series.ttl" \
              "$R/ontology/models/point-settler.ttl" \
              "$R/ontology/models/removal-defaults.ttl" \
+             "$R/ontology/domain/premise.ttl" \
+             "$R/ontology/models/fixture-defaults.ttl" \
   --shapes   "$R/ontology/shapes/"*.ttl \
   --violations "$R/ontology/tests/violations/" \
   | tee -a "$R/ontology/tests/audit-report.md"

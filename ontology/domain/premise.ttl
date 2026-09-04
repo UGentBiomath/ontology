@@ -1,0 +1,135 @@
+@prefix obo:  <http://purl.obolibrary.org/obo/> .
+@prefix dc:   <http://purl.org/dc/terms/> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix qudt: <http://qudt.org/schema/qudt/> .
+@prefix unit: <http://qudt.org/vocab/unit/> .
+@prefix wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#> .
+
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology/domain/premise.ttl>
+    a owl:Ontology ;
+    owl:imports <https://ugentbiomath.github.io/WaterFRAME/ontology/domain/treatment.ttl> ,
+                <https://ugentbiomath.github.io/WaterFRAME/ontology/core/units.ttl> ;
+    dc:title "waterFRAME: Premise module"@en ;
+    dc:creator "Jean-David Therrien" ;
+    rdfs:comment """The water-using side of a building: the fixtures that draw water for a use and drain what they do not consume.
+
+A fixture is a system and not a process unit. A process unit carries out one identifiable step of a treatment or conveyance train, and a kitchen sink carries out neither — it is where water is used. Both connect through the same ports and streams, which is why domain/treatment.ttl writes its port machinery about wf:System.
+
+A fixture's kind is a class, because the kind fixes what the fixture drains and which published numbers it draws on, and both reach every fixture of that kind through the reasoner."""@en .
+
+dc:title a owl:AnnotationProperty .
+dc:creator a owl:AnnotationProperty .
+dc:source a owl:AnnotationProperty .
+
+obo:IAO_0000115 a owl:AnnotationProperty ; rdfs:label "definition"@en ;
+    rdfs:isDefinedBy <http://purl.obolibrary.org/obo/iao.owl> .
+
+## ─────────────────────────────────────────────────────────────────────────
+## The fixture
+## ─────────────────────────────────────────────────────────────────────────
+
+wf:WaterUsagePoint
+    a owl:Class ;
+    rdfs:subClassOf wf:System ;
+    rdfs:label "Water usage point"@en ;
+    obo:IAO_0000115 "A water usage point is a system that draws water for a use in a building or on its grounds and drains what that use does not consume."@en ;
+    rdfs:comment "How much it draws and when is a forcing on the flow it is supplied with, not a quality of the fixture: a washing machine exists whether or not it is running."@en .
+
+## A fixture is none of the three things a flowsheet's other nodes are.
+[] a owl:AllDisjointClasses ; owl:members
+   ( wf:WaterUsagePoint wf:ProcessUnit wf:Stream wf:Port ) .
+
+## ─────────────────────────────────────────────────────────────────────────
+## The kinds
+##
+## Each kind states what it drains, as a universal over its outlet ports: an
+## outlet of a shower carries greywater whoever wires it. The garden tap states
+## the opposite — that it has no outlet at all — which is how a use that returns
+## nothing is recognised, no flag being needed to declare it.
+## ─────────────────────────────────────────────────────────────────────────
+
+wf:Shower a owl:Class ; rdfs:subClassOf wf:WaterUsagePoint ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty wf:hasOutletPort ;
+        owl:allValuesFrom [ a owl:Restriction ; owl:onProperty wf:accepts ;
+            owl:hasValue wf:Greywater ] ] ;
+    rdfs:label "Shower"@en ;
+    obo:IAO_0000115 "A shower is a water usage point that delivers water over a person for washing and drains it as greywater."@en .
+
+wf:Sink a owl:Class ; rdfs:subClassOf wf:WaterUsagePoint ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty wf:hasOutletPort ;
+        owl:allValuesFrom [ a owl:Restriction ; owl:onProperty wf:accepts ;
+            owl:hasValue wf:Greywater ] ] ;
+    rdfs:label "Sink"@en ;
+    obo:IAO_0000115 "A sink is a water usage point that holds water in a basin for washing hands, food or utensils and drains it as greywater."@en .
+
+wf:Toilet a owl:Class ; rdfs:subClassOf wf:WaterUsagePoint ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty wf:hasOutletPort ;
+        owl:allValuesFrom [ a owl:Restriction ; owl:onProperty wf:accepts ;
+            owl:hasValue wf:Blackwater ] ] ;
+    rdfs:label "Toilet"@en ;
+    obo:IAO_0000115 "A toilet is a water usage point that flushes human excreta away with water and drains it as blackwater."@en .
+
+wf:WashingMachine a owl:Class ; rdfs:subClassOf wf:WaterUsagePoint ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty wf:hasOutletPort ;
+        owl:allValuesFrom [ a owl:Restriction ; owl:onProperty wf:accepts ;
+            owl:hasValue wf:Greywater ] ] ;
+    rdfs:label "Washing machine"@en ;
+    obo:IAO_0000115 "A washing machine is a water usage point that washes clothes in batches of water it draws and drains as greywater."@en .
+
+wf:Dishwasher a owl:Class ; rdfs:subClassOf wf:WaterUsagePoint ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty wf:hasOutletPort ;
+        owl:allValuesFrom [ a owl:Restriction ; owl:onProperty wf:accepts ;
+            owl:hasValue wf:Greywater ] ] ;
+    rdfs:label "Dishwasher"@en ;
+    obo:IAO_0000115 "A dishwasher is a water usage point that washes utensils in batches of water it draws and drains as greywater."@en .
+
+wf:GardenTap a owl:Class ; rdfs:subClassOf wf:WaterUsagePoint ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty wf:hasOutletPort ;
+        owl:allValuesFrom owl:Nothing ] ;
+    rdfs:label "Garden tap"@en ;
+    obo:IAO_0000115 "A garden tap is a water usage point that delivers water onto ground outside a building, where all of it infiltrates or evaporates and none of it drains."@en .
+
+[] a owl:AllDisjointClasses ; owl:members
+   ( wf:Shower wf:Sink wf:Toilet wf:WashingMachine wf:Dishwasher wf:GardenTap ) .
+
+## ─────────────────────────────────────────────────────────────────────────
+## What a fixture puts into the water
+##
+## The mirror image of the removal families in domain/treatment.ttl: a treatment
+## unit takes constituents out of a stream, a fixture puts them in.
+##
+## The composition is stated as a property of the device rather than computed
+## over what it was fed, which is how the literature publishes it and what makes
+## the numbers usable. A constituent that no unit in a train removes therefore
+## does not accumulate around a reuse loop in this family; showing that needs the
+## added load as a term over the feed, which is a different family.
+## ─────────────────────────────────────────────────────────────────────────
+
+wf:FixedCompositionSource a wf:ModelFamily ;
+    rdfs:label "Fixed-composition source"@en ;
+    obo:IAO_0000115 "Fixed-composition source is the model family that passes one stream through unchanged in flow and leaves each constituent at a concentration the device fixes, whatever the stream arrived carrying."@en .
+
+wf:FixedCompositionSource wf:declaresSymbol
+    wf:SRC_Q_in, wf:SRC_C_out, wf:SRC_Q_out .
+
+wf:SRC_Q_in a wf:ParameterSymbol ;
+    rdfs:label "Q_in"@en ;
+    obo:IAO_0000115 "Q_in is the parameter symbol of the fixed-composition source family standing for the volumetric flow of the stream a device draws."@en ;
+    wf:hasUnit unit:M3-PER-DAY .
+
+## A parameter and not a derived symbol: the claim this family makes is that the
+## outlet composition is given rather than calculated.
+wf:SRC_C_out a wf:ParameterSymbol ;
+    rdfs:label "C_out"@en ;
+    obo:IAO_0000115 "C_out is the parameter symbol of the fixed-composition source family standing for the concentration of the transported component in the stream a device drains."@en ;
+    wf:hasUnit unit:GM-PER-M3 .
+
+## What is drawn is what is drained. Stated by naming the symbol, as
+## wf:RED_Q_out is: a definition that is one symbol needs no expression.
+wf:SRC_Q_out a wf:DerivedSymbol ;
+    rdfs:label "Q_out"@en ;
+    obo:IAO_0000115 "Q_out is the derived symbol of the fixed-composition source family standing for the volumetric flow of the stream a device drains."@en ;
+    wf:hasUnit unit:M3-PER-DAY ;
+    wf:definedBy wf:SRC_Q_in .

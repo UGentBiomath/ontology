@@ -6,10 +6,18 @@ PREFIX dc: <http://purl.org/dc/terms/>
 # graph is honestly in that state until somebody names what separates them. What
 # it must not do is hide the disagreement, so the pair is queryable and each
 # side arrives with the source it came from.
+#
+# One symbol stands for every constituent a family carries, so two numbers of it
+# disagree only when they are numbers of the same constituent.
 SELECT ?set ?value ?source WHERE {
   ?set a wf:FamilyDefaultSet ; wf:parameterSetFor ?family ; wf:hasParameterValue ?node ; dc:source ?source .
   ?node wf:forSymbol ?symbol ; wf:numericValue ?value .
   ?otherSet a wf:FamilyDefaultSet ; wf:parameterSetFor ?family ; wf:hasParameterValue ?otherNode .
   ?otherNode wf:forSymbol ?symbol ; wf:numericValue ?otherValue .
   FILTER (?set != ?otherSet && ?value != ?otherValue)
+  FILTER NOT EXISTS {
+    ?node wf:forConservative ?conservative .
+    ?otherNode wf:forConservative ?otherConservative .
+    FILTER (?conservative != ?otherConservative)
+  }
 }

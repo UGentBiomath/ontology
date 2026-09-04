@@ -1,0 +1,77 @@
+@prefix obo:  <http://purl.obolibrary.org/obo/> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#> .
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology/tests/instances_premise.ttl>
+    a owl:Ontology ;
+    rdfs:comment "Test instances for the premise module: three fixtures of three kinds, wired to the drains that take what they produce."@en .
+
+## ---------------------------------------------------------------------------
+## Three fixtures
+##
+## Nothing here says what a drain carries or which numbers a fixture is
+## entitled to. Both come from the kind, through the reasoner.
+## ---------------------------------------------------------------------------
+
+wf:prem_shower a wf:Shower ; rdfs:label "Bathroom shower"@en ;
+    wf:hasInletPort wf:prem_shower_in ;
+    wf:hasOutletPort wf:prem_shower_out .
+
+wf:prem_toilet a wf:Toilet ; rdfs:label "Toilet"@en ;
+    wf:hasInletPort wf:prem_toilet_in ;
+    wf:hasOutletPort wf:prem_toilet_out .
+
+## No outlet port at all, which is the whole statement that this use returns
+## nothing.
+wf:prem_gardenTap a wf:GardenTap ; rdfs:label "Garden tap"@en ;
+    wf:hasInletPort wf:prem_gardenTap_in .
+
+wf:prem_shower_in a wf:InletPort ; rdfs:label "Shower supply inlet"@en ;
+    wf:accepts wf:PotableWater, wf:ReclaimedWater .
+wf:prem_toilet_in a wf:InletPort ; rdfs:label "Toilet supply inlet"@en ;
+    wf:accepts wf:PotableWater, wf:ReclaimedWater .
+wf:prem_gardenTap_in a wf:InletPort ; rdfs:label "Garden tap supply inlet"@en ;
+    wf:accepts wf:PotableWater, wf:ReclaimedWater .
+
+wf:prem_shower_out a wf:OutletPort ; rdfs:label "Shower drain"@en .
+wf:prem_toilet_out a wf:OutletPort ; rdfs:label "Toilet drain"@en .
+
+## ---------------------------------------------------------------------------
+## Where the two drains go
+##
+## Ordinary process units on the other end, which is what the widened port
+## machinery is for: a fixture and a treatment unit connect the same way.
+## ---------------------------------------------------------------------------
+
+wf:prem_greywaterTank a wf:ProcessUnit ; rdfs:label "Greywater collection tank"@en ;
+    wf:hasInletPort wf:prem_greywaterTank_in .
+wf:prem_greywaterTank_in a wf:InletPort ; rdfs:label "Greywater tank inlet"@en ;
+    wf:accepts wf:Greywater .
+
+wf:prem_blackwaterSump a wf:ProcessUnit ; rdfs:label "Blackwater sump"@en ;
+    wf:hasInletPort wf:prem_blackwaterSump_in .
+wf:prem_blackwaterSump_in a wf:InletPort ; rdfs:label "Blackwater sump inlet"@en ;
+    wf:accepts wf:Blackwater .
+
+wf:prem_showerDrain a wf:Stream ; rdfs:label "Shower drainage"@en ;
+    wf:hasMedium wf:Greywater ;
+    wf:hasSourcePort wf:prem_shower_out ;
+    wf:hasTargetPort wf:prem_greywaterTank_in .
+
+wf:prem_toiletDrain a wf:Stream ; rdfs:label "Toilet drainage"@en ;
+    wf:hasMedium wf:Blackwater ;
+    wf:hasSourcePort wf:prem_toilet_out ;
+    wf:hasTargetPort wf:prem_blackwaterSump_in .
+
+## ---------------------------------------------------------------------------
+## One fixture modelled
+##
+## Enough to show the family carries a fixture; the port variables a run needs
+## are the flowsheet's business.
+## ---------------------------------------------------------------------------
+
+wf:prem_shower_model a wf:MathematicalModel ; rdfs:label "Shower drainage model"@en ;
+    wf:conformsTo wf:FixedCompositionSource .
+
+wf:prem_shower wf:isModeledBy wf:prem_shower_model .

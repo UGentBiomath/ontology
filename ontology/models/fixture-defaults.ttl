@@ -1,0 +1,103 @@
+@prefix obo:  <http://purl.obolibrary.org/obo/> .
+@prefix dc:   <http://purl.org/dc/terms/> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix qudt: <http://qudt.org/schema/qudt/> .
+@prefix unit: <http://qudt.org/vocab/unit/> .
+@prefix wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#> .
+
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology/models/fixture-defaults.ttl>
+    a owl:Ontology ;
+    owl:imports <https://ugentbiomath.github.io/WaterFRAME/ontology/domain/premise.ttl> ,
+                <https://ugentbiomath.github.io/WaterFRAME/ontology/core/model.ttl> ,
+                <https://ugentbiomath.github.io/WaterFRAME/ontology/core/units.ttl> ;
+    dc:title "waterFRAME: Published fixture defaults"@en ;
+    dc:creator "Jean-David Therrien" ;
+    rdfs:comment """What the water draining from a kind of fixture is published to carry, as family default sets a fixture of that kind draws on. The mirror of models/removal-defaults.ttl, which says what a kind of treatment unit takes back out.
+
+The sets are coarser than the kinds. Greywater is characterised by the bucket it is collected in — bathroom, kitchen, laundry — and almost never by the fixture that produced it, so several kinds point at one set. A set arrives the day someone meters a fixture on its own; no kind has to change for it to.
+
+Only numbers traced to a named study are here. A range a review compiles across studies is the value's plausible bracket and the midpoint is its value; a number that could not be traced past a search result is absent rather than stated weakly."""@en .
+
+dc:title a owl:AnnotationProperty .
+dc:creator a owl:AnnotationProperty .
+dc:source a owl:AnnotationProperty .
+
+obo:IAO_0000115 a owl:AnnotationProperty ; rdfs:label "definition"@en ;
+    rdfs:isDefinedBy <http://purl.obolibrary.org/obo/iao.owl> .
+
+## ---------------------------------------------------------------------------
+## Mixed household greywater
+##
+## Everything but the toilet drains into one set, because the characterisation
+## literature pools fixtures into bathroom, kitchen and laundry and reports no
+## sink, dishwasher or washing machine on its own.
+##
+## Nitrogen, phosphorus and solids are not here. Reviews give ranges for them
+## across pooled greywater, but the compilations they came from could not be
+## traced to the tables they tabulate.
+## ---------------------------------------------------------------------------
+
+wf:Shower rdfs:subClassOf
+    [ a owl:Restriction ; owl:onProperty wf:drawsDefaultsFrom ;
+      owl:hasValue wf:greywater_mixed_defaults ] .
+wf:Sink rdfs:subClassOf
+    [ a owl:Restriction ; owl:onProperty wf:drawsDefaultsFrom ;
+      owl:hasValue wf:greywater_mixed_defaults ] .
+wf:WashingMachine rdfs:subClassOf
+    [ a owl:Restriction ; owl:onProperty wf:drawsDefaultsFrom ;
+      owl:hasValue wf:greywater_mixed_defaults ] .
+wf:Dishwasher rdfs:subClassOf
+    [ a owl:Restriction ; owl:onProperty wf:drawsDefaultsFrom ;
+      owl:hasValue wf:greywater_mixed_defaults ] .
+
+wf:greywater_mixed_defaults a wf:FamilyDefaultSet ;
+    rdfs:label "Mixed household greywater"@en ;
+    dc:source <https://doi.org/10.1007/s11356-013-1533-0> ;
+    wf:parameterSetFor wf:FixedCompositionSource ;
+    wf:hasParameterValue wf:gw_cod .
+
+wf:gw_cod a qudt:QuantityValue ;
+    rdfs:label "C_out(organic COD) = 400 g/m3"@en ;
+    wf:forSymbol wf:SRC_C_out ;
+    wf:forConservative wf:OrganicCOD ;
+    wf:numericValue 400.0 ; wf:hasUnit unit:GM-PER-M3 ;
+    wf:plausibleLow 100.0 ; wf:plausibleHigh 700.0 .
+
+## ---------------------------------------------------------------------------
+## Toilet blackwater
+##
+## Nitrogen and phosphorus from one characterisation campaign. Its nitrogen is
+## five to eight times the figure Western treatment studies quote and its
+## phosphorus is lower, a disagreement that plausibly tracks how much flush water
+## dilutes the excreta. The competing numbers are not here because they were
+## found only as a search-engine compilation with no paper behind them; when one
+## is found, the two sets will need a stated condition to be chosen between.
+##
+## No oxygen demand: the range for it is from that same untraced compilation.
+## ---------------------------------------------------------------------------
+
+wf:Toilet rdfs:subClassOf
+    [ a owl:Restriction ; owl:onProperty wf:drawsDefaultsFrom ;
+      owl:hasValue wf:blackwater_defaults ] .
+
+wf:blackwater_defaults a wf:FamilyDefaultSet ;
+    rdfs:label "Toilet blackwater"@en ;
+    dc:source "Preliminary Analysis of Blackwater and Greywater Characteristics in the Jakarta Greater Region Area, ResearchGate publication 337434640." ;
+    wf:parameterSetFor wf:FixedCompositionSource ;
+    wf:hasParameterValue wf:bw_tn, wf:bw_tp .
+
+wf:bw_tn a qudt:QuantityValue ;
+    rdfs:label "C_out(total nitrogen) = 673.5 g/m3"@en ;
+    wf:forSymbol wf:SRC_C_out ;
+    wf:forConservative wf:TotalNitrogen ;
+    wf:numericValue 673.5 ; wf:hasUnit unit:GM-PER-M3 ;
+    wf:plausibleLow 511.0 ; wf:plausibleHigh 836.0 .
+
+wf:bw_tp a qudt:QuantityValue ;
+    rdfs:label "C_out(total phosphorus) = 18.95 g/m3"@en ;
+    wf:forSymbol wf:SRC_C_out ;
+    wf:forConservative wf:TotalPhosphorus ;
+    wf:numericValue 18.95 ; wf:hasUnit unit:GM-PER-M3 ;
+    wf:plausibleLow 16.6 ; wf:plausibleHigh 21.3 .

@@ -184,6 +184,49 @@ over that number is `.tasks/design-studies/`'s business.
   `cq285` permanently forbids a stream kind carrying a number. 286 CQs and all six fixtures
   green, `validate.sh` green.
 
+- [The removal numbers for every unit kind](h16-removal-numbers-for-every-unit-kind.md) —
+  page-cited removal and recovery numbers for every unit in `domain/treatment.ttl` and for
+  units neither book names, in three files under `research/`. Three findings shaped
+  [[h5-treatment-as-recovery-and-removal]]: some units are published as an effluent quality
+  rather than as a removal, rejection is published by species rather than by aggregate
+  parameter, and several unit kinds have no published number at all.
+
+- [The treatment units as recovery and removal fractions](h5-treatment-as-recovery-and-removal.md)
+  — **three model families carved by what a unit does to a stream, not by what device it is**:
+  a fractional separator (a feed divided into a product and a reject, removals as shares of
+  *mass*, both outlet compositions guarded against their own outlet running dry), a fractional
+  reducer (one outlet, removals as shares of *concentration*, nothing balancing across it), and
+  a capped reducer (`min(feed, ceiling)`, for the units the books publish as an effluent quality
+  because the fraction moves with every feed — the minimum rather than the ceiling so a clean
+  feed is never made dirtier). **The arrow points from the kind to the numbers**: a typical
+  performance is true of a kind and of no particular unit, so a published set hangs off the class
+  by an `owl:hasValue` restriction on `wf:drawsDefaultsFrom` and reaches every unit and every
+  subkind through the reasoner — prototyped against four candidate shapes and the only one the
+  reasoner materialises. A removal names what it is a removal of on one of two rosters, and the
+  books make the water quality parameter the ordinary case and the conservative the special one,
+  because rejection is published by species. Tables for reverse osmosis and the membrane
+  bioreactor in `models/removal-defaults.ttl`, with two conventions stated in the module rather
+  than left implicit: a midpoint where a source gives a range and no typical, and
+  `f = 1 - r(1 - R)` where a source publishes a rejection and the family wants a mass share. No
+  clarifier table (it needs kinds nobody has minted), no log credits (a log on a mass-share
+  symbol is a number the arithmetic cannot honour). Four CQs (`cq287`-`cq290`), all four
+  mutation-verified in one batched run that also fired three of the four new shapes; `cq136` was
+  scoped to the plant it asks about, having counted every bioreactor in the graph. 290 CQs,
+  `validate.sh` and `test-cqs.sh` green.
+
+  Two tickets came out of it. [[h17-every-shape-proves-it-fires]]: `negatives.py` has an
+  `--enforce-pairing` flag the gate does not pass, and 59 of 65 constraint-bearing shapes have no
+  fixture, so a shape that silently stops matching passes forever — which is how both the `UNION`
+  and the `VALUES` bug got through. [[h18-a-published-number-reaches-a-compiled-model]]: nothing
+  consumes the tables yet, because they key on the conservative while the pipeline's component
+  coordinate keys on a symbol, and one family serving many kinds needs the unit's
+  `wf:drawsDefaultsFrom` as a filter the pipeline does not read.
+
+  The harness gained a check of its own: `support/audit.py` now reports `DID NOT RUN` and fails
+  when pyshacl hands back an exception in place of a report graph, or when the shapes graph
+  declares no node shape. An aborted validation checked nothing, which is not the same as a run
+  that checked everything and found violations.
+
 ## Not yet specified
 
 - **The rainwater supply side.** Roof capture as a forcing — area, capture coefficient, a

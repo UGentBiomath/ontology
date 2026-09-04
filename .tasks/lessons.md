@@ -220,3 +220,55 @@ and `support/negatives.py` matches on the named shape.
 Corollary: a shape with no negative fixture is an untested shape. The main audit
 proves only that committed data conforms, which a constraint matching nothing
 also achieves.
+
+## An ontology question is never one use case's question (2026-09-04)
+
+Opening h5's round, I framed the whole design around the three units the house
+happens to contain — a family per unit type, symbols named after MBR and RO.
+JD: "this is an ontology design question. Whatever we come up with has to be
+readily applied to all the process units we've defined so far, NOT just this use
+case." `domain/treatment.ttl` carries thirteen process-unit classes; a design
+that fits three of them is a case study wearing an ontology's clothes.
+
+**Rule:** before proposing any term that a use case motivated, list every class
+already in the ontology the term would have to serve, and test the proposal
+against the awkward ones — a UV reactor and a stripping tower break a "removal
+fraction" that a membrane makes look obvious. If the design only works for the
+units in front of you, it is the wrong design, however well it runs.
+
+Corollary: the generalisation is usually already carved somewhere in the
+ontology. `core/process.ttl` had separated separation from conversion from mass
+transfer, and every unit class already declares which it enacts — the axis the
+answer needed was sitting there before the question was asked.
+
+## Plain English in the reply, always (2026-09-04)
+
+Same round: the questions went out packed with CURIEs and internal term names.
+JD: "ENGLISH PLEASE." A grilling round is read by a person deciding something,
+not by a reasoner.
+
+**Rule:** the reply names things the way an engineer says them out loud — "the
+fraction of solids a clarifier captures", not the symbol that will hold it. The
+CURIEs go in the files where they belong. This is `feedback_plain_english_reporting`
+and it applies to grilling rounds hardest, because that is where the temptation
+to show the design is strongest.
+
+## SHACL-SPARQL forbids VALUES, and an aborted run is not a conformance result (2026-09-04)
+
+h5's three removal constraints were written with `VALUES ?symbol { ... }` to pick
+out the two symbols a removal can be for. SHACL-SPARQL bans the VALUES clause
+outright. pyshacl aborts the *entire* validation run with "A SPARQL Constraint
+must not contain a VALUES clause" — not just the offending shape — so every
+other shape stops being checked. The exit code was right; the report was not.
+It said `SHACL conformance: FAIL` with that one line of prose where the
+conformance report belongs, which reads like data violating a shape when in
+fact no shape ran at all.
+
+**Rule:** never write VALUES in a `sh:select`. Use `FILTER (?x IN (a, b))`.
+The harness now separates the two: `support/audit.py` reports `DID NOT RUN`
+and fails when pyshacl returns an exception in place of a report graph, or when
+the shapes graph declares no node shape, and `support/negatives.py` says
+"validation aborted" instead of crashing.
+
+Sits alongside the UNION lesson above: both are ways a shape can look right,
+report nothing, and be mistaken for a pass.

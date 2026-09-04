@@ -432,10 +432,9 @@ wf:StreamKind
     rdfs:subClassOf obo:IAO_0000030 ;                      # information content entity
     rdfs:label "Stream kind"@en ;
     obo:IAO_0000115 "A stream kind is a classification of what a stream carries, used to check that a connection is physically sensible."@en ;
-    rdfs:comment "Individuals rather than classes, following wf:Conservative in core/model.ttl: a medium tag is something ports and streams both point at, and enumerating seven individuals costs less than seven classes plus a disjointness axiom. Alignment to ENVO is by skos:closeMatch — the ENVO term denotes the matter, this denotes the label we sort connections by."@en .
+    rdfs:comment "Individuals rather than classes, following wf:Conservative in core/model.ttl: a medium tag is something ports and streams both point at, and enumerating them as individuals costs less than a class each plus a disjointness axiom. Alignment to ENVO is by skos:closeMatch — the ENVO term denotes the matter, this denotes the label we sort connections by."@en .
 
 wf:Influent     a wf:StreamKind ; rdfs:label "Influent"@en ;
-    skos:closeMatch obo:ENVO_00002018 ;                    # sewage
     obo:IAO_0000115 "Influent is the stream kind of raw water arriving at a treatment train."@en .
 wf:Effluent     a wf:StreamKind ; rdfs:label "Effluent"@en ;
     obo:IAO_0000115 "Effluent is the stream kind of treated water leaving a treatment train or unit."@en .
@@ -455,9 +454,31 @@ wf:MixedLiquor  a wf:StreamKind ; rdfs:label "Mixed liquor"@en ;
     obo:IAO_0000115 "Mixed liquor is the stream kind of the suspension of water and microbial floc circulating inside a biological treatment train, before its solids have been separated."@en ;
     rdfs:comment "Distinct from sludge, which is drawn from a separation unit and concentrated. The internal streams of an activated sludge train and its nitrate recycle carry this."@en .
 
+## The reuse waters. A stream kind says what the water is and where it came
+## from; wf:WaterUsePurpose in domain/compliance.ttl carries the other axis,
+## what a water is judged fit for. One reclaimed water is fit for irrigation
+## and unfit for drinking at the same time, so the two cannot be one set.
+
+wf:PotableWater a wf:StreamKind ; rdfs:label "Potable water"@en ;
+    skos:closeMatch obo:ENVO_00003064 ;                    # drinking water
+    obo:IAO_0000115 "Potable water is the stream kind of water delivered fit for human consumption."@en .
+wf:ReclaimedWater a wf:StreamKind ; rdfs:label "Reclaimed water"@en ;
+    obo:IAO_0000115 "Reclaimed water is the stream kind of water recovered from a wastewater treatment train and sent on to a use rather than to discharge."@en ;
+    rdfs:comment "Distinct from effluent, which says only that the water left a train. The same water is effluent at the outlet and reclaimed water on the way to the use it was recovered for."@en .
+wf:Greywater a wf:StreamKind ; rdfs:label "Greywater"@en ;
+    obo:IAO_0000115 "Greywater is the stream kind of used water drained from washing fixtures — shower, bath, basin, laundry, kitchen sink — carrying no toilet waste."@en ;
+    rdfs:comment "Kitchen drainage counts as greywater here; some reuse guidance separates it as dark greywater on its grease and food-solids load."@en .
+wf:Blackwater a wf:StreamKind ; rdfs:label "Blackwater"@en ;
+    skos:closeMatch obo:ENVO_00002018 ;                    # sewage
+    obo:IAO_0000115 "Blackwater is the stream kind of used water drained from a toilet, carrying faeces and urine."@en .
+wf:Rainwater a wf:StreamKind ; rdfs:label "Rainwater"@en ;
+    skos:closeMatch obo:ENVO_01000600 ;                    # rainwater
+    obo:IAO_0000115 "Rainwater is the stream kind of precipitation collected from a roof or other catchment before it has been put to any use."@en .
+
 [] a owl:AllDifferent ; owl:distinctMembers
    ( wf:Influent wf:Effluent wf:Sludge wf:Biogas wf:ChemicalDose wf:Backwash wf:Air
-     wf:MixedLiquor ) .
+     wf:MixedLiquor wf:PotableWater wf:ReclaimedWater wf:Greywater wf:Blackwater
+     wf:Rainwater ) .
 
 wf:hasMedium a owl:ObjectProperty, owl:FunctionalProperty ;
     rdfs:domain wf:Stream ; rdfs:range wf:StreamKind ;

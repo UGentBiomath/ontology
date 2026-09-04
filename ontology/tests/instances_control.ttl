@@ -158,31 +158,35 @@ wf:house_washingMachine a wf:ProcessUnit ; rdfs:label "Washing machine"@en ;
     wf:hasInletPort wf:house_washingMachine_in .
 
 wf:house_greywaterSupply_out a wf:OutletPort ; rdfs:label "Greywater supply outlet"@en ;
-    wf:accepts wf:Effluent .
+    wf:accepts wf:Greywater .
 wf:house_reclaimedSupply_out a wf:OutletPort ; rdfs:label "Reclaimed water supply outlet"@en ;
-    wf:accepts wf:Effluent .
+    wf:accepts wf:ReclaimedWater .
 wf:house_potableSupply_out a wf:OutletPort ; rdfs:label "Potable water supply outlet"@en ;
-    wf:accepts wf:Effluent .
+    wf:accepts wf:PotableWater .
+
+## The inlet accepts all three, which is what makes the rank a preference and
+## not a wiring constraint: any of the three is admissible here.
 wf:house_washingMachine_in a wf:InletPort ; rdfs:label "Washing machine supply inlet"@en ;
-    wf:accepts wf:Effluent .
+    wf:accepts wf:Greywater, wf:ReclaimedWater, wf:PotableWater .
 
 wf:house_greywaterFeed a wf:Stream ;
     rdfs:label "Greywater feed to the washing machine"@en ;
-    wf:hasMedium wf:Effluent ;
+    wf:hasMedium wf:Greywater ;
     wf:hasSourcePort wf:house_greywaterSupply_out ;
     wf:hasTargetPort wf:house_washingMachine_in ;
     wf:supplyRank 1 .
 
 wf:house_reclaimedFeed a wf:Stream ;
     rdfs:label "Reclaimed water feed to the washing machine"@en ;
-    wf:hasMedium wf:Effluent ;
+    wf:hasMedium wf:ReclaimedWater ;
     wf:hasSourcePort wf:house_reclaimedSupply_out ;
     wf:hasTargetPort wf:house_washingMachine_in ;
     wf:supplyRank 2 .
 
 wf:house_potableFeed a wf:Stream ;
     rdfs:label "Potable water feed to the washing machine"@en ;
-    wf:hasMedium wf:Effluent ;
+    wf:hasMedium wf:PotableWater ;
     wf:hasSourcePort wf:house_potableSupply_out ;
     wf:hasTargetPort wf:house_washingMachine_in ;
     wf:supplyRank 3 .
+

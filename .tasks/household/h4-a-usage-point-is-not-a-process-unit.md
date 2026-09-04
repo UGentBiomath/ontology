@@ -3,7 +3,7 @@
 - **type:** `wayfinder:task`
 - **status:** open
 - **assignee:** _unclaimed_
-- **blocked by:** —
+- **blocked by:** [[h12-what-a-parameter-value-is-worth]], [[h15-where-the-household-numbers-come-from]]
 - **map:** [[map]]
 
 ## Question
@@ -34,3 +34,13 @@ Settled 2026-09-02:
   exists whether or not it is running; its schedule is a time series. `wf:mayBeSuppliedBy`
   (w36, `cq239`) already joins the two. The one thing to check is whether a *draw* needs a
   sign convention the graph states.
+
+**Widened 2026-09-03.** A usage point also carries **what it emits**: the drainage volume
+and the concentrations that come off that fixture, as family-default parameter values with
+the plausible range and citation [[h12-what-a-parameter-value-is-worth]] settles, and
+per-house instance overrides where a house is measured. This is the mirror image of
+[[h5-treatment-as-recovery-and-removal]] — a usage point puts constituents in, a treatment
+unit takes them out — and it is why the stream kinds stayed bare labels: greywater is
+greywater by where it came from, and the numbers that distinguish it from blackwater hang
+off the fixtures that produced it. [[h15-where-the-household-numbers-come-from]] supplies
+the values.

@@ -1,0 +1,14 @@
+# cq: "Is any stream kind left out of the roster the media are held apart in?"
+# expect: ask false
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+PREFIX owl: <http://www.w3.org/2002/07/owl#>
+PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+# A medium nobody declared distinct is one a reasoner may quietly identify with
+# another, and a functional wf:hasMedium then makes two streams one.
+ASK {
+  ?kind a wf:StreamKind .
+  FILTER NOT EXISTS {
+    [] a owl:AllDifferent ;
+       owl:distinctMembers/rdf:rest*/rdf:first ?kind .
+  }
+}

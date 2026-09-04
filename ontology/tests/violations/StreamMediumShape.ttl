@@ -1,0 +1,25 @@
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#> .
+
+## Negative fixture for wf:StreamMediumShape.
+##
+## A toilet's blackwater drain is wired to a greywater treatment inlet, which
+## accepts greywater only.
+
+wf:smed_toilet a wf:ProcessUnit ; rdfs:label "Violation fixture toilet"@en ;
+    wf:hasOutletPort wf:smed_toilet_out .
+wf:smed_greywaterTreatment a wf:ProcessUnit ;
+    rdfs:label "Violation fixture greywater treatment"@en ;
+    wf:hasInletPort wf:smed_greywaterTreatment_in .
+
+wf:smed_toilet_out a wf:OutletPort ; rdfs:label "Violation fixture toilet drain"@en ;
+    wf:accepts wf:Blackwater .
+wf:smed_greywaterTreatment_in a wf:InletPort ;
+    rdfs:label "Violation fixture greywater treatment inlet"@en ;
+    wf:accepts wf:Greywater .
+
+wf:smed_drain a wf:Stream ;
+    rdfs:label "Violation fixture toilet drain stream"@en ;
+    wf:hasMedium wf:Blackwater ;
+    wf:hasSourcePort wf:smed_toilet_out ;
+    wf:hasTargetPort wf:smed_greywaterTreatment_in .

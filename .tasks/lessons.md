@@ -176,3 +176,28 @@ Core keeps only what a volume, a diameter and a response time genuinely share �
 here, one relation from a quality to its magnitude. A generic property with
 domain "material entity" and range "quality" would have been an alias of
 `obo:BFO_0000196` carrying no constraint, which is code for nothing.
+
+## A "task" ticket that still names terms is a design ticket (2026-09-03)
+
+Took h3 on the household map, saw `wayfinder:task` and "Settled 2026-09-02" in the
+body, and built the whole thing AFK — five terms minted, defined, aligned, tested.
+JD: *"I don't like that you went ahead and coded instead of asking and grilling…
+you went ahead and steamrolled over all that."* What he would have said in the
+round I skipped: greywater and blackwater are also separable by the pollutant
+concentrations they carry, and those ranges are what permits and legislation are
+written against — a whole axis the labels I wrote have no room for.
+
+The map does license execution. It licenses building a design that is settled; it
+does not license settling one. The ticket's own leftovers list gave the game away —
+"the roster's exact membership and definitions" is the design, not the cleanup after
+it.
+
+**Rule:** before running a ticket AFK, read what it says is *left*, not what it says
+is settled. If anything left names a term, writes a definition, or decides what a
+term's content is, it is a grilling ticket wearing the wrong label. Re-type it and
+ask. The type on the ticket is a claim about the work; the leftovers list is the
+evidence, and the evidence wins.
+
+Corollary for the file this lands in: a draft built before the round is an artifact
+to react to, not an answer. Say so, leave it uncommitted, and open the round.
+

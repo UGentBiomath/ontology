@@ -40,6 +40,12 @@ in `CLAUDE.md` are non-negotiable on anything that lands in `ontology/`.
 that, on the same terms as `.tasks/wayfinder/`. The destination is a running simulation,
 not a specification of one.
 
+**Execution is licensed for a settled design, never for settling one.** A ticket may build
+without asking only when nothing is left to choose. Naming terms, writing their definitions,
+or deciding what a term's content is are choices, whatever the ticket is labelled — those
+are grilled with JD first, and a `wayfinder:task` whose remaining work contains one is
+mis-typed and gets re-typed rather than executed.
+
 **Design in domains, not concepts.** A ticket that lands a module designs the whole domain
 it names, rather than porting one concept at a time.
 
@@ -106,6 +112,50 @@ over that number is `.tasks/design-studies/`'s business.
   `extract.py` line. `cq259`/`cq261`/`cq264` mutation-verified, `validate.sh` green (the old
   red was another effort's, since fixed); 280 CQs, pipeline suite green.
 
+- [The reuse waters are stream kinds](h3-the-reuse-waters-are-stream-kinds.md) — five new
+  `wf:StreamKind` individuals — potable, reclaimed, greywater, blackwater, rainwater — added to
+  `domain/treatment.ttl` and the `owl:AllDifferent` extended to thirteen. **A medium is a bare
+  label fixed by origin.** The grilling put the alternative properly on trial: greywater and
+  blackwater *are* separable by the concentrations they carry, and those ranges are what permits
+  and legislation are written against. Defining a medium by a band was designed over two rounds
+  and then deleted, because the machinery already exists elsewhere — a family-default parameter
+  value *is* the typical number and an instance override *is* this house — and because a
+  concentration is a property of the fixture that produced the water, not of the label. **Numbers
+  live on units, never on media**: a usage point's model carries what it emits, a treatment unit's
+  what it removes, mirror images. Asking what greywater typically carries stays a seven-pattern
+  walk rather than a materialised shortcut, on the same grounds the axes were split in the first
+  place. One greywater, kitchen included. `wf:Influent` gave up its `skos:closeMatch` to ENVO's
+  sewage, whose definition — wastewater contaminated with faeces or urine — is blackwater exactly;
+  ENVO has no greywater, blackwater or reclaimed-water term at all, verified against label *and*
+  exact synonym. Four tickets came out of the round:
+  [[h12-what-a-parameter-value-is-worth]], [[h13-grades-jurisdictions-and-floors]],
+  [[h14-the-asset-register-and-the-process-side]],
+  [[h15-where-the-household-numbers-come-from]]; [[h4-a-usage-point-is-not-a-process-unit]] and
+  [[h5-treatment-as-recovery-and-removal]] widened rather than splitting. Three CQs
+  (`cq279`-`cq281`) and one negative fixture; `cq281` walks the `owl:AllDifferent` list by hand
+  because OWL-RL does not materialise `owl:differentFrom` from it, verified rather than assumed.
+  All three mutation-verified in one batched run — each mutation flipped exactly its own CQ and
+  `cq157`/`cq158`, which read the same ranked-supply example, stayed green. 281 CQs,
+  `test-cqs.sh` and `validate.sh` both green.
+
+  The process failure is on the record and in `.tasks/lessons.md`: this ticket was labelled
+  `task`, its leftovers named five terms and their definitions, and a first pass built them
+  without asking. The map's execution licence is now bounded in **Notes** — building without
+  asking requires that nothing is left to choose.
+
+- [Where the household numbers come from](h15-where-the-household-numbers-come-from.md) —
+  literature numbers for what each fixture emits and each unit type recovers/removes, at
+  [`research/h15-household-numbers.md`](research/h15-household-numbers.md), for
+  [[h4-a-usage-point-is-not-a-process-unit]] and [[h5-treatment-as-recovery-and-removal]] to
+  populate. Per-fixture concentration data barely exists in the literature — studies pool
+  fixtures into bathroom/kitchen/laundry buckets, and dishwasher water quality is almost
+  entirely unreported. Two disagreements reported as ranges rather than averaged: blackwater
+  TN/TP differ 5-8x between a Jakarta study and Western treatment literature, and MBR
+  phosphorus removal is 19-40% by review but 84.6% in one laundry-specific study. A tier of
+  numbers is flagged lower-confidence (paywall-blocked primary-source checks) and should be
+  verified before landing as a load-bearing default under
+  [[h12-what-a-parameter-value-is-worth]].
+
 ## Not yet specified
 
 - **The rainwater supply side.** Roof capture as a forcing — area, capture coefficient, a
@@ -117,9 +167,6 @@ over that number is `.tasks/design-studies/`'s business.
 - **The electrical supply side.** `household_energy_timeseries.ttl` on `main` carries a
   grid, a 3 kWp rooftop PV array, an electrical panel and ports in a second commodity.
   A whole second flowsheet; nothing in the water side needs it first.
-- **`wf:RetentionBasin` next door.** `domain/sewer.ttl` already has a structure "that stores
-  wastewater and/or stormwater" on the asset-register side. Whether the process-side storage
-  vessel should relate to it, or stay a separate universe, is unexamined.
 - **Demo surface.** Inherited from `.tasks/wayfinder/`: notebook and/or interactive
   flowsheet. In scope, shape unknown.
 

@@ -3,7 +3,7 @@
 - **type:** `wayfinder:task`
 - **status:** open
 - **assignee:** _unclaimed_
-- **blocked by:** —
+- **blocked by:** [[h12-what-a-parameter-value-is-worth]], [[h15-where-the-household-numbers-come-from]]
 - **map:** [[map]]
 
 ## Question
@@ -24,3 +24,8 @@ and keeps the family roster closed.
 Open: one family generic over the component with a per-component removal coefficient, or one
 family per unit type. The coefficient shape is `wf:definedBy`'s widened range (w5), so a
 removal may be a bare literal or an expression.
+
+**Confirmed 2026-09-03.** The removal fractions are family-default parameter values with a
+plausible range and a citation, the shape [[h12-what-a-parameter-value-is-worth]] settles,
+and the mirror image of what [[h4-a-usage-point-is-not-a-process-unit]] adds on the
+emission side. [[h15-where-the-household-numbers-come-from]] supplies the values.

@@ -372,64 +372,65 @@ wf:hasSurfaceArea a owl:ObjectProperty, owl:FunctionalProperty ;
     obo:IAO_0000115 "Has surface area relates a process unit to the quality that is the area of its liquid surface in plan."@en .
 
 ## ─────────────────────────────────────────────────────────────────────────
-## Ports — where a unit connects. Fiat parts of the vessel: the nozzle has no
+## Ports — where a system connects. Fiat parts of the vessel: the nozzle has no
 ## bona fide boundary of its own, it is the piece of the tank wall we agree to
-## call the inlet.
+## call the inlet. A treatment unit and a shower connect the same way, so these
+## are written about wf:System rather than about wf:ProcessUnit.
 ## ─────────────────────────────────────────────────────────────────────────
 
 wf:Port
     a owl:Class ;
     rdfs:subClassOf obo:BFO_0000024 ;                      # fiat object part
     rdfs:subClassOf [ a owl:Restriction ; owl:onProperty wf:partOf ;
-        owl:someValuesFrom wf:ProcessUnit ] ;
+        owl:someValuesFrom wf:System ] ;
     rdfs:label "Port"@en ;
-    obo:IAO_0000115 "A port is a fiat object part of a process unit at which a stream enters or leaves it."@en ;
+    obo:IAO_0000115 "A port is a fiat object part of a system at which a stream enters or leaves it."@en ;
     rdfs:comment "The physical connection. Its model-side counterpart is wf:ModelPort (core/model.ttl); wf:portModeledBy links the two, and the correspondence is not one-to-one — a lumped unit model may expose one port for two physical nozzles."@en .
 
 wf:InletPort a owl:Class ; rdfs:subClassOf wf:Port ;
     owl:disjointWith wf:OutletPort ;
     rdfs:label "Inlet port"@en ;
-    obo:IAO_0000115 "An inlet port is a port at which a stream enters a process unit."@en .
+    obo:IAO_0000115 "An inlet port is a port at which a stream enters a system."@en .
 
 wf:OutletPort a owl:Class ; rdfs:subClassOf wf:Port ;
     rdfs:label "Outlet port"@en ;
-    obo:IAO_0000115 "An outlet port is a port at which a stream leaves a process unit."@en .
+    obo:IAO_0000115 "An outlet port is a port at which a stream leaves a system."@en .
 
-## The unit↔port properties are subproperties of wf:hasPart/wf:partOf AND, in the flow
+## The system↔port properties are subproperties of wf:hasPart/wf:partOf AND, in the flow
 ## direction, of wf:conveysTo (core/system.ttl). That second membership is the
-## whole trick: it seeds the transitive closure, so unit → outlet → stream →
-## inlet → unit chains into "everything downstream", across module boundaries
+## whole trick: it seeds the transitive closure, so system → outlet → stream →
+## inlet → system chains into "everything downstream", across module boundaries
 ## and out into the sewer. Non-simple as a result — no cardinality on these.
 
 wf:hasPort a owl:ObjectProperty ;
     rdfs:subPropertyOf wf:hasPart ;                   # has part
     owl:inverseOf wf:isPortOf ;
-    rdfs:domain wf:ProcessUnit ; rdfs:range wf:Port ;
+    rdfs:domain wf:System ; rdfs:range wf:Port ;
     rdfs:label "has port"@en ;
-    rdfs:comment "Relates a process unit to one of its ports."@en .
+    rdfs:comment "Relates a system to one of its ports."@en .
 wf:isPortOf a owl:ObjectProperty ;
     rdfs:subPropertyOf wf:partOf ;                   # part of
-    rdfs:domain wf:Port ; rdfs:range wf:ProcessUnit ;
+    rdfs:domain wf:Port ; rdfs:range wf:System ;
     rdfs:label "is port of"@en .
 
 wf:hasInletPort a owl:ObjectProperty ;
     rdfs:subPropertyOf wf:hasPort ;
     owl:inverseOf wf:isInletPortOf ;
-    rdfs:domain wf:ProcessUnit ; rdfs:range wf:InletPort ;
+    rdfs:domain wf:System ; rdfs:range wf:InletPort ;
     rdfs:label "has inlet port"@en .
 wf:isInletPortOf a owl:ObjectProperty ;
-    rdfs:subPropertyOf wf:isPortOf, wf:conveysTo ;         # flow enters the unit here
-    rdfs:domain wf:InletPort ; rdfs:range wf:ProcessUnit ;
+    rdfs:subPropertyOf wf:isPortOf, wf:conveysTo ;         # flow enters the system here
+    rdfs:domain wf:InletPort ; rdfs:range wf:System ;
     rdfs:label "is inlet port of"@en .
 
 wf:hasOutletPort a owl:ObjectProperty ;
-    rdfs:subPropertyOf wf:hasPort, wf:conveysTo ;          # flow leaves the unit here
+    rdfs:subPropertyOf wf:hasPort, wf:conveysTo ;          # flow leaves the system here
     owl:inverseOf wf:isOutletPortOf ;
-    rdfs:domain wf:ProcessUnit ; rdfs:range wf:OutletPort ;
+    rdfs:domain wf:System ; rdfs:range wf:OutletPort ;
     rdfs:label "has outlet port"@en .
 wf:isOutletPortOf a owl:ObjectProperty ;
     rdfs:subPropertyOf wf:isPortOf ;
-    rdfs:domain wf:OutletPort ; rdfs:range wf:ProcessUnit ;
+    rdfs:domain wf:OutletPort ; rdfs:range wf:System ;
     rdfs:label "is outlet port of"@en .
 
 wf:accepts a owl:ObjectProperty ;
@@ -447,7 +448,7 @@ wf:Stream
     a owl:Class ;
     rdfs:subClassOf obo:BFO_0000040 ;                      # material entity
     rdfs:label "Stream"@en ;
-    obo:IAO_0000115 "A stream is a material entity — a portion of matter in motion — that leaves one process unit at an outlet port and enters another at an inlet port."@en ;
+    obo:IAO_0000115 "A stream is a material entity — a portion of matter in motion — that leaves one system at an outlet port and enters another at an inlet port."@en ;
     rdfs:comment "Bears wf:MeasurableQuantity qualities like any other material entity, and its flow rate is a process profile of the flowing rather than a quality of the water (core/process.ttl) — which is what lets a flowsheet's connection carry a composition and a flow rate rather than being a bare arrow."@en .
 
 wf:StreamKind
@@ -647,10 +648,10 @@ wf:statedOnScale
 
 wf:drawsDefaultsFrom
     a owl:ObjectProperty ;
-    rdfs:domain wf:ProcessUnit ;
+    rdfs:domain wf:System ;
     rdfs:range wf:FamilyDefaultSet ;
     rdfs:label "draws defaults from"@en ;
-    obo:IAO_0000115 "Draws defaults from relates a process unit to a family default set published for units of its kind."@en .
+    obo:IAO_0000115 "Draws defaults from relates a system to a family default set published for systems of its kind."@en .
 
 ## ─────────────────────────────────────────────────────────────────────────
 ## The separator: a feed divided into a treated stream and a reject

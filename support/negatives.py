@@ -95,6 +95,11 @@ def check(fixture: Path, base: Graph, shapes: Graph) -> tuple[bool, str]:
     _, report, _ = pyshacl.validate(
         g, shacl_graph=shapes, inference="none", advanced=True, inplace=True)
 
+    # pyshacl hands back the exception instead of a report graph when a shape
+    # is malformed, so no shape ran and no fixture can fire.
+    if not isinstance(report, Graph):
+        return False, "validation aborted before any shape ran"
+
     fired = fired_shapes(report)
     if want in fired:
         others = len(fired) - 1

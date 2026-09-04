@@ -41,7 +41,8 @@ from pathlib import Path
 import owlrl
 import pyshacl
 from pyshacl.graph_abstraction import DataGraph
-from rdflib import Graph
+from rdflib import RDF, Graph
+from rdflib.namespace import SH
 
 # ponytail: OWL-RL only. Real OWL-DL consistency/classification (unsatisfiable
 # classes, subsumption) needs a DL reasoner (owlready2 + HermiT/Pellet, Java).
@@ -137,14 +138,20 @@ def run_quality(graph: Graph) -> dict[str, list[str]]:
     return findings
 
 
-def build_report(shacl_ok: bool, shacl_text: str, cqs: list[dict],
-                 quality: dict, n_triples: int, n_derived: int = 0) -> str:
+def build_report(shacl_ok: bool, shacl_ran: bool, shacl_text: str,
+                 cqs: list[dict], quality: dict, n_triples: int,
+                 n_derived: int = 0, n_shapes: int | None = None) -> str:
     L = ["# Ontology Audit\n"]
     passed = sum(c["ok"] for c in cqs)
     L.append(f"- Triples (post-inference): **{n_triples}**")
     # Reported because a rule that derives nothing looks exactly like success.
     L.append(f"- Triples derived by SHACL rules: **{n_derived}**")
-    L.append(f"- SHACL conformance: **{'PASS' if shacl_ok else 'FAIL'}**")
+    if n_shapes is not None:
+        L.append(f"- Node shapes loaded: **{n_shapes}**")
+    # A run that aborted checked nothing, which is not the same as a run that
+    # checked everything and found violations.
+    status = "PASS" if shacl_ok else ("FAIL" if shacl_ran else "DID NOT RUN")
+    L.append(f"- SHACL conformance: **{status}**")
     L.append(f"- Competency questions: **{passed}/{len(cqs)} passed**")
     L.append(f"- Quality smells: **{sum(len(v) for v in quality.values())}**\n")
 
@@ -154,7 +161,12 @@ def build_report(shacl_ok: bool, shacl_text: str, cqs: list[dict],
         L.append(f"- {mark} `{c['file']}` — {c['q']}  \n  _{c['detail']}_")
 
     L.append("\n## SHACL Validation\n")
-    L.append("Conforms.\n" if shacl_ok else f"```\n{shacl_text.strip()}\n```\n")
+    if shacl_ok:
+        L.append("Conforms.\n")
+    else:
+        if not shacl_ran:
+            L.append("No shape was checked — nothing below was validated.\n")
+        L.append(f"```\n{shacl_text.strip()}\n```\n")
 
     L.append("## Quality Smells\n")
     if not quality:
@@ -178,10 +190,11 @@ def audit(ontology, data, shapes, queries, infer, out) -> bool:
     # 1. load + reason
     g = load_graph(graphs, infer)
 
-    shacl_ok, shacl_text, n_derived = True, "", 0
+    shacl_ok, shacl_ran, shacl_text, n_derived, n_shapes = True, True, "", 0, None
     if shapes:
         # shapes may be several files (one per module); merge them into one graph
         sg = load_graph(_as_list(shapes), infer=False)
+        n_shapes = len(set(sg.subjects(RDF.type, SH.NodeShape)))
 
         # 2. derive — sh:rule, in place. RuleExpandRunner is pyshacl's rules-only
         # entry point; the alternative (validate(advanced=True)) applies the same
@@ -195,13 +208,26 @@ def audit(ontology, data, shapes, queries, infer, out) -> bool:
 
         # 3. validate — against the post-derivation graph, which is the graph the
         # competency questions below are about to read.
-        shacl_ok, _, shacl_text = pyshacl.validate(
+        shacl_ok, shacl_report, shacl_text = pyshacl.validate(
             g, shacl_graph=sg, inference="none", advanced=True, inplace=True)
+
+        # pyshacl swallows a malformed shape — an unsupported SPARQL clause, a
+        # broken constraint — and returns the exception in place of a report
+        # graph, having stopped before the first shape ran. Every other shape
+        # then silently stops being checked, so this is a harness failure in its
+        # own right rather than a conformance result.
+        shacl_ran = isinstance(shacl_report, Graph)
+        if not shacl_ran:
+            shacl_ok = False
+        elif not n_shapes:
+            shacl_ok = shacl_ran = False
+            shacl_text = "The shapes graph declares no node shape."
 
     # 4. answer
     cqs = run_cqs(g, queries) if queries else []
     quality = run_quality(g)
-    report = build_report(shacl_ok, shacl_text, cqs, quality, len(g), n_derived)
+    report = build_report(shacl_ok, shacl_ran, shacl_text, cqs, quality,
+                          len(g), n_derived, n_shapes)
 
     if out:
         Path(out).write_text(report)

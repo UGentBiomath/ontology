@@ -156,6 +156,34 @@ over that number is `.tasks/design-studies/`'s business.
   verified before landing as a load-bearing default under
   [[h12-what-a-parameter-value-is-worth]].
 
+- [What a parameter value is worth, and where it came from](h12-what-a-parameter-value-is-worth.md)
+  — `wf:plausibleLow`/`wf:plausibleHigh` on the value node and `wf:holdsUnder` on the set, in
+  `core/model.ttl`. **A spread is variation in the world, not confidence in a number** — the
+  h15 findings had real scatter, unverified compilations and source disagreements all wearing
+  one set of clothes, and only the first is what a spread claims; a number too poorly known to
+  bracket carries none, and verification stays a gate on landing rather than a grade to
+  publish, so no confidence vocabulary exists. Minted fresh rather than widening
+  `core/study.ttl`'s bounds, which are a sweep instruction a run generator reads. Both ends are
+  bare decimals sharing the node's own unit. `wf:holdsUnder` was forced by agreeing that
+  *selection* belongs to the consumer: two competing sets were distinguishable only by a
+  bibliographic string, which no agent can select on. Its range is open — a temperature, a
+  place, a collection method. `wf:asm1_defaults` now states what was true and unstated, that
+  its numbers are ASM1's at 15 °C, cited to the BSM1 manual they actually come from.
+  Provenance is `dc:source` as `domain/compliance.ttl` already does it, required on every
+  family default and satisfied by a citation on the value or on its set; the invented teaching
+  values in `examples/minimal-plant.ttl` say they were invented. **Disagreement is found, not
+  forbidden** — `build.py` ranks two disagreeing family defaults by nothing and takes the lower
+  by sort order, but the graph still publishes both, because that is the honest state until
+  somebody names what separates the sources; teaching a *run* to choose is noted on
+  [[h7-run-the-household]]. Three shapes, three negative fixtures, and a real bug caught by
+  them: `$this` inside a `UNION` in `sh:select` binds nothing, so one shape conformed on data
+  built to violate it and its sibling fired for the wrong reason — both split into separate
+  `sh:sparql` constraints, lesson recorded. Five CQs (`cq282`-`cq286`): the medium-to-values
+  walk returns both greywater claims with their sources, one hop from a single source returns
+  one number, the junction returns three sources and four claims rather than an average, and
+  `cq285` permanently forbids a stream kind carrying a number. 286 CQs and all six fixtures
+  green, `validate.sh` green.
+
 ## Not yet specified
 
 - **The rainwater supply side.** Roof capture as a forcing — area, capture coefficient, a

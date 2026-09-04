@@ -1,0 +1,16 @@
+# cq: "One hop upstream of a single characterised source, what does the water carry and where did the number come from?"
+# expect: rows == 1
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+PREFIX dc: <http://purl.org/dc/terms/>
+# The other half of cq283. Where exactly one set characterises exactly one
+# upstream unit, propagation gives a real number with a real citation; it is
+# only the junction that turns the answer into a set.
+SELECT ?value ?low ?high ?source WHERE {
+  ?stream wf:hasMedium wf:ReclaimedWater ; wf:hasSourcePort ?port .
+  ?port wf:isOutletPortOf ?unit .
+  ?unit wf:isModeledBy ?model .
+  ?model wf:conformsTo ?family .
+  ?set a wf:FamilyDefaultSet ; wf:parameterSetFor ?family ; wf:hasParameterValue ?node .
+  ?node wf:numericValue ?value ; wf:plausibleLow ?low ; wf:plausibleHigh ?high .
+  ?set dc:source ?source .
+}

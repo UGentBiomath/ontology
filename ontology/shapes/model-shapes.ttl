@@ -158,7 +158,8 @@ wf:VariableMappingKindShape
 wf: a owl:Ontology ;
     sh:declare [ sh:prefix "wf" ;  sh:namespace "https://ugentbiomath.github.io/WaterFRAME/ontology#"^^xsd:anyURI ] ;
     sh:declare [ sh:prefix "obo" ; sh:namespace "http://purl.obolibrary.org/obo/"^^xsd:anyURI ] ;
-    sh:declare [ sh:prefix "qudt" ; sh:namespace "http://qudt.org/schema/qudt/"^^xsd:anyURI ] .
+    sh:declare [ sh:prefix "qudt" ; sh:namespace "http://qudt.org/schema/qudt/"^^xsd:anyURI ] ;
+    sh:declare [ sh:prefix "dc" ;   sh:namespace "http://purl.org/dc/terms/"^^xsd:anyURI ] .
 
 ## The feed volume is interior. A model whose inflow enters its first or last
 ## control volume has no before-feed or after-feed region to declare a balance
@@ -308,6 +309,81 @@ wf:ComponentCoordinateShape
               ?kind wf:qualifiedBySubstance ?qualification .
               ?qualification wf:substanceExponent ?exponent .
               FILTER (?exponent != 0)
+            }
+        """ ;
+    ] .
+
+## ---------------------------------------------------------------------------
+## 8. What a published number owes its reader.
+##
+## A family default is the typical value for a kind of unit. Three things make
+## that claim checkable: the spread around it belongs to a kind and so is only
+## ever published by the family tier; its two ends bracket the value they are
+## the spread of; and the number says where it came from, including where the
+## answer is that somebody invented it for an example. A set drawn from one
+## publication cites it once; a value drawn from another carries its own.
+## ---------------------------------------------------------------------------
+
+wf:SpreadLocalityShape
+    a sh:NodeShape ;
+    sh:targetSubjectsOf wf:plausibleLow ;
+    sh:targetSubjectsOf wf:plausibleHigh ;
+    rdfs:label "Spread locality shape"@en ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "Value {$this} carries a plausible spread but is not supplied by a family default set. A spread says how instances of a kind vary; the instance and run tiers name one particular thing, which has no spread." ;
+        sh:prefixes wf: ;
+        sh:select """
+            SELECT $this WHERE {
+              $this wf:numericValue ?value .
+              FILTER NOT EXISTS {
+                ?set a wf:FamilyDefaultSet ; wf:hasParameterValue $this .
+              }
+            }
+        """ ;
+    ] .
+
+wf:SpreadBracketsValueShape
+    a sh:NodeShape ;
+    sh:targetSubjectsOf wf:plausibleLow ;
+    sh:targetSubjectsOf wf:plausibleHigh ;
+    rdfs:label "Spread brackets value shape"@en ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "Value {$this} states a number below the low end of its own spread. The typical value lies between the plausible low and the plausible high." ;
+        sh:prefixes wf: ;
+        sh:select """
+            SELECT $this WHERE {
+              $this wf:numericValue ?value ; wf:plausibleLow ?low .
+              FILTER (?low > ?value)
+            }
+        """ ;
+    ] ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "Value {$this} states a number above the high end of its own spread. The typical value lies between the plausible low and the plausible high." ;
+        sh:prefixes wf: ;
+        sh:select """
+            SELECT $this WHERE {
+              $this wf:numericValue ?value ; wf:plausibleHigh ?high .
+              FILTER (?high < ?value)
+            }
+        """ ;
+    ] .
+
+wf:FamilyDefaultSourceShape
+    a sh:NodeShape ;
+    sh:targetClass wf:FamilyDefaultSet ;
+    rdfs:label "Family default source shape"@en ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "Value {?value} is published as a family default but names no source, and neither does the set supplying it. Every published default states where its number came from — a resolvable identifier, a bibliographic string, or a plain statement that it was invented for an example." ;
+        sh:prefixes wf: ;
+        sh:select """
+            SELECT $this ?value WHERE {
+              $this wf:hasParameterValue ?value .
+              FILTER NOT EXISTS { ?value dc:source ?valueSource }
+              FILTER NOT EXISTS { $this dc:source ?setSource }
             }
         """ ;
     ] .

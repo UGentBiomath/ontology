@@ -201,3 +201,22 @@ evidence, and the evidence wins.
 Corollary for the file this lands in: a draft built before the round is an artifact
 to react to, not an answer. Say so, leave it uncommitted, and open the round.
 
+## A SHACL constraint's `$this` does not reach inside a UNION (2026-09-03)
+
+h12's spread shapes were written with `{ ... } UNION { ... }` inside `sh:select`.
+Both passed the main audit and one silently failed its negative fixture: pyshacl
+binds `$this` through rdflib's `initBindings`, and rdflib does not propagate an
+initial binding into UNION branches. The branch matches nothing, the constraint
+returns no rows, and the shape conforms on data it was written to reject. The
+sibling shape *did* fire — for the wrong reason, because its UNION bound loose
+variables from anywhere in the graph while the real test sat in an outer
+`FILTER NOT EXISTS`.
+
+**Rule:** never put `$this` inside a UNION in `sh:select`. Split the disjunction
+into two `sh:sparql` constraints on the same node shape — the report then still
+names that shape, which `sh:property` with a blank-node property shape does not,
+and `support/negatives.py` matches on the named shape.
+
+Corollary: a shape with no negative fixture is an untested shape. The main audit
+proves only that committed data conforms, which a constraint matching nothing
+also achieves.

@@ -706,6 +706,45 @@ wf:forCellOrdinal
     obo:IAO_0000115 "For cell ordinal is the position, in a model's control-volume numbering, of the one volume a value node or a symbol binding is for."@en ;
     rdfs:comment "Which end ordinal 1 sits at is wf:hasCellOrdering's answer, so the same integer means the same volume to everyone reading the model. This is a coordinate on a number and not a description of a volume: no control volume is named, and a model still carries a count and no cells."@en .
 
+## A family default publishes the typical value for a kind of unit; the two ends
+## below say how much real instances of that kind vary around it. The spread is
+## variation in the world, not confidence in the number — a value nobody knows
+## well enough to bracket carries no bracket, and one nobody trusts well enough
+## to publish is not a default. Both ends are bare magnitudes in the unit the
+## node's wf:hasUnit already names, so a range cannot be stated in a unit its
+## own value is not.
+
+wf:plausibleLow
+    a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:domain qudt:QuantityValue ;
+    rdfs:range xsd:decimal ;
+    rdfs:label "plausible low"@en ;
+    obo:IAO_0000115 "Plausible low relates a quantity value to the smallest magnitude instances of the kind it is a typical value for are expected to take."@en .
+
+wf:plausibleHigh
+    a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:domain qudt:QuantityValue ;
+    rdfs:range xsd:decimal ;
+    rdfs:label "plausible high"@en ;
+    obo:IAO_0000115 "Plausible high relates a quantity value to the largest magnitude instances of the kind it is a typical value for are expected to take."@en .
+
+## Where a family default's numbers came from rides dc:source on the value node,
+## a DOI or other resolvable identifier where one exists and a bibliographic
+## string where none does. Values invented for an example say so there in words.
+
+## One family can carry two default sets — ASM1 at 15 °C and at 20 °C, blackwater
+## as conventionally flushed and as vacuum-collected. What separates them is the
+## conditions each is published for, and the range is open because those
+## conditions are of no one kind: a temperature, a place, a collection method.
+## Choosing between two sets is choosing on this, and a set carrying none is one
+## nothing distinguishes.
+
+wf:holdsUnder
+    a owl:ObjectProperty ;
+    rdfs:domain wf:ParameterSet ;
+    rdfs:label "holds under"@en ;
+    obo:IAO_0000115 "Holds under relates a parameter set to something fixing the conditions its values are published for."@en .
+
 ## ---------------------------------------------------------------------------
 ## 8. Model variables
 ##

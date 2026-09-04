@@ -1,4 +1,5 @@
 @prefix obo:  <http://purl.obolibrary.org/obo/> .
+@prefix dc:   <http://purl.org/dc/terms/> .
 @prefix owl:  <http://www.w3.org/2002/07/owl#> .
 @prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
@@ -86,6 +87,8 @@ wf:tank1_nitrification wf:declaredBy wf:asm1_aerobicGrowthH .
 
 wf:asm1_defaults a wf:FamilyDefaultSet ;
     rdfs:label "ASM1 published defaults"@en ;
+    dc:source "Copp, J.B. (ed., 2002), The COST Simulation Benchmark: Description and Simulator Manual, Table 2 (ASM1 parameters at 15 degrees Celsius)." ;
+    wf:holdsUnder wf:asm1_defaults_temperature ;
     wf:parameterSetFor wf:ASM1 ;
     wf:hasParameterValue wf:asm1_default_mu_H, wf:asm1_default_K_S,
         wf:asm1_default_Y_H, wf:asm1_default_i_XB, wf:asm1_default_i_XP,
@@ -94,6 +97,12 @@ wf:asm1_defaults a wf:FamilyDefaultSet ;
         wf:asm1_default_K_NH, wf:asm1_default_K_OA, wf:asm1_default_b_A,
         wf:asm1_default_k_a, wf:asm1_default_k_h, wf:asm1_default_K_X,
         wf:asm1_default_eta_h, wf:asm1_default_K_OH .
+
+## These nineteen numbers are ASM1's parameters at 15 degrees Celsius, which is
+## the condition a consumer picks this set on rather than a warmer one's.
+wf:asm1_defaults_temperature a qudt:QuantityValue ;
+    rdfs:label "15 degrees Celsius"@en ;
+    wf:numericValue 15.0 ; wf:hasUnit unit:DEG_C .
 
 wf:asm1_default_mu_H a qudt:QuantityValue ;
     wf:forSymbol wf:ASM1_mu_H ; wf:numericValue 4.0 ; wf:hasUnit unit:PER-DAY .

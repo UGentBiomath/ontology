@@ -1,0 +1,24 @@
+@prefix qudt: <http://qudt.org/schema/qudt/> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#> .
+
+## Negative fixture for wf:SpreadLocalityShape.
+##
+## An instance-tier value claims a spread. The instance tier names one
+## particular tank, and one tank's volume does not vary across a population.
+
+wf:sloc_model a wf:MathematicalModel ;
+    rdfs:label "Violation fixture model"@en ;
+    wf:conformsTo wf:CSTR .
+
+wf:sloc_V_value a qudt:QuantityValue ;
+    wf:forSymbol wf:CSTR_V ;
+    wf:numericValue 1000.0 ;
+    wf:hasUnit wf:M3 ;
+    wf:plausibleLow 800.0 ;
+    wf:plausibleHigh 1200.0 .
+
+wf:sloc_instance_params a wf:InstanceParameterSet ;
+    rdfs:label "Violation fixture instance parameters"@en ;
+    wf:parameterSetFor wf:sloc_model ;
+    wf:hasParameterValue wf:sloc_V_value .

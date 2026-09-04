@@ -1,0 +1,18 @@
+# cq: "What does the greywater arriving at a fixture typically carry, how much does it vary, and who says so?"
+# expect: rows == 2
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+PREFIX dc: <http://purl.org/dc/terms/>
+# The walk the stream-kind decision left in place of a shortcut: a medium is a
+# bare label, so the numbers are reached through the units that produce it —
+# medium to stream, to the outlet port, to the unit, to its model, to the family,
+# to the family's defaults. Two rows because two sets serve the family and
+# disagree; the walk returns both rather than picking one.
+SELECT ?set ?value ?low ?high ?source WHERE {
+  ?stream wf:hasMedium wf:Greywater ; wf:hasSourcePort ?port .
+  ?port wf:isOutletPortOf ?unit .
+  ?unit wf:isModeledBy ?model .
+  ?model wf:conformsTo ?family .
+  ?set a wf:FamilyDefaultSet ; wf:parameterSetFor ?family ; wf:hasParameterValue ?node .
+  ?node wf:numericValue ?value ; wf:plausibleLow ?low ; wf:plausibleHigh ?high .
+  ?set dc:source ?source .
+}

@@ -19,3 +19,10 @@ alone determines the trajectory, and that the storage edges behave: no volume go
 no concentration goes undefined, and mass closes.
 
 How that is checked, and against what, is this ticket's first decision.
+
+**Added 2026-09-03 by [[h12-what-a-parameter-value-is-worth]].** A family can carry two
+default sets that disagree, and `build.py` ranks two equally narrow offers by nothing: it
+flags `wf:ambiguous` and returns the lower number by sort order. Nothing yet lets a run say
+which set it wants. `wf:holdsUnder` is what the graph offers to choose on — a temperature, a
+place, a collection method. If the household lands with one set per family this never bites;
+if it does not, the run tier needs the selection the configuration already gives run sets.

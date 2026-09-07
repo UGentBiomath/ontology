@@ -1,0 +1,18 @@
+# cq: "Is there a conservative that some join family fails to total?"
+# expect: ask false
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# The roster is uniform across the five join families, so a flowsheet reads the
+# same totals off a rationing splitter as off a mixer. The walk runs over
+# wf:Conservative rather than over a list, so the reaction conservatives reach
+# it only through the subclass axiom.
+ASK {
+  ?conservative a wf:Conservative .
+  VALUES ?family {
+    wf:FlowMixer wf:PriorityMixer wf:FlowSplitter
+    wf:DrawoffSplitter wf:RationingSplitter
+  }
+  FILTER NOT EXISTS {
+    ?family wf:declaresSymbol ?total .
+    ?total wf:aggregatesConservative ?conservative .
+  }
+}

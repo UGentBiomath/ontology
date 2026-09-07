@@ -1,0 +1,11 @@
+# cq: "Does any splitter declare a total over the composition of its inlet?"
+# expect: ask false
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# A splitter's inlet and both its branches are one number under three names.
+# The branches carry the roster because a branch is read by whatever it feeds;
+# a third copy on the inlet would be the same number a third time.
+ASK {
+  VALUES ?inlet { wf:SPL_C wf:DRW_C wf:RAT_C }
+  ?total wf:aggregatesOver ?inlet ;
+         wf:aggregatesConservative ?conservative .
+}

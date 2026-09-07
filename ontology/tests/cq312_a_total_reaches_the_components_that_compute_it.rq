@@ -1,0 +1,16 @@
+# cq: "Is the suspended-solids total of a mixer outlet computable from a component some biokinetic family carries?"
+# expect: ask true
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# A total is a sum over the composition matrix, so it compiles to terms only
+# where a transported component carries a composition coefficient for the
+# conservative being totalled. The components are the substance-qualified
+# states of the biokinetic families, whichever plant binds them.
+ASK {
+  ?mixer wf:conformsTo wf:FlowMixer .
+  wf:FlowMixer wf:declaresSymbol ?total .
+  ?total wf:aggregatesOver wf:MIX_C_out ;
+         wf:aggregatesConservative wf:TSS .
+  ?family wf:declaresSymbol ?component .
+  ?component wf:hasCompositionCoefficient ?coefficient .
+  ?coefficient wf:forConservative wf:TSS .
+}

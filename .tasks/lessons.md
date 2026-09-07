@@ -332,3 +332,20 @@ tool once and check the pattern against its real text. A parser that finds
 nothing is indistinguishable from a run that found nothing wrong, so make the
 harness fail loudly when a match count is zero rather than reporting the empty
 result. Same family as the two above: a check that never ran reads as a pass.
+
+## A pinned submodule is not the checkout you are editing (2026-09-07)
+
+`WaterFRAME/tests/conftest.py` defaults its ontology root to `WaterFRAME/ontology`,
+which is a git submodule pinned 29 commits behind `newstart`. Every run of the
+pipeline suite in this session read that pin rather than the checkout being edited.
+The first run failed one test and I read the failure as caused by my own change; it
+was the pinned ontology disagreeing with a golden fixture generated from a newer one.
+Under the pin the suite reports `45 passed, 19 skipped` — the skips are the tank,
+priority and rationing tests, whose examples do not exist at that commit. Against the
+real checkout it is `67 passed`.
+
+**Rule:** run the pipeline suite as
+`WATERFRAME_ONTOLOGY=<the ontology checkout> uv run pytest tests`, and read the skip
+count before believing a green line — nineteen silent skips is what a wrong root looks
+like. When a test fails right after an edit, check what the test actually loaded before
+attributing the failure to the edit.

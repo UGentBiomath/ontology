@@ -3,7 +3,7 @@
 - **type:** `wayfinder:task`
 - **status:** open
 - **assignee:** _unclaimed_
-- **blocked by:** [[h1-storage-domain]], [[h3-the-reuse-waters-are-stream-kinds]], [[h4-a-usage-point-is-not-a-process-unit]], [[h5-treatment-as-recovery-and-removal]]
+- **blocked by:** [[h1-storage-domain]], [[h3-the-reuse-waters-are-stream-kinds]], [[h4-a-usage-point-is-not-a-process-unit]], [[h5-treatment-as-recovery-and-removal]], [[h24-the-priority-mixer-lands]]
 - **map:** [[map]]
 
 ## Question
@@ -22,3 +22,18 @@ usage points, overflowing to a sixth, so ranking, bounds and demand all bite at 
 Where the numbers come from is this ticket's problem.
 
 Energy is not here — [[h11-what-the-house-consumes]].
+
+**Settled 2026-09-04, ahead of the authoring.** Four calls made so the topology is not
+re-litigated when this ticket is taken:
+
+- **Seven usage points, not eight.** The general-cleaning draw folds into `wf:Sink`; the six
+  kinds in `domain/premise.ttl` cover the house with nothing minted.
+- **The potable tank is refilled by a delivery truck**, as a source unit inside the flowsheet
+  rather than a forcing at a cut. It is not a mains connection — the house has no utility
+  supply, and `rw_refill_count` counts tanker visits. Whether a truckload is a rate
+  (`max_refill_rate`) or a discrete delivery is the authoring's problem.
+- **Infiltration is terminal ports, no unit.** The blackwater drain and the purified-greywater
+  overflow each end at a port the flowsheet stops at, as `minimal-plant.ttl`'s effluent and
+  wastage do. Leaves the map's infiltration fog intact.
+- **The rainwater tank's inlet is where the run cuts the flowsheet**, leaving the roof-capture
+  question in the fog where the map put it.

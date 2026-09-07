@@ -116,10 +116,11 @@ wf:forcesModelVariable
 ## ---------------------------------------------------------------------------
 ## The join families
 ##
-## Three families, each binary: flow-weighted mixing is associative, so a
+## Four families, each binary: flow-weighted mixing is associative, so a
 ## three-way merge is two mixers in series and the result is exact rather than
-## approximate. Fixed arity is what keeps the balance one tree over a fixed
-## symbol roster.
+## approximate, and a preference among three supplies is two priority mixers
+## nested the same way. Fixed arity is what keeps the balance one tree over a
+## fixed symbol roster.
 ##
 ## Their symbols are generic in the transported component the way a reactor's
 ## are: a mixing rule is the same arithmetic whatever is being mixed, and which
@@ -348,6 +349,148 @@ wf:drw_inletSum a wf:Expression, wf:MassBalanceLaw ;
     rdfs:label "Q_a + Q_b"@en ;
     wf:hasOperator wf:Addition ;
     wf:operand wf:DRW_Q_a, wf:DRW_Q_b .
+
+## ---------------------------------------------------------------------------
+## The priority mixer: the demand is given, and which supply answers it is
+## decided by preference.
+##
+## The corner of the lattice the other three joins leave empty. A flow mixer
+## takes both inlets as given and derives the outlet; the two splitters divide
+## one stream. Here the outlet flow is asked for instead: the first-preferred
+## supply is asked for the whole demand, and the second for whatever the first
+## did not give.
+##
+## What the first gave is read back rather than assumed — Q_a is a parameter fed
+## by the stream from that supply, so a vessel at its floor answers with nothing
+## and the shortfall is measured. The outlet is what arrived and not what was
+## asked for: a junction that made up the difference would be a mass balance
+## that does not close.
+## ---------------------------------------------------------------------------
+
+wf:PriorityMixer a wf:ModelFamily ;
+    rdfs:label "Priority mixer"@en ;
+    obo:IAO_0000115 "Priority mixer is the model family that combines two supplies into one stream against a given demand, asking the first-preferred supply for the whole demand and the second for whatever the first did not give."@en .
+
+wf:PriorityMixer wf:declaresSymbol
+    wf:PRI_Q_demand, wf:PRI_Q_a, wf:PRI_Q_b, wf:PRI_C_a, wf:PRI_C_b,
+    wf:PRI_Q_ask_b, wf:PRI_Q_out, wf:PRI_C_out .
+
+wf:PRI_Q_demand a wf:ParameterSymbol ;
+    rdfs:label "Q_demand"@en ;
+    obo:IAO_0000115 "Q_demand is the parameter symbol of the priority mixer family standing for the volumetric flow asked of a junction by whatever it supplies."@en ;
+    wf:hasUnit unit:M3-PER-DAY .
+
+wf:PRI_Q_a a wf:ParameterSymbol ;
+    rdfs:label "Q_a"@en ;
+    obo:IAO_0000115 "Q_a is the parameter symbol of the priority mixer family standing for the volumetric flow the first-preferred supply gives."@en ;
+    wf:hasUnit unit:M3-PER-DAY .
+
+wf:PRI_Q_b a wf:ParameterSymbol ;
+    rdfs:label "Q_b"@en ;
+    obo:IAO_0000115 "Q_b is the parameter symbol of the priority mixer family standing for the volumetric flow the second-preferred supply gives."@en ;
+    wf:hasUnit unit:M3-PER-DAY .
+
+wf:PRI_C_a a wf:ParameterSymbol ;
+    rdfs:label "C_a"@en ;
+    obo:IAO_0000115 "C_a is the parameter symbol of the priority mixer family standing for the concentration of the transported component in the stream from the first-preferred supply."@en ;
+    wf:hasUnit unit:GM-PER-M3 .
+
+wf:PRI_C_b a wf:ParameterSymbol ;
+    rdfs:label "C_b"@en ;
+    obo:IAO_0000115 "C_b is the parameter symbol of the priority mixer family standing for the concentration of the transported component in the stream from the second-preferred supply."@en ;
+    wf:hasUnit unit:GM-PER-M3 .
+
+## No Q_ask,a beside it: the first supply is asked for the whole demand, so what
+## reaches it is Q_demand itself.
+wf:PRI_Q_ask_b a wf:DerivedSymbol ;
+    rdfs:label "Q_ask,b"@en ;
+    obo:IAO_0000115 "Q_ask,b is the derived symbol of the priority mixer family standing for the volumetric flow asked of the second-preferred supply, which is the part of the demand the first did not meet."@en ;
+    wf:hasUnit unit:M3-PER-DAY ;
+    wf:definedBy wf:pri_shortfall .
+
+wf:PRI_Q_out a wf:DerivedSymbol ;
+    rdfs:label "Q_out"@en ;
+    obo:IAO_0000115 "Q_out is the derived symbol of the priority mixer family standing for the volumetric flow of the combined stream leaving a junction."@en ;
+    wf:hasUnit unit:M3-PER-DAY ;
+    wf:definedBy wf:pri_flowSum .
+
+wf:PRI_C_out a wf:DerivedSymbol ;
+    rdfs:label "C_out"@en ;
+    obo:IAO_0000115 "C_out is the derived symbol of the priority mixer family standing for the concentration of the transported component in the combined stream leaving a junction."@en ;
+    wf:hasUnit unit:GM-PER-M3 ;
+    wf:definedBy wf:pri_guardedMean .
+
+## Q_ask,b = max(Q_demand - Q_a, 0)
+##
+## The maximum is what keeps a supply that over-delivers from being asked for a
+## negative flow, which downstream would fill a vessel through its own drain.
+wf:pri_shortfall a wf:Expression ;
+    rdfs:label "max(Q_demand - Q_a, 0)"@en ;
+    wf:hasOperator wf:Maximum ;
+    wf:operand wf:pri_unmetDemand, wf:pri_zeroFlow .
+
+wf:pri_unmetDemand a wf:Expression ;
+    rdfs:label "Q_demand - Q_a"@en ;
+    wf:hasOperator wf:Subtraction ;
+    wf:leftOperand wf:PRI_Q_demand ;
+    wf:rightOperand wf:PRI_Q_a .
+
+## Q_out = Q_a + Q_b
+wf:pri_flowSum a wf:Expression, wf:MassBalanceLaw ;
+    rdfs:label "Q_a + Q_b"@en ;
+    wf:hasOperator wf:Addition ;
+    wf:operand wf:PRI_Q_a, wf:PRI_Q_b .
+
+## C_out = (Q_a C_a + Q_b C_b) / (Q_a + Q_b), guarded exactly as
+## wf:mix_guardedMean is: both flows are never negative, so their sum is zero
+## only when both are, and the test is exact rather than a tolerance. A junction
+## whose demand is zero, or both of whose supplies are dry, takes that branch.
+wf:pri_guardedMean a wf:Expression ;
+    rdfs:label "if Q_out > 0 then (Q_a C_a + Q_b C_b) / (Q_a + Q_b) else C_a"@en ;
+    wf:hasOperator wf:Conditional ;
+    wf:condition wf:pri_flowPresent ;
+    wf:leftOperand wf:pri_flowWeightedMean ;
+    wf:rightOperand wf:PRI_C_a .
+
+wf:pri_flowPresent a wf:BooleanExpression ;
+    rdfs:label "Q_out > 0"@en ;
+    wf:hasOperator wf:GreaterThan ;
+    wf:leftOperand wf:PRI_Q_out ;
+    wf:rightOperand wf:pri_zeroFlow .
+
+wf:pri_flowWeightedMean a wf:Expression, wf:MassBalanceLaw ;
+    rdfs:label "(Q_a C_a + Q_b C_b) / (Q_a + Q_b)"@en ;
+    wf:hasOperator wf:Division ;
+    wf:leftOperand wf:pri_loadSum ;
+    wf:rightOperand wf:pri_flowSumDenominator .
+
+wf:pri_loadSum a wf:Expression ;
+    rdfs:label "Q_a C_a + Q_b C_b"@en ;
+    wf:hasOperator wf:Addition ;
+    wf:operand wf:pri_loadA, wf:pri_loadB .
+
+wf:pri_loadA a wf:Expression ;
+    rdfs:label "Q_a C_a"@en ;
+    wf:hasOperator wf:Multiplication ;
+    wf:operand wf:PRI_Q_a, wf:PRI_C_a .
+
+wf:pri_loadB a wf:Expression ;
+    rdfs:label "Q_b C_b"@en ;
+    wf:hasOperator wf:Multiplication ;
+    wf:operand wf:PRI_Q_b, wf:PRI_C_b .
+
+## Written out a second time rather than pointing at wf:pri_flowSum, as the flow
+## mixer's denominator is: an operand is a part of the tree it stands in.
+wf:pri_flowSumDenominator a wf:Expression ;
+    rdfs:label "Q_a + Q_b"@en ;
+    wf:hasOperator wf:Addition ;
+    wf:operand wf:PRI_Q_a, wf:PRI_Q_b .
+
+wf:pri_zeroFlow a qudt:QuantityValue ;
+    rdfs:label "0 m3/d"@en ;
+    wf:numericValue 0.0 ;
+    wf:hasUnit unit:M3-PER-DAY .
+
 
 ## ---------------------------------------------------------------------------
 ## Totals at a join

@@ -153,8 +153,8 @@ wf:writesVariable
     rdfs:domain wf:ModelVariable ;
     rdfs:range wf:ModelVariable ;
     rdfs:label "writes variable"@en ;
-    obo:IAO_0000115 "Writes variable relates a controller model's output variable to the parameter of another model it supplies the value of."@en ;
-    rdfs:comment "The target is a parameter, never a state: a state is what an integrator solves for, and a second source for it is not an over-specified equation but a contradiction. Checked in shapes/control-shapes.ttl."@en .
+    obo:IAO_0000115 "Writes variable relates the output variable of one model to the parameter of another model it supplies the value of."@en ;
+    rdfs:comment "A controller's output is one case and a demand-driven join's ask is another: a junction that asks a vessel for water supplies that vessel's outlet flow the same way a controller supplies a blower's transfer coefficient. The target is a parameter, never a state: a state is what an integrator solves for, and a second source for it is not an over-specified equation but a contradiction. Checked in shapes/control-shapes.ttl."@en .
 
 ## ─────────────────────────────────────────────────────────────────────────
 ## 4. When a controller acts
@@ -210,14 +210,19 @@ wf:initiallyHolds
 ## ─────────────────────────────────────────────────────────────────────────
 ## 6. Which source is preferred
 ##
-## On the stream, because a preference among the supplies feeding one inlet is a
+## On the stream, because a preference among the supplies of one fixture is a
 ## fact about the plumbing and holds however the run is modelled — as a blend
 ## drawing what each source can give, or as a valve on one source at a time.
-## The selection is compiled from the ranks; nothing else states it, so the
-## ranks and the tree it becomes cannot disagree.
 ##
-## Meaningful only among the streams feeding one inlet port, where the ranks are
-## distinct; shapes/control-shapes.ttl checks that.
+## What acts on the preference is arithmetic in the graph: a wf:PriorityMixer
+## per choice, asking its first-preferred supply for the whole demand and its
+## second for the rest. The rank is the world-side statement those junctions are
+## wired to agree with.
+##
+## A rank orders the streams supplying one water usage point, however many
+## junctions stand between it and them. So two supplies of one fixture rank
+## against each other and supplies of different fixtures do not, and the ranks
+## of one fixture are distinct.
 ## ─────────────────────────────────────────────────────────────────────────
 
 wf:supplyRank
@@ -225,4 +230,4 @@ wf:supplyRank
     rdfs:domain wf:Stream ;
     rdfs:range xsd:positiveInteger ;
     rdfs:label "supply rank"@en ;
-    obo:IAO_0000115 "Supply rank states the order of preference in which a stream is drawn on among those feeding one inlet port, one being drawn first."@en .
+    obo:IAO_0000115 "Supply rank states the order of preference in which a stream is drawn on among those supplying one water usage point, one being drawn first."@en .

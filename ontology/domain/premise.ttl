@@ -35,7 +35,7 @@ wf:WaterUsagePoint
     rdfs:subClassOf wf:System ;
     rdfs:label "Water usage point"@en ;
     obo:IAO_0000115 "A water usage point is a system that draws water for a use in a building or on its grounds and drains what that use does not consume."@en ;
-    rdfs:comment "How much it draws and when is a forcing on the flow it is supplied with, not a quality of the fixture: a washing machine exists whether or not it is running."@en .
+    rdfs:comment "How much it asks for and when is a forcing on its demand, not a quality of the fixture: a washing machine exists whether or not it is running."@en .
 
 ## A fixture is none of the three things a flowsheet's other nodes are.
 [] a owl:AllDisjointClasses ; owl:members
@@ -112,11 +112,20 @@ wf:FixedCompositionSource a wf:ModelFamily ;
     obo:IAO_0000115 "Fixed-composition source is the model family that passes one stream through unchanged in flow and leaves each constituent at a concentration the device fixes, whatever the stream arrived carrying."@en .
 
 wf:FixedCompositionSource wf:declaresSymbol
-    wf:SRC_Q_in, wf:SRC_C_out, wf:SRC_Q_out .
+    wf:SRC_Q_demand, wf:SRC_Q_in, wf:SRC_C_out, wf:SRC_Q_out .
+
+## The demand and what answers it are two numbers, and they differ whenever the
+## supply cannot meet the ask — a vessel at its floor, a junction whose supplies
+## are all dry. Their difference is the house running short, and it is read off
+## a trajectory rather than carried as a symbol of its own.
+wf:SRC_Q_demand a wf:ParameterSymbol ;
+    rdfs:label "Q_demand"@en ;
+    obo:IAO_0000115 "Q_demand is the parameter symbol of the fixed-composition source family standing for the volumetric flow a device asks of whatever supplies it."@en ;
+    wf:hasUnit unit:M3-PER-DAY .
 
 wf:SRC_Q_in a wf:ParameterSymbol ;
     rdfs:label "Q_in"@en ;
-    obo:IAO_0000115 "Q_in is the parameter symbol of the fixed-composition source family standing for the volumetric flow of the stream a device draws."@en ;
+    obo:IAO_0000115 "Q_in is the parameter symbol of the fixed-composition source family standing for the volumetric flow of the stream a device is given."@en ;
     wf:hasUnit unit:M3-PER-DAY .
 
 ## A parameter and not a derived symbol: the claim this family makes is that the
@@ -126,7 +135,7 @@ wf:SRC_C_out a wf:ParameterSymbol ;
     obo:IAO_0000115 "C_out is the parameter symbol of the fixed-composition source family standing for the concentration of the transported component in the stream a device drains."@en ;
     wf:hasUnit unit:GM-PER-M3 .
 
-## What is drawn is what is drained. Stated by naming the symbol, as
+## What is given is what is drained. Stated by naming the symbol, as
 ## wf:RED_Q_out is: a definition that is one symbol needs no expression.
 wf:SRC_Q_out a wf:DerivedSymbol ;
     rdfs:label "Q_out"@en ;

@@ -66,7 +66,9 @@ wf:MixerModelArityShape
     sh:target [ a sh:SPARQLTarget ;
         sh:select """
             SELECT ?this WHERE {
-              ?this wf:conformsTo wf:FlowMixer .
+              { ?this wf:conformsTo wf:FlowMixer }
+              UNION
+              { ?this wf:conformsTo wf:PriorityMixer }
             }""" ] ;
     rdfs:label "Mixer model arity shape"@en ;
     sh:property [
@@ -74,7 +76,7 @@ wf:MixerModelArityShape
         sh:qualifiedValueShape [ sh:class wf:ModelInletPort ] ;
         sh:qualifiedMinCount 2 ;
         sh:qualifiedMaxCount 2 ;
-        sh:message "A flow mixer model takes exactly two model inlet ports; a three-way merge is two of them in series." ] .
+        sh:message "A mixer model takes exactly two model inlet ports; a three-way merge, and a preference among three supplies, is two of them in series." ] .
 
 wf:SplitterModelArityShape
     a sh:NodeShape ;

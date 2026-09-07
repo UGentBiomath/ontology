@@ -375,6 +375,35 @@ over that number is `.tasks/design-studies/`'s business.
   at all, so a set for one number would be arbitrary and a full one would be for a model no run
   compiles. No ontology file changed; 309 CQs green.
 
+- [Every join totals every conservative](h28-every-join-totals-every-conservative.md) —
+  **the roster is ten, not six.** `wf:Conservative` has six direct instances and four more
+  through `wf:ReactionConservative`, so the ticket's own motivation — the phosphorus
+  `models/removal-defaults.ttl` states its numbers against — was not among the six it named.
+  Every instance is in: no other reading draws a line the vocabulary can defend, and a total
+  nothing computes costs nothing once it is omitted rather than zeroed. Six new symbol stems,
+  each already the abbreviation its own unit uses or its own module's label — `BOD5`, `PU`,
+  `N_tot`, `P_tot`, `CHG`, and `COD_e` for the signed electron-equivalent balance, `COD_a`
+  being taken by `wf:OrganicCOD`, which is what a COD test returns. **Twelve slots, 120
+  totals, 107 new**: a mixer's two inlets and its outlet are three different waters, while a
+  splitter's inlet and branches are one number under three names, so the branches carry the
+  roster and the inlet does not. Emitted by a throwaway script and committed; the script was
+  not kept. `wf:PhosphorusConcentration` and `wf:GM-P-PER-M3` are the only new vocabulary the
+  wider roster forced. **The omission is explicit**: `build.py` left a total nothing maps
+  compiling to zero, and now leaves it out of the model, with `check.py` reporting one
+  `WARNING` per model rather than one per slot — the minimal plant compiles three `COD_e`
+  totals and omits twenty-seven. Four CQs (`cq310`-`cq313`), each mutation-verified in its own
+  run; `cq310` reaches the reaction conservatives only through the subclass axiom, and the
+  `cq313` mutation also fells `cq27`, interface continuity catching the same defect from the
+  other side. Two pipeline tests, `golden_extract.json` regenerated with additions only. 313
+  CQs, `validate.sh` green, `WaterFRAME/tests` 67 passed — **which needs
+  `WATERFRAME_ONTOLOGY` set**: the suite's default root is a submodule pinned 29 commits back,
+  under which it reports `45 passed, 19 skipped` and the tank, priority and rationing tests
+  never run. Lesson recorded. One ticket came out of it,
+  [[h30-a-unit-names-the-substance-it-measures]]: `wf:GM-COD-PER-M3` is qualified for `wf:COD`
+  and is the declared unit of every `wf:OrganicCOD` and `wf:BiodegradableCOD` total across
+  three modules, and nothing checks that a symbol's `wf:aggregatesConservative` agrees with
+  its unit's substance.
+
 ## Not yet specified
 
 - **The rainwater supply side.** Roof capture as a forcing — area, capture coefficient, a

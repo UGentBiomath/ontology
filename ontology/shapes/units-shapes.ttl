@@ -145,6 +145,43 @@ wf:ValueSymbolUnitAgreementShape
         """ ;
     ] .
 
+## ---------------------------------------------------------------------------
+## Symbol/substance agreement
+## ---------------------------------------------------------------------------
+##
+## A total's declared unit has to be read on the scale of the conservative it
+## totals. Dimension cannot say so: a COD concentration, a nitrogen
+## concentration and a TSS concentration are all mass per volume, so the two
+## unit-agreement shapes above accept any of them wherever another belongs.
+## Substance is the axis that separates them, and wf:statedOnScaleOf is what
+## makes the comparison right for the fractions that share a parent's scale —
+## organic COD and biodegradable COD on the COD scale, Kjeldahl nitrogen on the
+## nitrogen scale.
+##
+## An unbound scale is a violation too: every conservative names one, so a
+## conservative that names none is unfinished rather than self-scaled.
+
+wf:SymbolSubstanceAgreementShape
+    a sh:NodeShape ;
+    sh:targetSubjectsOf wf:aggregatesConservative ;
+    rdfs:label "Symbol substance agreement shape"@en ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "Symbol {$this} totals a conservative whose scale its declared unit does not measure — the unit names a different substance, or the conservative names no scale at all." ;
+        sh:prefixes <https://ugentbiomath.github.io/WaterFRAME/ontology/shapes/units-shapes.ttl> ;
+        sh:select """
+            SELECT $this WHERE {
+              $this wf:aggregatesConservative ?cons ; wf:hasUnit ?unit .
+              OPTIONAL { ?cons wf:statedOnScaleOf ?scale }
+              FILTER ( !BOUND(?scale) || NOT EXISTS {
+                ?unit qudt:hasQuantityKind ?kind .
+                ?kind wf:qualifiedBySubstance ?se .
+                ?se wf:forConservative ?scale ; wf:substanceExponent 1 .
+              } )
+            }
+        """ ;
+    ] .
+
 <https://ugentbiomath.github.io/WaterFRAME/ontology/shapes/units-shapes.ttl>
     a owl:Ontology ;
     sh:declare [ sh:prefix "wf" ;   sh:namespace "https://ugentbiomath.github.io/WaterFRAME/ontology#"^^xsd:anyURI ] ;

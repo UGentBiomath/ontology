@@ -1,0 +1,23 @@
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#> .
+
+## Negative fixture for wf:SymbolSubstanceAgreementShape.
+##
+## Two symbols the dimension checks accept. The first totals Kjeldahl nitrogen
+## and declares a unit that measures the COD scale; both are grams per cubic
+## metre, so only substance separates them. The second totals a conservative
+## that names no scale, which is the omission the shape reads as an error
+## rather than as a conservative that measures itself.
+
+wf:ssa_kjeldahl_symbol a wf:DerivedSymbol ;
+    rdfs:label "Violation fixture Kjeldahl total"@en ;
+    wf:hasUnit wf:GM-COD-PER-M3 ;
+    wf:aggregatesConservative wf:KjeldahlNitrogen .
+
+wf:ssa_unscaled_conservative a wf:Conservative ;
+    rdfs:label "Violation fixture unscaled conservative"@en .
+
+wf:ssa_unscaled_symbol a wf:DerivedSymbol ;
+    rdfs:label "Violation fixture unscaled total"@en ;
+    wf:hasUnit wf:GM-COD-PER-M3 ;
+    wf:aggregatesConservative wf:ssa_unscaled_conservative .

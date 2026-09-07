@@ -34,10 +34,11 @@ from __future__ import annotations
 
 import argparse
 import sys
+from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
-import owlrl
 import pyshacl
+import reason
 from pyshacl.graph_abstraction import DataGraph
 from rdflib import BNode, Graph, RDF, RDFS, URIRef
 from rdflib.namespace import SH
@@ -92,19 +93,17 @@ def fired_shapes(report: Graph, shapes: Graph) -> set:
     return out
 
 
-def check(fixture: Path, base: Graph, shapes: Graph) -> tuple[bool, str]:
+def check(args: tuple[Path, list[Path], list[Path]]) -> tuple[bool, str]:
+    """Run one fixture. Takes paths, not graphs, so it can run in a subprocess."""
+    fixture, ontology, shape_paths = args
     want = URIRef(WF + fixture.stem)
 
-    # ponytail: the base closure is re-reasoned per fixture — the fixture's own
+    # The closure covers the ontology *and* the fixture: the fixture's own
     # triples have to feed OWL-RL, or a shape targeting an entailed class can
-    # never fire. Batch or cache if fixture count makes this slow.
-    g = Graph()
-    for triple in base:
-        g.add(triple)
-    for prefix, ns in base.namespaces():
-        g.bind(prefix, ns)
-    g.parse(fixture, format="turtle")
-    owlrl.DeductiveClosure(owlrl.OWLRL_Semantics).expand(g)
+    # never fire. support.reason caches each of these under .cache/, so a
+    # fixture that has not changed is reloaded rather than re-derived.
+    g = reason.closure(list(ontology) + [fixture])
+    shapes = load(shape_paths)
 
     pyshacl.RuleExpandRunner(
         DataGraph.from_rdflib_graph(g), shacl_graph=shapes,
@@ -135,11 +134,13 @@ def main() -> int:
     ap.add_argument("--enforce-pairing", action="store_true")
     a = ap.parse_args()
 
-    base = load(a.ontology)
     shapes = load(a.shapes)
     fixtures = sorted(a.violations.glob("*.ttl"))
 
-    rows = [check(f, base, shapes) for f in fixtures]
+    # One fixture is one independent closure + validation, so they run as
+    # separate processes rather than one after another.
+    with ProcessPoolExecutor() as pool:
+        rows = list(pool.map(check, [(f, a.ontology, a.shapes) for f in fixtures]))
 
     covered = {URIRef(WF + f.stem) for f in fixtures}
     uncovered = sorted(constraint_bearing(shapes) - covered)

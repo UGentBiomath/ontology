@@ -308,6 +308,40 @@ over that number is `.tasks/design-studies/`'s business.
   [[h26-where-a-rank-sits-when-junctions-intervene]]; the rescoped *definition* stands. What
   grade a blend of two grades counts as went to [[h13-grades-jurisdictions-and-floors]].
 
+- [When one vessel serves several fixtures](h25-one-vessel-serves-several-fixtures.md) — **a
+  fifth join family**, `wf:RationingSplitter`: a short supply divided in proportion to the flows
+  asked of it, filling the last empty corner of the join lattice as the splitter dual of
+  `wf:PriorityMixer`. Nine symbols under `RAT_`, the share guarded exactly as
+  `wf:mix_guardedMean` is and the second branch a remainder so the two sum to the inlet exactly —
+  which is also why the remainder alone carries `wf:MassBalanceLaw`: nothing flows at `Q_ask`,
+  which is a control signal, not water. **Pro rata is associative over a binary chain**, because
+  the asks already sum upward the way `wf:DRW_Q_in` does, so each node knows the total ask below
+  it and a chain of binary nodes gives the exact n-way answer — [[h23-the-demand-the-floor-and-the-next-supply-down]]'s
+  worry does not apply to this rule, and the manifold stays set aside. Rank order lost because it
+  would need a world-side claim ordering *consumers*, which nothing in the vocabulary says and no
+  house does; a bare gate lost because it is the same arithmetic minus the general case.
+  `wf:DrawoffSplitter` keeps BSM1, where a settler cannot refuse the return and wastage pumps,
+  and stops being used in the house. **A vessel gains a maximum draw rate, because without one no
+  rationing rule is testable** — until now a tank gave everything or nothing, so every candidate
+  rule collapsed to the same step function and no trajectory could tell them apart;
+  `wf:TANK_Q_max` takes no family default, a cap being a fact about one outlet's works rather
+  than about vessels. Two shapes with negative fixtures: a rationing splitter's inlet must be fed
+  by the unit its `Q_ask` writes to, or pro rata hands each branch more than it asked; and a
+  drawoff whose ask-chain reaches a lower-bounded vessel is forbidden outright, the guard walking
+  `wf:writesVariable` rather than the stream graph, which exercises
+  [[h26-where-a-rank-sits-when-junctions-intervene]]'s acyclic-control-edge move at one family's
+  scale first. Building it is [[h27-the-rationing-splitter-lands]], and it needs no compiler
+  change.
+
+  The aggregate totals were found skinny in the direction of BSM1 — a mixer's outlet composition
+  carries none at all — and widening them went to
+  [[h28-every-join-totals-every-conservative]]: the full `wf:Conservative` roster uniform across
+  all five families, totals wherever the number is distinct, and an aggregate that compiles to no
+  terms omitted rather than reading zero. One claim made during the grilling and withdrawn:
+  `build.py:_aggregate_terms` does return an empty sum when nothing maps the conservative, but
+  the BSM1 plant builds 75 aggregates with none of them empty. The silent zero is insurance
+  against the wide roster, not a live bug.
+
 ## Not yet specified
 
 - **The rainwater supply side.** Roof capture as a forcing — area, capture coefficient, a

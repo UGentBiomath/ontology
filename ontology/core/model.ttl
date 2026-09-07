@@ -883,6 +883,38 @@ wf:BiodegradableCOD a wf:Conservative ; rdfs:label "Biodegradable COD"@en ;
 wf:PollutionUnit    a wf:Conservative ; rdfs:label "Pollution unit"@en ;
     rdfs:comment "The common scale an effluent quality index weighs solids, organics and nitrogen onto. A pollution unit is defined by the weights the index publishes and by nothing else."@en .
 
+## The scale a conservative's amounts are stated on
+##
+## Two of the fractions above are read on the scale of the whole they come
+## from: a gram of organic COD or of biodegradable COD is a gram of COD, and a
+## gram of Kjeldahl nitrogen is a gram of nitrogen, so each shares its parent's
+## unit rather than taking one of its own. BOD5 is the case that shows the
+## relation is not simply "is a fraction of": it is a fraction of the organics
+## and a gram of it is not a gram of COD, so it states its own scale and carries
+## a ratio to convert.
+##
+## Every conservative names a scale, its own where it owns one, so that a check
+## over the relation reads a missing assertion as an error rather than as a
+## conservative that happens to own its scale.
+
+wf:statedOnScaleOf
+    a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:domain wf:Conservative ;
+    rdfs:range wf:Conservative ;
+    rdfs:label "stated on scale of"@en ;
+    obo:IAO_0000115 "Stated on scale of relates a conservative to the conservative whose measurement scale its amounts are stated on."@en .
+
+wf:COD              wf:statedOnScaleOf wf:COD .
+wf:TotalNitrogen    wf:statedOnScaleOf wf:TotalNitrogen .
+wf:TotalPhosphorus  wf:statedOnScaleOf wf:TotalPhosphorus .
+wf:Charge           wf:statedOnScaleOf wf:Charge .
+wf:TSS              wf:statedOnScaleOf wf:TSS .
+wf:BOD5             wf:statedOnScaleOf wf:BOD5 .
+wf:PollutionUnit    wf:statedOnScaleOf wf:PollutionUnit .
+wf:OrganicCOD       wf:statedOnScaleOf wf:COD .
+wf:BiodegradableCOD wf:statedOnScaleOf wf:COD .
+wf:KjeldahlNitrogen wf:statedOnScaleOf wf:TotalNitrogen .
+
 wf:CompositionCoefficient
     a owl:Class ;
     rdfs:subClassOf qudt:QuantityValue ;

@@ -342,6 +342,26 @@ over that number is `.tasks/design-studies/`'s business.
   the BSM1 plant builds 75 aggregates with none of them empty. The silent zero is insurance
   against the wide roster, not a live bug.
 
+- [The rationing splitter lands](h27-the-rationing-splitter-lands.md) — `wf:RationingSplitter` is
+  in `domain/flowsheet.ttl` with its nine `RAT_` symbols and eight aggregate totals, `wf:TANK_Q_max`
+  caps a vessel's outlet and `wf:tank_drawRule` reads `if V > V_min then min(Q_out, Q_max) else 0`,
+  and `ontology/examples/rationing.ttl` runs the whole thing through the pipeline
+  (`tests/test_rationing.py` in `WaterFRAME/`). One 6 m³/d tank, one rationing splitter, two
+  priority-mixer junctions with a mains each — two mains rather than one, because
+  `wf:SingleWriterShape` forbids two junctions writing one variable. **Pro rata is demonstrated
+  rather than asserted**: asks of 12 and 6 against a 6 m³/d cap are served 4 and 2, which is
+  `Q_max · ask / Σask` exactly, and each junction covers its own shortfall of 8 and 4 from the
+  mains; under the cap the asks are met whole with no mains flow, at zero demand the guard holds,
+  and at the floor the vessel gives nothing. No compiler change, as h25 predicted —
+  `RATIONING_PLANT` in `pipeline.py` is the only addition. Both shapes fire against their negative
+  fixtures, `wf:RationingSplitterSupplyShape` walking from the branch ask through `wf:writesVariable`
+  and back down the stream graph to the splitter's own inlet. Seven CQs (`cq303`-`cq309`), 309 green,
+  `validate.sh` green; `cq291` and `cq301` were rescoped rather than worked around, having counted
+  every fixture drain and every fallback ask in the graph. Two leftovers went to
+  [[h29-the-rationing-cqs-earn-their-keep]]: the seven CQs owe their mutation verification, and
+  `wf:TANK_Q_max` has nowhere to land in `tests/instances_storage.ttl`, which carries no parameter
+  values at all.
+
 ## Not yet specified
 
 - **The rainwater supply side.** Roof capture as a forcing — area, capture coefficient, a

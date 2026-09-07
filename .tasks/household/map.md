@@ -362,6 +362,19 @@ over that number is `.tasks/design-studies/`'s business.
   `wf:TANK_Q_max` has nowhere to land in `tests/instances_storage.ttl`, which carries no parameter
   values at all.
 
+- [The rationing CQs earn their keep](h29-the-rationing-cqs-earn-their-keep.md) — **all seven flip.**
+  Each of `cq303`-`cq309` was mutated at the axiom it asks about and run through the real gate: drop
+  `RAT_Q_ask_a` from the asked share, flip the guard to `<`, point `RAT_Q_a` at the unguarded
+  quotient, type the ask sum a mass balance, drop `TANK_Q_max` from the capped draw, cut the washer
+  junction's write, retype the splitter a drawoff. The batched harness had reported nothing because
+  it grepped for `PASS`/`FAIL`, which `audit.py` writes nowhere near a CQ. Two mutations say more
+  than their own CQ: the unguarded-share mutation fells `cq304` too, and the drawoff retyping also
+  trips `wf:DrawoffSplitterBoundedSupplyShape` and `wf:DrawoffSplitterSupplyShape`, the shape and
+  the CQ catching one defect from opposite sides. `wf:TANK_Q_max` stays out of
+  `tests/instances_storage.ttl`: that file answers `cq263` and binds no parameter of the tank family
+  at all, so a set for one number would be arbitrary and a full one would be for a model no run
+  compiles. No ontology file changed; 309 CQs green.
+
 ## Not yet specified
 
 - **The rainwater supply side.** Roof capture as a forcing — area, capture coefficient, a

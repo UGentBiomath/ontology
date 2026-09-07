@@ -318,3 +318,17 @@ whole thing execute — patch a timer around the unit, don't remove its siblings
 If the harness must disable, skip or stub anything to get its numbers, the
 numbers describe the harness. And check the harness's own error output before
 reading its results: a unit that crashed early looks exactly like a fast one.
+
+## An extraction that matches nothing reports nothing (2026-09-07)
+
+The batched harness meant to mutation-verify `cq303`-`cq309` pulled each CQ's
+verdict out of the audit report by grepping for `PASS` and `FAIL`. `audit.py`
+writes neither near a competency question — it writes a ✅ or ❌ bullet naming
+the query file. Every mutation ran, every extraction matched zero lines, and
+the harness printed a clean sheet. Seven unverified CQs looked verified.
+
+**Rule:** before trusting a harness that parses another tool's output, run the
+tool once and check the pattern against its real text. A parser that finds
+nothing is indistinguishable from a run that found nothing wrong, so make the
+harness fail loudly when a match count is zero rather than reporting the empty
+result. Same family as the two above: a check that never ran reads as a pass.

@@ -3,6 +3,11 @@
 #   validate.sh  — is the ontology logically sound?  (ROBOT + HermiT, OWL-DL)
 #   test-cqs.sh  — does it answer its competency questions? (OWL-RL + SPARQL)
 #
+# The four passes below are independent, so they run concurrently and their
+# reports are stitched back together in order. Materialised closures and the
+# SHACL verdict are cached under .cache/ (see support/reason.py), so a run that
+# changes only a competency question reuses both.
+#
 # Loads each module + its test ABox, materializes OWL-RL inferences, and runs
 # the *.rq competency questions in ontology/tests/ against their inline
 # `# expect:` assertions. Exits non-zero if any CQ fails — so it's a CI gate.
@@ -12,10 +17,10 @@
 set -euo pipefail
 
 R="$(cd "$(dirname "$0")" && pwd)"
+TMP="$(mktemp -d)"
+trap 'rm -rf "$TMP"' EXIT
 
-# pipefail (set above) keeps audit.py's exit status through the tee, so a failed
-# CQ still fails the gate while the report is both printed and saved.
-uv run "$R/support/audit.py" \
+{ uv run "$R/support/audit.py" \
   --ontology "$R/ontology/imports/bfo-core.ttl" \
              "$R/ontology/core/system.ttl" \
              "$R/ontology/core/units.ttl" \
@@ -92,7 +97,7 @@ uv run "$R/support/audit.py" \
              "$R/ontology/shapes/control-shapes.ttl" \
              "$R/ontology/shapes/process-shapes.ttl" \
              "$R/ontology/shapes/study-shapes.ttl" \
-  | tee "$R/ontology/tests/audit-report.md"
+  > "$TMP/1-audit.md"; } & p1=$!
 
 # Candidate flowsheets are loaded one world per invocation, never two at once:
 # they share the flat wf: namespace and are kept apart by document and prefix
@@ -103,7 +108,7 @@ uv run "$R/support/audit.py" \
 # Dimensional soundness is arithmetic over dimension and substance exponents,
 # not entailment and not a shape, so it runs as its own pass over the same
 # graph. The shapes above check the structure it depends on.
-uv run "$R/support/dimcheck.py" \
+{ uv run "$R/support/dimcheck.py" \
   "$R/ontology/core/units.ttl" \
   "$R/ontology/core/expression.ttl" \
   "$R/ontology/core/evaluation.ttl" \
@@ -125,12 +130,12 @@ uv run "$R/support/dimcheck.py" \
   "$R/ontology/examples/bsm1-benchmark.ttl" \
   "$R/ontology/domain/performance.ttl" \
   "$R/ontology/tests/instances_evaluation.ttl" \
-  | tee -a "$R/ontology/tests/audit-report.md"
+  > "$TMP/2-dimcheck.md"; } & p2=$!
 
 # Continuity is arithmetic over evaluated expressions — a cell is -1/Y_H, not a
 # number — so it is neither entailment nor a shape either. Same pass structure
 # as the dimensional check above.
-uv run "$R/support/continuity.py" \
+{ uv run "$R/support/continuity.py" \
   "$R/ontology/core/model.ttl" \
   "$R/ontology/core/reaction.ttl" \
   "$R/ontology/models/asm1.ttl" \
@@ -138,13 +143,13 @@ uv run "$R/support/continuity.py" \
   "$R/ontology/tests/instances_model.ttl" \
   "$R/ontology/examples/minimal-plant.ttl" \
   "$R/ontology/examples/bsm1-plant.ttl" \
-  | tee -a "$R/ontology/tests/audit-report.md"
+  > "$TMP/3-continuity.md"; } & p3=$!
 
 # Nothing above proves a shape still *rejects* what it claims to: the graph the
 # harness validates has to conform, so no committed ABox can trip one. This pass
 # runs the mirror image — one fixture per shape, built to violate it, checked to
 # see the shape fire. See support/negatives.py.
-uv run "$R/support/negatives.py" \
+{ uv run "$R/support/negatives.py" \
   --ontology "$R/ontology/imports/bfo-core.ttl" \
              "$R/ontology/core/system.ttl" \
              "$R/ontology/core/units.ttl" \
@@ -182,6 +187,13 @@ uv run "$R/support/negatives.py" \
              "$R/ontology/models/fixture-defaults.ttl" \
   --shapes   "$R/ontology/shapes/"*.ttl \
   --violations "$R/ontology/tests/violations/" \
-  | tee -a "$R/ontology/tests/audit-report.md"
+  > "$TMP/4-negatives.md"; } & p4=$!
+
+# `wait` on each pid rather than bare `wait`, so one failed pass fails the gate
+# instead of being masked by the last one to finish.
+failed=0
+for pid in $p1 $p2 $p3 $p4; do wait "$pid" || failed=1; done
+cat "$TMP"/[1-4]-*.md | tee "$R/ontology/tests/audit-report.md"
+[ "$failed" = 0 ] || { echo "FAIL: see the report above." >&2; exit 1; }
 
 echo "OK: all competency questions passed (see ontology/tests/audit-report.md)."

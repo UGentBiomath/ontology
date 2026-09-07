@@ -17,30 +17,43 @@ set -euo pipefail
 
 O="$(cd "$(dirname "$0")/ontology" && pwd)"
 
-OUT="$(mktemp -d)/wf-reasoned.ttl"
-trap 'rm -rf "$(dirname "$OUT")"' EXIT
+TMP="$(mktemp -d)"
+trap 'rm -rf "$TMP"' EXIT
 
-robot reason \
-  --reasoner hermit \
-  --catalog "$O/catalog-v001.xml" \
-  --input "$O/index.ttl" \
-  --output "$OUT"
-
-echo "OK: WaterFRAME is consistent and all classes are satisfiable."
+# Each reasoner run is its own JVM over its own closure, so they run at the
+# same time. Their output is held per run and replayed in order afterwards,
+# rather than interleaved as it arrives.
+reason_run() {  # <label> <input>
+  robot reason \
+    --reasoner hermit \
+    --catalog "$O/catalog-v001.xml" \
+    --input "$2" \
+    --output "$TMP/$1.ttl" 2>"$TMP/$1.log"
+}
 
 # Candidate flowsheets are outside index.ttl and each gets its own invocation.
 # They share the flat wf: namespace and are kept apart by document and prefix,
 # so two of them in one closure would be one plant with two of everything —
 # consistent, and not what either document says. One world at a time is the
-# whole isolation mechanism, and this loop is where it is enforced.
+# whole isolation mechanism, and this is where that is enforced.
+reason_pids=()
+reason_labels=()
+reason_run index "$O/index.ttl" & reason_pids+=($!) ; reason_labels+=("WaterFRAME is consistent and all classes are satisfiable.")
 for c in "$O"/examples/candidate-*.ttl; do
-  robot reason \
-    --reasoner hermit \
-    --catalog "$O/catalog-v001.xml" \
-    --input "$c" \
-    --output "$OUT"
-  echo "OK: ${c#"$O"/} is consistent on its own."
+  label="$(basename "$c" .ttl)"
+  reason_run "$label" "$c" & reason_pids+=($!) ; reason_labels+=("${c#"$O"/} is consistent on its own.")
 done
+
+reason_failed=0
+for i in "${!reason_pids[@]}"; do
+  if wait "${reason_pids[$i]}"; then
+    echo "OK: ${reason_labels[$i]}"
+  else
+    echo "FAIL: ${reason_labels[$i]}" >&2
+    reason_failed=1
+  fi
+done
+[ "$reason_failed" = 0 ] || { cat "$TMP"/*.log >&2; exit 1; }
 
 # Profile conformance is judged per declaring module, not against the merged
 # closure: an axiom in core/units.ttl is checked against what core/units.ttl
@@ -56,7 +69,8 @@ done
 # ontology/imports/ is excluded — vendored snapshots are not ours to repair, and
 # the QUDT subset is out of profile but is loaded as test data by test-cqs.sh,
 # never imported.
-profile_failed=0
+profile_pids=()
+profile_files=()
 for f in "$O/index.ttl" "$O/bridges/sewernet.ttl" \
          "$O/examples/minimal-plant.ttl" "$O/examples/bsm1-plant.ttl" \
          "$O/examples/tank.ttl" "$O/examples/priority.ttl" \
@@ -65,9 +79,18 @@ for f in "$O/index.ttl" "$O/bridges/sewernet.ttl" \
   # ROBOT exits non-zero on a violation, so the `|| true` keeps `set -e` from
   # killing the run before the report is read. Failure is matched on "NOT in
   # profile" — the success string contains "in profile" as a substring.
-  report="$(robot validate-profile --profile DL --catalog "$O/catalog-v001.xml" --input "$f" 2>/dev/null || true)"
+  { robot validate-profile --profile DL --catalog "$O/catalog-v001.xml" \
+      --input "$f" 2>/dev/null > "$TMP/profile-${#profile_pids[@]}.txt" || true; } &
+  profile_pids+=($!)
+  profile_files+=("$f")
+done
+wait
+
+profile_failed=0
+for i in "${!profile_files[@]}"; do
+  report="$(cat "$TMP/profile-$i.txt")"
   if grep -q "NOT in profile" <<<"$report"; then
-    echo "PROFILE VIOLATION in ${f#"$O"/}:" >&2
+    echo "PROFILE VIOLATION in ${profile_files[$i]#"$O"/}:" >&2
     grep -v "^OWL 2 DL Profile Report" <<<"$report" | grep -v '^$' | head -10 >&2
     profile_failed=1
   fi

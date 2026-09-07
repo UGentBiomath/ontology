@@ -1,0 +1,15 @@
+# cq: "Is the pro-rata share guarded against nothing being asked of either branch?"
+# expect: ask true
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# Every fixture on a vessel may be shut at once, and the share divides by the
+# total ask. An ask is never negative, so the sum is zero only when both
+# branches ask for nothing, and the test is exact rather than a tolerance.
+ASK {
+  wf:RAT_Q_a wf:definedBy ?guard .
+  ?guard wf:hasOperator wf:Conditional ;
+         wf:condition ?cond ;
+         wf:leftOperand wf:rat_proRataShare .
+  ?cond wf:hasOperator ?relOp ;
+        wf:leftOperand wf:RAT_Q_ask .
+  FILTER (?relOp IN (wf:GreaterThan, wf:AtLeast))
+}

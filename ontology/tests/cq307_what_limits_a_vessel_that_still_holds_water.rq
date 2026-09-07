@@ -1,0 +1,16 @@
+# cq: "What limits what a vessel yields while it still holds water?"
+# expect: rows == 1
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# Its outlet works. Above its floor a vessel yields the flow asked of it or the
+# cap, whichever is less, so it may fall short of a demand with water still in
+# it — which is the case a rationing rule is answerable for and a bare floor
+# cannot produce.
+SELECT ?cap WHERE {
+  wf:TANK_Q_draw wf:definedBy ?rule .
+  ?rule wf:hasOperator wf:Conditional ;
+        wf:leftOperand ?capped .
+  ?capped wf:hasOperator wf:Minimum ;
+          wf:operand ?cap .
+  ?cap a wf:ParameterSymbol .
+  FILTER (?cap != wf:TANK_Q_out)
+}

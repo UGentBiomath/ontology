@@ -104,6 +104,7 @@ wf:hold_tank_model a wf:MathematicalModel ;
     wf:hasModelVariable wf:hold_tank_Q_in, wf:hold_tank_C_in, wf:hold_tank_Q_out,
                         wf:hold_tank_A, wf:hold_tank_r,
                         wf:hold_tank_V_min, wf:hold_tank_V_max,
+                        wf:hold_tank_Q_max,
                         wf:hold_tank_V, wf:hold_tank_M,
                         wf:hold_tank_C, wf:hold_tank_h,
                         wf:hold_tank_Q_draw, wf:hold_tank_Q_over .
@@ -123,6 +124,8 @@ wf:hold_tank_Q_out a wf:ModelVariable ; rdfs:label "Q_out of the holding tank"@e
     wf:declaredAs wf:TANK_Q_out .
 wf:hold_tank_A a wf:ModelVariable ; rdfs:label "A of the holding tank"@en ;
     wf:declaredAs wf:TANK_A .
+wf:hold_tank_Q_max a wf:ModelVariable ; rdfs:label "Q_max of the holding tank"@en ;
+    wf:declaredAs wf:TANK_Q_max .
 wf:hold_tank_r a wf:ModelVariable ; rdfs:label "r of the holding tank"@en ;
     wf:declaredAs wf:TANK_r .
 wf:hold_tank_V_min a wf:ModelVariable ; rdfs:label "V_min of the holding tank"@en ;
@@ -155,7 +158,7 @@ wf:hold_tank_parameters a wf:InstanceParameterSet ;
     rdfs:label "Holding tank parameters"@en ;
     wf:parameterSetFor wf:hold_tank_model ;
     wf:hasParameterValue wf:hold_A_value, wf:hold_Vmin_value, wf:hold_Vmax_value,
-                         wf:hold_Qout_value, wf:hold_r_value .
+                         wf:hold_Qout_value, wf:hold_Qmax_value, wf:hold_r_value .
 
 wf:hold_A_value a qudt:QuantityValue ;
     rdfs:label "A = 2 m2"@en ;
@@ -172,6 +175,12 @@ wf:hold_Vmax_value a qudt:QuantityValue ;
 wf:hold_Qout_value a qudt:QuantityValue ;
     rdfs:label "Q_out = 12 m3/d"@en ;
     wf:forSymbol wf:TANK_Q_out ; wf:numericValue 12.0 ; wf:hasUnit unit:M3-PER-DAY .
+
+## Wider than the draw, so this vessel is limited by what it holds and not by
+## its outlet works.
+wf:hold_Qmax_value a qudt:QuantityValue ;
+    rdfs:label "Q_max = 20 m3/d"@en ;
+    wf:forSymbol wf:TANK_Q_max ; wf:numericValue 20.0 ; wf:hasUnit unit:M3-PER-DAY .
 
 wf:hold_r_value a qudt:QuantityValue ;
     rdfs:label "r = 0 g/m3/d"@en ;

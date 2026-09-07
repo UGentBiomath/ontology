@@ -1,0 +1,55 @@
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#> .
+
+## Negative fixture for wf:RationingSplitterSupplyShape.
+##
+## A rationing splitter fed from a treatment unit's outlet while its ask travels
+## to a vessel elsewhere. The unit that fills it never reads the ask, so it
+## passes on whatever it was given and pro rata hands both branches more water
+## than they asked for.
+
+wf:rss_splitter a wf:MathematicalModel ;
+    rdfs:label "Violation fixture rationing splitter model"@en ;
+    wf:conformsTo wf:RationingSplitter ;
+    wf:hasModelPort wf:rss_mIn, wf:rss_mA, wf:rss_mB ;
+    wf:hasModelVariable wf:rss_Q_ask .
+
+wf:rss_mIn a wf:ModelInletPort ; rdfs:label "Violation fixture splitter inlet"@en .
+wf:rss_mA a wf:ModelOutletPort ; rdfs:label "Violation fixture first branch"@en .
+wf:rss_mB a wf:ModelOutletPort ; rdfs:label "Violation fixture second branch"@en .
+
+wf:rss_Q_ask a wf:ModelVariable ;
+    rdfs:label "Q_ask of the violation fixture splitter"@en ;
+    wf:declaredAs wf:RAT_Q_ask ;
+    wf:writesVariable wf:rss_tank_Q_out .
+
+## The vessel the ask reaches, which is not the unit the inlet is fed from.
+wf:rss_tank a wf:MathematicalModel ;
+    rdfs:label "Violation fixture vessel model"@en ;
+    wf:conformsTo wf:VariableVolumeTank ;
+    wf:hasModelVariable wf:rss_tank_Q_out .
+
+wf:rss_tank_Q_out a wf:ModelVariable ;
+    rdfs:label "Q_out of the violation fixture vessel"@en ;
+    wf:declaredAs wf:TANK_Q_out .
+
+## The unit that actually fills it: a filter passing on what it was given.
+wf:rss_filter a wf:MathematicalModel ;
+    rdfs:label "Violation fixture filter model"@en ;
+    wf:hasModelPort wf:rss_filter_mOut .
+
+wf:rss_filter_mOut a wf:ModelOutletPort ;
+    rdfs:label "Violation fixture filter model outlet"@en .
+
+wf:rss_filter_out a wf:OutletPort ;
+    rdfs:label "Violation fixture filter outlet"@en ;
+    wf:portModeledBy wf:rss_filter_mOut .
+
+wf:rss_splitter_in a wf:InletPort ;
+    rdfs:label "Violation fixture splitter inlet port"@en ;
+    wf:portModeledBy wf:rss_mIn .
+
+wf:rss_feed a wf:Stream ;
+    rdfs:label "Violation fixture feed to the splitter"@en ;
+    wf:hasSourcePort wf:rss_filter_out ;
+    wf:hasTargetPort wf:rss_splitter_in .

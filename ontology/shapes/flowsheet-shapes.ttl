@@ -86,6 +86,8 @@ wf:SplitterModelArityShape
               { ?this wf:conformsTo wf:FlowSplitter }
               UNION
               { ?this wf:conformsTo wf:DrawoffSplitter }
+              UNION
+              { ?this wf:conformsTo wf:RationingSplitter }
             }""" ] ;
     rdfs:label "Splitter model arity shape"@en ;
     sh:property [
@@ -161,6 +163,78 @@ wf:FlowSplitterRemainderShape
               ?symbolB wf:hasUnit ?unitB . ?unitB qudt:hasQuantityKind quantitykind:VolumeFlowRate .
               ?symbolA a wf:ParameterSymbol .
               ?symbolB a wf:ParameterSymbol .
+            }
+        """ ;
+    ] .
+
+## ---------------------------------------------------------------------------
+## 3b. Who a rationing splitter is fed by, and who a drawoff may draw on.
+##
+##    Rationing divides what arrived in proportion to what was asked, which is
+##    only water anybody can take if what arrived was a reply to that ask. Fed
+##    from a unit that never reads the ask — a treatment unit passing on what it
+##    was given, a forcing — every branch is handed more than it asked for, and
+##    the surplus is pushed into a closed tap.
+##
+##    The mirror error is a drawoff on a vessel that can run short. A drawoff
+##    hands each branch back the flow that branch wrote, so a vessel at its
+##    floor is reported as having met every ask: the run solves and returns a
+##    plausible wrong answer. Both guards walk wf:writesVariable, which runs
+##    from consumer to supply and closes no loop, rather than the stream graph,
+##    which runs the other way and does.
+## ---------------------------------------------------------------------------
+
+wf:RationingSplitterSupplyShape
+    a sh:NodeShape ;
+    sh:target [ a sh:SPARQLTarget ;
+        sh:select """
+            SELECT ?this WHERE {
+              ?this wf:conformsTo wf:RationingSplitter .
+            }""" ] ;
+    rdfs:label "Rationing splitter supply shape"@en ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "Rationing splitter model {$this} is fed at {?inlet} by a supply its Q_ask does not reach, so what arrives answers no ask of its branches." ;
+        sh:prefixes wf: ;
+        sh:select """
+            SELECT $this ?inlet WHERE {
+              $this wf:hasModelPort ?inlet .
+              ?inlet a wf:ModelInletPort .
+              FILTER NOT EXISTS {
+                $this wf:hasModelVariable ?ask .
+                ?ask wf:declaredAs wf:RAT_Q_ask ;
+                     wf:writesVariable ?written .
+                ?physical wf:portModeledBy ?inlet .
+                ?stream wf:hasTargetPort ?physical ;
+                        wf:hasSourcePort ?upstream .
+                ?upstream wf:portModeledBy ?supplyPort .
+                ?supply wf:hasModelPort ?supplyPort ;
+                        wf:hasModelVariable ?written .
+              }
+            }
+        """ ;
+    ] .
+
+wf:DrawoffSplitterBoundedSupplyShape
+    a sh:NodeShape ;
+    sh:target [ a sh:SPARQLTarget ;
+        sh:select """
+            SELECT ?this WHERE {
+              ?this wf:conformsTo wf:DrawoffSplitter .
+            }""" ] ;
+    rdfs:label "Drawoff splitter bounded supply shape"@en ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "Drawoff splitter model {$this} draws on {?supply}, whose state {?state} is held at a floor; a drawoff hands each branch the flow it asked for, so a supply that runs short would go unreported. A rationing splitter divides what arrived." ;
+        sh:prefixes wf: ;
+        sh:select """
+            SELECT $this ?supply ?state WHERE {
+              $this wf:hasModelVariable ?variable .
+              ?variable wf:writesVariable+ ?written .
+              ?supply wf:hasModelVariable ?written ;
+                      wf:conformsTo ?family .
+              ?family wf:declaresSymbol ?state .
+              ?state wf:lowerBoundedBy ?bound .
             }
         """ ;
     ] .

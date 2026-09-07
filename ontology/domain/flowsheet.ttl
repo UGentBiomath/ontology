@@ -116,11 +116,12 @@ wf:forcesModelVariable
 ## ---------------------------------------------------------------------------
 ## The join families
 ##
-## Four families, each binary: flow-weighted mixing is associative, so a
+## Five families, each binary: flow-weighted mixing is associative, so a
 ## three-way merge is two mixers in series and the result is exact rather than
-## approximate, and a preference among three supplies is two priority mixers
-## nested the same way. Fixed arity is what keeps the balance one tree over a
-## fixed symbol roster.
+## approximate, a preference among three supplies is two priority mixers nested
+## the same way, and pro-rata rationing over a chain of binary splitters gives
+## the n-way shares exactly. Fixed arity is what keeps the balance one tree over
+## a fixed symbol roster.
 ##
 ## Their symbols are generic in the transported component the way a reactor's
 ## are: a mixing rule is the same arithmetic whatever is being mixed, and which
@@ -493,6 +494,143 @@ wf:pri_zeroFlow a qudt:QuantityValue ;
 
 
 ## ---------------------------------------------------------------------------
+## The rationing splitter: a supply short of what is asked of it, divided in
+## proportion to the asks.
+##
+## The splitter dual of the priority mixer, and the last empty corner of the
+## join lattice. A drawoff sets both branches and lets the inlet follow, which
+## is right where nothing can refuse — a settler cannot decline the return and
+## wastage pumps. A vessel can refuse: it yields what it has and what its outlet
+## works pass. What arrives is then less than the branches together asked for,
+## and the division is the question this family answers.
+##
+## Pro rata is what a plumbing manifold does — several taps open on a falling
+## main share it by conductance — and it is associative over a chain of binary
+## nodes, because each node's Q_ask is the total asked below it. Splitting an
+## inlet between two sides and splitting each side again gives every leaf
+## ask_i Q_in / sum(ask), which is the n-way answer exactly.
+## ---------------------------------------------------------------------------
+
+wf:RationingSplitter a wf:ModelFamily ;
+    rdfs:label "Rationing splitter"@en ;
+    obo:IAO_0000115 "Rationing splitter is the model family that divides one stream into two of unchanged composition in proportion to the flows asked of each branch, where the inlet flow is supplied and may be less than the branches together ask for."@en .
+
+wf:RationingSplitter wf:declaresSymbol
+    wf:RAT_Q_in, wf:RAT_Q_ask_a, wf:RAT_Q_ask_b, wf:RAT_C,
+    wf:RAT_Q_ask, wf:RAT_Q_a, wf:RAT_Q_b, wf:RAT_C_a, wf:RAT_C_b .
+
+wf:RAT_Q_in a wf:ParameterSymbol ;
+    rdfs:label "Q_in"@en ;
+    obo:IAO_0000115 "Q_in is the parameter symbol of the rationing splitter family standing for the volumetric flow the supply above it gave."@en ;
+    wf:hasUnit unit:M3-PER-DAY .
+
+wf:RAT_Q_ask_a a wf:ParameterSymbol ;
+    rdfs:label "Q_ask,a"@en ;
+    obo:IAO_0000115 "Q_ask,a is the parameter symbol of the rationing splitter family standing for the volumetric flow asked of the first branch."@en ;
+    wf:hasUnit unit:M3-PER-DAY .
+
+wf:RAT_Q_ask_b a wf:ParameterSymbol ;
+    rdfs:label "Q_ask,b"@en ;
+    obo:IAO_0000115 "Q_ask,b is the parameter symbol of the rationing splitter family standing for the volumetric flow asked of the second branch."@en ;
+    wf:hasUnit unit:M3-PER-DAY .
+
+wf:RAT_C a wf:ParameterSymbol ;
+    rdfs:label "C"@en ;
+    obo:IAO_0000115 "C is the parameter symbol of the rationing splitter family standing for the concentration of the transported component in the stream entering a rationing splitter."@en ;
+    wf:hasUnit unit:GM-PER-M3 .
+
+## Written up to the supply, as a drawoff's inlet sum is: what the branches
+## between them want is what the vessel below is asked for.
+wf:RAT_Q_ask a wf:DerivedSymbol ;
+    rdfs:label "Q_ask"@en ;
+    obo:IAO_0000115 "Q_ask is the derived symbol of the rationing splitter family standing for the volumetric flow the branches together ask for."@en ;
+    wf:hasUnit unit:M3-PER-DAY ;
+    wf:definedBy wf:rat_askSum .
+
+wf:RAT_Q_a a wf:DerivedSymbol ;
+    rdfs:label "Q_a"@en ;
+    obo:IAO_0000115 "Q_a is the derived symbol of the rationing splitter family standing for the volumetric flow the first branch is given."@en ;
+    wf:hasUnit unit:M3-PER-DAY ;
+    wf:definedBy wf:rat_guardedShare .
+
+wf:RAT_Q_b a wf:DerivedSymbol ;
+    rdfs:label "Q_b"@en ;
+    obo:IAO_0000115 "Q_b is the derived symbol of the rationing splitter family standing for the volumetric flow the second branch is given."@en ;
+    wf:hasUnit unit:M3-PER-DAY ;
+    wf:definedBy wf:rat_remainder .
+
+wf:RAT_C_a a wf:DerivedSymbol ;
+    rdfs:label "C_a"@en ;
+    obo:IAO_0000115 "C_a is the derived symbol of the rationing splitter family standing for the concentration of the transported component in the first branch."@en ;
+    wf:hasUnit unit:GM-PER-M3 ;
+    wf:definedBy wf:RAT_C .
+
+wf:RAT_C_b a wf:DerivedSymbol ;
+    rdfs:label "C_b"@en ;
+    obo:IAO_0000115 "C_b is the derived symbol of the rationing splitter family standing for the concentration of the transported component in the second branch."@en ;
+    wf:hasUnit unit:GM-PER-M3 ;
+    wf:definedBy wf:RAT_C .
+
+## Q_ask = Q_ask,a + Q_ask,b
+##
+## No balance: nothing flows at an ask, which is a control signal travelling the
+## other way from the water.
+wf:rat_askSum a wf:Expression ;
+    rdfs:label "Q_ask,a + Q_ask,b"@en ;
+    wf:hasOperator wf:Addition ;
+    wf:operand wf:RAT_Q_ask_a, wf:RAT_Q_ask_b .
+
+## Q_a = if Q_ask > 0 then Q_in Q_ask,a / Q_ask else 0
+##
+## Guarded as wf:mix_guardedMean is: an ask is never negative, so the sum is
+## zero only when both branches ask for nothing, and the test is exact rather
+## than a tolerance. No minimum is needed against the ask itself — a rationing
+## splitter is fed by the supply its own Q_ask reaches, so what arrives is never
+## more than what was asked for.
+wf:rat_guardedShare a wf:Expression ;
+    rdfs:label "if Q_ask > 0 then Q_in Q_ask,a / Q_ask else 0"@en ;
+    wf:hasOperator wf:Conditional ;
+    wf:condition wf:rat_askPresent ;
+    wf:leftOperand wf:rat_proRataShare ;
+    wf:rightOperand wf:rat_zeroFlow .
+
+wf:rat_askPresent a wf:BooleanExpression ;
+    rdfs:label "Q_ask > 0"@en ;
+    wf:hasOperator wf:GreaterThan ;
+    wf:leftOperand wf:RAT_Q_ask ;
+    wf:rightOperand wf:rat_zeroFlow .
+
+wf:rat_proRataShare a wf:Expression ;
+    rdfs:label "Q_in Q_ask,a / Q_ask"@en ;
+    wf:hasOperator wf:Division ;
+    wf:leftOperand wf:rat_askedShare ;
+    wf:rightOperand wf:RAT_Q_ask .
+
+wf:rat_askedShare a wf:Expression ;
+    rdfs:label "Q_in Q_ask,a"@en ;
+    wf:hasOperator wf:Multiplication ;
+    wf:operand wf:RAT_Q_in, wf:RAT_Q_ask_a .
+
+## Q_b = Q_in - Q_a
+##
+## The remainder form wf:FlowSplitter uses, so the two branches sum to the inlet
+## exactly rather than to within rounding. It alone carries the balance: the
+## share above divides a flow, and this is where what came in is accounted for.
+## With nothing asked Q_a is zero and Q_b is the whole inlet, which is also
+## zero, because a supply asked for nothing gives nothing.
+wf:rat_remainder a wf:Expression, wf:MassBalanceLaw ;
+    rdfs:label "Q_in - Q_a"@en ;
+    wf:hasOperator wf:Subtraction ;
+    wf:leftOperand wf:RAT_Q_in ;
+    wf:rightOperand wf:RAT_Q_a .
+
+wf:rat_zeroFlow a qudt:QuantityValue ;
+    rdfs:label "0 m3/d"@en ;
+    wf:numericValue 0.0 ;
+    wf:hasUnit unit:M3-PER-DAY .
+
+
+## ---------------------------------------------------------------------------
 ## Totals at a join
 ##
 ## A join is generic in the transported component, so a total over it names the
@@ -539,6 +677,69 @@ wf:DRW_X_TSS_b a wf:DerivedSymbol ;
     wf:hasUnit wf:GM-TSS-PER-M3 ;
     wf:aggregatesConservative wf:TSS ;
     wf:aggregatesOver wf:DRW_C_b .
+
+## Both of a rationing splitter's branches carry the inlet composition, so a
+## total on one is the same number as the total on the other; they are declared
+## on both because a branch is read by whatever the branch feeds.
+wf:RationingSplitter wf:declaresSymbol
+    wf:RAT_X_TSS_a, wf:RAT_COD_a, wf:RAT_N_Kj_a, wf:RAT_bCOD_a,
+    wf:RAT_X_TSS_b, wf:RAT_COD_b, wf:RAT_N_Kj_b, wf:RAT_bCOD_b .
+
+wf:RAT_X_TSS_a a wf:DerivedSymbol ;
+    rdfs:label "X_TSS,a"@en ;
+    obo:IAO_0000115 "X_TSS,a is the derived symbol of the rationing splitter family standing for the total suspended solids given to the first branch."@en ;
+    wf:hasUnit wf:GM-TSS-PER-M3 ;
+    wf:aggregatesConservative wf:TSS ;
+    wf:aggregatesOver wf:RAT_C_a .
+
+wf:RAT_COD_a a wf:DerivedSymbol ;
+    rdfs:label "COD_a"@en ;
+    obo:IAO_0000115 "COD_a is the derived symbol of the rationing splitter family standing for the organic chemical oxygen demand given to the first branch."@en ;
+    wf:hasUnit wf:GM-COD-PER-M3 ;
+    wf:aggregatesConservative wf:OrganicCOD ;
+    wf:aggregatesOver wf:RAT_C_a .
+
+wf:RAT_N_Kj_a a wf:DerivedSymbol ;
+    rdfs:label "N_Kj,a"@en ;
+    obo:IAO_0000115 "N_Kj,a is the derived symbol of the rationing splitter family standing for the Kjeldahl nitrogen given to the first branch."@en ;
+    wf:hasUnit wf:GM-N-PER-M3 ;
+    wf:aggregatesConservative wf:KjeldahlNitrogen ;
+    wf:aggregatesOver wf:RAT_C_a .
+
+wf:RAT_bCOD_a a wf:DerivedSymbol ;
+    rdfs:label "bCOD_a"@en ;
+    obo:IAO_0000115 "bCOD_a is the derived symbol of the rationing splitter family standing for the biodegradable chemical oxygen demand given to the first branch."@en ;
+    wf:hasUnit wf:GM-COD-PER-M3 ;
+    wf:aggregatesConservative wf:BiodegradableCOD ;
+    wf:aggregatesOver wf:RAT_C_a .
+
+wf:RAT_X_TSS_b a wf:DerivedSymbol ;
+    rdfs:label "X_TSS,b"@en ;
+    obo:IAO_0000115 "X_TSS,b is the derived symbol of the rationing splitter family standing for the total suspended solids given to the second branch."@en ;
+    wf:hasUnit wf:GM-TSS-PER-M3 ;
+    wf:aggregatesConservative wf:TSS ;
+    wf:aggregatesOver wf:RAT_C_b .
+
+wf:RAT_COD_b a wf:DerivedSymbol ;
+    rdfs:label "COD_b"@en ;
+    obo:IAO_0000115 "COD_b is the derived symbol of the rationing splitter family standing for the organic chemical oxygen demand given to the second branch."@en ;
+    wf:hasUnit wf:GM-COD-PER-M3 ;
+    wf:aggregatesConservative wf:OrganicCOD ;
+    wf:aggregatesOver wf:RAT_C_b .
+
+wf:RAT_N_Kj_b a wf:DerivedSymbol ;
+    rdfs:label "N_Kj,b"@en ;
+    obo:IAO_0000115 "N_Kj,b is the derived symbol of the rationing splitter family standing for the Kjeldahl nitrogen given to the second branch."@en ;
+    wf:hasUnit wf:GM-N-PER-M3 ;
+    wf:aggregatesConservative wf:KjeldahlNitrogen ;
+    wf:aggregatesOver wf:RAT_C_b .
+
+wf:RAT_bCOD_b a wf:DerivedSymbol ;
+    rdfs:label "bCOD_b"@en ;
+    obo:IAO_0000115 "bCOD_b is the derived symbol of the rationing splitter family standing for the biodegradable chemical oxygen demand given to the second branch."@en ;
+    wf:hasUnit wf:GM-COD-PER-M3 ;
+    wf:aggregatesConservative wf:BiodegradableCOD ;
+    wf:aggregatesOver wf:RAT_C_b .
 
 ## ---------------------------------------------------------------------------
 ## The bound a state is held at
@@ -587,7 +788,7 @@ wf:VariableVolumeTank a wf:ModelFamily ;
 
 wf:VariableVolumeTank wf:declaresSymbol
     wf:TANK_Q_in, wf:TANK_C_in, wf:TANK_Q_out, wf:TANK_A, wf:TANK_r,
-    wf:TANK_V_min, wf:TANK_V_max,
+    wf:TANK_V_min, wf:TANK_V_max, wf:TANK_Q_max,
     wf:TANK_V, wf:TANK_M,
     wf:TANK_C, wf:TANK_h, wf:TANK_Q_draw, wf:TANK_Q_over .
 
@@ -626,6 +827,11 @@ wf:TANK_V_max a wf:ParameterSymbol ;
     obo:IAO_0000115 "V_max is the parameter symbol of the variable-volume tank family standing for the volume at which a vessel begins to overflow."@en ;
     wf:hasUnit wf:M3 .
 
+wf:TANK_Q_max a wf:ParameterSymbol ;
+    rdfs:label "Q_max"@en ;
+    obo:IAO_0000115 "Q_max is the parameter symbol of the variable-volume tank family standing for the greatest volumetric flow a vessel's outlet works can pass."@en ;
+    wf:hasUnit unit:M3-PER-DAY .
+
 wf:TANK_V a wf:StateSymbol ;
     rdfs:label "V"@en ;
     obo:IAO_0000115 "V is the state symbol of the variable-volume tank family standing for the volume of water a vessel holds."@en ;
@@ -661,18 +867,26 @@ wf:TANK_Q_over a wf:DerivedSymbol ;
     wf:hasUnit unit:M3-PER-DAY ;
     wf:definedBy wf:tank_overflowRule .
 
-## Q_draw = if V > V_min then Q_out else 0
+## Q_draw = if V > V_min then min(Q_out, Q_max) else 0
 ##
-## What wf:lowerBoundedBy states, written as arithmetic. Only the family knows
-## which of its terms a bound stops, so the family is where the stopping is
-## said: a vessel at its floor yields nothing, and both balances read the draw
-## through this symbol rather than through the flow asked of it.
+## What wf:lowerBoundedBy states, written as arithmetic, over what the outlet
+## works can pass. Only the family knows which of its terms a bound stops, so
+## the family is where the stopping is said: a vessel at its floor yields
+## nothing, and both balances read the draw through this symbol rather than
+## through the flow asked of it. Between the two edges a vessel yields what it
+## is asked for or the cap, whichever is less, so a vessel may fall short of a
+## demand while it still holds water.
 wf:tank_drawRule a wf:Expression ;
-    rdfs:label "if V > V_min then Q_out else 0"@en ;
+    rdfs:label "if V > V_min then min(Q_out, Q_max) else 0"@en ;
     wf:hasOperator wf:Conditional ;
     wf:condition wf:tank_aboveFloor ;
-    wf:leftOperand wf:TANK_Q_out ;
+    wf:leftOperand wf:tank_cappedDraw ;
     wf:rightOperand wf:tank_zeroFlow .
+
+wf:tank_cappedDraw a wf:Expression ;
+    rdfs:label "min(Q_out, Q_max)"@en ;
+    wf:hasOperator wf:Minimum ;
+    wf:operand wf:TANK_Q_out, wf:TANK_Q_max .
 
 wf:tank_aboveFloor a wf:BooleanExpression ;
     rdfs:label "V > V_min"@en ;

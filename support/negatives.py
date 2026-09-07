@@ -12,7 +12,8 @@ built to violate exactly that shape, checked to see the shape actually fire.
 
 A fixture is ontology/tests/violations/<ShapeName>.ttl. The filename is the
 assertion — the fixture passes when the validation report carries a result whose
-sh:sourceShape is wf:<ShapeName>. Other shapes may fire too; a mutation often
+sh:sourceShape is wf:<ShapeName>, or an anonymous property shape that one carries,
+since a property constraint is blamed on the property shape rather than its owner. Other shapes may fire too; a mutation often
 trips two, and demanding exclusivity would make most fixtures unwritable.
 
 Each fixture is validated alone on the ontology + shapes closure, never merged
@@ -38,7 +39,7 @@ from pathlib import Path
 import owlrl
 import pyshacl
 from pyshacl.graph_abstraction import DataGraph
-from rdflib import Graph, RDF, RDFS, URIRef
+from rdflib import BNode, Graph, RDF, RDFS, URIRef
 from rdflib.namespace import SH
 
 WF = "https://ugentbiomath.github.io/WaterFRAME/ontology#"
@@ -71,8 +72,24 @@ def constraint_bearing(shapes: Graph) -> set[URIRef]:
     return out
 
 
-def fired_shapes(report: Graph) -> set:
-    return set(report.objects(None, SH.sourceShape))
+def fired_shapes(report: Graph, shapes: Graph) -> set:
+    """The shapes the report blames, each resolved to its named owner.
+
+    A violation of `sh:property [ ... ]` names the anonymous property shape, not
+    the node shape carrying it, so a fixture for such a shape would look as
+    though nothing fired. Walking the containment predicates back to a named
+    shape says which shape it belongs to.
+    """
+    out = set()
+    for shape in report.objects(None, SH.sourceShape):
+        seen = set()
+        while isinstance(shape, BNode) and shape not in seen:
+            seen.add(shape)
+            shape = next(
+                (s for pred in (SH.property, SH.node, SH.qualifiedValueShape)
+                   for s in shapes.subjects(pred, shape)), shape)
+        out.add(shape)
+    return out
 
 
 def check(fixture: Path, base: Graph, shapes: Graph) -> tuple[bool, str]:
@@ -100,7 +117,7 @@ def check(fixture: Path, base: Graph, shapes: Graph) -> tuple[bool, str]:
     if not isinstance(report, Graph):
         return False, "validation aborted before any shape ran"
 
-    fired = fired_shapes(report)
+    fired = fired_shapes(report, shapes)
     if want in fired:
         others = len(fired) - 1
         return True, f"fires{f' (+{others} other)' if others else ''}"

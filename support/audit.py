@@ -32,14 +32,15 @@ Competency-question files (*.rq) carry their own assertion in header comments:
 from __future__ import annotations
 
 import argparse
+import json
 import operator
 import re
 import sys
 import tempfile
 from pathlib import Path
 
-import owlrl
 import pyshacl
+import reason
 from pyshacl.graph_abstraction import DataGraph
 from rdflib import RDF, Graph
 from rdflib.namespace import SH
@@ -53,12 +54,34 @@ _OPS = {">=": operator.ge, "<=": operator.le, "==": operator.eq,
 
 
 def load_graph(paths: list[Path], infer: bool) -> Graph:
-    g = Graph()
-    for p in paths:
-        g.parse(p, format="turtle")
-    if infer:
-        owlrl.DeductiveClosure(owlrl.OWLRL_Semantics).expand(g)
-    return g
+    return reason.closure(paths) if infer else reason.parse_all(paths)
+
+
+def cached_shacl(g: Graph, sg: Graph, key: str):
+    """Validate `g` against `sg`, reusing the verdict of an identical run.
+
+    The rules pass runs on every invocation, so the graph reaching validation
+    is a function of the closure and the shapes alone: keying on both is enough
+    to reuse a verdict. Validation is the slowest step in the gate by an order
+    of magnitude, and most runs change neither input.
+    """
+    path = reason.CACHE / f"shacl-{key}.json"
+    if path.exists():
+        c = json.loads(path.read_text())
+        return c["ok"], c["ran"], c["text"], True
+
+    ok, report, text = pyshacl.validate(
+        g, shacl_graph=sg, inference="none", advanced=True, inplace=True)
+    # pyshacl swallows a malformed shape -- an unsupported SPARQL clause, a
+    # broken constraint -- and returns the exception in place of a report
+    # graph, having stopped before the first shape ran. Every other shape then
+    # silently stops being checked, so this is a harness failure in its own
+    # right rather than a conformance result.
+    ran = isinstance(report, Graph)
+    ok = ok and ran
+    reason.CACHE.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps({"ok": ok, "ran": ran, "text": str(text)}))
+    return ok, ran, str(text), False
 
 
 def parse_cq(text: str) -> tuple[str, str, str]:
@@ -140,7 +163,8 @@ def run_quality(graph: Graph) -> dict[str, list[str]]:
 
 def build_report(shacl_ok: bool, shacl_ran: bool, shacl_text: str,
                  cqs: list[dict], quality: dict, n_triples: int,
-                 n_derived: int = 0, n_shapes: int | None = None) -> str:
+                 n_derived: int = 0, n_shapes: int | None = None,
+                 shacl_cached: bool = False) -> str:
     L = ["# Ontology Audit\n"]
     passed = sum(c["ok"] for c in cqs)
     L.append(f"- Triples (post-inference): **{n_triples}**")
@@ -151,7 +175,8 @@ def build_report(shacl_ok: bool, shacl_ran: bool, shacl_text: str,
     # A run that aborted checked nothing, which is not the same as a run that
     # checked everything and found violations.
     status = "PASS" if shacl_ok else ("FAIL" if shacl_ran else "DID NOT RUN")
-    L.append(f"- SHACL conformance: **{status}**")
+    seen = " (verdict reused — same closure, same shapes)" if shacl_cached else ""
+    L.append(f"- SHACL conformance: **{status}**{seen}")
     L.append(f"- Competency questions: **{passed}/{len(cqs)} passed**")
     L.append(f"- Quality smells: **{sum(len(v) for v in quality.values())}**\n")
 
@@ -191,6 +216,7 @@ def audit(ontology, data, shapes, queries, infer, out) -> bool:
     g = load_graph(graphs, infer)
 
     shacl_ok, shacl_ran, shacl_text, n_derived, n_shapes = True, True, "", 0, None
+    cached = False
     if shapes:
         # shapes may be several files (one per module); merge them into one graph
         sg = load_graph(_as_list(shapes), infer=False)
@@ -208,18 +234,13 @@ def audit(ontology, data, shapes, queries, infer, out) -> bool:
 
         # 3. validate — against the post-derivation graph, which is the graph the
         # competency questions below are about to read.
-        shacl_ok, shacl_report, shacl_text = pyshacl.validate(
-            g, shacl_graph=sg, inference="none", advanced=True, inplace=True)
+        # The key covers everything the verdict depends on: the files the
+        # closure was built from, whether it was materialised at all, and the
+        # shapes themselves.
+        key = f"{reason.digest(graphs + _as_list(shapes))}-{int(bool(infer))}"
+        shacl_ok, shacl_ran, shacl_text, cached = cached_shacl(g, sg, key)
 
-        # pyshacl swallows a malformed shape — an unsupported SPARQL clause, a
-        # broken constraint — and returns the exception in place of a report
-        # graph, having stopped before the first shape ran. Every other shape
-        # then silently stops being checked, so this is a harness failure in its
-        # own right rather than a conformance result.
-        shacl_ran = isinstance(shacl_report, Graph)
-        if not shacl_ran:
-            shacl_ok = False
-        elif not n_shapes:
+        if not n_shapes:
             shacl_ok = shacl_ran = False
             shacl_text = "The shapes graph declares no node shape."
 
@@ -227,7 +248,7 @@ def audit(ontology, data, shapes, queries, infer, out) -> bool:
     cqs = run_cqs(g, queries) if queries else []
     quality = run_quality(g)
     report = build_report(shacl_ok, shacl_ran, shacl_text, cqs, quality,
-                          len(g), n_derived, n_shapes)
+                          len(g), n_derived, n_shapes, cached)
 
     if out:
         Path(out).write_text(report)

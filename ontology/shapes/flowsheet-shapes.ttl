@@ -151,18 +151,28 @@ wf:FlowSplitterRemainderShape
         a sh:SPARQLConstraint ;
         sh:message "Flow splitter model {$this} is supplied both branch flows ({?portA} and {?portB}), which over-determines it against its inlet; one branch must be the remainder." ;
         sh:prefixes wf: ;
+        # Each branch's chain from port to quantity kind is scoped in its own
+        # FILTER EXISTS rather than joined into the outer pattern. Joined, the
+        # two chains form a product a SPARQL engine is free to plan badly, and
+        # the pattern it has to get right grows with the model's port count.
         sh:select """
             SELECT $this ?portA ?portB WHERE {
               $this wf:hasModelPort ?portA, ?portB .
+              ?portA a wf:ModelOutletPort .
+              ?portB a wf:ModelOutletPort .
               FILTER ( STR(?portA) < STR(?portB) )
-              ?portA a wf:ModelOutletPort ; wf:portVariable ?variableA .
-              ?portB a wf:ModelOutletPort ; wf:portVariable ?variableB .
-              ?variableA wf:declaredAs ?symbolA .
-              ?variableB wf:declaredAs ?symbolB .
-              ?symbolA wf:hasUnit ?unitA . ?unitA qudt:hasQuantityKind quantitykind:VolumeFlowRate .
-              ?symbolB wf:hasUnit ?unitB . ?unitB qudt:hasQuantityKind quantitykind:VolumeFlowRate .
-              ?symbolA a wf:ParameterSymbol .
-              ?symbolB a wf:ParameterSymbol .
+              FILTER EXISTS {
+                ?portA wf:portVariable ?variableA .
+                ?variableA wf:declaredAs ?symbolA .
+                ?symbolA a wf:ParameterSymbol ; wf:hasUnit ?unitA .
+                ?unitA qudt:hasQuantityKind quantitykind:VolumeFlowRate .
+              }
+              FILTER EXISTS {
+                ?portB wf:portVariable ?variableB .
+                ?variableB wf:declaredAs ?symbolB .
+                ?symbolB a wf:ParameterSymbol ; wf:hasUnit ?unitB .
+                ?unitB qudt:hasQuantityKind quantitykind:VolumeFlowRate .
+              }
             }
         """ ;
     ] .

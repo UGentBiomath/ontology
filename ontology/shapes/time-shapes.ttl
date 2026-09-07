@@ -25,10 +25,19 @@ wf:SeriesColumnTargetHomogeneityShape
         a sh:SPARQLConstraint ;
         sh:message "Series {$this} has a column targeting a world-side measurable quantity and a column targeting a model-side symbol — a series must be homogeneously sensor-side or model-side." ;
         sh:prefixes <https://ugentbiomath.github.io/WaterFRAME/ontology/shapes/time-shapes.ttl> ;
+        # The world-side and model-side column chains are scoped in their own
+        # FILTER EXISTS rather than joined: a series is homogeneous or it is
+        # not, and no pair of offending columns is named, so the product of the
+        # two chains is work whose result is discarded.
         sh:select """
             SELECT $this WHERE {
-              $this wf:hasColumn ?c1 . ?c1 wf:columnTarget ?t1 . ?t1 a wf:MeasurableQuantity .
-              $this wf:hasColumn ?c2 . ?c2 wf:columnTarget ?t2 . ?t2 a wf:SymbolDeclaration .
+              $this a wf:TimeSeries .
+              FILTER EXISTS {
+                $this wf:hasColumn ?c1 . ?c1 wf:columnTarget ?t1 . ?t1 a wf:MeasurableQuantity .
+              }
+              FILTER EXISTS {
+                $this wf:hasColumn ?c2 . ?c2 wf:columnTarget ?t2 . ?t2 a wf:SymbolDeclaration .
+              }
             }
         """ ;
     ] .

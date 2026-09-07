@@ -46,6 +46,12 @@ or deciding what a term's content is are choices, whatever the ticket is labelle
 are grilled with JD first, and a `wayfinder:task` whose remaining work contains one is
 mis-typed and gets re-typed rather than executed.
 
+**Decisions that invent rather than express get an ADR.** `docs/adr/` starts here, with
+`0001-the-household-case-adds-fallback-supplies.md`: the authored house gives four
+purified-greywater-fed fixtures a potable fallback that `main`'s topology does not draw, because
+on the source topology a reuse house fails closed and the map's own demonstration cannot happen.
+Every claim about how often the house falls back to potable rests on that addition.
+
 **Design in domains, not concepts.** A ticket that lands a module designs the whole domain
 it names, rather than porting one concept at a time.
 
@@ -254,6 +260,53 @@ over that number is `.tasks/design-studies/`'s business.
   [[h20-a-fixture-default-says-what-it-is-about]],
   [[h21-what-nothing-removes-accumulates]],
   [[h22-greywater-numbers-that-can-be-traced]].
+
+- [The demand, the floor, and the next supply down](h23-the-demand-the-floor-and-the-next-supply-down.md)
+  — **a fourth join family**, `wf:PriorityMixer` in `domain/flowsheet.ttl`: a demand given and the
+  inlets decided by preference, which is the corner of the join lattice the flowsheet never had.
+  Binary and chained like the other three, minting no world-side term because `wf:Mixer` already
+  says nothing about arity. `domain/control.ttl` §6's promise that the selection is compiled from
+  the ranks is **withdrawn** — it described a compiler nobody built, and a synthesised tree has no
+  nodes for a band or a capacity to hang on. **A shortfall is measured, not predicted**: the first
+  supply is asked for the whole demand and `wf:TANK_Q_draw` already answers with what it gave, so
+  the tank family needed nothing added. **The ask travels as a control edge**, because `build.py`
+  reverse-aliases only into an unfed upstream slot and a tank's outlet is derived and defined;
+  `wf:writesVariable` carries it with no change in `WaterFRAME/`, verified at `build.py:861` and
+  `:880`. The single-writer shape then sets the topology's cost — five fixtures on one tank means a
+  `wf:DrawoffSplitter` chain summing the asks, and roughly fifteen junction units `main` never drew,
+  accepted as verbose rather than risky over a manifold that would nest an unexercised third level
+  of `wf:hasSubmodel`. **A fixture owns its demand**: `wf:SRC_Q_demand` is new and `wf:SRC_Q_in`
+  now means what a fixture is *given*, so the two differ exactly when a tank is at its floor. The
+  junction's outlet is what arrived, so the house may run short and every result about how much
+  water it used is a result about how much it got. No hysteresis band, on
+  [[h2-pipeline-drains-a-tank]]'s precedent. The shortfall is not a symbol —
+  [[h11-what-the-house-consumes]] owns the index-versus-state question. **A rank is ranked within
+  its consumer**, not within a port: under a junction chain the ranked streams feed different
+  ports, which made `cq158`'s shape vacuous. Building it is [[h24-the-priority-mixer-lands]].
+
+- [The priority mixer lands](h24-the-priority-mixer-lands.md) — `wf:PriorityMixer` is in
+  `domain/flowsheet.ttl` with its eight symbols, `wf:SRC_Q_demand` is in `domain/premise.ttl`
+  and `wf:SRC_Q_in` now means what a device is *given*, and `wf:writesVariable`'s definition
+  dropped the word "controller" — a junction supplies a vessel's outlet flow the way a
+  controller supplies a blower's. `ontology/examples/priority.ttl` runs it end to end through
+  the pipeline (`tests/test_priority.py` in `WaterFRAME/`): a tank filled and not refilled
+  reaches its floor in two hours, the ask falls through to the mains, and the delivered
+  composition steps from 50 g/m3 to 5. Two of the design's three claims are demonstrated on
+  that trajectory — **a forced variable is the source of a `wf:writesVariable` edge**, and
+  **`PRI_C_out`'s guard holds when both supplies give nothing**. Six CQs (`cq297`-`cq302`), all
+  mutation-verified in one batched run, and a first negative fixture for
+  `wf:MixerModelArityShape`; both gates green at 302 CQs.
+
+  **The third claim is false**: `wf:DRW_Q_a` and `wf:DRW_Q_b` are parameters, so a drawoff
+  splitter hands each junction back the ask it wrote and consumes `wf:TANK_Q_draw` — what the
+  vessel actually gave — nowhere. A tank at its floor would serve five fixtures their full asks
+  and return a plausible wrong answer. That is [[h25-one-vessel-serves-several-fixtures]], and
+  [[h7-run-the-household]] waits on it. **The rank half is unbuilt**: h23's walk back through
+  the junctions is not expressible — SPARQL cannot hold a property path to junctions, and an
+  unrestricted walk follows the reuse loop round to other fixtures' ranks — so the agreement
+  shape and the rewritten `cq157`/`cq158` are
+  [[h26-where-a-rank-sits-when-junctions-intervene]]; the rescoped *definition* stands. What
+  grade a blend of two grades counts as went to [[h13-grades-jurisdictions-and-floors]].
 
 ## Not yet specified
 

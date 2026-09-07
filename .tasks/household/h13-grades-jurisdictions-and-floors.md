@@ -30,6 +30,12 @@ Settled 2026-09-03:
   the nesting walk instead.
 - **A legal limit gains a floor.** `wf:maxValue` alone cannot state a drinking-water pH,
   which is bounded on both sides. A limit with only a floor and no ceiling is legitimate.
+- **What grade a blend counts as** is open, and reached this ticket from
+  [[h24-the-priority-mixer-lands]]: a `wf:PriorityMixer` joins reclaimed water and mains
+  potable into one stream, and `ontology/examples/priority.ttl` states no medium for what
+  leaves the junction because nothing says whether a topped-up reclaimed water is still
+  reclaimed. The grade a purpose is written against is what settles it.
+
 - **A place hangs off the system.** The house or the plant carries a location; a water
   inherits its place from the unit holding it, so nothing has to be stamped on every
   stream. GeoSPARQL is already imported by `domain/sewer.ttl` and GeoNames is already

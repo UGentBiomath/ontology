@@ -1,0 +1,17 @@
+# cq: "Is there a total whose declared unit measures a substance other than the scale of the conservative it totals?"
+# expect: ask false
+PREFIX wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+PREFIX qudt: <http://qudt.org/schema/qudt/>
+# Dimension cannot answer this: a COD concentration and a nitrogen
+# concentration are both mass per volume. Substance is the axis that separates
+# them, and the scale relation is what makes the comparison right for the
+# fractions that share a parent's unit.
+ASK {
+  ?total wf:aggregatesConservative ?conservative ; wf:hasUnit ?unit .
+  ?conservative wf:statedOnScaleOf ?scale .
+  FILTER NOT EXISTS {
+    ?unit qudt:hasQuantityKind ?kind .
+    ?kind wf:qualifiedBySubstance ?exponent .
+    ?exponent wf:forConservative ?scale ; wf:substanceExponent 1 .
+  }
+}

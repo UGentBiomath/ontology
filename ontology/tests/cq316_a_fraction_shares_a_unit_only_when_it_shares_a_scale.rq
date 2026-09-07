@@ -1,0 +1,13 @@
+# cq: "Is there a family that states its organic-COD total on a different unit from its COD total, or its BOD5 total on the same one?"
+# expect: ask false
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# Both organic COD and BOD5 are fractions of a water's organics, and they part
+# company on the scale: a gram of organic COD is a gram of COD and a gram of
+# BOD5 is not. Sharing a unit therefore follows the scale, not the fraction.
+ASK {
+  ?family wf:declaresSymbol ?codTotal, ?organicTotal, ?bod5Total .
+  ?codTotal     wf:aggregatesConservative wf:COD        ; wf:hasUnit ?scaleUnit .
+  ?organicTotal wf:aggregatesConservative wf:OrganicCOD ; wf:hasUnit ?organicUnit .
+  ?bod5Total    wf:aggregatesConservative wf:BOD5       ; wf:hasUnit ?bod5Unit .
+  FILTER (?organicUnit != ?scaleUnit || ?bod5Unit = ?scaleUnit)
+}

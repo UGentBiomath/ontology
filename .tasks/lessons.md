@@ -301,3 +301,20 @@ carrying numbers.
 **Rule:** when a settled decision forces a mechanism that exists nowhere else,
 check what the decision rested on before building the mechanism. Two ways of
 reaching the same thing is a worse cost than one reversal.
+
+## A harness that changes the system it measures measures nothing (2026-09-07)
+
+Chasing a 17.6-minute SHACL gate, I attributed the cost per shape *file* by
+deactivating the other shapes and timing each file alone. The numbers looked
+decisive (`time-shapes.ttl` 78.3s, `treatment-shapes.ttl` 11.2s) and were
+worthless: four of the thirteen files errored out on an unresolved prefix and
+never ran a constraint at all, and deactivation moved where the remaining cost
+landed. I reported those numbers and started planning rewrites on them. Timing
+every shape in one *unmodified* run put 983 of 1084 seconds in a single shape
+that the per-file attribution had ranked mid-pack.
+
+**Rule:** to attribute cost inside a system, instrument the real run and let the
+whole thing execute — patch a timer around the unit, don't remove its siblings.
+If the harness must disable, skip or stub anything to get its numbers, the
+numbers describe the harness. And check the harness's own error output before
+reading its results: a unit that crashed early looks exactly like a fast one.

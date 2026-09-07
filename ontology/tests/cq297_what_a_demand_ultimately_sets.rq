@@ -1,0 +1,11 @@
+# cq: "What does an appliance's demand ultimately set?"
+# expect: rows == 2
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# A demand travels as a control edge rather than up a stream: a tank's outlet
+# slot is derived and defined, so no stream can carry a value into it. The walk
+# is the chain of those edges, from the appliance down to the vessel it draws
+# on through however many junctions stand between them.
+SELECT ?target ?symbol WHERE {
+  wf:fb_washer_Q_demand wf:writesVariable+ ?target .
+  ?target wf:declaredAs ?symbol .
+}

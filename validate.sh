@@ -59,7 +59,7 @@ done
 profile_failed=0
 for f in "$O/index.ttl" "$O/bridges/sewernet.ttl" \
          "$O/examples/minimal-plant.ttl" "$O/examples/bsm1-plant.ttl" \
-         "$O/examples/tank.ttl" \
+         "$O/examples/tank.ttl" "$O/examples/priority.ttl" \
          "$O/examples/candidate-a.ttl" "$O/examples/candidate-b.ttl"; do
   # ROBOT exits non-zero on a violation, so the `|| true` keeps `set -e` from
   # killing the run before the report is read. Failure is matched on "NOT in

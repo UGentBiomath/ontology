@@ -1,0 +1,10 @@
+# cq: "Does a junction's outlet flow claim the demand rather than what its supplies gave?"
+# expect: ask false
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# The house is allowed to run short. An outlet defined over the demand would
+# make up the difference out of nothing, which is a mass balance that does not
+# close; Q_out reaches Q_a and Q_b and nothing else.
+ASK {
+  wf:PRI_Q_out wf:definedBy ?rule .
+  ?rule wf:hasPart wf:PRI_Q_demand .
+}

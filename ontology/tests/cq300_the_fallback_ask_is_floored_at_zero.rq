@@ -1,0 +1,12 @@
+# cq: "Is the flow asked of the second-preferred supply floored at zero?"
+# expect: ask true
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# A supply that gives more than it was asked for leaves a negative remainder,
+# and a negative ask written onto a vessel's outlet fills that vessel through
+# its own drain.
+ASK {
+  wf:PRI_Q_ask_b wf:definedBy ?rule .
+  ?rule wf:hasOperator wf:Maximum ;
+        wf:operand ?floor .
+  ?floor wf:numericValue 0.0 .
+}

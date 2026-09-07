@@ -1,0 +1,11 @@
+# cq: "Which model is asked for what the first-preferred supply did not give?"
+# expect: rows == 1
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# The shortfall reaches the second supply the same way the demand reaches the
+# first: as a write onto a parameter of that supply's own model.
+SELECT ?model ?symbol WHERE {
+  ?ask wf:declaredAs wf:PRI_Q_ask_b ;
+       wf:writesVariable ?target .
+  ?target wf:declaredAs ?symbol .
+  ?model wf:hasModelVariable ?target .
+}

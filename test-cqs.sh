@@ -71,6 +71,7 @@ uv run "$R/support/audit.py" \
              "$R/ontology/tests/instances_premise.ttl" \
              "$R/ontology/examples/minimal-plant.ttl" \
              "$R/ontology/examples/tank.ttl" \
+             "$R/ontology/examples/priority.ttl" \
              "$R/ontology/examples/bsm1-plant.ttl" \
              "$R/ontology/examples/bsm1-benchmark.ttl" \
              "$R/ontology/examples/bsm1-initial-state.ttl" \

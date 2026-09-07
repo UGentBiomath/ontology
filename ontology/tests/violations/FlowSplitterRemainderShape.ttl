@@ -1,0 +1,35 @@
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#> .
+
+## Negative fixture for wf:FlowSplitterRemainderShape.
+##
+## A supply-driven splitter given both of its branch flows as parameters. The
+## inlet flow of such a splitter is whatever arrives from upstream, so setting
+## both branches states three flows where the split leaves only two free: one
+## branch has to be the remainder, and here neither is.
+
+wf:fsr_splitter a wf:MathematicalModel ;
+    rdfs:label "Violation fixture flow splitter model"@en ;
+    wf:conformsTo wf:FlowSplitter ;
+    wf:hasModelPort wf:fsr_mIn, wf:fsr_mA, wf:fsr_mB ;
+    wf:hasModelVariable wf:fsr_Q_in, wf:fsr_Q_a, wf:fsr_Q_b .
+
+wf:fsr_mIn a wf:ModelInletPort ; rdfs:label "Violation fixture splitter inlet"@en ;
+    wf:portVariable wf:fsr_Q_in .
+wf:fsr_mA a wf:ModelOutletPort ; rdfs:label "Violation fixture first branch"@en ;
+    wf:portVariable wf:fsr_Q_a .
+wf:fsr_mB a wf:ModelOutletPort ; rdfs:label "Violation fixture second branch"@en ;
+    wf:portVariable wf:fsr_Q_b .
+
+wf:fsr_Q_in a wf:ModelVariable ;
+    rdfs:label "Q_in of the violation fixture splitter"@en ;
+    wf:declaredAs wf:SPL_Q_in .
+
+## Both branches stand for the set branch flow, so the remainder is never
+## derived: wf:SPL_Q_remainder appears in the model nowhere.
+wf:fsr_Q_a a wf:ModelVariable ;
+    rdfs:label "Q_branch of the violation fixture splitter"@en ;
+    wf:declaredAs wf:SPL_Q_branch .
+wf:fsr_Q_b a wf:ModelVariable ;
+    rdfs:label "Second Q_branch of the violation fixture splitter"@en ;
+    wf:declaredAs wf:SPL_Q_branch .

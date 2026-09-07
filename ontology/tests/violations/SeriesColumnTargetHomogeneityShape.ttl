@@ -1,0 +1,33 @@
+@prefix quantitykind: <http://qudt.org/vocab/quantitykind/> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix unit: <http://qudt.org/vocab/unit/> .
+@prefix wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#> .
+
+## Negative fixture for wf:SeriesColumnTargetHomogeneityShape.
+##
+## One series carrying a column of what a sensor read beside a column of what a
+## model solved for. Both columns are volumetric flows in the same unit, so
+## every other check on the file passes and only the targets say that the two
+## columns are not the same kind of number.
+
+wf:sct_series a wf:TimeSeries ;
+    rdfs:label "Violation fixture mixed-target series"@en ;
+    wf:hasColumn wf:sct_sensor_column, wf:sct_model_column .
+
+## World side: a profile of the process, which a flow meter reads.
+wf:sct_sensor_column a wf:SeriesColumn ;
+    rdfs:label "Violation fixture measured flow column"@en ;
+    wf:columnHeader "Q_measured" ;
+    wf:hasUnit unit:M3-PER-DAY ;
+    wf:columnTarget wf:sct_influent_flow .
+
+wf:sct_influent_flow a wf:ProcessProfile ;
+    rdfs:label "Violation fixture influent flow profile"@en ;
+    wf:hasQuantityKind quantitykind:VolumeFlowRate .
+
+## Model side: a symbol of the flow splitter family, which a solver sets.
+wf:sct_model_column a wf:SeriesColumn ;
+    rdfs:label "Violation fixture branch flow column"@en ;
+    wf:columnHeader "Q_branch" ;
+    wf:hasUnit unit:M3-PER-DAY ;
+    wf:columnTarget wf:SPL_Q_branch .

@@ -404,6 +404,28 @@ over that number is `.tasks/design-studies/`'s business.
   three modules, and nothing checks that a symbol's `wf:aggregatesConservative` agrees with
   its unit's substance.
 
+- [A unit names the substance it measures](h30-a-unit-names-the-substance-it-measures.md) —
+  **no live error: the probe over the whole graph found zero mismatches.** The collision the
+  ticket read as a bug is a convention applied consistently in four places, never written
+  down and never checked. A fraction stated on its parent's scale shares its parent's unit —
+  organic COD and biodegradable COD on `wf:GM-COD-PER-M3`, and Kjeldahl nitrogen on
+  `wf:GM-N-PER-M3`, which the ticket did not name. BOD5 is what separates the two candidate
+  relations: it *is* a fraction of the organics and a gram of it is *not* a gram of COD, so
+  **"is a fraction of" and "is stated on the scale of" are different claims** and only the
+  second is what a unit check wants. The ticket's own fix was refused: `instances_model.ttl`
+  already states bCOD composition coefficients as `1.000 g COD/g COD`, so minting
+  `wf:GM-bCOD-PER-M3` would repoint 28 symbols to contradict a number already in the graph.
+  What landed is the missing statement and the check resting on it — `wf:statedOnScaleOf`
+  (functional, conservative to conservative) and `wf:SymbolSubstanceAgreementShape`. **Total,
+  not fractions-only**: all ten conservatives name a scale, reflexively for the seven that own
+  theirs, so a conservative given none fires the shape instead of passing through a fallback
+  branch indistinguishable from self-scaling. `cq316` was written existential and rewritten
+  universal after a mutation failed to flip it — one surviving family satisfied the ASK. Four
+  mutations, each flipping exactly its target; 283 CQs, both gates green. The
+  composition-coefficient check was scoped out on measurement rather than taste: 34 coefficients
+  are exponent-0 self-ratios with no numerator to compare against, so it reaches a minority of
+  its targets — [[h31-a-coefficient-is-stated-on-a-basis]].
+
 ## Not yet specified
 
 - **The rainwater supply side.** Roof capture as a forcing — area, capture coefficient, a

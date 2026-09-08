@@ -77,6 +77,14 @@ from them.
 efficiency, and energy per unit volume treated, attach to units this map builds. Optimising
 over that number is `.tasks/design-studies/`'s business.
 
+**The handoff bar, set 2026-09-08.** The frontier had begun widening away from the
+destination — hardening tickets, cross-module refactors and a monitoring surface, each
+spawned by the last. The bar every ticket is now judged against is: *can someone else take
+`ontology/examples/household.ttl` and run it?* A ticket earns a place on the route only if
+its absence stops that. Four were ruled out of scope under this bar; the dynamic-model,
+energy and salt-accumulation tickets stay in scope but sit behind the run and are not
+touched before it exists.
+
 ## Decisions so far
 
 <!-- one line per closed ticket -->
@@ -447,3 +455,12 @@ Ruled beyond this destination. Returns only as a fresh effort, if the destinatio
 - **Optimisation** of any kind, over energy or anything else — `.tasks/design-studies/`.
 - **Sewer-coupled or multi-plant simulation** — inherited from `.tasks/wayfinder/`.
 - **Third-party backend adapters** — SUMO, WEST/Tornado, QSDsan.
+- **A condition being met as a nameable thing** — [[h8-named-situations]]. Monitoring
+  surface, not simulator; a run never asks what is going on right now.
+- **Grades, jurisdictions and the floor on a limit** — [[h13-grades-jurisdictions-and-floors]].
+  A run consults storage bounds, ranks and removal fractions, never a legal limit. The
+  settled calls in the ticket stand as the design for whenever compliance reopens.
+- **Unifying the asset register with the process side** — [[h14-the-asset-register-and-the-process-side]].
+  A cross-module refactor, and the household has no sewer assets in it.
+- **A shape checking a coefficient's basis** — [[h31-a-coefficient-is-stated-on-a-basis]].
+  Zero violations exist in the graph and the shape would reach a third of the coefficients.

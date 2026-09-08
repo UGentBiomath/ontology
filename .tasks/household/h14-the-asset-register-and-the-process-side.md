@@ -1,8 +1,8 @@
 # The asset register and the process side
 
 - **type:** `wayfinder:grilling`
-- **status:** open
-- **assignee:** _unclaimed_
+- **status:** closed (out of scope)
+- **assignee:** JD (scoped out 2026-09-08)
 - **blocked by:** —
 - **map:** [[map]]
 
@@ -25,3 +25,9 @@ nothing. Pipes and tanks are the two cases to settle together, because solving e
 alone produces a seam that the other has to break.
 
 Related fog, which this ticket absorbs: *`wf:RetentionBasin` next door* on the map.
+
+## Out of scope
+
+Scoped out 2026-09-08. Unifying the sewer asset register with the process side is a
+cross-module refactor, and the household has no sewer assets in it. Nothing on the route to
+a running house passes through here.

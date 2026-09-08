@@ -1,8 +1,8 @@
 # A coefficient is stated on a basis
 
 - **type:** `wayfinder:task`
-- **status:** open
-- **assignee:** _unclaimed_
+- **status:** closed (out of scope)
+- **assignee:** JD (scoped out 2026-09-08)
 - **blocked by:** —
 - **map:** [[map]]
 
@@ -33,3 +33,10 @@ Two things to settle before it is worth building:
 
 A probe over the graph as it stands found zero violations of either kind, so this is
 hardening, not a repair.
+
+## Out of scope
+
+Scoped out 2026-09-08. Hardening against a violation that does not exist: the probe over the
+graph found zero of either kind, and the shape would reach a third of the coefficients at
+best. A gate that catches nothing is not what stands between the house's graph and someone
+else running it.

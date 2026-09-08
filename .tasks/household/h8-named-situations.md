@@ -1,8 +1,8 @@
 # Decide whether a condition being met is a nameable thing
 
 - **type:** `wayfinder:grilling`
-- **status:** open
-- **assignee:** _unclaimed_
+- **status:** closed (out of scope)
+- **assignee:** JD (scoped out 2026-09-08)
 - **blocked by:** [[h6-author-the-household-case]]
 - **map:** [[map]]
 
@@ -35,3 +35,10 @@ So the real question is whether WaterFRAME's scope includes the monitoring surfa
 stops at the simulator. Blocked on the house being authored, because the scenarios that make
 the case are the storage ones and judging the idea before they exist means judging it on BSM1,
 where it is plainly unnecessary.
+
+## Out of scope
+
+Scoped out 2026-09-08. The ticket's own answer to its own question: WaterFRAME's scope
+here stops at the simulator. A named situation is a monitoring-surface term, and a run
+never asks what is going on right now. Returns if the destination is redrawn to include a
+live installation.

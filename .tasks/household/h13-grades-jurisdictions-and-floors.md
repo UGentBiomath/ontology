@@ -1,8 +1,8 @@
 # Grades, jurisdictions, and the floor on a limit
 
 - **type:** `wayfinder:grilling`
-- **status:** open
-- **assignee:** _unclaimed_
+- **status:** closed (out of scope)
+- **assignee:** JD (scoped out 2026-09-08)
 - **blocked by:** —
 - **map:** [[map]]
 
@@ -40,3 +40,14 @@ Settled 2026-09-03:
   inherits its place from the unit holding it, so nothing has to be stamped on every
   stream. GeoSPARQL is already imported by `domain/sewer.ttl` and GeoNames is already
   licence-cleared.
+
+## Out of scope
+
+Scoped out 2026-09-08. Nothing a run consults: the integrator reads storage bounds, ranks
+and removal fractions, never a legal limit. The settled calls above stand as the design for
+whenever compliance is reopened.
+
+One leftover stays behind, in the fog rather than here: a stream leaving a `wf:PriorityMixer`
+states no medium, because nothing says whether topped-up reclaimed water is still reclaimed.
+`ontology/examples/priority.ttl` ships that way and both gates pass, so the household case
+can be authored the same way.

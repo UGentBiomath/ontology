@@ -1,0 +1,11 @@
+# cq: "Which published numbers are keyed on a substance a plant carries whole?"
+# expect: rows >= 4
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# A plant carrying a substance whole keys its numbers on the same thing the
+# published tables do, so a default reaches a component in one join.
+SELECT ?model ?substance ?value WHERE {
+  ?model wf:tracksComponent ?substance .
+  ?substance a wf:SubstanceQuantity .
+  ?value wf:forConservative ?substance ;
+         wf:forSymbol ?symbol .
+}

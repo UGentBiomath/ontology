@@ -1,0 +1,15 @@
+# cq: "Does any plant carry a component that reaches no substance quantity?"
+# expect: ask false
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# The two kinds of component in one test. A model resolving a substance more
+# finely than the substance quantity does names its components by symbol, and
+# the substance is one hop on; a model carrying the substance whole names it
+# outright. Either way a component reaches one, and a component that reaches
+# none is neither. The type test is the inference: nothing asserts a substance
+# quantity, only a conservative or a fraction.
+ASK {
+  ?model wf:tracksComponent ?component .
+  OPTIONAL { ?component wf:quantifiesConservative ?finer }
+  BIND(COALESCE(?finer, ?component) AS ?substance)
+  FILTER NOT EXISTS { ?substance a wf:SubstanceQuantity }
+}

@@ -120,6 +120,29 @@ wf:hasSubmodel
     obo:IAO_0000115 "Has submodel relates a mathematical model to a model of a part of the system it is about."@en ;
     rdfs:comment "The flowsheet edge: a plant model has its unit models as submodels. Rides BFO's transitive continuant parthood, so no separate Submodel class is needed — a submodel is just a model with a parent."@en .
 
+## What a model carries through its balances. A plant tracks one component for
+## every substance whose amount it moves from unit to unit, and it says so
+## rather than leaving it to be read off the families it conforms to: a model
+## that mentions no substance still leaves that substance untouched, which it
+## cannot do unless the substance is already on the roster.
+##
+## Two kinds of thing can be a component, and which one applies is a fact about
+## resolution. Where a model resolves a substance quantity more finely than the
+## substance quantity itself does — ASM1 splits biodegradable COD into a soluble
+## readily degraded part and a particulate slowly degraded one — the finer thing
+## has no name but the symbol declaring it, and the symbol is the component.
+## Where a model carries a substance quantity whole, it is the component, and a
+## symbol shadowing it would carry nothing the substance quantity lacks: its
+## unit is already reachable through the quantity kind that substance qualifies.
+
+wf:tracksComponent
+    a owl:ObjectProperty ;
+    rdfs:domain wf:MathematicalModel ;
+    rdfs:range [ a owl:Class ; owl:unionOf ( wf:SymbolDeclaration wf:SubstanceQuantity ) ] ;
+    rdfs:label "tracks component"@en ;
+    obo:IAO_0000115 "Tracks component relates a mathematical model to a symbol declaration or substance quantity naming one substance whose amount it carries through its balances."@en ;
+    rdfs:comment "A model tracking nothing carries one component its statements never name, which is what a flowsheet exercising levels and routing rather than composition means by a concentration."@en .
+
 wf:isSubmodelOf
     a owl:ObjectProperty ;
     rdfs:subPropertyOf wf:partOf ;                   # part of (transitive)

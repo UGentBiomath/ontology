@@ -217,6 +217,19 @@ wf:plant1_model a wf:MathematicalModel ;
     rdfs:label "Plant 1 flowsheet model"@en ;
     wf:hasSubmodel wf:tank1_model, wf:settler1_model, wf:digester1_model .
 
+## What each plant carries, stated rather than read off the families under it.
+## Plant 1 resolves organic COD more finely than the substance quantity does, so
+## its components are the symbols that name the finer parts; the greywater loop
+## carries the same measures whole, so its components are those measures.
+
+wf:plant1_model wf:tracksComponent
+    wf:ASM1_S_S, wf:ASM1_X_BH, wf:ASM1_S_NH .
+
+wf:greywaterLoop_model a wf:MathematicalModel ;
+    rdfs:label "Greywater loop flowsheet model"@en ;
+    wf:tracksComponent wf:OrganicCOD, wf:TotalNitrogen,
+                       wf:TotalPhosphorus, wf:TSS .
+
 wf:tank1_model a wf:MathematicalModel ;
     rdfs:label "Aeration tank 1 unit model"@en ;
     wf:modelOf wf:tank1 ;

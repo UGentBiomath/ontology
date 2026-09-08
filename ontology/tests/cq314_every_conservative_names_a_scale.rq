@@ -1,10 +1,10 @@
-# cq: "Is there a conservative that names no scale its amounts are stated on?"
+# cq: "Is there a substance quantity that names no scale its amounts are stated on?"
 # expect: ask false
 PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
-# The relation is total, so a conservative naming no scale is unfinished rather
-# than one that measures itself. The walk runs over wf:Conservative, so the
-# reaction conservatives reach it only through the subclass axiom.
+# The relation is total, so a substance quantity naming no scale is unfinished
+# rather than one that measures itself. The walk runs over wf:SubstanceQuantity,
+# so conservatives and fractions both reach it.
 ASK {
-  ?conservative a wf:Conservative .
-  FILTER NOT EXISTS { ?conservative wf:statedOnScaleOf ?scale }
+  ?sq a wf:SubstanceQuantity .
+  FILTER NOT EXISTS { ?sq wf:statedOnScaleOf ?scale }
 }

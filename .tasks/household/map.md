@@ -442,6 +442,32 @@ touched before it exists.
   graph rests on an untraceable table. Blackwater's only microbiological number is faecal
   coliform, which the ontology has no term for.
 
+- [What a model carries, and what it is a quantity of](h35-what-a-model-carries.md) —
+  `core/model.ttl` and `domain/qualities.ttl` landed. **`wf:Conservative` was misnamed —
+  five of its ten instances were fractions**, not conservatives: OrganicCOD,
+  BiodegradableCOD, KjeldahlNitrogen, BOD5 and PollutionUnit don't balance across
+  reactions, so they are `a wf:Fraction` now, not `a wf:Conservative`. New common parent
+  `wf:SubstanceQuantity` (ICE), with `wf:Conservative` and `wf:Fraction` disjoint under
+  it. Three new properties: `wf:quantifiesConservative` (functional object property,
+  symbol → substance quantity, the structural link a symbol IS), `wf:fractionOf`
+  (functional, fraction → substance quantity, nested — BiodegradableCOD fractionOf
+  OrganicCOD fractionOf COD), and `wf:splitBy` (annotation, like `wf:quantifies`,
+  pointing at BFO disposition/function classes). `wf:aggregatesConservative` became a
+  subproperty — totalling is a kind of quantifying — and its range widened to
+  `wf:SubstanceQuantity`. `wf:statedOnScaleOf` and `wf:forConservative` domains widened
+  likewise. **BFO-anchored axes** in `domain/qualities.ttl`: `wf:Solubility` and
+  `wf:Biodegradability` are subclasses of `obo:BFO_0000016` (disposition);
+  `wf:MetabolicFunction` is a subclass of `obo:BFO_0000034` (function). Seven value
+  subclasses (Soluble, Particulate, ReadilyBiodegradable, SlowlyBiodegradable,
+  NonBiodegradable, Heterotrophic, Autotrophic). `wf:splitBy` is annotation because the
+  values are classes — the same trade-off `wf:quantifies` already made for constituents.
+  **ASM1 retrofitted**: 28 triples on the fifteen existing symbol individuals, no new
+  IRIs, no golden fixture changes. Two existing CQs (`cq310`, `cq314`) rescoped from
+  `wf:Conservative` to `wf:SubstanceQuantity`. Nine new CQs (`cq317`–`cq325`), both
+  gates green at 325 CQs. Left to [[h18-a-published-number-reaches-a-compiled-model]]
+  (how a removal keyed on a lump reaches fraction-keyed symbols) and
+  [[h32-what-a-plant-tracks-when-nothing-reacts]] (how a plant states its roster).
+
 ## Not yet specified
 
 - **The rainwater supply side.** Roof capture as a forcing — area, capture coefficient, a

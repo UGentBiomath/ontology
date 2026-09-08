@@ -1,0 +1,10 @@
+# cq: "Does every substance quantity name a scale its amounts are stated on?"
+# expect: ask false
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# Both conservatives and fractions carry wf:statedOnScaleOf — the five
+# conservatives reflexively, the five fractions pointing at their parent's
+# scale. A substance quantity without a scale is unfinished, not self-scaled.
+ASK {
+  ?sq a wf:SubstanceQuantity .
+  FILTER NOT EXISTS { ?sq wf:statedOnScaleOf ?scale }
+}

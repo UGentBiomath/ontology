@@ -1,0 +1,12 @@
+# cq: "Which symbol is the soluble, non-biodegradable cut of organic COD?"
+# expect: rows == 1
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# splitBy is an annotation, so it is read by SPARQL but not reasoned over.
+# S_I is the soluble inert cut of organic COD — X_I is the particulate inert,
+# not a second match. The query finds every symbol quantifying organic COD
+# that is split by both Soluble and NonBiodegradable.
+SELECT DISTINCT ?symbol WHERE {
+  ?symbol wf:quantifiesConservative wf:OrganicCOD .
+  ?symbol wf:splitBy wf:Soluble .
+  ?symbol wf:splitBy wf:NonBiodegradable .
+}

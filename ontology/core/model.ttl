@@ -538,13 +538,28 @@ wf:UntrackedSymbol
 [] a owl:AllDisjointClasses ; owl:members
     ( wf:StateSymbol wf:ParameterSymbol wf:DerivedSymbol wf:UntrackedSymbol ) .
 
+## What a symbol is a quantity of. The structural, reasoner-enforced link from
+## any symbol to the substance quantity it stands for — a conservative (S_NH is
+## a quantity of total nitrogen) or a fraction (S_S is a quantity of
+## biodegradable COD). Functional: one substance quantity per symbol, the one
+## it IS rather than the ones its composition coefficients touch. A subproperty
+## carries the derived-symbol specialisation: totalling is a kind of quantifying.
+
+wf:quantifiesConservative
+    a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:domain wf:SymbolDeclaration ;
+    rdfs:range wf:SubstanceQuantity ;
+    rdfs:label "quantifies substance quantity"@en ;
+    obo:IAO_0000115 "Quantifies substance quantity relates a symbol declaration to the substance quantity it is a magnitude of."@en .
+
 wf:aggregatesConservative
     a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:subPropertyOf wf:quantifiesConservative ;
     rdfs:domain wf:DerivedSymbol ;
-    rdfs:range wf:Conservative ;
+    rdfs:range wf:SubstanceQuantity ;
     rdfs:label "aggregates conservative"@en ;
-    obo:IAO_0000115 "Aggregates conservative relates a derived symbol to the conservative it totals."@en ;
-    rdfs:comment "The whole content of a symbol like X_TSS: its value is each summand's composition coefficient for that conservative times that summand's own value, added up. What is summed over is the family's state symbols unless wf:aggregatesOver names one symbol instead."@en .
+    obo:IAO_0000115 "Aggregates conservative relates a derived symbol to the substance quantity it totals."@en ;
+    rdfs:comment "The whole content of a symbol like X_TSS: its value is each summand's composition coefficient for that substance quantity times that summand's own value, added up. What is summed over is the family's state symbols unless wf:aggregatesOver names one symbol instead."@en .
 
 ## A family generic in the transported component carries one symbol for many
 ## numbers, so which symbol is totalled has to be said: a settler's solids are
@@ -838,11 +853,32 @@ wf:hasModelVariable
 ## the Continuity-Based Interfacing Method.
 ## ---------------------------------------------------------------------------
 
-wf:Conservative
+## ---------------------------------------------------------------------------
+## Substance quantities — what a model symbol is a quantity of
+##
+## A substance quantity is an information content entity that names a measurable
+## aspect of a water stream a model tracks. Two disjoint kinds: a conservative,
+## which must balance across a model interface, and a fraction, which is a named
+## part of one. Chemical oxygen demand is a conservative; biodegradable COD is a
+## fraction of organic COD, which is itself a fraction of COD.
+##
+## The split is not cosmetic. Five of the ten individuals that carried
+## wf:Conservative did not balance across reactions — biodegradation converts
+## biodegradable COD into biomass and CO2 — so they were fractions misnamed as
+## conservatives. The retyping makes "conservative" mean what it says.
+## ---------------------------------------------------------------------------
+
+wf:SubstanceQuantity
     a owl:Class ;
     rdfs:subClassOf obo:IAO_0000030 ;                      # information content entity
+    rdfs:label "Substance quantity"@en ;
+    obo:IAO_0000115 "A substance quantity is an information content entity that names a measurable aspect of a water stream a model tracks, either a conservative that balances across a boundary or a fraction that is a named part of one."@en .
+
+wf:Conservative
+    a owl:Class ;
+    rdfs:subClassOf wf:SubstanceQuantity ;
     rdfs:label "Conservative"@en ;
-    rdfs:comment "A quantity that must balance across a model interface — chemical oxygen demand, total nitrogen, total phosphorus, ionic charge, total suspended solids. Left open rather than enumerated so that domains can add their own (metals, a specific micropollutant)."@en .
+    obo:IAO_0000115 "A conservative is a substance quantity that must balance across a model interface — chemical oxygen demand, total nitrogen, total phosphorus, ionic charge, total suspended solids. Left open rather than enumerated so that domains can add their own (metals, a specific micropollutant)."@en .
 
 ## Not every conservative closes across every kind of boundary. One that closes
 ## across a chemical or biological conversion as well as across a mixing or an
@@ -858,6 +894,20 @@ wf:ReactionConservative
     rdfs:label "Reaction conservative"@en ;
     obo:IAO_0000115 "A reaction conservative is a conservative that must balance across a chemical or biological conversion as well as across a model interface."@en .
 
+## A fraction is a substance quantity that is a named part of another, defined
+## by a disposition its bearer realizes — biodegradability, solubility — rather
+## than by what balances. A fraction does not close across a reaction, because
+## the very process that defines it converts it into something else.
+
+wf:Fraction
+    a owl:Class ;
+    rdfs:subClassOf wf:SubstanceQuantity ;
+    rdfs:subClassOf [ a owl:Restriction ;
+        owl:onProperty wf:fractionOf ; owl:cardinality "1"^^xsd:nonNegativeInteger ] ;
+    owl:disjointWith wf:Conservative ;
+    rdfs:label "Fraction"@en ;
+    obo:IAO_0000115 "A fraction is a substance quantity that is a named part of a conservative or of another fraction, defined by a disposition such as biodegradability or solubility rather than by what balances across a boundary."@en .
+
 wf:COD              a wf:ReactionConservative ; rdfs:label "COD"@en ;
     rdfs:comment "Chemical oxygen demand — the electron-equivalent currency the ASM/ADM families balance in."@en .
 wf:TotalNitrogen    a wf:ReactionConservative ; rdfs:label "Total nitrogen"@en .
@@ -866,24 +916,26 @@ wf:Charge           a wf:ReactionConservative ; rdfs:label "Ionic charge"@en .
 wf:TSS              a wf:Conservative ; rdfs:label "Total suspended solids"@en ;
     rdfs:comment "A conservative and not a reaction one: solids are made and destroyed by conversion, and only conserved across mixing, splitting and interface conversion."@en .
 
-## Five more that close across mixing and splitting and not across conversion.
-## The first four are the fractions of a water's component vector a laboratory
-## reports and a permit bounds, each a row of the composition matrix of its own;
-## the fifth is the currency an effluent quality index weighs the others onto,
-## so that a weight quoted per gram of one substance cannot be applied to a gram
-## of another unnoticed.
-wf:OrganicCOD       a wf:Conservative ; rdfs:label "Organic COD"@en ;
+## Five fractions — named parts of a conservative defined by a disposition.
+## Each is a row of the composition matrix a laboratory reports or a permit
+## bounds; none closes across a reaction, because the process that defines the
+## fraction converts it. Organic COD is what a COD test returns; biodegradable
+## COD is the part of it available to biomass; Kjeldahl nitrogen is organic and
+## ammoniacal nitrogen; BOD5 is what a five-day test reads of the biodegradable
+## part; pollution unit is the scale an effluent quality index weighs onto.
+
+wf:OrganicCOD       a wf:Fraction ; rdfs:label "Organic COD"@en ;
     rdfs:comment "The chemical oxygen demand of a water's organic matter — what a COD test returns. Distinct from wf:COD, which is the signed electron-equivalent balance and counts dissolved oxygen and nitrate as negative demand."@en .
-wf:KjeldahlNitrogen a wf:Conservative ; rdfs:label "Kjeldahl nitrogen"@en ;
+wf:KjeldahlNitrogen a wf:Fraction ; rdfs:label "Kjeldahl nitrogen"@en ;
     rdfs:comment "Organic and ammoniacal nitrogen: total nitrogen less its oxidised forms."@en .
-wf:BOD5             a wf:Conservative ; rdfs:label "Five-day biochemical oxygen demand"@en ;
+wf:BOD5             a wf:Fraction ; rdfs:label "Five-day biochemical oxygen demand"@en ;
     rdfs:comment "The oxygen a water's biodegradable organics take up over five days, a fraction of its COD read on a scale of its own."@en .
-wf:BiodegradableCOD a wf:Conservative ; rdfs:label "Biodegradable COD"@en ;
+wf:BiodegradableCOD a wf:Fraction ; rdfs:label "Biodegradable COD"@en ;
     rdfs:comment "The part of a water's organic COD that is available to biomass. What a five-day test reads a fixed fraction of."@en .
-wf:PollutionUnit    a wf:Conservative ; rdfs:label "Pollution unit"@en ;
+wf:PollutionUnit    a wf:Fraction ; rdfs:label "Pollution unit"@en ;
     rdfs:comment "The common scale an effluent quality index weighs solids, organics and nitrogen onto. A pollution unit is defined by the weights the index publishes and by nothing else."@en .
 
-## The scale a conservative's amounts are stated on
+## The scale a substance quantity's amounts are stated on
 ##
 ## Two of the fractions above are read on the scale of the whole they come
 ## from: a gram of organic COD or of biodegradable COD is a gram of COD, and a
@@ -893,16 +945,16 @@ wf:PollutionUnit    a wf:Conservative ; rdfs:label "Pollution unit"@en ;
 ## and a gram of it is not a gram of COD, so it states its own scale and carries
 ## a ratio to convert.
 ##
-## Every conservative names a scale, its own where it owns one, so that a check
-## over the relation reads a missing assertion as an error rather than as a
-## conservative that happens to own its scale.
+## Every substance quantity names a scale, its own where it owns one, so that a
+## check over the relation reads a missing assertion as an error rather than as
+## a conservative that happens to own its scale.
 
 wf:statedOnScaleOf
     a owl:ObjectProperty, owl:FunctionalProperty ;
-    rdfs:domain wf:Conservative ;
-    rdfs:range wf:Conservative ;
+    rdfs:domain wf:SubstanceQuantity ;
+    rdfs:range wf:SubstanceQuantity ;
     rdfs:label "stated on scale of"@en ;
-    obo:IAO_0000115 "Stated on scale of relates a conservative to the conservative whose measurement scale its amounts are stated on."@en .
+    obo:IAO_0000115 "Stated on scale of relates a substance quantity to the substance quantity whose measurement scale its amounts are stated on."@en .
 
 wf:COD              wf:statedOnScaleOf wf:COD .
 wf:TotalNitrogen    wf:statedOnScaleOf wf:TotalNitrogen .
@@ -915,28 +967,60 @@ wf:OrganicCOD       wf:statedOnScaleOf wf:COD .
 wf:BiodegradableCOD wf:statedOnScaleOf wf:COD .
 wf:KjeldahlNitrogen wf:statedOnScaleOf wf:TotalNitrogen .
 
+## Which fraction is a fraction of which whole. A fraction points at its lump,
+## which may be a conservative (OrganicCOD fractionOf COD) or another fraction
+## (BiodegradableCOD fractionOf OrganicCOD). Distinct from wf:statedOnScaleOf:
+## a fraction is always stated on its lump's scale, but not everything stated on
+## a scale is a fraction of what owns it — BOD5 is stated on its own scale, and
+## a conservative is stated on its own scale reflexively without being a
+## fraction of itself.
+
+wf:fractionOf
+    a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:domain wf:Fraction ;
+    rdfs:range wf:SubstanceQuantity ;
+    rdfs:label "fraction of"@en ;
+    obo:IAO_0000115 "Fraction of relates a fraction to the substance quantity it is a named part of."@en .
+
+wf:OrganicCOD       wf:fractionOf wf:COD .
+wf:KjeldahlNitrogen wf:fractionOf wf:TotalNitrogen .
+wf:BiodegradableCOD wf:fractionOf wf:OrganicCOD .
+wf:BOD5             wf:fractionOf wf:BiodegradableCOD .
+wf:PollutionUnit    wf:fractionOf wf:COD .
+
+## Which side of a split a substance quantity or a symbol sits on. An annotation
+## property, like wf:quantifies, because the axis values are classes — BFO
+## dispositions and functions under obo:BFO_0000016 and obo:BFO_0000034 — and an
+## object property ranging over classes would require punning the design has
+## refused. The values are declared in domain/qualities.ttl.
+
+wf:splitBy
+    a owl:AnnotationProperty ;
+    rdfs:label "split by"@en ;
+    obo:IAO_0000115 "Split by relates a substance quantity or a symbol declaration to the disposition or function class whose realization characterises the part of the whole it stands for."@en .
+
 wf:CompositionCoefficient
     a owl:Class ;
     rdfs:subClassOf qudt:QuantityValue ;
     rdfs:subClassOf [ a owl:Restriction ;
         owl:onProperty wf:forConservative ; owl:cardinality "1"^^xsd:nonNegativeInteger ] ;
     rdfs:label "Composition coefficient"@en ;
-    obo:IAO_0000115 "A composition coefficient is a quantity value that states how much of one conservative a unit amount of one symbol carries."@en ;
-    rdfs:comment "One entry of the composition matrix: X_BH carries 1 g COD and 0.086 g N per g COD, so it gets one of these per conservative it touches. Its number sits on the node itself (wf:numericValue, wf:hasUnit) rather than behind a separate value node, since a composition coefficient has no occasion to be local to."@en .
+    obo:IAO_0000115 "A composition coefficient is a quantity value that states how much of one substance quantity a unit amount of one symbol carries."@en ;
+    rdfs:comment "One entry of the composition matrix: X_BH carries 1 g COD and 0.086 g N per g COD, so it gets one of these per substance quantity it touches. Its number sits on the node itself (wf:numericValue, wf:hasUnit) rather than behind a separate value node, since a composition coefficient has no occasion to be local to."@en .
 
 wf:hasCompositionCoefficient
     a owl:ObjectProperty ;
     rdfs:domain wf:SymbolDeclaration ;
     rdfs:range wf:CompositionCoefficient ;
     rdfs:label "has composition coefficient"@en ;
-    rdfs:comment "Relates a symbol declaration to its composition over one conservative. The full set of these on a symbol is its column of the composition matrix, and it is what makes an interface conversion verifiable rather than merely declared."@en .
+    rdfs:comment "Relates a symbol declaration to its composition over one substance quantity. The full set of these on a symbol is its column of the composition matrix, and it is what makes an interface conversion verifiable rather than merely declared."@en .
 
 wf:forConservative
     a owl:ObjectProperty, owl:FunctionalProperty ;
     rdfs:domain qudt:QuantityValue ;
-    rdfs:range wf:Conservative ;
+    rdfs:range wf:SubstanceQuantity ;
     rdfs:label "for conservative"@en ;
-    rdfs:comment "Relates a quantity value to the conservative it quantifies — the row of the composition matrix a composition coefficient sits in, and the quantity a stated removal is a removal of."@en .
+    rdfs:comment "Relates a quantity value to the substance quantity it quantifies — the row of the composition matrix a composition coefficient sits in, and the quantity a stated removal is a removal of."@en .
 
 ## A component's mobility under a body force. Its sibling above says what a unit
 ## amount of a symbol is made of; this says how it travels when a field acts on

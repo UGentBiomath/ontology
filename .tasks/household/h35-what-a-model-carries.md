@@ -1,8 +1,8 @@
 # What a model carries, and what it is a quantity of
 
 - **type:** `wayfinder:grilling`
-- **status:** open
-- **assignee:** _unclaimed_
+- **status:** closed
+- **assignee:** claude (session 2026-09-08, h35 grilling)
 - **blocked by:** —
 - **map:** [[map]]
 
@@ -54,5 +54,52 @@ oxygen demand.
 - How a plant states which of these it carries, which is
   [[h32-what-a-plant-tracks-when-nothing-reacts]]'s original question and should be
   straightforward once the rest is settled.
+
+## Resolution
+
+Grilled 2026-09-08. Seven decisions, all settled:
+
+1. **Two links, not one.** An `owl:ObjectProperty` `wf:quantifiesConservative`
+   (domain `wf:SymbolDeclaration`, range `wf:SubstanceQuantity`, functional) carries
+   the structural, reasoner-enforced link. The existing `wf:quantifies` annotation
+   carries the optional chemical link to a constituent class. A symbol may carry
+   one, the other, or both.
+
+2. **`wf:Conservative` was misnamed — five of its ten instances are fractions.**
+   `wf:OrganicCOD`, `wf:BiodegradableCOD`, `wf:KjeldahlNitrogen`, `wf:BOD5`,
+   `wf:PollutionUnit` don't balance across reactions — they're fractions of a
+   conservative. New common parent `wf:SubstanceQuantity` (subclass of
+   `obo:IAO_0000030`), with `wf:Conservative` and `wf:Fraction` as disjoint
+   subclasses. The five true conservatives stay; the five fractions become
+   `a wf:Fraction`.
+
+3. **`wf:aggregatesConservative` becomes a subproperty of
+   `wf:quantifiesConservative`.** Totalling is a kind of quantifying. Range
+   widens to `wf:SubstanceQuantity`.
+
+4. **New `wf:fractionOf`** (domain `wf:Fraction`, range `wf:SubstanceQuantity`,
+   functional). Distinct from `wf:statedOnScaleOf` (h30's measurement-scale
+   relation), though both usually co-occur.
+
+5. **BFO-anchored axis values.** Solubility and biodegradability are BFO
+   dispositions (`rdfs:subClassOf obo:BFO_0000016`); metabolic function is a BFO
+   function (`rdfs:subClassOf obo:BFO_0000034`). Axis values (Soluble,
+   Particulate, ReadilyBiodegradable, SlowlyBiodegradable, NonBiodegradable,
+   Heterotrophic, Autotrophic) are subclasses. `wf:splitBy` is an annotation
+   property (like `wf:quantifies`) because axis values are classes — same
+   trade-off the design already accepted for constituents.
+
+6. **`wf:splitBy` lives on both fractions and symbols.** Fractions carry it
+   where a fraction is a named measurement category (BiodegradableCOD `splitBy`
+   Biodegradable). Symbols carry it where a model splits finer than the fraction
+   roster (S_I `splitBy` Soluble, NonBiodegradable).
+
+7. **Fractions are stated, not constrained.** No exhaustiveness axiom, no
+   sum-to-lump shape. `continuity.py` already enforces conservation numerically.
+   A lump with one fraction is under-described, not a violation.
+
+**ASM1 retrofit:** ~28 new triples on existing symbol individuals. No new IRIs,
+no golden fixture changes. Left to downstream tickets: h18 (removal-to-symbol
+conversion), h32 (plant-level roster).
 
 Blocks [[h32-what-a-plant-tracks-when-nothing-reacts]].

@@ -628,3 +628,73 @@ wf:ThresholdTasteNumber a qudt:QuantityKind, sosa:ObservableProperty ;
 wf:AmmoniumNitrogenConcentration wf:quantifies obo:CHEBI_28938 .
 wf:NitrateNitrogenConcentration  wf:quantifies obo:CHEBI_17632 .
 wf:TotalSuspendedSolidsConcentration wf:quantifies wf:SuspendedSolids .
+
+## ─────────────────────────────────────────────────────────────────────────
+## Fractionation axes — BFO dispositions and functions that characterise how
+## a substance quantity is split. Each axis is a subclass of a BFO realisable
+## entity; the values are subclasses of the axis, not individuals, because a
+## disposition is a class that inheres in a material bearer. An annotation
+## property (wf:splitBy, declared in core/model.ttl) points at these classes
+## from substance quantity individuals and symbol declaration individuals —
+## the same pattern wf:quantifies uses for constituents.
+## ─────────────────────────────────────────────────────────────────────────
+
+wf:Solubility
+    a owl:Class ;
+    rdfs:subClassOf obo:BFO_0000016 ;                       # disposition
+    rdfs:label "Solubility"@en ;
+    obo:IAO_0000115 "Solubility is a disposition of a material entity to pass into solution, realized in a dissolution or filtration process."@en .
+
+wf:Soluble
+    a owl:Class ;
+    rdfs:subClassOf wf:Solubility ;
+    rdfs:label "Soluble"@en ;
+    obo:IAO_0000115 "Soluble is a solubility whose bearer passes a 0.45 μm filter, realized in dissolution."@en .
+
+wf:Particulate
+    a owl:Class ;
+    rdfs:subClassOf wf:Solubility ;
+    rdfs:label "Particulate"@en ;
+    obo:IAO_0000115 "Particulate is a solubility whose bearer is retained by a 0.45 μm filter, realized in remaining suspended or settling under a body force."@en .
+
+wf:Biodegradability
+    a owl:Class ;
+    rdfs:subClassOf obo:BFO_0000016 ;                       # disposition
+    rdfs:label "Biodegradability"@en ;
+    obo:IAO_0000115 "Biodegradability is a disposition of a material entity to be consumed by biomass, realized in a biodegradation process."@en .
+
+wf:ReadilyBiodegradable
+    a owl:Class ;
+    rdfs:subClassOf wf:Biodegradability ;
+    rdfs:label "Readily biodegradable"@en ;
+    obo:IAO_0000115 "Readily biodegradable is a biodegradability whose realization in a biodegradation process is rapid, on the timescale of a reactor's hydraulic residence."@en .
+
+wf:SlowlyBiodegradable
+    a owl:Class ;
+    rdfs:subClassOf wf:Biodegradability ;
+    rdfs:label "Slowly biodegradable"@en ;
+    obo:IAO_0000115 "Slowly biodegradable is a biodegradability whose realization in a biodegradation process requires hydrolysis first, on a timescale longer than a reactor's hydraulic residence."@en .
+
+wf:NonBiodegradable
+    a owl:Class ;
+    rdfs:subClassOf wf:Biodegradability ;
+    rdfs:label "Non-biodegradable"@en ;
+    obo:IAO_0000115 "Non-biodegradable is a biodegradability whose bearer is not consumed by biomass within the timescale of the treatment process."@en .
+
+wf:MetabolicFunction
+    a owl:Class ;
+    rdfs:subClassOf obo:BFO_0000034 ;                       # function
+    rdfs:label "Metabolic function"@en ;
+    obo:IAO_0000115 "A metabolic function is a function of an organism to carry out a metabolic process, realized in the consumption of a substrate."@en .
+
+wf:Heterotrophic
+    a owl:Class ;
+    rdfs:subClassOf wf:MetabolicFunction ;
+    rdfs:label "Heterotrophic"@en ;
+    obo:IAO_0000115 "Heterotrophic is a metabolic function whose bearer consumes organic carbon as its electron donor."@en .
+
+wf:Autotrophic
+    a owl:Class ;
+    rdfs:subClassOf wf:MetabolicFunction ;
+    rdfs:label "Autotrophic"@en ;
+    obo:IAO_0000115 "Autotrophic is a metabolic function whose bearer oxidizes inorganic substrate — ammonia or nitrite — as its electron donor."@en .

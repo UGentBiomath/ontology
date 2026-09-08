@@ -1,0 +1,13 @@
+# cq: "Are the solubility and biodegradability axes BFO dispositions?"
+# expect: ask true
+PREFIX obo: <http://purl.obolibrary.org/obo/>
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# The fractionation axes are anchored in BFO: Solubility and Biodegradability
+# are subclasses of BFO disposition (BFO_0000016), and MetabolicFunction is a
+# subclass of BFO function (BFO_0000034), which is itself a subclass of
+# disposition.
+ASK {
+  wf:Solubility rdfs:subClassOf obo:BFO_0000016 .
+  wf:Biodegradability rdfs:subClassOf obo:BFO_0000016 .
+  wf:MetabolicFunction rdfs:subClassOf obo:BFO_0000034 .
+}

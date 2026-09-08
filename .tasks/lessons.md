@@ -384,6 +384,17 @@ either replaced by what they mean or defined in one line before first use, and a
 cost quoted for a decision says what someone would actually have to do. The CURIEs
 stay in the files.
 
+Repeated the same day in a new surface: a question built on "cq286's second UNION
+branch dies once a family is narrowed by a kind" — no pipeline jargon in it at all,
+and still unreadable, because it assumed the reader had the query open. The reply
+was "no idea what the hell you're talking about". A question that cites a file's
+internals is asking JD to go read that file first.
+
+**Also:** name the situation in the world before naming what stands for it. The
+version that worked opened with what was actually there — two published claims
+about greywater COD that disagree, and a test whose whole job is to show both —
+and only then asked where they should hang.
+
 ## The pipeline suite reads a pinned submodule, not the checkout you edited
 
 `WaterFRAME/waterframe/`'s tests read `ontology/` as a git submodule, pinned to a

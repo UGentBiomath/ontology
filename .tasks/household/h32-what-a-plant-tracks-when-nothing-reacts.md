@@ -110,14 +110,29 @@ goes undeclared), `cq328` (published numbers meet a substance carried whole). 32
 `test-cqs.sh` and `validate.sh` both green, all three mutation-verified in one batched run —
 each mutation flipped exactly its target and the other two stayed green.
 
-**Not landed: the compiler change.** `roster()` reading `wf:tracksComponent`, and the
-`_kinds()` branch for a component that is not a symbol, are one small edit each in
-`WaterFRAME/waterframe/` — but they cannot be verified from here. That repository's
-`ontology` submodule is pinned 71 commits behind this branch and its suite is already red
-at that pin: three `test_pipeline.py` failures expect `wf:MIX_COD_e_out`, which exists in
-this branch's `domain/flowsheet.ttl` and not in the pinned checkout. Landing a roster change
-onto that would be indistinguishable from the existing red. Syncing the submodule and
-clearing those three is [[h7-run-the-household]]'s work, and the compiler edit rides with it.
+**Landed in `WaterFRAME/waterframe/`:** `extract.py` reads `wf:tracksComponent` onto the
+model record; `roster()` returns what the configured model tracks and the family scan goes.
+`tests/golden_extract.json` regenerated — the whole diff is eleven `"tracksComponent": []`
+lines, one per minimal-plant model, none of which tracks anything.
+
+Two graphs needed work the shape exposed. `examples/minimal-plant.ttl` declares a
+single-substrate teaching family of its own, so its roster is `wf:MB_S` and `wf:MB_X` and it
+has to state them; a first pass asserted no example declared processes, on a grep of
+`models/` and `domain/` alone, and the suite came back 13-red on that plant. Neither symbol
+carried `wf:quantifiesConservative` — a gap [[h35-what-a-model-carries]]'s ASM1 retrofit left
+in the teaching family, which nothing exposed until a roster had to say what its components
+are quantities of. They now mirror ASM1: the substrate quantifies `wf:BiodegradableCOD`, the
+biomass `wf:OrganicCOD`, and neither carries `wf:splitBy` because the family splits neither.
+
+The suite reads its ontology through a git submodule pinned 71 commits behind this branch,
+and `tests/conftest.py` already parameterises that as `WATERFRAME_ONTOLOGY`. A first run
+here forgot to set it, reported three failures expecting `wf:MIX_COD_e_out` — a symbol only
+this branch has — and this ticket briefly recorded that as real red. Against the live
+checkout the suite is green, before and after the change.
+
+Because the pinned ontology has no `wf:tracksComponent`, a default run of the suite now
+gives BSM1 an empty roster. The pin has to move with this change; it can only move once
+the ontology branch is pushed, which is 275 commits behind on `origin/newstart`.
 
 Unblocks [[h6-author-the-household-case]] and [[h34-a-model-that-says-nothing]], which now
 has a slot to leave untouched. Narrows [[h18-a-published-number-reaches-a-compiled-model]]:

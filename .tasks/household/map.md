@@ -486,11 +486,14 @@ touched before it exists.
   removal fraction per component, which is what `models/removal-defaults.ttl` publishes. A
   plant stating nothing stays legal and carries one unnamed component, which is what
   `tank.ttl`, `priority.ttl` and `rationing.ttl` want. Three CQs (`cq326`-`cq328`), all
-  mutation-verified in one batched run; 328 CQs, both gates green. **The compiler edit is
-  not landed**: `WaterFRAME`'s `ontology` submodule is pinned 71 commits behind and its
-  suite is already red at that pin (three failures expecting `wf:MIX_COD_e_out`, which only
-  exists on this branch), so a `roster()` change there could not be told from the existing
-  red — it rides with [[h7-run-the-household]].
+  mutation-verified in one batched run; 328 CQs, both gates green. **The compiler edit landed
+  too**: `extract.py` reads the property, `roster()` returns what the configured model tracks,
+  the golden fixture gains eleven empty `tracksComponent` lists and nothing else. The
+  pipeline suite reads its ontology through a submodule pinned 71 commits back;
+  `tests/conftest.py` parameterises that as `WATERFRAME_ONTOLOGY`, a first run here forgot
+  to set it, and three failures from the stale pin were briefly recorded as real red. Green
+  against the live checkout either side of the change. The pin now has to move with it,
+  which waits on the ontology branch being pushed.
 
 ## Not yet specified
 

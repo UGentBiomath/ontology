@@ -383,3 +383,32 @@ this ontology is for, and the reply was "WHAT THE FUCK DOES EACH OF THEM MEAN".
 either replaced by what they mean or defined in one line before first use, and any
 cost quoted for a decision says what someone would actually have to do. The CURIEs
 stay in the files.
+
+## The pipeline suite reads a pinned submodule, not the checkout you edited
+
+`WaterFRAME/waterframe/`'s tests read `ontology/` as a git submodule, pinned to a
+SHA that is usually far behind the branch being worked on — 71 commits behind on
+2026-09-08. Running `uv run pytest tests/` there tests the ontology as it was, not
+as it is, and the failures that produces look exactly like breakage from the change
+just made.
+
+`tests/conftest.py` already parameterises this. Always run it as:
+
+```sh
+WATERFRAME_ONTOLOGY=/path/to/ontology/checkout uv run pytest tests/
+```
+
+Read the conftest before concluding a test harness cannot see your work. The knob
+was there; a whole baseline run was spent proving a stale pin was stale.
+
+## A partial grep makes a confident claim about the whole tree
+
+In h32 I wrote that only `models/asm1.ttl` and `models/two-film.ttl` declare
+processes, having grepped `ontology/models/` and `ontology/domain/` and nothing
+else. `ontology/examples/minimal-plant.ttl` declares a teaching family of its own.
+That claim was the entire basis for calling a `roster()` change behaviour-preserving,
+and the pipeline suite came back 13-red on the minimal plant.
+
+The existing lesson covers "term X is missing". This is its mirror — "nothing else
+does X" — and it fails the same way. Both need `grep -rln <term> ontology/` over the
+whole tree, never a hand-listed set of directories.

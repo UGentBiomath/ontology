@@ -495,6 +495,25 @@ touched before it exists.
   against the live checkout either side of the change. The pin now has to move with it,
   which waits on the ontology branch being pushed.
 
+- [A published number reaches a compiled model](h18-a-published-number-reaches-a-compiled-model.md)
+  — one model family serves many kinds of unit, so `wf:parameterSetFor` alone was never the
+  entitlement and `build.py` saw every separator's and every fixture's published set at once.
+  `wf:drawsDefaultsFrom` is the filter and the pipeline reads it now: `extract.py` walks
+  `rdf:type/rdfs:subClassOf*` to the `owl:hasValue` restriction on the kind — a property path
+  rather than a reasoner, since `load()` is a bare parse and nothing in `waterframe/` had ever
+  read a class hierarchy — and `build.resolve` narrows the family tier to the sets this
+  model's unit draws for *this* family before ranking what is left. **A unit entitled to
+  nothing takes the family's offers as they stand**, which keeps `wf:asm1_defaults` reaching
+  BSM1 and is `cq286`'s own rule, so the graph and the compiler now say the same thing. Kind
+  specificity is the one piece not built: `treatment.ttl` promised a subkind's set beats its
+  parent's and `_narrowness` ties instead, so `cq329` forbids the arrangement until a ranker
+  exists rather than leaving a warning nobody reads. Four tests in
+  `tests/test_entitlement.py`, both halves mutation-verified; 71 pipeline tests green.
+  [[h19-one-greywater-family-not-two]] folded in and closed with it — a model family invented
+  for one test file gave way to `wf:FixedCompositionSource`, its two disagreeing greywater COD
+  claims kept rivals by the supply drawing both sets, `cq282` and `cq283` gaining the
+  entitlement hop and every `# expect:` unchanged. 329 CQs, both gates green.
+
 ## Not yet specified
 
 - **The rainwater supply side.** Roof capture as a forcing — area, capture coefficient, a

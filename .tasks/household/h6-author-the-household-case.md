@@ -3,7 +3,8 @@
 - **type:** `wayfinder:task`
 - **status:** open
 - **assignee:** _unclaimed_
-- **blocked by:** [[h1-storage-domain]], [[h3-the-reuse-waters-are-stream-kinds]], [[h4-a-usage-point-is-not-a-process-unit]], [[h5-treatment-as-recovery-and-removal]], [[h24-the-priority-mixer-lands]], [[h27-the-rationing-splitter-lands]]
+- **blocked by:** [[h1-storage-domain]], [[h3-the-reuse-waters-are-stream-kinds]], [[h4-a-usage-point-is-not-a-process-unit]], [[h5-treatment-as-recovery-and-removal]], [[h24-the-priority-mixer-lands]], [[h27-the-rationing-splitter-lands]],
+  [[h32-what-a-plant-tracks-when-nothing-reacts]], [[h33-a-vessel-that-asks-for-water]]
 - **map:** [[map]]
 
 ## Question
@@ -26,14 +27,32 @@ Energy is not here — [[h11-what-the-house-consumes]].
 **Settled 2026-09-04, ahead of the authoring.** Four calls made so the topology is not
 re-litigated when this ticket is taken:
 
-- **Seven usage points, not eight.** The general-cleaning draw folds into `wf:Sink`; the six
-  kinds in `domain/premise.ttl` cover the house with nothing minted.
+- **Eight usage points of six kinds.** The general-cleaning draw is a utility sink, a second
+  `wf:Sink` beside the bathroom and kitchen ones, taking rainwater first and potable second so
+  main's rainwater pipe to the cleaning point survives the fold. The six kinds in
+  `domain/premise.ttl` cover the house with nothing minted. (Revised 2026-09-08; the call of
+  2026-09-04 folded cleaning into an existing sink and lost that pipe.)
 - **The potable tank is refilled by a delivery truck**, as a source unit inside the flowsheet
   rather than a forcing at a cut. It is not a mains connection — the house has no utility
   supply, and `rw_refill_count` counts tanker visits. Whether a truckload is a rate
-  (`max_refill_rate`) or a discrete delivery is the authoring's problem.
+  (`max_refill_rate`) or a discrete delivery belongs to
+  [[h33-a-vessel-that-asks-for-water]].
 - **Infiltration is terminal ports, no unit.** The blackwater drain and the purified-greywater
   overflow each end at a port the flowsheet stops at, as `minimal-plant.ttl`'s effluent and
   wastage do. Leaves the map's infiltration fog intact.
 - **The rainwater tank's inlet is where the run cuts the flowsheet**, leaving the roof-capture
   question in the fog where the map put it.
+
+**Two walls, 2026-09-08.** The authoring was taken up, and stopped on two things the
+vocabulary cannot say. Both are now blockers.
+
+- The house tracks organic COD, total nitrogen, total phosphorus and total suspended solids
+  together, not one unnamed constituent — [[h32-what-a-plant-tracks-when-nothing-reacts]].
+- The tanker, the skid feed, the greywater top-up and the blackwater drain are triggered by
+  a level, not fixed at a constant rate — [[h33-a-vessel-that-asks-for-water]].
+
+**The file carries its own run.** Topology, models, parameters, initial state, run
+configuration and a household demand series over one week, so the example is executable when
+it lands and [[h7-run-the-household]] is about the trajectory rather than about the wiring.
+Per-fixture volumes come from the REUWS and UK figures in
+[`research/h15-household-numbers.md`](research/h15-household-numbers.md).

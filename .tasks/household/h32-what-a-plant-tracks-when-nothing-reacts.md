@@ -2,8 +2,8 @@
 
 - **type:** `wayfinder:grilling`
 - **status:** open
-- **assignee:** jeandavidt
-- **blocked by:** —
+- **assignee:** _unclaimed_
+- **blocked by:** [[h35-what-a-model-carries]]
 - **map:** [[map]]
 
 ## Question
@@ -38,6 +38,12 @@ Settled 2026-09-08: the house tracks all four. What is open is what states it.
 - Whether the transport-only families (tank, the five joins, the fixture source, the three
   treatment families) need anything at all, or whether they are already generic in the
   component and only the roster's source changes.
+
+**Blocked 2026-09-08.** The grilling reached a hole rather than an answer. Every candidate
+for declaring a tracked substance was a workaround for the same absence: no symbol in any
+model says what substance it is a quantity of, so there is no term for a tracked substance to
+be an instance of. [[h35-what-a-model-carries]] lands that, and this ticket's remaining
+question — how a plant states which of them it carries — comes after it.
 
 **Settled 2026-09-08, ahead of the grilling.** The roster is stated, not inferred from the
 models. A model that says nothing about a substance leaves that substance untouched, which

@@ -434,6 +434,11 @@ touched before it exists.
   are exponent-0 self-ratios with no numerator to compare against, so it reaches a minority of
   its targets — [[h31-a-coefficient-is-stated-on-a-basis]].
 
+- [Greywater numbers that can be traced](h22-greywater-numbers-that-can-be-traced.md) — four of six
+  gaps closed against tables actually read; greywater nitrogen and solids come back as two
+  primary sources disagreeing by an order of magnitude, kept as two. Blackwater's only
+  microbiological number is faecal coliform, which the ontology has no term for.
+
 ## Not yet specified
 
 - **The rainwater supply side.** Roof capture as a forcing — area, capture coefficient, a

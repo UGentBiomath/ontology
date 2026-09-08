@@ -3,8 +3,7 @@
 - **type:** `wayfinder:task`
 - **status:** open
 - **assignee:** _unclaimed_
-- **blocked by:** [[h1-storage-domain]], [[h3-the-reuse-waters-are-stream-kinds]], [[h4-a-usage-point-is-not-a-process-unit]], [[h5-treatment-as-recovery-and-removal]], [[h24-the-priority-mixer-lands]], [[h27-the-rationing-splitter-lands]],
-  [[h32-what-a-plant-tracks-when-nothing-reacts]], [[h33-a-vessel-that-asks-for-water]]
+- **blocked by:** [[h1-storage-domain]], [[h3-the-reuse-waters-are-stream-kinds]], [[h4-a-usage-point-is-not-a-process-unit]], [[h5-treatment-as-recovery-and-removal]], [[h24-the-priority-mixer-lands]], [[h27-the-rationing-splitter-lands]], [[h32-what-a-plant-tracks-when-nothing-reacts]], [[h33-a-vessel-that-asks-for-water]], [[h34-a-model-that-says-nothing]]
 - **map:** [[map]]
 
 ## Question
@@ -48,6 +47,8 @@ vocabulary cannot say. Both are now blockers.
 
 - The house tracks organic COD, total nitrogen, total phosphorus and total suspended solids
   together, not one unnamed constituent — [[h32-what-a-plant-tracks-when-nothing-reacts]].
+  What each unit does to the three its table does not name is
+  [[h34-a-model-that-says-nothing]].
 - The tanker, the skid feed, the greywater top-up and the blackwater drain are triggered by
   a level, not fixed at a constant rate — [[h33-a-vessel-that-asks-for-water]].
 

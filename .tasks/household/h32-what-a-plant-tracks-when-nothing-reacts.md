@@ -2,7 +2,7 @@
 
 - **type:** `wayfinder:grilling`
 - **status:** open
-- **assignee:** _unclaimed_
+- **assignee:** jeandavidt
 - **blocked by:** —
 - **map:** [[map]]
 
@@ -39,8 +39,19 @@ Settled 2026-09-08: the house tracks all four. What is open is what states it.
   treatment families) need anything at all, or whether they are already generic in the
   component and only the roster's source changes.
 
+**Settled 2026-09-08, ahead of the grilling.** The roster is stated, not inferred from the
+models. A model that says nothing about a substance leaves that substance untouched, which
+requires the substance to exist independently of any model mentioning it — so a roster read
+off what the families declare cannot be the answer, whatever declares it. Two of the four
+candidates above are dead: a non-reactive family whose states name the substances, and any
+widening of "the states of families with processes". What is left open is where a stated
+roster sits and what `build.py` reads instead.
+
+What a model does with a substance it never mentions is [[h34-a-model-that-says-nothing]],
+which this ticket blocks: there is no slot to leave untouched until the roster names one.
+
 Close to [[h18-a-published-number-reaches-a-compiled-model]], which asks how a table keyed
 on the conservative reaches a symbol-keyed component slot, and probably ahead of it: there
 is no slot to reach until the roster names one.
 
-Blocks [[h6-author-the-household-case]].
+Blocks [[h6-author-the-household-case]] and [[h34-a-model-that-says-nothing]].

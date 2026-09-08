@@ -349,3 +349,37 @@ real checkout it is `67 passed`.
 count before believing a green line — nineteen silent skips is what a wrong root looks
 like. When a test fails right after an edit, check what the test actually loaded before
 attributing the failure to the edit.
+
+## Fit the term to the claim, not to the mechanism (2026-09-08)
+
+Grilling h32, I recommended declaring the household's four tracked substances as
+`wf:UntrackedSymbol`. Its definition is "a symbol whose quantity the model family
+neither solves for, is supplied with, nor computes" — and every tank in the house
+integrates COD mass, so the family does solve for it. The term fit the *mechanism*
+I had found (nothing in the vocabulary declares those names today) rather than the
+*claim* being made (these are the substances the house carries). JD rejected it on
+sight: "why do the substances we are TRACKING have to be defined as UNTRACKED".
+
+The forced fit was a symptom. The real state of the graph is that `wf:quantifies`
+links a measurement parameter to a substance in `domain/qualities.ttl` and nowhere
+else, so no model symbol anywhere says what it is a quantity of. Every candidate
+answer I generated was a way around that absence.
+
+**Rule:** when no existing term fits a design without stretching its definition,
+the missing term is the finding — say so and check whether a domain is absent,
+rather than nominating the nearest term and defending the stretch. Read the
+candidate's definition back against the claim before recommending it: if the
+definition has to be widened for the recommendation to be true, it is the wrong
+term.
+
+## Explain in the domain expert's words, not the pipeline's (2026-09-08)
+
+The same round put "component", "symbol", "coordinate", "conservative", "slot" and
+"aggregate totals across the five join families" into questions meant to elicit a
+design decision. All six are internal pipeline vocabulary; JD is the water engineer
+this ontology is for, and the reply was "WHAT THE FUCK DOES EACH OF THEM MEAN".
+
+**Rule:** a question put to JD is written in the domain's words. Internal names are
+either replaced by what they mean or defined in one line before first use, and any
+cost quoted for a decision says what someone would actually have to do. The CURIEs
+stay in the files.

@@ -205,54 +205,49 @@ wf:house_potableFeed a wf:Stream ;
 ## medium it carries, so asking what greywater typically holds is a walk from
 ## the medium out to the units and in to their families' defaults.
 ##
-## Two sets serve the greywater family and disagree: a cross-study review and
-## one instrumented household are both honest about greywater and answer
-## differently. Nothing yet distinguishes them, and until something does, the
-## answer to "what does greywater carry" is both of them.
+## Two sets disagree about the greywater this supply drains: a cross-study
+## review and one instrumented household are both honest about greywater and
+## answer differently. Nothing yet distinguishes them, and until something does,
+## the answer to "what does greywater carry" is both of them. Which of a
+## family's sets a unit is entitled to is stated on the unit, so the walk to the
+## numbers passes through wf:drawsDefaultsFrom and not the family alone.
 ##
 ## The potable supply carries no family at all, which is the ordinary state of a
 ## source nobody has characterised — and the reason the three feeds into the
 ## washing machine cannot be averaged into one number.
 ## ---------------------------------------------------------------------------
 
-wf:house_greywaterComposition a wf:ModelFamily ;
-    rdfs:label "Household greywater composition"@en ;
-    obo:IAO_0000115 "Household greywater composition is the model family that states the constituent concentrations of the greywater a household's fixtures drain."@en ;
-    wf:declaresSymbol wf:house_gw_COD .
-
-wf:house_gw_COD a wf:ParameterSymbol ;
-    rdfs:label "COD_gw"@en ;
-    obo:IAO_0000115 "COD_gw is the parameter symbol of the household greywater composition family standing for the chemical oxygen demand of the greywater leaving a fixture."@en ;
-    wf:hasUnit wf:GM-COD-PER-M3 .
-
 wf:house_greywaterSupply_model a wf:MathematicalModel ;
     rdfs:label "Greywater supply composition"@en ;
-    wf:conformsTo wf:house_greywaterComposition .
+    wf:conformsTo wf:FixedCompositionSource .
 
 wf:house_greywaterSupply wf:isModeledBy wf:house_greywaterSupply_model .
+wf:house_greywaterSupply wf:drawsDefaultsFrom wf:house_gw_defaults_review, wf:house_gw_defaults_household .
 
 wf:house_gw_defaults_review a wf:FamilyDefaultSet ;
     rdfs:label "Greywater COD, cross-study review"@en ;
     dc:source <https://doi.org/10.1007/s11356-013-1533-0> ;
-    wf:parameterSetFor wf:house_greywaterComposition ;
+    wf:parameterSetFor wf:FixedCompositionSource ;
     wf:hasParameterValue wf:house_gw_COD_review .
 
 wf:house_gw_COD_review a qudt:QuantityValue ;
-    rdfs:label "COD_gw = 400 g COD/m3"@en ;
-    wf:forSymbol wf:house_gw_COD ;
-    wf:numericValue 400.0 ; wf:hasUnit wf:GM-COD-PER-M3 ;
+    rdfs:label "C_out(organic COD) = 400 g/m3"@en ;
+    wf:forSymbol wf:SRC_C_out ;
+    wf:forConservative wf:OrganicCOD ;
+    wf:numericValue 400.0 ; wf:hasUnit unit:GM-PER-M3 ;
     wf:plausibleLow 100.0 ; wf:plausibleHigh 700.0 .
 
 wf:house_gw_defaults_household a wf:FamilyDefaultSet ;
     rdfs:label "Greywater COD, one instrumented household"@en ;
     dc:source <https://doi.org/10.3390/membranes11010063> ;
-    wf:parameterSetFor wf:house_greywaterComposition ;
+    wf:parameterSetFor wf:FixedCompositionSource ;
     wf:hasParameterValue wf:house_gw_COD_household .
 
 wf:house_gw_COD_household a qudt:QuantityValue ;
-    rdfs:label "COD_gw = 230 g COD/m3"@en ;
-    wf:forSymbol wf:house_gw_COD ;
-    wf:numericValue 230.0 ; wf:hasUnit wf:GM-COD-PER-M3 ;
+    rdfs:label "C_out(organic COD) = 230 g/m3"@en ;
+    wf:forSymbol wf:SRC_C_out ;
+    wf:forConservative wf:OrganicCOD ;
+    wf:numericValue 230.0 ; wf:hasUnit unit:GM-PER-M3 ;
     wf:plausibleLow 195.0 ; wf:plausibleHigh 265.0 .
 
 wf:house_reclaimedComposition a wf:ModelFamily ;

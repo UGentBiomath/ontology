@@ -5,6 +5,10 @@ PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
 # appliance draws. The answer is the contributors themselves: three sources
 # offering four claims between them, one of them offering none at all. Averaging
 # that into a single figure would invent every part of it.
+#
+# A source entitled to some of its family's sets and not others says so with
+# wf:drawsDefaultsFrom; where nothing on the source selects among them, every
+# set of the family is a claim about it.
 SELECT DISTINCT ?source ?medium ?typical WHERE {
   ?stream wf:hasTargetPort wf:house_washingMachine_in ;
           wf:hasMedium ?medium ;
@@ -15,5 +19,13 @@ SELECT DISTINCT ?source ?medium ?typical WHERE {
     ?model wf:conformsTo ?family .
     ?set a wf:FamilyDefaultSet ; wf:parameterSetFor ?family ; wf:hasParameterValue ?node .
     ?node wf:numericValue ?typical .
+    {
+      ?source wf:drawsDefaultsFrom ?set .
+    } UNION {
+      FILTER NOT EXISTS {
+        ?source wf:drawsDefaultsFrom ?drawnSet .
+        ?drawnSet wf:parameterSetFor ?family .
+      }
+    }
   }
 }

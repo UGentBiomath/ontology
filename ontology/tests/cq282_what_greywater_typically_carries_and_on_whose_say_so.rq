@@ -5,12 +5,12 @@ PREFIX dc: <http://purl.org/dc/terms/>
 # The walk the stream-kind decision left in place of a shortcut: a medium is a
 # bare label, so the numbers are reached through the units that produce it —
 # medium to stream, to the outlet port, to the unit, to its model, to the family,
-# to the family's defaults. Two rows because two sets serve the family and
-# disagree; the walk returns both rather than picking one.
+# and to the sets of that family the unit draws on. Two rows because two of
+# those sets disagree; the walk returns both rather than picking one.
 #
-# Scoped to one appliance's supply. A family serving many kinds is reached by
-# many units, and which of its sets a unit is entitled to is wf:drawsDefaultsFrom
-# rather than the family alone.
+# A family serving many kinds of unit publishes more sets than any one unit is
+# entitled to, so the last hop is wf:drawsDefaultsFrom rather than the family
+# alone.
 SELECT ?set ?value ?low ?high ?source WHERE {
   ?stream wf:hasMedium wf:Greywater ;
           wf:hasTargetPort wf:house_washingMachine_in ;
@@ -18,6 +18,7 @@ SELECT ?set ?value ?low ?high ?source WHERE {
   ?port wf:isOutletPortOf ?unit .
   ?unit wf:isModeledBy ?model .
   ?model wf:conformsTo ?family .
+  ?unit wf:drawsDefaultsFrom ?set .
   ?set a wf:FamilyDefaultSet ; wf:parameterSetFor ?family ; wf:hasParameterValue ?node .
   ?node wf:numericValue ?value ; wf:plausibleLow ?low ; wf:plausibleHigh ?high .
   ?set dc:source ?source .

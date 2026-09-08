@@ -468,6 +468,30 @@ touched before it exists.
   (how a removal keyed on a lump reaches fraction-keyed symbols) and
   [[h32-what-a-plant-tracks-when-nothing-reacts]] (how a plant states its roster).
 
+- [What a plant tracks when nothing reacts](h32-what-a-plant-tracks-when-nothing-reacts.md) —
+  a plant **states** what it carries, through `wf:tracksComponent` on its flowsheet model
+  (range the union of `wf:SymbolDeclaration` and `wf:SubstanceQuantity`), and the compiler's
+  scan for substance-qualified states of families with processes goes. **A symbol earns its
+  existence only where a model resolves a substance more finely than the substance quantity
+  does**: ASM1's `S_S` is the soluble readily-degraded part of the organic oxygen demand and
+  nothing else names that, so its thirteen symbols are its components; the house splits
+  nothing, so its four components are `wf:OrganicCOD`, `wf:TotalNitrogen`,
+  `wf:TotalPhosphorus` and `wf:TSS` themselves. A first pass proposed four shadow symbols to
+  keep the range uniform and JD rejected them — the only thing they could carry is a unit,
+  and a unit is already reachable from a substance quantity through the quantity kind it
+  qualifies, while `models/fixture-defaults.ttl` had already keyed every number on the
+  conservative. So no new symbols, no new class, and `wf:StateSymbol` needed no widening.
+  The transport-only families need nothing: they declare neutral-unit concentrations, so
+  `_generic_symbols()` already makes them per-component and `wf:SEP_f`/`wf:RED_f` become a
+  removal fraction per component, which is what `models/removal-defaults.ttl` publishes. A
+  plant stating nothing stays legal and carries one unnamed component, which is what
+  `tank.ttl`, `priority.ttl` and `rationing.ttl` want. Three CQs (`cq326`-`cq328`), all
+  mutation-verified in one batched run; 328 CQs, both gates green. **The compiler edit is
+  not landed**: `WaterFRAME`'s `ontology` submodule is pinned 71 commits behind and its
+  suite is already red at that pin (three failures expecting `wf:MIX_COD_e_out`, which only
+  exists on this branch), so a `roster()` change there could not be told from the existing
+  red — it rides with [[h7-run-the-household]].
+
 ## Not yet specified
 
 - **The rainwater supply side.** Roof capture as a forcing — area, capture coefficient, a

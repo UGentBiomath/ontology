@@ -1,8 +1,8 @@
 # What a plant tracks when nothing reacts
 
 - **type:** `wayfinder:grilling`
-- **status:** open
-- **assignee:** _unclaimed_
+- **status:** closed
+- **assignee:** claude (session 2026-09-08, h32 grilling)
 - **blocked by:** [[h35-what-a-model-carries]]
 - **map:** [[map]]
 
@@ -61,3 +61,64 @@ on the conservative reaches a symbol-keyed component slot, and probably ahead of
 is no slot to reach until the roster names one.
 
 Blocks [[h6-author-the-household-case]] and [[h34-a-model-that-says-nothing]].
+
+## Resolution
+
+Grilled 2026-09-08. **A plant states what it carries, and a component is either a symbol
+or a substance quantity depending on how finely the model resolves it.**
+
+`wf:tracksComponent` (domain `wf:MathematicalModel`, range the union of
+`wf:SymbolDeclaration` and `wf:SubstanceQuantity`) carries the roster. The compiler reads
+it off the configured model instead of scanning the families for substance-qualified
+states; the scan goes.
+
+**A symbol earns its existence only where a model resolves a substance more finely than
+the substance quantity does.** ASM1's `S_S` is the soluble, readily biodegradable part of
+the organic oxygen demand — nothing else in the graph names that, so ASM1 mints a name and
+the symbol is the component. The house splits nothing: its four are organic COD, total
+nitrogen, total phosphorus and suspended solids, all four already substance quantities in
+`core/model.ttl`, and it names them directly.
+
+A first pass proposed four `wf:LUMP_*` shadow symbols so the roster's range could stay
+uniform, and JD rejected them. They were ceremony. The only content they would have
+carried is a unit, and a unit is already reachable from a substance quantity: grams-N-per-
+cubic-metre has quantity kind nitrogen concentration, which is qualified by total nitrogen
+at power one. Organic COD takes one further hop through the scale it is stated on. The
+graph had also already written the answer — `models/fixture-defaults.ttl` keys every number
+`wf:forSymbol wf:SRC_C_out ; wf:forConservative wf:OrganicCOD`, so the component coordinate
+the house wants is the conservative and always was.
+
+Consequences of the shape:
+
+- **The transport-only families need nothing.** Tank, the five joins, the fixed-composition
+  source and the three treatment families declare their concentrations in neutral
+  `unit:GM-PER-M3`, so `_generic_symbols()` already makes them per-component. With four
+  components they instantiate four ways instead of one, which makes `wf:SEP_f` and
+  `wf:RED_f` a removal fraction per component — exactly what `models/removal-defaults.ttl`
+  publishes.
+- **A plant stating nothing stays legal** and carries one component its statements never
+  name. `tank.ttl`, `priority.ttl` and `rationing.ttl` are about levels and routing and
+  should not have to name a chemistry.
+- **BSM1 states its thirteen** on each of its three flowsheet models.
+- `wf:StateSymbol` needed no widening and no new class was minted, both of which the
+  shadow-symbol shape would have forced.
+
+**Landed in `ontology/`:** `wf:tracksComponent` in `core/model.ttl`; the thirteen on BSM1's
+three flowsheet models; a reactive and a non-reactive plant in `tests/instances_model.ttl`;
+`cq326` (every carried component reaches a substance quantity), `cq327` (no carried symbol
+goes undeclared), `cq328` (published numbers meet a substance carried whole). 328 CQs,
+`test-cqs.sh` and `validate.sh` both green, all three mutation-verified in one batched run —
+each mutation flipped exactly its target and the other two stayed green.
+
+**Not landed: the compiler change.** `roster()` reading `wf:tracksComponent`, and the
+`_kinds()` branch for a component that is not a symbol, are one small edit each in
+`WaterFRAME/waterframe/` — but they cannot be verified from here. That repository's
+`ontology` submodule is pinned 71 commits behind this branch and its suite is already red
+at that pin: three `test_pipeline.py` failures expect `wf:MIX_COD_e_out`, which exists in
+this branch's `domain/flowsheet.ttl` and not in the pinned checkout. Landing a roster change
+onto that would be indistinguishable from the existing red. Syncing the submodule and
+clearing those three is [[h7-run-the-household]]'s work, and the compiler edit rides with it.
+
+Unblocks [[h6-author-the-household-case]] and [[h34-a-model-that-says-nothing]], which now
+has a slot to leave untouched. Narrows [[h18-a-published-number-reaches-a-compiled-model]]:
+its component-coordinate mismatch is gone for the house.

@@ -2,7 +2,7 @@
 
 - **type:** `wayfinder:grilling`
 - **status:** open
-- **assignee:** _unclaimed_
+- **assignee:** claude (h18 session, 2026-09-08)
 - **blocked by:** —
 - **map:** [[map]]
 
@@ -39,3 +39,12 @@ disagreement but two waters.
 reaches both, either through a single unit drawing both sets or through a model conforming
 to a family that no unit kind narrows. That is the rule `build.py` needs when it ranks
 candidate sets, stated on the graph side where the query could already express it.
+
+**Narrowed 2026-09-08 by [[h32-what-a-plant-tracks-when-nothing-reacts]].** The first half —
+the component coordinate not matching — is gone for the house. A plant that carries a
+substance whole names the substance quantity itself as its component, so `wf:forConservative`
+on a published value and the component coordinate are the same thing and the join is direct.
+The mismatch survives only for a plant that both reads published numbers and resolves finer
+than the quantity they are keyed on, whose components are symbols. That is a BSM1-shaped
+problem, and no household ticket is behind it. The second half — one family serving many
+kinds, and `wf:drawsDefaultsFrom` as the filter — is untouched and is what remains here.

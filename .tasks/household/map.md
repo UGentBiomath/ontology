@@ -436,8 +436,10 @@ touched before it exists.
 
 - [Greywater numbers that can be traced](h22-greywater-numbers-that-can-be-traced.md) — four of six
   gaps closed against tables actually read; greywater nitrogen and solids come back as two
-  primary sources disagreeing by an order of magnitude, kept as two. Blackwater's only
-  microbiological number is faecal coliform, which the ontology has no term for.
+  primary sources disagreeing by an order of magnitude. A second pass then superseded both
+  with the Helsingborg dataset, and verified that the one greywater number already in the
+  graph rests on an untraceable table. Blackwater's only microbiological number is faecal
+  coliform, which the ontology has no term for.
 
 ## Not yet specified
 
@@ -465,6 +467,9 @@ Ruled beyond this destination. Returns only as a fresh effort, if the destinatio
 - **Grades, jurisdictions and the floor on a limit** — [[h13-grades-jurisdictions-and-floors]].
   A run consults storage bounds, ranks and removal fractions, never a legal limit. The
   settled calls in the ticket stand as the design for whenever compliance reopens.
+  A faecal coliform parameter belongs with it: it is the microbiological number the
+  traceable literature reports for both greywater and blackwater, and nothing in a run
+  consults one.
 - **Unifying the asset register with the process side** — [[h14-the-asset-register-and-the-process-side]].
   A cross-module refactor, and the household has no sewer assets in it.
 - **A shape checking a coefficient's basis** — [[h31-a-coefficient-is-stated-on-a-basis]].

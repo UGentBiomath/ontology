@@ -319,3 +319,129 @@ gaps anyway. All findings above came from WebFetch/WebSearch plus direct
 `curl`/PDF-extraction, with Crossref and Unpaywall used to independently verify
 that every cited DOI, author list, and open-access status is real before
 reporting a number against it.
+
+## Addendum — second pass, five previously-inaccessible papers now readable
+
+The five papers listed as "confirmed inaccessible" above were added to Zotero
+directly and read via `mcp__zotero__zotero_get_item_fulltext` /
+`zotero_read_pdf_pages`. Two land strong new numbers, one confirms a rejection,
+one is genuinely off-topic (not a fetch failure), and one PDF's key table did
+not extract as machine-readable text even now.
+
+**Hall et al. 2024, Helsingborg (RecoLab) — the strongest greywater dataset
+found across both passes.**
+- Citation: Hall, S. et al. (2024). Helsingborg RecoLab source-separated
+  greywater nanofiltration study. *Journal of Water, Sanitation and Hygiene
+  for Development* / IWA, DOI 10.2166/wpt.2024.050. CC BY, confirmed via
+  Unpaywall/OpenAlex; item key NVJV928M in Zotero.
+- Table: Table 1, "Influent greywater characteristics with operational
+  anomalies removed." Columns are mean±SD with a per-parameter sample count.
+- Values (mg/L unless noted): COD 530±397 (n=81), BOD7 238±55 (n=116), TSS
+  143±39 (n=78), VSS 140±50 (n=73), TN 15.4±8.7 (n=81), NH4-N 3.65±2.95 (n=78),
+  NO3-N 0.7±0.28 (n=17), TP 1.99±1.31 (n=82), PO4-P 0.53±0.44 (n=82), pH
+  7.2±0.3 (n=82).
+- Sample context: flow-proportional 24-h composite samples, taken weekly
+  (Wednesday mornings) from the influent of a real apartment-building
+  greywater collection system in Helsingborg, Sweden, over roughly two years —
+  genuinely pooled household greywater, not a lab or campus proxy, and by far
+  the largest sample count (n up to 116) of any source in this research
+  effort.
+- No microbiological indicator reported — this paper does not fill the
+  E. coli/faecal-coliform gap.
+- **What this changes:** this is a materially stronger candidate for TN and
+  TP than Tian et al. 2026 (n=4 tank composites), and it is a genuinely
+  traceable greywater COD number, which the ontology currently lacks — the
+  existing `wf:gw_cod` (400 g/m³ [100–700]) is sourced to Ghaitidak & Yadav
+  2013, whose own COD figures turn out to be untraceable (see below). Not
+  substituted into the report's headline entries above without a decision
+  from whoever owns the ontology edit, since Hall et al.'s TN/TP central
+  values (15.4, 1.99 mg/L) differ from Tian et al.'s (11.55, 0.625 mg/L) by a
+  factor of ~1.3–3×, and COD 530±397 g/m³ [range not stated as min–max in the
+  paper, so a derived low/high of roughly 133–927 g/m³ via mean±SD] is a new
+  number entirely, not a replacement decision this pass is scoped to make.
+
+**Delhiraja & Philip 2020, Part A — second traceable, genuinely-pooled
+household-greywater source, corroborating the TN/TSS/faecal-coliform pattern.**
+- Citation: Delhiraja, N., Philip, L. (2020). "Occurrence, fate and
+  quantitative risk assessment of enteric pathogens and antibiotic resistant
+  bacteria in greywater... Part A" (title as catalogued), *Environmental
+  Monitoring and Assessment*, 192, 428. DOI 10.1007/s10661-020-08369-0. Item
+  key 69I95MGB.
+- Table 4, "Characteristics of greywater from different sources and its
+  comparison with earlier studies," per-source columns (Bathroom n=30,
+  Laundry n=30, Kitchen n=30) and two genuinely pooled hostel columns —
+  "Men's Hostel greywater (Bathroom+Laundry) n=10" and "Women's Hostel
+  greywater (Bathroom+washbasin) n=2." Numbers below are as stated in the
+  Results prose (§4.2/4.3), cross-referencing the same table; the table's own
+  raw numeric cells did not extract cleanly from the fetched text, so these
+  are the paper's own prose restatements of its table values, not a direct
+  cell transcription.
+  - TN: bathroom 19.1±7.89, laundry 22.1±14.85, kitchen 30.4±11.7 mg/L.
+    Pooled: men's hostel 28.9±6.2 mg/L, women's hostel 18.8±0.12 mg/L.
+  - TSS: kitchen 395.4±238.9 mg/L (bathroom/laundry TSS not found in the
+    extracted prose). Pooled: men's hostel 215±113.1 mg/L, women's hostel
+    285±102 mg/L.
+  - Faecal coliform (MPN/100 mL): bathroom 307±15.5, laundry 247.3±112.2,
+    kitchen "negligible" (no number given). Pooled: men's hostel 150±70.1,
+    women's hostel 120±40.1 MPN/100 mL. Method: multiple-tube
+    fermentation/MPN, lactose broth, 45±2°C incubation, per APHA 2012 —
+    faecal coliform again, not E. coli, same as Hafiza et al. for blackwater.
+  - Total phosphate: laundry overall mean 25.68±22.8 mg/L is the only clean
+    overall-source figure found in prose; bathroom and kitchen overall means
+    were not stated in prose (only per-household extremes inside specific
+    economic classes: laundry 60.98±9.20 mg/L in one household class, kitchen
+    48.4±11.7 mg/L in another), so no clean bathroom/kitchen/pooled TP number
+    from this paper is being offered here.
+- Sample context: households across multiple socio-economic classes plus two
+  campus hostels (India; exact location not stated in the extracted text
+  beyond "households" and "hostel"). Women's-hostel pooled n=2 is very thin —
+  flagged, not hidden.
+- **What this changes:** this is a second, independent, genuinely-pooled
+  reading of TN, TSS and faecal coliform for combined bathroom+laundry (or
+  bathroom+washbasin) greywater — closer to this ticket's "pooled household
+  greywater" definition than either Tian et al. or Porob et al., which pool
+  by collection tank/village rather than by household plumbing. It
+  corroborates the term-minting flag: faecal coliform, not E. coli, keeps
+  being the traceable microbiological number for anything that includes a
+  laundry/bathroom mix, in both greywater and blackwater literature found so
+  far.
+
+**Ghaitidak & Yadav 2013 — read directly, and it confirms the concern
+team-lead already flagged.**
+- Item key MFYUTVSG. Its Table 3, "Greywater characteristics at different
+  sources" (columns: wash basin, bathroom, shower, laundry/washing machine,
+  kitchen sink, dish washer; rows include COD, TSS, Tot. N, Tot. P, TC, FC,
+  E. coli and more) carries **one group citation for the whole table** —
+  "References: Fridler (2004); Jefferson et al. (2004); Jamrah et al. (2008);
+  Jamrah et al. (2011); Kotut et al. (2011); Prathapar et al. (2005))" — no
+  per-column or per-cell attribution to which of those six studies any given
+  number comes from. This is the exact same failure mode already used to
+  reject the Discover Water review above. It directly affects the ontology:
+  `wf:gw_cod` in `models/fixture-defaults.ttl` cites this paper's DOI, and
+  this is the paper's own primary greywater-characterisation table — so the
+  existing COD default is sourced to a table with no traceable per-number
+  attribution, same as the review this project already turned down. Not
+  fixed here (out of this ticket's write scope) — passed along as a finding.
+
+**Perumpully et al. 2023 — genuinely off-topic, not a fetch failure.** Read
+directly (item key FW6DHRMC); its Tables 2 and 3 (per-source and pooled-hostel
+greywater characteristics, same study group as Delhiraja & Philip) report only
+pH, EC and turbidity — no TN, TP, TSS, COD/BOD or microbiological indicator
+anywhere in the paper. Was listed under "still missing" as inaccessible in the
+first pass; now confirmed accessible but simply doesn't answer any of this
+ticket's questions.
+
+**Friedler 2004 — read directly, table still not machine-readable.** Item key
+RG49WH9S. Table 1 (sample distribution by appliance) extracted cleanly and was
+already used above for context. Table 2 (per-appliance average±SD for 20
+parameters, including TN/TP/TSS/FC by fixture — bath, shower, wash basin,
+kitchen sink, washing machine, dishwasher — the single most relevant table in
+the whole search if it could be read) and Table 4 (daily specific pollutant
+loads) are rendered as images/graphics in the source PDF: `zotero_read_pdf_pages`
+on the pages surrounding Table 2 (PDF pages 3–5) returned only the surrounding
+prose, with the table's own page coming back essentially blank. Confirmed
+prose-only figures already reported above (daily TSS load 29 g/c/d, BOD load
+47 g/c/d, bath/shower FC ~4×10⁶ CFU/100 mL average) stand; the actual per-cell
+TN/TP/TSS/FC-by-fixture numbers in Table 2 remain untraced. A human reading
+the PDF directly (rather than through text/OCR extraction) could very likely
+recover this table.

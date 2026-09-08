@@ -56,3 +56,30 @@ Two things follow, both choices rather than mechanics, so neither is taken here:
   machinery for and what [[h7-run-the-household]] already flags as the case where a run must
   say which set it wants. Whether the household lands both or picks one decides whether that
   bites.
+
+### Second pass, 2026-09-08
+
+Five papers that the first pass could not reach were read after JD added them to Zotero.
+Two of them change what should land.
+
+**Helsingborg supersedes the first pass's greywater entries.** Hall et al. 2024 characterises
+a real apartment-building greywater collection system over roughly two years — weekly
+flow-proportional 24-hour composites, up to 116 samples per parameter — and reports oxygen
+demand, nitrogen, phosphorus and solids from one Table 1. It is pooled household greywater
+feeding a treatment plant, which is the household's own case, and every other greywater source
+found in either pass is smaller, less pooled, or both. Its bounds are mean±SD; the paper states
+no minimum or maximum.
+
+**The greywater number already in the graph fails the project's own bar.** `wf:gw_cod` cites
+Ghaitidak & Yadav 2013, whose greywater characterisation table carries a single group citation
+to six studies for the whole table and no attribution per cell — the failure mode this ticket
+used to reject a 2024 review. Read directly this pass, so verified rather than suspected.
+
+Delhiraja & Philip 2020 adds a second independent pooled reading of nitrogen, solids and
+faecal coliform. Perumpully et al. 2023 turned out to report only pH, conductivity and
+turbidity. Friedler 2004's per-fixture table is an image in the PDF and did not extract; a
+person reading the PDF could recover it.
+
+Faecal coliform rather than *E. coli* is now the pattern in two independent sources across
+both greywater and blackwater, which strengthens the term-minting question without changing
+that nothing in a run consults the number.

@@ -475,3 +475,7 @@ Ruled beyond this destination. Returns only as a fresh effort, if the destinatio
   A cross-module refactor, and the household has no sewer assets in it.
 - **A shape checking a coefficient's basis** — [[h31-a-coefficient-is-stated-on-a-basis]].
   Zero violations exist in the graph and the shape would reach a third of the coefficients.
+- **Proving every shape fires** — [[h17-every-shape-proves-it-fires]]. Gate hardening across
+  every shapes module (59 of 65 constraint-bearing shapes lack a negative fixture), not the
+  household; its absence doesn't stop someone else running `household.ttl`, only risks a
+  future silent regression.

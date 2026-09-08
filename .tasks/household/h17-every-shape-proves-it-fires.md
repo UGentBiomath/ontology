@@ -1,8 +1,8 @@
 # Every shape proves it fires
 
 - **type:** `wayfinder:task`
-- **status:** open
-- **assignee:** _unclaimed_
+- **status:** closed (out of scope)
+- **assignee:** JD (scoped out 2026-09-08)
 - **blocked by:** —
 - **map:** [[map]]
 
@@ -44,3 +44,13 @@ cb = {str(s).split('#')[-1] for s in constraint_bearing(g)}
 fx = {p.stem for p in pathlib.Path('ontology/tests/violations').glob('*.ttl')}
 print(len(cb - fx), 'unpaired:', *sorted(cb - fx), sep='\n')"
 ```
+
+## Out of scope
+
+Scoped out 2026-09-08, against the handoff bar: a ticket earns a place on the route only if
+its absence stops someone else from taking `household.ttl` and running it. This is gate
+hardening across every shapes module, not the household — the 59 unpaired shapes still fire
+correctly against today's graph, they are just unproven against a graph built to violate
+them. Its absence risks a future silent regression, not today's run. Returns as a fresh
+effort if wanted; the unpaired-shapes roster and the counting script above still work
+unchanged whenever it does.

@@ -27,6 +27,11 @@ tanker, and `rw_refill_count` counts visits.
 - What the trigger is a claim about. A refill threshold is a fact about how the house is
   operated, not about the tank's works, so it is tiered differently from
   `wf:TANK_V_min`, which is where the vessel physically stops giving.
+- Whether the threshold is a volume or a share of full. Stated as "ten percent empty" it is a
+  share, and [[h1-storage-domain]] declared one bound on purpose: a full vessel overflows
+  through a real port, so no capacity symbol exists for a share to be a share of. Either the
+  threshold is authored as a volume, or a vessel gains the maximum this map has so far refused
+  it.
 - Whether it needs a hysteresis band. [[h2-pipeline-drains-a-tank]] and
   [[h23-the-demand-the-floor-and-the-next-supply-down]] both refused one, but a supply that
   switches on at a threshold and off immediately above it is the case that chatters, and

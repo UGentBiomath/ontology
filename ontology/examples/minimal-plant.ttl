@@ -72,6 +72,7 @@ wf:MiniBiokinetics a wf:ModelFamily ;
 wf:MB_S a wf:StateSymbol ;
     rdfs:label "S"@en ;
     obo:IAO_0000115 "S is the state symbol of the single-substrate biokinetic family standing for the concentration of soluble substrate in a water matrix."@en ;
+    wf:quantifiesConservative wf:BiodegradableCOD ;
     wf:hasUnit wf:GM-COD-PER-M3 ;
     wf:hasCompositionCoefficient
         [ wf:forConservative wf:COD ; wf:numericValue 1.000 ; wf:hasUnit wf:GM-COD-PER-GM-COD ] .
@@ -79,6 +80,7 @@ wf:MB_S a wf:StateSymbol ;
 wf:MB_X a wf:StateSymbol ;
     rdfs:label "X"@en ;
     obo:IAO_0000115 "X is the state symbol of the single-substrate biokinetic family standing for the concentration of heterotrophic biomass in a water matrix."@en ;
+    wf:quantifiesConservative wf:OrganicCOD ;
     wf:hasUnit wf:GM-COD-PER-M3 ;
     wf:hasCompositionCoefficient
         [ wf:forConservative wf:COD ; wf:numericValue 1.000 ; wf:hasUnit wf:GM-COD-PER-GM-COD ] .
@@ -564,6 +566,7 @@ wf:mini_returnStream a wf:Stream ;
 
 wf:mini_model a wf:MathematicalModel ;
     rdfs:label "Minimal plant flowsheet model"@en ;
+    wf:tracksComponent wf:MB_S, wf:MB_X ;
     wf:hasSubmodel wf:mini_mixer_model, wf:mini_r1_model, wf:mini_r2_model,
                    wf:mini_settler_model, wf:mini_splitter_model,
                    wf:mini_controller_model .

@@ -34,9 +34,12 @@ obo:IAO_0000115 a owl:AnnotationProperty ; rdfs:label "definition"@en ;
 ## literature pools fixtures into bathroom, kitchen and laundry and reports no
 ## sink, dishwasher or washing machine on its own.
 ##
-## Nitrogen, phosphorus and solids are not here. Reviews give ranges for them
-## across pooled greywater, but the compilations they came from could not be
-## traced to the tables they tabulate.
+## The numbers are the influent of an apartment-building greywater collection
+## system, sampled as weekly flow-proportional 24-hour composites over about two
+## years. Their bounds are one standard deviation either side of the mean: the
+## source reports a spread and no extremes.
+##
+## No microbiological indicator: this campaign measured none.
 ## ---------------------------------------------------------------------------
 
 wf:Shower rdfs:subClassOf
@@ -54,16 +57,37 @@ wf:Dishwasher rdfs:subClassOf
 
 wf:greywater_mixed_defaults a wf:FamilyDefaultSet ;
     rdfs:label "Mixed household greywater"@en ;
-    dc:source <https://doi.org/10.1007/s11356-013-1533-0> ;
+    dc:source <https://doi.org/10.2166/wpt.2024.050> ;
     wf:parameterSetFor wf:FixedCompositionSource ;
-    wf:hasParameterValue wf:gw_cod .
+    wf:hasParameterValue wf:gw_cod, wf:gw_tn, wf:gw_tp, wf:gw_tss .
 
 wf:gw_cod a qudt:QuantityValue ;
-    rdfs:label "C_out(organic COD) = 400 g/m3"@en ;
+    rdfs:label "C_out(organic COD) = 530 g/m3"@en ;
     wf:forSymbol wf:SRC_C_out ;
     wf:forConservative wf:OrganicCOD ;
-    wf:numericValue 400.0 ; wf:hasUnit unit:GM-PER-M3 ;
-    wf:plausibleLow 100.0 ; wf:plausibleHigh 700.0 .
+    wf:numericValue 530.0 ; wf:hasUnit unit:GM-PER-M3 ;
+    wf:plausibleLow 133.0 ; wf:plausibleHigh 927.0 .
+
+wf:gw_tn a qudt:QuantityValue ;
+    rdfs:label "C_out(total nitrogen) = 15.4 g/m3"@en ;
+    wf:forSymbol wf:SRC_C_out ;
+    wf:forConservative wf:TotalNitrogen ;
+    wf:numericValue 15.4 ; wf:hasUnit unit:GM-PER-M3 ;
+    wf:plausibleLow 6.7 ; wf:plausibleHigh 24.1 .
+
+wf:gw_tp a qudt:QuantityValue ;
+    rdfs:label "C_out(total phosphorus) = 1.99 g/m3"@en ;
+    wf:forSymbol wf:SRC_C_out ;
+    wf:forConservative wf:TotalPhosphorus ;
+    wf:numericValue 1.99 ; wf:hasUnit unit:GM-PER-M3 ;
+    wf:plausibleLow 0.68 ; wf:plausibleHigh 3.3 .
+
+wf:gw_tss a qudt:QuantityValue ;
+    rdfs:label "C_out(total suspended solids) = 143 g/m3"@en ;
+    wf:forSymbol wf:SRC_C_out ;
+    wf:forConservative wf:TSS ;
+    wf:numericValue 143.0 ; wf:hasUnit unit:GM-PER-M3 ;
+    wf:plausibleLow 104.0 ; wf:plausibleHigh 182.0 .
 
 ## ---------------------------------------------------------------------------
 ## Toilet blackwater
@@ -75,7 +99,8 @@ wf:gw_cod a qudt:QuantityValue ;
 ## found only as a search-engine compilation with no paper behind them; when one
 ## is found, the two sets will need a stated condition to be chosen between.
 ##
-## No oxygen demand: the range for it is from that same untraced compilation.
+## The oxygen demands are bounded at one standard deviation either side of the
+## mean: the campaign reports a spread and no extremes.
 ## ---------------------------------------------------------------------------
 
 wf:Toilet rdfs:subClassOf
@@ -86,7 +111,7 @@ wf:blackwater_defaults a wf:FamilyDefaultSet ;
     rdfs:label "Toilet blackwater"@en ;
     dc:source "Preliminary Analysis of Blackwater and Greywater Characteristics in the Jakarta Greater Region Area, ResearchGate publication 337434640." ;
     wf:parameterSetFor wf:FixedCompositionSource ;
-    wf:hasParameterValue wf:bw_tn, wf:bw_tp .
+    wf:hasParameterValue wf:bw_tn, wf:bw_tp, wf:bw_cod, wf:bw_bod5 .
 
 wf:bw_tn a qudt:QuantityValue ;
     rdfs:label "C_out(total nitrogen) = 673.5 g/m3"@en ;
@@ -101,3 +126,17 @@ wf:bw_tp a qudt:QuantityValue ;
     wf:forConservative wf:TotalPhosphorus ;
     wf:numericValue 18.95 ; wf:hasUnit unit:GM-PER-M3 ;
     wf:plausibleLow 16.6 ; wf:plausibleHigh 21.3 .
+
+wf:bw_cod a qudt:QuantityValue ;
+    rdfs:label "C_out(organic COD) = 508.6 g/m3"@en ;
+    wf:forSymbol wf:SRC_C_out ;
+    wf:forConservative wf:OrganicCOD ;
+    wf:numericValue 508.6 ; wf:hasUnit unit:GM-PER-M3 ;
+    wf:plausibleLow 368.5 ; wf:plausibleHigh 649.6 .
+
+wf:bw_bod5 a qudt:QuantityValue ;
+    rdfs:label "C_out(five-day biochemical oxygen demand) = 206.3 g/m3"@en ;
+    wf:forSymbol wf:SRC_C_out ;
+    wf:forConservative wf:BOD5 ;
+    wf:numericValue 206.3 ; wf:hasUnit unit:GM-PER-M3 ;
+    wf:plausibleLow 117.4 ; wf:plausibleHigh 295.2 .

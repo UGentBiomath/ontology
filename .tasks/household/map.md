@@ -3,7 +3,8 @@
 `wayfinder:map` · tracker: local markdown · tickets are the sibling `h*.md` files.
 
 Frontier — open, unblocked, unclaimed (a ticket is unblocked when every ticket it
-lists is closed):
+lists is closed). The `blocked by:` field is read one line at a time, so it stays on
+one line however long it gets:
 
 ```sh
 for f in .tasks/household/h*.md; do

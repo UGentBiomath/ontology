@@ -3,7 +3,7 @@
 - **type:** `wayfinder:task`
 - **status:** open
 - **assignee:** claude
-- **blocked by:** [[h1-storage-domain]], [[h3-the-reuse-waters-are-stream-kinds]], [[h4-a-usage-point-is-not-a-process-unit]], [[h5-treatment-as-recovery-and-removal]], [[h24-the-priority-mixer-lands]], [[h27-the-rationing-splitter-lands]], [[h32-what-a-plant-tracks-when-nothing-reacts]], [[h34-a-model-that-says-nothing]], [[h38-the-level-switch-lands]]
+- **blocked by:** [[h1-storage-domain]], [[h3-the-reuse-waters-are-stream-kinds]], [[h4-a-usage-point-is-not-a-process-unit]], [[h5-treatment-as-recovery-and-removal]], [[h24-the-priority-mixer-lands]], [[h27-the-rationing-splitter-lands]], [[h32-what-a-plant-tracks-when-nothing-reacts]], [[h34-a-model-that-says-nothing]], [[h38-the-level-switch-lands]], [[h39-a-substance-quantity-is-a-component]], [[h40-a-vessel-holds-one-inventory-per-component]]
 - **map:** [[map]]
 
 ## Question
@@ -61,3 +61,15 @@ configuration and a household demand series over one week, so the example is exe
 it lands and [[h7-run-the-household]] is about the trajectory rather than about the wiring.
 Per-fixture volumes come from the REUWS and UK figures in
 [`research/h15-household-numbers.md`](research/h15-household-numbers.md).
+
+**The file is authored, 2026-09-09.** `ontology/examples/household.ttl` and its demand
+series are in the repository, printed from `support/gen-household.py`, which holds the
+layout as data so a different house is a table edit rather than a rewrite. Both gates are
+green and four competency questions are written against it. `waterframe/pipeline.py` gained
+`HOUSEHOLD_PLANT`.
+
+What the file cannot yet do is run correctly, and both reasons are in the compiler rather
+than in the vocabulary: [[h39-a-substance-quantity-is-a-component]] and
+[[h40-a-vessel-holds-one-inventory-per-component]]. With both worked around, `check` returns
+no blocking finding and the house integrates seven days, which is what says the wiring is
+right and the walls are elsewhere. This ticket closes when it runs without the workarounds.

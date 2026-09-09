@@ -423,3 +423,23 @@ and the pipeline suite came back 13-red on the minimal plant.
 The existing lesson covers "term X is missing". This is its mirror — "nothing else
 does X" — and it fails the same way. Both need `grep -rln <term> ontology/` over the
 whole tree, never a hand-listed set of directories.
+
+## A comment in the file is not a constraint from the domain
+
+In h34 I found that `wf:FixedCompositionSource` declares no inlet composition, and
+`domain/premise.ttl` says a constituent no unit removes therefore cannot accumulate
+around a reuse loop "in this family". I took that as a fixed point and spent a whole
+round of questions designing around it — where to record that a fixture cannot pass a
+substance through, which check should block on it, which ticket should inherit it.
+
+JD: "saying it takes in greywater was just a very convenient shorthand for designing
+systems. I have no clue when it became a God directive."
+
+The comment was a modelling convenience someone wrote down, and a convenience that
+makes the model unusable is a bug in the convenience. The right move was one question
+earlier: why does this family have no inlet composition, and what does adding one cost?
+
+**How to apply:** when a design keeps bending around one stated limitation, put the
+limitation itself on the frontier before designing around it. A `##` block comment
+records a past decision, and past decisions are exactly what a wayfinder ticket is
+allowed to reopen. Ask what it costs to lift before asking who inherits the damage.

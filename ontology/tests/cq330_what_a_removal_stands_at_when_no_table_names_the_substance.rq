@@ -1,0 +1,15 @@
+# cq: "What does a treatment or fixture family say happens to a substance its published tables never name?"
+# expect: rows == 4
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+# A published table is written for the substances someone measured, and a plant
+# carries others. Where no table names one, the unit does nothing to it, and each
+# family says in its own algebra what doing nothing comes to: a share removed
+# stands at zero, a share diverted stands at the share of the flow diverted with
+# it, a ceiling achieved and a drained concentration stand at what arrived.
+SELECT ?family ?symbol ?stands WHERE {
+  ?family wf:declaresSymbol ?symbol .
+  ?symbol wf:standsAtWhenUnstated ?node .
+  OPTIONAL { ?node rdfs:label ?nodeLabel }
+  BIND(COALESCE(?nodeLabel, "") AS ?stands)
+}

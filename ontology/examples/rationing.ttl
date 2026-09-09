@@ -490,12 +490,14 @@ wf:rt_shower_model a wf:MathematicalModel ;
     wf:modelOf wf:rt_shower ;
     wf:hasModelPort wf:rt_shower_mIn, wf:rt_shower_mDrain ;
     wf:hasModelVariable wf:rt_shower_Q_demand, wf:rt_shower_Q_in,
-                        wf:rt_shower_C_out, wf:rt_shower_Q_out .
+                        wf:rt_shower_C_in, wf:rt_shower_C_out,
+                        wf:rt_shower_Q_out .
 
-## The inlet exposes the flow alone: this family fixes what it drains whatever
-## it was fed, so there is no inlet composition for the junction to supply.
+## The inlet carries what the junction blended, which the drain composition below
+## states outright and overrides: a shower's greywater is characterised as it
+## drains, supply included.
 wf:rt_shower_mIn a wf:ModelInletPort ; rdfs:label "Shower model inlet"@en ;
-    wf:portVariable wf:rt_shower_Q_in .
+    wf:portVariable wf:rt_shower_Q_in, wf:rt_shower_C_in .
 wf:rt_shower_mDrain a wf:ModelOutletPort ; rdfs:label "Shower model drain"@en ;
     wf:portVariable wf:rt_shower_Q_out, wf:rt_shower_C_out .
 
@@ -504,6 +506,8 @@ wf:rt_shower_Q_demand a wf:ModelVariable ; rdfs:label "Q_demand of the shower"@e
     wf:writesVariable wf:rt_sj_Q_demand .
 wf:rt_shower_Q_in a wf:ModelVariable ; rdfs:label "Q_in of the shower"@en ;
     wf:declaredAs wf:SRC_Q_in .
+wf:rt_shower_C_in a wf:ModelVariable ; rdfs:label "C_in of the shower"@en ;
+    wf:declaredAs wf:SRC_C_in .
 wf:rt_shower_C_out a wf:ModelVariable ; rdfs:label "C_out of the shower"@en ;
     wf:declaredAs wf:SRC_C_out .
 wf:rt_shower_Q_out a wf:ModelVariable ; rdfs:label "Q_out of the shower"@en ;
@@ -515,10 +519,11 @@ wf:rt_washer_model a wf:MathematicalModel ;
     wf:modelOf wf:rt_washer ;
     wf:hasModelPort wf:rt_washer_mIn, wf:rt_washer_mDrain ;
     wf:hasModelVariable wf:rt_washer_Q_demand, wf:rt_washer_Q_in,
-                        wf:rt_washer_C_out, wf:rt_washer_Q_out .
+                        wf:rt_washer_C_in, wf:rt_washer_C_out,
+                        wf:rt_washer_Q_out .
 
 wf:rt_washer_mIn a wf:ModelInletPort ; rdfs:label "Washing machine model inlet"@en ;
-    wf:portVariable wf:rt_washer_Q_in .
+    wf:portVariable wf:rt_washer_Q_in, wf:rt_washer_C_in .
 wf:rt_washer_mDrain a wf:ModelOutletPort ; rdfs:label "Washing machine model drain"@en ;
     wf:portVariable wf:rt_washer_Q_out, wf:rt_washer_C_out .
 
@@ -527,6 +532,8 @@ wf:rt_washer_Q_demand a wf:ModelVariable ; rdfs:label "Q_demand of the washing m
     wf:writesVariable wf:rt_wj_Q_demand .
 wf:rt_washer_Q_in a wf:ModelVariable ; rdfs:label "Q_in of the washing machine"@en ;
     wf:declaredAs wf:SRC_Q_in .
+wf:rt_washer_C_in a wf:ModelVariable ; rdfs:label "C_in of the washing machine"@en ;
+    wf:declaredAs wf:SRC_C_in .
 wf:rt_washer_C_out a wf:ModelVariable ; rdfs:label "C_out of the washing machine"@en ;
     wf:declaredAs wf:SRC_C_out .
 wf:rt_washer_Q_out a wf:ModelVariable ; rdfs:label "Q_out of the washing machine"@en ;

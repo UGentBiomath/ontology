@@ -164,3 +164,50 @@ wf:RecoveryShareRangeShape
             }
         """ ;
     ] .
+
+## ---------------------------------------------------------------------------
+## 4. What a published composition is about. The mirror of
+##    wf:StatedPerformanceShape above: a treatment unit's removal and a
+##    fixture's drainage composition are the same kind of published claim read
+##    in opposite directions, and both are a number about nothing until they
+##    name the substance they concern. Scale does not appear here — a removal
+##    is a share or a log credit, a concentration is neither.
+##
+##    The obligation attaches to publishing, as provenance does: a family
+##    default is a claim offered to every fixture of a kind and has to say what
+##    it is about, while a binding on one modelled device may track a single
+##    unnamed component and name nothing.
+## ---------------------------------------------------------------------------
+
+wf:StatedCompositionShape
+    a sh:NodeShape ;
+    sh:targetClass qudt:QuantityValue ;
+    rdfs:label "Stated composition shape"@en ;
+
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "Composition value {$this} names neither a conservative nor a water quality parameter, so nothing says what it is about." ;
+        sh:prefixes wf: ;
+        sh:select """
+            SELECT $this WHERE {
+              $this wf:forSymbol wf:SRC_C_out .
+              ?set a wf:FamilyDefaultSet ; wf:hasParameterValue $this .
+              FILTER NOT EXISTS { $this wf:forConservative ?c }
+              FILTER NOT EXISTS { $this wf:forParameter ?p }
+            }
+        """ ;
+    ] ;
+
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "Composition value {$this} names both a conservative and a water quality parameter; it is about one thing or the other." ;
+        sh:prefixes wf: ;
+        sh:select """
+            SELECT $this WHERE {
+              $this wf:forSymbol wf:SRC_C_out .
+              ?set a wf:FamilyDefaultSet ; wf:hasParameterValue $this .
+              $this wf:forConservative ?c .
+              $this wf:forParameter ?p .
+            }
+        """ ;
+    ] .

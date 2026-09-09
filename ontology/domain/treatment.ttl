@@ -680,9 +680,26 @@ wf:SEP_r a wf:ParameterSymbol ;
     obo:IAO_0000115 "r is the parameter symbol of the fractional separator family standing for the share of the entering flow that leaves as product."@en ;
     wf:hasUnit wf:UNITLESS .
 
+## A separator divides the flow, so a constituent it does nothing to still has
+## to go somewhere: it goes where the water goes, which puts the share of its
+## mass in the reject at the share of the flow in the reject. Zero would send
+## all of it to the product and concentrate it there, which is a separation.
 wf:SEP_f a wf:ParameterSymbol ;
     rdfs:label "f"@en ;
     obo:IAO_0000115 "f is the parameter symbol of the fractional separator family standing for the share of the transported component's entering mass that leaves in the reject."@en ;
+    wf:hasUnit wf:UNITLESS ;
+    wf:standsAtWhenUnstated wf:sep_flowFollowingShare .
+
+## 1 - r, the share of the entering flow leaving in the reject.
+wf:sep_flowFollowingShare a wf:Expression ;
+    rdfs:label "1 - r"@en ;
+    wf:hasOperator wf:Subtraction ;
+    wf:leftOperand wf:sep_unity ;
+    wf:rightOperand wf:SEP_r .
+
+wf:sep_unity a qudt:QuantityValue ;
+    rdfs:label "1"@en ;
+    wf:numericValue 1.0 ;
     wf:hasUnit wf:UNITLESS .
 
 wf:SEP_Q_product a wf:DerivedSymbol ;
@@ -837,9 +854,17 @@ wf:RED_C_in a wf:ParameterSymbol ;
     obo:IAO_0000115 "C_in is the parameter symbol of the fractional reducer family standing for the concentration of the transported component in the stream entering a reducer."@en ;
     wf:hasUnit unit:GM-PER-M3 .
 
+## The flow leaves as it arrived, so a constituent the unit does nothing to
+## leaves at the concentration it came in at: none of it is held back.
 wf:RED_f a wf:ParameterSymbol ;
     rdfs:label "f"@en ;
     obo:IAO_0000115 "f is the parameter symbol of the fractional reducer family standing for the share of the transported component's entering concentration that does not leave with the treated stream."@en ;
+    wf:hasUnit wf:UNITLESS ;
+    wf:standsAtWhenUnstated wf:red_zeroShare .
+
+wf:red_zeroShare a qudt:QuantityValue ;
+    rdfs:label "0"@en ;
+    wf:numericValue 0.0 ;
     wf:hasUnit wf:UNITLESS .
 
 ## The flow leaves as it arrived, stated by naming the symbol directly: a
@@ -905,10 +930,15 @@ wf:CAP_C_in a wf:ParameterSymbol ;
     obo:IAO_0000115 "C_in is the parameter symbol of the capped reducer family standing for the concentration of the transported component in the stream entering a capped reducer."@en ;
     wf:hasUnit unit:GM-PER-M3 .
 
+## A constituent the unit does nothing to has no ceiling, and the outlet being
+## the lesser of the two makes what arrived serve as one: min(C_in, C_in) is
+## C_in. Stated by naming the symbol, which spares the family an infinity it
+## would have no way to write.
 wf:CAP_C_cap a wf:ParameterSymbol ;
     rdfs:label "C_cap"@en ;
     obo:IAO_0000115 "C_cap is the parameter symbol of the capped reducer family standing for the concentration of the transported component the unit achieves in the stream it produces."@en ;
-    wf:hasUnit unit:GM-PER-M3 .
+    wf:hasUnit unit:GM-PER-M3 ;
+    wf:standsAtWhenUnstated wf:CAP_C_in .
 
 wf:CAP_Q_out a wf:DerivedSymbol ;
     rdfs:label "Q_out"@en ;

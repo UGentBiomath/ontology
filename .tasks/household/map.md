@@ -554,6 +554,24 @@ touched before it exists.
   its own node, with `cq285`/`cq286`/`cq289` green throughout. 332 CQs, 74 node shapes, both
   gates green.
 
+- [Where a rank sits when junctions intervene](h26-where-a-rank-sits-when-junctions-intervene.md)
+  — **the walk is expressible; the premise it was blocked on was wrong twice over.** Property
+  paths cannot type the units they cross, but that rules out only `+` over the hop, and one hop
+  is plain SPARQL because `wf:Mixer` is a real class. The model-side alternative was never
+  available as described: `wf:writesVariable` is functional, so `writesVariable+` is a single
+  spine reaching only the first-preferred supply. **The rank stays world-side** — a flowsheet
+  with no model still states what it draws on first. **`wf:ultimatelySupplies`**, stream to the
+  system it reaches, derived by a recursive `sh:SPARQLRule` walking *forward* through mixers
+  only, so the reuse loop exits at the first non-mixer and gathers no other fixture's ranks;
+  demonstrated on a two-junction chain with the loop wired in before the call was made. Costs
+  one keyword, `iterate_rules`, on a `RuleExpandRunner` the harness already runs. **No depth
+  bound** — the unrolling on the table was refused because its number would have been the
+  household's, not the domain's. **A rank orders the supplies of a system**, not of a water
+  usage point: [[h33-a-vessel-that-asks-for-water]] already has a tank with two. The agreement
+  shape is a **bridge check** — which inlet is asked first is a model-side fact — and
+  `instances_control.ttl` gains the junctions its wired-straight-in fixture never exercised.
+  Building it is [[h36-the-rank-walk-lands]].
+
 ## Not yet specified
 
 - **The rainwater supply side.** Roof capture as a forcing — area, capture coefficient, a

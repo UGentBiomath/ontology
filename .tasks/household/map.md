@@ -652,6 +652,21 @@ touched before it exists.
   runs the example end to end. `validate.sh`, `test-cqs.sh`, pipeline suite green.
   [[h6-author-the-household-case]] is unblocked — this was its last open dependency.
 
+- [A substance quantity is a component the compiler can use](h39-a-substance-quantity-is-a-component.md)
+  — **a substance quantity now says the two things a symbol says, and a component is
+  whichever kind of thing says them.** `wf:concentrationKind` names the scale, stated on
+  the seven substances that own theirs, so the lookup is `wf:statedOnScaleOf` then
+  `wf:concentrationKind` for all ten alike and organic COD is read at COD's kind without
+  restating anything. Deriving it from the substance exponents was refused on measurement:
+  four TSS kinds carry a lone exponent of +1, and the three fractions carry none.
+  `wf:standsForSubstance` carries the identity, with `wf:quantifiesConservative` beneath it
+  — quantifying is a way of standing for — rather than widening a property whose definition
+  would then have been false. Two shapes with fixtures, three CQs mutation-verified, 342
+  CQs, both gates green. The house went from `KeyError: 'wf:OrganicCOD'` inside `check` to
+  a clean build: 35 fixture compositions and 4 effluent caps resolve where none did, and
+  `check` names one untouched substance instead of every fixture. 105 pipeline tests green.
+  [[h6-author-the-household-case]] now waits on [[h40]] alone.
+
 ## Not yet specified
 
 - **The rainwater supply side.** Roof capture as a forcing — area, capture coefficient, a

@@ -1,8 +1,8 @@
 # A model that says nothing about a substance
 
 - **type:** `wayfinder:grilling`
-- **status:** open
-- **assignee:** _unclaimed_
+- **status:** closed
+- **assignee:** claude (h34 session, 2026-09-08)
 - **blocked by:** [[h32-what-a-plant-tracks-when-nothing-reacts]]
 - **map:** [[map]]
 
@@ -47,3 +47,68 @@ fixture drains regardless of what it was fed, so a substance that survives the w
 overwritten at the next fixture anyway.
 
 Blocks [[h6-author-the-household-case]].
+
+## Resolution
+
+Settled 2026-09-08, in four parts.
+
+**1. A published number reaches the slot for its substance.** The ticket said the compiler
+resolves the substance a table names and leaves the others unfed. It did neither: a published
+table says what it is about with `wf:forConservative` (a substance) or `wf:forParameter` (a
+laboratory parameter), and `build.resolve` matched on `wf:forComponent` (a roster slot).
+Nothing walked between them, so the four greywater numbers all extracted keyed to nothing and
+offered themselves for every slot alike. `build._addresses` now matches a value's substance
+against the `wf:quantifiesConservative` of the slot's symbol. The match is on the substance
+and not on the scale it is read against, so a number about organic COD does not answer a slot
+holding biodegradable COD even though both are grams of COD. A laboratory parameter answers no
+slot at all until a plant tracks one for it, which is what makes a table of membrane
+rejections silent about a house carrying nitrogen and phosphorus. `_narrowness` counts a
+substance as the same coordinate a component is, so a number naming one beats a number naming
+neither, and a number naming neither still means every substance.
+
+**2. A parameter symbol says what it stands at when nothing states it.**
+`wf:standsAtWhenUnstated`, ranging where `wf:definedBy` ranges — an expression, a symbol or a
+number — and read only where no parameter set answers at any tier. One mechanism, four
+families:
+
+| family | symbol | stands at |
+|---|---|---|
+| fractional reducer | `wf:RED_f` | `0` |
+| fractional separator | `wf:SEP_f` | `1 - r` |
+| capped reducer | `wf:CAP_C_cap` | `wf:CAP_C_in` |
+| fixed-composition source | `wf:SRC_C_out` | `wf:SRC_C_in` |
+
+The separator's is not zero. A separator divides the flow, so a constituent it does nothing to
+still has to go somewhere, and it goes where the water goes: the share of its mass in the
+reject is the share of the flow in the reject. Zero would send all of it to the product and
+concentrate it there, which is a separation. The capped reducer's ceiling for a substance it
+never mentions is what arrived, and `min(C_in, C_in)` is `C_in` — no infinity to write.
+
+**3. The fixed composition was a shorthand, not a law.** `wf:FixedCompositionSource` declared
+no inlet composition, and `premise.ttl` drew the conclusion that a constituent no unit removes
+cannot accumulate around a reuse loop in this family. That was a modelling convenience read as
+a constraint. The family now declares `wf:SRC_C_in` and `wf:SRC_C_out` stands at it: a fixture
+fixes the concentration of each constituent its characterisation names — a measured drain
+composition already includes what the supply brought — and adds nothing to the rest, which
+leave at the concentration they arrived at. `examples/rationing.ttl` wires the two fixture
+inlets to carry a composition; the mains connections have no inlet, so their `SRC_C_in` is a
+dead slot beside the `SRC_Q_demand` that was already one.
+
+**4. What still catches a forgotten number.** The agreed rule was that a set naming a
+substance for one symbol and omitting it for another is an omission. It cannot fire: every
+shipped family declares exactly one substance-indexed removal symbol, so there is no second
+symbol to omit it for. Replaced with something that does fire — `check._unstated` reports, per
+model, the substances no set states a number for and the family's own algebra answered for.
+Not an error; the file that forgot a removal and the file that meant to state none read the
+same, and the list is where the difference shows. `_unfed` is unchanged and still blocking.
+
+**Proof.** `cq330` (what each family says silence comes to, four rows) and `cq331` (a computed
+quantity states no unstated value). Ten tests in `tests/test_unstated.py`; the substance match
+and the fallback were each mutated and each broke the test that names it. 331 CQs,
+`./test-cqs.sh` and `./validate.sh` green, pipeline suite green with the golden extract
+regenerated — 252 pure insertions, no number moved.
+
+**Consequences.** [[h21-what-nothing-removes-accumulates]] narrows: its motivating case, salt
+concentrating around a loop the reverse osmosis is there to break, is now expressible.
+[[h20-a-fixture-default-says-what-it-is-about]] gains teeth: a value on `wf:SRC_C_out` naming
+no substance is no longer merely unguarded, it now claims every substance the plant tracks.

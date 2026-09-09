@@ -22,3 +22,15 @@ The fix is arithmetic — `C_out = C_in + m/V`, one added term — but it is a s
 family, and it needs a load per use where the literature publishes a concentration.
 Whether the house needs it is a question for after a run exists: if the salt never
 approaches anything, the simpler family is the right one and this stays closed.
+
+## Narrowed 2026-09-08 by [[h34-a-model-that-says-nothing]]
+
+The half of this that was wrong by construction is fixed. `wf:FixedCompositionSource` now
+declares `wf:SRC_C_in`, and what a fixture drains of a constituent its characterisation does
+not name is what it drew. Dissolved solids pass through every fixture in the house, so a loop
+that concentrates salt every pass is expressible and the reverse osmosis breaking it is
+visible in a run.
+
+What remains is the added load: a fixture that puts *more* of a constituent into the water
+than it took out, `C_out = C_in + m/V`, for a constituent no characterisation covers. Still a
+question for after a run exists.

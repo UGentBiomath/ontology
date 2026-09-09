@@ -514,6 +514,25 @@ touched before it exists.
   claims kept rivals by the supply drawing both sets, `cq282` and `cq283` gaining the
   entitlement hop and every `# expect:` unchanged. 329 CQs, both gates green.
 
+- [A model that says nothing about a substance](h34-a-model-that-says-nothing.md) — A
+  published table is written for the substances someone measured, and a unit does nothing to
+  the rest. Two things were in the way. A published number says which *substance* it is about
+  (`wf:forConservative`, `wf:forParameter`) and the compiler matched on which *slot*
+  (`wf:forComponent`), so a table of four numbers reached every slot alike and none of them
+  correctly; `build.resolve` now matches a substance against the roster slot that stands for
+  it, exactly, so a number about organic COD does not answer a slot holding biodegradable COD,
+  and a laboratory parameter answers no slot until a plant tracks one for it. Then **a
+  parameter symbol says what it stands at when nothing states it**, as an expression over its
+  own family's symbols: a reducer's removal stands at zero, a separator's at `1 - r` — the
+  share of the flow it diverts, because a constituent it does nothing to goes where the water
+  goes and zero would concentrate it in the product — a capped reducer's ceiling at `C_in`,
+  which spares it an infinity it has no way to write. `wf:FixedCompositionSource` gained
+  `wf:SRC_C_in` and the same fallback: **the family's fixed composition was a shorthand, not a
+  law**, and a fixture fixes what its characterisation names and adds nothing to the rest.
+  `check` reports the substances each model leaves alone, because a forgotten removal and a
+  deliberate one read the same in the file. `cq330`, `cq331`, ten tests in
+  `tests/test_unstated.py` with both halves mutation-verified; 331 CQs, both gates green.
+
 ## Not yet specified
 
 - **The rainwater supply side.** Roof capture as a forcing — area, capture coefficient, a

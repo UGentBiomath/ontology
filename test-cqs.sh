@@ -80,6 +80,7 @@ trap 'rm -rf "$TMP"' EXIT
              "$R/ontology/examples/priority.ttl" \
              "$R/ontology/examples/rationing.ttl" \
              "$R/ontology/examples/level-switch.ttl" \
+             "$R/ontology/examples/household.ttl" \
              "$R/ontology/examples/bsm1-plant.ttl" \
              "$R/ontology/examples/bsm1-benchmark.ttl" \
              "$R/ontology/examples/bsm1-initial-state.ttl" \
@@ -130,6 +131,7 @@ trap 'rm -rf "$TMP"' EXIT
   "$R/ontology/tests/instances_control.ttl" \
   "$R/ontology/examples/minimal-plant.ttl" \
   "$R/ontology/examples/level-switch.ttl" \
+  "$R/ontology/examples/household.ttl" \
   "$R/ontology/examples/bsm1-plant.ttl" \
   "$R/ontology/examples/bsm1-benchmark.ttl" \
   "$R/ontology/domain/performance.ttl" \

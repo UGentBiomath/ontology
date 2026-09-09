@@ -1,0 +1,13 @@
+# cq: "Which fixtures of the house can be served by a second supply when the first runs short?"
+# expect: rows == 6
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# A fixture behind a junction that two ranked streams feed. The rank is on the
+# stream rather than on the junction, so the question is answered by the
+# flowsheet and not by anything the fixture itself says.
+SELECT DISTINCT ?fixture WHERE {
+  wf:household wf:hasPart ?fixture, ?junction .
+  ?fixture a wf:WaterUsagePoint .
+  ?first  wf:hasTargetPort/^wf:hasInletPort ?junction ; wf:supplyRank 1 .
+  ?second wf:hasTargetPort/^wf:hasInletPort ?junction ; wf:supplyRank 2 .
+  ?junction wf:hasOutletPort/^wf:hasSourcePort/wf:hasTargetPort/^wf:hasInletPort ?fixture .
+}

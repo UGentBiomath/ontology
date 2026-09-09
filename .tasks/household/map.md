@@ -633,6 +633,25 @@ touched before it exists.
   Eleven tests in `tests/test_switch.py` on a hand-written System; `validate.sh`,
   `test-cqs.sh` and the pipeline suite green.
 
+- [The level switch lands](h38-the-level-switch-lands.md) — **built what
+  [[h33-a-vessel-that-asks-for-water]] settled, on the runner
+  [[h37-a-solver-that-stops-at-the-crossing]] gives it, nothing more.**
+  `ontology/models/level-switch.ttl` declares `wf:LevelSwitchedFlow`'s six symbols and
+  the structural law alone; `wf:hysteresisBand` and `wf:initiallyHolds` are a
+  deployment's, asserted onto the same shared expression from `examples/level-switch.ttl`,
+  exactly where `models/two-film.ttl`'s switch already puts them in
+  `instances_control.ttl`. `wf:hysteresisBand`'s range now admits a `wf:ParameterSymbol`
+  alongside `qudt:QuantityValue`; the demo band keeps its literal form. The example is one
+  vessel, one `wf:Controller` with no port and no stream, `V_band = V_max - V_on` so a
+  burst fills the vessel and stops; run against the actual solver rather than assumed, it
+  drains 0.6 days then cycles refill/drain, three bursts landing inside the six-day
+  horizon. Two shapes catch what `wf:SwitchingOnConditionalShape` does not —
+  `wf:LevelSwitchNoZeroRateShape` and `wf:LevelSwitchBandWithinCapacityShape` — each with a
+  negative fixture, plus three CQs. No compiler change needed, confirming h37's claim;
+  `waterframe/pipeline.py` gained `LEVEL_SWITCH_PLANT` and `tests/test_level_switch.py`
+  runs the example end to end. `validate.sh`, `test-cqs.sh`, pipeline suite green.
+  [[h6-author-the-household-case]] is unblocked — this was its last open dependency.
+
 ## Not yet specified
 
 - **The rainwater supply side.** Roof capture as a forcing — area, capture coefficient, a

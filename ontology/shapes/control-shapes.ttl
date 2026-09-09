@@ -136,6 +136,71 @@ wf:DistinctSupplyRankShape
         """ ;
     ] .
 
+## ---------------------------------------------------------------------------
+## 5. A level-switched flow's two rates and its band. Neither is visible to a
+##    reasoner: both are ordinary numbers, and what is wrong about them is
+##    arithmetic, not logic.
+## ---------------------------------------------------------------------------
+
+## The direction a switch runs is which rate is zero. A model whose plant gives
+## both rates a non-zero value asks for neither a refill nor a level-triggered
+## drain, and nothing downstream says which one it meant.
+wf:LevelSwitchNoZeroRateShape
+    a sh:NodeShape ;
+    sh:target [ a sh:SPARQLTarget ;
+        sh:select """
+            SELECT ?this WHERE {
+              ?this wf:conformsTo wf:LevelSwitchedFlow .
+            }""" ] ;
+    rdfs:label "Level switch no zero rate shape"@en ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "Level switch {$this} sets Q_lo to {?lo} and Q_hi to {?hi}, neither zero, so nothing says whether it fills or empties." ;
+        sh:prefixes wf: ;
+        sh:select """
+            SELECT $this ?lo ?hi WHERE {
+              ?set wf:parameterSetFor $this ; wf:hasParameterValue ?loValue, ?hiValue .
+              ?loValue wf:forSymbol wf:LSF_Q_lo ; wf:numericValue ?lo .
+              ?hiValue wf:forSymbol wf:LSF_Q_hi ; wf:numericValue ?hi .
+              FILTER ( ?lo != 0.0 && ?hi != 0.0 )
+            }
+        """ ;
+    ] .
+
+## A band pushes the branch it holds a full margin past the crossing, so a band
+## reaching past the vessel's own capacity asks the switch to hold the tank
+## fuller than it can be — the state the switch is latched to never arrives, and
+## the run either overflows silently through the weir or never releases the
+## latch. Read off the tank whose level the switch is $this's own LSF_V.
+wf:LevelSwitchBandWithinCapacityShape
+    a sh:NodeShape ;
+    sh:target [ a sh:SPARQLTarget ;
+        sh:select """
+            SELECT ?this WHERE {
+              ?this wf:conformsTo wf:LevelSwitchedFlow .
+            }""" ] ;
+    rdfs:label "Level switch band within capacity shape"@en ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "Level switch {$this} holds on at {?on} plus a band of {?band}, past {?max}, the capacity of the vessel {?tankModel} whose level it reads." ;
+        sh:prefixes wf: ;
+        sh:select """
+            SELECT $this ?on ?band ?max ?tankModel WHERE {
+              $this wf:hasModelVariable ?vRead .
+              ?vRead wf:declaredAs wf:LSF_V ; wf:readsVariable ?tankV .
+              ?tankModel wf:hasModelVariable ?tankV, ?vMaxVar .
+              ?vMaxVar wf:declaredAs wf:TANK_V_max .
+              ?maxSet wf:parameterSetFor ?tankModel ; wf:hasParameterValue ?maxValue .
+              ?maxValue wf:forSymbol wf:TANK_V_max ; wf:numericValue ?max .
+              ?onSet wf:parameterSetFor $this ; wf:hasParameterValue ?onValue .
+              ?onValue wf:forSymbol wf:LSF_V_on ; wf:numericValue ?on .
+              ?bandSet wf:parameterSetFor $this ; wf:hasParameterValue ?bandValue .
+              ?bandValue wf:forSymbol wf:LSF_V_band ; wf:numericValue ?band .
+              FILTER ( ?on + ?band > ?max )
+            }
+        """ ;
+    ] .
+
 ## sh:prefixes above points at the wf: namespace IRI; declare it as an ontology
 ## carrying the prefix map SHACL-SPARQL needs to expand the queries.
 wf: a owl:Ontology ;

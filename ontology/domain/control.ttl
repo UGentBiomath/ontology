@@ -187,10 +187,10 @@ wf:executionInterval
 wf:hysteresisBand
     a owl:ObjectProperty, owl:FunctionalProperty ;
     rdfs:domain wf:Expression ;
-    rdfs:range qudt:QuantityValue ;
+    rdfs:range [ a owl:Class ; owl:unionOf ( qudt:QuantityValue wf:ParameterSymbol ) ] ;
     rdfs:label "hysteresis band"@en ;
     obo:IAO_0000115 "Hysteresis band relates a conditional expression to the margin by which its condition must be crossed back before the branch in force changes again."@en ;
-    rdfs:comment "In the units the condition's two sides are compared in, and applied on whichever side of the threshold the held branch is not."@en .
+    rdfs:comment "In the units the condition's two sides are compared in, and applied on whichever side of the threshold the held branch is not. A literal value is one number for every plant using the expression; a parameter symbol lets each plant bind its own, which a band declared on a shared family expression needs."@en .
 
 wf:minimumDwell
     a owl:ObjectProperty, owl:FunctionalProperty ;

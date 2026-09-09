@@ -55,6 +55,7 @@ trap 'rm -rf "$TMP"' EXIT
              "$R/ontology/models/removal-defaults.ttl" \
              "$R/ontology/domain/premise.ttl" \
              "$R/ontology/models/fixture-defaults.ttl" \
+             "$R/ontology/models/level-switch.ttl" \
   --data     "$R/ontology/tests/instances.ttl" \
              "$R/ontology/tests/instances_process.ttl" \
              "$R/ontology/tests/instances_observation.ttl" \
@@ -78,6 +79,7 @@ trap 'rm -rf "$TMP"' EXIT
              "$R/ontology/examples/tank.ttl" \
              "$R/ontology/examples/priority.ttl" \
              "$R/ontology/examples/rationing.ttl" \
+             "$R/ontology/examples/level-switch.ttl" \
              "$R/ontology/examples/bsm1-plant.ttl" \
              "$R/ontology/examples/bsm1-benchmark.ttl" \
              "$R/ontology/examples/bsm1-initial-state.ttl" \
@@ -121,11 +123,13 @@ trap 'rm -rf "$TMP"' EXIT
   "$R/ontology/models/instrument-dynamics.ttl" \
   "$R/ontology/models/tanks-in-series.ttl" \
   "$R/ontology/models/point-settler.ttl" \
+  "$R/ontology/models/level-switch.ttl" \
   "$R/ontology/domain/flowsheet.ttl" \
   "$R/ontology/domain/premise.ttl" \
   "$R/ontology/tests/instances_model.ttl" \
   "$R/ontology/tests/instances_control.ttl" \
   "$R/ontology/examples/minimal-plant.ttl" \
+  "$R/ontology/examples/level-switch.ttl" \
   "$R/ontology/examples/bsm1-plant.ttl" \
   "$R/ontology/examples/bsm1-benchmark.ttl" \
   "$R/ontology/domain/performance.ttl" \
@@ -185,6 +189,7 @@ trap 'rm -rf "$TMP"' EXIT
              "$R/ontology/models/removal-defaults.ttl" \
              "$R/ontology/domain/premise.ttl" \
              "$R/ontology/models/fixture-defaults.ttl" \
+             "$R/ontology/models/level-switch.ttl" \
   --shapes   "$R/ontology/shapes/"*.ttl \
   --violations "$R/ontology/tests/violations/" \
   > "$TMP/4-negatives.md"; } & p4=$!

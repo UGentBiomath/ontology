@@ -1,0 +1,27 @@
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix qudt: <http://qudt.org/schema/qudt/> .
+@prefix unit: <http://qudt.org/vocab/unit/> .
+@prefix wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#> .
+
+## Negative fixture for wf:LevelSwitchNoZeroRateShape.
+##
+## A level switch whose two rates are both non-zero. The direction a switch
+## runs is which rate is zero, so a plant that gives both a value asks for
+## neither a refill nor a level-triggered drain.
+
+wf:lnz_switch a wf:MathematicalModel ;
+    rdfs:label "Violation fixture level switch model"@en ;
+    wf:conformsTo wf:LevelSwitchedFlow .
+
+wf:lnz_parameters a wf:InstanceParameterSet ;
+    rdfs:label "Violation fixture level switch parameters"@en ;
+    wf:parameterSetFor wf:lnz_switch ;
+    wf:hasParameterValue wf:lnz_Qlo_value, wf:lnz_Qhi_value .
+
+wf:lnz_Qlo_value a qudt:QuantityValue ;
+    rdfs:label "Q_lo = 20 m3/d"@en ;
+    wf:forSymbol wf:LSF_Q_lo ; wf:numericValue 20.0 ; wf:hasUnit unit:M3-PER-DAY .
+
+wf:lnz_Qhi_value a qudt:QuantityValue ;
+    rdfs:label "Q_hi = 5 m3/d"@en ;
+    wf:forSymbol wf:LSF_Q_hi ; wf:numericValue 5.0 ; wf:hasUnit unit:M3-PER-DAY .

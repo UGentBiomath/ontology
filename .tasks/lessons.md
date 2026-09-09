@@ -483,3 +483,13 @@ alternate topology would have meant hand-editing 3200 lines.
 generator lands in the repository with it, and the same comment-hygiene rules apply to its
 docstring. Ask whether the input to the generation is a thing someone would want to change
 again — for a topology, a parameter sweep or a table of instances, it always is.
+
+## Python in this repository is run through uv, never as `python3`
+
+A probe script invoked as `python3 probe.py` was blocked by a hook: "use uv/uvx instead."
+Every gate and harness in the repository already runs that way — `validate.sh`,
+`test-cqs.sh` and `support/*.py` are PEP 723 scripts with inline dependencies — so a bare
+interpreter is reading a different environment from the one the gates read.
+
+**How to apply:** `uv run python` for a throwaway probe, `uv run pytest` for tests,
+`uv run <script>.py` for anything under `support/`. There is no case for `python3` here.

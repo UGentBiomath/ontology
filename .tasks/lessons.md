@@ -443,3 +443,24 @@ earlier: why does this family have no inlet composition, and what does adding on
 limitation itself on the frontier before designing around it. A `##` block comment
 records a past decision, and past decisions are exactly what a wayfinder ticket is
 allowed to reopen. Ask what it costs to lift before asking who inherits the damage.
+
+## A number chosen from the example is not a design
+
+In h26 the walk from a fixture back through its supply junctions could not be written as
+a property path. I recommended bounding it — three junctions, four supplies — and shipping
+a shape that enforced the bound, on the ground that the house needs at most two.
+
+JD: "the problem is that there is no obvious number at which to put the bound. We want
+this ontology to be general-purpose, not be fitted to the household example."
+
+The bound was not a fact about preference among water supplies; it was the household case
+read back as a rule. The general mechanism existed and was cheap — a recursive
+`sh:SPARQLRule` under `iterate_rules`, one keyword the harness already accepts — and I
+had stopped looking because "SPARQL cannot express this" had been written down in the
+ticket. It was true of property paths and false of the harness.
+
+**How to apply:** when a recommendation's constant comes from the worked example rather
+than from the domain, it is not a decision, and offering it as one costs a round. Before
+accepting an expressiveness limit, check what the harness actually runs — this repo
+reasons with owlrl and derives with pyshacl rules, and those three have different
+ceilings.

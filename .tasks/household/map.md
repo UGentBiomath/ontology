@@ -602,6 +602,37 @@ touched before it exists.
   That is [[h37-a-solver-that-stops-at-the-crossing]], with
   [[h38-the-level-switch-lands]] on top of it, and h6 now waits on the pair.
 
+- [A solver that stops at the crossing](h37-a-solver-that-stops-at-the-crossing.md) — **a
+  band is what makes a conditional latch, and the latch is carried between segments rather
+  than decided inside the right-hand side.** Only a `wf:Conditional` carrying a
+  `wf:hysteresisBand` becomes a switch, so `examples/tank.ttl`'s floor clamp and BSM1's
+  minimum and maximum arms compile as before and no trajectory moves. `build.Switch` puts
+  the branch in force, a margin closure and a band closure on the `System`; `run` integrates
+  to the horizon with one terminal event per switch, flips the switch that fired and
+  restarts at the crossing, joining the samples across segments. Nothing in the right-hand
+  side chooses a branch, because an adaptive integrator evaluates it at rejected steps and at
+  times it later walks back. **The crossing is a signed distance, not a boolean** — `_margin`
+  is `left - right` signed positive where the condition holds, which needs the condition to be
+  a comparison, and `check` blocks a band on anything else. The event is `margin + band`
+  falling to zero while the branch is held and `margin` rising to zero while it is not, which
+  is [[h33-a-vessel-that-asks-for-water]]'s asymmetry read generally: **a condition in force
+  keeps holding until it is violated by the band; out of force it takes force the moment it is
+  satisfied.** The demo band's comment in `instances_control.ttl` described the other
+  convention and was corrected. **The band, not a counter, stops the chatter** — after a flip
+  a switch sits a full band from its next root, so 10 000 restarts means a switch with nothing
+  holding it and the run says so. A latch stated against the state a run begins in gives way
+  outside the band and stands inside it, which is also how two switches crossing at one instant
+  both take effect, and an unstated `wf:initiallyHolds` is read off the initial state rather
+  than being an error. The band reads as either a `qudt:QuantityValue` or a
+  `wf:ParameterSymbol` through the same `_node_closure`, so
+  [[h38-the-level-switch-lands]]'s range widening needs no second pass over the Python.
+  **`wf:minimumDwell` is refused, not faked**: a dwell is a time and `build` converts no
+  units, so `check` blocks an expression stating one — the vocabulary keeps it, this
+  deployment does not offer it. `detectsEvents: True` for LSODA and BDF is now a claim
+  `_integrate` honours, so `check`'s conditional gate and `cq162` rest on something real.
+  Eleven tests in `tests/test_switch.py` on a hand-written System; `validate.sh`,
+  `test-cqs.sh` and the pipeline suite green.
+
 ## Not yet specified
 
 - **The rainwater supply side.** Roof capture as a forcing — area, capture coefficient, a

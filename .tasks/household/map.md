@@ -572,6 +572,36 @@ touched before it exists.
   `instances_control.ttl` gains the junctions its wired-straight-in fixture never exercised.
   Building it is [[h36-the-rank-walk-lands]].
 
+- [A vessel that asks for water when it runs low](h33-a-vessel-that-asks-for-water.md) — **a
+  `wf:Controller` on one new model family, minting no world-side vocabulary.**
+  `wf:LevelSwitchedFlow` in `ontology/models/level-switch.ttl`, prefix `LSF_`, six symbols and
+  one law: `Q = if V < V_on then Q_lo else Q_hi`. **The direction is which rate is zero** — a
+  refill sets `Q_hi = 0`, the blackwater drain sets `Q_lo = 0` — so fill-when-low and
+  empty-when-high are one family with no mode switch, and all four of the house's asks are
+  covered. A controller is a `wf:Component`, takes no port and carries no stream, so the
+  flowsheet is untouched; the ask lands on parameters that already exist and is another writer
+  of `wf:writesVariable`, differing from a fixture's demand only in reading a level instead of a
+  schedule. It reads `wf:TANK_V`, not `wf:TANK_h`, for one dimension end to end. **A delivery is
+  a rate that switches, not a jump**: `solve_ivp` is called with no `events=` and nothing
+  re-integrates in segments, and a truck empties at a real rate anyway, so `rw_refill_count`
+  becomes the count of on-transitions — a result, not an input. The threshold is a **volume**
+  and a **parameter of the asking device**, never of `wf:VariableVolumeTank` and never a family
+  default, on h12's rule that setpoints are a plant's; the ticket's reason for asking was stale,
+  since `wf:TANK_V_max` has existed since [[h1-storage-domain]] added it for the overflow.
+  **A band is required, and the rate answer is why**: without one the tank settles pinned at the
+  threshold with the tanker delivering exactly the draw rate, which is the steady trickle refused
+  on 2026-09-08 reached from the other direction. `wf:hysteresisBand`'s range therefore widens to
+  admit a `wf:ParameterSymbol` — it hangs on a family-declared expression, so today one band is
+  shared by every plant using a family, and the house's four switches sit on four differently-sized
+  tanks. Four `wf:Controller` individuals, no sensors and no actuators: nothing requires them and
+  four invented lags would be four numbers with no source. The skid triggers on the **potable**
+  tank, not the rainwater one it draws from. **The band forces a latch the runner does not have,
+  and the graph already claims otherwise** — `solvers.py` declares `detectsEvents: True` for LSODA
+  and BDF while `_integrate` passes no `events=`, so `check.py`'s conditional gate and `cq162` pass
+  on a false claim; `examples/tank.ttl` survives only because its branch pins a state at a floor.
+  That is [[h37-a-solver-that-stops-at-the-crossing]], with
+  [[h38-the-level-switch-lands]] on top of it, and h6 now waits on the pair.
+
 ## Not yet specified
 
 - **The rainwater supply side.** Roof capture as a forcing — area, capture coefficient, a

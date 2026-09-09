@@ -3,7 +3,7 @@
 - **type:** `wayfinder:task`
 - **status:** open
 - **assignee:** _unclaimed_
-- **blocked by:** [[h1-storage-domain]], [[h3-the-reuse-waters-are-stream-kinds]], [[h4-a-usage-point-is-not-a-process-unit]], [[h5-treatment-as-recovery-and-removal]], [[h24-the-priority-mixer-lands]], [[h27-the-rationing-splitter-lands]], [[h32-what-a-plant-tracks-when-nothing-reacts]], [[h33-a-vessel-that-asks-for-water]], [[h34-a-model-that-says-nothing]]
+- **blocked by:** [[h1-storage-domain]], [[h3-the-reuse-waters-are-stream-kinds]], [[h4-a-usage-point-is-not-a-process-unit]], [[h5-treatment-as-recovery-and-removal]], [[h24-the-priority-mixer-lands]], [[h27-the-rationing-splitter-lands]], [[h32-what-a-plant-tracks-when-nothing-reacts]], [[h34-a-model-that-says-nothing]], [[h38-the-level-switch-lands]]
 - **map:** [[map]]
 
 ## Question
@@ -50,7 +50,11 @@ vocabulary cannot say. Both are now blockers.
   What each unit does to the three its table does not name is
   [[h34-a-model-that-says-nothing]].
 - The tanker, the skid feed, the greywater top-up and the blackwater drain are triggered by
-  a level, not fixed at a constant rate — [[h33-a-vessel-that-asks-for-water]].
+  a level, not fixed at a constant rate. Settled by
+  [[h33-a-vessel-that-asks-for-water]] as a `wf:Controller` on a `wf:LevelSwitchedFlow`
+  model reading `wf:TANK_V` and writing an ask; built by
+  [[h38-the-level-switch-lands]], which is now the blocker. A truckload is a rate that
+  switches, so `rw_refill_count` is a result of the run rather than an input to it.
 
 **The file carries its own run.** Topology, models, parameters, initial state, run
 configuration and a household demand series over one week, so the example is executable when

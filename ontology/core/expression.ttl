@@ -310,6 +310,25 @@ wf:definedBy
     obo:IAO_0000115 "Defined by relates a quantity a model family computes to the expression, symbol or number giving its value."@en ;
     rdfs:comment "Domain is deliberately open: a symbol declaration, a time derivative and a stoichiometric coefficient are all defined this way, and the last of those is minted in another module. Range is the same union wf:operand ranges over, so a quantity whose whole definition is one parameter needs no single-operand expression wrapped around it — the same reason a symbol is an operand rather than a leaf class."@en .
 
+## A parameter is stated by a parameter set, and a set states the numbers its
+## author had. One model family serves many kinds of unit and one plant carries
+## many substances, so a removal table published for a unit says nothing about
+## most of them: a membrane's tables give its rejection of dissolved solids and
+## are silent on nitrogen. The silence is a claim — the unit does nothing to
+## that substance — and this is where a family says what doing nothing comes to
+## in its own algebra. A share removed stands at zero, a ceiling achieved stands
+## at what arrived.
+##
+## Read only where no parameter set states the quantity at any tier, so a stated
+## number always wins and a family with no such statement is unaffected.
+
+wf:standsAtWhenUnstated
+    a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:range [ a owl:Class ; owl:unionOf ( wf:Expression wf:SymbolDeclaration qudt:QuantityValue ) ] ;
+    rdfs:label "stands at when unstated"@en ;
+    obo:IAO_0000115 "Stands at when unstated relates a parameter symbol to the expression, symbol or number its quantity takes where no parameter set states one."@en ;
+    rdfs:comment "Range is wf:definedBy's, for the same reason: a quantity standing at one other symbol needs no single-operand expression wrapped around it. Domain is left open — it is a statement about a parameter symbol, and the families declaring parameter symbols are minted in other modules."@en .
+
 ## A derivative is not a symbol — it is what a balance equation computes, and
 ## naming it lets a balance be attached the way everything else is. Named for
 ## the independent variable it is taken with respect to rather than carrying a

@@ -533,6 +533,27 @@ touched before it exists.
   deliberate one read the same in the file. `cq330`, `cq331`, ten tests in
   `tests/test_unstated.py` with both halves mutation-verified; 331 CQs, both gates green.
 
+- [A fixture default says what it is about](h20-a-fixture-default-says-what-it-is-about.md) —
+  `wf:StatedCompositionShape` in `shapes/treatment-shapes.ttl`, beside the removal shape it
+  mirrors. **No `premise-shapes.ttl`, and `shapes/` does not mirror the module tree** — the
+  files merge into one graph, carry no `owl:imports`, and `treatment-shapes.ttl` already names
+  `core/model.ttl` and `core/units.ttl` terms; the near-symmetry was never a rule and is now
+  written down as not one in `CLAUDE.md`. **A separate node shape rather than a fourth arm**,
+  on a mechanical ground: `support/negatives.py` pairs one fixture with one node shape, so an
+  arm added to a shape that already has a fixture ships reported-as-covered and unproven.
+  **The obligation attaches to publishing** — written universal the shape fired on six
+  committed values, and the split was exact: every value in a `wf:FamilyDefaultSet` names a
+  conservative, every value in a `wf:InstanceParameterSet` names none, because
+  `examples/rationing.ttl` and `examples/priority.ttl` allocate flow over a single unnamed
+  component and contain the word `Conservative` zero times. So the shape reaches only family
+  defaults, the line [[h12-what-a-parameter-value-is-worth]] already drew for provenance. Two
+  constraints, not three — scale does not transfer to a concentration — and `wf:SRC_C_out`
+  alone. `wf:StatedPerformanceShape` left universal: no instance-level removal exists anywhere
+  in the repo, so it is green by coverage, and the first one is the moment to decide. One
+  negative fixture and `cq332`; both arms mutation-verified in one batched run, each firing on
+  its own node, with `cq285`/`cq286`/`cq289` green throughout. 332 CQs, 74 node shapes, both
+  gates green.
+
 ## Not yet specified
 
 - **The rainwater supply side.** Roof capture as a forcing — area, capture coefficient, a
@@ -569,4 +590,6 @@ Ruled beyond this destination. Returns only as a fresh effort, if the destinatio
 - **Proving every shape fires** — [[h17-every-shape-proves-it-fires]]. Gate hardening across
   every shapes module (59 of 65 constraint-bearing shapes lack a negative fixture), not the
   household; its absence doesn't stop someone else running `household.ttl`, only risks a
-  future silent regression.
+  future silent regression. `wf:StatedPerformanceShape`'s reach belongs here too: no
+  instance-level removal exists anywhere in the repo, so whether it should be narrowed to
+  family defaults as `wf:StatedCompositionShape` is cannot be decided until one does.

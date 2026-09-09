@@ -464,3 +464,22 @@ than from the domain, it is not a decision, and offering it as one costs a round
 accepting an expressiveness limit, check what the harness actually runs — this repo
 reasons with owlrl and derives with pyshacl rules, and those three have different
 ceilings.
+
+## The tool that printed a generated file is part of the deliverable
+
+`ontology/examples/household.ttl` is 3200 lines of mechanical repetition, so I wrote a
+generator and headed its docstring "Throwaway: the .ttl is the artefact, this is the
+typing that produced it."
+
+JD: "don't throw away the generator when you are done, I think it might come in handy to
+generate alternate layouts!"
+
+The generator holds the house's layout as tables — vessels, fixtures, junctions, rationing
+chains, switches. That is the design; the Turtle is one printing of it. Discarding it
+would have left the repository with the output and no way back to the input, and an
+alternate topology would have meant hand-editing 3200 lines.
+
+**How to apply:** when a file is generated because it is too repetitive to hand-write, the
+generator lands in the repository with it, and the same comment-hygiene rules apply to its
+docstring. Ask whether the input to the generation is a thing someone would want to change
+again — for a topology, a parameter sweep or a table of instances, it always is.

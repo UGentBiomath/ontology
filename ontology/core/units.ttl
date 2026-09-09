@@ -127,6 +127,7 @@ unit:KiloGM-PER-M3 a qudt:Unit .
 ## of *this* document, and OWL 2 DL checks each axiom against its own module's
 ## imports closure, so the property has to be declared where it is used.
 wf:forConservative a owl:ObjectProperty .
+wf:SubstanceQuantity a owl:Class .
 
 ## ---------------------------------------------------------------------------
 ## wf:KiloW-HR-PER-DAY — energy consumption per unit time
@@ -708,6 +709,32 @@ wf:PollutionUnitPerTSSRatio wf:qualifiedBySubstance
 wf:PollutionUnitPerBOD5Ratio wf:qualifiedBySubstance
     [ wf:forConservative wf:PollutionUnit ; wf:substanceExponent 1 ] ,
     [ wf:forConservative wf:BOD5 ; wf:substanceExponent -1 ] .
+
+## The kind a substance is held at
+##
+## A quantity kind names the substance it qualifies, and several name the same
+## one: total suspended solids is a mass, a mass rate, a flux density and a
+## concentration. Which of them a flowsheet holds a component at is the
+## substance's own fact, and it is a concentration — an amount per unit volume
+## of the water matrix carrying it. Only a substance that owns its scale states
+## one; a substance stated on another's scale is read at that one's kind, so the
+## lookup is wf:statedOnScaleOf then wf:concentrationKind for every substance
+## quantity alike.
+
+wf:concentrationKind
+    a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:domain wf:SubstanceQuantity ;
+    rdfs:range qudt:QuantityKind ;
+    rdfs:label "concentration kind"@en ;
+    obo:IAO_0000115 "Concentration kind relates a substance quantity to the quantity kind an amount of it per unit volume of water matrix stands under."@en .
+
+wf:COD             wf:concentrationKind wf:CODConcentration .
+wf:TotalNitrogen   wf:concentrationKind wf:NitrogenConcentration .
+wf:TotalPhosphorus wf:concentrationKind wf:PhosphorusConcentration .
+wf:Charge          wf:concentrationKind wf:ChargeConcentration .
+wf:TSS             wf:concentrationKind wf:TSSConcentration .
+wf:BOD5            wf:concentrationKind wf:BOD5Concentration .
+wf:PollutionUnit   wf:concentrationKind wf:PollutionUnitConcentration .
 
 ## The units themselves.
 

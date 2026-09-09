@@ -182,6 +182,46 @@ wf:SymbolSubstanceAgreementShape
         """ ;
     ] .
 
+## ---------------------------------------------------------------------------
+## What a substance quantity has to say for itself
+## ---------------------------------------------------------------------------
+##
+## A flowsheet holds a component either as a symbol or as the substance quantity
+## itself, and a substance quantity carrying neither of the two statements below
+## fails silently: a component named for it reaches no quantity kind, so nothing
+## is instantiated per component, and a published number about it reaches no
+## slot, so a unit that removes it reads as a unit that leaves it alone.
+
+wf:SubstanceConcentrationKindShape
+    a sh:NodeShape ;
+    sh:targetClass wf:SubstanceQuantity ;
+    rdfs:label "Substance concentration kind shape"@en ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "Substance quantity {$this} reaches no concentration kind: the scale it is stated on names none." ;
+        sh:prefixes <https://ugentbiomath.github.io/WaterFRAME/ontology/shapes/units-shapes.ttl> ;
+        sh:select """
+            SELECT $this WHERE {
+              FILTER NOT EXISTS { $this wf:statedOnScaleOf/wf:concentrationKind ?kind }
+            }
+        """ ;
+    ] .
+
+wf:SubstanceIdentityShape
+    a sh:NodeShape ;
+    sh:targetClass wf:SubstanceQuantity ;
+    rdfs:label "Substance identity shape"@en ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "Substance quantity {$this} does not stand for itself, so a component named for it holds nothing." ;
+        sh:prefixes <https://ugentbiomath.github.io/WaterFRAME/ontology/shapes/units-shapes.ttl> ;
+        sh:select """
+            SELECT $this WHERE {
+              FILTER NOT EXISTS { $this wf:standsForSubstance $this }
+            }
+        """ ;
+    ] .
+
 <https://ugentbiomath.github.io/WaterFRAME/ontology/shapes/units-shapes.ttl>
     a owl:Ontology ;
     sh:declare [ sh:prefix "wf" ;   sh:namespace "https://ugentbiomath.github.io/WaterFRAME/ontology#"^^xsd:anyURI ] ;

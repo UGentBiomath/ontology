@@ -570,6 +570,7 @@ wf:UntrackedSymbol
 
 wf:quantifiesConservative
     a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:subPropertyOf wf:standsForSubstance ;
     rdfs:domain wf:SymbolDeclaration ;
     rdfs:range wf:SubstanceQuantity ;
     rdfs:label "quantifies substance quantity"@en ;
@@ -989,6 +990,33 @@ wf:PollutionUnit    wf:statedOnScaleOf wf:PollutionUnit .
 wf:OrganicCOD       wf:statedOnScaleOf wf:COD .
 wf:BiodegradableCOD wf:statedOnScaleOf wf:COD .
 wf:KjeldahlNitrogen wf:statedOnScaleOf wf:TotalNitrogen .
+
+## Which substance quantity a component of a flowsheet holds. A model either
+## resolves a substance more finely than the substance quantity does or it does
+## not: where it does, the component is a symbol and holds what that symbol is a
+## magnitude of; where it does not, the component is the substance quantity and
+## holds itself. Totalling is a kind of quantifying and quantifying is a kind of
+## standing for, so the two narrower relations reach this one and every
+## substance quantity states the identity outright rather than leaving it to be
+## assumed of anything that carries no narrower statement.
+
+wf:standsForSubstance
+    a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:domain [ a owl:Class ; owl:unionOf ( wf:SymbolDeclaration wf:SubstanceQuantity ) ] ;
+    rdfs:range wf:SubstanceQuantity ;
+    rdfs:label "stands for substance"@en ;
+    obo:IAO_0000115 "Stands for substance relates a component of a flowsheet model — a symbol declaration or a substance quantity — to the substance quantity it holds."@en .
+
+wf:COD              wf:standsForSubstance wf:COD .
+wf:TotalNitrogen    wf:standsForSubstance wf:TotalNitrogen .
+wf:TotalPhosphorus  wf:standsForSubstance wf:TotalPhosphorus .
+wf:Charge           wf:standsForSubstance wf:Charge .
+wf:TSS              wf:standsForSubstance wf:TSS .
+wf:BOD5             wf:standsForSubstance wf:BOD5 .
+wf:PollutionUnit    wf:standsForSubstance wf:PollutionUnit .
+wf:OrganicCOD       wf:standsForSubstance wf:OrganicCOD .
+wf:BiodegradableCOD wf:standsForSubstance wf:BiodegradableCOD .
+wf:KjeldahlNitrogen wf:standsForSubstance wf:KjeldahlNitrogen .
 
 ## Which fraction is a fraction of which whole. A fraction points at its lump,
 ## which may be a conservative (OrganicCOD fractionOf COD) or another fraction

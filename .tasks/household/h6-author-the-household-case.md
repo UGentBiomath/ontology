@@ -2,7 +2,7 @@
 
 - **type:** `wayfinder:task`
 - **status:** open
-- **assignee:** _unclaimed_
+- **assignee:** claude
 - **blocked by:** [[h1-storage-domain]], [[h3-the-reuse-waters-are-stream-kinds]], [[h4-a-usage-point-is-not-a-process-unit]], [[h5-treatment-as-recovery-and-removal]], [[h24-the-priority-mixer-lands]], [[h27-the-rationing-splitter-lands]], [[h32-what-a-plant-tracks-when-nothing-reacts]], [[h34-a-model-that-says-nothing]], [[h38-the-level-switch-lands]]
 - **map:** [[map]]
 

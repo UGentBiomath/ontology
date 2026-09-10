@@ -1,7 +1,7 @@
 # Author the household case in the current vocabulary
 
 - **type:** `wayfinder:task`
-- **status:** open
+- **status:** closed
 - **assignee:** claude
 - **blocked by:** [[h1-storage-domain]], [[h3-the-reuse-waters-are-stream-kinds]], [[h4-a-usage-point-is-not-a-process-unit]], [[h5-treatment-as-recovery-and-removal]], [[h24-the-priority-mixer-lands]], [[h27-the-rationing-splitter-lands]], [[h32-what-a-plant-tracks-when-nothing-reacts]], [[h34-a-model-that-says-nothing]], [[h38-the-level-switch-lands]], [[h39-a-substance-quantity-is-a-component]], [[h40-a-vessel-holds-one-inventory-per-component]]
 - **map:** [[map]]
@@ -73,3 +73,42 @@ than in the vocabulary: [[h39-a-substance-quantity-is-a-component]] and
 [[h40-a-vessel-holds-one-inventory-per-component]]. With both worked around, `check` returns
 no blocking finding and the house integrates seven days, which is what says the wiring is
 right and the walls are elsewhere. This ticket closes when it runs without the workarounds.
+
+## Resolution — 2026-09-09
+
+**The house runs without the workarounds, so the ticket closes on its own condition.**
+Both blockers landed as real fixes and the temporary compiler patches are gone:
+`wf:hh_config` extracts, `check` returns **no blocking finding**, `build` produces 20
+states (four concentrations and a volume in each of four vessels, the count h40 promised),
+and `run` integrates `0 → 7 days` in ~3.8 s, finite throughout, no NaN. The wiring is
+right and the walls are elsewhere, which is what the file said would close it.
+
+Verified on the live checkout with `WATERFRAME_ONTOLOGY` pointed at this branch:
+`household.ttl` through `HOUSEHOLD_PLANT`, plus the four sibling small plants to scope what
+regressed. Both gates green at the close: `validate.sh` (consistent + DL profile) and
+`test-cqs.sh` (343 CQs).
+
+**One non-blocking `check` finding, already ticketed.** The garden tap conforms to
+`wf:FixedCompositionSource` and no kind narrows it, so the two published greywater
+compositions (which disagree on organic COD, total nitrogen and total phosphorus) both reach
+`SRC_C_out`; `check` reports `hh_garden_model.SRC_C_out` as ambiguous and `build` takes the
+smaller. Nothing in the run reads it — the tap has no drain — so it changes no number. That
+is [[h41-a-kind-that-draws-no-defaults]], raised during the authoring.
+
+**One regression surfaced by verification, raised as**
+[[h42-the-tank-fixture-hangs-at-its-declared-tolerances]]. `examples/tank.ttl` under
+`wf:hold_config` no longer terminates at the tolerances it declares (1e-8 / 1e-10,
+`wf:lsoda`) after h40's `M → C` rewrite of `wf:VariableVolumeTank`. Pre-h40 it ran in ~0 s;
+post-h40 LSODA churns at the first bare-conditional discontinuity (the tank's floor clamp
+and overflow carry no `wf:hysteresisBand`, so `build.Switch` does not latch them, and the
+C-state's `1/V` stiffens the Jacobian probe across the threshold). The household is
+unaffected — it runs in ~3.8 s — and `priority.ttl`, `rationing.ttl` and `level-switch.ttl`
+all still run in ~0 s. It does not
+block the destination (`household.ttl` runs) but it blocks h40's "pipeline suite green"
+claim, which never ran `tests/test_tank.py`. Left as an open grilling ticket rather than
+fixed here: where the fix sits is a design choice (bands on the tank's conditionals, looser
+declared tolerances, or a compiler that detects an uncrossable bare conditional), and a
+`wayfinder:task` whose remaining work contains a choice gets re-typed, not executed.
+
+`h7-run-the-household` is what the trajectory is now for: the file carries its own run, so
+that ticket is about the result rather than the wiring.

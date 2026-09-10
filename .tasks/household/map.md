@@ -683,6 +683,26 @@ touched before it exists.
   biokinetic aspect, which already resolves per component. 343 CQs, both gates green.
   [[h6-author-the-household-case]] is unblocked — this was its last open dependency.
 
+- [Author the household case in the current vocabulary](h6-author-the-household-case.md) —
+  **the house runs without workarounds, so the ticket closed on its own condition.**
+  `ontology/examples/household.ttl` (printed from `support/gen-household.py`) and its
+  one-week demand series extract, `check` clean (no blocking finding), `build` to 20 states
+  — four concentrations and a volume in each of four vessels — and `run` integrates `0 → 7`
+  days in ~3.8 s, finite throughout. Both blockers landed as real fixes, not patches:
+  [[h39]] made a substance quantity a component the compiler resolves, and [[h40]] made the
+  vessel's inventory a concentration. Both gates green at the close: `validate.sh` and
+  `test-cqs.sh` at 343 CQs. Two findings came out of verification: the garden tap's
+  ambiguous `SRC_C_out` (no kind narrows it, two disagreeing greywater compositions both
+  reach it; nothing reads it) is [[h41-a-kind-that-draws-no-defaults]], already open; and
+  `examples/tank.ttl` no longer terminates at its declared 1e-8 / 1e-10 tolerances after
+  h40's `M → C` rewrite — the tank's bare floor/overflow conditionals have no band, so
+  `build.Switch` does not latch them and LSODA chases the discontinuity the C-state's `1/V`
+  stiffened. The household is unaffected (it runs in ~3.8 s) and the other small plants still
+  run in ~0 s. It does not block the destination but blocks
+  h40's "pipeline suite green" claim, which never ran `tests/test_tank.py`; raised as
+  [[h42-the-tank-fixture-hangs-at-its-declared-tolerances]], an open grilling ticket, not
+  fixed here. [[h7-run-the-household]] is about the trajectory now, not the wiring.
+
 ## Not yet specified
 
 - **The rainwater supply side.** Roof capture as a forcing — area, capture coefficient, a

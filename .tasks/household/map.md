@@ -667,6 +667,22 @@ touched before it exists.
   `check` names one untouched substance instead of every fixture. 105 pipeline tests green.
   [[h6-author-the-household-case]] now waits on [[h40]] alone.
 
+- [A vessel holds one inventory per component](h40-a-vessel-holds-one-inventory-per-component.md)
+  — **a vessel's inventory is a concentration, so the rule already in the compiler
+  resolves it.** `wf:TANK_M` and `wf:TANK_r` are gone; `wf:TANK_C` is the state and
+  `dC/dt = Q_in (C_in - C) / V`, guarded on `V > 0`. Both outlets carry the vessel's own
+  concentration and cancel, so only the volume balance names what leaves. A mass density
+  is what marks a symbol as one per component, so no vocabulary and no compiler change
+  was needed — the house went from 8 states to 20. `wf:TANK_M` was the only extensive
+  state in the repository, and the four small tank plants track no components, which is
+  why the rule had never met the case. The real failure was frozen, not equal: `dM/dt`
+  compiled at component `None` and read slots no step instantiated, which the compiler
+  minted holding zero. `_blind` seeded from the definitions while `live()` reached
+  through the balances too; it now seeds from both, and the mismatch is a `BuildError`.
+  `r` was `0.0` in all eight places it was ever valued — a vessel that reacts gets a
+  biokinetic aspect, which already resolves per component. 343 CQs, both gates green.
+  [[h6-author-the-household-case]] is unblocked — this was its last open dependency.
+
 ## Not yet specified
 
 - **The rainwater supply side.** Roof capture as a forcing — area, capture coefficient, a

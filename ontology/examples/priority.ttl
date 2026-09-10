@@ -168,9 +168,9 @@ wf:fb_tank_model a wf:MathematicalModel ;
     wf:appliesLawDirectly wf:tank_volumeBalance, wf:tank_massBalance ;
     wf:hasModelPort wf:fb_tank_mDraw, wf:fb_tank_mWeir ;
     wf:hasModelVariable wf:fb_tank_Q_in, wf:fb_tank_C_in, wf:fb_tank_Q_out,
-                        wf:fb_tank_A, wf:fb_tank_r,
+                        wf:fb_tank_A,
                         wf:fb_tank_V_min, wf:fb_tank_V_max, wf:fb_tank_Q_max,
-                        wf:fb_tank_V, wf:fb_tank_M,
+                        wf:fb_tank_V,
                         wf:fb_tank_C, wf:fb_tank_h,
                         wf:fb_tank_Q_draw, wf:fb_tank_Q_over .
 
@@ -187,8 +187,6 @@ wf:fb_tank_Q_out a wf:ModelVariable ; rdfs:label "Q_out of the tank"@en ;
     wf:declaredAs wf:TANK_Q_out .
 wf:fb_tank_A a wf:ModelVariable ; rdfs:label "A of the tank"@en ;
     wf:declaredAs wf:TANK_A .
-wf:fb_tank_r a wf:ModelVariable ; rdfs:label "r of the tank"@en ;
-    wf:declaredAs wf:TANK_r .
 wf:fb_tank_V_min a wf:ModelVariable ; rdfs:label "V_min of the tank"@en ;
     wf:declaredAs wf:TANK_V_min .
 wf:fb_tank_V_max a wf:ModelVariable ; rdfs:label "V_max of the tank"@en ;
@@ -197,8 +195,6 @@ wf:fb_tank_Q_max a wf:ModelVariable ; rdfs:label "Q_max of the tank"@en ;
     wf:declaredAs wf:TANK_Q_max .
 wf:fb_tank_V a wf:ModelVariable ; rdfs:label "V of the tank"@en ;
     wf:declaredAs wf:TANK_V .
-wf:fb_tank_M a wf:ModelVariable ; rdfs:label "M of the tank"@en ;
-    wf:declaredAs wf:TANK_M .
 wf:fb_tank_C a wf:ModelVariable ; rdfs:label "C of the tank"@en ;
     wf:declaredAs wf:TANK_C .
 wf:fb_tank_h a wf:ModelVariable ; rdfs:label "h of the tank"@en ;
@@ -319,8 +315,7 @@ wf:fb_tank_parameters a wf:InstanceParameterSet ;
     rdfs:label "Reclaimed water tank parameters"@en ;
     wf:parameterSetFor wf:fb_tank_model ;
     wf:hasParameterValue wf:fb_A_value, wf:fb_Vmin_value, wf:fb_Vmax_value,
-                         wf:fb_Qmax_value, wf:fb_Qin_value, wf:fb_Cin_value,
-                         wf:fb_r_value .
+                         wf:fb_Qmax_value, wf:fb_Qin_value, wf:fb_Cin_value .
 
 wf:fb_A_value a qudt:QuantityValue ;
     rdfs:label "A = 1 m2"@en ;
@@ -347,10 +342,6 @@ wf:fb_Qin_value a qudt:QuantityValue ;
 wf:fb_Cin_value a qudt:QuantityValue ;
     rdfs:label "C_in = 0 g/m3"@en ;
     wf:forSymbol wf:TANK_C_in ; wf:numericValue 0.0 ; wf:hasUnit unit:GM-PER-M3 .
-
-wf:fb_r_value a qudt:QuantityValue ;
-    rdfs:label "r = 0 g/m3/d"@en ;
-    wf:forSymbol wf:TANK_r ; wf:numericValue 0.0 ; wf:hasUnit wf:GM-PER-M3-DAY .
 
 wf:fb_mains_parameters a wf:InstanceParameterSet ;
     rdfs:label "Mains connection parameters"@en ;
@@ -416,12 +407,12 @@ wf:fb_config a wf:RunConfiguration ;
 wf:fb_tank_initialState a wf:RunParameterSet ;
     rdfs:label "Reclaimed water tank initial state"@en ;
     wf:parameterSetFor wf:fb_tank_model ;
-    wf:hasParameterValue wf:fb_V0, wf:fb_M0 .
+    wf:hasParameterValue wf:fb_V0, wf:fb_C0 .
 
 wf:fb_V0 a qudt:QuantityValue ;
     rdfs:label "V(0) = 1 m3"@en ;
     wf:forSymbol wf:TANK_V ; wf:numericValue 1.0 ; wf:hasUnit wf:M3 .
 
-wf:fb_M0 a qudt:QuantityValue ;
-    rdfs:label "M(0) = 50 g"@en ;
-    wf:forSymbol wf:TANK_M ; wf:numericValue 50.0 ; wf:hasUnit unit:GM .
+wf:fb_C0 a qudt:QuantityValue ;
+    rdfs:label "C(0) = 50 g/m3"@en ;
+    wf:forSymbol wf:TANK_C ; wf:numericValue 50.0 ; wf:hasUnit unit:GM-PER-M3 .

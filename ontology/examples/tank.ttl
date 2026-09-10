@@ -102,10 +102,10 @@ wf:hold_tank_model a wf:MathematicalModel ;
     wf:appliesLawDirectly wf:tank_volumeBalance, wf:tank_massBalance ;
     wf:hasModelPort wf:hold_tank_mIn, wf:hold_tank_mDraw, wf:hold_tank_mWeir ;
     wf:hasModelVariable wf:hold_tank_Q_in, wf:hold_tank_C_in, wf:hold_tank_Q_out,
-                        wf:hold_tank_A, wf:hold_tank_r,
+                        wf:hold_tank_A,
                         wf:hold_tank_V_min, wf:hold_tank_V_max,
                         wf:hold_tank_Q_max,
-                        wf:hold_tank_V, wf:hold_tank_M,
+                        wf:hold_tank_V,
                         wf:hold_tank_C, wf:hold_tank_h,
                         wf:hold_tank_Q_draw, wf:hold_tank_Q_over .
 
@@ -126,8 +126,6 @@ wf:hold_tank_A a wf:ModelVariable ; rdfs:label "A of the holding tank"@en ;
     wf:declaredAs wf:TANK_A .
 wf:hold_tank_Q_max a wf:ModelVariable ; rdfs:label "Q_max of the holding tank"@en ;
     wf:declaredAs wf:TANK_Q_max .
-wf:hold_tank_r a wf:ModelVariable ; rdfs:label "r of the holding tank"@en ;
-    wf:declaredAs wf:TANK_r .
 wf:hold_tank_V_min a wf:ModelVariable ; rdfs:label "V_min of the holding tank"@en ;
     wf:declaredAs wf:TANK_V_min .
 wf:hold_tank_V_max a wf:ModelVariable ; rdfs:label "V_max of the holding tank"@en ;
@@ -135,8 +133,6 @@ wf:hold_tank_V_max a wf:ModelVariable ; rdfs:label "V_max of the holding tank"@e
 wf:hold_tank_V a wf:ModelVariable ; rdfs:label "V of the holding tank"@en ;
     wf:declaredAs wf:TANK_V ;
     wf:representsQuantity wf:hold_tank_storedVolume .
-wf:hold_tank_M a wf:ModelVariable ; rdfs:label "M of the holding tank"@en ;
-    wf:declaredAs wf:TANK_M .
 wf:hold_tank_C a wf:ModelVariable ; rdfs:label "C of the holding tank"@en ;
     wf:declaredAs wf:TANK_C .
 wf:hold_tank_h a wf:ModelVariable ; rdfs:label "h of the holding tank"@en ;
@@ -158,7 +154,7 @@ wf:hold_tank_parameters a wf:InstanceParameterSet ;
     rdfs:label "Holding tank parameters"@en ;
     wf:parameterSetFor wf:hold_tank_model ;
     wf:hasParameterValue wf:hold_A_value, wf:hold_Vmin_value, wf:hold_Vmax_value,
-                         wf:hold_Qout_value, wf:hold_Qmax_value, wf:hold_r_value .
+                         wf:hold_Qout_value, wf:hold_Qmax_value .
 
 wf:hold_A_value a qudt:QuantityValue ;
     rdfs:label "A = 2 m2"@en ;
@@ -181,10 +177,6 @@ wf:hold_Qout_value a qudt:QuantityValue ;
 wf:hold_Qmax_value a qudt:QuantityValue ;
     rdfs:label "Q_max = 20 m3/d"@en ;
     wf:forSymbol wf:TANK_Q_max ; wf:numericValue 20.0 ; wf:hasUnit unit:M3-PER-DAY .
-
-wf:hold_r_value a qudt:QuantityValue ;
-    rdfs:label "r = 0 g/m3/d"@en ;
-    wf:forSymbol wf:TANK_r ; wf:numericValue 0.0 ; wf:hasUnit wf:GM-PER-M3-DAY .
 
 ## ---------------------------------------------------------------------------
 ## 4. The run
@@ -236,12 +228,12 @@ wf:hold_config a wf:RunConfiguration ;
 wf:hold_tank_initialState a wf:RunParameterSet ;
     rdfs:label "Holding tank initial state"@en ;
     wf:parameterSetFor wf:hold_tank_model ;
-    wf:hasParameterValue wf:hold_V0, wf:hold_M0 .
+    wf:hasParameterValue wf:hold_V0, wf:hold_C0 .
 
 wf:hold_V0 a qudt:QuantityValue ;
     rdfs:label "V(0) = 2 m3"@en ;
     wf:forSymbol wf:TANK_V ; wf:numericValue 2.0 ; wf:hasUnit wf:M3 .
 
-wf:hold_M0 a qudt:QuantityValue ;
-    rdfs:label "M(0) = 0 g"@en ;
-    wf:forSymbol wf:TANK_M ; wf:numericValue 0.0 ; wf:hasUnit unit:GM .
+wf:hold_C0 a qudt:QuantityValue ;
+    rdfs:label "C(0) = 0 g/m3"@en ;
+    wf:forSymbol wf:TANK_C ; wf:numericValue 0.0 ; wf:hasUnit unit:GM-PER-M3 .

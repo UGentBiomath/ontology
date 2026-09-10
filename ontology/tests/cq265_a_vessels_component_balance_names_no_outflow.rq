@@ -1,0 +1,11 @@
+# cq: "Does a vessel's component balance leave its outflows unnamed?"
+# expect: ask false
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# Both outlets carry the vessel's own concentration, so what they remove is
+# already in proportion to what is stored and cancels out of the balance over
+# concentration. An outflow appearing there would remove it twice.
+ASK {
+  wf:tank_massBalance wf:definedBy ?rhs .
+  ?rhs wf:hasPart ?outflow .
+  FILTER (?outflow IN (wf:TANK_Q_draw, wf:TANK_Q_over))
+}

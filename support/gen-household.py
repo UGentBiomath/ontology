@@ -117,8 +117,8 @@ SWITCHES = {
 # Family shapes: which symbols a model of each family carries, and its ports
 # ---------------------------------------------------------------------------
 
-TANK_SYMS = ["Q_in", "C_in", "Q_out", "A", "r", "V_min", "V_max", "Q_max",
-             "V", "M", "C", "h", "Q_draw", "Q_over"]
+TANK_SYMS = ["Q_in", "C_in", "Q_out", "A", "V_min", "V_max", "Q_max",
+             "V", "C", "h", "Q_draw", "Q_over"]
 RAT_SYMS = ["Q_in", "C", "Q_ask_a", "Q_ask_b", "Q_ask", "Q_a", "Q_b", "C_a", "C_b"]
 PRI_SYMS = ["Q_demand", "Q_a", "Q_b", "C_a", "C_b", "Q_ask_b", "Q_out", "C_out"]
 MIX_SYMS = ["Q_a", "Q_b", "C_a", "C_b", "Q_out", "C_out"]
@@ -623,7 +623,8 @@ for fid, (cls, label, drain) in FIXTURES.items():
     if drain:
         ports.append(("Drain", "out", f"{label} model drain", ["Q_out", "C_out"]))
     target = n(SOLE_ASK[fid]) if fid in SOLE_ASK else n(f"{fid}J_Q_demand")
-    model(fid, "wf:FixedCompositionSource", f"{label} model", "SRC", SRC_SYMS,
+    syms = SRC_SYMS if drain else [s for s in SRC_SYMS if not s.endswith("_out")]
+    model(fid, "wf:FixedCompositionSource", f"{label} model", "SRC", syms,
           ports, process=False, writes={"Q_demand": target})
 
 # --- treatment models ------------------------------------------------------
@@ -704,8 +705,6 @@ for tid, t in TANKS.items():
          f"V_max = {t['v_max']} m3"),
         (f"{tid}_Qmax_value", "wf:TANK_Q_max", t["q_max"], "unit:M3-PER-DAY", None,
          f"Q_max = {t['q_max']} m3/d"),
-        (f"{tid}_r_value", "wf:TANK_r", 0.0, "wf:GM-PER-M3-DAY", None,
-         "r = 0 g/m3/d"),
     ]
     if not TANK_INLET[tid]:
         values.append((f"{tid}_Qin_value", "wf:TANK_Q_in", RAIN_Q,
@@ -814,7 +813,8 @@ for tid, t in TANKS.items():
     pset(f"{tid}_initialState", f"{t['label']} initial state", n(f"{tid}_model"),
          [(f"{tid}_V0", "wf:TANK_V", V0[tid], "wf:M3", None,
            f"V(0) = {V0[tid]} m3"),
-          (f"{tid}_M0", "wf:TANK_M", 0.0, "unit:GM", None, "M(0) = 0 g")],
+          (f"{tid}_C0", "wf:TANK_C", 0.0, "unit:GM-PER-M3", None,
+           "C(0) = 0 g/m3")],
          tier="wf:RunParameterSet")
 
 # --- the system block, now that every part is known ------------------------

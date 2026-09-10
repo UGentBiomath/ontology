@@ -93,10 +93,10 @@ wf:ls_tank_model a wf:MathematicalModel ;
     wf:appliesLawDirectly wf:tank_volumeBalance, wf:tank_massBalance ;
     wf:hasModelPort wf:ls_tank_mIn, wf:ls_tank_mDraw, wf:ls_tank_mWeir ;
     wf:hasModelVariable wf:ls_tank_Q_in, wf:ls_tank_C_in, wf:ls_tank_Q_out,
-                        wf:ls_tank_A, wf:ls_tank_r,
+                        wf:ls_tank_A,
                         wf:ls_tank_V_min, wf:ls_tank_V_max,
                         wf:ls_tank_Q_max,
-                        wf:ls_tank_V, wf:ls_tank_M,
+                        wf:ls_tank_V,
                         wf:ls_tank_C, wf:ls_tank_h,
                         wf:ls_tank_Q_draw, wf:ls_tank_Q_over .
 
@@ -120,16 +120,12 @@ wf:ls_tank_A a wf:ModelVariable ; rdfs:label "A of the switch-refilled tank"@en 
     wf:declaredAs wf:TANK_A .
 wf:ls_tank_Q_max a wf:ModelVariable ; rdfs:label "Q_max of the switch-refilled tank"@en ;
     wf:declaredAs wf:TANK_Q_max .
-wf:ls_tank_r a wf:ModelVariable ; rdfs:label "r of the switch-refilled tank"@en ;
-    wf:declaredAs wf:TANK_r .
 wf:ls_tank_V_min a wf:ModelVariable ; rdfs:label "V_min of the switch-refilled tank"@en ;
     wf:declaredAs wf:TANK_V_min .
 wf:ls_tank_V_max a wf:ModelVariable ; rdfs:label "V_max of the switch-refilled tank"@en ;
     wf:declaredAs wf:TANK_V_max .
 wf:ls_tank_V a wf:ModelVariable ; rdfs:label "V of the switch-refilled tank"@en ;
     wf:declaredAs wf:TANK_V .
-wf:ls_tank_M a wf:ModelVariable ; rdfs:label "M of the switch-refilled tank"@en ;
-    wf:declaredAs wf:TANK_M .
 wf:ls_tank_C a wf:ModelVariable ; rdfs:label "C of the switch-refilled tank"@en ;
     wf:declaredAs wf:TANK_C .
 wf:ls_tank_h a wf:ModelVariable ; rdfs:label "h of the switch-refilled tank"@en ;
@@ -199,7 +195,7 @@ wf:ls_tank_parameters a wf:InstanceParameterSet ;
     rdfs:label "Switch-refilled tank parameters"@en ;
     wf:parameterSetFor wf:ls_tank_model ;
     wf:hasParameterValue wf:ls_A_value, wf:ls_Vmin_value, wf:ls_Vmax_value,
-                         wf:ls_Qout_value, wf:ls_Qmax_value, wf:ls_r_value,
+                         wf:ls_Qout_value, wf:ls_Qmax_value,
                          wf:ls_Cin_value .
 
 wf:ls_A_value a qudt:QuantityValue ;
@@ -224,10 +220,6 @@ wf:ls_Qout_value a qudt:QuantityValue ;
 wf:ls_Qmax_value a qudt:QuantityValue ;
     rdfs:label "Q_max = 50 m3/d"@en ;
     wf:forSymbol wf:TANK_Q_max ; wf:numericValue 50.0 ; wf:hasUnit unit:M3-PER-DAY .
-
-wf:ls_r_value a qudt:QuantityValue ;
-    rdfs:label "r = 0 g/m3/d"@en ;
-    wf:forSymbol wf:TANK_r ; wf:numericValue 0.0 ; wf:hasUnit wf:GM-PER-M3-DAY .
 
 wf:ls_Cin_value a qudt:QuantityValue ;
     rdfs:label "C_in = 0 g/m3"@en ;
@@ -295,7 +287,7 @@ wf:ls_config a wf:RunConfiguration ;
 wf:ls_tank_initialState a wf:RunParameterSet ;
     rdfs:label "Switch-refilled tank initial state"@en ;
     wf:parameterSetFor wf:ls_tank_model ;
-    wf:hasParameterValue wf:ls_V0, wf:ls_M0 .
+    wf:hasParameterValue wf:ls_V0, wf:ls_C0 .
 
 ## Above the threshold, so the vessel drains for a while before the first
 ## refill — the switch starts in the branch its own state already implies.
@@ -303,6 +295,6 @@ wf:ls_V0 a qudt:QuantityValue ;
     rdfs:label "V(0) = 5 m3"@en ;
     wf:forSymbol wf:TANK_V ; wf:numericValue 5.0 ; wf:hasUnit wf:M3 .
 
-wf:ls_M0 a qudt:QuantityValue ;
-    rdfs:label "M(0) = 0 g"@en ;
-    wf:forSymbol wf:TANK_M ; wf:numericValue 0.0 ; wf:hasUnit unit:GM .
+wf:ls_C0 a qudt:QuantityValue ;
+    rdfs:label "C(0) = 0 g/m3"@en ;
+    wf:forSymbol wf:TANK_C ; wf:numericValue 0.0 ; wf:hasUnit unit:GM-PER-M3 .

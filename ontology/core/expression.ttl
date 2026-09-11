@@ -59,6 +59,39 @@ wf:BooleanExpression
     rdfs:comment "Reached only as the condition of a conditional expression, or as an operand of a logical operator."@en .
 
 ## ---------------------------------------------------------------------------
+## Latching properties on conditional expressions
+##
+## A conditional carries a hysteresis band to latch: the branch in force
+## holds until the condition is crossed back by the band, so a vessel that
+## drains to its floor does not chatter the solver. Initially holds states
+## which branch a conditional starts on, because the band makes the branch
+## depend on the branch that was in force, which at the first step there is
+## not one of. Minimum dwell sets the shortest time a branch is held.
+## ---------------------------------------------------------------------------
+wf:hysteresisBand
+    a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:domain wf:Expression ;
+    rdfs:range [ a owl:Class ; owl:unionOf ( qudt:QuantityValue wf:ParameterSymbol ) ] ;
+    rdfs:label "hysteresis band"@en ;
+    obo:IAO_0000115 "Hysteresis band relates a conditional expression to the margin by which its condition must be crossed back before the branch in force changes again."@en ;
+    rdfs:comment "In the units the condition's two sides are compared in, and applied on whichever side of the threshold the held branch is not. A literal value is one number for every plant using the expression; a parameter symbol lets each plant bind its own, which a band declared on a shared family expression needs."@en .
+
+wf:minimumDwell
+    a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:domain wf:Expression ;
+    rdfs:range qudt:QuantityValue ;
+    rdfs:label "minimum dwell"@en ;
+    obo:IAO_0000115 "Minimum dwell relates a conditional expression to the shortest time a branch is held before another may take force."@en .
+
+wf:initiallyHolds
+    a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:domain wf:Expression ;
+    rdfs:range xsd:boolean ;
+    rdfs:label "initially holds"@en ;
+    obo:IAO_0000115 "Initially holds states whether a conditional expression's condition is taken to be satisfied at the start of a run."@en ;
+    rdfs:comment "Needed because a band and a dwell make the branch in force depend on the branch that was in force, which at the first step there is not one of."@en .
+
+## ---------------------------------------------------------------------------
 ## 2. Operands
 ##
 ## Three kinds, and no leaf class: a symbol declaration and a value node are

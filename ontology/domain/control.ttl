@@ -174,7 +174,7 @@ wf:executionInterval
 ## ─────────────────────────────────────────────────────────────────────────
 ## 5. Switching
 ##
-## The three properties core/expression.ttl left for this module, all on a
+## The three properties core/expression.ttl declares, all on a
 ## conditional expression. Without them a two-state controller chatters around
 ## its threshold: the crossings are genuine, so no amount of event detection in
 ## the solver removes them, and the equipment that opens and closes is real.
@@ -184,28 +184,8 @@ wf:executionInterval
 ## samples out of the graph.
 ## ─────────────────────────────────────────────────────────────────────────
 
-wf:hysteresisBand
-    a owl:ObjectProperty, owl:FunctionalProperty ;
-    rdfs:domain wf:Expression ;
-    rdfs:range [ a owl:Class ; owl:unionOf ( qudt:QuantityValue wf:ParameterSymbol ) ] ;
-    rdfs:label "hysteresis band"@en ;
-    obo:IAO_0000115 "Hysteresis band relates a conditional expression to the margin by which its condition must be crossed back before the branch in force changes again."@en ;
-    rdfs:comment "In the units the condition's two sides are compared in, and applied on whichever side of the threshold the held branch is not. A literal value is one number for every plant using the expression; a parameter symbol lets each plant bind its own, which a band declared on a shared family expression needs."@en .
-
-wf:minimumDwell
-    a owl:ObjectProperty, owl:FunctionalProperty ;
-    rdfs:domain wf:Expression ;
-    rdfs:range qudt:QuantityValue ;
-    rdfs:label "minimum dwell"@en ;
-    obo:IAO_0000115 "Minimum dwell relates a conditional expression to the shortest time a branch is held before another may take force."@en .
-
-wf:initiallyHolds
-    a owl:DatatypeProperty, owl:FunctionalProperty ;
-    rdfs:domain wf:Expression ;
-    rdfs:range xsd:boolean ;
-    rdfs:label "initially holds"@en ;
-    obo:IAO_0000115 "Initially holds states whether a conditional expression's condition is taken to be satisfied at the start of a run."@en ;
-    rdfs:comment "Needed because a band and a dwell make the branch in force depend on the branch that was in force, which at the first step there is not one of."@en .
+## wf:hysteresisBand, wf:minimumDwell and wf:initiallyHolds are declared in
+## core/expression.ttl, where the Expression class they range over lives.
 
 ## ─────────────────────────────────────────────────────────────────────────
 ## 6. Which source is preferred

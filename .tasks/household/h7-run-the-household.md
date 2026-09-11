@@ -1,8 +1,8 @@
 # Run the household
 
 - **type:** `wayfinder:task`
-- **status:** open
-- **assignee:** _unclaimed_
+- **status:** closed
+- **assignee:** claude (h7 session, 2026-09-10)
 - **blocked by:** [[h2-pipeline-drains-a-tank]], [[h6-author-the-household-case]]
 - **map:** [[map]]
 

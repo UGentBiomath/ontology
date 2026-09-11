@@ -703,6 +703,34 @@ touched before it exists.
   [[h42-the-tank-fixture-hangs-at-its-declared-tolerances]], an open grilling ticket, not
   fixed here. [[h7-run-the-household]] is about the trajectory now, not the wiring.
 
+- [Run the household](h7-run-the-household.md) — **the house runs for 360 days under
+  rainfall, with the storage edges behaving.** `support/gen-household.py` was widened to a
+  12-month, rainfall-driven scenario (`SCENARIO = "jds_exp"`, default): a roof forcing
+  (20 m² capture area, 0.81 rain coefficient, 12 monthly rainfall depths from the
+  colleague's 5-year series), an `rw_refill` unit and `sw_rwRefill` level switch on the
+  rainwater vessel, and 360-day horizon with BDF at 1e-6 / 1e-8. The stiffness that blocked
+  the 7-day run at the vessel floors was fixed in two moves: **`wf:TANK_V_band`** — a
+  hysteresis band parameter on the tank family's draw rule (`tank_drawRule`), latched via
+  `wf:hysteresisBand` + `wf:initiallyHolds true`, so a vessel that drains to its floor does
+  not chatter the solver — and **BDF instead of LSODA**, because LSODA hangs at the overflow's
+  bare `V >= V_max` conditional (the discontinuity at V_max stiffened by the `1/V` in the
+  concentration balance). The overflow stays a plain conditional: a vessel at its ceiling is
+  stable (`dV/dt = 0` when `Q_over = Q_in - Q_draw`), so the solver needs no band there.
+  `wf:hysteresisBand`, `wf:minimumDwell` and `wf:initiallyHolds` moved from `control.ttl` to
+  `core/expression.ttl`, where the `wf:Expression` class they range over lives — both
+  `flowsheet.ttl` and `control.ttl` already import it, so no new edge was added. Five tests
+  in `tests/test_household.py` check the invariants: every volume finite and non-negative,
+  every concentration finite and non-negative, the full 360-day horizon reached, the
+  rainwater vessel drains and refills, and the refill keeps it above its floor. 729 states, 9
+  switches, 34 561 samples, ~150 s; `validate.sh` and `test-cqs.sh` both green at 343 CQs.
+  The rwRefill switch fired 38 times; the rainwater vessel drained from 20 m³ to ~1.0 m³ and
+  refilled to ~2.9 m³. The rwRefill switch's `q_lo` / `q_hi` were swapped (it refilled when
+  the tank was OK, not when it was low) — fixed. **`h42` is the open dependency**: the tank
+  fixture (`examples/tank.ttl`) hangs at LSODA because its bare overflow conditional stiffens
+  the `1/V` in the concentration balance; the household is unaffected (BDF handles it), and
+  the small plants run in ~0 s, but `tests/test_tank.py` needs the solver or the overflow
+  latched the same way.
+
 ## Not yet specified
 
 - **The rainwater supply side.** Roof capture as a forcing — area, capture coefficient, a

@@ -1575,7 +1575,7 @@ wf:VariableVolumeTank a wf:ModelFamily ;
 
 wf:VariableVolumeTank wf:declaresSymbol
     wf:TANK_Q_in, wf:TANK_C_in, wf:TANK_Q_out, wf:TANK_A,
-    wf:TANK_V_min, wf:TANK_V_max, wf:TANK_Q_max,
+    wf:TANK_V_min, wf:TANK_V_max, wf:TANK_Q_max, wf:TANK_V_band,
     wf:TANK_V, wf:TANK_C, wf:TANK_h, wf:TANK_Q_draw, wf:TANK_Q_over .
 
 wf:TANK_Q_in a wf:ParameterSymbol ;
@@ -1612,6 +1612,11 @@ wf:TANK_Q_max a wf:ParameterSymbol ;
     rdfs:label "Q_max"@en ;
     obo:IAO_0000115 "Q_max is the parameter symbol of the variable-volume tank family standing for the greatest volumetric flow a vessel's outlet works can pass."@en ;
     wf:hasUnit unit:M3-PER-DAY .
+
+wf:TANK_V_band a wf:ParameterSymbol ;
+    rdfs:label "V_band"@en ;
+    obo:IAO_0000115 "V_band is the parameter symbol of the variable-volume tank family standing for the margin by which a vessel's volume must cross its floor or ceiling back before the draw or overflow branch in force changes again."@en ;
+    wf:hasUnit wf:M3 .
 
 wf:TANK_V a wf:StateSymbol ;
     rdfs:label "V"@en ;
@@ -1650,13 +1655,18 @@ wf:TANK_Q_over a wf:DerivedSymbol ;
 ## nothing, and both balances read the draw through this symbol rather than
 ## through the flow asked of it. Between the two edges a vessel yields what it
 ## is asked for or the cap, whichever is less, so a vessel may fall short of a
-## demand while it still holds water.
+## demand while it still holds water. A hysteresis band latches the conditional
+## so a vessel that drains to its floor does not chatter the solver: the draw
+## holds until the volume crosses V_min by the band, and resumes only once the
+## volume has risen back above V_min.
 wf:tank_drawRule a wf:Expression ;
     rdfs:label "if V > V_min then min(Q_out, Q_max) else 0"@en ;
     wf:hasOperator wf:Conditional ;
     wf:condition wf:tank_aboveFloor ;
     wf:leftOperand wf:tank_cappedDraw ;
-    wf:rightOperand wf:tank_zeroFlow .
+    wf:rightOperand wf:tank_zeroFlow ;
+    wf:hysteresisBand wf:TANK_V_band ;
+    wf:initiallyHolds true .
 
 wf:tank_cappedDraw a wf:Expression ;
     rdfs:label "min(Q_out, Q_max)"@en ;
@@ -1695,7 +1705,9 @@ wf:tank_level a wf:Expression ;
 ##
 ## The maximum is what keeps a full vessel from spilling while it drains: the
 ## condition still holds at the instant the draw exceeds the feed, and the
-## excess is negative there.
+## excess is negative there. A plain conditional, not latched: a vessel at its
+## ceiling is stable (dV/dt = 0 when Q_over = Q_in - Q_draw), so the solver
+## needs no band to keep it there.
 wf:tank_overflowRule a wf:Expression, wf:MassBalanceLaw ;
     rdfs:label "if V >= V_max then max(Q_in - Q_draw, 0) else 0"@en ;
     wf:hasOperator wf:Conditional ;

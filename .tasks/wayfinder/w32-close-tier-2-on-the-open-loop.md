@@ -147,7 +147,7 @@ Three competency questions, each mutation-verified: what an effluent average is 
 and the two halves of the pairing — no weight beside a statistic that ignores one, no
 weighted average with nothing to weigh by. `cq211` already refused an unbound index symbol
 and now covers the weight for free, since the weight is a symbol the index declares.
-Both gates green, 207 sound.
+Both gates green: 224 competency questions pass, 204 sound.
 
 ### The bar, open loop
 

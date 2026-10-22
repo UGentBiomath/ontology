@@ -75,14 +75,18 @@ wf:household a wf:System ;
                wf:hh_pwin,
                wf:hh_pwt,
                wf:hh_ro,
+               wf:hh_roof,
                wf:hh_rw1,
                wf:hh_rw2,
                wf:hh_rw3,
+               wf:hh_rw_refill,
+               wf:hh_rwin,
                wf:hh_rwt,
                wf:hh_shower,
                wf:hh_showerJ,
                wf:hh_swbwDrain,
                wf:hh_swroSkid,
+               wf:hh_swrwRefill,
                wf:hh_swtanker,
                wf:hh_swtopUp,
                wf:hh_tanker,
@@ -93,14 +97,16 @@ wf:household a wf:System ;
     wf:isModeledBy wf:hh_model .
 
 ## The four vessels. Each has a floor it cannot be drawn below and a weir it
-## spills through; the rainwater vessel's inlet is where the run cuts the
-## flowsheet, so what the roof delivers is a constant rather than a stream.
+## spills through; the rainwater vessel's inlet is fed by a mixer that joins
+## harvested rainwater from the roof and a refill source switched on when the
+## vessel runs low.
 
 wf:hh_rwt a wf:StorageVessel ;
     rdfs:label "Rainwater storage tank"@en ;
     wf:hasFunction wf:hh_rwt_function ;
     wf:hasWorkingVolume wf:hh_rwt_capacity ;
     wf:hasSurfaceArea wf:hh_rwt_area ;
+    wf:hasInletPort wf:hh_rwt_in ;
     wf:hasOutletPort wf:hh_rwt_draw, wf:hh_rwt_weir ;
     wf:isModeledBy wf:hh_rwt_model .
 
@@ -110,6 +116,9 @@ wf:hh_rwt_function a wf:HydraulicFunction ;
 wf:hh_rwt_process a wf:HydraulicTransportProcess ;
     rdfs:label "Holding of water in the rainwater storage tank"@en .
 
+wf:hh_rwt_in a wf:InletPort ; rdfs:label "Rainwater storage tank inlet"@en ;
+    wf:accepts wf:Rainwater ;
+    wf:portModeledBy wf:hh_rwt_mIn .
 wf:hh_rwt_draw a wf:OutletPort ; rdfs:label "Rainwater storage tank draw"@en ;
     wf:accepts wf:Rainwater ;
     wf:portModeledBy wf:hh_rwt_mDraw .
@@ -257,6 +266,42 @@ wf:hh_tanker_process a wf:HydraulicTransportProcess ;
 wf:hh_tanker_out a wf:OutletPort ; rdfs:label "Delivery tanker outlet"@en ;
     wf:accepts wf:PotableWater ;
     wf:portModeledBy wf:hh_tanker_mOut .
+
+## The roof and the refill source: two boundaries that feed the rainwater
+## vessel through a mixer. The roof harvests rainfall; the refill source is
+## switched on when the rainwater vessel runs low.
+
+wf:hh_roof a wf:ProcessUnit ;
+    rdfs:label "Roof"@en ;
+    wf:hasFunction wf:hh_roof_function ;
+    wf:hasOutletPort wf:hh_roof_out ;
+    wf:isModeledBy wf:hh_roof_model .
+
+wf:hh_roof_function a wf:HydraulicFunction ;
+    rdfs:label "Harvesting function of the roof"@en ;
+    obo:BFO_0000054 wf:hh_roof_process .
+wf:hh_roof_process a wf:HydraulicTransportProcess ;
+    rdfs:label "Harvesting of rainwater from the roof"@en .
+
+wf:hh_roof_out a wf:OutletPort ; rdfs:label "Roof outlet"@en ;
+    wf:accepts wf:Rainwater ;
+    wf:portModeledBy wf:hh_roof_mOut .
+
+wf:hh_rw_refill a wf:ProcessUnit ;
+    rdfs:label "Rainwater refill"@en ;
+    wf:hasFunction wf:hh_rw_refill_function ;
+    wf:hasOutletPort wf:hh_rw_refill_out ;
+    wf:isModeledBy wf:hh_rw_refill_model .
+
+wf:hh_rw_refill_function a wf:HydraulicFunction ;
+    rdfs:label "Conveying function of the rainwater refill"@en ;
+    obo:BFO_0000054 wf:hh_rw_refill_process .
+wf:hh_rw_refill_process a wf:HydraulicTransportProcess ;
+    rdfs:label "Delivery of refill water to the rainwater tank"@en .
+
+wf:hh_rw_refill_out a wf:OutletPort ; rdfs:label "Rainwater refill outlet"@en ;
+    wf:accepts wf:Rainwater ;
+    wf:portModeledBy wf:hh_rw_refill_mOut .
 
 ## The eight usage points. The garden tap states no outlet at all, which is
 ## how a use that returns nothing is recognised.
@@ -980,7 +1025,30 @@ wf:hh_pwin_out a wf:OutletPort ; rdfs:label "Potable tank inlet node outlet"@en 
     wf:accepts wf:PotableWater ;
     wf:portModeledBy wf:hh_pwin_mOut .
 
-## The four level switches. Each is a controller: it takes no port, carries no
+wf:hh_rwin a wf:Mixer ;
+    rdfs:label "Rainwater inlet mixer"@en ;
+    wf:hasFunction wf:hh_rwin_function ;
+    wf:hasInletPort wf:hh_rwin_a, wf:hh_rwin_b ;
+    wf:hasOutletPort wf:hh_rwin_out ;
+    wf:isModeledBy wf:hh_rwin_model .
+
+wf:hh_rwin_function a wf:HydraulicFunction ;
+    rdfs:label "Joining function of the rainwater inlet mixer"@en ;
+    obo:BFO_0000054 wf:hh_rwin_process .
+wf:hh_rwin_process a wf:HydraulicTransportProcess ;
+    rdfs:label "Merging of the roof and the refill"@en .
+
+wf:hh_rwin_a a wf:InletPort ; rdfs:label "Rainwater inlet mixer roof inlet"@en ;
+    wf:accepts wf:Rainwater ;
+    wf:portModeledBy wf:hh_rwin_mA .
+wf:hh_rwin_b a wf:InletPort ; rdfs:label "Rainwater inlet mixer refill inlet"@en ;
+    wf:accepts wf:Rainwater ;
+    wf:portModeledBy wf:hh_rwin_mB .
+wf:hh_rwin_out a wf:OutletPort ; rdfs:label "Rainwater inlet mixer outlet"@en ;
+    wf:accepts wf:Rainwater ;
+    wf:portModeledBy wf:hh_rwin_mOut .
+
+## The five level switches. Each is a controller: it takes no port, carries no
 ## stream, reads one vessel's volume and writes the ask of whatever fills or
 ## empties it. Which of its two rates is zero says which of the two it does.
 
@@ -1023,6 +1091,16 @@ wf:hh_swbwDrain_function a wf:ControlFunction ;
     obo:BFO_0000054 wf:hh_swbwDrain_process .
 wf:hh_swbwDrain_process a wf:HydraulicTransportProcess ;
     rdfs:label "Regulation by the blackwater drain switch"@en .
+
+wf:hh_swrwRefill a wf:Controller ;
+    rdfs:label "Rainwater refill switch"@en ;
+    wf:hasFunction wf:hh_swrwRefill_function ;
+    wf:partOf wf:hh_rwt .
+wf:hh_swrwRefill_function a wf:ControlFunction ;
+    rdfs:label "Control function of the rainwater refill switch"@en ;
+    obo:BFO_0000054 wf:hh_swrwRefill_process .
+wf:hh_swrwRefill_process a wf:HydraulicTransportProcess ;
+    rdfs:label "Regulation by the rainwater refill switch"@en .
 
 ## ---------------------------------------------------------------------------
 ## 2. The streams
@@ -1361,6 +1439,24 @@ wf:hh_bw_drain a wf:Stream ;
     wf:hasSourcePort wf:hh_toilet_drain ;
     wf:hasTargetPort wf:hh_bwt_in .
 
+wf:hh_roof_to_rwin a wf:Stream ;
+    rdfs:label "Roof to the rainwater inlet mixer"@en ;
+    wf:hasMedium wf:Rainwater ;
+    wf:hasSourcePort wf:hh_roof_out ;
+    wf:hasTargetPort wf:hh_rwin_a .
+
+wf:hh_rw_refill_to_rwin a wf:Stream ;
+    rdfs:label "Rainwater refill to the rainwater inlet mixer"@en ;
+    wf:hasMedium wf:Rainwater ;
+    wf:hasSourcePort wf:hh_rw_refill_out ;
+    wf:hasTargetPort wf:hh_rwin_b .
+
+wf:hh_rwin_to_rwt a wf:Stream ;
+    rdfs:label "Rainwater inlet mixer to the rainwater storage tank"@en ;
+    wf:hasMedium wf:Rainwater ;
+    wf:hasSourcePort wf:hh_rwin_out ;
+    wf:hasTargetPort wf:hh_rwt_in .
+
 ## The blackwater vessel's draw and the three weirs end at ports the flowsheet
 ## stops at: what infiltrates and what spills are outside the run.
 
@@ -1408,14 +1504,18 @@ wf:hh_model a wf:MathematicalModel ;
                    wf:hh_pwin_model,
                    wf:hh_pwt_model,
                    wf:hh_ro_model,
+                   wf:hh_roof_model,
                    wf:hh_rw1_model,
                    wf:hh_rw2_model,
                    wf:hh_rw3_model,
+                   wf:hh_rw_refill_model,
+                   wf:hh_rwin_model,
                    wf:hh_rwt_model,
                    wf:hh_showerJ_model,
                    wf:hh_shower_model,
                    wf:hh_swbwDrain_model,
                    wf:hh_swroSkid_model,
+                   wf:hh_swrwRefill_model,
                    wf:hh_swtanker_model,
                    wf:hh_swtopUp_model,
                    wf:hh_tanker_model,
@@ -1430,7 +1530,7 @@ wf:hh_rwt_model a wf:MathematicalModel ;
     wf:modelOf wf:hh_rwt ;
     wf:modelOfProcess wf:hh_rwt_process ;
     wf:appliesLawDirectly wf:tank_volumeBalance, wf:tank_massBalance ;
-    wf:hasModelPort wf:hh_rwt_mDraw, wf:hh_rwt_mWeir ;
+    wf:hasModelPort wf:hh_rwt_mIn, wf:hh_rwt_mDraw, wf:hh_rwt_mWeir ;
     wf:hasModelVariable wf:hh_rwt_Q_in,
                         wf:hh_rwt_C_in,
                         wf:hh_rwt_Q_out,
@@ -1438,12 +1538,15 @@ wf:hh_rwt_model a wf:MathematicalModel ;
                         wf:hh_rwt_V_min,
                         wf:hh_rwt_V_max,
                         wf:hh_rwt_Q_max,
+                        wf:hh_rwt_V_band,
                         wf:hh_rwt_V,
                         wf:hh_rwt_C,
                         wf:hh_rwt_h,
                         wf:hh_rwt_Q_draw,
                         wf:hh_rwt_Q_over .
 
+wf:hh_rwt_mIn a wf:ModelInletPort ; rdfs:label "Rainwater storage tank model inlet"@en ;
+    wf:portVariable wf:hh_rwt_Q_in, wf:hh_rwt_C_in .
 wf:hh_rwt_mDraw a wf:ModelOutletPort ; rdfs:label "Rainwater storage tank model draw"@en ;
     wf:portVariable wf:hh_rwt_Q_draw, wf:hh_rwt_C .
 wf:hh_rwt_mWeir a wf:ModelOutletPort ; rdfs:label "Rainwater storage tank model weir"@en ;
@@ -1463,6 +1566,8 @@ wf:hh_rwt_V_max a wf:ModelVariable ; rdfs:label "V_max of rainwater storage tank
     wf:declaredAs wf:TANK_V_max .
 wf:hh_rwt_Q_max a wf:ModelVariable ; rdfs:label "Q_max of rainwater storage tank"@en ;
     wf:declaredAs wf:TANK_Q_max .
+wf:hh_rwt_V_band a wf:ModelVariable ; rdfs:label "V_band of rainwater storage tank"@en ;
+    wf:declaredAs wf:TANK_V_band .
 wf:hh_rwt_V a wf:ModelVariable ; rdfs:label "V of rainwater storage tank"@en ;
     wf:declaredAs wf:TANK_V .
 wf:hh_rwt_C a wf:ModelVariable ; rdfs:label "C of rainwater storage tank"@en ;
@@ -1488,6 +1593,7 @@ wf:hh_pwt_model a wf:MathematicalModel ;
                         wf:hh_pwt_V_min,
                         wf:hh_pwt_V_max,
                         wf:hh_pwt_Q_max,
+                        wf:hh_pwt_V_band,
                         wf:hh_pwt_V,
                         wf:hh_pwt_C,
                         wf:hh_pwt_h,
@@ -1515,6 +1621,8 @@ wf:hh_pwt_V_max a wf:ModelVariable ; rdfs:label "V_max of potable water storage 
     wf:declaredAs wf:TANK_V_max .
 wf:hh_pwt_Q_max a wf:ModelVariable ; rdfs:label "Q_max of potable water storage tank"@en ;
     wf:declaredAs wf:TANK_Q_max .
+wf:hh_pwt_V_band a wf:ModelVariable ; rdfs:label "V_band of potable water storage tank"@en ;
+    wf:declaredAs wf:TANK_V_band .
 wf:hh_pwt_V a wf:ModelVariable ; rdfs:label "V of potable water storage tank"@en ;
     wf:declaredAs wf:TANK_V .
 wf:hh_pwt_C a wf:ModelVariable ; rdfs:label "C of potable water storage tank"@en ;
@@ -1540,6 +1648,7 @@ wf:hh_pgt_model a wf:MathematicalModel ;
                         wf:hh_pgt_V_min,
                         wf:hh_pgt_V_max,
                         wf:hh_pgt_Q_max,
+                        wf:hh_pgt_V_band,
                         wf:hh_pgt_V,
                         wf:hh_pgt_C,
                         wf:hh_pgt_h,
@@ -1567,6 +1676,8 @@ wf:hh_pgt_V_max a wf:ModelVariable ; rdfs:label "V_max of purified greywater sto
     wf:declaredAs wf:TANK_V_max .
 wf:hh_pgt_Q_max a wf:ModelVariable ; rdfs:label "Q_max of purified greywater storage tank"@en ;
     wf:declaredAs wf:TANK_Q_max .
+wf:hh_pgt_V_band a wf:ModelVariable ; rdfs:label "V_band of purified greywater storage tank"@en ;
+    wf:declaredAs wf:TANK_V_band .
 wf:hh_pgt_V a wf:ModelVariable ; rdfs:label "V of purified greywater storage tank"@en ;
     wf:declaredAs wf:TANK_V .
 wf:hh_pgt_C a wf:ModelVariable ; rdfs:label "C of purified greywater storage tank"@en ;
@@ -1592,6 +1703,7 @@ wf:hh_bwt_model a wf:MathematicalModel ;
                         wf:hh_bwt_V_min,
                         wf:hh_bwt_V_max,
                         wf:hh_bwt_Q_max,
+                        wf:hh_bwt_V_band,
                         wf:hh_bwt_V,
                         wf:hh_bwt_C,
                         wf:hh_bwt_h,
@@ -1619,6 +1731,8 @@ wf:hh_bwt_V_max a wf:ModelVariable ; rdfs:label "V_max of blackwater storage tan
     wf:declaredAs wf:TANK_V_max .
 wf:hh_bwt_Q_max a wf:ModelVariable ; rdfs:label "Q_max of blackwater storage tank"@en ;
     wf:declaredAs wf:TANK_Q_max .
+wf:hh_bwt_V_band a wf:ModelVariable ; rdfs:label "V_band of blackwater storage tank"@en ;
+    wf:declaredAs wf:TANK_V_band .
 wf:hh_bwt_V a wf:ModelVariable ; rdfs:label "V of blackwater storage tank"@en ;
     wf:declaredAs wf:TANK_V .
 wf:hh_bwt_C a wf:ModelVariable ; rdfs:label "C of blackwater storage tank"@en ;
@@ -2764,6 +2878,58 @@ wf:hh_tanker_C_out a wf:ModelVariable ; rdfs:label "C_out of delivery tanker"@en
 wf:hh_tanker_Q_out a wf:ModelVariable ; rdfs:label "Q_out of delivery tanker"@en ;
     wf:declaredAs wf:SRC_Q_out .
 
+wf:hh_roof_model a wf:MathematicalModel ;
+    rdfs:label "Roof model"@en ;
+    wf:conformsTo wf:FixedCompositionSource ;
+    wf:modelOf wf:hh_roof ;
+    wf:modelOfProcess wf:hh_roof_process ;
+    wf:hasModelPort wf:hh_roof_mOut ;
+    wf:hasModelVariable wf:hh_roof_Q_demand,
+                        wf:hh_roof_Q_in,
+                        wf:hh_roof_C_in,
+                        wf:hh_roof_C_out,
+                        wf:hh_roof_Q_out .
+
+wf:hh_roof_mOut a wf:ModelOutletPort ; rdfs:label "Roof model outlet"@en ;
+    wf:portVariable wf:hh_roof_Q_out, wf:hh_roof_C_out .
+
+wf:hh_roof_Q_demand a wf:ModelVariable ; rdfs:label "Q_demand of roof"@en ;
+    wf:declaredAs wf:SRC_Q_demand .
+wf:hh_roof_Q_in a wf:ModelVariable ; rdfs:label "Q_in of roof"@en ;
+    wf:declaredAs wf:SRC_Q_in .
+wf:hh_roof_C_in a wf:ModelVariable ; rdfs:label "C_in of roof"@en ;
+    wf:declaredAs wf:SRC_C_in .
+wf:hh_roof_C_out a wf:ModelVariable ; rdfs:label "C_out of roof"@en ;
+    wf:declaredAs wf:SRC_C_out .
+wf:hh_roof_Q_out a wf:ModelVariable ; rdfs:label "Q_out of roof"@en ;
+    wf:declaredAs wf:SRC_Q_out .
+
+wf:hh_rw_refill_model a wf:MathematicalModel ;
+    rdfs:label "Rainwater refill model"@en ;
+    wf:conformsTo wf:FixedCompositionSource ;
+    wf:modelOf wf:hh_rw_refill ;
+    wf:modelOfProcess wf:hh_rw_refill_process ;
+    wf:hasModelPort wf:hh_rw_refill_mOut ;
+    wf:hasModelVariable wf:hh_rw_refill_Q_demand,
+                        wf:hh_rw_refill_Q_in,
+                        wf:hh_rw_refill_C_in,
+                        wf:hh_rw_refill_C_out,
+                        wf:hh_rw_refill_Q_out .
+
+wf:hh_rw_refill_mOut a wf:ModelOutletPort ; rdfs:label "Rainwater refill model outlet"@en ;
+    wf:portVariable wf:hh_rw_refill_Q_out, wf:hh_rw_refill_C_out .
+
+wf:hh_rw_refill_Q_demand a wf:ModelVariable ; rdfs:label "Q_demand of rainwater refill"@en ;
+    wf:declaredAs wf:SRC_Q_demand .
+wf:hh_rw_refill_Q_in a wf:ModelVariable ; rdfs:label "Q_in of rainwater refill"@en ;
+    wf:declaredAs wf:SRC_Q_in .
+wf:hh_rw_refill_C_in a wf:ModelVariable ; rdfs:label "C_in of rainwater refill"@en ;
+    wf:declaredAs wf:SRC_C_in .
+wf:hh_rw_refill_C_out a wf:ModelVariable ; rdfs:label "C_out of rainwater refill"@en ;
+    wf:declaredAs wf:SRC_C_out .
+wf:hh_rw_refill_Q_out a wf:ModelVariable ; rdfs:label "Q_out of rainwater refill"@en ;
+    wf:declaredAs wf:SRC_Q_out .
+
 wf:hh_gw1_model a wf:MathematicalModel ;
     rdfs:label "Greywater collection node 1 model"@en ;
     wf:conformsTo wf:FlowMixer ;
@@ -3036,6 +3202,40 @@ wf:hh_pwin_Q_out a wf:ModelVariable ; rdfs:label "Q_out of potable tank inlet no
 wf:hh_pwin_C_out a wf:ModelVariable ; rdfs:label "C_out of potable tank inlet node"@en ;
     wf:declaredAs wf:MIX_C_out .
 
+wf:hh_rwin_model a wf:MathematicalModel ;
+    rdfs:label "Rainwater inlet mixer model"@en ;
+    wf:conformsTo wf:FlowMixer ;
+    wf:modelOf wf:hh_rwin ;
+    wf:modelOfProcess wf:hh_rwin_process ;
+    wf:appliesLawDirectly wf:mix_flowSum, wf:mix_flowWeightedMean ;
+    wf:hasModelPort wf:hh_rwin_mA, wf:hh_rwin_mB, wf:hh_rwin_mOut ;
+    wf:hasModelVariable wf:hh_rwin_Q_a,
+                        wf:hh_rwin_Q_b,
+                        wf:hh_rwin_C_a,
+                        wf:hh_rwin_C_b,
+                        wf:hh_rwin_Q_out,
+                        wf:hh_rwin_C_out .
+
+wf:hh_rwin_mA a wf:ModelInletPort ; rdfs:label "Rainwater inlet mixer model roof inlet"@en ;
+    wf:portVariable wf:hh_rwin_Q_a, wf:hh_rwin_C_a .
+wf:hh_rwin_mB a wf:ModelInletPort ; rdfs:label "Rainwater inlet mixer model refill inlet"@en ;
+    wf:portVariable wf:hh_rwin_Q_b, wf:hh_rwin_C_b .
+wf:hh_rwin_mOut a wf:ModelOutletPort ; rdfs:label "Rainwater inlet mixer model outlet"@en ;
+    wf:portVariable wf:hh_rwin_Q_out, wf:hh_rwin_C_out .
+
+wf:hh_rwin_Q_a a wf:ModelVariable ; rdfs:label "Q_a of rainwater inlet mixer"@en ;
+    wf:declaredAs wf:MIX_Q_a .
+wf:hh_rwin_Q_b a wf:ModelVariable ; rdfs:label "Q_b of rainwater inlet mixer"@en ;
+    wf:declaredAs wf:MIX_Q_b .
+wf:hh_rwin_C_a a wf:ModelVariable ; rdfs:label "C_a of rainwater inlet mixer"@en ;
+    wf:declaredAs wf:MIX_C_a .
+wf:hh_rwin_C_b a wf:ModelVariable ; rdfs:label "C_b of rainwater inlet mixer"@en ;
+    wf:declaredAs wf:MIX_C_b .
+wf:hh_rwin_Q_out a wf:ModelVariable ; rdfs:label "Q_out of rainwater inlet mixer"@en ;
+    wf:declaredAs wf:MIX_Q_out .
+wf:hh_rwin_C_out a wf:ModelVariable ; rdfs:label "C_out of rainwater inlet mixer"@en ;
+    wf:declaredAs wf:MIX_C_out .
+
 wf:hh_swroSkid_model a wf:MathematicalModel ;
     rdfs:label "Reverse osmosis skid switch model"@en ;
     wf:conformsTo wf:LevelSwitchedFlow ;
@@ -3148,11 +3348,41 @@ wf:hh_swbwDrain_Q a wf:ModelVariable ; rdfs:label "Q of blackwater drain switch"
     wf:declaredAs wf:LSF_Q ;
     wf:writesVariable wf:hh_bwt_Q_out .
 
+wf:hh_swrwRefill_model a wf:MathematicalModel ;
+    rdfs:label "Rainwater refill switch model"@en ;
+    wf:conformsTo wf:LevelSwitchedFlow ;
+    wf:modelOf wf:hh_swrwRefill ;
+    wf:appliesLawDirectly wf:lsf_switchRule ;
+    wf:hasModelVariable wf:hh_swrwRefill_V,
+                        wf:hh_swrwRefill_V_on,
+                        wf:hh_swrwRefill_V_band,
+                        wf:hh_swrwRefill_Q_lo,
+                        wf:hh_swrwRefill_Q_hi,
+                        wf:hh_swrwRefill_Q .
+
+
+wf:hh_swrwRefill_V a wf:ModelVariable ; rdfs:label "V of rainwater refill switch"@en ;
+    wf:declaredAs wf:LSF_V ;
+    wf:readsVariable wf:hh_rwt_V .
+wf:hh_swrwRefill_V_on a wf:ModelVariable ; rdfs:label "V_on of rainwater refill switch"@en ;
+    wf:declaredAs wf:LSF_V_on .
+wf:hh_swrwRefill_V_band a wf:ModelVariable ; rdfs:label "V_band of rainwater refill switch"@en ;
+    wf:declaredAs wf:LSF_V_band .
+wf:hh_swrwRefill_Q_lo a wf:ModelVariable ; rdfs:label "Q_lo of rainwater refill switch"@en ;
+    wf:declaredAs wf:LSF_Q_lo .
+wf:hh_swrwRefill_Q_hi a wf:ModelVariable ; rdfs:label "Q_hi of rainwater refill switch"@en ;
+    wf:declaredAs wf:LSF_Q_hi .
+wf:hh_swrwRefill_Q a wf:ModelVariable ; rdfs:label "Q of rainwater refill switch"@en ;
+    wf:declaredAs wf:LSF_Q ;
+    wf:writesVariable wf:hh_rw_refill_Q_in .
+
 ## The latch every switch in this house shares. The band is the family's own
-## parameter, so each of the four sizes it for the vessel it reads; which
+## parameter, so each of the five sizes it for the vessel it reads; which
 ## branch each starts in is read off the volume the run starts from.
 
 wf:lsf_switchRule wf:hysteresisBand wf:LSF_V_band .
+wf:lsf_switchRule wf:initiallyHolds false .
+wf:lsf_switchRule wf:initiallyHolds false .
 
 ## ---------------------------------------------------------------------------
 ## 4. The values
@@ -3168,193 +3398,184 @@ wf:hh_rwt_capacity a obo:BFO_0000019 ;
     wf:hasQuantityKind quantitykind:Volume ;
     qudt:quantityValue wf:hh_rwt_capacity_val .
 wf:hh_rwt_capacity_val a qudt:QuantityValue ;
-    rdfs:label "5.0 M3"@en ;
-    wf:numericValue 5.0 ; wf:hasUnit wf:M3 .
+    rdfs:label "20.0 M3"@en ;
+    wf:numericValue 20.0 ; wf:hasUnit wf:M3 .
 
 wf:hh_rwt_area a obo:BFO_0000019 ;
     rdfs:label "Surface area of the rainwater storage tank"@en ;
     wf:hasQuantityKind quantitykind:Area ;
     qudt:quantityValue wf:hh_rwt_area_val .
 wf:hh_rwt_area_val a qudt:QuantityValue ;
-    rdfs:label "2.5 M2"@en ;
-    wf:numericValue 2.5 ; wf:hasUnit unit:M2 .
+    rdfs:label "4.0 M2"@en ;
+    wf:numericValue 4.0 ; wf:hasUnit unit:M2 .
 
 wf:hh_pwt_capacity a obo:BFO_0000019 ;
     rdfs:label "Capacity of the potable water storage tank"@en ;
     wf:hasQuantityKind quantitykind:Volume ;
     qudt:quantityValue wf:hh_pwt_capacity_val .
 wf:hh_pwt_capacity_val a qudt:QuantityValue ;
-    rdfs:label "2.0 M3"@en ;
-    wf:numericValue 2.0 ; wf:hasUnit wf:M3 .
+    rdfs:label "5.0 M3"@en ;
+    wf:numericValue 5.0 ; wf:hasUnit wf:M3 .
 
 wf:hh_pwt_area a obo:BFO_0000019 ;
     rdfs:label "Surface area of the potable water storage tank"@en ;
     wf:hasQuantityKind quantitykind:Area ;
     qudt:quantityValue wf:hh_pwt_area_val .
 wf:hh_pwt_area_val a qudt:QuantityValue ;
-    rdfs:label "1.5 M2"@en ;
-    wf:numericValue 1.5 ; wf:hasUnit unit:M2 .
+    rdfs:label "2.0 M2"@en ;
+    wf:numericValue 2.0 ; wf:hasUnit unit:M2 .
 
 wf:hh_pgt_capacity a obo:BFO_0000019 ;
     rdfs:label "Capacity of the purified greywater storage tank"@en ;
     wf:hasQuantityKind quantitykind:Volume ;
     qudt:quantityValue wf:hh_pgt_capacity_val .
 wf:hh_pgt_capacity_val a qudt:QuantityValue ;
-    rdfs:label "1.0 M3"@en ;
-    wf:numericValue 1.0 ; wf:hasUnit wf:M3 .
+    rdfs:label "2.5 M3"@en ;
+    wf:numericValue 2.5 ; wf:hasUnit wf:M3 .
 
 wf:hh_pgt_area a obo:BFO_0000019 ;
     rdfs:label "Surface area of the purified greywater storage tank"@en ;
     wf:hasQuantityKind quantitykind:Area ;
     qudt:quantityValue wf:hh_pgt_area_val .
 wf:hh_pgt_area_val a qudt:QuantityValue ;
-    rdfs:label "1.0 M2"@en ;
-    wf:numericValue 1.0 ; wf:hasUnit unit:M2 .
+    rdfs:label "1.5 M2"@en ;
+    wf:numericValue 1.5 ; wf:hasUnit unit:M2 .
 
 wf:hh_bwt_capacity a obo:BFO_0000019 ;
     rdfs:label "Capacity of the blackwater storage tank"@en ;
     wf:hasQuantityKind quantitykind:Volume ;
     qudt:quantityValue wf:hh_bwt_capacity_val .
 wf:hh_bwt_capacity_val a qudt:QuantityValue ;
-    rdfs:label "1.5 M3"@en ;
-    wf:numericValue 1.5 ; wf:hasUnit wf:M3 .
+    rdfs:label "19.0 M3"@en ;
+    wf:numericValue 19.0 ; wf:hasUnit wf:M3 .
 
 wf:hh_bwt_area a obo:BFO_0000019 ;
     rdfs:label "Surface area of the blackwater storage tank"@en ;
     wf:hasQuantityKind quantitykind:Area ;
     qudt:quantityValue wf:hh_bwt_area_val .
 wf:hh_bwt_area_val a qudt:QuantityValue ;
-    rdfs:label "1.0 M2"@en ;
-    wf:numericValue 1.0 ; wf:hasUnit unit:M2 .
+    rdfs:label "4.0 M2"@en ;
+    wf:numericValue 4.0 ; wf:hasUnit unit:M2 .
 
 wf:hh_rwt_parameters a wf:InstanceParameterSet ;
     rdfs:label "Rainwater storage tank parameters"@en ;
     wf:parameterSetFor wf:hh_rwt_model ;
-    wf:hasParameterValue wf:hh_rwt_A_value, wf:hh_rwt_Vmin_value, wf:hh_rwt_Vmax_value, wf:hh_rwt_Qmax_value, wf:hh_rwt_Qin_value, wf:hh_rwt_Cin_OrganicCOD, wf:hh_rwt_Cin_TotalNitrogen, wf:hh_rwt_Cin_TotalPhosphorus, wf:hh_rwt_Cin_TSS .
+    wf:hasParameterValue wf:hh_rwt_A_value, wf:hh_rwt_Vmin_value, wf:hh_rwt_Vmax_value, wf:hh_rwt_Qmax_value, wf:hh_rwt_Vband_value .
 
 wf:hh_rwt_A_value a qudt:QuantityValue ;
-    rdfs:label "A = 2.5 m2"@en ;
+    rdfs:label "A = 4.0 m2"@en ;
     wf:forSymbol wf:TANK_A ;
-    wf:numericValue 2.5 ; wf:hasUnit unit:M2 .
+    wf:numericValue 4.0 ; wf:hasUnit unit:M2 .
 
 wf:hh_rwt_Vmin_value a qudt:QuantityValue ;
-    rdfs:label "V_min = 0.05 m3"@en ;
+    rdfs:label "V_min = 1.0 m3"@en ;
     wf:forSymbol wf:TANK_V_min ;
-    wf:numericValue 0.05 ; wf:hasUnit wf:M3 .
+    wf:numericValue 1.0 ; wf:hasUnit wf:M3 .
 
 wf:hh_rwt_Vmax_value a qudt:QuantityValue ;
-    rdfs:label "V_max = 5.0 m3"@en ;
+    rdfs:label "V_max = 20.0 m3"@en ;
     wf:forSymbol wf:TANK_V_max ;
-    wf:numericValue 5.0 ; wf:hasUnit wf:M3 .
+    wf:numericValue 20.0 ; wf:hasUnit wf:M3 .
 
 wf:hh_rwt_Qmax_value a qudt:QuantityValue ;
-    rdfs:label "Q_max = 10.0 m3/d"@en ;
+    rdfs:label "Q_max = 5.0 m3/d"@en ;
     wf:forSymbol wf:TANK_Q_max ;
-    wf:numericValue 10.0 ; wf:hasUnit unit:M3-PER-DAY .
+    wf:numericValue 5.0 ; wf:hasUnit unit:M3-PER-DAY .
 
-wf:hh_rwt_Qin_value a qudt:QuantityValue ;
-    rdfs:label "Q_in = 0.2 m3/d"@en ;
-    wf:forSymbol wf:TANK_Q_in ;
-    wf:numericValue 0.2 ; wf:hasUnit unit:M3-PER-DAY .
-
-wf:hh_rwt_Cin_OrganicCOD a qudt:QuantityValue ;
-    rdfs:label "C_in(OrganicCOD) = 20.0 g/m3"@en ;
-    wf:forSymbol wf:TANK_C_in ;
-    wf:forConservative wf:OrganicCOD ;
-    wf:numericValue 20.0 ; wf:hasUnit unit:GM-PER-M3 .
-
-wf:hh_rwt_Cin_TotalNitrogen a qudt:QuantityValue ;
-    rdfs:label "C_in(TotalNitrogen) = 1.5 g/m3"@en ;
-    wf:forSymbol wf:TANK_C_in ;
-    wf:forConservative wf:TotalNitrogen ;
-    wf:numericValue 1.5 ; wf:hasUnit unit:GM-PER-M3 .
-
-wf:hh_rwt_Cin_TotalPhosphorus a qudt:QuantityValue ;
-    rdfs:label "C_in(TotalPhosphorus) = 0.15 g/m3"@en ;
-    wf:forSymbol wf:TANK_C_in ;
-    wf:forConservative wf:TotalPhosphorus ;
-    wf:numericValue 0.15 ; wf:hasUnit unit:GM-PER-M3 .
-
-wf:hh_rwt_Cin_TSS a qudt:QuantityValue ;
-    rdfs:label "C_in(TSS) = 25.0 g/m3"@en ;
-    wf:forSymbol wf:TANK_C_in ;
-    wf:forConservative wf:TSS ;
-    wf:numericValue 25.0 ; wf:hasUnit unit:GM-PER-M3 .
+wf:hh_rwt_Vband_value a qudt:QuantityValue ;
+    rdfs:label "V_band = 1.0 m3"@en ;
+    wf:forSymbol wf:TANK_V_band ;
+    wf:numericValue 1.0 ; wf:hasUnit wf:M3 .
 
 wf:hh_pwt_parameters a wf:InstanceParameterSet ;
     rdfs:label "Potable water storage tank parameters"@en ;
     wf:parameterSetFor wf:hh_pwt_model ;
-    wf:hasParameterValue wf:hh_pwt_A_value, wf:hh_pwt_Vmin_value, wf:hh_pwt_Vmax_value, wf:hh_pwt_Qmax_value .
+    wf:hasParameterValue wf:hh_pwt_A_value, wf:hh_pwt_Vmin_value, wf:hh_pwt_Vmax_value, wf:hh_pwt_Qmax_value, wf:hh_pwt_Vband_value .
 
 wf:hh_pwt_A_value a qudt:QuantityValue ;
-    rdfs:label "A = 1.5 m2"@en ;
+    rdfs:label "A = 2.0 m2"@en ;
     wf:forSymbol wf:TANK_A ;
-    wf:numericValue 1.5 ; wf:hasUnit unit:M2 .
+    wf:numericValue 2.0 ; wf:hasUnit unit:M2 .
 
 wf:hh_pwt_Vmin_value a qudt:QuantityValue ;
-    rdfs:label "V_min = 0.05 m3"@en ;
+    rdfs:label "V_min = 0.25 m3"@en ;
     wf:forSymbol wf:TANK_V_min ;
-    wf:numericValue 0.05 ; wf:hasUnit wf:M3 .
+    wf:numericValue 0.25 ; wf:hasUnit wf:M3 .
 
 wf:hh_pwt_Vmax_value a qudt:QuantityValue ;
-    rdfs:label "V_max = 2.0 m3"@en ;
+    rdfs:label "V_max = 5.0 m3"@en ;
     wf:forSymbol wf:TANK_V_max ;
-    wf:numericValue 2.0 ; wf:hasUnit wf:M3 .
+    wf:numericValue 5.0 ; wf:hasUnit wf:M3 .
 
 wf:hh_pwt_Qmax_value a qudt:QuantityValue ;
     rdfs:label "Q_max = 5.0 m3/d"@en ;
     wf:forSymbol wf:TANK_Q_max ;
     wf:numericValue 5.0 ; wf:hasUnit unit:M3-PER-DAY .
 
+wf:hh_pwt_Vband_value a qudt:QuantityValue ;
+    rdfs:label "V_band = 0.25 m3"@en ;
+    wf:forSymbol wf:TANK_V_band ;
+    wf:numericValue 0.25 ; wf:hasUnit wf:M3 .
+
 wf:hh_pgt_parameters a wf:InstanceParameterSet ;
     rdfs:label "Purified greywater storage tank parameters"@en ;
     wf:parameterSetFor wf:hh_pgt_model ;
-    wf:hasParameterValue wf:hh_pgt_A_value, wf:hh_pgt_Vmin_value, wf:hh_pgt_Vmax_value, wf:hh_pgt_Qmax_value .
+    wf:hasParameterValue wf:hh_pgt_A_value, wf:hh_pgt_Vmin_value, wf:hh_pgt_Vmax_value, wf:hh_pgt_Qmax_value, wf:hh_pgt_Vband_value .
 
 wf:hh_pgt_A_value a qudt:QuantityValue ;
-    rdfs:label "A = 1.0 m2"@en ;
+    rdfs:label "A = 1.5 m2"@en ;
     wf:forSymbol wf:TANK_A ;
-    wf:numericValue 1.0 ; wf:hasUnit unit:M2 .
+    wf:numericValue 1.5 ; wf:hasUnit unit:M2 .
 
 wf:hh_pgt_Vmin_value a qudt:QuantityValue ;
-    rdfs:label "V_min = 0.02 m3"@en ;
+    rdfs:label "V_min = 0.125 m3"@en ;
     wf:forSymbol wf:TANK_V_min ;
-    wf:numericValue 0.02 ; wf:hasUnit wf:M3 .
+    wf:numericValue 0.125 ; wf:hasUnit wf:M3 .
 
 wf:hh_pgt_Vmax_value a qudt:QuantityValue ;
-    rdfs:label "V_max = 1.0 m3"@en ;
+    rdfs:label "V_max = 2.5 m3"@en ;
     wf:forSymbol wf:TANK_V_max ;
-    wf:numericValue 1.0 ; wf:hasUnit wf:M3 .
+    wf:numericValue 2.5 ; wf:hasUnit wf:M3 .
 
 wf:hh_pgt_Qmax_value a qudt:QuantityValue ;
     rdfs:label "Q_max = 5.0 m3/d"@en ;
     wf:forSymbol wf:TANK_Q_max ;
     wf:numericValue 5.0 ; wf:hasUnit unit:M3-PER-DAY .
 
+wf:hh_pgt_Vband_value a qudt:QuantityValue ;
+    rdfs:label "V_band = 0.125 m3"@en ;
+    wf:forSymbol wf:TANK_V_band ;
+    wf:numericValue 0.125 ; wf:hasUnit wf:M3 .
+
 wf:hh_bwt_parameters a wf:InstanceParameterSet ;
     rdfs:label "Blackwater storage tank parameters"@en ;
     wf:parameterSetFor wf:hh_bwt_model ;
-    wf:hasParameterValue wf:hh_bwt_A_value, wf:hh_bwt_Vmin_value, wf:hh_bwt_Vmax_value, wf:hh_bwt_Qmax_value .
+    wf:hasParameterValue wf:hh_bwt_A_value, wf:hh_bwt_Vmin_value, wf:hh_bwt_Vmax_value, wf:hh_bwt_Qmax_value, wf:hh_bwt_Vband_value .
 
 wf:hh_bwt_A_value a qudt:QuantityValue ;
-    rdfs:label "A = 1.0 m2"@en ;
+    rdfs:label "A = 4.0 m2"@en ;
     wf:forSymbol wf:TANK_A ;
-    wf:numericValue 1.0 ; wf:hasUnit unit:M2 .
+    wf:numericValue 4.0 ; wf:hasUnit unit:M2 .
 
 wf:hh_bwt_Vmin_value a qudt:QuantityValue ;
-    rdfs:label "V_min = 0.02 m3"@en ;
+    rdfs:label "V_min = 0.95 m3"@en ;
     wf:forSymbol wf:TANK_V_min ;
-    wf:numericValue 0.02 ; wf:hasUnit wf:M3 .
+    wf:numericValue 0.95 ; wf:hasUnit wf:M3 .
 
 wf:hh_bwt_Vmax_value a qudt:QuantityValue ;
-    rdfs:label "V_max = 1.5 m3"@en ;
+    rdfs:label "V_max = 19.0 m3"@en ;
     wf:forSymbol wf:TANK_V_max ;
-    wf:numericValue 1.5 ; wf:hasUnit wf:M3 .
+    wf:numericValue 19.0 ; wf:hasUnit wf:M3 .
 
 wf:hh_bwt_Qmax_value a qudt:QuantityValue ;
     rdfs:label "Q_max = 5.0 m3/d"@en ;
     wf:forSymbol wf:TANK_Q_max ;
     wf:numericValue 5.0 ; wf:hasUnit unit:M3-PER-DAY .
+
+wf:hh_bwt_Vband_value a qudt:QuantityValue ;
+    rdfs:label "V_band = 0.5 m3"@en ;
+    wf:forSymbol wf:TANK_V_band ;
+    wf:numericValue 0.5 ; wf:hasUnit wf:M3 .
 
 ## The tanker delivers water of drinking quality, so what it brings is stated
 ## at zero for all four substances the house tracks.
@@ -3367,6 +3588,67 @@ wf:hh_tanker_parameters a wf:InstanceParameterSet ;
 wf:hh_tanker_Cout_value a qudt:QuantityValue ;
     rdfs:label "C_out = 0 g/m3"@en ;
     wf:forSymbol wf:SRC_C_out ;
+    wf:numericValue 0.0 ; wf:hasUnit unit:GM-PER-M3 .
+
+## The roof carries the rainwater composition; the refill source brings clean
+## water at zero for all four substances.
+
+wf:hh_roof_parameters a wf:InstanceParameterSet ;
+    rdfs:label "Roof parameters"@en ;
+    wf:parameterSetFor wf:hh_roof_model ;
+    wf:hasParameterValue wf:hh_roof_Cout_OrganicCOD, wf:hh_roof_Cout_TotalNitrogen, wf:hh_roof_Cout_TotalPhosphorus, wf:hh_roof_Cout_TSS .
+
+wf:hh_roof_Cout_OrganicCOD a qudt:QuantityValue ;
+    rdfs:label "C_out(OrganicCOD) = 20.0 g/m3"@en ;
+    wf:forSymbol wf:SRC_C_out ;
+    wf:forConservative wf:OrganicCOD ;
+    wf:numericValue 20.0 ; wf:hasUnit unit:GM-PER-M3 .
+
+wf:hh_roof_Cout_TotalNitrogen a qudt:QuantityValue ;
+    rdfs:label "C_out(TotalNitrogen) = 1.5 g/m3"@en ;
+    wf:forSymbol wf:SRC_C_out ;
+    wf:forConservative wf:TotalNitrogen ;
+    wf:numericValue 1.5 ; wf:hasUnit unit:GM-PER-M3 .
+
+wf:hh_roof_Cout_TotalPhosphorus a qudt:QuantityValue ;
+    rdfs:label "C_out(TotalPhosphorus) = 0.15 g/m3"@en ;
+    wf:forSymbol wf:SRC_C_out ;
+    wf:forConservative wf:TotalPhosphorus ;
+    wf:numericValue 0.15 ; wf:hasUnit unit:GM-PER-M3 .
+
+wf:hh_roof_Cout_TSS a qudt:QuantityValue ;
+    rdfs:label "C_out(TSS) = 25.0 g/m3"@en ;
+    wf:forSymbol wf:SRC_C_out ;
+    wf:forConservative wf:TSS ;
+    wf:numericValue 25.0 ; wf:hasUnit unit:GM-PER-M3 .
+
+wf:hh_rw_refill_parameters a wf:InstanceParameterSet ;
+    rdfs:label "Rainwater refill parameters"@en ;
+    wf:parameterSetFor wf:hh_rw_refill_model ;
+    wf:hasParameterValue wf:hh_rw_refill_Cout_OrganicCOD, wf:hh_rw_refill_Cout_TotalNitrogen, wf:hh_rw_refill_Cout_TotalPhosphorus, wf:hh_rw_refill_Cout_TSS .
+
+wf:hh_rw_refill_Cout_OrganicCOD a qudt:QuantityValue ;
+    rdfs:label "C_out(OrganicCOD) = 0 g/m3"@en ;
+    wf:forSymbol wf:SRC_C_out ;
+    wf:forConservative wf:OrganicCOD ;
+    wf:numericValue 0.0 ; wf:hasUnit unit:GM-PER-M3 .
+
+wf:hh_rw_refill_Cout_TotalNitrogen a qudt:QuantityValue ;
+    rdfs:label "C_out(TotalNitrogen) = 0 g/m3"@en ;
+    wf:forSymbol wf:SRC_C_out ;
+    wf:forConservative wf:TotalNitrogen ;
+    wf:numericValue 0.0 ; wf:hasUnit unit:GM-PER-M3 .
+
+wf:hh_rw_refill_Cout_TotalPhosphorus a qudt:QuantityValue ;
+    rdfs:label "C_out(TotalPhosphorus) = 0 g/m3"@en ;
+    wf:forSymbol wf:SRC_C_out ;
+    wf:forConservative wf:TotalPhosphorus ;
+    wf:numericValue 0.0 ; wf:hasUnit unit:GM-PER-M3 .
+
+wf:hh_rw_refill_Cout_TSS a qudt:QuantityValue ;
+    rdfs:label "C_out(TSS) = 0 g/m3"@en ;
+    wf:forSymbol wf:SRC_C_out ;
+    wf:forConservative wf:TSS ;
     wf:numericValue 0.0 ; wf:hasUnit unit:GM-PER-M3 .
 
 wf:hh_swroSkid_parameters a wf:InstanceParameterSet ;
@@ -3469,19 +3751,45 @@ wf:hh_swbwDrain_Qhi a qudt:QuantityValue ;
     wf:forSymbol wf:LSF_Q_hi ;
     wf:numericValue 2.0 ; wf:hasUnit unit:M3-PER-DAY .
 
+wf:hh_swrwRefill_parameters a wf:InstanceParameterSet ;
+    rdfs:label "Rainwater refill switch parameters"@en ;
+    wf:parameterSetFor wf:hh_swrwRefill_model ;
+    wf:hasParameterValue wf:hh_swrwRefill_Von, wf:hh_swrwRefill_Vband, wf:hh_swrwRefill_Qlo, wf:hh_swrwRefill_Qhi .
+
+wf:hh_swrwRefill_Von a qudt:QuantityValue ;
+    rdfs:label "V_on = 1.0 m3"@en ;
+    wf:forSymbol wf:LSF_V_on ;
+    wf:numericValue 1.0 ; wf:hasUnit wf:M3 .
+
+wf:hh_swrwRefill_Vband a qudt:QuantityValue ;
+    rdfs:label "V_band = 2.0 m3"@en ;
+    wf:forSymbol wf:LSF_V_band ;
+    wf:numericValue 2.0 ; wf:hasUnit wf:M3 .
+
+wf:hh_swrwRefill_Qlo a qudt:QuantityValue ;
+    rdfs:label "Q_lo = 5.0 m3/d"@en ;
+    wf:forSymbol wf:LSF_Q_lo ;
+    wf:numericValue 5.0 ; wf:hasUnit unit:M3-PER-DAY .
+
+wf:hh_swrwRefill_Qhi a qudt:QuantityValue ;
+    rdfs:label "Q_hi = 0.0 m3/d"@en ;
+    wf:forSymbol wf:LSF_Q_hi ;
+    wf:numericValue 0.0 ; wf:hasUnit unit:M3-PER-DAY .
+
 ## ---------------------------------------------------------------------------
 ## 5. The run
 ##
-## One week at hourly resolution. Eight demands from one file, each entering
-## at a variable rather than across a port: no unit of this plant produces a
-## demand, and what each reaches is the fixture that asks it.
+## Twelve months at hourly resolution. Eight demands from one file, each
+## entering at a variable rather than across a port: no unit of this plant
+## produces a demand, and what each reaches is the fixture that asks it. The
+## roof's inflow is forced by a rainfall series read from a second file.
 ## ---------------------------------------------------------------------------
 
 wf:hh_showerDemand a wf:Forcing ;
     rdfs:label "Bath and shower demand"@en ;
     wf:hasInterpolationRule wf:ZeroOrderHold ;
     wf:samplesLocation "file:///ontology/examples/household-demand.csv"^^xsd:anyURI ;
-    wf:contentHash "sha256:c357402af790c986c058f64a557331accdba99db918056daa014f66633b65cad" ;
+    wf:contentHash "sha256:bd7b66ab90baad94f58ca138c1fbaf64190b52d4cc3fe155198e18ab0e1aaace" ;
     wf:forcesModelVariable wf:hh_shower_Q_demand ;
     wf:hasColumn wf:hh_showerDemandColumn .
 
@@ -3495,7 +3803,7 @@ wf:hh_bsinkDemand a wf:Forcing ;
     rdfs:label "Bathroom sink demand"@en ;
     wf:hasInterpolationRule wf:ZeroOrderHold ;
     wf:samplesLocation "file:///ontology/examples/household-demand.csv"^^xsd:anyURI ;
-    wf:contentHash "sha256:c357402af790c986c058f64a557331accdba99db918056daa014f66633b65cad" ;
+    wf:contentHash "sha256:bd7b66ab90baad94f58ca138c1fbaf64190b52d4cc3fe155198e18ab0e1aaace" ;
     wf:forcesModelVariable wf:hh_bsink_Q_demand ;
     wf:hasColumn wf:hh_bsinkDemandColumn .
 
@@ -3509,7 +3817,7 @@ wf:hh_washerDemand a wf:Forcing ;
     rdfs:label "Washing machine demand"@en ;
     wf:hasInterpolationRule wf:ZeroOrderHold ;
     wf:samplesLocation "file:///ontology/examples/household-demand.csv"^^xsd:anyURI ;
-    wf:contentHash "sha256:c357402af790c986c058f64a557331accdba99db918056daa014f66633b65cad" ;
+    wf:contentHash "sha256:bd7b66ab90baad94f58ca138c1fbaf64190b52d4cc3fe155198e18ab0e1aaace" ;
     wf:forcesModelVariable wf:hh_washer_Q_demand ;
     wf:hasColumn wf:hh_washerDemandColumn .
 
@@ -3523,7 +3831,7 @@ wf:hh_dishDemand a wf:Forcing ;
     rdfs:label "Dishwasher demand"@en ;
     wf:hasInterpolationRule wf:ZeroOrderHold ;
     wf:samplesLocation "file:///ontology/examples/household-demand.csv"^^xsd:anyURI ;
-    wf:contentHash "sha256:c357402af790c986c058f64a557331accdba99db918056daa014f66633b65cad" ;
+    wf:contentHash "sha256:bd7b66ab90baad94f58ca138c1fbaf64190b52d4cc3fe155198e18ab0e1aaace" ;
     wf:forcesModelVariable wf:hh_dish_Q_demand ;
     wf:hasColumn wf:hh_dishDemandColumn .
 
@@ -3537,7 +3845,7 @@ wf:hh_ksinkDemand a wf:Forcing ;
     rdfs:label "Kitchen sink demand"@en ;
     wf:hasInterpolationRule wf:ZeroOrderHold ;
     wf:samplesLocation "file:///ontology/examples/household-demand.csv"^^xsd:anyURI ;
-    wf:contentHash "sha256:c357402af790c986c058f64a557331accdba99db918056daa014f66633b65cad" ;
+    wf:contentHash "sha256:bd7b66ab90baad94f58ca138c1fbaf64190b52d4cc3fe155198e18ab0e1aaace" ;
     wf:forcesModelVariable wf:hh_ksink_Q_demand ;
     wf:hasColumn wf:hh_ksinkDemandColumn .
 
@@ -3551,7 +3859,7 @@ wf:hh_toiletDemand a wf:Forcing ;
     rdfs:label "Toilet demand"@en ;
     wf:hasInterpolationRule wf:ZeroOrderHold ;
     wf:samplesLocation "file:///ontology/examples/household-demand.csv"^^xsd:anyURI ;
-    wf:contentHash "sha256:c357402af790c986c058f64a557331accdba99db918056daa014f66633b65cad" ;
+    wf:contentHash "sha256:bd7b66ab90baad94f58ca138c1fbaf64190b52d4cc3fe155198e18ab0e1aaace" ;
     wf:forcesModelVariable wf:hh_toilet_Q_demand ;
     wf:hasColumn wf:hh_toiletDemandColumn .
 
@@ -3565,7 +3873,7 @@ wf:hh_cleanDemand a wf:Forcing ;
     rdfs:label "Utility sink demand"@en ;
     wf:hasInterpolationRule wf:ZeroOrderHold ;
     wf:samplesLocation "file:///ontology/examples/household-demand.csv"^^xsd:anyURI ;
-    wf:contentHash "sha256:c357402af790c986c058f64a557331accdba99db918056daa014f66633b65cad" ;
+    wf:contentHash "sha256:bd7b66ab90baad94f58ca138c1fbaf64190b52d4cc3fe155198e18ab0e1aaace" ;
     wf:forcesModelVariable wf:hh_clean_Q_demand ;
     wf:hasColumn wf:hh_cleanDemandColumn .
 
@@ -3579,7 +3887,7 @@ wf:hh_gardenDemand a wf:Forcing ;
     rdfs:label "Garden tap demand"@en ;
     wf:hasInterpolationRule wf:ZeroOrderHold ;
     wf:samplesLocation "file:///ontology/examples/household-demand.csv"^^xsd:anyURI ;
-    wf:contentHash "sha256:c357402af790c986c058f64a557331accdba99db918056daa014f66633b65cad" ;
+    wf:contentHash "sha256:bd7b66ab90baad94f58ca138c1fbaf64190b52d4cc3fe155198e18ab0e1aaace" ;
     wf:forcesModelVariable wf:hh_garden_Q_demand ;
     wf:hasColumn wf:hh_gardenDemandColumn .
 
@@ -3589,20 +3897,34 @@ wf:hh_gardenDemandColumn a wf:SeriesColumn ;
     wf:columnTarget wf:SRC_Q_demand ;
     wf:hasUnit unit:M3-PER-DAY .
 
+wf:hh_roofRainfall a wf:Forcing ;
+    rdfs:label "Roof rainfall"@en ;
+    wf:hasInterpolationRule wf:ZeroOrderHold ;
+    wf:samplesLocation "file:///ontology/examples/household-rainfall.csv"^^xsd:anyURI ;
+    wf:contentHash "sha256:fb757aea446d120c699345431ad2211d984cee7e0371db797800655cfca180b2" ;
+    wf:forcesModelVariable wf:hh_roof_Q_in ;
+    wf:hasColumn wf:hh_roofRainfallColumn .
+
+wf:hh_roofRainfallColumn a wf:SeriesColumn ;
+    rdfs:label "Roof rainfall column"@en ;
+    wf:columnHeader "Q_rain" ;
+    wf:columnTarget wf:SRC_Q_in ;
+    wf:hasUnit unit:M3-PER-DAY .
+
 wf:hh_horizon a obo:BFO_0000202 ;
-    rdfs:label "Household week"@en ;
+    rdfs:label "Household 12 months"@en ;
     wf:hasSpan wf:hh_horizon_span .
 
 wf:hh_horizon_span a qudt:QuantityValue ;
-    rdfs:label "7 days"@en ;
-    wf:numericValue 7 ; wf:hasUnit unit:DAY .
+    rdfs:label "360 days"@en ;
+    wf:numericValue 360 ; wf:hasUnit unit:DAY .
 
 wf:hh_outputStep a qudt:QuantityValue ;
     rdfs:label "15 minutes"@en ;
     wf:numericValue 15 ; wf:hasUnit unit:MIN .
 
 wf:hh_config a wf:RunConfiguration ;
-    rdfs:label "Household week configuration"@en ;
+    rdfs:label "Household 12-month configuration"@en ;
     wf:configuredModel wf:hh_model ;
     wf:configuredParameterSet wf:hh_rwt_initialState, wf:hh_pwt_initialState, wf:hh_pgt_initialState, wf:hh_bwt_initialState ;
     wf:hasForcing wf:hh_showerDemand,
@@ -3612,12 +3934,13 @@ wf:hh_config a wf:RunConfiguration ;
                   wf:hh_ksinkDemand,
                   wf:hh_toiletDemand,
                   wf:hh_cleanDemand,
-                  wf:hh_gardenDemand ;
+                  wf:hh_gardenDemand,
+                  wf:hh_roofRainfall ;
     wf:hasSimulatedHorizon wf:hh_horizon ;
     wf:hasOutputStep wf:hh_outputStep ;
-    wf:solver wf:lsoda ;
-    wf:relativeTolerance 1e-8 ;
-    wf:absoluteTolerance 1e-10 .
+    wf:solver wf:bdf ;
+    wf:relativeTolerance 1e-6 ;
+    wf:absoluteTolerance 1e-8 .
 
 ## Every vessel starts with clean water in it: the run's first day is the
 ## house filling its own loop, and what each vessel holds after that is the
@@ -3629,9 +3952,9 @@ wf:hh_rwt_initialState a wf:RunParameterSet ;
     wf:hasParameterValue wf:hh_rwt_V0, wf:hh_rwt_C0 .
 
 wf:hh_rwt_V0 a qudt:QuantityValue ;
-    rdfs:label "V(0) = 3.0 m3"@en ;
+    rdfs:label "V(0) = 20.0 m3"@en ;
     wf:forSymbol wf:TANK_V ;
-    wf:numericValue 3.0 ; wf:hasUnit wf:M3 .
+    wf:numericValue 20.0 ; wf:hasUnit wf:M3 .
 
 wf:hh_rwt_C0 a qudt:QuantityValue ;
     rdfs:label "C(0) = 0 g/m3"@en ;
@@ -3644,9 +3967,9 @@ wf:hh_pwt_initialState a wf:RunParameterSet ;
     wf:hasParameterValue wf:hh_pwt_V0, wf:hh_pwt_C0 .
 
 wf:hh_pwt_V0 a qudt:QuantityValue ;
-    rdfs:label "V(0) = 1.8 m3"@en ;
+    rdfs:label "V(0) = 2.5 m3"@en ;
     wf:forSymbol wf:TANK_V ;
-    wf:numericValue 1.8 ; wf:hasUnit wf:M3 .
+    wf:numericValue 2.5 ; wf:hasUnit wf:M3 .
 
 wf:hh_pwt_C0 a qudt:QuantityValue ;
     rdfs:label "C(0) = 0 g/m3"@en ;
@@ -3659,9 +3982,9 @@ wf:hh_pgt_initialState a wf:RunParameterSet ;
     wf:hasParameterValue wf:hh_pgt_V0, wf:hh_pgt_C0 .
 
 wf:hh_pgt_V0 a qudt:QuantityValue ;
-    rdfs:label "V(0) = 0.6 m3"@en ;
+    rdfs:label "V(0) = 1.25 m3"@en ;
     wf:forSymbol wf:TANK_V ;
-    wf:numericValue 0.6 ; wf:hasUnit wf:M3 .
+    wf:numericValue 1.25 ; wf:hasUnit wf:M3 .
 
 wf:hh_pgt_C0 a qudt:QuantityValue ;
     rdfs:label "C(0) = 0 g/m3"@en ;
@@ -3674,9 +3997,9 @@ wf:hh_bwt_initialState a wf:RunParameterSet ;
     wf:hasParameterValue wf:hh_bwt_V0, wf:hh_bwt_C0 .
 
 wf:hh_bwt_V0 a qudt:QuantityValue ;
-    rdfs:label "V(0) = 0.3 m3"@en ;
+    rdfs:label "V(0) = 0.95 m3"@en ;
     wf:forSymbol wf:TANK_V ;
-    wf:numericValue 0.3 ; wf:hasUnit wf:M3 .
+    wf:numericValue 0.95 ; wf:hasUnit wf:M3 .
 
 wf:hh_bwt_C0 a qudt:QuantityValue ;
     rdfs:label "C(0) = 0 g/m3"@en ;

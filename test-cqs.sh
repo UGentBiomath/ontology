@@ -56,6 +56,7 @@ trap 'rm -rf "$TMP"' EXIT
              "$R/ontology/domain/premise.ttl" \
              "$R/ontology/models/fixture-defaults.ttl" \
              "$R/ontology/models/level-switch.ttl" \
+             "$R/ontology/models/household-to-asm1.ttl" \
   --data     "$R/ontology/tests/instances.ttl" \
              "$R/ontology/tests/instances_process.ttl" \
              "$R/ontology/tests/instances_observation.ttl" \
@@ -85,6 +86,7 @@ trap 'rm -rf "$TMP"' EXIT
              "$R/ontology/examples/bsm1-benchmark.ttl" \
              "$R/ontology/examples/bsm1-initial-state.ttl" \
              "$R/ontology/examples/candidate-b.ttl" \
+             "$R/ontology/examples/bsm1-inlet-fractionation.ttl" \
              "$R/ontology/imports/qudt-units-subset.ttl" \
   --queries  "$R/ontology/tests/" \
   --shapes   "$R/ontology/shapes/model-shapes.ttl" \
@@ -125,6 +127,7 @@ trap 'rm -rf "$TMP"' EXIT
   "$R/ontology/models/tanks-in-series.ttl" \
   "$R/ontology/models/point-settler.ttl" \
   "$R/ontology/models/level-switch.ttl" \
+  "$R/ontology/models/household-to-asm1.ttl" \
   "$R/ontology/domain/flowsheet.ttl" \
   "$R/ontology/domain/premise.ttl" \
   "$R/ontology/tests/instances_model.ttl" \
@@ -192,6 +195,7 @@ trap 'rm -rf "$TMP"' EXIT
              "$R/ontology/domain/premise.ttl" \
              "$R/ontology/models/fixture-defaults.ttl" \
              "$R/ontology/models/level-switch.ttl" \
+             "$R/ontology/models/household-to-asm1.ttl" \
   --shapes   "$R/ontology/shapes/"*.ttl \
   --violations "$R/ontology/tests/violations/" \
   > "$TMP/4-negatives.md"; } & p4=$!

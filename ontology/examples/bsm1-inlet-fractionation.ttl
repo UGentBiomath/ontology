@@ -1,0 +1,70 @@
+@prefix dc:   <http://purl.org/dc/terms/> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#> .
+
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology/examples/bsm1-inlet-fractionation.ttl>
+    a owl:Ontology ;
+    owl:imports <https://ugentbiomath.github.io/WaterFRAME/ontology/models/household-to-asm1.ttl> ,
+                <https://ugentbiomath.github.io/WaterFRAME/ontology/examples/bsm1-plant.ttl> ;
+    dc:title "waterFRAME: Fractionation at the BSM1 inlet"@en ;
+    dc:creator "Jean-David Therrien" ;
+    rdfs:comment """The urban network demo's one fractionation: the sewer's outflow, in household conservatives, becomes BSM1's influent in ASM1 states on the edge into the RAS mixer's influent side.
+
+Each mapping names the component it reads and the one it feeds, and its coefficient is a symbol of wf:HouseholdToASM1, so a scenario overrides a fraction there and every interface reading it follows. Phosphorus has no ASM1 state and is dropped, said here so continuity counts it. Suspended solids are not mapped: ASM1 derives them from its particulates, and continuity binds reaction conservatives only (ticket 14 ruling, to revisit).
+
+The upstream port stands in for the sewer's outlet until the sewer family is chosen (urban network demo, ticket 12); that ticket gives it a model and re-points the two variables. Until then no configured model owns it, so the interface is inert in every BSM1 run."""@en .
+
+dc:title a owl:AnnotationProperty .
+dc:creator a owl:AnnotationProperty .
+
+wf:demo_sewer_mOut a wf:ModelOutletPort ;
+    rdfs:label "Sewer outlet, in household conservatives"@en ;
+    wf:portVariable wf:demo_sewer_Q, wf:demo_sewer_C .
+wf:demo_sewer_Q a wf:ModelVariable ; rdfs:label "Q of the sewer outflow"@en ;
+    wf:declaredAs wf:CSTR_Q .
+wf:demo_sewer_C a wf:ModelVariable ; rdfs:label "C of the sewer outflow"@en ;
+    wf:declaredAs wf:CSTR_C .
+
+wf:bsm1_inletFractionation a wf:ModelInterface ;
+    rdfs:label "Sewer outflow → BSM1 influent"@en ;
+    wf:interfaceFrom wf:demo_sewer_mOut ;
+    wf:interfaceTo wf:bsm1_rasMixer_mInA ;
+    wf:declaresDrop wf:TotalPhosphorus ;
+    wf:hasVariableMapping
+        [ wf:mapsFrom wf:demo_sewer_Q ; wf:mapsTo wf:bsm1_rasMixer_Qa ;
+          wf:definedBy wf:h2a_unity ] ,
+        [ wf:mapsFrom wf:demo_sewer_C ; wf:mapsFromComponent wf:OrganicCOD ;
+          wf:mapsTo wf:bsm1_rasMixer_Ca ; wf:mapsToComponent wf:ASM1_S_I ;
+          wf:definedBy wf:H2A_f_SI ] ,
+        [ wf:mapsFrom wf:demo_sewer_C ; wf:mapsFromComponent wf:OrganicCOD ;
+          wf:mapsTo wf:bsm1_rasMixer_Ca ; wf:mapsToComponent wf:ASM1_S_S ;
+          wf:definedBy wf:H2A_f_SS ] ,
+        [ wf:mapsFrom wf:demo_sewer_C ; wf:mapsFromComponent wf:OrganicCOD ;
+          wf:mapsTo wf:bsm1_rasMixer_Ca ; wf:mapsToComponent wf:ASM1_X_I ;
+          wf:definedBy wf:H2A_f_XI ] ,
+        [ wf:mapsFrom wf:demo_sewer_C ; wf:mapsFromComponent wf:OrganicCOD ;
+          wf:mapsTo wf:bsm1_rasMixer_Ca ; wf:mapsToComponent wf:ASM1_X_S ;
+          wf:definedBy wf:H2A_f_XS ] ,
+        [ wf:mapsFrom wf:demo_sewer_C ; wf:mapsFromComponent wf:OrganicCOD ;
+          wf:mapsTo wf:bsm1_rasMixer_Ca ; wf:mapsToComponent wf:ASM1_X_BH ;
+          wf:definedBy wf:H2A_f_XBH ] ,
+        [ wf:mapsFrom wf:demo_sewer_C ; wf:mapsFromComponent wf:TotalNitrogen ;
+          wf:mapsTo wf:bsm1_rasMixer_Ca ; wf:mapsToComponent wf:ASM1_S_NH ;
+          wf:definedBy wf:H2A_f_NH ] ,
+        [ wf:mapsFrom wf:demo_sewer_C ; wf:mapsFromComponent wf:TotalNitrogen ;
+          wf:mapsTo wf:bsm1_rasMixer_Ca ; wf:mapsToComponent wf:ASM1_S_ND ;
+          wf:definedBy wf:H2A_ndOfTN ] ,
+        [ wf:mapsFrom wf:demo_sewer_C ; wf:mapsFromComponent wf:TotalNitrogen ;
+          wf:mapsTo wf:bsm1_rasMixer_Ca ; wf:mapsToComponent wf:ASM1_X_ND ;
+          wf:definedBy wf:H2A_xndOfTN ] ,
+        [ wf:mapsFrom wf:demo_sewer_C ; wf:mapsFromComponent wf:OrganicCOD ;
+          wf:mapsTo wf:bsm1_rasMixer_Ca ; wf:mapsToComponent wf:ASM1_S_ND ;
+          wf:definedBy wf:H2A_ndOfCOD ] ,
+        [ wf:mapsFrom wf:demo_sewer_C ; wf:mapsFromComponent wf:OrganicCOD ;
+          wf:mapsTo wf:bsm1_rasMixer_Ca ; wf:mapsToComponent wf:ASM1_X_ND ;
+          wf:definedBy wf:H2A_xndOfCOD ] .
+
+wf:h2a_unity a <http://qudt.org/schema/qudt/QuantityValue> ;
+    rdfs:label "1"@en ; wf:numericValue 1.0 ; wf:hasUnit wf:UNITLESS .

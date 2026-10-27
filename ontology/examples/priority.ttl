@@ -172,7 +172,8 @@ wf:fb_tank_model a wf:MathematicalModel ;
                         wf:fb_tank_V_min, wf:fb_tank_V_max, wf:fb_tank_Q_max,
                         wf:fb_tank_V,
                         wf:fb_tank_C, wf:fb_tank_h,
-                        wf:fb_tank_Q_draw, wf:fb_tank_Q_over .
+                        wf:fb_tank_Q_draw, wf:fb_tank_Q_over,
+                        wf:fb_tank_V_band .
 
 wf:fb_tank_mDraw a wf:ModelOutletPort ; rdfs:label "Tank model draw"@en ;
     wf:portVariable wf:fb_tank_Q_draw, wf:fb_tank_C .
@@ -203,6 +204,8 @@ wf:fb_tank_Q_draw a wf:ModelVariable ; rdfs:label "Q_draw of the tank"@en ;
     wf:declaredAs wf:TANK_Q_draw .
 wf:fb_tank_Q_over a wf:ModelVariable ; rdfs:label "Q_over of the tank"@en ;
     wf:declaredAs wf:TANK_Q_over .
+wf:fb_tank_V_band a wf:ModelVariable ; rdfs:label "V_band of the tank"@en ;
+    wf:declaredAs wf:TANK_V_band .
 
 ## The mains: what it is asked for is what it delivers, at a fixed composition.
 wf:fb_mains_model a wf:MathematicalModel ;
@@ -315,7 +318,7 @@ wf:fb_tank_parameters a wf:InstanceParameterSet ;
     rdfs:label "Reclaimed water tank parameters"@en ;
     wf:parameterSetFor wf:fb_tank_model ;
     wf:hasParameterValue wf:fb_A_value, wf:fb_Vmin_value, wf:fb_Vmax_value,
-                         wf:fb_Qmax_value, wf:fb_Qin_value, wf:fb_Cin_value .
+                         wf:fb_Qmax_value, wf:fb_Qin_value, wf:fb_Cin_value, wf:fb_Vband_value .
 
 wf:fb_A_value a qudt:QuantityValue ;
     rdfs:label "A = 1 m2"@en ;
@@ -328,6 +331,10 @@ wf:fb_Vmin_value a qudt:QuantityValue ;
 wf:fb_Vmax_value a qudt:QuantityValue ;
     rdfs:label "V_max = 5 m3"@en ;
     wf:forSymbol wf:TANK_V_max ; wf:numericValue 5.0 ; wf:hasUnit wf:M3 .
+
+wf:fb_Vband_value a qudt:QuantityValue ;
+    rdfs:label "V_band = 0.1 m3"@en ;
+    wf:forSymbol wf:TANK_V_band ; wf:numericValue 0.1 ; wf:hasUnit wf:M3 .
 
 ## Wider than the demand, so what the appliance goes short of is what the
 ## vessel holds and not what its outlet works pass.

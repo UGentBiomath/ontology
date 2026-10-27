@@ -290,7 +290,8 @@ wf:rt_tank_model a wf:MathematicalModel ;
                         wf:rt_tank_V_min, wf:rt_tank_V_max, wf:rt_tank_Q_max,
                         wf:rt_tank_V,
                         wf:rt_tank_C, wf:rt_tank_h,
-                        wf:rt_tank_Q_draw, wf:rt_tank_Q_over .
+                        wf:rt_tank_Q_draw, wf:rt_tank_Q_over,
+                        wf:rt_tank_V_band .
 
 wf:rt_tank_mDraw a wf:ModelOutletPort ; rdfs:label "Tank model draw"@en ;
     wf:portVariable wf:rt_tank_Q_draw, wf:rt_tank_C .
@@ -321,6 +322,8 @@ wf:rt_tank_Q_draw a wf:ModelVariable ; rdfs:label "Q_draw of the tank"@en ;
     wf:declaredAs wf:TANK_Q_draw .
 wf:rt_tank_Q_over a wf:ModelVariable ; rdfs:label "Q_over of the tank"@en ;
     wf:declaredAs wf:TANK_Q_over .
+wf:rt_tank_V_band a wf:ModelVariable ; rdfs:label "V_band of the tank"@en ;
+    wf:declaredAs wf:TANK_V_band .
 
 wf:rt_splitter_model a wf:MathematicalModel ;
     rdfs:label "Distribution tee model"@en ;
@@ -563,7 +566,7 @@ wf:rt_tank_parameters a wf:InstanceParameterSet ;
     rdfs:label "Reclaimed water tank parameters"@en ;
     wf:parameterSetFor wf:rt_tank_model ;
     wf:hasParameterValue wf:rt_A_value, wf:rt_Vmin_value, wf:rt_Vmax_value,
-                         wf:rt_Qmax_value, wf:rt_Qin_value, wf:rt_Cin_value .
+                         wf:rt_Qmax_value, wf:rt_Qin_value, wf:rt_Cin_value, wf:rt_Vband_value .
 
 wf:rt_A_value a qudt:QuantityValue ;
     rdfs:label "A = 1 m2"@en ;
@@ -576,6 +579,10 @@ wf:rt_Vmin_value a qudt:QuantityValue ;
 wf:rt_Vmax_value a qudt:QuantityValue ;
     rdfs:label "V_max = 5 m3"@en ;
     wf:forSymbol wf:TANK_V_max ; wf:numericValue 5.0 ; wf:hasUnit wf:M3 .
+
+wf:rt_Vband_value a qudt:QuantityValue ;
+    rdfs:label "V_band = 0.1 m3"@en ;
+    wf:forSymbol wf:TANK_V_band ; wf:numericValue 0.1 ; wf:hasUnit wf:M3 .
 
 ## The outlet works, and what makes the day's second phase a shortage: the two
 ## fixtures ask for eighteen cubic metres a day between them.

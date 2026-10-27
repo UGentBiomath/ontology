@@ -107,7 +107,8 @@ wf:hold_tank_model a wf:MathematicalModel ;
                         wf:hold_tank_Q_max,
                         wf:hold_tank_V,
                         wf:hold_tank_C, wf:hold_tank_h,
-                        wf:hold_tank_Q_draw, wf:hold_tank_Q_over .
+                        wf:hold_tank_Q_draw, wf:hold_tank_Q_over,
+                        wf:hold_tank_V_band .
 
 wf:hold_tank_mIn a wf:ModelInletPort ; rdfs:label "Holding tank model inlet"@en ;
     wf:portVariable wf:hold_tank_Q_in, wf:hold_tank_C_in .
@@ -142,6 +143,8 @@ wf:hold_tank_Q_draw a wf:ModelVariable ; rdfs:label "Q_draw of the holding tank"
     wf:declaredAs wf:TANK_Q_draw .
 wf:hold_tank_Q_over a wf:ModelVariable ; rdfs:label "Q_over of the holding tank"@en ;
     wf:declaredAs wf:TANK_Q_over .
+wf:hold_tank_V_band a wf:ModelVariable ; rdfs:label "V_band of the holding tank"@en ;
+    wf:declaredAs wf:TANK_V_band .
 
 ## ---------------------------------------------------------------------------
 ## 3. The values
@@ -154,7 +157,7 @@ wf:hold_tank_parameters a wf:InstanceParameterSet ;
     rdfs:label "Holding tank parameters"@en ;
     wf:parameterSetFor wf:hold_tank_model ;
     wf:hasParameterValue wf:hold_A_value, wf:hold_Vmin_value, wf:hold_Vmax_value,
-                         wf:hold_Qout_value, wf:hold_Qmax_value .
+                         wf:hold_Qout_value, wf:hold_Qmax_value, wf:hold_Vband_value .
 
 wf:hold_A_value a qudt:QuantityValue ;
     rdfs:label "A = 2 m2"@en ;
@@ -177,6 +180,11 @@ wf:hold_Qout_value a qudt:QuantityValue ;
 wf:hold_Qmax_value a qudt:QuantityValue ;
     rdfs:label "Q_max = 20 m3/d"@en ;
     wf:forSymbol wf:TANK_Q_max ; wf:numericValue 20.0 ; wf:hasUnit unit:M3-PER-DAY .
+
+## Small against the vessel, so the draw resumes soon after the feed returns.
+wf:hold_Vband_value a qudt:QuantityValue ;
+    rdfs:label "V_band = 0.1 m3"@en ;
+    wf:forSymbol wf:TANK_V_band ; wf:numericValue 0.1 ; wf:hasUnit wf:M3 .
 
 ## ---------------------------------------------------------------------------
 ## 4. The run

@@ -98,7 +98,8 @@ wf:ls_tank_model a wf:MathematicalModel ;
                         wf:ls_tank_Q_max,
                         wf:ls_tank_V,
                         wf:ls_tank_C, wf:ls_tank_h,
-                        wf:ls_tank_Q_draw, wf:ls_tank_Q_over .
+                        wf:ls_tank_Q_draw, wf:ls_tank_Q_over,
+                        wf:ls_tank_V_band .
 
 wf:ls_tank_mIn a wf:ModelInletPort ; rdfs:label "Switch-refilled tank model inlet"@en ;
     wf:portVariable wf:ls_tank_Q_in, wf:ls_tank_C_in .
@@ -134,6 +135,8 @@ wf:ls_tank_Q_draw a wf:ModelVariable ; rdfs:label "Q_draw of the switch-refilled
     wf:declaredAs wf:TANK_Q_draw .
 wf:ls_tank_Q_over a wf:ModelVariable ; rdfs:label "Q_over of the switch-refilled tank"@en ;
     wf:declaredAs wf:TANK_Q_over .
+wf:ls_tank_V_band a wf:ModelVariable ; rdfs:label "V_band of the switch-refilled tank"@en ;
+    wf:declaredAs wf:TANK_V_band .
 
 ## ---------------------------------------------------------------------------
 ## 3. The switch — a controller, taking no port and carrying no stream
@@ -196,7 +199,7 @@ wf:ls_tank_parameters a wf:InstanceParameterSet ;
     wf:parameterSetFor wf:ls_tank_model ;
     wf:hasParameterValue wf:ls_A_value, wf:ls_Vmin_value, wf:ls_Vmax_value,
                          wf:ls_Qout_value, wf:ls_Qmax_value,
-                         wf:ls_Cin_value .
+                         wf:ls_Cin_value, wf:ls_tank_Vband_value .
 
 wf:ls_A_value a qudt:QuantityValue ;
     rdfs:label "A = 2 m2"@en ;
@@ -209,6 +212,10 @@ wf:ls_Vmin_value a qudt:QuantityValue ;
 wf:ls_Vmax_value a qudt:QuantityValue ;
     rdfs:label "V_max = 10 m3"@en ;
     wf:forSymbol wf:TANK_V_max ; wf:numericValue 10.0 ; wf:hasUnit wf:M3 .
+
+wf:ls_tank_Vband_value a qudt:QuantityValue ;
+    rdfs:label "V_band = 0.1 m3"@en ;
+    wf:forSymbol wf:TANK_V_band ; wf:numericValue 0.1 ; wf:hasUnit wf:M3 .
 
 ## The steady draw the switch has to keep up with.
 wf:ls_Qout_value a qudt:QuantityValue ;

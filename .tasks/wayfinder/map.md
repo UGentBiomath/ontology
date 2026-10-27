@@ -965,7 +965,10 @@ Ruled beyond this destination. Returns only as a fresh effort, if the destinatio
 - **Models served over the network.** A solver reached at a URI is in; a model whose equations
   live behind one is not — the graph would name a black box and stop building the simulation it
   claims to. Ruled out by [[w9-executable-binding-domain]]; the solver-provider split is the hook
-  it would hang off as a fresh effort.
+  it would hang off as a fresh effort. **Reopened 2026-10-27** by `docs/adr/0002-served-models-are-admitted.md`
+  (`wf:ServedModel`, `wf:Provider`): served models and describing what agents can do are now in
+  the ontology's scope, carried by the main repo's urban-network-demo map. This map's BSM1
+  destination does not need them.
 - **Third-party backend adapters** — SUMO, WEST/Tornado, QSDsan.
 
 - **Buffered storage and the reuse half.** Tanks that fill and empty, the reuse stream kinds,

@@ -103,3 +103,37 @@ wf:digester_config a wf:RunConfiguration ;
 ## ---------------------------------------------------------------------------
 
 wf:plant1_steady_run prov:used wf:cvodeProvider .
+
+## ---------------------------------------------------------------------------
+## A served model and its provider
+##
+## The rainwater-tank stub of the urban network demo, as its service describes
+## itself: two ports, one reported variable, a one-hour exchange. The provider
+## comes from the deployment roster, not from the description, and reaches the
+## same wf:locator and wf:implementationVersion a solver provider does.
+## ---------------------------------------------------------------------------
+
+wf:rainTankAgent a wf:ServedModel ;
+    rdfs:label "Rainwater tank stub"@en ;
+    wf:hasModelPort wf:rainTankAgent_in, wf:rainTankAgent_out ;
+    wf:hasModelVariable wf:rainTankAgent_Q_in, wf:rainTankAgent_Q_out, wf:rainTankAgent_V ;
+    wf:hasExchangeInterval wf:rainTankAgent_exchange ;
+    wf:reportsVariable wf:rainTankAgent_V .
+
+wf:rainTankAgent_in a wf:ModelInletPort ; rdfs:label "Rainwater tank stub roof runoff"@en ;
+    wf:portVariable wf:rainTankAgent_Q_in .
+wf:rainTankAgent_out a wf:ModelOutletPort ; rdfs:label "Rainwater tank stub supply to house"@en ;
+    wf:portVariable wf:rainTankAgent_Q_out .
+
+wf:rainTankAgent_Q_in a wf:ModelVariable ; rdfs:label "Q_in of the rainwater tank stub"@en .
+wf:rainTankAgent_Q_out a wf:ModelVariable ; rdfs:label "Q_out of the rainwater tank stub"@en .
+wf:rainTankAgent_V a wf:ModelVariable ; rdfs:label "V of the rainwater tank stub"@en .
+
+wf:rainTankAgent_exchange a qudt:QuantityValue ;
+    wf:numericValue 1 ; wf:hasUnit unit:HR .
+
+wf:rainTankProvider a wf:ModelProvider ;
+    rdfs:label "Rainwater tank stub on localhost"@en ;
+    wf:providesModel wf:rainTankAgent ;
+    wf:locator "http://localhost:8301"^^xsd:anyURI ;
+    wf:implementationVersion "tank-stub 0.1" .

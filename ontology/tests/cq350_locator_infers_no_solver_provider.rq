@@ -1,0 +1,7 @@
+# cq: "Does stating where a model is served make its provider a solver provider?"
+# expect: ask false
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# wf:locator and wf:implementationVersion sit on wf:Provider. Were their domain
+# still wf:SolverProvider, every model provider would be inferred one, and the
+# solver-binding queries would find providers offering no solver.
+ASK { ?provider wf:providesModel ?model ; a wf:SolverProvider . }

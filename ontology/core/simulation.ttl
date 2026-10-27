@@ -270,12 +270,37 @@ wf:absoluteTolerance
 ## rather than an error. Every other property of a method — order, step control,
 ## stiffness range — narrows nothing a graph can check, so none is declared.
 
-wf:SolverProvider
+## A provider is one deployment: the graph names what is needed, the provider
+## says who supplies it and where. Solvers and served models are both supplied
+## this way (docs/adr/0002-served-models-are-admitted.md), so where and which
+## version sit on the common superclass and neither kind is inferred from them.
+
+wf:Provider
     a owl:Class ;
     rdfs:subClassOf obo:IAO_0000030 ,                      # information content entity
         prov:Entity ;
+    rdfs:label "Provider"@en ;
+    obo:IAO_0000115 "A provider is an information content entity that declares one deployment of a solver or a model, where it is reached and which version of the code it runs."@en .
+
+wf:SolverProvider
+    a owl:Class ;
+    rdfs:subClassOf wf:Provider ;
+    owl:disjointWith wf:ModelProvider ;
     rdfs:label "Solver provider"@en ;
-    obo:IAO_0000115 "A solver provider is an information content entity that declares one implementation of a solver, where it is reached and what it can do."@en .
+    obo:IAO_0000115 "A solver provider is a provider that declares one implementation of a solver, where it is reached and what it can do."@en .
+
+wf:ModelProvider
+    a owl:Class ;
+    rdfs:subClassOf wf:Provider ;
+    rdfs:label "Model provider"@en ;
+    obo:IAO_0000115 "A model provider is a provider that declares one deployment of a served model and where it is reached."@en .
+
+wf:providesModel
+    a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:domain wf:ModelProvider ;
+    rdfs:range wf:ServedModel ;
+    rdfs:label "provides model"@en ;
+    obo:IAO_0000115 "Provides model relates a model provider to the served model it computes."@en .
 
 wf:providesSolver
     a owl:ObjectProperty, owl:FunctionalProperty ;
@@ -286,18 +311,18 @@ wf:providesSolver
 
 wf:locator
     a owl:DatatypeProperty, owl:FunctionalProperty ;
-    rdfs:domain wf:SolverProvider ;
+    rdfs:domain wf:Provider ;
     rdfs:range xsd:anyURI ;
     rdfs:label "locator"@en ;
-    obo:IAO_0000115 "Locator relates a solver provider to the URI its implementation is reached at."@en ;
+    obo:IAO_0000115 "Locator relates a provider to the URI its implementation is reached at."@en ;
     rdfs:comment "A URI whether the implementation is a module in this process or a service over the network, so the two are the same statement in different schemes."@en .
 
 wf:implementationVersion
     a owl:DatatypeProperty, owl:FunctionalProperty ;
-    rdfs:domain wf:SolverProvider ;
+    rdfs:domain wf:Provider ;
     rdfs:range xsd:string ;
     rdfs:label "implementation version"@en ;
-    obo:IAO_0000115 "Implementation version relates a solver provider to the version identifier of the code behind its locator."@en .
+    obo:IAO_0000115 "Implementation version relates a provider to the version identifier of the code behind its locator."@en .
 
 wf:detectsEvents
     a owl:DatatypeProperty, owl:FunctionalProperty ;
@@ -311,6 +336,45 @@ wf:detectsEvents
 ## configuration exists before any run of it, and two runs of the same
 ## configuration a year apart may resolve the same method to different
 ## providers. When their numbers differ, this is where the difference is.
+
+## ---------------------------------------------------------------------------
+## 3b. Served models
+##
+## A served model is computed by a service rather than from equations the
+## pipeline derives (docs/adr/0002-served-models-are-admitted.md). The graph
+## states its interface, never its insides: the plugs it exposes
+## (wf:hasModelPort, wf:portVariable, with the representation each variable
+## carries), the parameters it reads, how often it trades values with the run,
+## and what it reports besides its outlets. How it is called — method, path,
+## authentication — is the pipeline's, as a solver's internals are. A service
+## states all of this about itself, in this vocabulary, and the pipeline merges
+## it before extract the way it merges the solver roster. Describing what agents
+## can do is in scope and these are the first terms for it: a service unable to
+## state something true here is a gap in the vocabulary, to be filled here.
+## ---------------------------------------------------------------------------
+
+wf:ServedModel
+    a owl:Class ;
+    rdfs:subClassOf wf:MathematicalModel ;
+    rdfs:label "Served model"@en ;
+    obo:IAO_0000115 "A served model is a mathematical model computed by an outside service rather than from equations the pipeline derives."@en ;
+    rdfs:comment "How a model computes is one facet of its description, and being served is the value of it this class records; it is a filter, never a rank. Nothing is compiled for a served model: its ports are boundaries of the compiled system. What it computes is covered by recorded comparisons against a native model, not by the graph."@en .
+
+wf:hasExchangeInterval
+    a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:domain wf:ServedModel ;
+    rdfs:range qudt:QuantityValue ;
+    rdfs:label "has exchange interval"@en ;
+    obo:IAO_0000115 "Has exchange interval relates a served model to the quantity value stating how often the run and the service trade values."@en ;
+    rdfs:comment "A duration, so a value node with a unit, as wf:hasOutputStep is. Between two exchanges the outputs stay as last returned, so inside a loop it is also the lag the coupling adds; outside every loop the service is called once and the interval is not used."@en .
+
+wf:reportsVariable
+    a owl:ObjectProperty ;
+    rdfs:domain wf:ServedModel ;
+    rdfs:range wf:ModelVariable ;
+    rdfs:label "reports variable"@en ;
+    obo:IAO_0000115 "Reports variable relates a served model to a model variable it returns for the record beyond those on its outlet ports."@en ;
+    rdfs:comment "Recorded as a trajectory like an outlet's series, and read by nothing downstream: a value the run must couple on belongs on a port."@en .
 
 ## ---------------------------------------------------------------------------
 ## 4. Steady-state and dynamic runs
@@ -427,9 +491,8 @@ wf:contentHash
 ##     declared duration, through QUDT's own multiplier.
 ##   - Solver internals: step-size control, Jacobians, linear algebra.
 ##   - The strategy a steady state is found by.
-##   - Models served over the network. A provider provides a solver; the
-##     equations stay in the graph.
 ##
 ## Anything on this list that later wants a term reopens the boundary rather
-## than extending a property.
+## than extending a property. "Models served over the network" was on it and was
+## reopened that way: docs/adr/0002-served-models-are-admitted.md, section 3b.
 ## ---------------------------------------------------------------------------

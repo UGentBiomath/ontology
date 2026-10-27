@@ -96,21 +96,59 @@ wf:ForcingIsPinnedShape
 ## A provider that states no locator and no version is a name, not a binding:
 ## nothing can be reached through it and no drift in what it reaches is visible.
 
-wf:SolverProviderIsReachableShape
+wf:ProviderIsReachableShape
+    a sh:NodeShape ;
+    sh:targetClass wf:Provider ;
+    sh:property [
+        sh:path wf:locator ;
+        sh:minCount 1 ;
+        sh:message "A provider states the URI its implementation is reached at." ;
+    ] ;
+    sh:property [
+        sh:path wf:implementationVersion ;
+        sh:minCount 1 ;
+        sh:message "A provider states the version of the code behind its locator." ;
+    ] .
+
+wf:SolverProviderNamesSolverShape
     a sh:NodeShape ;
     sh:targetClass wf:SolverProvider ;
     sh:property [
         sh:path wf:providesSolver ;
         sh:minCount 1 ;
         sh:message "A solver provider states the solver it implements." ;
+    ] .
+
+wf:ModelProviderNamesModelShape
+    a sh:NodeShape ;
+    sh:targetClass wf:ModelProvider ;
+    sh:property [
+        sh:path wf:providesModel ;
+        sh:minCount 1 ;
+        sh:message "A model provider states the served model it computes." ;
+    ] .
+
+## What a service must say about itself before it can be wired in. A served
+## description failing this leaves the service out of the library with a
+## warning; a run choosing it then fails at build. Each requirement is one the
+## pipeline would otherwise have to guess: where values cross (ports, each
+## exposing at least one variable) and how often they cross.
+
+wf:ServedModelDescriptionShape
+    a sh:NodeShape ;
+    sh:targetClass wf:ServedModel ;
+    sh:property [
+        sh:path wf:hasExchangeInterval ;
+        sh:minCount 1 ;
+        sh:message "A served model states how often the run and its service trade values." ;
     ] ;
     sh:property [
-        sh:path wf:locator ;
+        sh:path wf:hasModelPort ;
         sh:minCount 1 ;
-        sh:message "A solver provider states the URI its implementation is reached at." ;
+        sh:message "A served model states the ports its service reads and writes." ;
     ] ;
     sh:property [
-        sh:path wf:implementationVersion ;
+        sh:path ( wf:hasModelPort wf:portVariable ) ;
         sh:minCount 1 ;
-        sh:message "A solver provider states the version of the code behind its locator." ;
+        sh:message "A served model's ports expose at least one variable." ;
     ] .

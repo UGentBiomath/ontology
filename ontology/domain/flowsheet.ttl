@@ -1647,7 +1647,7 @@ wf:TANK_Q_over a wf:DerivedSymbol ;
     wf:hasUnit unit:M3-PER-DAY ;
     wf:definedBy wf:tank_overflowRule .
 
-## Q_draw = if V > V_min then min(Q_out, Q_max) else 0
+## Q_draw = if V <= V_min then 0 else min(Q_out, Q_max)
 ##
 ## What wf:lowerBoundedBy states, written as arithmetic, over what the outlet
 ## works can pass. Only the family knows which of its terms a bound stops, so
@@ -1656,26 +1656,28 @@ wf:TANK_Q_over a wf:DerivedSymbol ;
 ## through the flow asked of it. Between the two edges a vessel yields what it
 ## is asked for or the cap, whichever is less, so a vessel may fall short of a
 ## demand while it still holds water. A hysteresis band latches the conditional
-## so a vessel that drains to its floor does not chatter the solver: the draw
-## holds until the volume crosses V_min by the band, and resumes only once the
-## volume has risen back above V_min.
+## so a vessel that drains to its floor does not chatter the solver. The floor
+## is the condition, not its negation, because a latched condition takes hold
+## the instant it is met and lets go only once violated by the band: the draw
+## stops at V_min exactly, and resumes only once the volume has risen back
+## above V_min by the band.
 wf:tank_drawRule a wf:Expression ;
-    rdfs:label "if V > V_min then min(Q_out, Q_max) else 0"@en ;
+    rdfs:label "if V <= V_min then 0 else min(Q_out, Q_max)"@en ;
     wf:hasOperator wf:Conditional ;
-    wf:condition wf:tank_aboveFloor ;
-    wf:leftOperand wf:tank_cappedDraw ;
-    wf:rightOperand wf:tank_zeroFlow ;
+    wf:condition wf:tank_atFloor ;
+    wf:leftOperand wf:tank_zeroFlow ;
+    wf:rightOperand wf:tank_cappedDraw ;
     wf:hysteresisBand wf:TANK_V_band ;
-    wf:initiallyHolds true .
+    wf:initiallyHolds false .
 
 wf:tank_cappedDraw a wf:Expression ;
     rdfs:label "min(Q_out, Q_max)"@en ;
     wf:hasOperator wf:Minimum ;
     wf:operand wf:TANK_Q_out, wf:TANK_Q_max .
 
-wf:tank_aboveFloor a wf:BooleanExpression ;
-    rdfs:label "V > V_min"@en ;
-    wf:hasOperator wf:GreaterThan ;
+wf:tank_atFloor a wf:BooleanExpression ;
+    rdfs:label "V <= V_min"@en ;
+    wf:hasOperator wf:AtMost ;
     wf:leftOperand wf:TANK_V ;
     wf:rightOperand wf:TANK_V_min .
 
@@ -1705,15 +1707,19 @@ wf:tank_level a wf:Expression ;
 ##
 ## The maximum is what keeps a full vessel from spilling while it drains: the
 ## condition still holds at the instant the draw exceeds the feed, and the
-## excess is negative there. A plain conditional, not latched: a vessel at its
-## ceiling is stable (dV/dt = 0 when Q_over = Q_in - Q_draw), so the solver
-## needs no band to keep it there.
+## excess is negative there. Latched as the draw is: the weir takes hold the
+## instant the vessel is full and lets go once the volume has fallen below V_max
+## by the band. Unlatched, the step from filling to standing full is a kink the
+## solver has to find by shrinking its step, and at tight tolerances it does
+## not get past it.
 wf:tank_overflowRule a wf:Expression, wf:MassBalanceLaw ;
     rdfs:label "if V >= V_max then max(Q_in - Q_draw, 0) else 0"@en ;
     wf:hasOperator wf:Conditional ;
     wf:condition wf:tank_vesselFull ;
     wf:leftOperand wf:tank_excessInflow ;
-    wf:rightOperand wf:tank_zeroFlow .
+    wf:rightOperand wf:tank_zeroFlow ;
+    wf:hysteresisBand wf:TANK_V_band ;
+    wf:initiallyHolds false .
 
 wf:tank_vesselFull a wf:BooleanExpression ;
     rdfs:label "V >= V_max"@en ;

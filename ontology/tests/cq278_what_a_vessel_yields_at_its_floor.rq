@@ -2,7 +2,7 @@
 # expect: rows == 1
 PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
 # Nothing: the symbol found here is the flow the balances subtract, and its
-# other branch is zero. The flow asked of the vessel is a separate symbol and
+# branch at the floor is zero. The flow asked of the vessel is a separate symbol and
 # goes on being asked for, which is why the two cannot be one.
 SELECT ?symbol ?state ?bound WHERE {
   ?state a wf:StateSymbol ;
@@ -10,8 +10,8 @@ SELECT ?symbol ?state ?bound WHERE {
   ?guard wf:leftOperand ?state ;
          wf:rightOperand ?bound .
   ?rule wf:condition ?guard ;
-        wf:rightOperand ?otherwise .
-  ?otherwise wf:numericValue ?value .
+        wf:leftOperand ?atFloor .
+  ?atFloor wf:numericValue ?value .
   FILTER(?value = 0.0)
   ?symbol a wf:DerivedSymbol ;
           wf:definedBy ?rule .

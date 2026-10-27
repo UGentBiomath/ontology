@@ -1,7 +1,7 @@
 # The tank fixture hangs at its declared tolerances
 
 - **type:** `wayfinder:grilling`
-- **status:** open
+- **status:** closed
 - **assignee:** _unclaimed_
 - **map:** [[map]]
 
@@ -65,3 +65,18 @@ Surfaced by [[h6-author-the-household-case]] while verifying the household runs
 without workarounds. Does not block the destination — `household.ttl` runs — but
 `tests/test_tank.py` is part of the pipeline suite h40 claimed green, so it blocks
 that claim.
+## Resolution
+
+Option 1: bands on both conditionals. The cause was partly elsewhere: the draw rule already
+carried `wf:hysteresisBand wf:TANK_V_band`, but the tank fixture stated no value, and the
+compiler's `_node_slots` didn't walk the band, so `check` reported it unread and it ran as 0
+(Zeno at the floor). The compiler fix is in WaterFRAME `waterframe/build.py`. With it, an
+unstated band blocks the run.
+
+- `tank_overflowRule` is latched on `TANK_V_band` (`initiallyHolds false`).
+- `tank_drawRule` is now `if V <= V_min then 0 else min(Q_out, Q_max)`, `initiallyHolds false`.
+  The draw stops at V_min exactly (honours `wf:lowerBoundedBy`) and resumes at V_min + band.
+- tank, level-switch, priority and rationing state `V_band = 0.1 m3`.
+- cq278 and cq307 now read the swapped branches.
+
+WaterFRAME suite: 126 passed; `test-cqs.sh` green.

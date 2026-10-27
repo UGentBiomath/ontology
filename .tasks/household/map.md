@@ -730,6 +730,7 @@ touched before it exists.
   the `1/V` in the concentration balance; the household is unaffected (BDF handles it), and
   the small plants run in ~0 s, but `tests/test_tank.py` needs the solver or the overflow
   latched the same way.
+- [[h42-the-tank-fixture-hangs-at-its-declared-tolerances]]: floor and weir both latched on `TANK_V_band`; the draw stops at V_min and resumes at V_min + band; every vessel fixture states a band, and an unstated band now blocks.
 
 ## Not yet specified
 

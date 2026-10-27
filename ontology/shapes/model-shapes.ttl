@@ -130,6 +130,11 @@ wf:FamilyDefaultSetTargetShape
 ##    composition coefficients say what it is made of, which is the check
 ##    species correctness actually needs.
 ##
+##    A variable reaches its kinds one of two ways: through the quality it
+##    represents, or through the unit of the symbol it is declared as — the
+##    route the compiler matches ports by. A variable generic in the
+##    transported component (a mixer's C_a) has no one quality to represent.
+##
 ##    Also fires on an UNANNOTATED variable: a state variable with no quantity
 ##    kind shares none.
 ## ---------------------------------------------------------------------------
@@ -146,8 +151,10 @@ wf:VariableMappingKindShape
             SELECT $this WHERE {
               $this wf:mapsFrom ?src ; wf:mapsTo ?tgt .
               FILTER NOT EXISTS {
-                ?src wf:representsQuantity/wf:hasQuantityKind ?kind .
-                ?tgt wf:representsQuantity/wf:hasQuantityKind ?kind .
+                ?src (wf:representsQuantity/wf:hasQuantityKind)
+                     |(wf:declaredAs/wf:hasUnit/qudt:hasQuantityKind) ?kind .
+                ?tgt (wf:representsQuantity/wf:hasQuantityKind)
+                     |(wf:declaredAs/wf:hasUnit/qudt:hasQuantityKind) ?kind .
               }
             }
         """ ;

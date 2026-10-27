@@ -1261,6 +1261,37 @@ wf:mapsTo
     rdfs:label "maps to"@en ;
     rdfs:comment "Relates a mapping to the downstream model variable it contributes to."@en .
 
+## A variable generic in the transported component stands for many numbers, so
+## a term between two of them says which. Absent, a term holds component for
+## component — the identity a pair of ASM1 ports needs. Present, it reads one
+## component and feeds another, which is what a fractionation is made of:
+## organic COD into S_S, total nitrogen into S_NH. Both or neither.
+
+wf:mapsFromComponent
+    a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:domain wf:VariableMapping ;
+    rdfs:range [ a owl:Class ; owl:unionOf ( wf:SymbolDeclaration wf:SubstanceQuantity ) ] ;
+    rdfs:label "maps from component"@en ;
+    obo:IAO_0000115 "Maps from component relates a variable mapping to the component of its upstream variable that it reads."@en .
+
+wf:mapsToComponent
+    a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:domain wf:VariableMapping ;
+    rdfs:range [ a owl:Class ; owl:unionOf ( wf:SymbolDeclaration wf:SubstanceQuantity ) ] ;
+    rdfs:label "maps to component"@en ;
+    obo:IAO_0000115 "Maps to component relates a variable mapping to the component of its downstream variable that it feeds."@en .
+
+## A conservative the downstream representation cannot carry leaves the
+## flowsheet at the interface. Said here, the loss is one continuity counts;
+## unsaid, it is an error. Phosphorus into ASM1 is the case.
+
+wf:declaresDrop
+    a owl:ObjectProperty ;
+    rdfs:domain wf:ModelInterface ;
+    rdfs:range wf:Conservative ;
+    rdfs:label "declares drop"@en ;
+    obo:IAO_0000115 "Declares drop relates a model interface to a conservative its upstream side carries and its downstream side cannot, which the interface lets leave the flowsheet."@en .
+
 ## A mapping's coefficient is stated with wf:definedBy (core/expression.ttl),
 ## the same hook a composition coefficient and a stoichiometric coefficient use:
 ## the matrix entry can then be a parameter of the family rather than a frozen

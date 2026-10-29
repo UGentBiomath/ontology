@@ -1,14 +1,18 @@
-# cq: "Which symbol does a study vary, over what bounds, under what spacing?"
+# cq: "Which symbol of which subsystem does a study vary, over what bounds, under what spacing?"
 # expect: rows >= 1
 PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
-SELECT ?study ?symbol ?lo ?hi ?spacing ?points WHERE {
+# The variable names the tank and the symbol, never the tank's model, so the
+# answer still holds after the model computing the tank is swapped.
+SELECT ?study ?subsystem ?symbol ?lo ?hi ?spacing ?points WHERE {
   ?study wf:hasStudyDesign ?design .
   ?design wf:hasDesignVariable ?variable .
-  ?variable wf:variableSymbol ?symbol ;
+  ?variable wf:hasTarget ?target ;
             wf:lowerBound ?lower ;
             wf:upperBound ?upper ;
             wf:hasSpacing ?spacing ;
             wf:pointCount ?points .
+  ?target wf:targetSubsystem ?subsystem ;
+          wf:targetSymbol ?symbol .
   ?lower wf:numericValue ?lo .
   ?upper wf:numericValue ?hi .
 }

@@ -1,0 +1,12 @@
+# cq: "Which of a design's criteria can be checked before a candidate is run?"
+# expect: rows == 1
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# Those about a design index, which nothing has to be simulated to compute:
+# the demo's budget on the rainwater tank.
+SELECT ?design ?criterion ?sense ?bound WHERE {
+  ?design wf:hasCriterion ?criterion .
+  ?criterion wf:criterionIndex ?index ;
+             wf:criterionSense ?sense ;
+             wf:criterionValue [ wf:numericValue ?bound ] .
+  ?index a wf:DesignIndex .
+}

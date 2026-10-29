@@ -1,0 +1,19 @@
+@prefix obo:  <http://purl.obolibrary.org/obo/> .
+@prefix qudt: <http://qudt.org/schema/qudt/> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#> .
+
+## Negative fixture for wf:DesignTargetShape.
+##
+## A target naming both one tank and every tank of a kind.
+
+wf:dt_variable a wf:ContinuousDesignVariable ;
+    rdfs:label "Violation fixture doubly named target"@en ;
+    wf:hasTarget wf:dt_target .
+
+wf:dt_target a wf:ParameterTarget ;
+    wf:targetSubsystem wf:dt_tank ;
+    wf:targetKind wf:StorageVessel ;
+    wf:targetSymbol wf:TANK_V_max .
+
+wf:dt_tank a wf:System ; rdfs:label "Violation fixture tank"@en .

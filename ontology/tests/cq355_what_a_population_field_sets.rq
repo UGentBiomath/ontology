@@ -1,0 +1,13 @@
+# cq: "Which field of which neighbourhood's population does the urban demo vary, and whose share is it?"
+# expect: rows == 1
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+SELECT ?neighbourhood ?field ?exemplar ?lo ?hi WHERE {
+  wf:urbanDemo_design wf:hasDesignVariable ?variable .
+  ?variable wf:hasTarget ?target ;
+            wf:lowerBound [ wf:numericValue ?lo ] ;
+            wf:upperBound [ wf:numericValue ?hi ] .
+  ?target a wf:PopulationFieldTarget ;
+          wf:targetSubsystem ?neighbourhood ;
+          wf:populationField ?field ;
+          wf:fieldExemplar ?exemplar .
+}

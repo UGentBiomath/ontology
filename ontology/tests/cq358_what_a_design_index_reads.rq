@@ -1,0 +1,16 @@
+# cq: "What supplies each symbol of a design index's expression: a design variable or a constant?"
+# expect: rows == 2
+PREFIX qudt: <http://qudt.org/schema/qudt/>
+PREFIX wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# The tank's volume from the design variable that sets it, and the unit cost
+# from the binding itself. Both symbols are operands of the one expression.
+SELECT ?symbol ?supplier ?form WHERE {
+  wf:urbanDemo_cost wf:definedBy ?expression .
+  ?expression wf:operand ?symbol .
+  ?binding wf:bindsIndex wf:urbanDemo_cost ;
+           wf:hasSymbolBinding ?sb .
+  ?sb wf:bindsSymbol ?symbol ;
+      wf:boundTo ?supplier .
+  ?supplier a ?form .
+  FILTER (?form IN (wf:DesignVariable, qudt:QuantityValue))
+}

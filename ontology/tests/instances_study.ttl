@@ -1,6 +1,7 @@
 @prefix obo:  <http://purl.obolibrary.org/obo/> .
 @prefix owl:  <http://www.w3.org/2002/07/owl#> .
 @prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix qkdv: <http://qudt.org/vocab/dimensionvector/> .
 @prefix qudt: <http://qudt.org/schema/qudt/> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
 @prefix unit: <http://qudt.org/vocab/unit/> .
@@ -10,18 +11,23 @@
 # Test ABox for core/study.ttl. Two studies over plant 1, of the two shapes the
 # module has to hold: a sweep, whose runs differ in one declared variable and
 # are ranked, and a protocol, whose runs differ in nothing declared here and are
-# only reported on. The runs, models and symbols come from instances_model.ttl
-# and instances_simulation.ttl.
+# only reported on. Then two designs with no runs yet, over a small urban
+# network built around examples/household.ttl's house: the demo's search space,
+# and a second design holding the two target forms the demo does not use. The
+# runs, models and symbols of plant 1 come from instances_model.ttl and
+# instances_simulation.ttl.
 
 <https://ugentbiomath.github.io/WaterFRAME/ontology/tests/instances_study.ttl>
     a owl:Ontology ;
     rdfs:comment "Test instances for the Study module."@en .
 
 ## ---------------------------------------------------------------------------
-## The sweep: three runs over the aeration tank's volume
+## The sweep: three runs over one aeration tank's volume
 ##
-## The design states the range and how many points come out of it; the runs
-## state which value each of them took. Nothing lists the three numbers twice.
+## The variable targets the tank, not its model, and names the symbol the
+## tank's active model is to take the value on. Each run records the design
+## point it was built from, and the run parameter set's value says which
+## assignment it was derived from.
 ## ---------------------------------------------------------------------------
 
 wf:volumeSweep a wf:Study ;
@@ -35,17 +41,23 @@ wf:volumeSweep a wf:Study ;
 
 wf:volumeSweep_design a wf:StudyDesign ;
     rdfs:label "Aeration volume sweep design"@en ;
+    wf:baseConfiguration wf:plant1_dry_config ;
     wf:hasDesignVariable wf:volumeSweep_V ;
     wf:hasCriterion wf:volumeSweep_minimiseEQI, wf:volumeSweep_bod5Compliance ;
     wf:studySolver wf:fullFactorialGrid .
 
-wf:volumeSweep_V a wf:DesignVariable ;
+wf:volumeSweep_V a wf:ContinuousDesignVariable ;
     rdfs:label "Aeration tank volume"@en ;
-    wf:variableSymbol wf:CSTR_V ;
+    wf:hasTarget wf:volumeSweep_V_target ;
     wf:lowerBound wf:volumeSweep_V_low ;
     wf:upperBound wf:volumeSweep_V_high ;
     wf:hasSpacing wf:LinearSpacing ;
     wf:pointCount 3 .
+
+wf:volumeSweep_V_target a wf:ParameterTarget ;
+    rdfs:label "Volume of aeration tank 1"@en ;
+    wf:targetSubsystem wf:tank1 ;
+    wf:targetSymbol wf:CSTR_V .
 
 wf:volumeSweep_V_low a qudt:QuantityValue ;
     rdfs:label "1000 m3"@en ;
@@ -75,8 +87,20 @@ wf:volumeSweep_bod5Bound a qudt:QuantityValue ;
     wf:numericValue 25.0 ; wf:hasUnit wf:GM-BOD5-PER-M3 .
 
 ## The three points. Each run has its own configuration and its own run-tier
-## parameter set overriding the tank's volume; everything else is the dry-
-## weather configuration's.
+## parameter set overriding the tank's volume; everything else is the base
+## configuration's.
+
+wf:volumeSweep_point1 a wf:DesignPoint ;
+    rdfs:label "Volume sweep point, 1000 m3"@en ;
+    wf:hasAssignment wf:volumeSweep_point1_V .
+
+wf:volumeSweep_point1_V a wf:DesignAssignment ;
+    wf:assignsVariable wf:volumeSweep_V ;
+    wf:assignedValue wf:volumeSweep_point1_V_value .
+
+wf:volumeSweep_point1_V_value a qudt:QuantityValue ;
+    rdfs:label "1000 m3"@en ;
+    wf:numericValue 1000.0 ; wf:hasUnit wf:M3 .
 
 wf:volumeSweep_config1 a wf:RunConfiguration ;
     rdfs:label "Volume sweep configuration, 1000 m3"@en ;
@@ -95,14 +119,28 @@ wf:volumeSweep_params1 a wf:RunParameterSet ;
     wf:hasParameterValue wf:volumeSweep_V1 .
 
 wf:volumeSweep_V1 a qudt:QuantityValue ;
-    wf:forSymbol wf:CSTR_V ; wf:numericValue 1000.0 ; wf:hasUnit wf:M3 .
+    wf:forSymbol wf:CSTR_V ; wf:numericValue 1000.0 ; wf:hasUnit wf:M3 ;
+    prov:wasDerivedFrom wf:volumeSweep_point1_V .
 
 wf:volumeSweep_run1 a wf:SimulationRun ;
     rdfs:label "Volume sweep run, 1000 m3"@en ;
     wf:hasRunConfiguration wf:volumeSweep_config1 ;
+    wf:hasDesignPoint wf:volumeSweep_point1 ;
     prov:wasAssociatedWith wf:waterframe_runner ;
     prov:startedAtTime "2026-08-20T08:00:00Z"^^xsd:dateTime ;
     prov:endedAtTime   "2026-08-20T08:12:44Z"^^xsd:dateTime .
+
+wf:volumeSweep_point2 a wf:DesignPoint ;
+    rdfs:label "Volume sweep point, 2500 m3"@en ;
+    wf:hasAssignment wf:volumeSweep_point2_V .
+
+wf:volumeSweep_point2_V a wf:DesignAssignment ;
+    wf:assignsVariable wf:volumeSweep_V ;
+    wf:assignedValue wf:volumeSweep_point2_V_value .
+
+wf:volumeSweep_point2_V_value a qudt:QuantityValue ;
+    rdfs:label "2500 m3"@en ;
+    wf:numericValue 2500.0 ; wf:hasUnit wf:M3 .
 
 wf:volumeSweep_config2 a wf:RunConfiguration ;
     rdfs:label "Volume sweep configuration, 2500 m3"@en ;
@@ -121,14 +159,28 @@ wf:volumeSweep_params2 a wf:RunParameterSet ;
     wf:hasParameterValue wf:volumeSweep_V2 .
 
 wf:volumeSweep_V2 a qudt:QuantityValue ;
-    wf:forSymbol wf:CSTR_V ; wf:numericValue 2500.0 ; wf:hasUnit wf:M3 .
+    wf:forSymbol wf:CSTR_V ; wf:numericValue 2500.0 ; wf:hasUnit wf:M3 ;
+    prov:wasDerivedFrom wf:volumeSweep_point2_V .
 
 wf:volumeSweep_run2 a wf:SimulationRun ;
     rdfs:label "Volume sweep run, 2500 m3"@en ;
     wf:hasRunConfiguration wf:volumeSweep_config2 ;
+    wf:hasDesignPoint wf:volumeSweep_point2 ;
     prov:wasAssociatedWith wf:waterframe_runner ;
     prov:startedAtTime "2026-08-20T08:13:00Z"^^xsd:dateTime ;
     prov:endedAtTime   "2026-08-20T08:26:19Z"^^xsd:dateTime .
+
+wf:volumeSweep_point3 a wf:DesignPoint ;
+    rdfs:label "Volume sweep point, 4000 m3"@en ;
+    wf:hasAssignment wf:volumeSweep_point3_V .
+
+wf:volumeSweep_point3_V a wf:DesignAssignment ;
+    wf:assignsVariable wf:volumeSweep_V ;
+    wf:assignedValue wf:volumeSweep_point3_V_value .
+
+wf:volumeSweep_point3_V_value a qudt:QuantityValue ;
+    rdfs:label "4000 m3"@en ;
+    wf:numericValue 4000.0 ; wf:hasUnit wf:M3 .
 
 wf:volumeSweep_config3 a wf:RunConfiguration ;
     rdfs:label "Volume sweep configuration, 4000 m3"@en ;
@@ -147,11 +199,13 @@ wf:volumeSweep_params3 a wf:RunParameterSet ;
     wf:hasParameterValue wf:volumeSweep_V3 .
 
 wf:volumeSweep_V3 a qudt:QuantityValue ;
-    wf:forSymbol wf:CSTR_V ; wf:numericValue 4000.0 ; wf:hasUnit wf:M3 .
+    wf:forSymbol wf:CSTR_V ; wf:numericValue 4000.0 ; wf:hasUnit wf:M3 ;
+    prov:wasDerivedFrom wf:volumeSweep_point3_V .
 
 wf:volumeSweep_run3 a wf:SimulationRun ;
     rdfs:label "Volume sweep run, 4000 m3"@en ;
     wf:hasRunConfiguration wf:volumeSweep_config3 ;
+    wf:hasDesignPoint wf:volumeSweep_point3 ;
     prov:wasAssociatedWith wf:waterframe_runner ;
     prov:startedAtTime "2026-08-20T08:27:00Z"^^xsd:dateTime ;
     prov:endedAtTime   "2026-08-20T08:41:03Z"^^xsd:dateTime .
@@ -177,3 +231,327 @@ wf:dryWeatherProtocol_reportEQI a wf:StudyCriterion ;
     rdfs:label "Report effluent quality index"@en ;
     wf:criterionIndex wf:EffluentQualityIndex ;
     wf:criterionSense wf:Report .
+
+## ---------------------------------------------------------------------------
+## The urban network the two remaining designs search
+##
+## A neighbourhood holding today's house and one neighbour, inside a network
+## the base configuration's model is of. Neighbourhoods, premises and
+## populations are the population-build ticket's vocabulary; until it lands,
+## the neighbourhood, the neighbour and the two neighbourhood models below are
+## plain systems and models standing in for them.
+##
+## Two sharing layouts are proposed, and both are hypothetical: a pipe carrying
+## the house's stored rainwater to the neighbour, and a tank the two would
+## share. The pipe's outlet pushes — whatever enters it leaves — so it has a
+## stream into the neighbour, which is what lets the design pass the carrier
+## check. The house's roof pushes too, and already has one.
+## ---------------------------------------------------------------------------
+
+wf:urbanDemo_network a wf:System ;
+    rdfs:label "Urban demo network"@en ;
+    wf:hasPart wf:urbanDemo_neighbourhood .
+
+wf:urbanDemo_neighbourhood a wf:System ;
+    rdfs:label "Urban demo neighbourhood"@en ;
+    wf:hasPart wf:household, wf:urbanDemo_neighbour .
+
+wf:urbanDemo_neighbour a wf:System ;
+    rdfs:label "Neighbouring premise"@en ;
+    wf:hasInletPort wf:urbanDemo_neighbour_in .
+
+wf:urbanDemo_neighbour_in a wf:InletPort ;
+    rdfs:label "Neighbouring premise rainwater inlet"@en .
+
+wf:hh_roof_out a wf:PushOutletPort .
+
+wf:urbanDemo_linkPipe a wf:HypotheticalSystem ;
+    rdfs:label "Rainwater sharing pipe"@en ;
+    wf:hasOutletPort wf:urbanDemo_linkPipe_out .
+
+wf:urbanDemo_linkPipe_out a wf:PushOutletPort ;
+    rdfs:label "Rainwater sharing pipe outlet"@en .
+
+wf:urbanDemo_linkStream a wf:Stream ;
+    rdfs:label "Shared rainwater to the neighbour"@en ;
+    wf:hasSourcePort wf:urbanDemo_linkPipe_out ;
+    wf:hasTargetPort wf:urbanDemo_neighbour_in .
+
+wf:urbanDemo_sharedTank a wf:HypotheticalSystem ;
+    rdfs:label "Shared rainwater tank"@en .
+
+wf:urbanDemo_pipeLayout a wf:SuperstructureBundle ;
+    rdfs:label "Pipe sharing layout"@en ;
+    wf:bundlesElement wf:urbanDemo_linkPipe .
+
+wf:urbanDemo_sharedTankLayout a wf:SuperstructureBundle ;
+    rdfs:label "Shared tank layout"@en ;
+    wf:bundlesElement wf:urbanDemo_sharedTank .
+
+wf:urbanDemo_model a wf:MathematicalModel ;
+    rdfs:label "Urban demo network model"@en ;
+    wf:modelOf wf:urbanDemo_network .
+
+wf:urbanDemo_explicitModel a wf:MathematicalModel ;
+    rdfs:label "Neighbourhood model, every premise explicit"@en ;
+    wf:modelOf wf:urbanDemo_neighbourhood .
+
+wf:urbanDemo_archetypeModel a wf:MathematicalModel ;
+    rdfs:label "Neighbourhood model, archetype-weighted"@en ;
+    wf:modelOf wf:urbanDemo_neighbourhood .
+
+wf:urbanDemo_base a wf:RunConfiguration ;
+    rdfs:label "Urban demo base configuration"@en ;
+    wf:configuredModel wf:urbanDemo_model ;
+    wf:hasSimulatedHorizon wf:BSM1_SimulatedHorizon ;
+    wf:solver wf:cvode .
+
+## ---------------------------------------------------------------------------
+## The demo design
+##
+## Four variables of three kinds and three targets: the share of premises built
+## like today's house, the volume of that house's rainwater tank, how finely the
+## neighbourhood is computed, and which sharing layout is built. Four indices
+## minimised, one reported, and one bound that needs no run.
+## ---------------------------------------------------------------------------
+
+wf:urbanDemo_design a wf:StudyDesign ;
+    rdfs:label "Urban network demo design"@en ;
+    wf:baseConfiguration wf:urbanDemo_base ;
+    wf:hasDesignVariable wf:urbanDemo_share, wf:urbanDemo_tankVolume,
+                         wf:urbanDemo_lumping, wf:urbanDemo_sharing ;
+    wf:hasSuperstructureElement wf:urbanDemo_linkPipe, wf:urbanDemo_sharedTank ;
+    wf:hasCriterion wf:urbanDemo_minimiseEQI, wf:urbanDemo_minimiseOverflowCOD,
+                    wf:urbanDemo_minimiseMains, wf:urbanDemo_minimiseSpills,
+                    wf:urbanDemo_reportSelfReliance, wf:urbanDemo_withinBudget ;
+    wf:studySolver wf:urbanDemo_strategy ;
+    wf:studySolverParameterSet wf:urbanDemo_strategySettings .
+
+wf:urbanDemo_share a wf:ContinuousDesignVariable ;
+    rdfs:label "Share of premises built like today's house"@en ;
+    wf:hasTarget wf:urbanDemo_share_target ;
+    wf:lowerBound wf:urbanDemo_share_low ;
+    wf:upperBound wf:urbanDemo_share_high .
+
+wf:urbanDemo_share_target a wf:PopulationFieldTarget ;
+    rdfs:label "Exemplar share of today's house in the neighbourhood"@en ;
+    wf:targetSubsystem wf:urbanDemo_neighbourhood ;
+    wf:populationField wf:ExemplarShare ;
+    wf:fieldExemplar wf:household .
+
+wf:urbanDemo_share_low a qudt:QuantityValue ;
+    rdfs:label "0"@en ; wf:numericValue 0.0 ; wf:hasUnit wf:UNITLESS .
+
+wf:urbanDemo_share_high a qudt:QuantityValue ;
+    rdfs:label "1"@en ; wf:numericValue 1.0 ; wf:hasUnit wf:UNITLESS .
+
+wf:urbanDemo_tankVolume a wf:ContinuousDesignVariable ;
+    rdfs:label "Rainwater tank volume"@en ;
+    wf:hasTarget wf:urbanDemo_tankVolume_target ;
+    wf:lowerBound wf:urbanDemo_tankVolume_low ;
+    wf:upperBound wf:urbanDemo_tankVolume_high .
+
+wf:urbanDemo_tankVolume_target a wf:ParameterTarget ;
+    rdfs:label "Overflow volume of today's house's rainwater tank"@en ;
+    wf:targetSubsystem wf:hh_rwt ;
+    wf:targetSymbol wf:TANK_V_max .
+
+wf:urbanDemo_tankVolume_low a qudt:QuantityValue ;
+    rdfs:label "5 m3"@en ; wf:numericValue 5.0 ; wf:hasUnit wf:M3 .
+
+wf:urbanDemo_tankVolume_high a qudt:QuantityValue ;
+    rdfs:label "40 m3"@en ; wf:numericValue 40.0 ; wf:hasUnit wf:M3 .
+
+wf:urbanDemo_lumping a wf:CategoricalDesignVariable ;
+    rdfs:label "How the neighbourhood is computed"@en ;
+    wf:hasTarget wf:urbanDemo_lumping_target ;
+    wf:hasOption wf:urbanDemo_explicitModel, wf:urbanDemo_archetypeModel .
+
+wf:urbanDemo_lumping_target a wf:ModelChoiceTarget ;
+    rdfs:label "Model of the neighbourhood"@en ;
+    wf:targetSubsystem wf:urbanDemo_neighbourhood .
+
+wf:urbanDemo_sharing a wf:CategoricalDesignVariable ;
+    rdfs:label "Rainwater sharing layout"@en ;
+    wf:hasTarget wf:urbanDemo_sharing_target ;
+    wf:hasOption wf:urbanDemo_pipeLayout, wf:urbanDemo_sharedTankLayout .
+
+wf:urbanDemo_sharing_target a wf:SwitchTarget ;
+    rdfs:label "Which sharing layout is built"@en .
+
+## The criteria. The effluent quality index is domain/performance.ttl's; the
+## other four simulated indices stand in for ones the sewer-overflow and
+## population-build tickets will define, and carry only what a criterion reads.
+
+wf:urbanDemo_overflowCODLoad a wf:PerformanceIndex ;
+    rdfs:label "Overflow COD load (stand-in)"@en ;
+    obo:IAO_0000115 "Overflow COD load is the performance index whose value is the mass of COD a sewer overflow discharges over an evaluation window."@en ;
+    wf:hasUnit wf:KiloGM-COD-PER-DAY .
+
+wf:urbanDemo_mainsVolume a wf:PerformanceIndex ;
+    rdfs:label "Mains water volume (stand-in)"@en ;
+    obo:IAO_0000115 "Mains water volume is the performance index whose value is the volume of water a network draws from the mains over an evaluation window."@en ;
+    wf:hasUnit wf:M3 .
+
+wf:urbanDemo_spillCount a wf:PerformanceIndex ;
+    rdfs:label "Overflow spill count (stand-in)"@en ;
+    obo:IAO_0000115 "Overflow spill count is the performance index whose value is the number of occasions on which a sewer overflow starts discharging over an evaluation window."@en ;
+    wf:hasSampleTransform wf:UpwardRate ;
+    wf:hasStatistic wf:TimeIntegral ;
+    wf:hasUnit wf:UNITLESS .
+
+wf:urbanDemo_selfReliance a wf:PerformanceIndex ;
+    rdfs:label "Self-reliance (stand-in)"@en ;
+    obo:IAO_0000115 "Self-reliance is the performance index whose value is the share of a network's water use met from its own sources over an evaluation window."@en ;
+    wf:hasUnit wf:UNITLESS .
+
+wf:urbanDemo_minimiseEQI a wf:StudyCriterion ;
+    rdfs:label "Minimise effluent quality index"@en ;
+    wf:criterionIndex wf:EffluentQualityIndex ;
+    wf:criterionSense wf:Minimise .
+
+wf:urbanDemo_minimiseOverflowCOD a wf:StudyCriterion ;
+    rdfs:label "Minimise overflow COD load"@en ;
+    wf:criterionIndex wf:urbanDemo_overflowCODLoad ;
+    wf:criterionSense wf:Minimise .
+
+wf:urbanDemo_minimiseMains a wf:StudyCriterion ;
+    rdfs:label "Minimise mains water volume"@en ;
+    wf:criterionIndex wf:urbanDemo_mainsVolume ;
+    wf:criterionSense wf:Minimise .
+
+wf:urbanDemo_minimiseSpills a wf:StudyCriterion ;
+    rdfs:label "Minimise overflow spill count"@en ;
+    wf:criterionIndex wf:urbanDemo_spillCount ;
+    wf:criterionSense wf:Minimise .
+
+wf:urbanDemo_reportSelfReliance a wf:StudyCriterion ;
+    rdfs:label "Report self-reliance"@en ;
+    wf:criterionIndex wf:urbanDemo_selfReliance ;
+    wf:criterionSense wf:Report .
+
+## The budget: a design index, so it is checked before anything runs. The tank
+## volume comes from the design variable and the unit cost is a constant of
+## the binding. The units have no currency yet, so the two below stand in.
+
+wf:urbanDemo_EUR a qudt:Unit ;
+    rdfs:label "Euro (stand-in)"@en ;
+    qudt:hasDimensionVector qkdv:A0E0L0I0M0H0T0D1 .
+
+wf:urbanDemo_EUR-PER-M3 a qudt:Unit ;
+    rdfs:label "Euro per cubic metre (stand-in)"@en ;
+    qudt:hasDimensionVector qkdv:A0E0L-3I0M0H0T0D0 .
+
+wf:urbanDemo_cost a wf:DesignIndex ;
+    rdfs:label "Rainwater tank cost"@en ;
+    obo:IAO_0000115 "Rainwater tank cost is the design index whose value is what a candidate's rainwater tank costs to build, as its volume times a unit cost."@en ;
+    wf:declaresSymbol wf:urbanDemo_cost_V, wf:urbanDemo_cost_c ;
+    wf:definedBy wf:urbanDemo_cost_expression ;
+    wf:hasUnit wf:urbanDemo_EUR .
+
+wf:urbanDemo_cost_V a wf:SymbolDeclaration ;
+    rdfs:label "V"@en ;
+    wf:hasUnit wf:M3 ;
+    obo:IAO_0000115 "V is the symbol declaration of the rainwater tank cost standing for the tank's volume."@en .
+
+wf:urbanDemo_cost_c a wf:SymbolDeclaration ;
+    rdfs:label "c"@en ;
+    wf:hasUnit wf:urbanDemo_EUR-PER-M3 ;
+    obo:IAO_0000115 "c is the symbol declaration of the rainwater tank cost standing for the cost of a cubic metre of tank."@en .
+
+wf:urbanDemo_cost_expression a wf:Expression ;
+    rdfs:label "c * V"@en ;
+    wf:hasOperator wf:Multiplication ;
+    wf:operand wf:urbanDemo_cost_c, wf:urbanDemo_cost_V .
+
+wf:urbanDemo_cost_binding a wf:IndexBinding ;
+    rdfs:label "Rainwater tank cost in the urban demo"@en ;
+    wf:bindsIndex wf:urbanDemo_cost ;
+    wf:bindsInModel wf:urbanDemo_model ;
+    wf:hasSymbolBinding wf:urbanDemo_cost_bindV, wf:urbanDemo_cost_bindC .
+
+wf:urbanDemo_cost_bindV a wf:SymbolBinding ;
+    wf:bindsSymbol wf:urbanDemo_cost_V ;
+    wf:boundTo wf:urbanDemo_tankVolume .
+
+wf:urbanDemo_cost_bindC a wf:SymbolBinding ;
+    wf:bindsSymbol wf:urbanDemo_cost_c ;
+    wf:boundTo wf:urbanDemo_unitCost .
+
+wf:urbanDemo_unitCost a qudt:QuantityValue ;
+    rdfs:label "250 EUR/m3"@en ;
+    wf:numericValue 250.0 ; wf:hasUnit wf:urbanDemo_EUR-PER-M3 .
+
+wf:urbanDemo_withinBudget a wf:StudyCriterion ;
+    rdfs:label "Keep the rainwater tank within budget"@en ;
+    wf:criterionIndex wf:urbanDemo_cost ;
+    wf:criterionSense wf:AtMost ;
+    wf:criterionValue wf:urbanDemo_budget .
+
+wf:urbanDemo_budget a qudt:QuantityValue ;
+    rdfs:label "8000 EUR"@en ;
+    wf:numericValue 8000.0 ; wf:hasUnit wf:urbanDemo_EUR .
+
+## The strategy. Search strategies and their settings belong to the strategy
+## owner; this one stands in for one, declaring a single setting so the design
+## has something to give a value to.
+
+wf:urbanDemo_strategy a wf:OptimizationSolver ;
+    rdfs:label "Multi-objective search (stand-in)"@en ;
+    wf:declaresSymbol wf:urbanDemo_strategy_populationSize .
+
+wf:urbanDemo_strategy_populationSize a wf:ParameterSymbol ;
+    rdfs:label "population size"@en ;
+    wf:hasUnit wf:UNITLESS ;
+    obo:IAO_0000115 "Population size is the parameter symbol of the stand-in search strategy standing for how many candidates it holds per generation."@en .
+
+wf:urbanDemo_strategySettings a wf:ParameterSet ;
+    rdfs:label "Urban demo search settings"@en ;
+    wf:parameterSetFor wf:urbanDemo_strategy ;
+    wf:hasParameterValue wf:urbanDemo_strategy_populationSize_value .
+
+wf:urbanDemo_strategy_populationSize_value a qudt:QuantityValue ;
+    rdfs:label "population size = 40"@en ;
+    wf:forSymbol wf:urbanDemo_strategy_populationSize ;
+    wf:numericValue 40.0 ; wf:hasUnit wf:UNITLESS .
+
+## ---------------------------------------------------------------------------
+## The two target forms the demo leaves out
+##
+## A parameter set on every subsystem of a kind within a scope — the refill
+## band of every storage vessel in today's house — and a switch on one element
+## rather than a choice among layouts.
+## ---------------------------------------------------------------------------
+
+wf:targetForms_design a wf:StudyDesign ;
+    rdfs:label "Target forms design"@en ;
+    wf:baseConfiguration wf:urbanDemo_base ;
+    wf:hasDesignVariable wf:targetForms_band, wf:targetForms_pipe ;
+    wf:hasSuperstructureElement wf:urbanDemo_linkPipe .
+
+wf:targetForms_band a wf:ContinuousDesignVariable ;
+    rdfs:label "Refill band of every vessel in today's house"@en ;
+    wf:hasTarget wf:targetForms_band_target ;
+    wf:lowerBound wf:targetForms_band_low ;
+    wf:upperBound wf:targetForms_band_high .
+
+wf:targetForms_band_target a wf:ParameterTarget ;
+    rdfs:label "Refill band of the storage vessels of today's house"@en ;
+    wf:targetKind wf:StorageVessel ;
+    wf:targetScope wf:household ;
+    wf:targetSymbol wf:TANK_V_band .
+
+wf:targetForms_band_low a qudt:QuantityValue ;
+    rdfs:label "0.5 m3"@en ; wf:numericValue 0.5 ; wf:hasUnit wf:M3 .
+
+wf:targetForms_band_high a qudt:QuantityValue ;
+    rdfs:label "2 m3"@en ; wf:numericValue 2.0 ; wf:hasUnit wf:M3 .
+
+wf:targetForms_pipe a wf:CategoricalDesignVariable ;
+    rdfs:label "Whether the sharing pipe is built"@en ;
+    wf:hasTarget wf:targetForms_pipe_target ;
+    wf:hasOption wf:SwitchedOn, wf:SwitchedOff .
+
+wf:targetForms_pipe_target a wf:SwitchTarget ;
+    rdfs:label "The rainwater sharing pipe"@en ;
+    wf:targetSubsystem wf:urbanDemo_linkPipe .

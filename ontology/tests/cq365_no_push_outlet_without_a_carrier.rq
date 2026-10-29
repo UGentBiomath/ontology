@@ -1,0 +1,16 @@
+# cq: "Is there a design with a push outlet whose water no stream could carry to anything a candidate may contain?"
+# expect: ask false
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# Asked of the superstructure; the base half is the shape's. The demo's sharing
+# pipe pushes, and its stream reaches the neighbouring premise, which is base.
+ASK {
+  ?design wf:hasSuperstructureElement ?element .
+  ?element wf:hasOutletPort ?port .
+  ?port a wf:PushOutletPort .
+  FILTER NOT EXISTS {
+    ?stream wf:hasSourcePort ?port ; wf:hasTargetPort ?inlet .
+    ?inlet wf:isInletPortOf ?to .
+    FILTER (EXISTS { ?design wf:baseConfiguration/wf:configuredModel/wf:modelOf/wf:hasPart ?to }
+            || EXISTS { ?design wf:hasSuperstructureElement ?to })
+  }
+}

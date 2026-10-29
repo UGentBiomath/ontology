@@ -1,0 +1,13 @@
+# cq: "Which subsystems does a variable set on a kind within a scope reach?"
+# expect: rows == 4
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# The refill band of every storage vessel in today's house: the four vessels,
+# found by kind and parthood rather than listed on the variable.
+SELECT ?subsystem ?symbol WHERE {
+  wf:targetForms_band wf:hasTarget ?target .
+  ?target wf:targetKind ?kind ;
+          wf:targetScope ?scope ;
+          wf:targetSymbol ?symbol .
+  ?scope wf:hasPart ?subsystem .
+  ?subsystem a ?kind .
+}

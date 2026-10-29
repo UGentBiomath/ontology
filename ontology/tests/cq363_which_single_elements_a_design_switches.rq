@@ -1,0 +1,11 @@
+# cq: "Which single elements can a design switch on or off, and are they in its superstructure?"
+# expect: rows == 1
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+SELECT ?design ?element WHERE {
+  ?design wf:hasDesignVariable ?variable ;
+          wf:hasSuperstructureElement ?element .
+  ?variable wf:hasTarget ?target ;
+            wf:hasOption wf:SwitchedOn, wf:SwitchedOff .
+  ?target a wf:SwitchTarget ;
+          wf:targetSubsystem ?element .
+}

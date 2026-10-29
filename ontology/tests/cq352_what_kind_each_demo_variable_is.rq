@@ -1,0 +1,11 @@
+# cq: "Of what kind is each variable of the urban demo, and what may a choice pick?"
+# expect: rows == 6
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# Two numbers, one row each; two choices, one row per option — the two
+# neighbourhood models and the two sharing layouts.
+SELECT ?variable ?kind ?option WHERE {
+  wf:urbanDemo_design wf:hasDesignVariable ?variable .
+  ?variable a ?kind .
+  FILTER (?kind IN (wf:ContinuousDesignVariable, wf:IntegerDesignVariable, wf:CategoricalDesignVariable))
+  OPTIONAL { ?variable wf:hasOption ?option }
+}

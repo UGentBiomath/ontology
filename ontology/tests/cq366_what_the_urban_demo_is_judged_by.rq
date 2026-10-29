@@ -1,0 +1,10 @@
+# cq: "What does the urban demo minimise, what does it only report, and what does it bound?"
+# expect: rows == 6
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# Effluent quality, overflow COD load, mains water and spill count minimised;
+# self-reliance reported; the tank's cost held under a budget.
+SELECT ?index ?sense WHERE {
+  wf:urbanDemo_design wf:hasCriterion ?criterion .
+  ?criterion wf:criterionIndex ?index ;
+             wf:criterionSense ?sense .
+}

@@ -289,14 +289,14 @@ wf:IndexBinding
     a owl:Class ;
     rdfs:subClassOf obo:IAO_0000030 ;                      # information content entity
     rdfs:label "Index binding"@en ;
-    obo:IAO_0000115 "An index binding is an information content entity that states which variables of one model supply the symbols one performance index reads."@en .
+    obo:IAO_0000115 "An index binding is an information content entity that states which variables of one model supply the symbols one performance index or design index reads."@en .
 
 wf:bindsIndex
     a owl:ObjectProperty, owl:FunctionalProperty ;
     rdfs:domain wf:IndexBinding ;
-    rdfs:range wf:PerformanceIndex ;
+    rdfs:range [ a owl:Class ; owl:unionOf ( wf:PerformanceIndex wf:DesignIndex ) ] ;
     rdfs:label "binds index"@en ;
-    obo:IAO_0000115 "Binds index relates an index binding to the performance index whose symbols it supplies."@en .
+    obo:IAO_0000115 "Binds index relates an index binding to the performance index or design index whose symbols it supplies."@en .
 
 wf:bindsInModel
     a owl:ObjectProperty ;
@@ -334,9 +334,9 @@ wf:bindsSymbol
 wf:boundTo
     a owl:ObjectProperty, owl:FunctionalProperty ;
     rdfs:domain wf:SymbolBinding ;
-    rdfs:range [ a owl:Class ; owl:unionOf ( wf:ModelVariable qudt:QuantityValue wf:OperatingTarget ) ] ;
+    rdfs:range [ a owl:Class ; owl:unionOf ( wf:ModelVariable qudt:QuantityValue wf:OperatingTarget wf:DesignVariable ) ] ;
     rdfs:label "bound to"@en ;
-    obo:IAO_0000115 "Bound to relates a symbol binding to the model variable, the constant, or the operating target supplying the symbol's value."@en ;
+    obo:IAO_0000115 "Bound to relates a symbol binding to the model variable, the constant, the operating target or the design variable supplying the symbol's value."@en ;
     rdfs:comment "A constant where the plant has no variable to offer: a works that doses no external carbon still has an external carbon term in its operating cost, and what that term is worth there is zero."@en .
 
 ## Which occurrence of a variable, where the model it belongs to is generic in
@@ -353,7 +353,33 @@ wf:forIndex
     a owl:ObjectProperty, owl:FunctionalProperty ;
     rdfs:subPropertyOf wf:valueOf ;
     rdfs:domain qudt:QuantityValue ;
-    rdfs:range wf:PerformanceIndex ;
+    rdfs:range [ a owl:Class ; owl:unionOf ( wf:PerformanceIndex wf:DesignIndex ) ] ;
     rdfs:label "for index"@en ;
-    obo:IAO_0000115 "For index relates a value node to the performance index whose number it states."@en ;
+    obo:IAO_0000115 "For index relates a value node to the performance index or design index whose number it states."@en ;
     rdfs:comment "The occasion the number is of is reached the way every other result is, by prov:wasGeneratedBy. That pair is the whole address, so nothing groups a run's indices into a report."@en .
+
+## ---------------------------------------------------------------------------
+## 6. A number about a design, not about behaviour
+##
+## Some numbers a study judges a candidate by need no run: what it costs to
+## build, how much storage it adds up to. They are written in the same algebra
+## and bound the same way as a performance index, but there is no signal, no
+## window and no statistic, so the expression is the number. Because nothing is
+## simulated, a bound on one can be checked before a candidate is run at all.
+##
+## Their symbols are bound to design variables, to parameters of the models a
+## candidate is built from, or to constants such as a unit cost. A binding to a
+## design variable takes the value the candidate's design point gives it.
+## ---------------------------------------------------------------------------
+
+wf:DesignIndex
+    a owl:Class ;
+    rdfs:subClassOf obo:IAO_0000030 ;                      # information content entity
+    owl:disjointWith wf:PerformanceIndex ;
+    rdfs:label "Design index"@en ;
+    obo:IAO_0000115 "A design index is an information content entity that states one number about a candidate as an expression over the values its design gives, computed without simulating it."@en ;
+    rdfs:comment "Its expression is attached by wf:definedBy (core/expression.ttl), the property every computed quantity hangs its tree from; it has no integrand because nothing is integrated."@en .
+
+## Named here so that a symbol binding can be bound to one; core/study.ttl,
+## which imports this module, defines it.
+wf:DesignVariable a owl:Class .

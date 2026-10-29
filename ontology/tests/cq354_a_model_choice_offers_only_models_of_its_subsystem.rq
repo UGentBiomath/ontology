@@ -1,0 +1,12 @@
+# cq: "Does any model choice variable offer an option that is not a model of the subsystem it targets?"
+# expect: ask false
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# A choice among models is a choice among ways of computing one thing; an
+# option about something else would be a different subsystem slipped in.
+ASK {
+  ?variable wf:hasTarget ?target ;
+            wf:hasOption ?option .
+  ?target a wf:ModelChoiceTarget ;
+          wf:targetSubsystem ?subsystem .
+  FILTER NOT EXISTS { ?option a wf:MathematicalModel ; wf:modelOf ?subsystem }
+}

@@ -432,22 +432,14 @@ wf:urbanDemo_reportSelfReliance a wf:StudyCriterion ;
 
 ## The budget: a design index, so it is checked before anything runs. The tank
 ## volume comes from the design variable and the unit cost is a constant of
-## the binding. The units have no currency yet, so the two below stand in.
-
-wf:urbanDemo_EUR a qudt:Unit ;
-    rdfs:label "Euro (stand-in)"@en ;
-    qudt:hasDimensionVector qkdv:A0E0L0I0M0H0T0D1 .
-
-wf:urbanDemo_EUR-PER-M3 a qudt:Unit ;
-    rdfs:label "Euro per cubic metre (stand-in)"@en ;
-    qudt:hasDimensionVector qkdv:A0E0L-3I0M0H0T0D0 .
+## the binding.
 
 wf:urbanDemo_cost a wf:DesignIndex ;
     rdfs:label "Rainwater tank cost"@en ;
     obo:IAO_0000115 "Rainwater tank cost is the design index whose value is what a candidate's rainwater tank costs to build, as its volume times a unit cost."@en ;
     wf:declaresSymbol wf:urbanDemo_cost_V, wf:urbanDemo_cost_c ;
     wf:definedBy wf:urbanDemo_cost_expression ;
-    wf:hasUnit wf:urbanDemo_EUR .
+    wf:hasUnit unit:CCY_EUR .
 
 wf:urbanDemo_cost_V a wf:SymbolDeclaration ;
     rdfs:label "V"@en ;
@@ -456,7 +448,7 @@ wf:urbanDemo_cost_V a wf:SymbolDeclaration ;
 
 wf:urbanDemo_cost_c a wf:SymbolDeclaration ;
     rdfs:label "c"@en ;
-    wf:hasUnit wf:urbanDemo_EUR-PER-M3 ;
+    wf:hasUnit wf:EUR-PER-M3 ;
     obo:IAO_0000115 "c is the symbol declaration of the rainwater tank cost standing for the cost of a cubic metre of tank."@en .
 
 wf:urbanDemo_cost_expression a wf:Expression ;
@@ -480,7 +472,7 @@ wf:urbanDemo_cost_bindC a wf:SymbolBinding ;
 
 wf:urbanDemo_unitCost a qudt:QuantityValue ;
     rdfs:label "250 EUR/m3"@en ;
-    wf:numericValue 250.0 ; wf:hasUnit wf:urbanDemo_EUR-PER-M3 .
+    wf:numericValue 250.0 ; wf:hasUnit wf:EUR-PER-M3 .
 
 wf:urbanDemo_withinBudget a wf:StudyCriterion ;
     rdfs:label "Keep the rainwater tank within budget"@en ;
@@ -490,7 +482,7 @@ wf:urbanDemo_withinBudget a wf:StudyCriterion ;
 
 wf:urbanDemo_budget a qudt:QuantityValue ;
     rdfs:label "8000 EUR"@en ;
-    wf:numericValue 8000.0 ; wf:hasUnit wf:urbanDemo_EUR .
+    wf:numericValue 8000.0 ; wf:hasUnit unit:CCY_EUR .
 
 ## The strategy. Search strategies and their settings belong to the strategy
 ## owner; this one stands in for one, declaring a single setting so the design

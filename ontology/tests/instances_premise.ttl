@@ -75,3 +75,27 @@ wf:prem_shower_model a wf:MathematicalModel ; rdfs:label "Shower drainage model"
     wf:conformsTo wf:FixedCompositionSource .
 
 wf:prem_shower wf:isModeledBy wf:prem_shower_model .
+
+## ---------------------------------------------------------------------------
+## Two premises and the households in them
+##
+## A flat on mains and sewer, said only on its two axes: that it is a
+## conventional premise is the reasoner's to conclude. And a premise derived
+## from the house in examples/household.ttl, with three people where the
+## exemplar has four.
+## ---------------------------------------------------------------------------
+
+wf:prem_flat a wf:SupplyDependentPremise, wf:WastewaterDependentPremise ;
+    rdfs:label "Flat on mains and sewer"@en .
+
+wf:prem_flatHousehold a wf:Household ; rdfs:label "Household of the flat"@en ;
+    wf:occupies wf:prem_flat ;
+    wf:occupants 2.0 .
+
+wf:prem_derived a wf:Premise, wf:HypotheticalSystem ;
+    rdfs:label "Premise derived from the reuse house"@en ;
+    wf:derivedFrom wf:hh_premise .
+
+wf:prem_derivedHousehold a wf:Household ; rdfs:label "Household of the derived premise"@en ;
+    wf:occupies wf:prem_derived ;
+    wf:occupants 3.0 .

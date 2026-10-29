@@ -1,0 +1,57 @@
+@prefix sh:   <http://www.w3.org/ns/shacl#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#> .
+
+## What a household and a derived premise must say. SHACL and not OWL: a
+## household with no premise, or one with no count of people, is something the
+## open world would shrug at, and a run would read as a house nobody lives in.
+
+## ---------------------------------------------------------------------------
+## 1. A household lives somewhere and is some number of people. The number is
+##    what scales its demand and its load, so zero or a missing one is a house
+##    that draws nothing and is not said to be empty.
+## ---------------------------------------------------------------------------
+
+wf:HouseholdShape
+    a sh:NodeShape ;
+    sh:targetClass wf:Household ;
+    rdfs:label "Household shape"@en ;
+    sh:property [
+        sh:path wf:occupies ;
+        sh:minCount 1 ; sh:maxCount 1 ;
+        sh:class wf:Premise ;
+        sh:message "A household occupies exactly one premise." ;
+    ] ;
+    sh:property [
+        sh:path wf:occupants ;
+        sh:minCount 1 ; sh:maxCount 1 ;
+        sh:minExclusive 0 ;
+        sh:message "A household states how many people it is, and that number is above zero." ;
+    ] .
+
+## ---------------------------------------------------------------------------
+## 2. A derived premise copies an exemplar, and an exemplar is authored. A
+##    premise derived from one that is itself derived would hide which layout
+##    it copies behind a second, hypothetical one; and a derived premise is
+##    one nobody built, so it says so.
+## ---------------------------------------------------------------------------
+
+wf:DerivedPremiseShape
+    a sh:NodeShape ;
+    sh:targetSubjectsOf wf:derivedFrom ;
+    rdfs:label "Derived premise shape"@en ;
+    sh:class wf:HypotheticalSystem ;
+    sh:message "Premise {$this} is derived from an exemplar, so it is a hypothetical system." ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "Premise {$this} is derived from {?exemplar}, which is itself derived: an exemplar is authored." ;
+        sh:prefixes wf: ;
+        sh:select """
+            SELECT $this ?exemplar WHERE {
+              $this wf:derivedFrom ?exemplar .
+              ?exemplar wf:derivedFrom ?other .
+            }
+        """ ;
+    ] .

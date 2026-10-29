@@ -42,8 +42,10 @@
 ## 1. The plant
 ## ---------------------------------------------------------------------------
 
-wf:household a wf:System ;
-    rdfs:label "Household water-reuse system"@en ;
+wf:hh_premise a wf:Premise, wf:SupplySemiAutonomousPremise, wf:WastewaterAutonomousPremise ;
+    rdfs:label "Water-reuse premise"@en ;
+    wf:hasRoofArea wf:hh_roofArea ;
+    wf:hasRunoffCoefficient wf:hh_runoffCoefficient ;
     wf:hasPart wf:hh_bsink,
                wf:hh_bsinkJ,
                wf:hh_bwt,
@@ -95,6 +97,27 @@ wf:household a wf:System ;
                wf:hh_washer,
                wf:hh_washerJ ;
     wf:isModeledBy wf:hh_model .
+
+wf:hh_household a wf:Household ;
+    rdfs:label "Household of the water-reuse premise"@en ;
+    wf:occupies wf:hh_premise ;
+    wf:occupants 4.0 .
+
+wf:hh_roofArea a obo:BFO_0000019 ;
+    rdfs:label "Roof area of the water-reuse premise"@en ;
+    wf:hasQuantityKind quantitykind:Area ;
+    qudt:quantityValue wf:hh_roofArea_val .
+wf:hh_roofArea_val a qudt:QuantityValue ;
+    rdfs:label "20.0 M2"@en ;
+    wf:numericValue 20.0 ; wf:hasUnit unit:M2 .
+
+wf:hh_runoffCoefficient a obo:BFO_0000019 ;
+    rdfs:label "Runoff coefficient of the water-reuse premise"@en ;
+    wf:hasQuantityKind quantitykind:DimensionlessRatio ;
+    qudt:quantityValue wf:hh_runoffCoefficient_val .
+wf:hh_runoffCoefficient_val a qudt:QuantityValue ;
+    rdfs:label "0.81 UNITLESS"@en ;
+    wf:numericValue 0.81 ; wf:hasUnit wf:UNITLESS .
 
 ## The four vessels. Each has a floor it cannot be drawn below and a weir it
 ## spills through; the rainwater vessel's inlet is fed by a mixer that joins

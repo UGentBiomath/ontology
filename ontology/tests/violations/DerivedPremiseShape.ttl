@@ -1,0 +1,18 @@
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#> .
+
+## Negative fixture for wf:DerivedPremiseShape.
+##
+## A premise derived from a premise that is itself derived. Which layout the
+## second copies is hidden behind the first, which nobody authored.
+
+wf:dpv_exemplar a wf:Premise ;
+    rdfs:label "Violation fixture exemplar"@en .
+
+wf:dpv_first a wf:Premise, wf:HypotheticalSystem ;
+    rdfs:label "Violation fixture first derived premise"@en ;
+    wf:derivedFrom wf:dpv_exemplar .
+
+wf:dpv_second a wf:Premise, wf:HypotheticalSystem ;
+    rdfs:label "Violation fixture second derived premise"@en ;
+    wf:derivedFrom wf:dpv_first .

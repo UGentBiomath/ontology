@@ -82,6 +82,7 @@ trap 'rm -rf "$TMP"' EXIT
              "$R/ontology/examples/rationing.ttl" \
              "$R/ontology/examples/level-switch.ttl" \
              "$R/ontology/examples/household.ttl" \
+             "$R/ontology/examples/conventional-premise.ttl" \
              "$R/ontology/examples/bsm1-plant.ttl" \
              "$R/ontology/examples/bsm1-benchmark.ttl" \
              "$R/ontology/examples/bsm1-initial-state.ttl" \
@@ -102,6 +103,7 @@ trap 'rm -rf "$TMP"' EXIT
              "$R/ontology/shapes/control-shapes.ttl" \
              "$R/ontology/shapes/process-shapes.ttl" \
              "$R/ontology/shapes/study-shapes.ttl" \
+             "$R/ontology/shapes/premise-shapes.ttl" \
   > "$TMP/1-audit.md"; } & p1=$!
 
 # Candidate flowsheets are loaded one world per invocation, never two at once:
@@ -135,6 +137,7 @@ trap 'rm -rf "$TMP"' EXIT
   "$R/ontology/examples/minimal-plant.ttl" \
   "$R/ontology/examples/level-switch.ttl" \
   "$R/ontology/examples/household.ttl" \
+  "$R/ontology/examples/conventional-premise.ttl" \
   "$R/ontology/examples/bsm1-plant.ttl" \
   "$R/ontology/examples/bsm1-benchmark.ttl" \
   "$R/ontology/domain/performance.ttl" \

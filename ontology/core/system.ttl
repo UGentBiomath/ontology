@@ -21,6 +21,9 @@ dc:title a owl:AnnotationProperty .
 dc:creator a owl:AnnotationProperty .
 skos:closeMatch a owl:AnnotationProperty .
 
+obo:IAO_0000115 a owl:AnnotationProperty ; rdfs:label "definition"@en ;
+    rdfs:isDefinedBy <http://purl.obolibrary.org/obo/iao.owl> .
+
 ## Native transitive parthood — BFO 2020 replaced the old generic part-of/
 ## has-part pair with time-indexed continuant parthood (obo:BFO_0000176/178),
 ## deliberately left non-transitive (parthood is only transitive at a fixed
@@ -94,6 +97,17 @@ wf:Subsystem
     ] ;
     rdfs:label "Subsystem"@en ;
     rdfs:comment "A system that is itself part of another system — an aggregate-level part."@en .
+
+## Real and proposed systems can share one graph: a study's superstructure holds
+## the tank that is there and the tank that might be (core/study.ttl). What tells
+## them apart is stated, because nothing else in the graph can show it.
+
+wf:HypotheticalSystem
+    a owl:Class ;
+    rdfs:subClassOf wf:System ;
+    rdfs:label "Hypothetical system"@en ;
+    obo:IAO_0000115 "A hypothetical system is a system described as a proposal under consideration rather than as one that has been built."@en ;
+    rdfs:comment "Described the way a built system is — ports, functions, models — so that a candidate containing it compiles like any other. The class says only that what is described does not stand in the world yet."@en .
 
 ## Object properties (this module's contribution: a system's relationship to
 ## the processes it runs, split into an operational vs a supporting role)

@@ -396,6 +396,21 @@ wf:OutletPort a owl:Class ; rdfs:subClassOf wf:Port ;
     rdfs:label "Outlet port"@en ;
     obo:IAO_0000115 "An outlet port is a port at which a stream leaves a system."@en .
 
+## Who sets the flow at an outlet. Roof runoff, wastewater and effluent leave
+## whether or not anything takes them, so their water must go somewhere; mains
+## and a tank's draw-off give only what is drawn, and may stand idle. Which of
+## the two an outlet is follows from its model where the model says; these two
+## classes are what an author states where it does not.
+
+wf:PushOutletPort a owl:Class ; rdfs:subClassOf wf:OutletPort ;
+    owl:disjointWith wf:PullOutletPort ;
+    rdfs:label "Push outlet port"@en ;
+    obo:IAO_0000115 "A push outlet port is an outlet port whose flow is set by the system it belongs to."@en .
+
+wf:PullOutletPort a owl:Class ; rdfs:subClassOf wf:OutletPort ;
+    rdfs:label "Pull outlet port"@en ;
+    obo:IAO_0000115 "A pull outlet port is an outlet port whose flow is set by whatever draws from it."@en .
+
 ## The system↔port properties are subproperties of wf:hasPart/wf:partOf AND, in the flow
 ## direction, of wf:conveysTo (core/system.ttl). That second membership is the
 ## whole trick: it seeds the transitive closure, so system → outlet → stream →

@@ -1,0 +1,13 @@
+# cq: "Which exemplar was each hypothetical premise derived from, read as provenance?"
+# expect: rows == 1
+PREFIX prov: <http://www.w3.org/ns/prov#>
+PREFIX wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# The premise states wf:derivedFrom; prov:wasDerivedFrom is concluded from it,
+# so a provenance reader that knows nothing of premises still finds the copy's
+# source. The exemplar itself was authored and derives from nothing.
+SELECT ?premise ?exemplar WHERE {
+  ?premise a wf:Premise, wf:HypotheticalSystem ;
+           prov:wasDerivedFrom ?exemplar .
+  ?exemplar a wf:Premise .
+  FILTER NOT EXISTS { ?exemplar prov:wasDerivedFrom ?earlier }
+}

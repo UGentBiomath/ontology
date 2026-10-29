@@ -2,6 +2,9 @@
 @prefix dc:   <http://purl.org/dc/terms/> .
 @prefix owl:  <http://www.w3.org/2002/07/owl#> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
 @prefix qudt: <http://qudt.org/schema/qudt/> .
 @prefix unit: <http://qudt.org/vocab/unit/> .
 @prefix wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#> .
@@ -10,10 +13,11 @@
 <https://ugentbiomath.github.io/WaterFRAME/ontology/domain/premise.ttl>
     a owl:Ontology ;
     owl:imports <https://ugentbiomath.github.io/WaterFRAME/ontology/domain/treatment.ttl> ,
-                <https://ugentbiomath.github.io/WaterFRAME/ontology/core/units.ttl> ;
+                <https://ugentbiomath.github.io/WaterFRAME/ontology/core/units.ttl> ,
+                <https://ugentbiomath.github.io/WaterFRAME/ontology/imports/prov-core.ttl> ;
     dc:title "waterFRAME: Premise module"@en ;
     dc:creator "Jean-David Therrien" ;
-    rdfs:comment """The water-using side of a building: the fixtures that draw water for a use and drain what they do not consume.
+    rdfs:comment """The water-using side of a building: the premise, the household living in it, and the fixtures that draw water for a use and drain what they do not consume.
 
 A fixture is a system and not a process unit. A process unit carries out one identifiable step of a treatment or conveyance train, and a kitchen sink carries out neither — it is where water is used. Both connect through the same ports and streams, which is why domain/treatment.ttl writes its port machinery about wf:System.
 
@@ -22,6 +26,7 @@ A fixture's kind is a class, because the kind fixes what the fixture drains and 
 dc:title a owl:AnnotationProperty .
 dc:creator a owl:AnnotationProperty .
 dc:source a owl:AnnotationProperty .
+skos:closeMatch a owl:AnnotationProperty .
 
 obo:IAO_0000115 a owl:AnnotationProperty ; rdfs:label "definition"@en ;
     rdfs:isDefinedBy <http://purl.obolibrary.org/obo/iao.owl> .
@@ -150,3 +155,132 @@ wf:SRC_Q_out a wf:DerivedSymbol ;
     obo:IAO_0000115 "Q_out is the derived symbol of the fixed-composition source family standing for the volumetric flow of the stream a device drains."@en ;
     wf:hasUnit unit:M3-PER-DAY ;
     wf:definedBy wf:SRC_Q_in .
+
+## ─────────────────────────────────────────────────────────────────────────
+## The premise and the household in it
+##
+## Two things, because the same premise with other people in it is another
+## case, and so are the same people in another premise. The premise is the
+## place: roof, vessels, treatment and fixtures. The household is the people,
+## and what they bring is how many they are.
+## ─────────────────────────────────────────────────────────────────────────
+
+wf:Premise
+    a owl:Class ;
+    rdfs:subClassOf wf:System ;
+    rdfs:label "Premise"@en ;
+    obo:IAO_0000115 "A premise is a system that is the place one household lives in: its roof, its vessels, its treatment and its fixtures."@en ;
+    skos:closeMatch obo:OMRSE_00000074 ,                   # housing unit
+                    <https://data.vlaanderen.be/ns/gebouw#Gebouweenheid> .
+
+wf:Household
+    a owl:Class ;
+    rdfs:subClassOf obo:BFO_0000027 ;                      # object aggregate
+    rdfs:label "Household"@en ;
+    obo:IAO_0000115 "A household is an object aggregate of the people who live in one premise and whose use of water drives its demand and its pollutant load."@en ;
+    skos:closeMatch obo:OMRSE_00000076 .                   # household
+
+[] a owl:AllDisjointClasses ; owl:members ( wf:Household wf:System ) .
+
+wf:occupies
+    a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:domain wf:Household ;
+    rdfs:range wf:Premise ;
+    rdfs:label "occupies"@en ;
+    obo:IAO_0000115 "Occupies relates a household to the premise it lives in."@en .
+
+## A real number and not a count: a drawn household is whole, but an archetype
+## stands for several and carries their mean.
+wf:occupants
+    a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:domain wf:Household ;
+    rdfs:range xsd:decimal ;
+    rdfs:label "occupants"@en ;
+    obo:IAO_0000115 "Occupants relates a household to how many people it is, in person-equivalents."@en .
+
+## What the roof gives is rain times the area that catches it times the share
+## that reaches the gutter, so both are qualities of the premise.
+wf:hasRoofArea
+    a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:subPropertyOf obo:BFO_0000196 ;                   # bearer of
+    rdfs:domain wf:Premise ;
+    rdfs:range obo:BFO_0000019 ;                           # quality
+    rdfs:label "has roof area"@en ;
+    obo:IAO_0000115 "Has roof area relates a premise to the quality that is the plan area of the roof that catches its rain."@en .
+
+wf:hasRunoffCoefficient
+    a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:subPropertyOf obo:BFO_0000196 ;                   # bearer of
+    rdfs:domain wf:Premise ;
+    rdfs:range obo:BFO_0000019 ;                           # quality
+    rdfs:label "has runoff coefficient"@en ;
+    obo:IAO_0000115 "Has runoff coefficient relates a premise to the quality that is the share of the rain falling on its roof that reaches its gutters."@en .
+
+## ─────────────────────────────────────────────────────────────────────────
+## Autonomy
+##
+## Two axes: where a premise's water comes from, and where its wastewater
+## goes. A supply from outside the premise — mains or a delivery tanker alike —
+## is a connection; infiltrating on site is not. How much a premise met on site
+## over a run is a result (self-reliance), never one of these.
+## ─────────────────────────────────────────────────────────────────────────
+
+wf:SupplyAutonomousPremise a owl:Class ; rdfs:subClassOf wf:Premise ;
+    rdfs:label "Supply-autonomous premise"@en ;
+    obo:IAO_0000115 "A supply-autonomous premise is a premise whose water comes from its own sources only."@en .
+
+wf:SupplySemiAutonomousPremise a owl:Class ; rdfs:subClassOf wf:Premise ;
+    rdfs:label "Supply-semi-autonomous premise"@en ;
+    obo:IAO_0000115 "A supply-semi-autonomous premise is a premise whose water comes from its own sources, with a supply from outside the premise as fallback."@en .
+
+wf:SupplyDependentPremise a owl:Class ; rdfs:subClassOf wf:Premise ;
+    rdfs:label "Supply-dependent premise"@en ;
+    obo:IAO_0000115 "A supply-dependent premise is a premise whose water comes from outside the premise only."@en .
+
+[] a owl:AllDisjointClasses ; owl:members
+   ( wf:SupplyAutonomousPremise wf:SupplySemiAutonomousPremise wf:SupplyDependentPremise ) .
+
+wf:WastewaterAutonomousPremise a owl:Class ; rdfs:subClassOf wf:Premise ;
+    rdfs:label "Wastewater-autonomous premise"@en ;
+    obo:IAO_0000115 "A wastewater-autonomous premise is a premise whose domestic wastewater is treated, reused or infiltrated on site."@en .
+
+wf:WastewaterSemiAutonomousPremise a owl:Class ; rdfs:subClassOf wf:Premise ;
+    rdfs:label "Wastewater-semi-autonomous premise"@en ;
+    obo:IAO_0000115 "A wastewater-semi-autonomous premise is a premise whose domestic wastewater stays on site, with the sewer as fallback."@en .
+
+wf:WastewaterDependentPremise a owl:Class ; rdfs:subClassOf wf:Premise ;
+    rdfs:label "Wastewater-dependent premise"@en ;
+    obo:IAO_0000115 "A wastewater-dependent premise is a premise whose domestic wastewater goes to the sewer only."@en .
+
+[] a owl:AllDisjointClasses ; owl:members
+   ( wf:WastewaterAutonomousPremise wf:WastewaterSemiAutonomousPremise wf:WastewaterDependentPremise ) .
+
+wf:ConventionalPremise
+    a owl:Class ;
+    owl:equivalentClass [ a owl:Class ; owl:intersectionOf
+        ( wf:SupplyDependentPremise wf:WastewaterDependentPremise ) ] ;
+    rdfs:label "Conventional premise"@en ;
+    obo:IAO_0000115 "A conventional premise is a premise dependent on both axes: mains in, sewer out, nothing of its own."@en .
+
+## ─────────────────────────────────────────────────────────────────────────
+## Exemplars and the premises derived from them
+##
+## An exemplar is an authored premise like any other; what makes it one is that
+## others are derived from it. A derived premise copies its layout and
+## equipment and differs only in what a population draws. It is stated so a run
+## can simulate it, not because anyone built it, so it is hypothetical.
+## ─────────────────────────────────────────────────────────────────────────
+
+wf:HypotheticalSystem
+    a owl:Class ;
+    rdfs:subClassOf wf:System ;
+    rdfs:label "Hypothetical system"@en ;
+    obo:IAO_0000115 "A hypothetical system is a system stated so that a run can simulate it, with no claim that it was built."@en .
+
+wf:derivedFrom
+    a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:subPropertyOf prov:wasDerivedFrom ;
+    rdfs:domain wf:Premise ;
+    rdfs:range wf:Premise ;
+    rdfs:label "derived from"@en ;
+    obo:IAO_0000115 "Derived from relates a premise to the exemplar whose layout and equipment it copies."@en .

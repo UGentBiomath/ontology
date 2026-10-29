@@ -1,0 +1,13 @@
+# cq: "Which premise does each household live in, and how many people is it?"
+# expect: rows == 4
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# The two exemplars' households (examples/household.ttl and
+# examples/conventional-premise.ttl, four people each) and the two in
+# tests/instances_premise.ttl. People and place are two individuals, joined by
+# one relation, so the same premise can be given other people.
+SELECT ?household ?premise ?occupants WHERE {
+  ?household a wf:Household ;
+             wf:occupies ?premise ;
+             wf:occupants ?occupants .
+  ?premise a wf:Premise .
+}

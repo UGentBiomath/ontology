@@ -131,7 +131,7 @@ wf:termWeight
 ## ---------------------------------------------------------------------------
 ## 2. The statistic
 ##
-## Eight, enumerated. Each says what it does to its integrand's unit, as a power
+## Nine, enumerated. Each says what it does to its integrand's unit, as a power
 ## of that unit and a power of time, which is what lets a dimensional check
 ## carry through the aggregation instead of stopping at the tree.
 ##
@@ -205,9 +205,30 @@ wf:Percentile95 a wf:AggregationStatistic ;
     wf:statisticValueExponent 1 ; wf:statisticTimeExponent 0 ;
     obo:IAO_0000115 "95th percentile is the aggregation statistic returning the value a signal stays below at ninety-five per cent of the samples of an interval."@en .
 
+## A count of events, where an event is a stretch over which a signal is not
+## zero. Two stretches closer than the index's wf:eventSeparation are one event,
+## which is how spill frequencies are reported: a spill that stops for twenty
+## minutes and starts again is one spill (Saagi et al. 2016). The count is a bare
+## number whatever the signal's unit, so its value exponent is zero. Unlike an
+## accumulated wf:UpwardRate, a window that opens on a raised signal counts the
+## event it opens on.
+wf:EventCount a wf:AggregationStatistic ;
+    rdfs:label "event count"@en ;
+    wf:statisticValueExponent 0 ; wf:statisticTimeExponent 0 ;
+    obo:IAO_0000115 "Event count is the aggregation statistic returning the number of stretches of an interval over which a signal is not zero, counting as one any two stretches separated by less than the index's event separation."@en .
+
+wf:eventSeparation
+    a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:domain wf:PerformanceIndex ;
+    rdfs:range qudt:QuantityValue ;
+    rdfs:label "event separation"@en ;
+    obo:IAO_0000115 "Event separation relates a performance index to the shortest gap between two stretches of its signal that keeps them separate events."@en ;
+    rdfs:comment "Read only by wf:EventCount. Absent means no gap joins two stretches."@en .
+
 [] a owl:AllDifferent ; owl:distinctMembers
    ( wf:TimeAverage wf:WeightedTimeAverage wf:TimeIntegral wf:WindowMaximum
-     wf:WindowRange wf:StandardDeviation wf:Variance wf:Percentile95 ) .
+     wf:WindowRange wf:StandardDeviation wf:Variance wf:Percentile95
+     wf:EventCount ) .
 
 ## An aggregation is over a sampled series read under a stated rule, never over
 ## a continuous trajectory: what a signal is worth between two samples decides

@@ -1,0 +1,135 @@
+@prefix obo:  <http://purl.obolibrary.org/obo/> .
+@prefix dc:   <http://purl.org/dc/terms/> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix qudt: <http://qudt.org/schema/qudt/> .
+@prefix unit: <http://qudt.org/vocab/unit/> .
+@prefix wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#> .
+
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology/models/surface-runoff.ttl>
+    a owl:Ontology ;
+    owl:imports <https://ugentbiomath.github.io/WaterFRAME/ontology/domain/place.ttl> ,
+                <https://ugentbiomath.github.io/WaterFRAME/ontology/core/expression.ttl> ,
+                <https://ugentbiomath.github.io/WaterFRAME/ontology/core/units.ttl> ;
+    dc:title "waterFRAME: Surface runoff"@en ;
+    dc:creator "Jean-David Therrien" ;
+    rdfs:comment """The rational method on one surface, and what its runoff carries by kind of surface.
+
+What leaves a surface is the rain on it times its plan area times its runoff coefficient, at once: no storage, no lag, no wash-off. What the runoff carries is an event-mean concentration fixed by the kind of surface, published here as a family default set per kind and overridden like any other default."""@en .
+
+dc:title a owl:AnnotationProperty .
+dc:creator a owl:AnnotationProperty .
+dc:source a owl:AnnotationProperty .
+
+obo:IAO_0000115 a owl:AnnotationProperty ; rdfs:label "definition"@en ;
+    rdfs:isDefinedBy <http://purl.obolibrary.org/obo/iao.owl> .
+
+## ---------------------------------------------------------------------------
+## The family
+## ---------------------------------------------------------------------------
+
+wf:SurfaceRunoff a wf:ModelFamily ;
+    rdfs:label "Surface runoff"@en ;
+    obo:IAO_0000115 "Surface runoff is the model family that sends on, as it falls, the share of the rain on a surface that its runoff coefficient gives, carrying a concentration of each constituent fixed for the surface."@en .
+
+wf:SurfaceRunoff wf:declaresSymbol
+    wf:RUN_i, wf:RUN_A, wf:RUN_phi, wf:RUN_C_out, wf:RUN_Q_out .
+
+## Supplied by a rain forcing over a place the surface is located in, found by
+## its kind and converted from the series' own unit.
+wf:RUN_i a wf:ParameterSymbol ;
+    rdfs:label "i"@en ;
+    obo:IAO_0000115 "i is the parameter symbol of the surface runoff family standing for the intensity of the rain falling on a surface."@en ;
+    wf:hasUnit wf:M-PER-DAY ;
+    wf:receivesWeather wf:RainIntensity .
+
+wf:RUN_A a wf:ParameterSymbol ;
+    rdfs:label "A"@en ;
+    obo:IAO_0000115 "A is the parameter symbol of the surface runoff family standing for the plan area of a surface."@en ;
+    wf:hasUnit unit:M2 .
+
+wf:RUN_phi a wf:ParameterSymbol ;
+    rdfs:label "phi"@en ;
+    obo:IAO_0000115 "phi is the parameter symbol of the surface runoff family standing for the share of the rain on a surface that reaches its outlet."@en ;
+    wf:hasUnit wf:UNITLESS .
+
+wf:RUN_C_out a wf:ParameterSymbol ;
+    rdfs:label "C_out"@en ;
+    obo:IAO_0000115 "C_out is the parameter symbol of the surface runoff family standing for the event-mean concentration of the transported component in the runoff a surface sends on."@en ;
+    wf:hasUnit unit:GM-PER-M3 .
+
+wf:RUN_Q_out a wf:DerivedSymbol ;
+    rdfs:label "Q_out"@en ;
+    obo:IAO_0000115 "Q_out is the derived symbol of the surface runoff family standing for the volumetric flow of the runoff a surface sends on."@en ;
+    wf:hasUnit unit:M3-PER-DAY ;
+    wf:definedBy wf:run_rational .
+
+## Q_out = i A phi
+wf:run_rational a wf:Expression ;
+    rdfs:label "i A phi"@en ;
+    wf:hasOperator wf:Multiplication ;
+    wf:operand wf:RUN_i, wf:RUN_A, wf:RUN_phi .
+
+## ---------------------------------------------------------------------------
+## Event-mean concentrations by kind of surface
+##
+## Planning values, not yet traced to a named study: the roof set is the
+## composition the household example has carried since it was first written,
+## and the paved set is the median urban-site event-mean concentration usually
+## quoted from the US EPA Nationwide Urban Runoff Program (1983), total
+## nitrogen taken as TKN plus nitrate. Both await a traced source.
+## ---------------------------------------------------------------------------
+
+wf:Roof rdfs:subClassOf
+    [ a owl:Restriction ; owl:onProperty wf:drawsDefaultsFrom ;
+      owl:hasValue wf:roof_runoff_defaults ] .
+wf:PavedSurface rdfs:subClassOf
+    [ a owl:Restriction ; owl:onProperty wf:drawsDefaultsFrom ;
+      owl:hasValue wf:paved_runoff_defaults ] .
+
+wf:roof_runoff_defaults a wf:FamilyDefaultSet ;
+    rdfs:label "Roof runoff"@en ;
+    wf:parameterSetFor wf:SurfaceRunoff ;
+    dc:source "Planning values carried by examples/household.ttl since it was first written; no traced study yet." ;
+    wf:hasParameterValue wf:roof_cod, wf:roof_tn, wf:roof_tp, wf:roof_tss .
+
+wf:roof_cod a qudt:QuantityValue ;
+    rdfs:label "C_out(organic COD) = 20 g/m3"@en ;
+    wf:forSymbol wf:RUN_C_out ; wf:forConservative wf:OrganicCOD ;
+    wf:numericValue 20.0 ; wf:hasUnit unit:GM-PER-M3 .
+wf:roof_tn a qudt:QuantityValue ;
+    rdfs:label "C_out(total nitrogen) = 1.5 g/m3"@en ;
+    wf:forSymbol wf:RUN_C_out ; wf:forConservative wf:TotalNitrogen ;
+    wf:numericValue 1.5 ; wf:hasUnit unit:GM-PER-M3 .
+wf:roof_tp a qudt:QuantityValue ;
+    rdfs:label "C_out(total phosphorus) = 0.15 g/m3"@en ;
+    wf:forSymbol wf:RUN_C_out ; wf:forConservative wf:TotalPhosphorus ;
+    wf:numericValue 0.15 ; wf:hasUnit unit:GM-PER-M3 .
+wf:roof_tss a qudt:QuantityValue ;
+    rdfs:label "C_out(TSS) = 25 g/m3"@en ;
+    wf:forSymbol wf:RUN_C_out ; wf:forConservative wf:TSS ;
+    wf:numericValue 25.0 ; wf:hasUnit unit:GM-PER-M3 .
+
+wf:paved_runoff_defaults a wf:FamilyDefaultSet ;
+    rdfs:label "Paved surface runoff"@en ;
+    wf:parameterSetFor wf:SurfaceRunoff ;
+    dc:source "US EPA, Results of the Nationwide Urban Runoff Program, Final Report, 1983 (NTIS PB84-185552); median urban-site event-mean concentrations." ;
+    wf:hasParameterValue wf:paved_cod, wf:paved_tn, wf:paved_tp, wf:paved_tss .
+
+wf:paved_cod a qudt:QuantityValue ;
+    rdfs:label "C_out(organic COD) = 65 g/m3"@en ;
+    wf:forSymbol wf:RUN_C_out ; wf:forConservative wf:OrganicCOD ;
+    wf:numericValue 65.0 ; wf:hasUnit unit:GM-PER-M3 .
+wf:paved_tn a qudt:QuantityValue ;
+    rdfs:label "C_out(total nitrogen) = 2.18 g/m3"@en ;
+    wf:forSymbol wf:RUN_C_out ; wf:forConservative wf:TotalNitrogen ;
+    wf:numericValue 2.18 ; wf:hasUnit unit:GM-PER-M3 .
+wf:paved_tp a qudt:QuantityValue ;
+    rdfs:label "C_out(total phosphorus) = 0.33 g/m3"@en ;
+    wf:forSymbol wf:RUN_C_out ; wf:forConservative wf:TotalPhosphorus ;
+    wf:numericValue 0.33 ; wf:hasUnit unit:GM-PER-M3 .
+wf:paved_tss a qudt:QuantityValue ;
+    rdfs:label "C_out(TSS) = 100 g/m3"@en ;
+    wf:forSymbol wf:RUN_C_out ; wf:forConservative wf:TSS ;
+    wf:numericValue 100.0 ; wf:hasUnit unit:GM-PER-M3 .

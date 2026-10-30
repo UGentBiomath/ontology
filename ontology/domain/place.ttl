@@ -1,0 +1,172 @@
+@prefix obo:  <http://purl.obolibrary.org/obo/> .
+@prefix dc:   <http://purl.org/dc/terms/> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix sosa: <http://www.w3.org/ns/sosa/> .
+@prefix wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#> .
+
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology/domain/place.ttl>
+    a owl:Ontology ;
+    owl:imports <https://ugentbiomath.github.io/WaterFRAME/ontology/domain/treatment.ttl> ,
+                <https://ugentbiomath.github.io/WaterFRAME/ontology/core/time.ttl> ;
+    dc:title "waterFRAME: Place module"@en ;
+    dc:creator "Jean-David Therrien" ;
+    rdfs:comment """Where things are, without coordinates: places, the surfaces rain falls on, and the weather a run states over a place.
+
+A place is a part of the world systems are located in. It is not a system: it conveys nothing and nothing models it. Places nest by wf:partOf, and a system is linked to a place by BFO located in (obo:BFO_0000171). Located in passes down parthood: a premise located in a neighbourhood has its roof there too, and a place inside another puts what it holds in both. The build walks both closures; no axiom here materialises them. A geometry is optional and nothing the build derives reads one (docs/adr/0004-geography-is-places-not-systems.md).
+
+The alignments to HY_Features, GeoSPARQL, CityGML and SWMM are SKOS annotations in bridges/places.ttl, which this module does not import."""@en .
+
+dc:title a owl:AnnotationProperty .
+dc:creator a owl:AnnotationProperty .
+
+obo:IAO_0000115 a owl:AnnotationProperty ; rdfs:label "definition"@en ;
+    rdfs:isDefinedBy <http://purl.obolibrary.org/obo/iao.owl> .
+
+## ─────────────────────────────────────────────────────────────────────────
+## Places
+## ─────────────────────────────────────────────────────────────────────────
+
+wf:Place
+    a owl:Class ;
+    rdfs:subClassOf obo:BFO_0000029 ;                      # site
+    rdfs:label "Place"@en ;
+    obo:IAO_0000115 "A place is a site that systems are located in, named without coordinates."@en ;
+    rdfs:comment "A city, a district, a neighbourhood. Places overlap freely: one premise may sit in a neighbourhood, a city and two nested catchments at once."@en .
+
+wf:Neighbourhood
+    a owl:Class ;
+    rdfs:subClassOf wf:Place ;
+    rdfs:label "Neighbourhood"@en ;
+    obo:IAO_0000115 "A neighbourhood is a place where premises sit, small enough to share one weather forcing."@en .
+
+## A catchment is identified by where its water leaves. What it contains is
+## either what conveys to that outlet (wf:conveysTo, core/system.ttl) or what
+## the modeller locates in it; named contents count, and a named element that
+## does not convey to the outlet is reported, not dropped. A catchment whose
+## outlet conveys to another's outlet is part of that one: derived, never
+## stated, so there is no subcatchment class.
+wf:Catchment
+    a owl:Class ;
+    rdfs:subClassOf wf:Place ;
+    rdfs:label "Catchment"@en ;
+    obo:IAO_0000115 "A catchment is a place whose water leaves through one outlet."@en .
+
+wf:hasOutlet
+    a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:domain wf:Catchment ;
+    rdfs:range obo:BFO_0000040 ;                           # material entity
+    rdfs:label "has outlet"@en ;
+    obo:IAO_0000115 "Has outlet relates a catchment to the element its water leaves through: a sewer node, an overflow structure, a plant inlet."@en .
+
+## ─────────────────────────────────────────────────────────────────────────
+## Surfaces
+##
+## The area belongs to the surface, and a model's area parameter only stands
+## for it (wf:representsQuantity, core/model.ttl), as a tank's working volume
+## does. Pervious surfaces and infiltration are not here.
+## ─────────────────────────────────────────────────────────────────────────
+
+wf:Surface
+    a owl:Class ;
+    rdfs:subClassOf wf:Subsystem ;
+    rdfs:label "Surface"@en ;
+    obo:IAO_0000115 "A surface is a subsystem that rain falls on, with a plan area and a runoff coefficient, draining to exactly one outlet."@en ;
+    rdfs:comment "Not a subcatchment, which lumps several surfaces."@en .
+
+wf:Roof
+    a owl:Class ;
+    rdfs:subClassOf wf:Surface ;
+    rdfs:label "Roof"@en ;
+    obo:IAO_0000115 "A roof is a surface that is part of a premise and covers it."@en .
+
+wf:PavedSurface
+    a owl:Class ;
+    rdfs:subClassOf wf:Surface ;
+    rdfs:label "Paved surface"@en ;
+    obo:IAO_0000115 "A paved surface is a surface sealed by a pavement: a street, a yard, a car park."@en .
+
+[] a owl:AllDisjointClasses ; owl:members ( wf:Roof wf:PavedSurface ) .
+
+wf:hasPlanArea
+    a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:subPropertyOf obo:BFO_0000196 ;                   # bearer of
+    rdfs:domain wf:Surface ;
+    rdfs:range obo:BFO_0000019 ;                           # quality
+    rdfs:label "has plan area"@en ;
+    obo:IAO_0000115 "Has plan area relates a surface to the quality that is its area projected on the horizontal, the area rain falls on."@en .
+
+wf:hasRunoffCoefficient
+    a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:subPropertyOf obo:BFO_0000196 ;                   # bearer of
+    rdfs:domain wf:Surface ;
+    rdfs:range obo:BFO_0000019 ;                           # quality
+    rdfs:label "has runoff coefficient"@en ;
+    obo:IAO_0000115 "Has runoff coefficient relates a surface to the quality that is the share of the rain falling on it that reaches its outlet."@en .
+
+## ─────────────────────────────────────────────────────────────────────────
+## Weather forcing
+##
+## An observed weather series stated, for one run, over a place. Every model
+## variable that receives a kind of weather, on a system located there, takes
+## it, unless a forcing of the same kind over a smaller place covers that
+## system. Two different forcings of one kind reaching one system through
+## places neither of which contains the other is a build error; one forcing
+## reached by two routes is not. Where a series was measured is provenance: a
+## gauge is a sosa:Sample that sosa:isSampleOf the place, and a synthetic
+## series has none.
+## ─────────────────────────────────────────────────────────────────────────
+
+## SOSA 2023 term, absent from the vendored 2017 SOSA. Declared here so the
+## closure stays in profile; its meaning is SOSA's.
+sosa:hasUltimateFeatureOfInterest
+    a owl:ObjectProperty ;
+    rdfs:isDefinedBy sosa: ;
+    rdfs:label "has ultimate feature of interest"@en .
+
+wf:WeatherKind
+    a owl:Class ;
+    rdfs:subClassOf sosa:ObservableProperty ;
+    rdfs:label "Weather kind"@en ;
+    obo:IAO_0000115 "A weather kind is an observable property of the weather over a place that a model may receive as a forcing."@en .
+
+wf:RainIntensity a wf:WeatherKind ;
+    rdfs:label "Rain intensity"@en ;
+    obo:IAO_0000115 "Rain intensity is the weather kind that is the depth of rain falling per unit time."@en .
+
+wf:CloudCover a wf:WeatherKind ;
+    rdfs:label "Cloud cover"@en ;
+    obo:IAO_0000115 "Cloud cover is the weather kind that is the fraction of the sky covered by cloud."@en .
+
+wf:GlobalRadiation a wf:WeatherKind ;
+    rdfs:label "Global radiation"@en ;
+    obo:IAO_0000115 "Global radiation is the weather kind that is the solar irradiance reaching a horizontal surface, direct and diffuse together."@en .
+
+wf:AirTemperature a wf:WeatherKind ;
+    rdfs:label "Air temperature"@en ;
+    obo:IAO_0000115 "Air temperature is the weather kind that is the temperature of the air near the ground."@en .
+
+wf:WeatherForcing
+    a owl:Class ;
+    rdfs:subClassOf wf:Forcing ;
+    rdfs:label "Weather forcing"@en ;
+    obo:IAO_0000115 "A weather forcing is a forcing that states one kind of weather over a place for a run."@en ;
+    rdfs:comment "It names its place with sosa:hasUltimateFeatureOfInterest and binds to no variable by name: the build finds the variables by kind."@en .
+
+wf:hasWeatherKind
+    a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:domain wf:WeatherForcing ;
+    rdfs:range wf:WeatherKind ;
+    rdfs:label "has weather kind"@en ;
+    obo:IAO_0000115 "Has weather kind relates a weather forcing to the kind of weather its series states."@en .
+
+## On the family's symbol, so every model of the family is reached and no
+## model variable names its forcing.
+wf:receivesWeather
+    a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:domain wf:SymbolDeclaration ;
+    rdfs:range wf:WeatherKind ;
+    rdfs:label "receives weather"@en ;
+    obo:IAO_0000115 "Receives weather relates a symbol declaration to the kind of weather a weather forcing supplies it with."@en .

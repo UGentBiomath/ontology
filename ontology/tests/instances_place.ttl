@@ -1,0 +1,116 @@
+@prefix obo:  <http://purl.obolibrary.org/obo/> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix qudt: <http://qudt.org/schema/qudt/> .
+@prefix unit: <http://qudt.org/vocab/unit/> .
+@prefix quantitykind: <http://qudt.org/vocab/quantitykind/> .
+@prefix sosa: <http://www.w3.org/ns/sosa/> .
+@prefix wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#> .
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology/tests/instances_place.ttl>
+    a owl:Ontology ;
+    rdfs:comment "Test instances for the place module: a city of two neighbourhoods, a premise with a roof in one and a street in the other, two rain forcings, and two catchments one inside the other."@en .
+
+## ---------------------------------------------------------------------------
+## Places: a city and two neighbourhoods in it
+## ---------------------------------------------------------------------------
+
+wf:pl_city a wf:Place ; rdfs:label "Test city"@en .
+wf:pl_north a wf:Neighbourhood ; rdfs:label "North neighbourhood"@en ;
+    wf:partOf wf:pl_city .
+wf:pl_south a wf:Neighbourhood ; rdfs:label "South neighbourhood"@en ;
+    wf:partOf wf:pl_city .
+
+## ---------------------------------------------------------------------------
+## Surfaces: a roof, part of a premise located in the north, and a street, part
+## of the drainage network and located in the south. The roof is located in
+## the north only through its premise.
+## ---------------------------------------------------------------------------
+
+wf:pl_premise a wf:Premise, wf:SupplyAutonomousPremise, wf:WastewaterAutonomousPremise ; rdfs:label "Test premise"@en ;
+    wf:hasPart wf:pl_roof ;
+    obo:BFO_0000171 wf:pl_north, wf:pl_inletCatchment .
+
+wf:pl_network a wf:System ; rdfs:label "Test drainage network"@en ;
+    wf:hasPart wf:pl_street, wf:pl_inlet, wf:pl_overflow .
+
+wf:pl_roof a wf:Roof ; rdfs:label "Test roof"@en ;
+    wf:hasPlanArea wf:pl_roofArea ;
+    wf:hasRunoffCoefficient wf:pl_roofRunoff ;
+    wf:hasOutletPort wf:pl_roof_out .
+wf:pl_roof_out a wf:OutletPort ; rdfs:label "Test roof downpipe"@en .
+
+wf:pl_street a wf:PavedSurface ; rdfs:label "Test street"@en ;
+    wf:hasPlanArea wf:pl_streetArea ;
+    wf:hasRunoffCoefficient wf:pl_streetRunoff ;
+    wf:hasOutletPort wf:pl_street_out ;
+    obo:BFO_0000171 wf:pl_south .
+wf:pl_street_out a wf:OutletPort ; rdfs:label "Test street gully"@en .
+
+wf:pl_roofArea a obo:BFO_0000019 ; rdfs:label "Plan area of the test roof"@en ;
+    wf:hasQuantityKind quantitykind:Area ;
+    wf:hasMagnitude [ a qudt:QuantityValue ; wf:numericValue 80.0 ; wf:hasUnit unit:M2 ] .
+wf:pl_roofRunoff a obo:BFO_0000019 ; rdfs:label "Runoff coefficient of the test roof"@en ;
+    wf:hasQuantityKind quantitykind:DimensionlessRatio ;
+    wf:hasMagnitude [ a qudt:QuantityValue ; wf:numericValue 0.9 ; wf:hasUnit wf:UNITLESS ] .
+wf:pl_streetArea a obo:BFO_0000019 ; rdfs:label "Plan area of the test street"@en ;
+    wf:hasQuantityKind quantitykind:Area ;
+    wf:hasMagnitude [ a qudt:QuantityValue ; wf:numericValue 400.0 ; wf:hasUnit unit:M2 ] .
+wf:pl_streetRunoff a obo:BFO_0000019 ; rdfs:label "Runoff coefficient of the test street"@en ;
+    wf:hasQuantityKind quantitykind:DimensionlessRatio ;
+    wf:hasMagnitude [ a qudt:QuantityValue ; wf:numericValue 0.85 ; wf:hasUnit wf:UNITLESS ] .
+
+## ---------------------------------------------------------------------------
+## Flow: both surfaces drain to a sewer inlet, which drains to an overflow.
+## ---------------------------------------------------------------------------
+
+wf:pl_inlet a wf:ProcessUnit ; rdfs:label "Test sewer inlet"@en ;
+    wf:hasInletPort wf:pl_inlet_in ;
+    wf:hasOutletPort wf:pl_inlet_out .
+wf:pl_inlet_in a wf:InletPort ; rdfs:label "Test sewer inlet entry"@en .
+wf:pl_inlet_out a wf:OutletPort ; rdfs:label "Test sewer inlet exit"@en .
+
+wf:pl_overflow a wf:ProcessUnit ; rdfs:label "Test overflow structure"@en ;
+    wf:hasInletPort wf:pl_overflow_in .
+wf:pl_overflow_in a wf:InletPort ; rdfs:label "Test overflow entry"@en .
+
+wf:pl_roofDrain a wf:Stream ; rdfs:label "Test roof to inlet"@en ;
+    wf:hasSourcePort wf:pl_roof_out ; wf:hasTargetPort wf:pl_inlet_in .
+wf:pl_streetDrain a wf:Stream ; rdfs:label "Test street to inlet"@en ;
+    wf:hasSourcePort wf:pl_street_out ; wf:hasTargetPort wf:pl_inlet_in .
+wf:pl_sewerLink a wf:Stream ; rdfs:label "Test inlet to overflow"@en ;
+    wf:hasSourcePort wf:pl_inlet_out ; wf:hasTargetPort wf:pl_overflow_in .
+
+## ---------------------------------------------------------------------------
+## Catchments: one per outlet. The premise is named in the inlet's; nothing is
+## named in the overflow's, whose contents are what conveys to it.
+## ---------------------------------------------------------------------------
+
+wf:pl_inletCatchment a wf:Catchment ; rdfs:label "Test inlet catchment"@en ;
+    wf:hasOutlet wf:pl_inlet .
+wf:pl_overflowCatchment a wf:Catchment ; rdfs:label "Test overflow catchment"@en ;
+    wf:hasOutlet wf:pl_overflow .
+
+## ---------------------------------------------------------------------------
+## Weather: rain over the city and rain over the north. The north's is the
+## nearer for the roof; the street, in the south, takes the city's.
+## ---------------------------------------------------------------------------
+
+wf:pl_cityRain a wf:WeatherForcing ; rdfs:label "Test city rain"@en ;
+    wf:hasWeatherKind wf:RainIntensity ;
+    sosa:hasUltimateFeatureOfInterest wf:pl_city ;
+    wf:hasInterpolationRule wf:ZeroOrderHold ;
+    wf:samplesLocation "file:///city-rain.csv"^^xsd:anyURI ;
+    wf:hasColumn wf:pl_cityRainColumn .
+wf:pl_cityRainColumn a wf:SeriesColumn ; rdfs:label "Test city rain column"@en ;
+    wf:columnHeader "i" ; wf:hasUnit unit:MilliM-PER-HR .
+
+wf:pl_northRain a wf:WeatherForcing ; rdfs:label "Test north rain"@en ;
+    wf:hasWeatherKind wf:RainIntensity ;
+    sosa:hasUltimateFeatureOfInterest wf:pl_north ;
+    wf:hasInterpolationRule wf:ZeroOrderHold ;
+    wf:samplesLocation "file:///north-rain.csv"^^xsd:anyURI ;
+    wf:hasColumn wf:pl_northRainColumn .
+wf:pl_northRainColumn a wf:SeriesColumn ; rdfs:label "Test north rain column"@en ;
+    wf:columnHeader "i" ; wf:hasUnit unit:MilliM-PER-HR .

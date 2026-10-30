@@ -1,0 +1,16 @@
+# cq: "Is the roof, covered by its neighbourhood's rain, still given the city's?"
+# expect: ask false
+PREFIX obo:  <http://purl.obolibrary.org/obo/>
+PREFIX sosa: <http://www.w3.org/ns/sosa/>
+PREFIX wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# The mirror of cq365: the city encloses the roof, but the north is nearer.
+ASK {
+  wf:pl_roof (wf:partOf | ^wf:hasPart)* / obo:BFO_0000171 / wf:partOf* ?place .
+  wf:pl_cityRain sosa:hasUltimateFeatureOfInterest ?place .
+  FILTER NOT EXISTS {
+    wf:pl_roof (wf:partOf | ^wf:hasPart)* / obo:BFO_0000171 / wf:partOf* ?inner .
+    ?nearer wf:hasWeatherKind wf:RainIntensity ;
+            sosa:hasUltimateFeatureOfInterest ?inner .
+    ?inner wf:partOf+ ?place .
+  }
+}

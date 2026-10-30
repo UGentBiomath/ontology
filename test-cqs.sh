@@ -55,6 +55,8 @@ trap 'rm -rf "$TMP"' EXIT
              "$R/ontology/models/removal-defaults.ttl" \
              "$R/ontology/domain/premise.ttl" \
              "$R/ontology/models/fixture-defaults.ttl" \
+             "$R/ontology/domain/place.ttl" \
+             "$R/ontology/models/surface-runoff.ttl" \
              "$R/ontology/models/level-switch.ttl" \
              "$R/ontology/models/household-to-asm1.ttl" \
              "$R/ontology/models/overflow-chamber.ttl" \
@@ -78,6 +80,7 @@ trap 'rm -rf "$TMP"' EXIT
              "$R/ontology/tests/instances_binding.ttl" \
              "$R/ontology/tests/instances_storage.ttl" \
              "$R/ontology/tests/instances_premise.ttl" \
+             "$R/ontology/tests/instances_place.ttl" \
              "$R/ontology/examples/minimal-plant.ttl" \
              "$R/ontology/examples/tank.ttl" \
              "$R/ontology/examples/priority.ttl" \
@@ -106,6 +109,7 @@ trap 'rm -rf "$TMP"' EXIT
              "$R/ontology/shapes/process-shapes.ttl" \
              "$R/ontology/shapes/study-shapes.ttl" \
              "$R/ontology/shapes/premise-shapes.ttl" \
+             "$R/ontology/shapes/place-shapes.ttl" \
   > "$TMP/1-audit.md"; } & p1=$!
 
 # Candidate flowsheets are loaded one world per invocation, never two at once:
@@ -135,6 +139,8 @@ trap 'rm -rf "$TMP"' EXIT
   "$R/ontology/models/rwqm1.ttl" \
   "$R/ontology/domain/flowsheet.ttl" \
   "$R/ontology/domain/premise.ttl" \
+  "$R/ontology/domain/place.ttl" \
+  "$R/ontology/models/surface-runoff.ttl" \
   "$R/ontology/tests/instances_model.ttl" \
   "$R/ontology/tests/instances_control.ttl" \
   "$R/ontology/examples/minimal-plant.ttl" \
@@ -204,6 +210,8 @@ trap 'rm -rf "$TMP"' EXIT
              "$R/ontology/models/removal-defaults.ttl" \
              "$R/ontology/domain/premise.ttl" \
              "$R/ontology/models/fixture-defaults.ttl" \
+             "$R/ontology/domain/place.ttl" \
+             "$R/ontology/models/surface-runoff.ttl" \
              "$R/ontology/models/level-switch.ttl" \
              "$R/ontology/models/household-to-asm1.ttl" \
              "$R/ontology/models/rwqm1.ttl" \

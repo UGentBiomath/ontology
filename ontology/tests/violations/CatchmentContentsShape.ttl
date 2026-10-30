@@ -1,0 +1,16 @@
+@prefix obo:  <http://purl.obolibrary.org/obo/> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#> .
+
+## Negative fixture for wf:CatchmentContentsShape.
+##
+## A premise named in a catchment whose outlet nothing of it drains to: the
+## modeller's statement and the flow disagree.
+
+wf:ccv_outlet a wf:ProcessUnit ; rdfs:label "Violation fixture outlet"@en .
+
+wf:ccv_catchment a wf:Catchment ; rdfs:label "Violation fixture catchment"@en ;
+    wf:hasOutlet wf:ccv_outlet .
+
+wf:ccv_premise a wf:Premise ; rdfs:label "Violation fixture premise"@en ;
+    obo:BFO_0000171 wf:ccv_catchment .

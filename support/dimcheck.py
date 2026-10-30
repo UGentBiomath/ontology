@@ -191,6 +191,8 @@ def dimension(g: Graph, node, seen: frozenset = frozenset()) -> Dim:
         return dims[0] - dims[1]
     if op == WF.Exponential:
         return _dimensionless(node, dims[0], "the argument of exp")
+    if op == WF.Logarithm:
+        return _dimensionless(node, dims[0], "the argument of ln")
     if op == WF.Exponentiation:
         _dimensionless(node, dims[1], "an exponent")
         if dims[0] == DIMENSIONLESS:

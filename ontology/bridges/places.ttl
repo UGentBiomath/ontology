@@ -1,0 +1,38 @@
+@prefix dc:   <http://purl.org/dc/terms/> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#> .
+@prefix geo:  <http://www.opengis.net/ont/geosparql#> .
+@prefix hyf:  <https://www.opengis.net/def/schema/hy_features/hyf/> .
+@prefix con:  <https://dataset-dl.liris.cnrs.fr/rdf-owl-urban-data-ontologies/Ontologies/CityGML/3.0/construction#> .
+@prefix tran: <https://dataset-dl.liris.cnrs.fr/rdf-owl-urban-data-ontologies/Ontologies/CityGML/3.0/transportation#> .
+
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology/bridges/places.ttl>
+    a owl:Ontology ;
+    owl:imports <https://ugentbiomath.github.io/WaterFRAME/ontology/domain/place.ttl> ;
+    dc:title "waterFRAME: places and surfaces crosswalk"@en ;
+    dc:creator "Jean-David Therrien" ;
+    rdfs:comment "Where WaterFRAME's places and surfaces sit among GeoSPARQL, HY_Features, CityGML 3.0 and SWMM. Annotation only, and not imported by index.ttl: HY_Features' RDF is experimental and the CityGML 3.0 IRIs are a research rendering (VCityTeam/LIRIS) with no official OGC counterpart, so none of them is imported and loading this file adds no logical axiom. SWMM has no IRI; its subcatchment is cited by its manual."@en .
+
+dc:title a owl:AnnotationProperty .
+dc:creator a owl:AnnotationProperty .
+skos:closeMatch a owl:AnnotationProperty .
+skos:relatedMatch a owl:AnnotationProperty .
+
+## A place is a feature without the geometry: GeoSPARQL's feature is a spatial
+## object, ours a BFO site, and neither entails the other.
+wf:Place skos:relatedMatch geo:Feature .
+
+## Both are identified by their outlet.
+wf:Catchment skos:closeMatch hyf:HY_Catchment .
+
+## A surface drains to one outlet and has an area, as a catchment does, but it
+## is one surface where a catchment lumps several; SWMM's subcatchment is the
+## nearest engineering concept, also lumping.
+wf:Surface skos:relatedMatch hyf:HY_Catchment ;
+    rdfs:seeAlso <https://www.epa.gov/system/files/documents/2022-04/swmm-users-manual-version-5.2.pdf> .
+
+wf:Roof skos:closeMatch con:RoofSurface .
+wf:PavedSurface skos:closeMatch tran:TrafficArea .

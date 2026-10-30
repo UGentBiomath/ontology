@@ -1,0 +1,107 @@
+@prefix sh:   <http://www.w3.org/ns/shacl#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix obo:  <http://purl.obolibrary.org/obo/> .
+@prefix sosa: <http://www.w3.org/ns/sosa/> .
+@prefix wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#> .
+
+## What a surface, a catchment and a weather forcing must say. SHACL and not
+## OWL: a surface with no area is something the open world would shrug at, and
+## a run would read it as a roof that catches nothing.
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology/shapes/place-shapes.ttl>
+    a owl:Ontology ;
+    sh:declare [ sh:prefix "wf" ;  sh:namespace "https://ugentbiomath.github.io/WaterFRAME/ontology#"^^xsd:anyURI ] ;
+    sh:declare [ sh:prefix "obo" ; sh:namespace "http://purl.obolibrary.org/obo/"^^xsd:anyURI ] .
+
+## ---------------------------------------------------------------------------
+## 1. A surface has one area, one runoff coefficient and one outlet: what it
+##    sends on is rain times the first two, and it goes one way.
+## ---------------------------------------------------------------------------
+
+wf:SurfaceShape
+    a sh:NodeShape ;
+    sh:targetClass wf:Surface ;
+    rdfs:label "Surface shape"@en ;
+    sh:property [
+        sh:path wf:hasPlanArea ;
+        sh:minCount 1 ; sh:maxCount 1 ;
+        sh:message "A surface states exactly one plan area." ;
+    ] ;
+    sh:property [
+        sh:path wf:hasRunoffCoefficient ;
+        sh:minCount 1 ; sh:maxCount 1 ;
+        sh:message "A surface states exactly one runoff coefficient." ;
+    ] ;
+    sh:property [
+        sh:path wf:hasOutletPort ;
+        sh:minCount 1 ; sh:maxCount 1 ;
+        sh:message "A surface drains through exactly one outlet." ;
+    ] .
+
+## ---------------------------------------------------------------------------
+## 2. A catchment is named by its outlet, so it has one.
+## ---------------------------------------------------------------------------
+
+wf:CatchmentShape
+    a sh:NodeShape ;
+    sh:targetClass wf:Catchment ;
+    rdfs:label "Catchment shape"@en ;
+    sh:property [
+        sh:path wf:hasOutlet ;
+        sh:minCount 1 ; sh:maxCount 1 ;
+        sh:message "A catchment has exactly one outlet." ;
+    ] .
+
+## ---------------------------------------------------------------------------
+## 3. A named content of a catchment that does not convey to its outlet. A
+##    warning, not an error: named contents count, and the disagreement with
+##    the flow is reported for the modeller to look at. Something counts as
+##    conveying when it or one of its parts does (a premise through its roof).
+## ---------------------------------------------------------------------------
+
+wf:CatchmentContentsShape
+    a sh:NodeShape ;
+    sh:targetClass wf:Catchment ;
+    rdfs:label "Catchment contents shape"@en ;
+    sh:severity sh:Warning ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "{?content} is located in catchment {$this} but nothing of it conveys to the outlet {?outlet}." ;
+        sh:prefixes <https://ugentbiomath.github.io/WaterFRAME/ontology/shapes/place-shapes.ttl> ;
+        sh:select """
+            SELECT $this ?content ?outlet WHERE {
+              $this wf:hasOutlet ?outlet .
+              ?content obo:BFO_0000171 $this .
+              FILTER (?content != ?outlet)
+              FILTER NOT EXISTS { ?content wf:hasPart* ?part . ?part wf:conveysTo ?outlet }
+            }
+        """ ;
+    ] .
+
+## ---------------------------------------------------------------------------
+## 4. A weather forcing says what kind of weather it is and over which place.
+##    Without either the build cannot find the variables it binds to.
+## ---------------------------------------------------------------------------
+
+wf:WeatherForcingShape
+    a sh:NodeShape ;
+    sh:targetClass wf:WeatherForcing ;
+    rdfs:label "Weather forcing shape"@en ;
+    sh:property [
+        sh:path wf:hasWeatherKind ;
+        sh:minCount 1 ; sh:maxCount 1 ;
+        sh:message "A weather forcing states exactly one weather kind." ;
+    ] ;
+    sh:property [
+        sh:path sosa:hasUltimateFeatureOfInterest ;
+        sh:minCount 1 ; sh:maxCount 1 ;
+        sh:class wf:Place ;
+        sh:message "A weather forcing is stated over exactly one place." ;
+    ] ;
+    sh:property [
+        sh:path wf:hasColumn ;
+        sh:minCount 1 ; sh:maxCount 1 ;
+        sh:message "A weather forcing has exactly one column: its kind is the only thing it binds by." ;
+    ] .

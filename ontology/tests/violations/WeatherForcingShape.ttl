@@ -1,0 +1,16 @@
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#> .
+
+## Negative fixture for wf:WeatherForcingShape.
+##
+## A rain series stated over no place: the build has nowhere to look for the
+## surfaces it falls on.
+
+wf:wfv_rain a wf:WeatherForcing ; rdfs:label "Violation fixture rain"@en ;
+    wf:hasWeatherKind wf:RainIntensity ;
+    wf:hasInterpolationRule wf:ZeroOrderHold ;
+    wf:samplesLocation "file:///rain.csv"^^xsd:anyURI ;
+    wf:hasColumn wf:wfv_rainColumn .
+wf:wfv_rainColumn a wf:SeriesColumn ; rdfs:label "Violation fixture rain column"@en ;
+    wf:columnHeader "i" .

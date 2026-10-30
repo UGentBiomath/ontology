@@ -58,6 +58,7 @@ trap 'rm -rf "$TMP"' EXIT
              "$R/ontology/models/level-switch.ttl" \
              "$R/ontology/models/household-to-asm1.ttl" \
              "$R/ontology/models/overflow-chamber.ttl" \
+             "$R/ontology/models/rwqm1.ttl" \
   --data     "$R/ontology/tests/instances.ttl" \
              "$R/ontology/tests/instances_process.ttl" \
              "$R/ontology/tests/instances_observation.ttl" \
@@ -131,6 +132,7 @@ trap 'rm -rf "$TMP"' EXIT
   "$R/ontology/models/point-settler.ttl" \
   "$R/ontology/models/level-switch.ttl" \
   "$R/ontology/models/household-to-asm1.ttl" \
+  "$R/ontology/models/rwqm1.ttl" \
   "$R/ontology/domain/flowsheet.ttl" \
   "$R/ontology/domain/premise.ttl" \
   "$R/ontology/tests/instances_model.ttl" \
@@ -141,6 +143,7 @@ trap 'rm -rf "$TMP"' EXIT
   "$R/ontology/examples/conventional-premise.ttl" \
   "$R/ontology/examples/bsm1-plant.ttl" \
   "$R/ontology/examples/bsm1-benchmark.ttl" \
+  "$R/ontology/examples/river-segment.ttl" \
   "$R/ontology/domain/performance.ttl" \
   "$R/ontology/tests/instances_evaluation.ttl" \
   > "$TMP/2-dimcheck.md"; } & p2=$!
@@ -153,6 +156,9 @@ trap 'rm -rf "$TMP"' EXIT
   "$R/ontology/core/reaction.ttl" \
   "$R/ontology/models/asm1.ttl" \
   "$R/ontology/models/two-film.ttl" \
+  "$R/ontology/models/rwqm1.ttl" \
+  "$R/ontology/models/cstr.ttl" \
+  "$R/ontology/examples/river-segment.ttl" \
   "$R/ontology/tests/instances_model.ttl" \
   "$R/ontology/examples/minimal-plant.ttl" \
   "$R/ontology/examples/bsm1-plant.ttl" \
@@ -200,6 +206,7 @@ trap 'rm -rf "$TMP"' EXIT
              "$R/ontology/models/fixture-defaults.ttl" \
              "$R/ontology/models/level-switch.ttl" \
              "$R/ontology/models/household-to-asm1.ttl" \
+             "$R/ontology/models/rwqm1.ttl" \
   --shapes   "$R/ontology/shapes/"*.ttl \
   --violations "$R/ontology/tests/violations/" \
   > "$TMP/4-negatives.md"; } & p4=$!

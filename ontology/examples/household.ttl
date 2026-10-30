@@ -1,4 +1,5 @@
 @prefix obo:  <http://purl.obolibrary.org/obo/> .
+@prefix sosa: <http://www.w3.org/ns/sosa/> .
 @prefix owl:  <http://www.w3.org/2002/07/owl#> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
 @prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
@@ -14,6 +15,8 @@
     owl:imports <https://ugentbiomath.github.io/WaterFRAME/ontology/domain/premise.ttl> ;
     owl:imports <https://ugentbiomath.github.io/WaterFRAME/ontology/models/level-switch.ttl> ;
     owl:imports <https://ugentbiomath.github.io/WaterFRAME/ontology/models/removal-defaults.ttl> ;
+    owl:imports <https://ugentbiomath.github.io/WaterFRAME/ontology/domain/place.ttl> ;
+    owl:imports <https://ugentbiomath.github.io/WaterFRAME/ontology/models/surface-runoff.ttl> ;
     owl:imports <https://ugentbiomath.github.io/WaterFRAME/ontology/models/fixture-defaults.ttl> ;
     rdfs:comment "A four-person house that reuses its own greywater: eight fixtures, four vessels, a membrane bioreactor and a reverse osmosis skid."@en .
 
@@ -44,8 +47,7 @@
 
 wf:hh_premise a wf:Premise, wf:SupplySemiAutonomousPremise, wf:WastewaterAutonomousPremise ;
     rdfs:label "Water-reuse premise"@en ;
-    wf:hasRoofArea wf:hh_roofArea ;
-    wf:hasRunoffCoefficient wf:hh_runoffCoefficient ;
+    obo:BFO_0000171 wf:hh_place ;
     wf:hasPart wf:hh_bsink,
                wf:hh_bsinkJ,
                wf:hh_bwt,
@@ -103,19 +105,22 @@ wf:hh_household a wf:Household ;
     wf:occupies wf:hh_premise ;
     wf:occupants 4.0 .
 
-wf:hh_roofArea a obo:BFO_0000019 ;
+wf:hh_place a wf:Neighbourhood ;
+    rdfs:label "Neighbourhood of the water-reuse premise"@en .
+
+wf:hh_roof_area a obo:BFO_0000019 ;
     rdfs:label "Roof area of the water-reuse premise"@en ;
     wf:hasQuantityKind quantitykind:Area ;
-    qudt:quantityValue wf:hh_roofArea_val .
-wf:hh_roofArea_val a qudt:QuantityValue ;
+    wf:hasMagnitude wf:hh_roof_area_val .
+wf:hh_roof_area_val a qudt:QuantityValue ;
     rdfs:label "20.0 M2"@en ;
     wf:numericValue 20.0 ; wf:hasUnit unit:M2 .
 
-wf:hh_runoffCoefficient a obo:BFO_0000019 ;
+wf:hh_roof_runoff a obo:BFO_0000019 ;
     rdfs:label "Runoff coefficient of the water-reuse premise"@en ;
     wf:hasQuantityKind quantitykind:DimensionlessRatio ;
-    qudt:quantityValue wf:hh_runoffCoefficient_val .
-wf:hh_runoffCoefficient_val a qudt:QuantityValue ;
+    wf:hasMagnitude wf:hh_roof_runoff_val .
+wf:hh_roof_runoff_val a qudt:QuantityValue ;
     rdfs:label "0.81 UNITLESS"@en ;
     wf:numericValue 0.81 ; wf:hasUnit wf:UNITLESS .
 
@@ -294,9 +299,11 @@ wf:hh_tanker_out a wf:OutletPort ; rdfs:label "Delivery tanker outlet"@en ;
 ## vessel through a mixer. The roof harvests rainfall; the refill source is
 ## switched on when the rainwater vessel runs low.
 
-wf:hh_roof a wf:ProcessUnit ;
+wf:hh_roof a wf:Roof ;
     rdfs:label "Roof"@en ;
     wf:hasFunction wf:hh_roof_function ;
+    wf:hasPlanArea wf:hh_roof_area ;
+    wf:hasRunoffCoefficient wf:hh_roof_runoff ;
     wf:hasOutletPort wf:hh_roof_out ;
     wf:isModeledBy wf:hh_roof_model .
 
@@ -2903,29 +2910,31 @@ wf:hh_tanker_Q_out a wf:ModelVariable ; rdfs:label "Q_out of delivery tanker"@en
 
 wf:hh_roof_model a wf:MathematicalModel ;
     rdfs:label "Roof model"@en ;
-    wf:conformsTo wf:FixedCompositionSource ;
+    wf:conformsTo wf:SurfaceRunoff ;
     wf:modelOf wf:hh_roof ;
     wf:modelOfProcess wf:hh_roof_process ;
     wf:hasModelPort wf:hh_roof_mOut ;
-    wf:hasModelVariable wf:hh_roof_Q_demand,
-                        wf:hh_roof_Q_in,
-                        wf:hh_roof_C_in,
+    wf:hasModelVariable wf:hh_roof_i,
+                        wf:hh_roof_A,
+                        wf:hh_roof_phi,
                         wf:hh_roof_C_out,
                         wf:hh_roof_Q_out .
 
 wf:hh_roof_mOut a wf:ModelOutletPort ; rdfs:label "Roof model outlet"@en ;
     wf:portVariable wf:hh_roof_Q_out, wf:hh_roof_C_out .
 
-wf:hh_roof_Q_demand a wf:ModelVariable ; rdfs:label "Q_demand of roof"@en ;
-    wf:declaredAs wf:SRC_Q_demand .
-wf:hh_roof_Q_in a wf:ModelVariable ; rdfs:label "Q_in of roof"@en ;
-    wf:declaredAs wf:SRC_Q_in .
-wf:hh_roof_C_in a wf:ModelVariable ; rdfs:label "C_in of roof"@en ;
-    wf:declaredAs wf:SRC_C_in .
+wf:hh_roof_i a wf:ModelVariable ; rdfs:label "i of roof"@en ;
+    wf:declaredAs wf:RUN_i .
+wf:hh_roof_A a wf:ModelVariable ; rdfs:label "A of roof"@en ;
+    wf:declaredAs wf:RUN_A ;
+    wf:representsQuantity wf:hh_roof_area .
+wf:hh_roof_phi a wf:ModelVariable ; rdfs:label "phi of roof"@en ;
+    wf:declaredAs wf:RUN_phi ;
+    wf:representsQuantity wf:hh_roof_runoff .
 wf:hh_roof_C_out a wf:ModelVariable ; rdfs:label "C_out of roof"@en ;
-    wf:declaredAs wf:SRC_C_out .
+    wf:declaredAs wf:RUN_C_out .
 wf:hh_roof_Q_out a wf:ModelVariable ; rdfs:label "Q_out of roof"@en ;
-    wf:declaredAs wf:SRC_Q_out .
+    wf:declaredAs wf:RUN_Q_out .
 
 wf:hh_rw_refill_model a wf:MathematicalModel ;
     rdfs:label "Rainwater refill model"@en ;
@@ -3419,7 +3428,7 @@ wf:lsf_switchRule wf:initiallyHolds false .
 wf:hh_rwt_capacity a obo:BFO_0000019 ;
     rdfs:label "Capacity of the rainwater storage tank"@en ;
     wf:hasQuantityKind quantitykind:Volume ;
-    qudt:quantityValue wf:hh_rwt_capacity_val .
+    wf:hasMagnitude wf:hh_rwt_capacity_val .
 wf:hh_rwt_capacity_val a qudt:QuantityValue ;
     rdfs:label "20.0 M3"@en ;
     wf:numericValue 20.0 ; wf:hasUnit wf:M3 .
@@ -3427,7 +3436,7 @@ wf:hh_rwt_capacity_val a qudt:QuantityValue ;
 wf:hh_rwt_area a obo:BFO_0000019 ;
     rdfs:label "Surface area of the rainwater storage tank"@en ;
     wf:hasQuantityKind quantitykind:Area ;
-    qudt:quantityValue wf:hh_rwt_area_val .
+    wf:hasMagnitude wf:hh_rwt_area_val .
 wf:hh_rwt_area_val a qudt:QuantityValue ;
     rdfs:label "4.0 M2"@en ;
     wf:numericValue 4.0 ; wf:hasUnit unit:M2 .
@@ -3435,7 +3444,7 @@ wf:hh_rwt_area_val a qudt:QuantityValue ;
 wf:hh_pwt_capacity a obo:BFO_0000019 ;
     rdfs:label "Capacity of the potable water storage tank"@en ;
     wf:hasQuantityKind quantitykind:Volume ;
-    qudt:quantityValue wf:hh_pwt_capacity_val .
+    wf:hasMagnitude wf:hh_pwt_capacity_val .
 wf:hh_pwt_capacity_val a qudt:QuantityValue ;
     rdfs:label "5.0 M3"@en ;
     wf:numericValue 5.0 ; wf:hasUnit wf:M3 .
@@ -3443,7 +3452,7 @@ wf:hh_pwt_capacity_val a qudt:QuantityValue ;
 wf:hh_pwt_area a obo:BFO_0000019 ;
     rdfs:label "Surface area of the potable water storage tank"@en ;
     wf:hasQuantityKind quantitykind:Area ;
-    qudt:quantityValue wf:hh_pwt_area_val .
+    wf:hasMagnitude wf:hh_pwt_area_val .
 wf:hh_pwt_area_val a qudt:QuantityValue ;
     rdfs:label "2.0 M2"@en ;
     wf:numericValue 2.0 ; wf:hasUnit unit:M2 .
@@ -3451,7 +3460,7 @@ wf:hh_pwt_area_val a qudt:QuantityValue ;
 wf:hh_pgt_capacity a obo:BFO_0000019 ;
     rdfs:label "Capacity of the purified greywater storage tank"@en ;
     wf:hasQuantityKind quantitykind:Volume ;
-    qudt:quantityValue wf:hh_pgt_capacity_val .
+    wf:hasMagnitude wf:hh_pgt_capacity_val .
 wf:hh_pgt_capacity_val a qudt:QuantityValue ;
     rdfs:label "2.5 M3"@en ;
     wf:numericValue 2.5 ; wf:hasUnit wf:M3 .
@@ -3459,7 +3468,7 @@ wf:hh_pgt_capacity_val a qudt:QuantityValue ;
 wf:hh_pgt_area a obo:BFO_0000019 ;
     rdfs:label "Surface area of the purified greywater storage tank"@en ;
     wf:hasQuantityKind quantitykind:Area ;
-    qudt:quantityValue wf:hh_pgt_area_val .
+    wf:hasMagnitude wf:hh_pgt_area_val .
 wf:hh_pgt_area_val a qudt:QuantityValue ;
     rdfs:label "1.5 M2"@en ;
     wf:numericValue 1.5 ; wf:hasUnit unit:M2 .
@@ -3467,7 +3476,7 @@ wf:hh_pgt_area_val a qudt:QuantityValue ;
 wf:hh_bwt_capacity a obo:BFO_0000019 ;
     rdfs:label "Capacity of the blackwater storage tank"@en ;
     wf:hasQuantityKind quantitykind:Volume ;
-    qudt:quantityValue wf:hh_bwt_capacity_val .
+    wf:hasMagnitude wf:hh_bwt_capacity_val .
 wf:hh_bwt_capacity_val a qudt:QuantityValue ;
     rdfs:label "19.0 M3"@en ;
     wf:numericValue 19.0 ; wf:hasUnit wf:M3 .
@@ -3475,7 +3484,7 @@ wf:hh_bwt_capacity_val a qudt:QuantityValue ;
 wf:hh_bwt_area a obo:BFO_0000019 ;
     rdfs:label "Surface area of the blackwater storage tank"@en ;
     wf:hasQuantityKind quantitykind:Area ;
-    qudt:quantityValue wf:hh_bwt_area_val .
+    wf:hasMagnitude wf:hh_bwt_area_val .
 wf:hh_bwt_area_val a qudt:QuantityValue ;
     rdfs:label "4.0 M2"@en ;
     wf:numericValue 4.0 ; wf:hasUnit unit:M2 .
@@ -3613,37 +3622,8 @@ wf:hh_tanker_Cout_value a qudt:QuantityValue ;
     wf:forSymbol wf:SRC_C_out ;
     wf:numericValue 0.0 ; wf:hasUnit unit:GM-PER-M3 .
 
-## The roof carries the rainwater composition; the refill source brings clean
-## water at zero for all four substances.
-
-wf:hh_roof_parameters a wf:InstanceParameterSet ;
-    rdfs:label "Roof parameters"@en ;
-    wf:parameterSetFor wf:hh_roof_model ;
-    wf:hasParameterValue wf:hh_roof_Cout_OrganicCOD, wf:hh_roof_Cout_TotalNitrogen, wf:hh_roof_Cout_TotalPhosphorus, wf:hh_roof_Cout_TSS .
-
-wf:hh_roof_Cout_OrganicCOD a qudt:QuantityValue ;
-    rdfs:label "C_out(OrganicCOD) = 20.0 g/m3"@en ;
-    wf:forSymbol wf:SRC_C_out ;
-    wf:forConservative wf:OrganicCOD ;
-    wf:numericValue 20.0 ; wf:hasUnit unit:GM-PER-M3 .
-
-wf:hh_roof_Cout_TotalNitrogen a qudt:QuantityValue ;
-    rdfs:label "C_out(TotalNitrogen) = 1.5 g/m3"@en ;
-    wf:forSymbol wf:SRC_C_out ;
-    wf:forConservative wf:TotalNitrogen ;
-    wf:numericValue 1.5 ; wf:hasUnit unit:GM-PER-M3 .
-
-wf:hh_roof_Cout_TotalPhosphorus a qudt:QuantityValue ;
-    rdfs:label "C_out(TotalPhosphorus) = 0.15 g/m3"@en ;
-    wf:forSymbol wf:SRC_C_out ;
-    wf:forConservative wf:TotalPhosphorus ;
-    wf:numericValue 0.15 ; wf:hasUnit unit:GM-PER-M3 .
-
-wf:hh_roof_Cout_TSS a qudt:QuantityValue ;
-    rdfs:label "C_out(TSS) = 25.0 g/m3"@en ;
-    wf:forSymbol wf:SRC_C_out ;
-    wf:forConservative wf:TSS ;
-    wf:numericValue 25.0 ; wf:hasUnit unit:GM-PER-M3 .
+## What the roof's runoff carries is its kind's default; the refill source
+## brings clean water at zero for all four substances.
 
 wf:hh_rw_refill_parameters a wf:InstanceParameterSet ;
     rdfs:label "Rainwater refill parameters"@en ;
@@ -3920,19 +3900,20 @@ wf:hh_gardenDemandColumn a wf:SeriesColumn ;
     wf:columnTarget wf:SRC_Q_demand ;
     wf:hasUnit unit:M3-PER-DAY .
 
-wf:hh_roofRainfall a wf:Forcing ;
-    rdfs:label "Roof rainfall"@en ;
+wf:hh_roofRainfall a wf:WeatherForcing ;
+    rdfs:label "Rain over the roof's neighbourhood"@en ;
+    wf:hasWeatherKind wf:RainIntensity ;
+    sosa:hasUltimateFeatureOfInterest wf:hh_place ;
     wf:hasInterpolationRule wf:ZeroOrderHold ;
     wf:samplesLocation "file:///ontology/examples/household-rainfall.csv"^^xsd:anyURI ;
-    wf:contentHash "sha256:fb757aea446d120c699345431ad2211d984cee7e0371db797800655cfca180b2" ;
-    wf:forcesModelVariable wf:hh_roof_Q_in ;
+    wf:contentHash "sha256:25f75e525af1774fc15fa7d0d7cd591e6689769d28e3edfc333db81904fbc972" ;
     wf:hasColumn wf:hh_roofRainfallColumn .
 
 wf:hh_roofRainfallColumn a wf:SeriesColumn ;
-    rdfs:label "Roof rainfall column"@en ;
-    wf:columnHeader "Q_rain" ;
-    wf:columnTarget wf:SRC_Q_in ;
-    wf:hasUnit unit:M3-PER-DAY .
+    rdfs:label "Rain intensity column"@en ;
+    wf:columnHeader "i_rain" ;
+    wf:columnTarget wf:RUN_i ;
+    wf:hasUnit wf:M-PER-DAY .
 
 wf:hh_horizon a obo:BFO_0000202 ;
     rdfs:label "Household 12 months"@en ;

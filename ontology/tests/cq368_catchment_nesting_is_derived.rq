@@ -1,0 +1,11 @@
+# cq: "Which catchment lies inside which, by where their outlets drain?"
+# expect: rows == 1
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# A catchment whose outlet conveys to another's outlet is part of it. Nothing
+# states the nesting: the inlet's catchment is inside the overflow's because
+# the inlet conveys to the overflow.
+SELECT ?inner ?outer WHERE {
+  ?inner a wf:Catchment ; wf:hasOutlet ?a .
+  ?outer a wf:Catchment ; wf:hasOutlet ?b .
+  ?a wf:conveysTo ?b .
+}

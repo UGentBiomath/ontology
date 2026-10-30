@@ -1,12 +1,13 @@
 # cq: "How much roof does each exemplar have, and what share of the rain on it reaches the gutter?"
-# expect: rows == 2
-PREFIX qudt: <http://qudt.org/schema/qudt/>
+# expect: rows == 3
 PREFIX wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#>
-# The two numbers a roof's inflow is scaled by, besides the rain: what a
-# population varies about a premise, beside how many people live in it.
+# The two numbers a roof's runoff is scaled by, besides the rain: what a
+# population varies about a premise, beside how many people live in it. Both
+# are the roof's, a surface that is part of the premise.
 SELECT ?premise ?area ?areaUnit ?runoff WHERE {
-  ?premise a wf:Premise ;
-           wf:hasRoofArea / qudt:quantityValue [ wf:numericValue ?area ; wf:hasUnit ?areaUnit ] ;
-           wf:hasRunoffCoefficient / qudt:quantityValue [ wf:numericValue ?runoff ] .
+  ?premise a wf:Premise ; wf:hasPart ?roof .
+  ?roof a wf:Roof ;
+        wf:hasPlanArea / wf:hasMagnitude [ wf:numericValue ?area ; wf:hasUnit ?areaUnit ] ;
+        wf:hasRunoffCoefficient / wf:hasMagnitude [ wf:numericValue ?runoff ] .
   FILTER NOT EXISTS { ?premise wf:derivedFrom ?exemplar }
 }

@@ -1,0 +1,21 @@
+# cq: "Which rain forcing does each surface take?"
+# expect: rows == 2
+PREFIX obo:  <http://purl.obolibrary.org/obo/>
+PREFIX sosa: <http://www.w3.org/ns/sosa/>
+PREFIX wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# A surface is in every place it, or a whole it is part of, is located in, and
+# in every place those are part of. Of the forcings over those places, one over
+# a smaller place wins. The roof takes the north's rain, not the city's; the
+# street, in the south, takes the city's.
+SELECT ?surface ?forcing WHERE {
+  VALUES (?surface ?forcing) { (wf:pl_roof wf:pl_northRain) (wf:pl_street wf:pl_cityRain) }
+  ?surface (wf:partOf | ^wf:hasPart)* / obo:BFO_0000171 / wf:partOf* ?place .
+  ?forcing wf:hasWeatherKind wf:RainIntensity ;
+           sosa:hasUltimateFeatureOfInterest ?place .
+  FILTER NOT EXISTS {
+    ?surface (wf:partOf | ^wf:hasPart)* / obo:BFO_0000171 / wf:partOf* ?inner .
+    ?nearer wf:hasWeatherKind wf:RainIntensity ;
+            sosa:hasUltimateFeatureOfInterest ?inner .
+    ?inner wf:partOf+ ?place .
+  }
+}

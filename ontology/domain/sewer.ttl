@@ -422,6 +422,33 @@ wf:AttributeAuthor a owl:Class ; rdfs:subClassOf wf:SewerAgentRole ; rdfs:label 
     obo:IAO_0000115 "An attribute author is a sewer agent role borne by a party that records data about a network element."@en .
 
 ## ─────────────────────────────────────────────────────────────────────────
+## Receiving waters — where spills and effluent go
+##
+## A river is a water body; being a receiving water is a role it bears for the
+## discharges it takes, not a kind of river. No surveyed vocabulary has a class
+## for receiving water (HY_Features, ENVO and INSPIRE all type the water body),
+## so the bodies are aligned by skos:closeMatch and the role is minted.
+## ─────────────────────────────────────────────────────────────────────────
+
+wf:WaterBody a owl:Class ; rdfs:subClassOf obo:BFO_0000040 ;          # material entity
+    skos:closeMatch obo:ENVO_00000063 ,
+                    <https://www.opengis.net/def/schema/hy_features/hyf/HY_WaterBody> ;
+    rdfs:label "Water body"@en ;
+    obo:IAO_0000115 "A water body is a material entity that is a body of water in the world, such as a river or a lake."@en ;
+    rdfs:comment "Located in a place, but not one (ADR 0004)."@en .
+wf:River a owl:Class ; rdfs:subClassOf wf:WaterBody ;
+    skos:closeMatch obo:ENVO_00000022 ,
+                    <https://www.opengis.net/def/schema/hy_features/hyf/HY_River> ;
+    rdfs:label "River"@en ;
+    obo:IAO_0000115 "A river is a water body that flows along a channel."@en .
+
+wf:ReceivingWaterRole a owl:Class ; rdfs:subClassOf obo:BFO_0000023 ;  # role
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty obo:BFO_0000197 ;
+        owl:someValuesFrom wf:WaterBody ] ;
+    rdfs:label "Receiving water role"@en ;
+    obo:IAO_0000115 "A receiving water role is a role that a water body bears in taking the discharges of a sewer network or a treatment plant (overflow spills, effluent)."@en .
+
+## ─────────────────────────────────────────────────────────────────────────
 ## Disjointness of the main sibling sets (lets the reasoner catch clashes)
 ## ─────────────────────────────────────────────────────────────────────────
 

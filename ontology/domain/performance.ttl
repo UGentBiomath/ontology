@@ -818,3 +818,80 @@ wf:ManipulatedVariableRange_flow a wf:PerformanceIndex ;
     wf:hasStatistic wf:WindowRange ;
     wf:hasUnit unit:M3-PER-DAY .
 
+
+## ---------------------------------------------------------------------------
+## 8. Overflow spills
+##
+## The spill criteria of the BSM-UWS benchmark (Saagi et al. 2016, §5), read on
+## the flow a storm overflow discharges: how often it spills, for how long, how
+## much water and how much COD. A spill is the flow above a tolerance, so that
+## a solver's residue on a dry weir is not an event; the plant states the
+## tolerance in its binding. Two spills less than an hour apart are one event,
+## as the benchmark counts them; the duration is the time spent spilling.
+## ---------------------------------------------------------------------------
+
+wf:pi_Q_tolerance a wf:SymbolDeclaration ;
+    rdfs:label "Q_tolerance"@en ;
+    wf:hasUnit unit:M3-PER-DAY ;
+    obo:IAO_0000115 "Q_tolerance is the symbol declaration of a performance index standing for the flow below which a discharge is taken as none."@en .
+
+wf:pi_zero a qudt:QuantityValue ; rdfs:label "0"@en ;
+    wf:numericValue 0.0 ; wf:hasUnit wf:UNITLESS .
+
+wf:pi_oneHour a qudt:QuantityValue ; rdfs:label "1 h"@en ;
+    wf:numericValue 1.0 ; wf:hasUnit unit:HR .
+
+wf:pi_overTolerance a wf:BooleanExpression ;
+    rdfs:label "Q > Q_tolerance"@en ;
+    wf:hasOperator wf:GreaterThan ;
+    wf:leftOperand wf:pi_Q ;
+    wf:rightOperand wf:pi_Q_tolerance .
+
+wf:pi_spilling a wf:Expression ;
+    rdfs:label "if Q > Q_tolerance then 1 else 0"@en ;
+    wf:hasOperator wf:Conditional ;
+    wf:condition wf:pi_overTolerance ;
+    wf:leftOperand wf:pi_one ;
+    wf:rightOperand wf:pi_zero .
+
+wf:pi_codLoad a wf:Expression ;
+    rdfs:label "C_COD * Q"@en ;
+    wf:hasOperator wf:Multiplication ;
+    wf:operand wf:pi_C_COD, wf:pi_Q .
+
+wf:OverflowEventCount a wf:PerformanceIndex ;
+    rdfs:label "Overflow event count"@en ;
+    obo:IAO_0000115 "Overflow event count is the performance index whose value is the number of spill events a storm overflow has over an evaluation window, two spills less than an hour apart counting as one."@en ;
+    dc:source "Saagi et al. (2016), Environ. Model. Softw. 78:16-30, §5 (N_ovf)." ;
+    wf:declaresSymbol wf:pi_Q, wf:pi_Q_tolerance ;
+    wf:hasIntegrand wf:pi_spilling ;
+    wf:hasStatistic wf:EventCount ;
+    wf:eventSeparation wf:pi_oneHour ;
+    wf:hasUnit wf:UNITLESS .
+
+wf:OverflowDuration a wf:PerformanceIndex ;
+    rdfs:label "Overflow duration"@en ;
+    obo:IAO_0000115 "Overflow duration is the performance index whose value is the time a storm overflow spends spilling over an evaluation window."@en ;
+    dc:source "Saagi et al. (2016), Environ. Model. Softw. 78:16-30, §5 (T_ovf)." ;
+    wf:declaresSymbol wf:pi_Q, wf:pi_Q_tolerance ;
+    wf:hasIntegrand wf:pi_spilling ;
+    wf:hasStatistic wf:TimeIntegral ;
+    wf:hasUnit unit:HR .
+
+wf:OverflowVolume a wf:PerformanceIndex ;
+    rdfs:label "Overflow volume"@en ;
+    obo:IAO_0000115 "Overflow volume is the performance index whose value is the volume of water a storm overflow spills over an evaluation window."@en ;
+    dc:source "Saagi et al. (2016), Environ. Model. Softw. 78:16-30, §5 (V_ovf)." ;
+    wf:declaresSymbol wf:pi_Q ;
+    wf:hasIntegrand wf:pi_Q ;
+    wf:hasStatistic wf:TimeIntegral ;
+    wf:hasUnit wf:M3 .
+
+wf:OverflowCODLoad a wf:PerformanceIndex ;
+    rdfs:label "Overflow COD load"@en ;
+    obo:IAO_0000115 "Overflow COD load is the performance index whose value is the mass of organic COD a storm overflow spills over an evaluation window."@en ;
+    dc:source "Saagi et al. (2016), Environ. Model. Softw. 78:16-30, §5 (X_ovf)." ;
+    wf:declaresSymbol wf:pi_C_COD, wf:pi_Q ;
+    wf:hasIntegrand wf:pi_codLoad ;
+    wf:hasStatistic wf:TimeIntegral ;
+    wf:hasUnit wf:KiloGM-COD .

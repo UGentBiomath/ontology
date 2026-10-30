@@ -1,0 +1,200 @@
+@prefix obo:  <http://purl.obolibrary.org/obo/> .
+@prefix dc:   <http://purl.org/dc/terms/> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix qudt: <http://qudt.org/schema/qudt/> .
+@prefix unit: <http://qudt.org/vocab/unit/> .
+@prefix wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#> .
+
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology/models/overflow-chamber.ttl>
+    a owl:Ontology ;
+    owl:imports <https://ugentbiomath.github.io/WaterFRAME/ontology/domain/flowsheet.ttl> ;
+    dc:title "waterFRAME: Overflow chamber and terminal"@en ;
+    dc:creator "Jean-David Therrien" ;
+    dc:source "Saagi, Flores-Alsina, Fu, Butler, Gernaey and Jeppsson (2016), Catchment & sewer network simulation model to benchmark control strategies within urban wastewater systems, Environ. Model. Softw. 78:16-30; Achleitner, Möderl and Rauch (2007), CITY DRAIN, Environ. Model. Softw. 22:1184-1195." ;
+    rdfs:comment """Two families for the ends of a combined sewer: the chamber at a storm overflow, and the terminal where water leaves the modelled system.
+
+The overflow chamber is the variable-volume tank of domain/flowsheet.ttl with one law changed: an empty chamber passes on what arrives, up to its throttle, where a household vessel stops its draw. It asks its throttle flow of nothing downstream; it sends it on. It shares the tank's symbols and component balance, and declares its own draw, weir and volume balance, because a symbol has one definition and both of the others read the draw.
+
+The terminal holds nothing and sends nothing on. What reaches it is read on its inlet."""@en .
+
+dc:title a owl:AnnotationProperty .
+dc:creator a owl:AnnotationProperty .
+dc:source a owl:AnnotationProperty .
+
+obo:IAO_0000115 a owl:AnnotationProperty ; rdfs:label "definition"@en ;
+    rdfs:isDefinedBy <http://purl.obolibrary.org/obo/iao.owl> .
+
+## ---------------------------------------------------------------------------
+## 1. The overflow chamber
+##
+## Sized the way the literature sizes it: a storage per hectare of impervious
+## area drained (BSM-UWS uses about 60 m3/ha; Europe 30 to 200), stated here as
+## the depth that volume makes over the area, 6 mm. The ceiling is that depth
+## times the area, so a scenario changes either.
+## ---------------------------------------------------------------------------
+
+wf:OverflowChamber a wf:ModelFamily ;
+    rdfs:label "Overflow chamber"@en ;
+    obo:IAO_0000115 "Overflow chamber is the model family that treats the storage at a storm overflow as one completely mixed volume that sends on at most a throttle flow, spills what it cannot hold, and passes on what arrives while it is empty."@en .
+
+wf:OverflowChamber wf:declaresSymbol
+    wf:TANK_Q_in, wf:TANK_C_in, wf:TANK_Q_max, wf:TANK_V_min, wf:TANK_V_band,
+    wf:TANK_V, wf:TANK_C,
+    wf:CHAMBER_A_imp, wf:CHAMBER_d_storage, wf:CHAMBER_V_max,
+    wf:CHAMBER_Q_draw, wf:CHAMBER_Q_over .
+
+wf:CHAMBER_A_imp a wf:ParameterSymbol ;
+    rdfs:label "A_imp"@en ;
+    obo:IAO_0000115 "A_imp is the parameter symbol of the overflow chamber family standing for the impervious area whose runoff reaches a chamber."@en ;
+    wf:hasUnit unit:M2 .
+
+wf:CHAMBER_d_storage a wf:ParameterSymbol ;
+    rdfs:label "d_storage"@en ;
+    obo:IAO_0000115 "d_storage is the parameter symbol of the overflow chamber family standing for a chamber's storage volume per unit of impervious area drained, as a depth."@en ;
+    wf:hasUnit unit:M .
+
+wf:CHAMBER_V_max a wf:DerivedSymbol ;
+    rdfs:label "V_max"@en ;
+    obo:IAO_0000115 "V_max is the derived symbol of the overflow chamber family standing for the volume at which a chamber begins to spill."@en ;
+    wf:hasUnit wf:M3 ;
+    wf:definedBy wf:chamber_capacity .
+
+wf:CHAMBER_Q_draw a wf:DerivedSymbol ;
+    rdfs:label "Q_draw"@en ;
+    obo:IAO_0000115 "Q_draw is the derived symbol of the overflow chamber family standing for the volumetric flow a chamber sends on towards treatment."@en ;
+    wf:hasUnit unit:M3-PER-DAY ;
+    wf:definedBy wf:chamber_drawRule .
+
+wf:CHAMBER_Q_over a wf:DerivedSymbol ;
+    rdfs:label "Q_over"@en ;
+    obo:IAO_0000115 "Q_over is the derived symbol of the overflow chamber family standing for the volumetric flow a chamber spills."@en ;
+    wf:hasUnit unit:M3-PER-DAY ;
+    wf:definedBy wf:chamber_overflowRule .
+
+## V_max = d_storage * A_imp
+wf:chamber_capacity a wf:Expression ;
+    rdfs:label "d_storage * A_imp"@en ;
+    wf:hasOperator wf:Multiplication ;
+    wf:operand wf:CHAMBER_d_storage, wf:CHAMBER_A_imp .
+
+## Q_draw = if V <= V_min then min(Q_in, Q_max) else Q_max
+##
+## The pass-through floor. A household vessel at its floor yields nothing, and
+## a chamber in that law would hold dry-weather flow until it rose past the band
+## and then release it at the throttle, so the plant would see a pulsed feed.
+## An empty chamber sends on what arrives instead, up to the throttle, as
+## CITY DRAIN's does. The two branches meet at the floor whichever way it is
+## crossed, so the latch only keeps a chamber sitting on its floor from
+## chattering.
+wf:chamber_drawRule a wf:Expression ;
+    rdfs:label "if V <= V_min then min(Q_in, Q_max) else Q_max"@en ;
+    wf:hasOperator wf:Conditional ;
+    wf:condition wf:tank_atFloor ;
+    wf:leftOperand wf:chamber_passedThrough ;
+    wf:rightOperand wf:TANK_Q_max ;
+    wf:hysteresisBand wf:TANK_V_band ;
+    wf:initiallyHolds false .
+
+wf:chamber_passedThrough a wf:Expression ;
+    rdfs:label "min(Q_in, Q_max)"@en ;
+    wf:hasOperator wf:Minimum ;
+    wf:operand wf:TANK_Q_in, wf:TANK_Q_max .
+
+## Q_over = if V >= V_max then max(Q_in - Q_draw, 0) else 0
+##
+## The tank's weir, over the chamber's draw and ceiling.
+wf:chamber_overflowRule a wf:Expression, wf:MassBalanceLaw ;
+    rdfs:label "if V >= V_max then max(Q_in - Q_draw, 0) else 0"@en ;
+    wf:hasOperator wf:Conditional ;
+    wf:condition wf:chamber_full ;
+    wf:leftOperand wf:chamber_excessInflow ;
+    wf:rightOperand wf:tank_zeroFlow ;
+    wf:hysteresisBand wf:TANK_V_band ;
+    wf:initiallyHolds false .
+
+wf:chamber_full a wf:BooleanExpression ;
+    rdfs:label "V >= V_max"@en ;
+    wf:hasOperator wf:AtLeast ;
+    wf:leftOperand wf:TANK_V ;
+    wf:rightOperand wf:CHAMBER_V_max .
+
+wf:chamber_excessInflow a wf:Expression ;
+    rdfs:label "max(Q_in - Q_draw, 0)"@en ;
+    wf:hasOperator wf:Maximum ;
+    wf:operand wf:chamber_netInflow, wf:tank_zeroFlow .
+
+wf:chamber_netInflow a wf:Expression ;
+    rdfs:label "Q_in - Q_draw"@en ;
+    wf:hasOperator wf:Subtraction ;
+    wf:leftOperand wf:TANK_Q_in ;
+    wf:rightOperand wf:CHAMBER_Q_draw .
+
+## dV/dt = Q_in - (Q_draw + Q_over); the component balance is the tank's.
+wf:OverflowChamber wf:declaresDerivative wf:chamber_volumeBalance, wf:tank_massBalance .
+
+wf:chamber_volumeBalance a wf:TimeDerivative, wf:MassBalanceLaw ;
+    rdfs:label "dV/dt over an overflow chamber"@en ;
+    wf:derivativeOf wf:TANK_V ;
+    wf:definedBy wf:chamber_volumeBalanceRHS .
+
+wf:chamber_volumeBalanceRHS a wf:Expression ;
+    rdfs:label "Q_in - (Q_draw + Q_over)"@en ;
+    wf:hasOperator wf:Subtraction ;
+    wf:leftOperand wf:TANK_Q_in ;
+    wf:rightOperand wf:chamber_outflow .
+
+wf:chamber_outflow a wf:Expression ;
+    rdfs:label "Q_draw + Q_over"@en ;
+    wf:hasOperator wf:Addition ;
+    wf:operand wf:CHAMBER_Q_draw, wf:CHAMBER_Q_over .
+
+## Defaults. The throttle is the BSM2 bypass threshold and BSM1's storm peak
+## (Saagi et al. 2016, §6.1). The floor is small but not nothing: an empty
+## chamber still holds a volume for its concentration to follow the inflow in.
+## All of them are expected to be tuned against the network they sit in.
+wf:chamber_defaults a wf:FamilyDefaultSet ;
+    rdfs:label "Overflow chamber, BSM-UWS defaults"@en ;
+    dc:source "Saagi et al. (2016), Environ. Model. Softw. 78:16-30, §3 and §6.1." ;
+    wf:parameterSetFor wf:OverflowChamber ;
+    wf:hasParameterValue wf:chamber_default_Q_max, wf:chamber_default_d_storage,
+                         wf:chamber_default_V_min, wf:chamber_default_V_band .
+
+wf:chamber_default_Q_max a qudt:QuantityValue ;
+    rdfs:label "Q_max = 60 000 m3/d"@en ;
+    wf:forSymbol wf:TANK_Q_max ; wf:numericValue 60000.0 ; wf:hasUnit unit:M3-PER-DAY .
+wf:chamber_default_d_storage a qudt:QuantityValue ;
+    rdfs:label "d_storage = 6 mm (60 m3/ha)"@en ;
+    wf:forSymbol wf:CHAMBER_d_storage ; wf:numericValue 0.006 ; wf:hasUnit unit:M .
+wf:chamber_default_V_min a qudt:QuantityValue ;
+    rdfs:label "V_min = 10 m3"@en ;
+    wf:forSymbol wf:TANK_V_min ; wf:numericValue 10.0 ; wf:hasUnit wf:M3 .
+wf:chamber_default_V_band a qudt:QuantityValue ;
+    rdfs:label "V_band = 1 m3"@en ;
+    wf:forSymbol wf:TANK_V_band ; wf:numericValue 1.0 ; wf:hasUnit wf:M3 .
+
+## ---------------------------------------------------------------------------
+## 2. The terminal
+##
+## Where water leaves the modelled system for good: the end of a river, the
+## sludge taken away. One inlet and no outlets, so a push outlet ending here
+## has a carrier. It holds nothing, so what reaches it is read on its inlet,
+## which is the stream arriving.
+## ---------------------------------------------------------------------------
+
+wf:Terminal a wf:ModelFamily ;
+    rdfs:label "Terminal"@en ;
+    obo:IAO_0000115 "Terminal is the model family that treats a unit as the place water leaves the modelled system, holding nothing and sending nothing on."@en .
+
+wf:Terminal wf:declaresSymbol wf:TERMINAL_Q_in, wf:TERMINAL_C_in .
+
+wf:TERMINAL_Q_in a wf:ParameterSymbol ;
+    rdfs:label "Q_in"@en ;
+    obo:IAO_0000115 "Q_in is the parameter symbol of the terminal family standing for the volumetric flow reaching a terminal."@en ;
+    wf:hasUnit unit:M3-PER-DAY .
+
+wf:TERMINAL_C_in a wf:ParameterSymbol ;
+    rdfs:label "C_in"@en ;
+    obo:IAO_0000115 "C_in is the parameter symbol of the terminal family standing for the concentration of the transported component in the stream reaching a terminal."@en ;
+    wf:hasUnit unit:GM-PER-M3 .

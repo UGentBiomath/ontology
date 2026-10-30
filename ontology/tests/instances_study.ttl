@@ -379,26 +379,15 @@ wf:urbanDemo_sharing a wf:CategoricalDesignVariable ;
 wf:urbanDemo_sharing_target a wf:SwitchTarget ;
     rdfs:label "Which sharing layout is built"@en .
 
-## The criteria. The effluent quality index is domain/performance.ttl's; the
-## other four simulated indices stand in for ones the sewer-overflow and
-## population-build tickets will define, and carry only what a criterion reads.
-
-wf:urbanDemo_overflowCODLoad a wf:PerformanceIndex ;
-    rdfs:label "Overflow COD load (stand-in)"@en ;
-    obo:IAO_0000115 "Overflow COD load is the performance index whose value is the mass of COD a sewer overflow discharges over an evaluation window."@en ;
-    wf:hasUnit wf:KiloGM-COD-PER-DAY .
+## The criteria. The effluent quality index and the overflow COD load and event
+## count are domain/performance.ttl's; the other two simulated indices stand in
+## for ones the population-build ticket will define, and carry only what a
+## criterion reads.
 
 wf:urbanDemo_mainsVolume a wf:PerformanceIndex ;
     rdfs:label "Mains water volume (stand-in)"@en ;
     obo:IAO_0000115 "Mains water volume is the performance index whose value is the volume of water a network draws from the mains over an evaluation window."@en ;
     wf:hasUnit wf:M3 .
-
-wf:urbanDemo_spillCount a wf:PerformanceIndex ;
-    rdfs:label "Overflow spill count (stand-in)"@en ;
-    obo:IAO_0000115 "Overflow spill count is the performance index whose value is the number of occasions on which a sewer overflow starts discharging over an evaluation window."@en ;
-    wf:hasSampleTransform wf:UpwardRate ;
-    wf:hasStatistic wf:TimeIntegral ;
-    wf:hasUnit wf:UNITLESS .
 
 wf:urbanDemo_selfReliance a wf:PerformanceIndex ;
     rdfs:label "Self-reliance (stand-in)"@en ;
@@ -412,7 +401,7 @@ wf:urbanDemo_minimiseEQI a wf:StudyCriterion ;
 
 wf:urbanDemo_minimiseOverflowCOD a wf:StudyCriterion ;
     rdfs:label "Minimise overflow COD load"@en ;
-    wf:criterionIndex wf:urbanDemo_overflowCODLoad ;
+    wf:criterionIndex wf:OverflowCODLoad ;
     wf:criterionSense wf:Minimise .
 
 wf:urbanDemo_minimiseMains a wf:StudyCriterion ;
@@ -422,7 +411,7 @@ wf:urbanDemo_minimiseMains a wf:StudyCriterion ;
 
 wf:urbanDemo_minimiseSpills a wf:StudyCriterion ;
     rdfs:label "Minimise overflow spill count"@en ;
-    wf:criterionIndex wf:urbanDemo_spillCount ;
+    wf:criterionIndex wf:OverflowEventCount ;
     wf:criterionSense wf:Minimise .
 
 wf:urbanDemo_reportSelfReliance a wf:StudyCriterion ;

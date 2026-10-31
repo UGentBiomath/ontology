@@ -1,0 +1,295 @@
+@prefix obo:  <http://purl.obolibrary.org/obo/> .
+@prefix sosa: <http://www.w3.org/ns/sosa/> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix qudt: <http://qudt.org/schema/qudt/> .
+@prefix unit: <http://qudt.org/vocab/unit/> .
+@prefix quantitykind: <http://qudt.org/vocab/quantitykind/> .
+@prefix wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#> .
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology/examples/paved-overflow.ttl>
+    a owl:Ontology ;
+    owl:imports <https://ugentbiomath.github.io/WaterFRAME/ontology/models/overflow-chamber.ttl> ;
+    owl:imports <https://ugentbiomath.github.io/WaterFRAME/ontology/models/surface-runoff.ttl> ;
+    owl:imports <https://ugentbiomath.github.io/WaterFRAME/ontology/domain/sewer.ttl> ;
+    owl:imports <https://ugentbiomath.github.io/WaterFRAME/ontology/domain/performance.ttl> ;
+    rdfs:comment "A paved catchment draining to a storm overflow through one storm, its rain read in millimetres per hour."@en .
+
+## A paved area of 150 ha, BSM1's catchment, drains to the storm overflow of
+## overflow-chamber.ttl. Six hours of 10 mm/h rain fall on it in the middle of a
+## dry day. The rain series is in mm/h and the runoff family reads m/day: the
+## build converts it. The runoff carries the paved surface's event-mean organic
+## COD, the family default for its kind. The chamber starts on its floor.
+
+## ---------------------------------------------------------------------------
+## 1. The plant and its place
+## ---------------------------------------------------------------------------
+
+wf:pov a wf:System ;
+    rdfs:label "Paved catchment, storm overflow and river"@en ;
+    wf:hasPart wf:pov_paved, wf:pov_chamber, wf:pov_plantInlet, wf:pov_river ;
+    wf:isModeledBy wf:pov_model .
+
+wf:pov_catchment a wf:Catchment ;
+    rdfs:label "Paved catchment of the storm overflow"@en ;
+    wf:hasOutlet wf:pov_chamber .
+
+wf:pov_area a obo:BFO_0000019 ;
+    rdfs:label "Plan area of the paved surface"@en ;
+    wf:hasQuantityKind quantitykind:Area ;
+    wf:hasMagnitude wf:pov_area_val .
+wf:pov_area_val a qudt:QuantityValue ;
+    rdfs:label "150 ha"@en ;
+    wf:numericValue 1500000.0 ; wf:hasUnit unit:M2 .
+
+wf:pov_runoff a obo:BFO_0000019 ;
+    rdfs:label "Runoff coefficient of the paved surface"@en ;
+    wf:hasQuantityKind quantitykind:DimensionlessRatio ;
+    wf:hasMagnitude wf:pov_runoff_val .
+wf:pov_runoff_val a qudt:QuantityValue ;
+    rdfs:label "0.9"@en ;
+    wf:numericValue 0.9 ; wf:hasUnit wf:UNITLESS .
+
+wf:pov_paved a wf:PavedSurface ;
+    rdfs:label "Paved surface"@en ;
+    obo:BFO_0000171 wf:pov_catchment ;                     # located in
+    wf:hasPlanArea wf:pov_area ;
+    wf:hasRunoffCoefficient wf:pov_runoff ;
+    wf:hasOutletPort wf:pov_paved_out ;
+    wf:isModeledBy wf:pov_paved_model .
+wf:pov_paved_out a wf:OutletPort ; rdfs:label "Paved surface outlet"@en ;
+    wf:portModeledBy wf:pov_paved_mOut .
+
+wf:pov_chamber a wf:StormOverflow ;
+    rdfs:label "Storm overflow"@en ;
+    obo:BFO_0000171 wf:pov_catchment ;                     # located in
+    wf:hasInletPort wf:pov_chamber_in ;
+    wf:hasOutletPort wf:pov_chamber_draw, wf:pov_chamber_weir ;
+    wf:isModeledBy wf:pov_chamber_model .
+wf:pov_chamber_in a wf:InletPort ; rdfs:label "Storm overflow inlet"@en ;
+    wf:portModeledBy wf:pov_chamber_mIn .
+wf:pov_chamber_draw a wf:OutletPort ; rdfs:label "Storm overflow throttle, to the plant"@en ;
+    wf:portModeledBy wf:pov_chamber_mDraw .
+wf:pov_chamber_weir a wf:OutletPort ; rdfs:label "Storm overflow weir, to the river"@en ;
+    wf:portModeledBy wf:pov_chamber_mWeir .
+
+wf:pov_plantInlet a wf:System ;
+    rdfs:label "Plant inlet"@en ;
+    wf:hasInletPort wf:pov_plantInlet_in ;
+    wf:isModeledBy wf:pov_plantInlet_model .
+wf:pov_plantInlet_in a wf:InletPort ; rdfs:label "Plant inlet"@en ;
+    wf:portModeledBy wf:pov_plantInlet_mIn .
+
+wf:pov_river a wf:River ;
+    rdfs:label "River"@en ;
+    obo:BFO_0000196 wf:pov_river_receiving ;              # bearer of
+    wf:hasInletPort wf:pov_river_in ;
+    wf:isModeledBy wf:pov_river_model .
+wf:pov_river_receiving a wf:ReceivingWaterRole ;
+    rdfs:label "The river's role as receiving water"@en .
+wf:pov_river_in a wf:InletPort ; rdfs:label "Spill into the river"@en ;
+    wf:portModeledBy wf:pov_river_mIn .
+
+wf:pov_runoffStream a wf:Stream ;
+    rdfs:label "Paved runoff to the storm overflow"@en ;
+    wf:hasSourcePort wf:pov_paved_out ;
+    wf:hasTargetPort wf:pov_chamber_in .
+wf:pov_throttled a wf:Stream ;
+    rdfs:label "Throttled flow to the plant"@en ;
+    wf:hasSourcePort wf:pov_chamber_draw ;
+    wf:hasTargetPort wf:pov_plantInlet_in .
+wf:pov_spill a wf:Stream ;
+    rdfs:label "Spill to the river"@en ;
+    wf:hasSourcePort wf:pov_chamber_weir ;
+    wf:hasTargetPort wf:pov_river_in .
+
+## ---------------------------------------------------------------------------
+## 2. The models
+## ---------------------------------------------------------------------------
+
+wf:pov_model a wf:MathematicalModel ;
+    rdfs:label "Paved overflow flowsheet model"@en ;
+    wf:tracksComponent wf:OrganicCOD ;
+    wf:hasSubmodel wf:pov_paved_model, wf:pov_chamber_model,
+                   wf:pov_plantInlet_model, wf:pov_river_model .
+
+wf:pov_paved_model a wf:MathematicalModel ;
+    rdfs:label "Paved surface model"@en ;
+    wf:conformsTo wf:SurfaceRunoff ;
+    wf:modelOf wf:pov_paved ;
+    wf:hasModelPort wf:pov_paved_mOut ;
+    wf:hasModelVariable wf:pov_paved_i, wf:pov_paved_A, wf:pov_paved_phi,
+                        wf:pov_paved_C_out, wf:pov_paved_Q_out .
+wf:pov_paved_mOut a wf:ModelOutletPort ; rdfs:label "Paved surface model outlet"@en ;
+    wf:portVariable wf:pov_paved_Q_out, wf:pov_paved_C_out .
+wf:pov_paved_i a wf:ModelVariable ; rdfs:label "i of the paved surface"@en ;
+    wf:declaredAs wf:RUN_i .
+wf:pov_paved_A a wf:ModelVariable ; rdfs:label "A of the paved surface"@en ;
+    wf:declaredAs wf:RUN_A ;
+    wf:representsQuantity wf:pov_area .
+wf:pov_paved_phi a wf:ModelVariable ; rdfs:label "phi of the paved surface"@en ;
+    wf:declaredAs wf:RUN_phi ;
+    wf:representsQuantity wf:pov_runoff .
+wf:pov_paved_C_out a wf:ModelVariable ; rdfs:label "C_out of the paved surface"@en ;
+    wf:declaredAs wf:RUN_C_out .
+wf:pov_paved_Q_out a wf:ModelVariable ; rdfs:label "Q_out of the paved surface"@en ;
+    wf:declaredAs wf:RUN_Q_out .
+
+wf:pov_chamber_model a wf:MathematicalModel ;
+    rdfs:label "Overflow chamber model"@en ;
+    wf:conformsTo wf:OverflowChamber ;
+    wf:modelOf wf:pov_chamber ;
+    wf:appliesLawDirectly wf:chamber_volumeBalance, wf:tank_massBalance ;
+    wf:hasModelPort wf:pov_chamber_mIn, wf:pov_chamber_mDraw, wf:pov_chamber_mWeir ;
+    wf:hasModelVariable wf:pov_chamber_Q_in, wf:pov_chamber_C_in,
+                        wf:pov_chamber_V, wf:pov_chamber_C,
+                        wf:pov_chamber_Q_draw, wf:pov_chamber_Q_over .
+wf:pov_chamber_mIn a wf:ModelInletPort ; rdfs:label "Overflow chamber model inlet"@en ;
+    wf:portVariable wf:pov_chamber_Q_in, wf:pov_chamber_C_in .
+wf:pov_chamber_mDraw a wf:ModelOutletPort ; rdfs:label "Overflow chamber model throttle"@en ;
+    wf:portVariable wf:pov_chamber_Q_draw, wf:pov_chamber_C .
+wf:pov_chamber_mWeir a wf:ModelOutletPort ; rdfs:label "Overflow chamber model weir"@en ;
+    wf:portVariable wf:pov_chamber_Q_over, wf:pov_chamber_C .
+wf:pov_chamber_Q_in a wf:ModelVariable ; rdfs:label "Q_in of the overflow chamber"@en ;
+    wf:declaredAs wf:TANK_Q_in .
+wf:pov_chamber_C_in a wf:ModelVariable ; rdfs:label "C_in of the overflow chamber"@en ;
+    wf:declaredAs wf:TANK_C_in .
+wf:pov_chamber_V a wf:ModelVariable ; rdfs:label "V of the overflow chamber"@en ;
+    wf:declaredAs wf:TANK_V .
+wf:pov_chamber_C a wf:ModelVariable ; rdfs:label "C of the overflow chamber"@en ;
+    wf:declaredAs wf:TANK_C .
+wf:pov_chamber_Q_draw a wf:ModelVariable ; rdfs:label "Q_draw of the overflow chamber"@en ;
+    wf:declaredAs wf:CHAMBER_Q_draw .
+wf:pov_chamber_Q_over a wf:ModelVariable ; rdfs:label "Q_over of the overflow chamber"@en ;
+    wf:declaredAs wf:CHAMBER_Q_over .
+
+wf:pov_plantInlet_model a wf:MathematicalModel ;
+    rdfs:label "Plant inlet model"@en ;
+    wf:conformsTo wf:Terminal ;
+    wf:modelOf wf:pov_plantInlet ;
+    wf:hasModelPort wf:pov_plantInlet_mIn ;
+    wf:hasModelVariable wf:pov_plantInlet_Q_in, wf:pov_plantInlet_C_in .
+wf:pov_plantInlet_mIn a wf:ModelInletPort ; rdfs:label "Plant inlet model inlet"@en ;
+    wf:portVariable wf:pov_plantInlet_Q_in, wf:pov_plantInlet_C_in .
+wf:pov_plantInlet_Q_in a wf:ModelVariable ; rdfs:label "Q_in of the plant inlet"@en ;
+    wf:declaredAs wf:TERMINAL_Q_in .
+wf:pov_plantInlet_C_in a wf:ModelVariable ; rdfs:label "C_in of the plant inlet"@en ;
+    wf:declaredAs wf:TERMINAL_C_in .
+
+wf:pov_river_model a wf:MathematicalModel ;
+    rdfs:label "River model, a terminal"@en ;
+    wf:conformsTo wf:Terminal ;
+    wf:modelOf wf:pov_river ;
+    wf:hasModelPort wf:pov_river_mIn ;
+    wf:hasModelVariable wf:pov_river_Q_in, wf:pov_river_C_in .
+wf:pov_river_mIn a wf:ModelInletPort ; rdfs:label "River model inlet"@en ;
+    wf:portVariable wf:pov_river_Q_in, wf:pov_river_C_in .
+wf:pov_river_Q_in a wf:ModelVariable ; rdfs:label "Q_in of the river"@en ;
+    wf:declaredAs wf:TERMINAL_Q_in .
+wf:pov_river_C_in a wf:ModelVariable ; rdfs:label "C_in of the river"@en ;
+    wf:declaredAs wf:TERMINAL_C_in .
+
+## ---------------------------------------------------------------------------
+## 3. The values: the drained area is the paved surface's; the rest is the
+## families' defaults.
+## ---------------------------------------------------------------------------
+
+wf:pov_chamber_parameters a wf:InstanceParameterSet ;
+    rdfs:label "Overflow chamber parameters"@en ;
+    wf:parameterSetFor wf:pov_chamber_model ;
+    wf:hasParameterValue wf:pov_A_imp_value .
+
+wf:pov_A_imp_value a qudt:QuantityValue ;
+    rdfs:label "A_imp = 150 ha"@en ;
+    wf:forSymbol wf:CHAMBER_A_imp ; wf:numericValue 1500000.0 ; wf:hasUnit unit:M2 .
+
+## ---------------------------------------------------------------------------
+## 4. The spill criteria, read in the river
+## ---------------------------------------------------------------------------
+
+wf:pov_tolerance a qudt:QuantityValue ;
+    rdfs:label "1 m3/d"@en ;
+    wf:numericValue 1.0 ; wf:hasUnit unit:M3-PER-DAY .
+
+wf:pov_spillVolume a wf:IndexBinding ;
+    rdfs:label "Spill volume into the river"@en ;
+    wf:bindsIndex wf:OverflowVolume ;
+    wf:bindsInModel wf:pov_model ;
+    wf:hasSymbolBinding [ wf:bindsSymbol wf:pi_Q ; wf:boundTo wf:pov_river_Q_in ] .
+
+wf:pov_spillCODLoad a wf:IndexBinding ;
+    rdfs:label "Spilled COD into the river"@en ;
+    wf:bindsIndex wf:OverflowCODLoad ;
+    wf:bindsInModel wf:pov_model ;
+    wf:hasSymbolBinding [ wf:bindsSymbol wf:pi_Q ; wf:boundTo wf:pov_river_Q_in ] ,
+                        [ wf:bindsSymbol wf:pi_C_COD ; wf:boundTo wf:pov_river_C_in ;
+                          wf:forComponent wf:OrganicCOD ] .
+
+## ---------------------------------------------------------------------------
+## 5. The run
+## ---------------------------------------------------------------------------
+
+wf:pov_rain a wf:WeatherForcing ;
+    rdfs:label "Rain over the paved catchment"@en ;
+    wf:hasWeatherKind wf:RainIntensity ;
+    sosa:hasUltimateFeatureOfInterest wf:pov_catchment ;
+    wf:hasInterpolationRule wf:ZeroOrderHold ;
+    wf:samplesLocation "file:///ontology/examples/paved-overflow-rain.csv"^^xsd:anyURI ;
+    wf:contentHash "sha256:c3f9ec40e69162360b2664c13656f26a32301b4ad4f0f32aae840652a8ca94b0" ;
+    wf:hasColumn wf:pov_rainColumn .
+
+wf:pov_rainColumn a wf:SeriesColumn ;
+    rdfs:label "Rain intensity column, in millimetres per hour"@en ;
+    wf:columnHeader "i_rain" ;
+    wf:columnTarget wf:RUN_i ;
+    wf:hasUnit unit:MilliM-PER-HR .
+
+wf:pov_horizon a obo:BFO_0000202 ;
+    rdfs:label "Paved overflow horizon"@en ;
+    wf:hasSpan wf:pov_horizon_span .
+wf:pov_horizon_span a qudt:QuantityValue ;
+    rdfs:label "1 day"@en ;
+    wf:numericValue 1.0 ; wf:hasUnit unit:DAY .
+
+wf:pov_window a obo:BFO_0000202 ;
+    rdfs:label "Paved overflow evaluation window"@en ;
+    obo:BFO_0000139 wf:pov_horizon ;                       # temporal part of
+    wf:startOffset wf:pov_window_start ;
+    wf:endOffset wf:pov_window_end .
+wf:pov_window_start a qudt:QuantityValue ;
+    rdfs:label "Day 0"@en ; wf:numericValue 0 ; wf:hasUnit unit:DAY .
+wf:pov_window_end a qudt:QuantityValue ;
+    rdfs:label "Day 1"@en ; wf:numericValue 1.0 ; wf:hasUnit unit:DAY .
+
+wf:pov_outputStep a qudt:QuantityValue ;
+    rdfs:label "5 minutes"@en ;
+    wf:numericValue 5 ; wf:hasUnit unit:MIN .
+
+wf:pov_config a wf:RunConfiguration ;
+    rdfs:label "Paved overflow configuration"@en ;
+    wf:configuredModel wf:pov_model ;
+    wf:configuredParameterSet wf:pov_initialState ;
+    wf:hasForcing wf:pov_rain ;
+    wf:hasSimulatedHorizon wf:pov_horizon ;
+    wf:hasEvaluationWindow wf:pov_window ;
+    wf:hasOutputStep wf:pov_outputStep ;
+    wf:hasOutputInterpolation wf:ZeroOrderHold ;
+    wf:reportsIndex wf:OverflowVolume, wf:OverflowCODLoad ;
+    wf:solver wf:lsoda ;
+    wf:relativeTolerance 1e-8 ;
+    wf:absoluteTolerance 1e-6 .
+
+## On its floor, holding what paved runoff carries.
+wf:pov_initialState a wf:RunParameterSet ;
+    rdfs:label "Overflow chamber initial state"@en ;
+    wf:parameterSetFor wf:pov_chamber_model ;
+    wf:hasParameterValue wf:pov_V0, wf:pov_C0 .
+
+wf:pov_V0 a qudt:QuantityValue ;
+    rdfs:label "V(0) = 10 m3"@en ;
+    wf:forSymbol wf:TANK_V ; wf:numericValue 10.0 ; wf:hasUnit wf:M3 .
+wf:pov_C0 a qudt:QuantityValue ;
+    rdfs:label "C(0) = 65 g COD/m3"@en ;
+    wf:forSymbol wf:TANK_C ; wf:forComponent wf:OrganicCOD ;
+    wf:numericValue 65.0 ; wf:hasUnit wf:GM-COD-PER-M3 .

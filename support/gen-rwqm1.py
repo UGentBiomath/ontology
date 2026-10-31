@@ -196,8 +196,9 @@ class X:
             return f"{a[0]:.6g}"
         sym = {"Addition": " + ", "Multiplication": " ", "Subtraction": " - ",
                "Division": "/", "Exponentiation": "^"}
-        if k in ("Exponential", "Logarithm"):
-            return f"{'exp' if k == 'Exponential' else 'ln'}({a[0].label()})"
+        fn = {"Exponential": "exp", "Logarithm": "ln", "Sine": "sin", "Cosine": "cos", "Maximum": "max"}
+        if k in fn:
+            return f"{fn[k]}({', '.join(x.label() for x in a)})"
         return "(" + sym[k].join(x.label() for x in a) + ")"
 
 
@@ -233,6 +234,14 @@ def exp(a):
     return X("Exponential", a)
 
 
+def sin(a):
+    return X("Sine", a)
+
+
+def cos(a):
+    return X("Cosine", a)
+
+
 def monod(s, k):
     return div(s, add(S(k), s))
 
@@ -266,6 +275,12 @@ def value(x: X, env: dict) -> float:
         return math.exp(v[0])
     if k == "Logarithm":
         return math.log(v[0])
+    if k == "Sine":
+        return math.sin(v[0])
+    if k == "Cosine":
+        return math.cos(v[0])
+    if k == "Maximum":
+        return max(v)
     raise ValueError(k)
 
 
@@ -357,10 +372,14 @@ par("Y_N1", .13 * CODF["X_N1"], ratio("COD", "N"), "ammonium oxidiser yield, on 
 par("Y_N2", .03 * CODF["X_N2"], ratio("COD", "N"), "nitrite oxidiser yield, on the COD basis (0.03 g OM/g N printed)")
 # Environment. Not RWQM1 parameters but its inputs, defaulted for the demo.
 par("T", 15.0, "unit:DEG_C", "water temperature (demo: constant 15 °C)")
-par("I_0", 200.0, "unit:W-PER-M2", "surface irradiance, total shortwave (an input variable)")
-# A global radiation forcing over a place the river is in supplies I_0 by kind
-# (domain/place.ttl); 200 W/m2 stands where none does.
-WEATHER = {"I_0": " ;\n    wf:receivesWeather wf:GlobalRadiation"}
+par("C", 0.5, "wf:UNITLESS", "cloud cover, the fraction of the sky covered (an input variable)")
+par("phi", 51.05, "wf:UNITLESS", "latitude, in degrees north (demo: Ghent)")
+par("n_0", 182.0, "unit:DAY", "day of the year at the start of the run, at midnight solar time (demo: 1 July)")
+# A weather forcing over a place the river is in supplies its symbol by kind
+# (domain/place.ttl): cloud cover feeds the derivation of I_0 below, and a
+# measured global radiation, where there is one, replaces that derivation.
+WEATHER = {"C": " ;\n    wf:receivesWeather wf:CloudCover",
+           "I_0": " ;\n    wf:receivesWeather wf:GlobalRadiation"}
 par("lambda", 1.0, "unit:PER-M", "light extinction coefficient (Di Toro extension, not RWQM1)")
 par("H", 0.48, "unit:M", "mean depth of the water column (BSM-UWS river)")
 
@@ -387,6 +406,23 @@ DERIVED["K_eq_N"] = (keq(2.891, 2727.0, 0.0, conc("H")), conc("H"), "NH4/NH3 equ
 DERIVED["K_eq_P"] = (keq(-3.46, 219.4, 0.0, conc("H")), conc("H"), "H2PO4/HPO4 equilibrium constant")
 DERIVED["K_eq_s0"] = (keq(19.87, 3059.0, 0.04035, "wf:GM-C-GM-CA-PER-M6", 480.0), "wf:GM-C-GM-CA-PER-M6",
                       "calcite solubility product (g C g Ca/m6)")
+
+# Surface irradiance from cloud cover (not RWQM1). Clear sky after Kasten and
+# Czeplak (1980), G = 910 sin h - 30 W/m2, cut at zero below the horizon, times
+# their cloud factor 1 - 0.75 C^3.4. The sun's elevation h from latitude phi,
+# declination (Cooper 1969, 23.45 deg sin(2 pi (284 + n)/365)) and hour angle
+# 2 pi (n - 1/2), n the day of the year counted from n_0 at the run's start.
+# Solar time is taken as clock time: no equation of time, no longitude offset.
+DEG = math.pi / 180
+DAY_N = add(S("n_0"), S("wf:SimulatedTime"))
+PHI = mul(L(DEG), S("phi"))
+DELTA = mul(L(23.45 * DEG), sin(mul(L(2 * math.pi / 365, "unit:PER-DAY"), add(DAY_N, L(284.0, "unit:DAY")))))
+OMEGA = mul(L(2 * math.pi, "unit:PER-DAY"), sub(DAY_N, L(0.5, "unit:DAY")))
+SIN_H = add(mul(sin(PHI), sin(DELTA)), mul(cos(PHI), cos(DELTA), cos(OMEGA)))
+DERIVED["I_0"] = (
+    mul(X("Maximum", L(0.0, "unit:W-PER-M2"), sub(mul(L(910.0, "unit:W-PER-M2"), SIN_H), L(30.0, "unit:W-PER-M2"))),
+        sub(L(1.0), mul(L(0.75), pw(S("C"), L(3.4))))),
+    "unit:W-PER-M2", "surface irradiance, total shortwave, from cloud cover under a clear-sky sun")
 
 # Light: RWQM1's Steele factor (I/K_I) e^(1 - I/K_I), averaged over the depth of
 # a mixed column under Beer-Lambert attenuation (Di Toro et al. 1971):
@@ -575,7 +611,7 @@ def cells(fixed, bal, row_scale="COD"):
 
 ENV0 = {k: v[0] for k, v in PAR.items()}
 for k, (e, *_) in DERIVED.items():
-    if k not in ("F_light", "pH"):
+    if k not in ("I_0", "F_light", "pH"):
         ENV0[k] = value(e, {**ENV0, "T": 20.0} if k.startswith("K_eq") else ENV0)
 
 # Cross-check against II Table 9 (per g COD), research §3.2: a sample of cells.
@@ -706,7 +742,7 @@ wf:RWQM1 a wf:ModelFamily ;
         ref = node(e)
         w(f'wf:RWQM1_{k} a wf:DerivedSymbol ; rdfs:label "{k}"@en ;\n'
           f'    obo:IAO_0000115 "{k} is the derived symbol of RWQM1 standing for the {esc(text)}."@en ;\n'
-          f'    wf:hasUnit {use(u)} ; wf:definedBy {ref} .\n')
+          f'    wf:hasUnit {use(u)} ; wf:definedBy {ref}' + WEATHER.get(k, "") + " .\n")
     w("## The rows.\n")
     for rid, label, rate, sc, fixed, bal in ROWS:
         ref = node(rate)
@@ -724,7 +760,7 @@ wf:RWQM1 a wf:ModelFamily ;
           f'    wf:hasRateSymbol wf:RWQM1_rho_{rid} ;\n    wf:hasStoichiometricCoefficient ' + ", ".join(ids) + " .\n")
     w("""wf:rwqm1_defaults a wf:FamilyDefaultSet ;
     rdfs:label "RWQM1 defaults (RWQM1 II Tables 6-8; environment for the demo)"@en ;
-    dc:source "Reichert et al. (2001), RWQM1 II, Tables 6-8, 'reasonable values estimated from literature'. T, I_0, lambda and H are this ticket's demo inputs." ;
+    dc:source "Reichert et al. (2001), RWQM1 II, Tables 6-8, 'reasonable values estimated from literature'. T, C, phi, n_0, lambda and H are this ticket's demo inputs." ;
     wf:parameterSetFor wf:RWQM1 ;
     wf:hasParameterValue """ + ", ".join(f"wf:rwqm1_default_{k}" for k in PAR) + " .")
     for k, (v, u, _) in PAR.items():
@@ -906,7 +942,7 @@ wf:rseg_hydraulics a wf:MathematicalModel ; rdfs:label "Fixed-volume completely 
     wf:hasModelVariable wf:rseg_Q, wf:rseg_C, wf:rseg_C_in, wf:rseg_V .
 wf:rseg_quality a wf:MathematicalModel ; rdfs:label "RWQM1 in the segment"@en ;
     wf:conformsTo wf:RWQM1 ;
-    wf:hasModelVariable wf:rseg_S_O2, wf:rseg_pH, wf:rseg_I_0 .
+    wf:hasModelVariable wf:rseg_S_O2, wf:rseg_pH, wf:rseg_I_0, wf:rseg_cloud .
 wf:rseg_reaeration a wf:MathematicalModel ; rdfs:label "Reaeration of the segment"@en ;
     wf:conformsTo wf:TwoFilmTransfer ; wf:appliesLawDirectly wf:twoFilm_transferRate ;
     wf:hasModelVariable wf:rseg_k2 .
@@ -917,6 +953,7 @@ wf:rseg_V a wf:ModelVariable ; wf:declaredAs wf:CSTR_V .
 wf:rseg_S_O2 a wf:ModelVariable ; wf:declaredAs wf:RWQM1_S_O2 .
 wf:rseg_pH a wf:ModelVariable ; wf:declaredAs wf:RWQM1_pH .
 wf:rseg_I_0 a wf:ModelVariable ; wf:declaredAs wf:RWQM1_I_0 .
+wf:rseg_cloud a wf:ModelVariable ; wf:declaredAs wf:RWQM1_C .
 wf:rseg_k2 a wf:ModelVariable ; wf:declaredAs wf:TFT_kLa .
 
 ## Reaeration k2 = 8 /d at 20 °C, taken at 15 °C without correction (reduced-rwqm1.md);

@@ -1,0 +1,17 @@
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#> .
+
+## Negative fixture for wf:ModelChoiceShape.
+##
+## A choice for one subsystem picking a model of another.
+
+wf:mc_tank a wf:System .
+wf:mc_pond a wf:System .
+
+wf:mc_pondModel a wf:MathematicalModel ;
+    wf:modelOf wf:mc_pond .
+
+wf:mc_choice a wf:ModelChoice ;
+    rdfs:label "Violation fixture choice of another subsystem's model"@en ;
+    wf:choiceSubsystem wf:mc_tank ;
+    wf:chosenModel wf:mc_pondModel .

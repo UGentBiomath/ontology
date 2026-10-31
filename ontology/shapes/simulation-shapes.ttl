@@ -152,3 +152,39 @@ wf:ServedModelDescriptionShape
         sh:minCount 1 ;
         sh:message "A served model's ports expose at least one variable." ;
     ] .
+
+## ---------------------------------------------------------------------------
+## A model choice picks one model for one target, and a model of it
+## ---------------------------------------------------------------------------
+##
+## The three properties are functional, so the reasoner merges two of a kind
+## rather than complaining; what it cannot supply is that one is there, that a
+## choice names a subsystem or a kind but not both, and that the model picked
+## for a subsystem is one of that subsystem's.
+
+wf:ModelChoiceShape
+    a sh:NodeShape ;
+    sh:targetClass wf:ModelChoice ;
+    rdfs:label "Model choice shape"@en ;
+    sh:property [
+        sh:path wf:chosenModel ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:message "Model choice {$this} does not pick exactly one model." ;
+    ] ;
+    sh:xone (
+        [ sh:path wf:choiceSubsystem ; sh:minCount 1 ]
+        [ sh:path wf:choiceKind ; sh:minCount 1 ]
+    ) ;
+    sh:message "Model choice {$this} names neither a subsystem nor a kind, or both." ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "Model choice {$this} picks a model that is not a model of the subsystem it names." ;
+        sh:prefixes <https://ugentbiomath.github.io/WaterFRAME/ontology/shapes/simulation-shapes.ttl> ;
+        sh:select """
+            SELECT $this WHERE {
+              $this wf:choiceSubsystem ?subsystem ; wf:chosenModel ?model .
+              FILTER NOT EXISTS { ?model wf:modelOf ?subsystem }
+            }
+        """ ;
+    ] .

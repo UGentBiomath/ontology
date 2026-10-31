@@ -1,0 +1,12 @@
+# cq: "Which model does a run configuration choose for a subsystem, and is it one of that subsystem's models?"
+# expect: rows == 1
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# The choice is stated beside the tree, not in it: the configured model stays
+# the base's, and the build looks the subsystem up through the choice.
+SELECT ?config ?subsystem ?model WHERE {
+  ?config a wf:RunConfiguration ;
+          wf:statesModelChoice ?choice .
+  ?choice wf:choiceSubsystem ?subsystem ;
+          wf:chosenModel ?model .
+  ?model wf:modelOf ?subsystem .
+}

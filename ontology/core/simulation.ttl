@@ -82,6 +82,49 @@ wf:configuredModel
     obo:IAO_0000115 "Configured model relates a run configuration to the mathematical model it configures."@en ;
     rdfs:comment "The run never names a model itself, so two runs sharing a configuration are about one model by construction. The plant is reached from here through wf:modelOf."@en .
 
+## Which model computes a subsystem the configured tree reaches is a choice the
+## run may state, without touching the tree. A choice names a subsystem or a
+## kind and the model picked. The build looks a subsystem up in this order, and
+## the first answer wins: the run's choice for that subsystem, the run's choice
+## for a kind it is of, then the model the tree itself reaches there (the pin).
+## A choice naming a model that is not one of the subsystem's is a build error.
+## The physical flowsheet never changes; the compiled model graph does.
+
+wf:ModelChoice
+    a owl:Class ;
+    rdfs:subClassOf obo:IAO_0000030 ;                      # information content entity
+    rdfs:label "Model choice"@en ;
+    obo:IAO_0000115 "A model choice is an information content entity that states which model computes a subsystem, or every subsystem of a kind."@en ;
+    rdfs:comment "Stated by a run configuration today. A choice a candidate's design point made points back to its assignment by prov:wasDerivedFrom."@en .
+
+wf:statesModelChoice
+    a owl:ObjectProperty ;
+    rdfs:domain wf:RunConfiguration ;
+    rdfs:range wf:ModelChoice ;
+    rdfs:label "states model choice"@en ;
+    obo:IAO_0000115 "States model choice relates a run configuration to a model choice it makes for its run."@en .
+
+wf:choiceSubsystem
+    a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:domain wf:ModelChoice ;
+    rdfs:range wf:System ;
+    rdfs:label "choice subsystem"@en ;
+    obo:IAO_0000115 "Choice subsystem relates a model choice to the one system it picks a model for."@en .
+
+wf:choiceKind
+    a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:domain wf:ModelChoice ;
+    rdfs:label "choice kind"@en ;
+    obo:IAO_0000115 "Choice kind relates a model choice to the class of system every member of which it picks a model for."@en ;
+    rdfs:comment "A class named as an individual; no range, for the reason wf:targetKind has none."@en .
+
+wf:chosenModel
+    a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:domain wf:ModelChoice ;
+    rdfs:range wf:MathematicalModel ;
+    rdfs:label "chosen model"@en ;
+    obo:IAO_0000115 "Chosen model relates a model choice to the model it picks."@en .
+
 wf:configuredParameterSet
     a owl:ObjectProperty ;
     rdfs:domain wf:RunConfiguration ;

@@ -602,7 +602,8 @@ def esc(s):
 
 def node(x: X) -> str:
     if x.kind == "sym":
-        return f"wf:RWQM1_{x.args[0]}"
+        name = x.args[0]
+        return name if name.startswith("wf:") else f"wf:RWQM1_{name}"
     k = x.key()
     if k in NODES:
         return NODES[k]
@@ -923,14 +924,210 @@ wf:rseg_config a wf:RunConfiguration ; rdfs:label "River segment to steady state
 """
 
 
+# ---------------------------------------------------------------------------
+# Interfaces into the segment (Benedetti et al. 2007; research §6.1)
+# ---------------------------------------------------------------------------
+
+INTERFACES = ROOT / "models/asm1-to-rwqm1.ttl"
+INFLOWS = ROOT / "examples/river-inflows.ttl"
+
+A2R = {  # symbol: (default, unit, text)
+    "f_H": (0.5, "wf:GM-COD-PER-GM-COD", "share of heterotrophic biomass COD that survives into the river as heterotrophs"),
+    "f_N1": (0.45, "wf:GM-COD-PER-GM-COD", "share of autotrophic biomass COD that survives as ammonium oxidisers"),
+    "f_N2": (0.15, "wf:GM-COD-PER-GM-COD", "share of autotrophic biomass COD that survives as nitrite oxidisers"),
+    "f_I": (0.08, "wf:GM-COD-PER-GM-COD", "share of dead biomass COD that becomes inert particulate"),
+    "pH": (7.0, "wf:UNITLESS", "pH at which the plant effluent's alkalinity is split into CO2 and bicarbonate"),
+}
+
+
+def pK1_at(T):
+    theta = 273.15 + T
+    return -(17.843 - 3404.71 / theta - 0.032786 * theta) + 3.0  # g H/m3 to mol/l
+
+
+ONE = object()  # a unit coefficient, stated on the scales of the two components it joins
+
+
+def compensated(maps, carried):
+    """Each upstream column with nitrogen (and phosphorus) put back into balance.
+
+    `maps` is the column's COD split onto RWQM1 organics; `carried` what one
+    unit of the upstream component carries, per conservative. What the split
+    does not carry goes to the balance state, ammonium for nitrogen and
+    hydrogen phosphate for phosphorus (B07 p. 629), and the charge those bring
+    is met by bicarbonate: ammonification's CO2 + NH3 -> NH4 + HCO3.
+    """
+    out = dict(maps)
+    terms = []
+    for e, target, per_c in (("N", "S_NH4", 12 / 14), ("P", "S_HPO4", -24 / 31)):
+        if e not in carried:
+            continue
+        carry = [mul(c, L(COMP[k][e], use(ratio(e, "COD")))) if c is not ONE else L(COMP[k][e], use(ratio(e, "COD")))
+                 for k, c in maps.items() if scale(k) == "COD" and COMP[k].get(e)]
+        have = carried[e]
+        if have is None and not carry:
+            continue
+        rest = add(*carry) if carry else None
+        balance = (have if rest is None else
+                   mul(L(-1.0), rest) if have is None else sub(have, rest))
+        out[target] = balance
+        terms.append(mul(balance, L(per_c, use(ratio("C", e)))))
+    if terms:
+        out["S_HCO3"] = add(*terms)
+    return out
+
+
+def emit_interfaces() -> tuple[str, str]:
+    start = len(OUT)
+    one = lambda a, b: L(1.0, use(ratio(a, b)))
+    fH, fN1, fN2, fI = (S(f"wf:A2R_{k}") for k in ("f_H", "f_N1", "f_N2", "f_I"))
+    dead_H = sub(one("COD", "COD"), fH)
+    dead_A = sub(one("COD", "COD"), add(fN1, fN2))
+    kept = sub(one("COD", "COD"), fI)
+    pK1 = pK1_at(20.0)
+    asm1 = {  # ASM1 component: (scale, COD split, nitrogen it carries or None)
+        "S_S": ("COD", {"S_S": ONE}, None),
+        "S_I": ("COD", {"S_I": ONE}, None),
+        "X_S": ("COD", {"X_S": ONE}, None),
+        "X_I": ("COD", {"X_I": ONE}, S("wf:ASM1_i_XP")),
+        "X_P": ("COD", {"X_I": ONE}, S("wf:ASM1_i_XP")),
+        "X_BH": ("COD", {"X_H": fH, "X_S": mul(kept, dead_H), "X_I": mul(fI, dead_H)}, S("wf:ASM1_i_XB")),
+        "X_BA": ("COD", {"X_N1": fN1, "X_N2": fN2, "X_S": mul(kept, dead_A), "X_I": mul(fI, dead_A)},
+                 S("wf:ASM1_i_XB")),
+        "S_ND": ("N", {}, one("N", "N")),
+        "X_ND": ("N", {}, one("N", "N")),
+        "S_O": ("COD", {"S_O2": ONE}, None),
+        "S_NO": ("N", {"S_NO3": ONE}, None),
+        "S_NH": ("N", {"S_NH4": ONE}, None),
+        # Alkalinity is bicarbonate's charge; the CO2 beside it is what the
+        # carbonate equilibrium holds at the interface pH (pK1 at 20 °C).
+        "S_ALK": ("CHG", {"S_HCO3": L(12.0, use(ratio("C", "CHG"))),
+                          "S_CO2": mul(L(12.0, use(ratio("C", "CHG"))),
+                                       pw(L(10.0), sub(L(round(pK1, 4)), S("wf:A2R_pH"))))}, None),
+    }
+    a2r = []
+    for j, (sc, maps, nitrogen) in asm1.items():
+        carried = {"N": nitrogen} if (nitrogen is not None or sc == "COD") else {}
+        cells = compensated(maps, carried)
+        for k, c in cells.items():
+            c = L(1.0, use(ratio(scale(k), sc))) if c is ONE else c
+            a2r.append(f"        [ wf:mapsFrom wf:bsm1_settler_C_out ; wf:mapsFromComponent wf:ASM1_{j} ;\n"
+                       f"          wf:mapsTo wf:rseg_C_in ; wf:mapsToComponent wf:RWQM1_{k} ;\n"
+                       f"          wf:definedBy {node(c)} ]")
+    h2a = {k: S(f"wf:H2A_{k}") for k in ("f_SI", "f_SS", "f_XI", "f_XS", "f_XBH")}
+    household = {  # household conservative: (COD split, carried)
+        "OrganicCOD": ({"S_I": h2a["f_SI"], "S_S": h2a["f_SS"], "X_I": h2a["f_XI"], "X_S": h2a["f_XS"],
+                        "X_H": h2a["f_XBH"]}, {"N": None, "P": None}),
+        "TotalNitrogen": ({}, {"N": one("N", "N")}),
+        "TotalPhosphorus": ({}, {"P": one("P", "P")}),
+    }
+    h2r = []
+    for j, (maps, carried) in household.items():
+        for k, c in compensated(maps, carried).items():
+            h2r.append(f"        [ wf:mapsFrom wf:demo_sewer_C ; wf:mapsFromComponent wf:{j} ;\n"
+                       f"          wf:mapsTo wf:rseg_C_in ; wf:mapsToComponent wf:RWQM1_{k} ;\n"
+                       f"          wf:definedBy {node(c)} ]")
+    flow = node(L(1.0))
+    nodes = "\n".join(OUT[start:])
+    del OUT[start:]
+    head = """@prefix obo:  <http://purl.obolibrary.org/obo/> .
+@prefix dc:   <http://purl.org/dc/terms/> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix qudt: <http://qudt.org/schema/qudt/> .
+@prefix unit: <http://qudt.org/vocab/unit/> .
+@prefix wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#> .
+
+## GENERATED by support/gen-rwqm1.py. Edit the script, not this file.
+"""
+    symbols = "\n".join(
+        f'wf:A2R_{k} a wf:ParameterSymbol ; rdfs:label "{k}"@en ;\n'
+        f'    obo:IAO_0000115 "{k} is the parameter symbol standing for the {t}."@en ;\n'
+        f'    wf:hasUnit {u} .' for k, (v, u, t) in A2R.items())
+    defaults = "\n".join(
+        f"wf:a2r_default_{k} a qudt:QuantityValue ; wf:forSymbol wf:A2R_{k} ; wf:numericValue {fmt(v)} ; wf:hasUnit {u} ."
+        for k, (v, u, t) in A2R.items())
+    family = head + f"""
+<https://ugentbiomath.github.io/WaterFRAME/ontology/models/asm1-to-rwqm1.ttl>
+    a owl:Ontology ;
+    owl:imports <https://ugentbiomath.github.io/WaterFRAME/ontology/models/asm1.ttl> ,
+                <https://ugentbiomath.github.io/WaterFRAME/ontology/models/rwqm1.ttl> ;
+    dc:title "waterFRAME: ASM1 into RWQM1"@en ;
+    dc:creator "Jean-David Therrien" ;
+    rdfs:comment \"\"\"The parameters of the Benedetti et al. (2007) connector from a plant's ASM1 effluent into RWQM1: which share of each biomass survives the discharge, which share of the dead is inert, and the pH at which alkalinity is split into carbonate species. The interface reading them is examples/river-inflows.ttl.
+
+The fractions are calibration parameters in B07. The defaults are B04's CSO case (f_H 0.5, f_I 0.08) with the autotrophs split by B07's f_N1 = 3 f_N2 over B04's total of 0.6; B04's own split is the inverse.\"\"\"@en .
+
+dc:title a owl:AnnotationProperty .
+dc:creator a owl:AnnotationProperty .
+dc:source a owl:AnnotationProperty .
+
+wf:ASM1ToRWQM1 a wf:ModelFamily ;
+    rdfs:label "ASM1 into RWQM1"@en ;
+    obo:IAO_0000115 "ASM1 into RWQM1 is a model family that declares the fractions a conversion from ASM1 states into RWQM1 states reads."@en ;
+    wf:declaresSymbol {", ".join(f"wf:A2R_{k}" for k in A2R)} .
+
+{symbols}
+
+wf:a2r_defaults a wf:FamilyDefaultSet ;
+    rdfs:label "ASM1 into RWQM1, Benedetti defaults"@en ;
+    dc:source "Benedetti et al. (2004), Table 3.1, CSO case (unverified, raw stream); Benedetti et al. (2007), Wat. Sci. Tech. 56(6), p. 629, f_N1 = 3 f_N2." ;
+    wf:parameterSetFor wf:ASM1ToRWQM1 ;
+    wf:hasParameterValue {", ".join(f"wf:a2r_default_{k}" for k in A2R)} .
+{defaults}
+"""
+    inflows = head + f"""
+<https://ugentbiomath.github.io/WaterFRAME/ontology/examples/river-inflows.ttl>
+    a owl:Ontology ;
+    owl:imports <https://ugentbiomath.github.io/WaterFRAME/ontology/models/asm1-to-rwqm1.ttl> ,
+                <https://ugentbiomath.github.io/WaterFRAME/ontology/examples/river-segment.ttl> ,
+                <https://ugentbiomath.github.io/WaterFRAME/ontology/examples/bsm1-plant.ttl> ,
+                <https://ugentbiomath.github.io/WaterFRAME/ontology/examples/bsm1-inlet-fractionation.ttl> ;
+    dc:title "waterFRAME: What enters the river segment"@en ;
+    dc:creator "Jean-David Therrien" ;
+    rdfs:comment \"\"\"Two interfaces onto the river segment's inlet: the BSM1 plant's effluent, in ASM1 states, and the overflow chamber's spill, in household conservatives, converted directly into RWQM1 without passing through ASM1.
+
+The plant interface is the Benedetti et al. (2007) connector: COD maps state to state, dead biomass splits into slowly biodegradable and inert, and what nitrogen the RWQM1 organics do not carry is put back on ammonium, soluble and particulate organic nitrogen included (instant ammonification, B07's worst case). The overflow interface splits organic COD with the household-into-ASM1 fractions and balances nitrogen and phosphorus the same way, on ammonium and hydrogen phosphate. In both, bicarbonate meets the charge ammonium and phosphate bring, and alkalinity enters as bicarbonate with the CO2 the interface pH implies.
+
+Not carried: ASM1 states no phosphorus, carbon, hydrogen or oxygen, so the phosphorus RWQM1's organics hold enters from nothing, and B07's fixed backgrounds (algae, nitrite, phosphate) are not added; a linear interface has no constant term. Suspended solids are not mapped, as at the plant inlet.
+
+Each interface is inert until a run configures both ends and a stream joins them.\"\"\"@en .
+
+dc:title a owl:AnnotationProperty .
+dc:creator a owl:AnnotationProperty .
+
+wf:rseg_plantEffluent a wf:ModelInterface ;
+    rdfs:label "BSM1 effluent → river segment"@en ;
+    wf:interfaceFrom wf:bsm1_settler_mOutOverflow ;
+    wf:interfaceTo wf:rseg_mIn ;
+    wf:hasVariableMapping
+        [ wf:mapsFrom wf:bsm1_settler_Qe ; wf:mapsTo wf:rseg_Q ; wf:definedBy {flow} ] ,
+{" ,\n".join(a2r)} .
+
+wf:rseg_overflow a wf:ModelInterface ;
+    rdfs:label "Overflow chamber spill → river segment"@en ;
+    wf:interfaceFrom wf:demo_sewer_mOut ;
+    wf:interfaceTo wf:rseg_mIn ;
+    wf:hasVariableMapping
+        [ wf:mapsFrom wf:demo_sewer_Q ; wf:mapsTo wf:rseg_Q ; wf:definedBy {flow} ] ,
+{" ,\n".join(h2r)} .
+
+{nodes}
+"""
+    return family, inflows
+
+
 def main() -> None:
     MODEL.write_text(emit_model())
     SEGMENT.write_text(emit_segment())
+    family, inflows = emit_interfaces()
+    INTERFACES.write_text(family)
+    INFLOWS.write_text(inflows)
     text = UNITS.read_text()
     if BEGIN in text:
         text = text[:text.index(BEGIN)] + text[text.index(END) + len(END):].lstrip("\n")
     UNITS.write_text(text.rstrip("\n") + "\n\n" + emit_units(text) + "\n")
-    print(f"wrote {MODEL}, {SEGMENT}, units in {UNITS}")
+    print(f"wrote {MODEL}, {SEGMENT}, {INTERFACES}, {INFLOWS}, units in {UNITS}")
 
 
 if __name__ == "__main__":

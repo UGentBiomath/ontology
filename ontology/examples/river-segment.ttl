@@ -12,7 +12,8 @@
     a owl:Ontology ;
     owl:imports <https://ugentbiomath.github.io/WaterFRAME/ontology/models/rwqm1.ttl> ,
                 <https://ugentbiomath.github.io/WaterFRAME/ontology/models/cstr.ttl> ,
-                <https://ugentbiomath.github.io/WaterFRAME/ontology/models/two-film.ttl> ;
+                <https://ugentbiomath.github.io/WaterFRAME/ontology/models/two-film.ttl> ,
+                <https://ugentbiomath.github.io/WaterFRAME/ontology/domain/performance.ttl> ;
     rdfs:comment """One river segment: a fixed-volume completely mixed stretch of river under RWQM1, reaerated through its surface, fed at its upstream end by a constant base flow of background quality. BSM-UWS dimensions: 1 km long, 7 m wide, 0.48 m deep, 72 500 m3/d, a residence time of about 1.1 h.
 
 The lateral inflow, the chain of segments and the terminal the last one drains into are the network's (tickets 38 and 27); this is the segment alone, which is what the RWQM1 verifications run on. The background water is illustrative, speciated at pH 7.8 and 15 °C by the generator."""@en .
@@ -116,10 +117,35 @@ wf:rseg_0_X_II a qudt:QuantityValue ; wf:forSymbol wf:RWQM1_X_II ; wf:numericVal
 
 wf:rseg_horizon a obo:BFO_0000202 ; rdfs:label "Two days"@en ; wf:hasSpan wf:rseg_horizon_span .
 wf:rseg_horizon_span a qudt:QuantityValue ; wf:numericValue 2 ; wf:hasUnit unit:DAY .
+
+## The river criteria (domain/performance.ttl §9), read on the segment's water
+## over the whole run. Oxygen is short below 5 g/m3, a placeholder until the
+## demo's receiving-water standard is chosen.
+wf:rseg_window a obo:BFO_0000202 ; rdfs:label "River segment evaluation window"@en ;
+    obo:BFO_0000139 wf:rseg_horizon ;
+    wf:startOffset wf:rseg_window_start ; wf:endOffset wf:rseg_window_end .
+wf:rseg_window_start a qudt:QuantityValue ; wf:numericValue 0 ; wf:hasUnit unit:DAY .
+wf:rseg_window_end a qudt:QuantityValue ; wf:numericValue 2 ; wf:hasUnit unit:DAY .
+wf:rseg_oxygenThreshold a qudt:QuantityValue ; rdfs:label "5 g O2/m3"@en ;
+    wf:numericValue 5.0 ; wf:hasUnit wf:GM-COD-PER-M3 .
+wf:rseg_minimumOxygen a wf:IndexBinding ; wf:bindsIndex wf:RiverMinimumOxygen ; wf:bindsInModel wf:rseg_model ;
+    wf:hasSymbolBinding [ wf:bindsSymbol wf:pi_C_S_O ; wf:boundTo wf:rseg_S_O2 ] .
+wf:rseg_lowOxygen a wf:IndexBinding ; wf:bindsIndex wf:RiverLowOxygenDuration ; wf:bindsInModel wf:rseg_model ;
+    wf:hasSymbolBinding [ wf:bindsSymbol wf:pi_C_S_O ; wf:boundTo wf:rseg_S_O2 ] ,
+                        [ wf:bindsSymbol wf:pi_C_S_O_threshold ; wf:boundTo wf:rseg_oxygenThreshold ] .
+wf:rseg_peakAmmonium a wf:IndexBinding ; wf:bindsIndex wf:RiverPeakAmmonium ; wf:bindsInModel wf:rseg_model ;
+    wf:hasSymbolBinding [ wf:bindsSymbol wf:pi_C_S_NH4 ; wf:boundTo wf:rseg_C ; wf:forComponent wf:RWQM1_S_NH4 ] .
+wf:rseg_peakAmmonia a wf:IndexBinding ; wf:bindsIndex wf:RiverPeakAmmonia ; wf:bindsInModel wf:rseg_model ;
+    wf:hasSymbolBinding [ wf:bindsSymbol wf:pi_C_S_NH3 ; wf:boundTo wf:rseg_C ; wf:forComponent wf:RWQM1_S_NH3 ] .
+wf:rseg_pHRange a wf:IndexBinding ; wf:bindsIndex wf:RiverPHRange ; wf:bindsInModel wf:rseg_model ;
+    wf:hasSymbolBinding [ wf:bindsSymbol wf:pi_pH ; wf:boundTo wf:rseg_pH ] .
 wf:rseg_config a wf:RunConfiguration ; rdfs:label "River segment to steady state"@en ;
     wf:configuredModel wf:rseg_model ;
     wf:configuredParameterSet wf:rseg_initialState ;
     wf:hasSimulatedHorizon wf:rseg_horizon ;
+    wf:hasEvaluationWindow wf:rseg_window ;
+    wf:reportsIndex wf:RiverMinimumOxygen, wf:RiverLowOxygenDuration, wf:RiverPeakAmmonium,
+                    wf:RiverPeakAmmonia, wf:RiverPHRange ;
     wf:solver wf:bdf ;
     wf:relativeTolerance 1e-8 ;
     wf:absoluteTolerance 1e-12 .

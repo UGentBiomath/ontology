@@ -895,3 +895,82 @@ wf:OverflowCODLoad a wf:PerformanceIndex ;
     wf:hasIntegrand wf:pi_codLoad ;
     wf:hasStatistic wf:TimeIntegral ;
     wf:hasUnit wf:KiloGM-COD .
+
+## ---------------------------------------------------------------------------
+## 9. River water quality
+##
+## What a discharge does to the river it reaches, read on a segment's water:
+## the lowest dissolved oxygen, the time spent below an oxygen threshold, the
+## highest ammonium and free ammonia, and how far pH travels. The threshold is
+## the river's to state, in its binding, as the overflow tolerance is.
+## ---------------------------------------------------------------------------
+
+wf:pi_C_S_NH4 a wf:SymbolDeclaration ;
+    rdfs:label "C_S_NH4"@en ;
+    wf:hasUnit wf:GM-N-PER-M3 ;
+    obo:IAO_0000115 "C_S_NH4 is the symbol declaration of a performance index standing for the concentration of ammonium nitrogen."@en .
+wf:pi_C_S_NH3 a wf:SymbolDeclaration ;
+    rdfs:label "C_S_NH3"@en ;
+    wf:hasUnit wf:GM-N-PER-M3 ;
+    obo:IAO_0000115 "C_S_NH3 is the symbol declaration of a performance index standing for the concentration of free ammonia nitrogen."@en .
+wf:pi_pH a wf:SymbolDeclaration ;
+    rdfs:label "pH"@en ;
+    wf:hasUnit wf:UNITLESS ;
+    obo:IAO_0000115 "pH is the symbol declaration of a performance index standing for the pH of a water."@en .
+wf:pi_C_S_O_threshold a wf:SymbolDeclaration ;
+    rdfs:label "C_S_O_threshold"@en ;
+    wf:hasUnit wf:GM-COD-PER-M3 ;
+    obo:IAO_0000115 "C_S_O_threshold is the symbol declaration of a performance index standing for the dissolved oxygen concentration below which a water counts as short of oxygen."@en .
+
+wf:pi_belowOxygenThreshold a wf:BooleanExpression ;
+    rdfs:label "C_S_O < C_S_O_threshold"@en ;
+    wf:hasOperator wf:LessThan ;
+    wf:leftOperand wf:pi_C_S_O ;
+    wf:rightOperand wf:pi_C_S_O_threshold .
+
+wf:pi_shortOfOxygen a wf:Expression ;
+    rdfs:label "if C_S_O < C_S_O_threshold then 1 else 0"@en ;
+    wf:hasOperator wf:Conditional ;
+    wf:condition wf:pi_belowOxygenThreshold ;
+    wf:leftOperand wf:pi_one ;
+    wf:rightOperand wf:pi_zero .
+
+wf:RiverMinimumOxygen a wf:PerformanceIndex ;
+    rdfs:label "River minimum dissolved oxygen"@en ;
+    obo:IAO_0000115 "River minimum dissolved oxygen is the performance index whose value is the lowest dissolved oxygen concentration a river water has over an evaluation window."@en ;
+    wf:declaresSymbol wf:pi_C_S_O ;
+    wf:hasIntegrand wf:pi_C_S_O ;
+    wf:hasStatistic wf:WindowMinimum ;
+    wf:hasUnit wf:GM-COD-PER-M3 .
+
+wf:RiverLowOxygenDuration a wf:PerformanceIndex ;
+    rdfs:label "River low oxygen duration"@en ;
+    obo:IAO_0000115 "River low oxygen duration is the performance index whose value is the time a river water spends below a dissolved oxygen threshold over an evaluation window."@en ;
+    wf:declaresSymbol wf:pi_C_S_O, wf:pi_C_S_O_threshold ;
+    wf:hasIntegrand wf:pi_shortOfOxygen ;
+    wf:hasStatistic wf:TimeIntegral ;
+    wf:hasUnit unit:HR .
+
+wf:RiverPeakAmmonium a wf:PerformanceIndex ;
+    rdfs:label "River peak ammonium"@en ;
+    obo:IAO_0000115 "River peak ammonium is the performance index whose value is the highest ammonium concentration a river water has over an evaluation window."@en ;
+    wf:declaresSymbol wf:pi_C_S_NH4 ;
+    wf:hasIntegrand wf:pi_C_S_NH4 ;
+    wf:hasStatistic wf:WindowMaximum ;
+    wf:hasUnit wf:GM-N-PER-M3 .
+
+wf:RiverPeakAmmonia a wf:PerformanceIndex ;
+    rdfs:label "River peak free ammonia"@en ;
+    obo:IAO_0000115 "River peak free ammonia is the performance index whose value is the highest free ammonia concentration a river water has over an evaluation window."@en ;
+    wf:declaresSymbol wf:pi_C_S_NH3 ;
+    wf:hasIntegrand wf:pi_C_S_NH3 ;
+    wf:hasStatistic wf:WindowMaximum ;
+    wf:hasUnit wf:GM-N-PER-M3 .
+
+wf:RiverPHRange a wf:PerformanceIndex ;
+    rdfs:label "River pH range"@en ;
+    obo:IAO_0000115 "River pH range is the performance index whose value is the highest pH a river water has over an evaluation window less the lowest."@en ;
+    wf:declaresSymbol wf:pi_pH ;
+    wf:hasIntegrand wf:pi_pH ;
+    wf:hasStatistic wf:WindowRange ;
+    wf:hasUnit wf:UNITLESS .

@@ -13,14 +13,17 @@
     owl:imports <https://ugentbiomath.github.io/WaterFRAME/ontology/models/rwqm1.ttl> ,
                 <https://ugentbiomath.github.io/WaterFRAME/ontology/models/cstr.ttl> ,
                 <https://ugentbiomath.github.io/WaterFRAME/ontology/models/two-film.ttl> ,
+                <https://ugentbiomath.github.io/WaterFRAME/ontology/models/overflow-chamber.ttl> ,
                 <https://ugentbiomath.github.io/WaterFRAME/ontology/domain/performance.ttl> ;
     rdfs:comment """One river segment: a fixed-volume completely mixed stretch of river under RWQM1, reaerated through its surface, fed at its upstream end by a constant base flow of background quality. BSM-UWS dimensions: 1 km long, 7 m wide, 0.48 m deep, 72 500 m3/d, a residence time of about 1.1 h.
 
 The lateral inflow, the chain of segments and the terminal the last one drains into are the network's (tickets 38 and 27); this is the segment alone, which is what the RWQM1 verifications run on. The background water is illustrative, speciated at pH 7.8 and 15 °C by the generator."""@en .
 
 wf:rseg a wf:System ; rdfs:label "River segment demo"@en ;
-    wf:hasPart wf:rseg_reach ; wf:isModeledBy wf:rseg_model .
+    wf:hasPart wf:rseg_reach, wf:rseg_downstream ; wf:isModeledBy wf:rseg_model .
+wf:rseg_place a wf:Place ; rdfs:label "Where the river segment runs"@en .
 wf:rseg_reach a wf:Unit ; rdfs:label "River reach, 1 km"@en ;
+    obo:BFO_0000171 wf:rseg_place ;
     wf:hasInletPort wf:rseg_reach_in ; wf:hasOutletPort wf:rseg_reach_out ;
     wf:isModeledBy wf:rseg_reach_model .
 wf:rseg_reach_in a wf:InletPort ; wf:portModeledBy wf:rseg_mIn .
@@ -28,19 +31,34 @@ wf:rseg_reach_out a wf:OutletPort ; wf:portModeledBy wf:rseg_mOut .
 
 wf:rseg_model a wf:MathematicalModel ; rdfs:label "River segment flowsheet model"@en ;
     wf:tracksComponent wf:RWQM1_S_S, wf:RWQM1_S_I, wf:RWQM1_S_NH4, wf:RWQM1_S_NH3, wf:RWQM1_S_NO2, wf:RWQM1_S_NO3, wf:RWQM1_S_HPO4, wf:RWQM1_S_H2PO4, wf:RWQM1_S_O2, wf:RWQM1_S_CO2, wf:RWQM1_S_HCO3, wf:RWQM1_S_CO3, wf:RWQM1_S_H, wf:RWQM1_S_OH, wf:RWQM1_S_Ca, wf:RWQM1_X_H, wf:RWQM1_X_N1, wf:RWQM1_X_N2, wf:RWQM1_X_ALG, wf:RWQM1_X_CON, wf:RWQM1_X_S, wf:RWQM1_X_I, wf:RWQM1_X_P, wf:RWQM1_X_II ;
-    wf:hasSubmodel wf:rseg_reach_model .
+    wf:hasSubmodel wf:rseg_reach_model, wf:rseg_downstream_model .
 wf:rseg_reach_model a wf:MathematicalModel ; rdfs:label "River segment unit model"@en ;
     wf:modelOf wf:rseg_reach ;
     wf:hasAspectModel wf:rseg_hydraulics, wf:rseg_quality, wf:rseg_reaeration ;
     wf:hasModelPort wf:rseg_mIn, wf:rseg_mOut .
 wf:rseg_mIn a wf:ModelInletPort ; wf:portVariable wf:rseg_Q, wf:rseg_C_in .
 wf:rseg_mOut a wf:ModelOutletPort ; wf:portVariable wf:rseg_Q, wf:rseg_C .
+## Where the segment's water leaves the modelled system: a terminal
+## (models/overflow-chamber.ttl), holding nothing, read on its inlet.
+wf:rseg_downstream a wf:Unit ; rdfs:label "Downstream of the segment"@en ;
+    wf:hasInletPort wf:rseg_downstream_in ; wf:isModeledBy wf:rseg_downstream_model .
+wf:rseg_downstream_in a wf:InletPort ; wf:portModeledBy wf:rseg_downstream_mIn .
+wf:rseg_outflow a wf:Stream ; rdfs:label "Segment to downstream"@en ;
+    wf:hasSourcePort wf:rseg_reach_out ; wf:hasTargetPort wf:rseg_downstream_in .
+wf:rseg_downstream_model a wf:MathematicalModel ; rdfs:label "Downstream, a terminal"@en ;
+    wf:conformsTo wf:Terminal ; wf:modelOf wf:rseg_downstream ;
+    wf:hasModelPort wf:rseg_downstream_mIn ;
+    wf:hasModelVariable wf:rseg_downstream_Q_in, wf:rseg_downstream_C_in .
+wf:rseg_downstream_mIn a wf:ModelInletPort ;
+    wf:portVariable wf:rseg_downstream_Q_in, wf:rseg_downstream_C_in .
+wf:rseg_downstream_Q_in a wf:ModelVariable ; wf:declaredAs wf:TERMINAL_Q_in .
+wf:rseg_downstream_C_in a wf:ModelVariable ; wf:declaredAs wf:TERMINAL_C_in .
 wf:rseg_hydraulics a wf:MathematicalModel ; rdfs:label "Fixed-volume completely mixed segment"@en ;
     wf:conformsTo wf:CSTR ; wf:appliesLawDirectly wf:cstr_massBalance ;
     wf:hasModelVariable wf:rseg_Q, wf:rseg_C, wf:rseg_C_in, wf:rseg_V .
 wf:rseg_quality a wf:MathematicalModel ; rdfs:label "RWQM1 in the segment"@en ;
     wf:conformsTo wf:RWQM1 ;
-    wf:hasModelVariable wf:rseg_S_O2, wf:rseg_pH .
+    wf:hasModelVariable wf:rseg_S_O2, wf:rseg_pH, wf:rseg_I_0 .
 wf:rseg_reaeration a wf:MathematicalModel ; rdfs:label "Reaeration of the segment"@en ;
     wf:conformsTo wf:TwoFilmTransfer ; wf:appliesLawDirectly wf:twoFilm_transferRate ;
     wf:hasModelVariable wf:rseg_k2 .
@@ -50,6 +68,7 @@ wf:rseg_C_in a wf:ModelVariable ; wf:declaredAs wf:CSTR_C_in .
 wf:rseg_V a wf:ModelVariable ; wf:declaredAs wf:CSTR_V .
 wf:rseg_S_O2 a wf:ModelVariable ; wf:declaredAs wf:RWQM1_S_O2 .
 wf:rseg_pH a wf:ModelVariable ; wf:declaredAs wf:RWQM1_pH .
+wf:rseg_I_0 a wf:ModelVariable ; wf:declaredAs wf:RWQM1_I_0 .
 wf:rseg_k2 a wf:ModelVariable ; wf:declaredAs wf:TFT_kLa .
 
 ## Reaeration k2 = 8 /d at 20 °C, taken at 15 °C without correction (reduced-rwqm1.md);

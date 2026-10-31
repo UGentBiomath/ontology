@@ -5,6 +5,7 @@
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
 @prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
 @prefix qudt: <http://qudt.org/schema/qudt/> .
+@prefix unit: <http://qudt.org/vocab/unit/> .
 @prefix wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#> .
 
 
@@ -226,6 +227,17 @@ wf:Logarithm a wf:MathematicalOperator ; rdfs:label "natural logarithm"@en ; qud
     wf:operandSort wf:NumericSort ; wf:resultSort wf:NumericSort ; wf:isOrdered false ;
     obo:IAO_0000115 "Logarithm is the operator whose value is the natural logarithm of its one operand."@en .
 
+## Solar geometry. Added for surface irradiance derived from cloud cover: the
+## sun's elevation is a sine and cosine sum over latitude, declination and hour
+## angle, and no other operator yields it. The operand is an angle in radians.
+wf:Sine a wf:MathematicalOperator ; rdfs:label "sine"@en ; qudt:symbol "sin" ;
+    wf:operandSort wf:NumericSort ; wf:resultSort wf:NumericSort ; wf:isOrdered false ;
+    obo:IAO_0000115 "Sine is the operator whose value is the sine of its one operand, read in radians."@en .
+
+wf:Cosine a wf:MathematicalOperator ; rdfs:label "cosine"@en ; qudt:symbol "cos" ;
+    wf:operandSort wf:NumericSort ; wf:resultSort wf:NumericSort ; wf:isOrdered false ;
+    obo:IAO_0000115 "Cosine is the operator whose value is the cosine of its one operand, read in radians."@en .
+
 wf:Minimum a wf:MathematicalOperator ; rdfs:label "minimum"@en ; qudt:symbol "min" ;
     wf:operandSort wf:NumericSort ; wf:resultSort wf:NumericSort ; wf:isOrdered false ;
     obo:IAO_0000115 "Minimum is the operator whose value is the least of its operands."@en ;
@@ -323,14 +335,14 @@ wf:NextCell a wf:MathematicalOperator ; rdfs:label "next cell"@en ; qudt:symbol 
 
 [] a owl:AllDifferent ; owl:distinctMembers (
     wf:Addition wf:Subtraction wf:Multiplication wf:Division wf:Exponentiation
-    wf:Exponential wf:Logarithm wf:Minimum wf:Maximum
+    wf:Exponential wf:Logarithm wf:Sine wf:Cosine wf:Minimum wf:Maximum
     wf:LessThan wf:AtMost wf:EqualTo wf:AtLeast wf:GreaterThan
     wf:Conjunction wf:Disjunction wf:Negation wf:Conditional
     wf:PreviousCell wf:NextCell ) .
 
 wf:MathematicalOperator owl:equivalentClass [ a owl:Class ; owl:oneOf (
     wf:Addition wf:Subtraction wf:Multiplication wf:Division wf:Exponentiation
-    wf:Exponential wf:Logarithm wf:Minimum wf:Maximum
+    wf:Exponential wf:Logarithm wf:Sine wf:Cosine wf:Minimum wf:Maximum
     wf:LessThan wf:AtMost wf:EqualTo wf:AtLeast wf:GreaterThan
     wf:Conjunction wf:Disjunction wf:Negation wf:Conditional
     wf:PreviousCell wf:NextCell ) ] .
@@ -368,6 +380,15 @@ wf:standsAtWhenUnstated
     rdfs:label "stands at when unstated"@en ;
     obo:IAO_0000115 "Stands at when unstated relates a parameter symbol to the expression, symbol or number its quantity takes where no parameter set states one."@en ;
     rdfs:comment "Range is wf:definedBy's, for the same reason: a quantity standing at one other symbol needs no single-operand expression wrapped around it. Domain is left open — it is a statement about a parameter symbol, and the families declaring parameter symbols are minted in other modules."@en .
+
+## The independent variable itself, for a law that depends on the time of day or
+## year rather than only on the state: the sun's hour angle is the case. One
+## symbol for every family, since every run has the one clock; its value is the
+## simulated time since the run's start, on the graph's time base of days.
+
+wf:SimulatedTime a wf:SymbolDeclaration ; rdfs:label "t"@en ;
+    wf:hasUnit unit:DAY ;
+    obo:IAO_0000115 "Simulated time is the symbol declaration standing for the simulated time elapsed since the start of the run."@en .
 
 ## A derivative is not a symbol — it is what a balance equation computes, and
 ## naming it lets a balance be attached the way everything else is. Named for

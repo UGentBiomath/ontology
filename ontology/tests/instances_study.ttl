@@ -551,3 +551,106 @@ wf:targetForms_pipe a wf:CategoricalDesignVariable ;
 wf:targetForms_pipe_target a wf:SwitchTarget ;
     rdfs:label "The rainwater sharing pipe"@en ;
     wf:targetSubsystem wf:urbanDemo_linkPipe .
+
+## ---------------------------------------------------------------------------
+## The points a study asked
+##
+## A strategy asks for rainwater tank volumes in two batches. In the first, 5 m3
+## runs; 22.5 m3 breaks its run, because the agent the neighbourhood draws on
+## did not answer; and 40 m3 costs more than the budget, so no run was made for
+## it. In the second, 12 m3 runs and beats the 5 m3 run on mains water, so it
+## is the one best run. Every asked point is recorded, whether it ran or not.
+## ---------------------------------------------------------------------------
+
+wf:askedSweep a wf:Study ;
+    rdfs:label "Rainwater tank sizing, two batches asked"@en ;
+    wf:hasStudyDesign wf:askedSweep_design ;
+    obo:BFO_0000117 wf:askedSweep_runA, wf:askedSweep_runB, wf:askedSweep_runD ;
+    wf:askedPoint wf:askedSweep_pointA, wf:askedSweep_pointB, wf:askedSweep_pointC,
+                  wf:askedSweep_pointD ;
+    wf:bestRun wf:askedSweep_runD .
+
+wf:askedSweep_design a wf:StudyDesign ;
+    rdfs:label "Rainwater tank sizing design"@en ;
+    wf:baseConfiguration wf:urbanDemo_base ;
+    wf:hasDesignVariable wf:askedSweep_V ;
+    wf:hasCriterion wf:urbanDemo_minimiseMains, wf:urbanDemo_withinBudget ;
+    wf:studySolver wf:urbanDemo_strategy .
+
+wf:askedSweep_V a wf:ContinuousDesignVariable ;
+    rdfs:label "Rainwater tank volume asked"@en ;
+    wf:hasTarget wf:urbanDemo_tankVolume_target ;
+    wf:lowerBound wf:urbanDemo_tankVolume_low ;
+    wf:upperBound wf:urbanDemo_tankVolume_high .
+
+wf:askedSweep_pointA a wf:DesignPoint ;
+    rdfs:label "Asked point, 5 m3"@en ;
+    wf:batchOrdinal 1 ;
+    wf:hasAssignment wf:askedSweep_pointA_V ;
+    wf:hasViolation wf:askedSweep_pointA_budget .
+wf:askedSweep_pointA_V a wf:DesignAssignment ;
+    wf:assignsVariable wf:askedSweep_V ; wf:assignedValue wf:askedSweep_pointA_Vvalue .
+wf:askedSweep_pointA_Vvalue a qudt:QuantityValue ;
+    wf:numericValue 5.0 ; wf:hasUnit wf:M3 .
+wf:askedSweep_pointA_budget a wf:Violation ;
+    wf:violationOf wf:urbanDemo_withinBudget ;
+    wf:numericValue -6750.0 ; wf:hasUnit unit:CCY_EUR .
+
+wf:askedSweep_pointB a wf:DesignPoint ;
+    rdfs:label "Asked point, 22.5 m3"@en ;
+    wf:batchOrdinal 1 ;
+    wf:hasAssignment wf:askedSweep_pointB_V ;
+    wf:hasViolation wf:askedSweep_pointB_budget .
+wf:askedSweep_pointB_V a wf:DesignAssignment ;
+    wf:assignsVariable wf:askedSweep_V ; wf:assignedValue wf:askedSweep_pointB_Vvalue .
+wf:askedSweep_pointB_Vvalue a qudt:QuantityValue ;
+    wf:numericValue 22.5 ; wf:hasUnit wf:M3 .
+wf:askedSweep_pointB_budget a wf:Violation ;
+    wf:violationOf wf:urbanDemo_withinBudget ;
+    wf:numericValue -2375.0 ; wf:hasUnit unit:CCY_EUR .
+
+wf:askedSweep_pointC a wf:DesignPoint ;
+    rdfs:label "Asked point, 40 m3"@en ;
+    wf:batchOrdinal 1 ;
+    wf:hasAssignment wf:askedSweep_pointC_V ;
+    wf:infeasibleBecause "bounds broken before any run: wf:urbanDemo_withinBudget by 2000" ;
+    wf:hasViolation wf:askedSweep_pointC_budget .
+wf:askedSweep_pointC_V a wf:DesignAssignment ;
+    wf:assignsVariable wf:askedSweep_V ; wf:assignedValue wf:askedSweep_pointC_Vvalue .
+wf:askedSweep_pointC_Vvalue a qudt:QuantityValue ;
+    wf:numericValue 40.0 ; wf:hasUnit wf:M3 .
+wf:askedSweep_pointC_budget a wf:Violation ;
+    wf:violationOf wf:urbanDemo_withinBudget ;
+    wf:numericValue 2000.0 ; wf:hasUnit unit:CCY_EUR .
+
+wf:askedSweep_pointD a wf:DesignPoint ;
+    rdfs:label "Asked point, 12 m3"@en ;
+    wf:batchOrdinal 2 ;
+    wf:hasAssignment wf:askedSweep_pointD_V ;
+    wf:hasViolation wf:askedSweep_pointD_budget .
+wf:askedSweep_pointD_V a wf:DesignAssignment ;
+    wf:assignsVariable wf:askedSweep_V ; wf:assignedValue wf:askedSweep_pointD_Vvalue .
+wf:askedSweep_pointD_Vvalue a qudt:QuantityValue ;
+    wf:numericValue 12.0 ; wf:hasUnit wf:M3 .
+wf:askedSweep_pointD_budget a wf:Violation ;
+    wf:violationOf wf:urbanDemo_withinBudget ;
+    wf:numericValue -5000.0 ; wf:hasUnit unit:CCY_EUR .
+
+wf:askedSweep_runA a wf:SimulationRun ;
+    rdfs:label "Tank sizing run, 5 m3"@en ;
+    wf:hasDesignPoint wf:askedSweep_pointA .
+wf:askedSweep_runA_mains a qudt:QuantityValue ;
+    wf:forIndex wf:urbanDemo_mainsVolume ; wf:numericValue 120.0 ; wf:hasUnit wf:M3 ;
+    prov:wasGeneratedBy wf:askedSweep_runA .
+
+wf:askedSweep_runB a wf:FailedRun ;
+    rdfs:label "Tank sizing run, 22.5 m3, failed"@en ;
+    wf:hasDesignPoint wf:askedSweep_pointB ;
+    wf:failureMessage "Failed: wf:urbanDemo_neighbour at t = 3.5 d: unreachable: connection refused" .
+
+wf:askedSweep_runD a wf:SimulationRun ;
+    rdfs:label "Tank sizing run, 12 m3"@en ;
+    wf:hasDesignPoint wf:askedSweep_pointD .
+wf:askedSweep_runD_mains a qudt:QuantityValue ;
+    wf:forIndex wf:urbanDemo_mainsVolume ; wf:numericValue 100.0 ; wf:hasUnit wf:M3 ;
+    prov:wasGeneratedBy wf:askedSweep_runD .

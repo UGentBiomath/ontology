@@ -1,0 +1,11 @@
+# cq: "Which points a study asked were turned away or broke their run, and why?"
+# expect: rows == 2
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# A point is rejected in one of two ways: before any run, with the reason it was
+# turned away, or by its run, with the message of what broke it.
+SELECT ?point ?why WHERE {
+  wf:askedSweep wf:askedPoint ?point .
+  { ?point wf:infeasibleBecause ?why }
+  UNION
+  { ?run wf:hasDesignPoint ?point ; a wf:FailedRun ; wf:failureMessage ?why }
+}

@@ -1,0 +1,12 @@
+# cq: "Which archetype is each system of a stock binned in, and does the archetype copy the same exemplar?"
+# expect: rows == 2
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# A drawn system that is not simulated on its own is still stated: its
+# exemplar, its template values and the archetype standing for it.
+SELECT ?system ?archetype ?exemplar ?occupants WHERE {
+  ?system wf:binnedIn ?archetype ;
+          wf:derivedFrom ?exemplar ;
+          wf:hasTemplateValue [ wf:forTemplateParameter wf:HouseholdOccupants ;
+                                wf:numericValue ?occupants ] .
+  ?archetype wf:derivedFrom ?exemplar .
+}

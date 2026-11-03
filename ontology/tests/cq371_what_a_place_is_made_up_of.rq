@@ -1,0 +1,14 @@
+# cq: "What is a place's make-up: how many systems, the share of each exemplar, the bins of each template parameter's histogram, and are its numbers synthetic?"
+# expect: rows == 6
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# One row per share and bin: two exemplars times three household sizes. The
+# make-up is the place's, so a stock drawn from it is found from the place.
+SELECT ?place ?count ?exemplar ?share ?parameter ?low ?high ?weight WHERE {
+  ?place wf:hasMakeUp ?makeUp .
+  ?makeUp a wf:SyntheticData ;
+          wf:hasSystemCount ?count ;
+          wf:hasShare [ wf:shareExemplar ?exemplar ; wf:shareFraction ?share ] ;
+          wf:hasHistogram ?histogram .
+  ?histogram wf:histogramOf ?parameter ;
+             wf:hasBin [ wf:binLowerEdge ?low ; wf:binUpperEdge ?high ; wf:binWeight ?weight ] .
+}

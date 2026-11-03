@@ -1,0 +1,9 @@
+# cq: "Which streams stand for more than one copy, and how many?"
+# expect: rows == 1
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# A stream out of an archetype carries the count of premises in its bin; one
+# that states none stands for a single copy, so it is not in the answer.
+SELECT ?stream ?copies WHERE {
+  ?stream a wf:Stream ; wf:multiplicity ?copies .
+  FILTER (?copies > 1)
+}

@@ -191,8 +191,9 @@ wf:LogarithmicSpacing a wf:VariableSpacing ; rdfs:label "Logarithmic spacing"@en
 ##
 ## Four things can be set. A parameter of one subsystem, or of every subsystem
 ## of a kind, optionally only those within a larger system. Which model a
-## subsystem or kind is computed by. A field of the population a neighbourhood
-## draws its premises from. And which superstructure elements are present.
+## subsystem or kind is computed by. A field of a place's make-up, or the seed
+## its stock is drawn under (domain/stock.ttl). And which superstructure
+## elements are present.
 ## ---------------------------------------------------------------------------
 
 wf:DesignTarget
@@ -214,11 +215,19 @@ wf:ModelChoiceTarget
     obo:IAO_0000115 "A model choice target is a design target that sets which model a subsystem, or every subsystem of a kind, is computed by."@en ;
     rdfs:comment "The run-level choice of the model selection lookup: it answers before a pin on the subsystem or a library default. The variable's options are the models."@en .
 
-wf:PopulationFieldTarget
+wf:MakeUpFieldTarget
     a owl:Class ;
     rdfs:subClassOf wf:DesignTarget ;
-    rdfs:label "Population field target"@en ;
-    obo:IAO_0000115 "A population field target is a design target that sets one field of the population a neighbourhood's premises are drawn from."@en .
+    rdfs:label "Make-up field target"@en ;
+    obo:IAO_0000115 "A make-up field target is a design target that sets one field of the make-up the derived systems of a system's place are drawn from."@en ;
+    rdfs:comment "The candidate states a stock of its own, drawn from the base make-up with that field changed and derived from the assignment."@en .
+
+wf:StockSeedTarget
+    a owl:Class ;
+    rdfs:subClassOf wf:DesignTarget ;
+    rdfs:label "Stock seed target"@en ;
+    obo:IAO_0000115 "A stock seed target is a design target that sets the seed a system's stock is drawn under."@en ;
+    rdfs:comment "The seed is the run's, so the candidate states a stock of its own with that seed, derived from the assignment."@en .
 
 wf:SwitchTarget
     a owl:Class ;
@@ -228,7 +237,8 @@ wf:SwitchTarget
     rdfs:comment "Two forms. Naming one element by wf:targetSubsystem, its variable chooses between wf:SwitchedOn and wf:SwitchedOff. Naming none, its variable's options are bundles: the bundle chosen is on and the elements of the others are off."@en .
 
 [] a owl:AllDisjointClasses ;
-   owl:members ( wf:ParameterTarget wf:ModelChoiceTarget wf:PopulationFieldTarget wf:SwitchTarget ) .
+   owl:members ( wf:ParameterTarget wf:ModelChoiceTarget wf:MakeUpFieldTarget
+                 wf:StockSeedTarget wf:SwitchTarget ) .
 
 wf:hasTarget
     a owl:ObjectProperty, owl:FunctionalProperty ;
@@ -266,39 +276,36 @@ wf:targetSymbol
     rdfs:label "target symbol"@en ;
     obo:IAO_0000115 "Target symbol relates a parameter target to the symbol declaration whose value it sets."@en .
 
-## The fields a neighbourhood's population is drawn from: how many premises,
-## the share of each exemplar, and the seed. A share names the exemplar it is a
-## share of; with two exemplars the other takes the complement, and with more a
-## design index bounding the sum of shares at one keeps them a partition.
+## The fields of a make-up a design may set: how many systems, and the share
+## of each exemplar. A share names the exemplar it is a share of; with two
+## exemplars the other takes the complement, and with more a design index
+## bounding the sum of shares at one keeps them a partition.
 
-wf:PopulationField
+wf:MakeUpField
     a owl:Class ;
     rdfs:subClassOf obo:IAO_0000030 ;                      # information content entity
-    rdfs:label "Population field"@en ;
-    obo:IAO_0000115 "A population field is an information content entity naming one of the quantities a population of premises is drawn from."@en .
+    rdfs:label "Make-up field"@en ;
+    obo:IAO_0000115 "A make-up field is an information content entity naming one of the quantities a make-up states."@en .
 
-wf:PopulationSize a wf:PopulationField ; rdfs:label "Population size"@en ;
-    obo:IAO_0000115 "Population size is the population field stating how many premises a neighbourhood holds."@en .
+wf:SystemCount a wf:MakeUpField ; rdfs:label "System count"@en ;
+    obo:IAO_0000115 "System count is the make-up field stating how many systems a place holds."@en .
 
-wf:ExemplarShare a wf:PopulationField ; rdfs:label "Exemplar share"@en ;
-    obo:IAO_0000115 "Exemplar share is the population field stating the fraction of a neighbourhood's premises derived from one exemplar."@en .
+wf:ExemplarShare a wf:MakeUpField ; rdfs:label "Exemplar share"@en ;
+    obo:IAO_0000115 "Exemplar share is the make-up field stating the fraction of a place's derived systems copied from one exemplar."@en .
 
-wf:PopulationSeed a wf:PopulationField ; rdfs:label "Population seed"@en ;
-    obo:IAO_0000115 "Population seed is the population field stating the seed a neighbourhood's premises are drawn with."@en .
-
-wf:populationField
+wf:makeUpField
     a owl:ObjectProperty, owl:FunctionalProperty ;
-    rdfs:domain wf:PopulationFieldTarget ;
-    rdfs:range wf:PopulationField ;
-    rdfs:label "population field"@en ;
-    obo:IAO_0000115 "Population field relates a population field target to the field it sets."@en .
+    rdfs:domain wf:MakeUpFieldTarget ;
+    rdfs:range wf:MakeUpField ;
+    rdfs:label "make-up field"@en ;
+    obo:IAO_0000115 "Make-up field relates a make-up field target to the field it sets."@en .
 
 wf:fieldExemplar
     a owl:ObjectProperty, owl:FunctionalProperty ;
-    rdfs:domain wf:PopulationFieldTarget ;
+    rdfs:domain wf:MakeUpFieldTarget ;
     rdfs:range wf:System ;
     rdfs:label "field exemplar"@en ;
-    obo:IAO_0000115 "Field exemplar relates a population field target setting an exemplar share to the exemplar it is the share of."@en .
+    obo:IAO_0000115 "Field exemplar relates a make-up field target setting an exemplar share to the exemplar it is the share of."@en .
 
 wf:SwitchState
     a owl:Class ;

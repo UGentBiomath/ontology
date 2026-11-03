@@ -51,6 +51,20 @@ wf:hasRunConfiguration
     obo:IAO_0000115 "Has run configuration relates a simulation run to the configuration it was executed under."@en ;
     rdfs:comment "A sub-property of prov:used, so a generic provenance tool sees the dependency without knowing anything about WaterFRAME."@en .
 
+wf:FailedRun
+    a owl:Class ;
+    rdfs:subClassOf wf:SimulationRun ;
+    rdfs:label "Failed run"@en ;
+    obo:IAO_0000115 "A failed run is a simulation run that broke before it finished, and so has no result."@en ;
+    rdfs:comment "Today an agent that could not answer breaks a run. The message says which agent and when."@en .
+
+wf:failureMessage
+    a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:domain wf:FailedRun ;
+    rdfs:range xsd:string ;
+    rdfs:label "failure message"@en ;
+    obo:IAO_0000115 "Failure message relates a failed run to the statement of what broke it: the agent, the simulated instant and the error."@en .
+
 ## The runner is a prov:SoftwareAgent associated with the run, and carries the
 ## version string. Wall-clock start and end ride prov:startedAtTime and
 ## prov:endedAtTime directly — metadata about when a run happened, not part of

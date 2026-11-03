@@ -59,6 +59,11 @@ wf:HistogramShape
         sh:message "A histogram is of exactly one template parameter." ;
     ] ;
     sh:property [
+        sh:path wf:histogramExemplar ;
+        sh:minCount 1 ; sh:maxCount 1 ;
+        sh:message "A histogram belongs to exactly one exemplar." ;
+    ] ;
+    sh:property [
         sh:path wf:hasBin ;
         sh:minCount 1 ;
         sh:message "A histogram has at least one bin." ;
@@ -133,4 +138,16 @@ wf:BinnedSystemShape
                                   ?archetype wf:derivedFrom ?exemplar . }
             }
         """ ;
+    ] .
+
+wf:DrawnSystemShape
+    a sh:NodeShape ;
+    sh:targetSubjectsOf wf:drawnBy ;
+    rdfs:label "Drawn system shape"@en ;
+    sh:class wf:HypotheticalSystem ;
+    sh:message "System {$this} is drawn by a stock, so it is a hypothetical system." ;
+    sh:property [
+        sh:path wf:derivedFrom ;
+        sh:minCount 1 ;
+        sh:message "A drawn system is derived from an exemplar." ;
     ] .

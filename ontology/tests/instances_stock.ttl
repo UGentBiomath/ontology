@@ -6,7 +6,7 @@
 
 <https://ugentbiomath.github.io/WaterFRAME/ontology/tests/instances_stock.ttl>
     a owl:Ontology ;
-    rdfs:comment "Test instances for the make-up and stock module: the urban demo's neighbourhood placed, with a synthetic make-up over the two house exemplars, the base run's stock and seed, and two drawn systems binned in one archetype."@en .
+    rdfs:comment "Test instances for the make-up and stock module: the urban demo's neighbourhood placed, with a synthetic make-up over the two house exemplars, the base run's stock and seed, and two drawn systems and one authored copy binned in one archetype."@en .
 
 ## ---------------------------------------------------------------------------
 ## The place and its make-up: four systems, three in four copying the reuse
@@ -35,6 +35,7 @@ wf:stk_share_cv a wf:Share ;
 wf:stk_occupants a wf:Histogram ;
     rdfs:label "Household sizes"@en ;
     wf:histogramOf wf:HouseholdOccupants ;
+    wf:histogramExemplar wf:hh_premise ;
     wf:hasBin wf:stk_occupants_1, wf:stk_occupants_2, wf:stk_occupants_6 .
 
 wf:stk_occupants_1 a wf:HistogramBin ;
@@ -62,6 +63,7 @@ wf:stk_stock a wf:Stock ;
 ## ---------------------------------------------------------------------------
 
 wf:stk_drawn_01 a wf:System, wf:HypotheticalSystem ;
+    wf:drawnBy wf:stk_stock ;
     rdfs:label "Drawn system 1"@en ;
     wf:partOf wf:urbanDemo_neighbourhood ;
     wf:derivedFrom wf:hh_premise ;
@@ -71,6 +73,7 @@ wf:stk_drawn_01_occupants wf:forTemplateParameter wf:HouseholdOccupants ;
     wf:numericValue 2.0 ; wf:hasUnit wf:UNITLESS .
 
 wf:stk_drawn_02 a wf:System, wf:HypotheticalSystem ;
+    wf:drawnBy wf:stk_stock ;
     rdfs:label "Drawn system 2"@en ;
     wf:partOf wf:urbanDemo_neighbourhood ;
     wf:derivedFrom wf:hh_premise ;
@@ -84,4 +87,15 @@ wf:stk_archetype_01 a wf:System, wf:HypotheticalSystem ;
     wf:derivedFrom wf:hh_premise ;
     wf:hasTemplateValue wf:stk_archetype_01_occupants .
 wf:stk_archetype_01_occupants wf:forTemplateParameter wf:HouseholdOccupants ;
+    wf:numericValue 2.0 ; wf:hasUnit wf:UNITLESS .
+
+## An authored copy of the reuse house: real, not hypothetical, never drawn, and
+## binned like any other copy.
+wf:stk_authored_01 a wf:System ;
+    rdfs:label "Authored copy of the reuse house"@en ;
+    wf:partOf wf:urbanDemo_neighbourhood ;
+    wf:derivedFrom wf:hh_premise ;
+    wf:hasTemplateValue wf:stk_authored_01_occupants ;
+    wf:binnedIn wf:stk_archetype_01 .
+wf:stk_authored_01_occupants wf:forTemplateParameter wf:HouseholdOccupants ;
     wf:numericValue 2.0 ; wf:hasUnit wf:UNITLESS .

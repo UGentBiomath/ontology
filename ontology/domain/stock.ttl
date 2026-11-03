@@ -68,7 +68,8 @@ wf:hasTemplateValue
     rdfs:domain wf:System ;
     rdfs:range qudt:QuantityValue ;
     rdfs:label "has template value"@en ;
-    obo:IAO_0000115 "Has template value relates a derived system to the value it sets one of its exemplar's template parameters to."@en .
+    obo:IAO_0000115 "Has template value relates a system to the value it sets one of its exemplar's template parameters to."@en ;
+    rdfs:comment "An exemplar states its own values too: a copy takes the exemplar's value for a parameter its make-up has no histogram of."@en .
 
 wf:forTemplateParameter
     a owl:ObjectProperty, owl:FunctionalProperty ;
@@ -151,7 +152,15 @@ wf:hasHistogram
     rdfs:domain wf:MakeUp ;
     rdfs:range wf:Histogram ;
     rdfs:label "has histogram"@en ;
-    obo:IAO_0000115 "Has histogram relates a make-up to the histogram one template parameter is drawn from."@en .
+    obo:IAO_0000115 "Has histogram relates a make-up to the histogram one template parameter of one exemplar is drawn from."@en .
+
+wf:histogramExemplar
+    a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:domain wf:Histogram ;
+    rdfs:range wf:System ;
+    rdfs:label "histogram exemplar"@en ;
+    obo:IAO_0000115 "Histogram exemplar relates a make-up's histogram to the exemplar whose copies draw from it."@en ;
+    rdfs:comment "Each exemplar's template parameters have their own histograms: a reuse house and a conventional one may differ in size."@en .
 
 wf:histogramOf
     a owl:ObjectProperty, owl:FunctionalProperty ;
@@ -247,6 +256,16 @@ wf:stockSeed
     rdfs:range xsd:integer ;
     rdfs:label "stock seed"@en ;
     obo:IAO_0000115 "Stock seed relates a stock to the seed its derived systems are drawn under."@en .
+
+## Drawn, not authored: what makes a derived system hypothetical. A system an
+## author derived from an exemplar is real and is never drawn by a stock.
+wf:drawnBy
+    a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:domain wf:System ;
+    rdfs:range wf:Stock ;
+    rdfs:label "drawn by"@en ;
+    obo:IAO_0000115 "Drawn by relates a system to the stock that drew it from its place's make-up."@en ;
+    rdfs:comment "A drawn system is hypothetical: it stands for one the place may hold, not one anyone built."@en .
 
 wf:binnedIn
     a owl:ObjectProperty, owl:FunctionalProperty ;

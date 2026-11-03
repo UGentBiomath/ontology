@@ -372,7 +372,8 @@ wf:bundlesElement
 
 wf:DesignPoint
     a owl:Class ;
-    rdfs:subClassOf obo:IAO_0000030 ;                      # information content entity
+    rdfs:subClassOf obo:IAO_0000030 ,                      # information content entity
+        prov:Entity ;
     rdfs:label "Design point"@en ;
     obo:IAO_0000115 "A design point is an information content entity that states one value for each of a study design's variables."@en .
 
@@ -419,6 +420,61 @@ wf:assignedOption
     rdfs:label "assigned option"@en ;
     obo:IAO_0000115 "Assigned option relates a design assignment for a categorical variable to the option it picks."@en ;
     rdfs:comment "Range open for the reason wf:hasOption's is."@en .
+
+## ---------------------------------------------------------------------------
+## 5a. The points a study asked
+##
+## The strategy that owns a study's loop asks the pipeline to evaluate design
+## points, in batches. Each point it asked is recorded, whether or not anything
+## ran for it, so the study can answer why a point was rejected as well as which
+## were best. A point turned away before any run carries the reason and by how
+## much each broken bound was missed; a point that ran is the design point of
+## its run, which is a wf:FailedRun when the run broke.
+## ---------------------------------------------------------------------------
+
+wf:askedPoint
+    a owl:ObjectProperty ;
+    rdfs:domain wf:Study ;
+    rdfs:range wf:DesignPoint ;
+    rdfs:label "asked point"@en ;
+    obo:IAO_0000115 "Asked point relates a study to a design point its strategy asked to have evaluated."@en .
+
+wf:batchOrdinal
+    a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:domain wf:DesignPoint ;
+    rdfs:range xsd:positiveInteger ;
+    rdfs:label "batch ordinal"@en ;
+    obo:IAO_0000115 "Batch ordinal relates an asked design point to the position, counted from one, of the batch it was first asked in."@en ;
+    rdfs:comment "A batch is one request to evaluate points together: a generation, for an optimiser; the whole grid, for a grid."@en .
+
+wf:infeasibleBecause
+    a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:domain wf:DesignPoint ;
+    rdfs:range xsd:string ;
+    rdfs:label "infeasible because"@en ;
+    obo:IAO_0000115 "Infeasible because relates a design point that no candidate could be built from to the reason it was turned away."@en ;
+    rdfs:comment "A point carrying this has no run: it was rejected before anything ran."@en .
+
+wf:Violation
+    a owl:Class ;
+    rdfs:subClassOf qudt:QuantityValue ;
+    rdfs:label "Violation"@en ;
+    obo:IAO_0000115 "A violation is a quantity value stating how far a design point misses a bound, in the unit of the bounded index."@en ;
+    rdfs:comment "Signed: zero or below means the bound holds, above zero means it is broken."@en .
+
+wf:hasViolation
+    a owl:ObjectProperty ;
+    rdfs:domain wf:DesignPoint ;
+    rdfs:range wf:Violation ;
+    rdfs:label "has violation"@en ;
+    obo:IAO_0000115 "Has violation relates a design point to how far it misses one of its study's bounds."@en .
+
+wf:violationOf
+    a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:domain wf:Violation ;
+    rdfs:range wf:StudyCriterion ;
+    rdfs:label "violation of"@en ;
+    obo:IAO_0000115 "Violation of relates a violation to the bounding criterion it measures."@en .
 
 ## ---------------------------------------------------------------------------
 ## 6. What the study is judged by
@@ -508,7 +564,7 @@ wf:bestRun
     rdfs:range wf:SimulationRun ;
     rdfs:label "best run"@en ;
     obo:IAO_0000115 "Best run relates a study to a run of it that no other run of it beats on the criteria it was judged by."@en ;
-    rdfs:comment "Not functional: under two ranking criteria the runs that nothing beats are a front, and each of them is one of these."@en .
+    rdfs:comment "Not functional: under two ranking criteria the runs that nothing beats are a front, and each of them is one of these. A study names only a run that completed and breaks none of its bounds; the strategy's ranking is its own promise, and dominance is not rechecked (shapes/study-shapes.ttl)."@en .
 
 ## ---------------------------------------------------------------------------
 ## 7. How authored candidates relate

@@ -494,6 +494,68 @@ wf:PushOutletCarrierShape
         """ ;
     ] .
 
+## ---------------------------------------------------------------------------
+## 8. What a study records of the points it asked
+##
+## A run that broke says what broke it. A point turned away before any run has
+## no run, and a study names as best only a run that completed and broke none
+## of its bounds; whether nothing beats it is the strategy's promise and is not
+## checked.
+## ---------------------------------------------------------------------------
+
+wf:FailedRunShape
+    a sh:NodeShape ;
+    sh:targetClass wf:FailedRun ;
+    rdfs:label "Failed run shape"@en ;
+    sh:property [
+        sh:path wf:failureMessage ;
+        sh:minCount 1 ;
+        sh:message "Failed run {$this} says nothing of what broke it." ;
+    ] .
+
+wf:InfeasiblePointShape
+    a sh:NodeShape ;
+    sh:targetClass wf:DesignPoint ;
+    rdfs:label "Infeasible point shape"@en ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "Design point {$this} was turned away as infeasible and is still the design point of run {?run}." ;
+        sh:prefixes <https://ugentbiomath.github.io/WaterFRAME/ontology/shapes/study-shapes.ttl> ;
+        sh:select """
+            SELECT $this ?run WHERE {
+              $this wf:infeasibleBecause ?reason .
+              ?run wf:hasDesignPoint $this .
+            }
+        """ ;
+    ] .
+
+wf:BestRunShape
+    a sh:NodeShape ;
+    sh:targetClass wf:Study ;
+    rdfs:label "Best run shape"@en ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "Study {$this} names run {?run} as best, and it failed." ;
+        sh:prefixes <https://ugentbiomath.github.io/WaterFRAME/ontology/shapes/study-shapes.ttl> ;
+        sh:select """
+            SELECT $this ?run WHERE { $this wf:bestRun ?run . ?run a wf:FailedRun . }
+        """ ;
+    ] ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "Study {$this} names run {?run} as best, and it breaks bound {?criterion} by {?x}." ;
+        sh:prefixes <https://ugentbiomath.github.io/WaterFRAME/ontology/shapes/study-shapes.ttl> ;
+        sh:select """
+            SELECT $this ?run ?criterion ?x WHERE {
+              $this wf:bestRun ?run .
+              ?run wf:hasDesignPoint ?point .
+              ?point wf:hasViolation ?violation .
+              ?violation wf:violationOf ?criterion ; wf:numericValue ?x .
+              FILTER (?x > 0)
+            }
+        """ ;
+    ] .
+
 ## sh:prefixes above points at this file's own IRI; declare it as an ontology
 ## carrying the prefix map, which is what SHACL resolves that pointer against.
 <https://ugentbiomath.github.io/WaterFRAME/ontology/shapes/study-shapes.ttl>

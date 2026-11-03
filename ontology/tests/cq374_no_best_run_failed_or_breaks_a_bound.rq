@@ -1,0 +1,9 @@
+# cq: "Does any study name as best a run that failed or whose point breaks a bound?"
+# expect: ask false
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+ASK {
+  ?study wf:bestRun ?run .
+  { ?run a wf:FailedRun }
+  UNION
+  { ?run wf:hasDesignPoint/wf:hasViolation/wf:numericValue ?x . FILTER (?x > 0) }
+}

@@ -1,0 +1,19 @@
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#> .
+
+## Negative fixture for wf:BinnedSystemShape.
+##
+## A system binned in a representative copied from another exemplar: the
+## archetype would stand for a layout it does not have.
+
+wf:bsv_house a wf:System ; rdfs:label "Violation fixture house exemplar"@en .
+wf:bsv_flat a wf:System ; rdfs:label "Violation fixture flat exemplar"@en .
+
+wf:bsv_member a wf:System, wf:HypotheticalSystem ;
+    rdfs:label "Violation fixture member"@en ;
+    wf:derivedFrom wf:bsv_house ;
+    wf:binnedIn wf:bsv_archetype .
+
+wf:bsv_archetype a wf:System, wf:HypotheticalSystem ;
+    rdfs:label "Violation fixture archetype"@en ;
+    wf:derivedFrom wf:bsv_flat .

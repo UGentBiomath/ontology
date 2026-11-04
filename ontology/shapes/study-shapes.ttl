@@ -307,13 +307,13 @@ wf:DesignTargetShape
     ] ;
     sh:sparql [
         a sh:SPARQLConstraint ;
-        sh:message "The population field target of design variable {$this} does not name both the neighbourhood and the field it sets." ;
+        sh:message "The make-up field target of design variable {$this} does not name both the system and the field it sets." ;
         sh:prefixes <https://ugentbiomath.github.io/WaterFRAME/ontology/shapes/study-shapes.ttl> ;
         sh:select """
             SELECT $this WHERE {
               $this wf:hasTarget ?target .
-              ?target a wf:PopulationFieldTarget .
-              FILTER (NOT EXISTS { ?target wf:targetSubsystem ?n } || NOT EXISTS { ?target wf:populationField ?f })
+              ?target a wf:MakeUpFieldTarget .
+              FILTER (NOT EXISTS { ?target wf:targetSubsystem ?n } || NOT EXISTS { ?target wf:makeUpField ?f })
             }
         """ ;
     ] ;
@@ -324,7 +324,7 @@ wf:DesignTargetShape
         sh:select """
             SELECT $this WHERE {
               $this wf:hasTarget ?target .
-              ?target wf:populationField wf:ExemplarShare .
+              ?target wf:makeUpField wf:ExemplarShare .
               FILTER NOT EXISTS { ?target wf:fieldExemplar ?exemplar }
             }
         """ ;

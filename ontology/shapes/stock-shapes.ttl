@@ -1,0 +1,153 @@
+@prefix sh:   <http://www.w3.org/ns/shacl#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#> .
+
+## What a make-up, a histogram, a stock and a binned system must say. SHACL and
+## not OWL: a make-up with no count, or a bin with no weight, is something the
+## open world would shrug at, and a draw would fail on it or draw nothing.
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology/shapes/stock-shapes.ttl>
+    a owl:Ontology ;
+    sh:declare [ sh:prefix "wf" ;  sh:namespace "https://ugentbiomath.github.io/WaterFRAME/ontology#"^^xsd:anyURI ] .
+
+## ---------------------------------------------------------------------------
+## 1. A make-up says how many systems its place holds and the share of at least
+##    one exemplar; each share names its exemplar and lies between 0 and 1.
+## ---------------------------------------------------------------------------
+
+wf:MakeUpShape
+    a sh:NodeShape ;
+    sh:targetClass wf:MakeUp ;
+    rdfs:label "Make-up shape"@en ;
+    sh:property [
+        sh:path wf:hasSystemCount ;
+        sh:minCount 1 ; sh:maxCount 1 ;
+        sh:datatype xsd:integer ;
+        sh:minInclusive 0 ;
+        sh:message "A make-up states exactly one system count, a whole number of at least zero." ;
+    ] ;
+    sh:property [
+        sh:path wf:hasShare ;
+        sh:minCount 1 ;
+        sh:message "A make-up states the share of at least one exemplar." ;
+    ] ;
+    sh:property [
+        sh:path ( wf:hasShare wf:shareFraction ) ;
+        sh:minInclusive 0 ; sh:maxInclusive 1 ;
+        sh:message "A share is a fraction between 0 and 1." ;
+    ] ;
+    sh:property [
+        sh:path ( wf:hasShare wf:shareExemplar ) ;
+        sh:minCount 1 ;
+        sh:message "A make-up's shares name the exemplars they are shares of." ;
+    ] .
+
+## ---------------------------------------------------------------------------
+## 2. A histogram is of one template parameter and has at least one bin; a bin
+##    has both edges, the lower not above the upper, and a weight of at least 0.
+## ---------------------------------------------------------------------------
+
+wf:HistogramShape
+    a sh:NodeShape ;
+    sh:targetClass wf:Histogram ;
+    rdfs:label "Histogram shape"@en ;
+    sh:property [
+        sh:path wf:histogramOf ;
+        sh:minCount 1 ; sh:maxCount 1 ;
+        sh:message "A histogram is of exactly one template parameter." ;
+    ] ;
+    sh:property [
+        sh:path wf:histogramExemplar ;
+        sh:minCount 1 ; sh:maxCount 1 ;
+        sh:message "A histogram belongs to exactly one exemplar." ;
+    ] ;
+    sh:property [
+        sh:path wf:hasBin ;
+        sh:minCount 1 ;
+        sh:message "A histogram has at least one bin." ;
+    ] .
+
+wf:HistogramBinShape
+    a sh:NodeShape ;
+    sh:targetClass wf:HistogramBin ;
+    rdfs:label "Histogram bin shape"@en ;
+    sh:property [
+        sh:path wf:binLowerEdge ; sh:minCount 1 ; sh:maxCount 1 ;
+        sh:message "A bin states exactly one lower edge." ;
+    ] ;
+    sh:property [
+        sh:path wf:binUpperEdge ; sh:minCount 1 ; sh:maxCount 1 ;
+        sh:message "A bin states exactly one upper edge." ;
+    ] ;
+    sh:property [
+        sh:path wf:binWeight ; sh:minCount 1 ; sh:maxCount 1 ; sh:minInclusive 0 ;
+        sh:message "A bin states exactly one weight, of at least zero." ;
+    ] ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "Bin {$this} has its lower edge above its upper edge." ;
+        sh:prefixes <https://ugentbiomath.github.io/WaterFRAME/ontology/shapes/stock-shapes.ttl> ;
+        sh:select """
+            SELECT $this WHERE {
+              $this wf:binLowerEdge ?low ; wf:binUpperEdge ?high .
+              FILTER (?low > ?high)
+            }
+        """ ;
+    ] .
+
+## ---------------------------------------------------------------------------
+## 3. A stock names its system and its seed, and at most one make-up.
+## ---------------------------------------------------------------------------
+
+wf:StockShape
+    a sh:NodeShape ;
+    sh:targetClass wf:Stock ;
+    rdfs:label "Stock shape"@en ;
+    sh:property [
+        sh:path wf:stockOf ; sh:minCount 1 ; sh:maxCount 1 ;
+        sh:message "A stock is of exactly one system." ;
+    ] ;
+    sh:property [
+        sh:path wf:stockSeed ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:integer ;
+        sh:message "A stock states exactly one seed, a whole number." ;
+    ] ;
+    sh:property [
+        sh:path wf:drawnFrom ; sh:maxCount 1 ;
+        sh:message "A stock is drawn from at most one make-up." ;
+    ] .
+
+## ---------------------------------------------------------------------------
+## 4. A system is binned only in an archetype copied from its own exemplar: a
+##    representative of another layout cannot stand for it.
+## ---------------------------------------------------------------------------
+
+wf:BinnedSystemShape
+    a sh:NodeShape ;
+    sh:targetSubjectsOf wf:binnedIn ;
+    rdfs:label "Binned system shape"@en ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "{$this} is binned in {?archetype}, which is not derived from the same exemplar." ;
+        sh:prefixes <https://ugentbiomath.github.io/WaterFRAME/ontology/shapes/stock-shapes.ttl> ;
+        sh:select """
+            SELECT $this ?archetype WHERE {
+              $this wf:binnedIn ?archetype .
+              FILTER NOT EXISTS { $this wf:derivedFrom ?exemplar .
+                                  ?archetype wf:derivedFrom ?exemplar . }
+            }
+        """ ;
+    ] .
+
+wf:DrawnSystemShape
+    a sh:NodeShape ;
+    sh:targetSubjectsOf wf:drawnBy ;
+    rdfs:label "Drawn system shape"@en ;
+    sh:class wf:HypotheticalSystem ;
+    sh:message "System {$this} is drawn by a stock, so it is a hypothetical system." ;
+    sh:property [
+        sh:path wf:derivedFrom ;
+        sh:minCount 1 ;
+        sh:message "A drawn system is derived from an exemplar." ;
+    ] .

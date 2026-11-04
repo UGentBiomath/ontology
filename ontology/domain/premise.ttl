@@ -14,7 +14,8 @@
     a owl:Ontology ;
     owl:imports <https://ugentbiomath.github.io/WaterFRAME/ontology/domain/treatment.ttl> ,
                 <https://ugentbiomath.github.io/WaterFRAME/ontology/core/units.ttl> ,
-                <https://ugentbiomath.github.io/WaterFRAME/ontology/imports/prov-core.ttl> ;
+                <https://ugentbiomath.github.io/WaterFRAME/ontology/imports/prov-core.ttl> ,
+                <https://ugentbiomath.github.io/WaterFRAME/ontology/domain/stock.ttl> ;
     dc:title "waterFRAME: Premise module"@en ;
     dc:creator "Jean-David Therrien" ;
     rdfs:comment """The water-using side of a building: the premise, the household living in it, and the fixtures that draw water for a use and drain what they do not consume.
@@ -251,9 +252,11 @@ wf:ConventionalPremise
 ## Exemplars and the premises derived from them
 ##
 ## An exemplar is an authored premise like any other; what makes it one is that
-## others are derived from it. A derived premise copies its layout and
-## equipment and differs only in what a population draws. It is stated so a run
-## can simulate it, not because anyone built it, so it is hypothetical.
+## others are derived from it (wf:derivedFrom, domain/stock.ttl). A derived
+## premise copies its layout and equipment and differs only in its template
+## parameters. One drawn from its place's make-up is stated so a run can
+## simulate it, not because anyone built it, so it is hypothetical
+## (wf:drawnBy); one an author derived is real.
 ## ─────────────────────────────────────────────────────────────────────────
 
 ## wf:HypotheticalSystem itself is core/system.ttl's: a study's proposed
@@ -263,13 +266,17 @@ wf:ConventionalPremise
 ## inside a derived premise is reached by its role in the exemplar (its
 ## rainwater tank, its roof) and never by the name the build gave it.
 
-wf:derivedFrom
-    a owl:ObjectProperty, owl:FunctionalProperty ;
-    rdfs:subPropertyOf prov:wasDerivedFrom ;
-    rdfs:domain wf:System ;
-    rdfs:range wf:System ;
-    rdfs:label "derived from"@en ;
-    obo:IAO_0000115 "Derived from relates a system to the exemplar whose layout and equipment it copies."@en .
+## The two template parameters a house exemplar declares. One each, whichever
+## exemplar declares them, so one histogram draws them for every house.
+wf:HouseholdOccupants a wf:TemplateParameter ;
+    rdfs:label "Household occupants"@en ;
+    wf:hasUnit wf:UNITLESS ;
+    obo:IAO_0000115 "Household occupants is the template parameter setting how many people the household of a derived premise is (wf:occupants)."@en .
+
+wf:RoofArea a wf:TemplateParameter ;
+    rdfs:label "Roof area"@en ;
+    wf:hasUnit unit:M2 ;
+    obo:IAO_0000115 "Roof area is the template parameter setting the plan area of a derived premise's roof, in square metres (wf:hasPlanArea)."@en .
 
 ## ─────────────────────────────────────────────────────────────────────────
 ## The communal tank

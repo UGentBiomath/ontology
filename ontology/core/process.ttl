@@ -3,6 +3,7 @@
 @prefix owl:  <http://www.w3.org/2002/07/owl#> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
 @prefix qudt: <http://qudt.org/schema/qudt/> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
 @prefix wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#> .
 
 
@@ -19,6 +20,9 @@
 ## is its own closure when read standalone — so each declares its own.
 dc:title a owl:AnnotationProperty .
 dc:creator a owl:AnnotationProperty .
+skos:closeMatch a owl:AnnotationProperty .
+obo:IAO_0000115 a owl:AnnotationProperty ; rdfs:label "definition"@en ;
+    rdfs:isDefinedBy <http://purl.obolibrary.org/obo/iao.owl> .
 
 ## QUDT stub — a state variable's quantity kind. Stub-declared, and deliberately
 ## never imported: the QUDT *schema* does not parse into OWL 2 DL (undeclared
@@ -39,6 +43,17 @@ wf:ProcessProfile
     rdfs:subClassOf obo:BFO_0000015 ;                      # process
     rdfs:label "Process profile"@en ;
     rdfs:comment "A process that is part of the happening it profiles rather than a quality of the water — a flow rate, a growth rate, a kLa, an oxygen uptake rate. WaterFRAME's own term: BFO 2020 ships no such class."@en .
+
+## Power sits where a flow rate sits: it is a rate of the happening, not a
+## quality of the water or of the machine. The Open Energy Ontology puts power
+## in the same place, as a process attribute.
+wf:PowerDraw
+    a owl:Class ;
+    rdfs:subClassOf wf:ProcessProfile ;
+    rdfs:label "Power draw"@en ;
+    obo:IAO_0000115 "A power draw is a process profile that is the rate at which a happening takes up energy from its supply."@en ;
+    rdfs:comment "Electric throughout today: a second carrier (heat, biogas) is a statement to add when one appears."@en ;
+    skos:closeMatch <https://openenergyplatform.org/ontology/oeo/OEO_00000333> .   # power
 
 wf:ConversionProcess
     a owl:Class ;

@@ -1,0 +1,9 @@
+# cq: "Which systems does a layout naming an exemplar's element reach?"
+# expect: rows == 2
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# The element itself, and every system derived from it: the copies' names are
+# the build's, and the layout never states them.
+SELECT ?system WHERE {
+  wf:prem_noSharing wf:bundlesExemplarElement ?element .
+  ?system wf:derivedFrom* ?element .
+}

@@ -1,5 +1,7 @@
 @prefix obo:  <http://purl.obolibrary.org/obo/> .
 @prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix qudt: <http://qudt.org/schema/qudt/> .
+@prefix quantitykind: <http://qudt.org/vocab/quantitykind/> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
 @prefix wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#> .
 
@@ -99,3 +101,45 @@ wf:prem_derived a wf:Premise, wf:HypotheticalSystem ;
 wf:prem_derivedHousehold a wf:Household ; rdfs:label "Household of the derived premise"@en ;
     wf:occupies wf:prem_derived ;
     wf:occupants 3.0 .
+
+## ---------------------------------------------------------------------------
+## The hub layout: elements reached by their role in the exemplar
+##
+## The derived premise's rainwater tank copies the exemplar's, and says so. A
+## layout that takes every member's own tank out names the exemplar's tank,
+## and reaches the copy through it. The communal tank that replaces them
+## bears the communal tank role.
+## ---------------------------------------------------------------------------
+
+wf:prem_derived wf:hasPart wf:prem_derived_rwt .
+
+wf:prem_derived_rwt a wf:StorageVessel ;
+    rdfs:label "Rainwater tank of the derived premise"@en ;
+    wf:hasWorkingVolume wf:prem_tankCapacity ;
+    wf:derivedFrom wf:hh_rwt .
+
+wf:prem_tankCapacity a obo:BFO_0000019 ;
+    rdfs:label "Capacity of a premise rainwater tank"@en ;
+    wf:hasQuantityKind quantitykind:Volume ;
+    qudt:quantityValue wf:prem_tankCapacity_val .
+wf:prem_tankCapacity_val a qudt:QuantityValue ;
+    wf:numericValue 20.0 ; wf:hasUnit wf:M3 .
+
+wf:prem_noSharing a wf:SuperstructureBundle ;
+    rdfs:label "No sharing: each member keeps its own rainwater tank"@en ;
+    wf:bundlesExemplarElement wf:hh_rwt .
+
+wf:prem_hubTank a wf:StorageVessel ;
+    rdfs:label "Communal rainwater tank"@en ;
+    wf:hasWorkingVolume wf:prem_hubTankCapacity ;
+    obo:BFO_0000196 wf:prem_hubTankRole .
+
+wf:prem_hubTankCapacity a obo:BFO_0000019 ;
+    rdfs:label "Capacity of the communal rainwater tank"@en ;
+    wf:hasQuantityKind quantitykind:Volume ;
+    qudt:quantityValue wf:prem_hubTankCapacity_val .
+wf:prem_hubTankCapacity_val a qudt:QuantityValue ;
+    wf:numericValue 200.0 ; wf:hasUnit wf:M3 .
+
+wf:prem_hubTankRole a wf:CommunalTankRole ;
+    rdfs:label "Communal tank role of the hub tank"@en .

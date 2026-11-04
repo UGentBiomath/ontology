@@ -360,10 +360,10 @@ wf:bindsSymbol
 wf:boundTo
     a owl:ObjectProperty, owl:FunctionalProperty ;
     rdfs:domain wf:SymbolBinding ;
-    rdfs:range [ a owl:Class ; owl:unionOf ( wf:ModelVariable qudt:QuantityValue wf:OperatingTarget wf:DesignVariable wf:Expression ) ] ;
+    rdfs:range [ a owl:Class ; owl:unionOf ( wf:ModelVariable qudt:QuantityValue wf:OperatingTarget wf:DesignVariable ) ] ;
     rdfs:label "bound to"@en ;
-    obo:IAO_0000115 "Bound to relates a symbol binding to the model variable, the constant, the operating target, the design variable or the expression over constants supplying the symbol's value."@en ;
-    rdfs:comment "A constant where the plant has no variable to offer: a works that doses no external carbon still has an external carbon term in its operating cost, and what that term is worth there is zero. An expression over constants where the value is a formula of stated facts: the energy per volume a pump spends is its head times the density of water and gravity, over its efficiency."@en .
+    obo:IAO_0000115 "Bound to relates a symbol binding to the model variable, the constant, the operating target or the design variable supplying the symbol's value."@en ;
+    rdfs:comment "A constant where the plant has no variable to offer: a works that doses no external carbon still has an external carbon term in its operating cost, and what that term is worth there is zero."@en .
 
 ## Which occurrence of a variable, where the model it belongs to is generic in
 ## the transported component or resolved into control volumes. Both coordinates
@@ -383,6 +383,15 @@ wf:forIndex
     rdfs:label "for index"@en ;
     obo:IAO_0000115 "For index relates a value node to the performance index or design index whose number it states."@en ;
     rdfs:comment "The occasion the number is of is reached the way every other result is, by prov:wasGeneratedBy. That pair is the whole address, so nothing groups a run's indices into a report."@en .
+
+wf:forBinding
+    a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:subPropertyOf obo:IAO_0000136 ;                   # is about
+    rdfs:domain qudt:QuantityValue ;
+    rdfs:range wf:IndexBinding ;
+    rdfs:label "for binding"@en ;
+    obo:IAO_0000115 "For binding relates a value node to the index binding whose term alone it states: the index scored over that binding, counted as many times as its premise stands for."@en ;
+    rdfs:comment "Carried beside wf:forIndex on a contribution, so an index's total is broken down without a second scoring rule: where the statistic is linear the contributions of a run sum to its total, and grouping them by what the bound variables' models are models of, or by their families' mechanism, answers where it went. Is about, not wf:valueOf: that property is functional, and the value is already the index's."@en .
 
 ## ---------------------------------------------------------------------------
 ## 6. A number about a design, not about behaviour

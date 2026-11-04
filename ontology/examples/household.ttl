@@ -20,6 +20,7 @@
     owl:imports <https://ugentbiomath.github.io/WaterFRAME/ontology/models/surface-runoff.ttl> ;
     owl:imports <https://ugentbiomath.github.io/WaterFRAME/ontology/models/fixture-defaults.ttl> ;
     owl:imports <https://ugentbiomath.github.io/WaterFRAME/ontology/domain/performance.ttl> ;
+    owl:imports <https://ugentbiomath.github.io/WaterFRAME/ontology/models/power-draw.ttl> ;
     rdfs:comment "A four-person house that reuses its own greywater: eight fixtures, four vessels, a membrane bioreactor and a reverse osmosis skid."@en .
 
 ## The house in one paragraph. Six fixtures drain to a membrane bioreactor,
@@ -3949,131 +3950,298 @@ wf:hh_config a wf:RunConfiguration ;
     wf:absoluteTolerance 1e-8 .
 
 ## ---------------------------------------------------------------------------
-## Energy. Three draw pumps, the reverse osmosis feed and the bioreactor, each
-## read as e times Q: rho*g*H/eta for a pump, dP/eta for the membrane feed,
-## and a stated kWh/m3 for the bioreactor.
+## Energy. Three draw pumps, the reverse osmosis feed pump and the bioreactor's
+## blowers, each with an energy model computing the power it draws: rho*g*Q*H/eta
+## for a pump, dP*Q/eta for the membrane feed, and a stated kWh/m3 times the
+## product for the bioreactor. The index averages the sum of those powers.
 ## ---------------------------------------------------------------------------
-
-wf:hh_water_density a qudt:QuantityValue ; rdfs:label "rho = 1000.0 kg/m3"@en ;
-    wf:numericValue 1000.0 ; wf:hasUnit unit:KiloGM-PER-M3 ;
-    dc:source "origin/dev-thanos src/agents/household_model/core/parameter_resolver.py" .
-wf:hh_gravity a qudt:QuantityValue ; rdfs:label "g = 9.81 m/s2"@en ;
-    wf:numericValue 9.81 ; wf:hasUnit unit:M-PER-SEC2 ;
-    dc:source "origin/dev-thanos src/agents/household_model/core/parameter_resolver.py" .
 
 wf:hh_rw_pump a wf:Pump ;
     rdfs:label "Rainwater draw pump"@en ;
     wf:partOf wf:hh_premise ;
-    wf:drives wf:hh_rw_draw ;
-    wf:hasHead wf:hh_rw_pump_head ;
-    wf:hasEfficiency wf:hh_rw_pump_eta .
-wf:hh_rw_pump_head a qudt:QuantityValue ; rdfs:label "H = 20.0 m"@en ;
-    wf:numericValue 20.0 ; wf:hasUnit unit:M ;
-    dc:source "origin/dev-thanos src/agents/household_model/core/parameter_resolver.py" .
-wf:hh_rw_pump_eta a qudt:QuantityValue ; rdfs:label "eta = 0.65"@en ;
-    wf:numericValue 0.65 ; wf:hasUnit wf:UNITLESS ;
-    dc:source "origin/dev-thanos src/agents/household_model/core/parameter_resolver.py" .
-wf:hh_rw_pump_lift a wf:Expression ; rdfs:label "rho * g * H"@en ;
-    wf:hasOperator wf:Multiplication ;
-    wf:operand wf:hh_water_density, wf:hh_gravity, wf:hh_rw_pump_head .
-wf:hh_rw_pump_e a wf:Expression ; rdfs:label "rho * g * H / eta"@en ;
-    wf:hasOperator wf:Division ;
-    wf:leftOperand wf:hh_rw_pump_lift ; wf:rightOperand wf:hh_rw_pump_eta .
+    wf:drives wf:hh_rw_draw .
 
-wf:hh_energy_rwDraw a wf:IndexBinding ;
-    rdfs:label "Energy of the rainwater draw"@en ;
-    wf:bindsIndex wf:FlowEnergy ;
+wf:hh_rw_pump_model a wf:MathematicalModel ;
+    rdfs:label "Rainwater draw pump energy model"@en ;
+    wf:conformsTo wf:PumpEnergy ;
+    wf:modelOf wf:hh_rw_pump ;
+    wf:hasModelVariable wf:hh_rw_pump_Q,
+                        wf:hh_rw_pump_H,
+                        wf:hh_rw_pump_eta,
+                        wf:hh_rw_pump_rho,
+                        wf:hh_rw_pump_g,
+                        wf:hh_rw_pump_P .
+
+
+wf:hh_rw_pump_Q a wf:ModelVariable ; rdfs:label "Q of rainwater draw pump energy"@en ;
+    wf:declaredAs wf:PE_Q ;
+    wf:readsVariable wf:hh_rwt_Q_draw .
+wf:hh_rw_pump_H a wf:ModelVariable ; rdfs:label "H of rainwater draw pump energy"@en ;
+    wf:declaredAs wf:PE_H .
+wf:hh_rw_pump_eta a wf:ModelVariable ; rdfs:label "eta of rainwater draw pump energy"@en ;
+    wf:declaredAs wf:PE_eta .
+wf:hh_rw_pump_rho a wf:ModelVariable ; rdfs:label "rho of rainwater draw pump energy"@en ;
+    wf:declaredAs wf:PE_rho .
+wf:hh_rw_pump_g a wf:ModelVariable ; rdfs:label "g of rainwater draw pump energy"@en ;
+    wf:declaredAs wf:PE_g .
+wf:hh_rw_pump_P a wf:ModelVariable ; rdfs:label "P of rainwater draw pump energy"@en ;
+    wf:declaredAs wf:PE_P ;
+    wf:representsQuantity wf:hh_rw_pump_power .
+
+wf:hh_rw_pump_power a wf:PowerDraw ;
+    rdfs:label "Power the rainwater draw pump draws"@en ;
+    wf:profileOf wf:hh_rw_pump_running .
+wf:hh_rw_pump_running a wf:HydraulicTransportProcess ;
+    rdfs:label "Pumping by the rainwater draw pump"@en ;
+    obo:BFO_0000057 wf:hh_rw_pump .                       # has participant
+
+wf:hh_rw_pump_parameters a wf:InstanceParameterSet ;
+    rdfs:label "Rainwater draw pump energy parameters"@en ;
+    dc:source "origin/dev-thanos src/agents/household_model/core/parameter_resolver.py" ;
+    wf:parameterSetFor wf:hh_rw_pump_model ;
+    wf:hasParameterValue wf:hh_rw_pump_Hv, wf:hh_rw_pump_etav .
+
+wf:hh_rw_pump_Hv a qudt:QuantityValue ;
+    rdfs:label "H = 20.0 m"@en ;
+    wf:forSymbol wf:PE_H ;
+    wf:numericValue 20.0 ; wf:hasUnit unit:M .
+
+wf:hh_rw_pump_etav a qudt:QuantityValue ;
+    rdfs:label "eta = 0.65"@en ;
+    wf:forSymbol wf:PE_eta ;
+    wf:numericValue 0.65 ; wf:hasUnit wf:UNITLESS .
+
+wf:hh_energy_rw_pump a wf:IndexBinding ;
+    rdfs:label "Energy use of the rainwater draw pump"@en ;
+    wf:bindsIndex wf:EnergyUse ;
     wf:bindsInModel wf:hh_model ;
-    wf:hasMechanism wf:HydraulicWork ;
-    wf:hasSymbolBinding [ wf:bindsSymbol wf:pi_e ; wf:boundTo wf:hh_rw_pump_e ] ,
-                        [ wf:bindsSymbol wf:pi_Q ; wf:boundTo wf:hh_rwt_Q_draw ] .
+    wf:hasSymbolBinding [ wf:bindsSymbol wf:pi_P ; wf:boundTo wf:hh_rw_pump_P ] .
 
 wf:hh_pw_pump a wf:Pump ;
     rdfs:label "Potable water draw pump"@en ;
     wf:partOf wf:hh_premise ;
-    wf:drives wf:hh_pw_draw ;
-    wf:hasHead wf:hh_pw_pump_head ;
-    wf:hasEfficiency wf:hh_pw_pump_eta .
-wf:hh_pw_pump_head a qudt:QuantityValue ; rdfs:label "H = 10.0 m"@en ;
-    wf:numericValue 10.0 ; wf:hasUnit unit:M ;
-    dc:source "origin/dev-thanos src/agents/household_model/core/parameter_resolver.py" .
-wf:hh_pw_pump_eta a qudt:QuantityValue ; rdfs:label "eta = 0.65"@en ;
-    wf:numericValue 0.65 ; wf:hasUnit wf:UNITLESS ;
-    dc:source "origin/dev-thanos src/agents/household_model/core/parameter_resolver.py" .
-wf:hh_pw_pump_lift a wf:Expression ; rdfs:label "rho * g * H"@en ;
-    wf:hasOperator wf:Multiplication ;
-    wf:operand wf:hh_water_density, wf:hh_gravity, wf:hh_pw_pump_head .
-wf:hh_pw_pump_e a wf:Expression ; rdfs:label "rho * g * H / eta"@en ;
-    wf:hasOperator wf:Division ;
-    wf:leftOperand wf:hh_pw_pump_lift ; wf:rightOperand wf:hh_pw_pump_eta .
+    wf:drives wf:hh_pw_draw .
 
-wf:hh_energy_pwDraw a wf:IndexBinding ;
-    rdfs:label "Energy of the potable water draw"@en ;
-    wf:bindsIndex wf:FlowEnergy ;
+wf:hh_pw_pump_model a wf:MathematicalModel ;
+    rdfs:label "Potable water draw pump energy model"@en ;
+    wf:conformsTo wf:PumpEnergy ;
+    wf:modelOf wf:hh_pw_pump ;
+    wf:hasModelVariable wf:hh_pw_pump_Q,
+                        wf:hh_pw_pump_H,
+                        wf:hh_pw_pump_eta,
+                        wf:hh_pw_pump_rho,
+                        wf:hh_pw_pump_g,
+                        wf:hh_pw_pump_P .
+
+
+wf:hh_pw_pump_Q a wf:ModelVariable ; rdfs:label "Q of potable water draw pump energy"@en ;
+    wf:declaredAs wf:PE_Q ;
+    wf:readsVariable wf:hh_pwt_Q_draw .
+wf:hh_pw_pump_H a wf:ModelVariable ; rdfs:label "H of potable water draw pump energy"@en ;
+    wf:declaredAs wf:PE_H .
+wf:hh_pw_pump_eta a wf:ModelVariable ; rdfs:label "eta of potable water draw pump energy"@en ;
+    wf:declaredAs wf:PE_eta .
+wf:hh_pw_pump_rho a wf:ModelVariable ; rdfs:label "rho of potable water draw pump energy"@en ;
+    wf:declaredAs wf:PE_rho .
+wf:hh_pw_pump_g a wf:ModelVariable ; rdfs:label "g of potable water draw pump energy"@en ;
+    wf:declaredAs wf:PE_g .
+wf:hh_pw_pump_P a wf:ModelVariable ; rdfs:label "P of potable water draw pump energy"@en ;
+    wf:declaredAs wf:PE_P ;
+    wf:representsQuantity wf:hh_pw_pump_power .
+
+wf:hh_pw_pump_power a wf:PowerDraw ;
+    rdfs:label "Power the potable water draw pump draws"@en ;
+    wf:profileOf wf:hh_pw_pump_running .
+wf:hh_pw_pump_running a wf:HydraulicTransportProcess ;
+    rdfs:label "Pumping by the potable water draw pump"@en ;
+    obo:BFO_0000057 wf:hh_pw_pump .                       # has participant
+
+wf:hh_pw_pump_parameters a wf:InstanceParameterSet ;
+    rdfs:label "Potable water draw pump energy parameters"@en ;
+    dc:source "origin/dev-thanos src/agents/household_model/core/parameter_resolver.py" ;
+    wf:parameterSetFor wf:hh_pw_pump_model ;
+    wf:hasParameterValue wf:hh_pw_pump_Hv, wf:hh_pw_pump_etav .
+
+wf:hh_pw_pump_Hv a qudt:QuantityValue ;
+    rdfs:label "H = 10.0 m"@en ;
+    wf:forSymbol wf:PE_H ;
+    wf:numericValue 10.0 ; wf:hasUnit unit:M .
+
+wf:hh_pw_pump_etav a qudt:QuantityValue ;
+    rdfs:label "eta = 0.65"@en ;
+    wf:forSymbol wf:PE_eta ;
+    wf:numericValue 0.65 ; wf:hasUnit wf:UNITLESS .
+
+wf:hh_energy_pw_pump a wf:IndexBinding ;
+    rdfs:label "Energy use of the potable water draw pump"@en ;
+    wf:bindsIndex wf:EnergyUse ;
     wf:bindsInModel wf:hh_model ;
-    wf:hasMechanism wf:HydraulicWork ;
-    wf:hasSymbolBinding [ wf:bindsSymbol wf:pi_e ; wf:boundTo wf:hh_pw_pump_e ] ,
-                        [ wf:bindsSymbol wf:pi_Q ; wf:boundTo wf:hh_pwt_Q_draw ] .
+    wf:hasSymbolBinding [ wf:bindsSymbol wf:pi_P ; wf:boundTo wf:hh_pw_pump_P ] .
 
 wf:hh_pg_pump a wf:Pump ;
     rdfs:label "Purified greywater draw pump"@en ;
     wf:partOf wf:hh_premise ;
-    wf:drives wf:hh_pg_draw ;
-    wf:hasHead wf:hh_pg_pump_head ;
-    wf:hasEfficiency wf:hh_pg_pump_eta .
-wf:hh_pg_pump_head a qudt:QuantityValue ; rdfs:label "H = 10.0 m"@en ;
-    wf:numericValue 10.0 ; wf:hasUnit unit:M ;
-    dc:source "origin/dev-thanos src/agents/household_model/core/parameter_resolver.py" .
-wf:hh_pg_pump_eta a qudt:QuantityValue ; rdfs:label "eta = 0.65"@en ;
-    wf:numericValue 0.65 ; wf:hasUnit wf:UNITLESS ;
-    dc:source "origin/dev-thanos src/agents/household_model/core/parameter_resolver.py" .
-wf:hh_pg_pump_lift a wf:Expression ; rdfs:label "rho * g * H"@en ;
-    wf:hasOperator wf:Multiplication ;
-    wf:operand wf:hh_water_density, wf:hh_gravity, wf:hh_pg_pump_head .
-wf:hh_pg_pump_e a wf:Expression ; rdfs:label "rho * g * H / eta"@en ;
-    wf:hasOperator wf:Division ;
-    wf:leftOperand wf:hh_pg_pump_lift ; wf:rightOperand wf:hh_pg_pump_eta .
+    wf:drives wf:hh_pg_draw .
 
-wf:hh_energy_pgDraw a wf:IndexBinding ;
-    rdfs:label "Energy of the purified greywater draw"@en ;
-    wf:bindsIndex wf:FlowEnergy ;
+wf:hh_pg_pump_model a wf:MathematicalModel ;
+    rdfs:label "Purified greywater draw pump energy model"@en ;
+    wf:conformsTo wf:PumpEnergy ;
+    wf:modelOf wf:hh_pg_pump ;
+    wf:hasModelVariable wf:hh_pg_pump_Q,
+                        wf:hh_pg_pump_H,
+                        wf:hh_pg_pump_eta,
+                        wf:hh_pg_pump_rho,
+                        wf:hh_pg_pump_g,
+                        wf:hh_pg_pump_P .
+
+
+wf:hh_pg_pump_Q a wf:ModelVariable ; rdfs:label "Q of purified greywater draw pump energy"@en ;
+    wf:declaredAs wf:PE_Q ;
+    wf:readsVariable wf:hh_pgt_Q_draw .
+wf:hh_pg_pump_H a wf:ModelVariable ; rdfs:label "H of purified greywater draw pump energy"@en ;
+    wf:declaredAs wf:PE_H .
+wf:hh_pg_pump_eta a wf:ModelVariable ; rdfs:label "eta of purified greywater draw pump energy"@en ;
+    wf:declaredAs wf:PE_eta .
+wf:hh_pg_pump_rho a wf:ModelVariable ; rdfs:label "rho of purified greywater draw pump energy"@en ;
+    wf:declaredAs wf:PE_rho .
+wf:hh_pg_pump_g a wf:ModelVariable ; rdfs:label "g of purified greywater draw pump energy"@en ;
+    wf:declaredAs wf:PE_g .
+wf:hh_pg_pump_P a wf:ModelVariable ; rdfs:label "P of purified greywater draw pump energy"@en ;
+    wf:declaredAs wf:PE_P ;
+    wf:representsQuantity wf:hh_pg_pump_power .
+
+wf:hh_pg_pump_power a wf:PowerDraw ;
+    rdfs:label "Power the purified greywater draw pump draws"@en ;
+    wf:profileOf wf:hh_pg_pump_running .
+wf:hh_pg_pump_running a wf:HydraulicTransportProcess ;
+    rdfs:label "Pumping by the purified greywater draw pump"@en ;
+    obo:BFO_0000057 wf:hh_pg_pump .                       # has participant
+
+wf:hh_pg_pump_parameters a wf:InstanceParameterSet ;
+    rdfs:label "Purified greywater draw pump energy parameters"@en ;
+    dc:source "origin/dev-thanos src/agents/household_model/core/parameter_resolver.py" ;
+    wf:parameterSetFor wf:hh_pg_pump_model ;
+    wf:hasParameterValue wf:hh_pg_pump_Hv, wf:hh_pg_pump_etav .
+
+wf:hh_pg_pump_Hv a qudt:QuantityValue ;
+    rdfs:label "H = 10.0 m"@en ;
+    wf:forSymbol wf:PE_H ;
+    wf:numericValue 10.0 ; wf:hasUnit unit:M .
+
+wf:hh_pg_pump_etav a qudt:QuantityValue ;
+    rdfs:label "eta = 0.65"@en ;
+    wf:forSymbol wf:PE_eta ;
+    wf:numericValue 0.65 ; wf:hasUnit wf:UNITLESS .
+
+wf:hh_energy_pg_pump a wf:IndexBinding ;
+    rdfs:label "Energy use of the purified greywater draw pump"@en ;
+    wf:bindsIndex wf:EnergyUse ;
     wf:bindsInModel wf:hh_model ;
-    wf:hasMechanism wf:HydraulicWork ;
-    wf:hasSymbolBinding [ wf:bindsSymbol wf:pi_e ; wf:boundTo wf:hh_pg_pump_e ] ,
-                        [ wf:bindsSymbol wf:pi_Q ; wf:boundTo wf:hh_pgt_Q_draw ] .
+    wf:hasSymbolBinding [ wf:bindsSymbol wf:pi_P ; wf:boundTo wf:hh_pg_pump_P ] .
 
-wf:hh_ro wf:hasEfficiency wf:hh_ro_eta .
-wf:hh_ro_dp a qudt:QuantityValue ; rdfs:label "dP = 500000.0 Pa"@en ;
-    wf:numericValue 500000.0 ; wf:hasUnit unit:PA ;
-    dc:source "origin/dev-thanos src/agents/household_model/core/parameter_resolver.py" .
-wf:hh_ro_eta a qudt:QuantityValue ; rdfs:label "eta = 0.5"@en ;
-    wf:numericValue 0.5 ; wf:hasUnit wf:UNITLESS ;
-    dc:source "origin/dev-thanos src/agents/household_model/core/parameter_resolver.py" .
-wf:hh_ro_e a wf:Expression ; rdfs:label "dP / eta"@en ;
-    wf:hasOperator wf:Division ;
-    wf:leftOperand wf:hh_ro_dp ; wf:rightOperand wf:hh_ro_eta .
+wf:hh_ro_pump a wf:Pump ;
+    rdfs:label "Reverse osmosis feed pump"@en ;
+    wf:partOf wf:hh_ro ;
+    wf:drives wf:hh_rw_ro .
 
-wf:hh_energy_roFeed a wf:IndexBinding ;
-    rdfs:label "Energy of the reverse osmosis feed"@en ;
-    wf:bindsIndex wf:FlowEnergy ;
+wf:hh_ro_pump_model a wf:MathematicalModel ;
+    rdfs:label "Reverse osmosis feed pump energy model"@en ;
+    wf:conformsTo wf:PressureDrivenEnergy ;
+    wf:modelOf wf:hh_ro_pump ;
+    wf:hasModelVariable wf:hh_ro_pump_Q,
+                        wf:hh_ro_pump_dP,
+                        wf:hh_ro_pump_eta,
+                        wf:hh_ro_pump_P .
+
+
+wf:hh_ro_pump_Q a wf:ModelVariable ; rdfs:label "Q of reverse osmosis feed pump energy"@en ;
+    wf:declaredAs wf:PDE_Q ;
+    wf:readsVariable wf:hh_ro_Q_in .
+wf:hh_ro_pump_dP a wf:ModelVariable ; rdfs:label "dP of reverse osmosis feed pump energy"@en ;
+    wf:declaredAs wf:PDE_dP .
+wf:hh_ro_pump_eta a wf:ModelVariable ; rdfs:label "eta of reverse osmosis feed pump energy"@en ;
+    wf:declaredAs wf:PDE_eta .
+wf:hh_ro_pump_P a wf:ModelVariable ; rdfs:label "P of reverse osmosis feed pump energy"@en ;
+    wf:declaredAs wf:PDE_P ;
+    wf:representsQuantity wf:hh_ro_pump_power .
+
+wf:hh_ro_pump_power a wf:PowerDraw ;
+    rdfs:label "Power the reverse osmosis feed pump draws"@en ;
+    wf:profileOf wf:hh_ro_pump_running .
+wf:hh_ro_pump_running a wf:HydraulicTransportProcess ;
+    rdfs:label "Pumping by the reverse osmosis feed pump"@en ;
+    obo:BFO_0000057 wf:hh_ro_pump .                       # has participant
+
+wf:hh_ro_pump_parameters a wf:InstanceParameterSet ;
+    rdfs:label "Reverse osmosis feed pump energy parameters"@en ;
+    dc:source "origin/dev-thanos src/agents/household_model/core/parameter_resolver.py" ;
+    wf:parameterSetFor wf:hh_ro_pump_model ;
+    wf:hasParameterValue wf:hh_ro_pump_dPv, wf:hh_ro_pump_etav .
+
+wf:hh_ro_pump_dPv a qudt:QuantityValue ;
+    rdfs:label "dP = 500000.0 Pa"@en ;
+    wf:forSymbol wf:PDE_dP ;
+    wf:numericValue 500000.0 ; wf:hasUnit unit:PA .
+
+wf:hh_ro_pump_etav a qudt:QuantityValue ;
+    rdfs:label "eta = 0.5"@en ;
+    wf:forSymbol wf:PDE_eta ;
+    wf:numericValue 0.5 ; wf:hasUnit wf:UNITLESS .
+
+wf:hh_energy_ro_pump a wf:IndexBinding ;
+    rdfs:label "Energy use of the reverse osmosis feed pump"@en ;
+    wf:bindsIndex wf:EnergyUse ;
     wf:bindsInModel wf:hh_model ;
-    wf:hasMechanism wf:HydraulicWork ;
-    wf:hasSymbolBinding [ wf:bindsSymbol wf:pi_e ; wf:boundTo wf:hh_ro_e ] ,
-                        [ wf:bindsSymbol wf:pi_Q ; wf:boundTo wf:hh_ro_Q_in ] .
+    wf:hasSymbolBinding [ wf:bindsSymbol wf:pi_P ; wf:boundTo wf:hh_ro_pump_P ] .
 
-wf:hh_mbr_e a qudt:QuantityValue ; rdfs:label "e = 0.5 kWh/m3"@en ;
-    wf:numericValue 0.5 ; wf:hasUnit wf:KiloW-HR-PER-M3 ;
-    dc:source "origin/dev-thanos src/agents/household_model/core/parameter_resolver.py" .
+wf:hh_mbr_blower a wf:Component ;
+    rdfs:label "Membrane bioreactor blowers"@en ;
+    wf:partOf wf:hh_mbr .
 
-wf:hh_energy_mbrProduct a wf:IndexBinding ;
-    rdfs:label "Energy of the bioreactor product"@en ;
-    wf:bindsIndex wf:FlowEnergy ;
+wf:hh_mbr_blower_model a wf:MathematicalModel ;
+    rdfs:label "Membrane bioreactor blowers energy model"@en ;
+    wf:conformsTo wf:StatedSpecificEnergy ;
+    wf:modelOf wf:hh_mbr_blower ;
+    wf:hasModelVariable wf:hh_mbr_blower_Q,
+                        wf:hh_mbr_blower_e,
+                        wf:hh_mbr_blower_P .
+
+
+wf:hh_mbr_blower_Q a wf:ModelVariable ; rdfs:label "Q of membrane bioreactor blowers energy"@en ;
+    wf:declaredAs wf:SSE_Q ;
+    wf:readsVariable wf:hh_mbr_Q_out .
+wf:hh_mbr_blower_e a wf:ModelVariable ; rdfs:label "e of membrane bioreactor blowers energy"@en ;
+    wf:declaredAs wf:SSE_e .
+wf:hh_mbr_blower_P a wf:ModelVariable ; rdfs:label "P of membrane bioreactor blowers energy"@en ;
+    wf:declaredAs wf:SSE_P ;
+    wf:representsQuantity wf:hh_mbr_blower_power .
+
+wf:hh_mbr_blower_power a wf:PowerDraw ;
+    rdfs:label "Power the membrane bioreactor blowers draws"@en ;
+    wf:profileOf wf:hh_mbr_blower_running .
+wf:hh_mbr_blower_running a wf:GasLiquidTransferProcess ;
+    rdfs:label "Aeration by the membrane bioreactor blowers"@en ;
+    obo:BFO_0000057 wf:hh_mbr_blower .                       # has participant
+
+wf:hh_mbr_blower_parameters a wf:InstanceParameterSet ;
+    rdfs:label "Membrane bioreactor blowers energy parameters"@en ;
+    dc:source "origin/dev-thanos src/agents/household_model/core/parameter_resolver.py" ;
+    wf:parameterSetFor wf:hh_mbr_blower_model ;
+    wf:hasParameterValue wf:hh_mbr_blower_ev .
+
+wf:hh_mbr_blower_ev a qudt:QuantityValue ;
+    rdfs:label "e = 0.5 kWh/m3"@en ;
+    wf:forSymbol wf:SSE_e ;
+    wf:numericValue 0.5 ; wf:hasUnit wf:KiloW-HR-PER-M3 .
+
+wf:hh_energy_mbr_blower a wf:IndexBinding ;
+    rdfs:label "Energy use of the membrane bioreactor blowers"@en ;
+    wf:bindsIndex wf:EnergyUse ;
     wf:bindsInModel wf:hh_model ;
-    wf:hasMechanism wf:Aeration ;
-    wf:hasSymbolBinding [ wf:bindsSymbol wf:pi_e ; wf:boundTo wf:hh_mbr_e ] ,
-                        [ wf:bindsSymbol wf:pi_Q ; wf:boundTo wf:hh_mbr_Q_out ] .
+    wf:hasSymbolBinding [ wf:bindsSymbol wf:pi_P ; wf:boundTo wf:hh_mbr_blower_P ] .
 
-wf:hh_config wf:reportsIndex wf:FlowEnergy ;
+wf:hh_model wf:hasSubmodel wf:hh_rw_pump_model, wf:hh_pw_pump_model, wf:hh_pg_pump_model, wf:hh_ro_pump_model, wf:hh_mbr_blower_model .
+wf:hh_config wf:reportsIndex wf:EnergyUse ;
     wf:hasEvaluationWindow wf:hh_window .
 wf:hh_window a obo:BFO_0000202 ;
     rdfs:label "Whole horizon"@en ;

@@ -1,0 +1,195 @@
+@prefix obo:  <http://purl.obolibrary.org/obo/> .
+@prefix dc:   <http://purl.org/dc/terms/> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix qudt: <http://qudt.org/schema/qudt/> .
+@prefix unit: <http://qudt.org/vocab/unit/> .
+@prefix quantitykind: <http://qudt.org/vocab/quantitykind/> .
+@prefix wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#> .
+
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology/models/power-draw.ttl>
+    a owl:Ontology ;
+    owl:imports <https://ugentbiomath.github.io/WaterFRAME/ontology/core/expression.ttl> ,
+                <https://ugentbiomath.github.io/WaterFRAME/ontology/domain/performance.ttl> ;
+    dc:title "waterFRAME: Power draw"@en ;
+    dc:creator "Jean-David Therrien" ;
+    rdfs:comment """What a machine draws to move or treat the water it handles, one family per formula.
+
+A power draw is a claim about how a component behaves, so it is a model's and not an index's: an energy model is a model of the pump, the membrane skid or the bioreactor, it reads the flow it handles off the model of the unit that flow leaves, and it computes the power P that the component draws. An energy index only averages the P it is bound to. What the energy goes into is the family's mechanism, because one family is one formula and the formula is what says where the energy goes.
+
+Every symbol is in SI, so each formula needs no conversion factor: a flow solved in cubic metres per day is read across in cubic metres per second, and a published figure in kilowatt hours per cubic metre is read into joules per cubic metre. The head, efficiency, pressure and specific energy are constants of each model's parameter set; a richer model, such as a pump curve, may compute them instead."""@en .
+
+dc:title a owl:AnnotationProperty .
+dc:creator a owl:AnnotationProperty .
+dc:source a owl:AnnotationProperty .
+
+obo:IAO_0000115 a owl:AnnotationProperty ; rdfs:label "definition"@en ;
+    rdfs:isDefinedBy <http://purl.obolibrary.org/obo/iao.owl> .
+
+## ---------------------------------------------------------------------------
+## 1. Pump energy: P = ρ·g·Q·H / η
+##
+## The work of lifting the flow through a head, over the efficiency the pump
+## turns electricity into head at. Density is stated as a density: its unit,
+## kilograms per cubic metre, is also a mass concentration's, and a symbol read
+## as a concentration is carried once per substance.
+## ---------------------------------------------------------------------------
+
+wf:PumpEnergy a wf:ModelFamily ;
+    rdfs:label "Pump energy"@en ;
+    obo:IAO_0000115 "Pump energy is the model family that computes the power a pump draws as the hydraulic work of lifting the flow it drives through its head, divided by its efficiency."@en ;
+    wf:hasMechanism wf:HydraulicWork .
+
+wf:PumpEnergy wf:declaresSymbol
+    wf:PE_Q, wf:PE_H, wf:PE_eta, wf:PE_rho, wf:PE_g, wf:PE_P ;
+  wf:declaresExpression wf:pe_power .
+
+wf:PE_Q a wf:ParameterSymbol ;
+    rdfs:label "Q"@en ;
+    obo:IAO_0000115 "Q is the parameter symbol of the pump energy family standing for the flow of the stream the pump drives."@en ;
+    wf:hasUnit unit:M3-PER-SEC .
+
+wf:PE_H a wf:ParameterSymbol ;
+    rdfs:label "H"@en ;
+    obo:IAO_0000115 "H is the parameter symbol of the pump energy family standing for the head the pump adds to the stream it drives, friction and delivery pressure included."@en ;
+    wf:hasUnit unit:M .
+
+wf:PE_eta a wf:ParameterSymbol ;
+    rdfs:label "eta"@en ;
+    obo:IAO_0000115 "eta is the parameter symbol of the pump energy family standing for the share of the power the pump draws that reaches the water as head."@en ;
+    wf:hasUnit wf:UNITLESS .
+
+wf:PE_rho a wf:ParameterSymbol ;
+    rdfs:label "rho"@en ;
+    obo:IAO_0000115 "rho is the parameter symbol of the pump energy family standing for the density of the water the pump drives."@en ;
+    wf:hasUnit unit:KiloGM-PER-M3 ;
+    qudt:hasQuantityKind quantitykind:Density .
+
+wf:PE_g a wf:ParameterSymbol ;
+    rdfs:label "g"@en ;
+    obo:IAO_0000115 "g is the parameter symbol of the pump energy family standing for the acceleration of gravity the head is lifted against."@en ;
+    wf:hasUnit unit:M-PER-SEC2 .
+
+wf:PE_P a wf:DerivedSymbol ;
+    rdfs:label "P"@en ;
+    obo:IAO_0000115 "P is the derived symbol of the pump energy family standing for the power the pump draws."@en ;
+    wf:hasUnit unit:W ;
+    wf:definedBy wf:pe_power .
+
+wf:pe_work a wf:Expression ;
+    rdfs:label "rho * g * Q * H"@en ;
+    wf:hasOperator wf:Multiplication ;
+    wf:operand wf:PE_rho, wf:PE_g, wf:PE_Q, wf:PE_H .
+
+wf:pe_power a wf:Expression ;
+    rdfs:label "rho * g * Q * H / eta"@en ;
+    wf:hasOperator wf:Division ;
+    wf:leftOperand wf:pe_work ;
+    wf:rightOperand wf:PE_eta .
+
+## The same water and the same gravity for every pump, so stated once.
+wf:pump_energy_defaults a wf:FamilyDefaultSet ;
+    rdfs:label "Pump energy"@en ;
+    wf:parameterSetFor wf:PumpEnergy ;
+    dc:source "origin/dev-thanos src/agents/household_model/core/parameter_resolver.py" ;
+    wf:hasParameterValue wf:pe_rho, wf:pe_g .
+
+wf:pe_rho a qudt:QuantityValue ;
+    rdfs:label "rho = 1000 kg/m3"@en ;
+    wf:forSymbol wf:PE_rho ;
+    wf:numericValue 1000.0 ; wf:hasUnit unit:KiloGM-PER-M3 .
+wf:pe_g a qudt:QuantityValue ;
+    rdfs:label "g = 9.81 m/s2"@en ;
+    wf:forSymbol wf:PE_g ;
+    wf:numericValue 9.81 ; wf:hasUnit unit:M-PER-SEC2 .
+
+## ---------------------------------------------------------------------------
+## 2. Pressure-driven energy: P = ΔP·Q / η
+##
+## The work of raising a feed to the pressure a membrane needs, over the
+## efficiency of the pump raising it. A pressure where pump energy has a head:
+## ρ·g·H is the pressure a head stands for.
+## ---------------------------------------------------------------------------
+
+wf:PressureDrivenEnergy a wf:ModelFamily ;
+    rdfs:label "Pressure-driven energy"@en ;
+    obo:IAO_0000115 "Pressure-driven energy is the model family that computes the power a pressure-driven separation draws as its feed flow times the pressure the feed is raised to, divided by the efficiency it is raised at."@en ;
+    wf:hasMechanism wf:HydraulicWork .
+
+wf:PressureDrivenEnergy wf:declaresSymbol
+    wf:PDE_Q, wf:PDE_dP, wf:PDE_eta, wf:PDE_P ;
+  wf:declaresExpression wf:pde_power .
+
+wf:PDE_Q a wf:ParameterSymbol ;
+    rdfs:label "Q"@en ;
+    obo:IAO_0000115 "Q is the parameter symbol of the pressure-driven energy family standing for the feed flow raised to pressure."@en ;
+    wf:hasUnit unit:M3-PER-SEC .
+
+wf:PDE_dP a wf:ParameterSymbol ;
+    rdfs:label "dP"@en ;
+    obo:IAO_0000115 "dP is the parameter symbol of the pressure-driven energy family standing for the pressure the feed is raised by."@en ;
+    wf:hasUnit unit:PA .
+
+wf:PDE_eta a wf:ParameterSymbol ;
+    rdfs:label "eta"@en ;
+    obo:IAO_0000115 "eta is the parameter symbol of the pressure-driven energy family standing for the share of the power drawn that reaches the feed as pressure."@en ;
+    wf:hasUnit wf:UNITLESS .
+
+wf:PDE_P a wf:DerivedSymbol ;
+    rdfs:label "P"@en ;
+    obo:IAO_0000115 "P is the derived symbol of the pressure-driven energy family standing for the power the separation draws to pressurise its feed."@en ;
+    wf:hasUnit unit:W ;
+    wf:definedBy wf:pde_power .
+
+wf:pde_work a wf:Expression ;
+    rdfs:label "dP * Q"@en ;
+    wf:hasOperator wf:Multiplication ;
+    wf:operand wf:PDE_dP, wf:PDE_Q .
+
+wf:pde_power a wf:Expression ;
+    rdfs:label "dP * Q / eta"@en ;
+    wf:hasOperator wf:Division ;
+    wf:leftOperand wf:pde_work ;
+    wf:rightOperand wf:PDE_eta .
+
+## ---------------------------------------------------------------------------
+## 3. Stated specific energy: P = e·Q
+##
+## A published energy per volume handled, times the volume handled: what is
+## known of a whole treatment unit whose blowers and pumps are not drawn.
+## Aeration because its one user, the membrane bioreactor, spends its energy on
+## scour and process air. A treatment spending a stated energy on something else
+## is a family of its own, split from this one, rather than this family tagged
+## per model.
+## ---------------------------------------------------------------------------
+
+wf:StatedSpecificEnergy a wf:ModelFamily ;
+    rdfs:label "Stated specific energy"@en ;
+    obo:IAO_0000115 "Stated specific energy is the model family that computes the power a treatment unit draws on aeration as a stated energy per volume times the flow it treats."@en ;
+    wf:hasMechanism wf:Aeration .
+
+wf:StatedSpecificEnergy wf:declaresSymbol
+    wf:SSE_Q, wf:SSE_e, wf:SSE_P ;
+  wf:declaresExpression wf:sse_power .
+
+wf:SSE_Q a wf:ParameterSymbol ;
+    rdfs:label "Q"@en ;
+    obo:IAO_0000115 "Q is the parameter symbol of the stated specific energy family standing for the flow the unit treats."@en ;
+    wf:hasUnit unit:M3-PER-SEC .
+
+wf:SSE_e a wf:ParameterSymbol ;
+    rdfs:label "e"@en ;
+    obo:IAO_0000115 "e is the parameter symbol of the stated specific energy family standing for the energy the unit spends per volume it treats."@en ;
+    wf:hasUnit unit:J-PER-M3 .
+
+wf:SSE_P a wf:DerivedSymbol ;
+    rdfs:label "P"@en ;
+    obo:IAO_0000115 "P is the derived symbol of the stated specific energy family standing for the power the unit draws."@en ;
+    wf:hasUnit unit:W ;
+    wf:definedBy wf:sse_power .
+
+wf:sse_power a wf:Expression ;
+    rdfs:label "e * Q"@en ;
+    wf:hasOperator wf:Multiplication ;
+    wf:operand wf:SSE_e, wf:SSE_Q .

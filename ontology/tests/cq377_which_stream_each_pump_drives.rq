@@ -1,11 +1,14 @@
-# cq: "Which stream does each pump drive, at what head and what efficiency?"
+# cq: "Which stream does each pump drive, and at what head and efficiency does its energy model draw power?"
 # expect: rows >= 3
 PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
 # A pump has no port and carries no stream of its own: it names the stream it
-# drives, and what it costs per cubic metre follows from its head and efficiency.
+# drives. What it costs is not on the pump but in a model of it, whose
+# parameter set holds the head and efficiency its power draw is computed from.
 SELECT ?pump ?stream ?head ?efficiency WHERE {
-  ?pump a wf:Pump ; wf:drives ?stream ;
-        wf:hasHead/wf:numericValue ?head ;
-        wf:hasEfficiency/wf:numericValue ?efficiency .
+  ?pump a wf:Pump ; wf:drives ?stream .
   ?stream a wf:Stream .
+  ?model wf:modelOf ?pump ; wf:conformsTo wf:PumpEnergy .
+  ?set wf:parameterSetFor ?model ; wf:hasParameterValue ?h, ?e .
+  ?h wf:forSymbol wf:PE_H ; wf:numericValue ?head .
+  ?e wf:forSymbol wf:PE_eta ; wf:numericValue ?efficiency .
 }

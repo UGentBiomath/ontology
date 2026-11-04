@@ -58,6 +58,7 @@ trap 'rm -rf "$TMP"' EXIT
              "$R/ontology/domain/place.ttl" \
              "$R/ontology/models/surface-runoff.ttl" \
              "$R/ontology/models/level-switch.ttl" \
+             "$R/ontology/models/power-draw.ttl" \
              "$R/ontology/models/household-to-asm1.ttl" \
              "$R/ontology/models/overflow-chamber.ttl" \
              "$R/ontology/models/rwqm1.ttl" \
@@ -136,6 +137,7 @@ trap 'rm -rf "$TMP"' EXIT
   "$R/ontology/models/tanks-in-series.ttl" \
   "$R/ontology/models/point-settler.ttl" \
   "$R/ontology/models/level-switch.ttl" \
+  "$R/ontology/models/power-draw.ttl" \
   "$R/ontology/models/household-to-asm1.ttl" \
   "$R/ontology/models/rwqm1.ttl" \
   "$R/ontology/models/asm1-to-rwqm1.ttl" \
@@ -218,6 +220,7 @@ trap 'rm -rf "$TMP"' EXIT
              "$R/ontology/domain/place.ttl" \
              "$R/ontology/models/surface-runoff.ttl" \
              "$R/ontology/models/level-switch.ttl" \
+             "$R/ontology/models/power-draw.ttl" \
              "$R/ontology/models/household-to-asm1.ttl" \
              "$R/ontology/models/rwqm1.ttl" \
              "$R/ontology/models/asm1-to-rwqm1.ttl" \

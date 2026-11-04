@@ -1,0 +1,15 @@
+# cq: "Is energy use bound to anything but the power draw an energy model computes for a component?"
+# expect: rows == 0
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# Every power draw belongs to a physical component, and what the index averages
+# is the P of a model of that component, which represents the component's draw.
+SELECT ?binding ?bound WHERE {
+  ?binding a wf:IndexBinding ; wf:bindsIndex wf:EnergyUse ;
+           wf:hasSymbolBinding/wf:boundTo ?bound .
+  FILTER NOT EXISTS {
+    ?bound wf:representsQuantity ?draw .
+    ?draw a wf:PowerDraw .
+    ?model wf:hasModelVariable ?bound ; wf:modelOf ?component .
+    ?component a wf:Component .
+  }
+}

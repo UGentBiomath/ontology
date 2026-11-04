@@ -90,15 +90,18 @@ wf:StorageVessel a owl:Class ; rdfs:subClassOf wf:ProcessUnit ;
 ##
 ## A pump is a component, not a unit: it takes no port and carries no stream of
 ## its own, and says which stream it drives, the way a level switch says which
-## vessel it reads. What it adds is head, at an efficiency, so a cubic metre it
-## drives costs ρ·g·H/η. Not an actuator: an actuator is what sets a quantity it
-## is given (domain/control.ttl), and a pump may simply deliver whatever demand
-## draws. A pump a controller sets is typed both.
+## vessel it reads. What it draws is not stated here: an energy model of the
+## pump (models/power-draw.ttl) computes its power draw from the flow it reads,
+## with the head and efficiency in that model's parameter set, so a pump curve
+## can later replace the constants without the pump changing. Not an actuator:
+## an actuator is what sets a quantity it is given (domain/control.ttl), and a
+## pump may simply deliver whatever demand draws. A pump a controller sets is
+## typed both.
 ## ─────────────────────────────────────────────────────────────────────────
 
 wf:Pump a owl:Class ; rdfs:subClassOf wf:Component ;
     rdfs:label "Pump"@en ;
-    obo:IAO_0000115 "A pump is a component that drives the flow of a stream by adding head to it, at an efficiency, up to a rated flow."@en ;
+    obo:IAO_0000115 "A pump is a component that drives the flow of a stream by adding head to it."@en ;
     skos:closeMatch <https://openenergyplatform.org/ontology/oeo/OEO_00010090> ,   # pump
                     <https://brickschema.org/schema/Brick#Pump> ,
                     <https://saref.etsi.org/saref4bldg/Pump> .
@@ -109,27 +112,6 @@ wf:drives
     rdfs:range wf:Stream ;
     rdfs:label "drives"@en ;
     obo:IAO_0000115 "Drives relates a pump to a stream whose flow it moves."@en .
-
-wf:hasHead
-    a owl:ObjectProperty, owl:FunctionalProperty ;
-    rdfs:domain wf:Pump ;
-    rdfs:range qudt:QuantityValue ;
-    rdfs:label "has head"@en ;
-    obo:IAO_0000115 "Has head relates a pump to the height of water it lifts the stream it drives by, friction and delivery pressure included."@en .
-
-wf:hasEfficiency
-    a owl:ObjectProperty, owl:FunctionalProperty ;
-    rdfs:range qudt:QuantityValue ;
-    rdfs:label "has efficiency"@en ;
-    obo:IAO_0000115 "Has efficiency relates a machine to the share of the energy it takes up that reaches the water it works on."@en ;
-    rdfs:comment "Domain open: a pump states one, and so does a pressure-driven unit such as a reverse osmosis skid, whose feed pump is not drawn."@en .
-
-wf:hasRatedFlow
-    a owl:ObjectProperty, owl:FunctionalProperty ;
-    rdfs:domain wf:Pump ;
-    rdfs:range qudt:QuantityValue ;
-    rdfs:label "has rated flow"@en ;
-    obo:IAO_0000115 "Has rated flow relates a pump to the largest flow it can deliver."@en .
 
 ## ─────────────────────────────────────────────────────────────────────────
 ## 3. The supply edge

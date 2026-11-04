@@ -476,9 +476,11 @@ wf:InfluentQualityIndex a wf:PerformanceIndex ;
 
 ## An energy index reads a power draw (core/process.ttl), averaged over the
 ## window, so it is in kilowatt hours per day, a power. What the energy goes
-## into is its mechanism, a tag on an index or on one binding of it: one index
-## bound at a pump, a membrane skid and a bioreactor reports a total, and the
-## same bindings grouped by tag report how much went to each mechanism.
+## into is its mechanism. A benchmark's index whose integrand is its own
+## scoring rule carries the tag itself; an index read off energy models takes
+## it from the family of each model it is bound to, so one index bound at a
+## pump, a membrane skid and a bioreactor reports a total, and the same
+## bindings grouped by family report how much went to each mechanism.
 wf:EnergyIndex
     a owl:Class ;
     rdfs:subClassOf wf:PerformanceIndex ;
@@ -503,29 +505,26 @@ wf:Mixing a skos:Concept ; skos:inScheme wf:EnergyMechanism ;
 
 wf:hasMechanism
     a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:domain [ a owl:Class ; owl:unionOf ( wf:ModelFamily wf:EnergyIndex qudt:QuantityValue ) ] ;
     rdfs:range skos:Concept ;
     rdfs:label "has mechanism"@en ;
-    obo:IAO_0000115 "Has mechanism relates an energy index, a binding of one, or a value read off one to the energy mechanism its energy goes into."@en .
+    obo:IAO_0000115 "Has mechanism relates a model family whose models compute a power draw, an energy index, or a value read off one to the energy mechanism its energy goes into."@en ;
+    rdfs:comment "On the family, not on a model or a binding: the mechanism follows from the formula, and one family is one formula. A model needing another mechanism is a model of another family. A quantity value carries it too: an evaluation writes an energy index's value once per mechanism, and that is how one value is told from another."@en .
 
-## Energy per volume handled, times the flow handled. Each binding states its
-## own specific energy: ρ·g·H/η from the head and efficiency of the pump that
-## drives the stream, ΔP/η for a pressure-driven membrane, or a published
-## kilowatt hours per cubic metre for a whole treatment unit.
-wf:pi_e a wf:SymbolDeclaration ;
-    rdfs:label "e"@en ;
-    wf:hasUnit wf:KiloW-HR-PER-M3 ;
-    obo:IAO_0000115 "e is the symbol declaration of a performance index standing for the energy spent per volume of the flow the index is read on."@en .
+## The power drawn, summed over every energy model the index is bound to and
+## averaged over the window. The formula is the model's (models/power-draw.ttl):
+## a claim about how a pump or a bioreactor behaves belongs in a model, and a
+## binding only points at the variable that model computes.
+wf:pi_P a wf:SymbolDeclaration ;
+    rdfs:label "P"@en ;
+    wf:hasUnit unit:W ;
+    obo:IAO_0000115 "P is the symbol declaration of a performance index standing for the power drawn by the component whose energy model the index is read on."@en .
 
-wf:pi_flowPower a wf:Expression ;
-    rdfs:label "e * Q"@en ;
-    wf:hasOperator wf:Multiplication ;
-    wf:operand wf:pi_e, wf:pi_Q .
-
-wf:FlowEnergy a wf:PerformanceIndex, wf:EnergyIndex ;   # both stated: dimcheck reads stated types
-    rdfs:label "Flow energy"@en ;
-    obo:IAO_0000115 "Flow energy is the energy index whose value is the time average, over an evaluation window, of the power spent on the flows it is bound to, each at its own energy per volume."@en ;
-    wf:declaresSymbol wf:pi_e, wf:pi_Q ;
-    wf:hasIntegrand wf:pi_flowPower ;
+wf:EnergyUse a wf:PerformanceIndex, wf:EnergyIndex ;   # both stated: dimcheck reads stated types
+    rdfs:label "Energy use"@en ;
+    obo:IAO_0000115 "Energy use is the energy index whose value is the time average, over an evaluation window, of the summed power draws of the energy models it is bound to."@en ;
+    wf:declaresSymbol wf:pi_P ;
+    wf:hasIntegrand wf:pi_P ;
     wf:hasStatistic wf:TimeAverage ;
     wf:hasUnit wf:KiloW-HR-PER-DAY .
 

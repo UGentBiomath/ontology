@@ -4,6 +4,7 @@
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
 @prefix qudt: <http://qudt.org/schema/qudt/> .
 @prefix unit: <http://qudt.org/vocab/unit/> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
 @prefix wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#> .
 
 
@@ -25,6 +26,13 @@ What a water must meet is domain/compliance.ttl's question and not this module's
 dc:title a owl:AnnotationProperty .
 dc:creator a owl:AnnotationProperty .
 dc:source a owl:AnnotationProperty .
+skos:prefLabel a owl:AnnotationProperty .
+skos:definition a owl:AnnotationProperty .
+skos:closeMatch a owl:AnnotationProperty .
+skos:relatedMatch a owl:AnnotationProperty .
+skos:Concept a owl:Class .
+skos:ConceptScheme a owl:Class .
+skos:inScheme a owl:ObjectProperty .
 
 obo:IAO_0000115 a owl:AnnotationProperty ; rdfs:label "definition"@en ;
     rdfs:isDefinedBy <http://purl.obolibrary.org/obo/iao.owl> .
@@ -466,6 +474,60 @@ wf:InfluentQualityIndex a wf:PerformanceIndex ;
 ## and what the statistic aggregates is the sum of those bindings.
 ## ---------------------------------------------------------------------------
 
+## An energy index reads a power draw (core/process.ttl), averaged over the
+## window, so it is in kilowatt hours per day, a power. What the energy goes
+## into is its mechanism. A benchmark's index whose integrand is its own
+## scoring rule carries the tag itself; an index read off energy models takes
+## it from the family of each model it is bound to, so one index bound at a
+## pump, a membrane skid and a bioreactor reports a total, and the same
+## bindings grouped by family report how much went to each mechanism.
+wf:EnergyIndex
+    a owl:Class ;
+    rdfs:subClassOf wf:PerformanceIndex ;
+    rdfs:label "Energy index"@en ;
+    obo:IAO_0000115 "An energy index is a performance index whose value is the time average of a power draw over an evaluation window."@en ;
+    skos:relatedMatch <https://openenergyplatform.org/ontology/oeo/OEO_00240019> .   # energy consumption value: an amount, where this is a rate
+
+wf:EnergyMechanism a skos:ConceptScheme ;
+    rdfs:label "Energy mechanism"@en ;
+    obo:IAO_0000115 "Energy mechanism is the concept scheme sorting the energy a water system spends by what the energy does to the water."@en ;
+    rdfs:comment "Individuals rather than classes, following wf:StreamKind. A way of stating the energy, such as a published kilowatt hours per cubic metre, is not a mechanism."@en .
+wf:HydraulicWork a skos:Concept ; skos:inScheme wf:EnergyMechanism ;
+    skos:prefLabel "Hydraulic work"@en ;
+    skos:definition "Energy spent raising a water's head or pressure: lifting, boosting, pressurising a membrane feed."@en ;
+    skos:relatedMatch <https://openenergyplatform.org/ontology/oeo/OEO_00020045> .   # potential energy
+wf:Aeration a skos:Concept ; skos:inScheme wf:EnergyMechanism ;
+    skos:prefLabel "Aeration"@en ;
+    skos:definition "Energy spent moving gas into a liquid: blowers, membrane scour air."@en .
+wf:Mixing a skos:Concept ; skos:inScheme wf:EnergyMechanism ;
+    skos:prefLabel "Mixing"@en ;
+    skos:definition "Energy spent keeping a volume stirred without aerating it."@en .
+
+wf:hasMechanism
+    a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:domain [ a owl:Class ; owl:unionOf ( wf:ModelFamily wf:EnergyIndex ) ] ;
+    rdfs:range skos:Concept ;
+    rdfs:label "has mechanism"@en ;
+    obo:IAO_0000115 "Has mechanism relates a model family whose models compute a power draw, or an energy index, to the energy mechanism its energy goes into."@en ;
+    rdfs:comment "On the family, not on a model or a binding: the mechanism follows from the formula, and one family is one formula. A model needing another mechanism is a model of another family. What a run spent on one mechanism is read off the contributions of the bindings to models of its families (wf:forBinding)."@en .
+
+## The power drawn, summed over every energy model the index is bound to and
+## averaged over the window. The formula is the model's (models/power-draw.ttl):
+## a claim about how a pump or a bioreactor behaves belongs in a model, and a
+## binding only points at the variable that model computes.
+wf:pi_P a wf:SymbolDeclaration ;
+    rdfs:label "P"@en ;
+    wf:hasUnit unit:W ;
+    obo:IAO_0000115 "P is the symbol declaration of a performance index standing for the power drawn by the component whose energy model the index is read on."@en .
+
+wf:EnergyUse a wf:PerformanceIndex, wf:EnergyIndex ;   # both stated: dimcheck reads stated types
+    rdfs:label "Energy use"@en ;
+    obo:IAO_0000115 "Energy use is the energy index whose value is the time average, over an evaluation window, of the summed power draws of the energy models it is bound to."@en ;
+    wf:declaresSymbol wf:pi_P ;
+    wf:hasIntegrand wf:pi_P ;
+    wf:hasStatistic wf:TimeAverage ;
+    wf:hasUnit wf:KiloW-HR-PER-DAY .
+
 wf:pi_solidsLoad a wf:Expression ;
     rdfs:label "C_TSS * Q"@en ;
     wf:hasOperator wf:Multiplication ;
@@ -553,7 +615,7 @@ wf:pi_aerationDemand a wf:Expression ;
     wf:hasOperator wf:Multiplication ;
     wf:operand wf:oci_aerationFactor, wf:pi_V, wf:pi_kLa .
 
-wf:AerationEnergy a wf:PerformanceIndex ;
+wf:AerationEnergy a wf:PerformanceIndex, wf:EnergyIndex ; wf:hasMechanism wf:Aeration ;
     rdfs:label "Aeration energy"@en ;
     obo:IAO_0000115 "Aeration energy is the performance index whose value is the time average of the power a plant's blowers draw over an evaluation window."@en ;
     wf:declaresSymbol wf:pi_V, wf:pi_kLa ;
@@ -573,7 +635,7 @@ wf:pi_pumpingDemand a wf:Expression ;
     wf:hasOperator wf:Addition ;
     wf:operand wf:pi_internalPumping, wf:pi_returnPumping, wf:pi_wastagePumping .
 
-wf:PumpingEnergy a wf:PerformanceIndex ;
+wf:PumpingEnergy a wf:PerformanceIndex, wf:EnergyIndex ; wf:hasMechanism wf:HydraulicWork ;
     rdfs:label "Pumping energy"@en ;
     obo:IAO_0000115 "Pumping energy is the performance index whose value is the time average of the power a plant's recycle, return and wastage pumps draw over an evaluation window."@en ;
     wf:declaresSymbol wf:pi_Q_internal, wf:pi_Q_return, wf:pi_Q_wastage ;
@@ -601,7 +663,7 @@ wf:pi_mixingDemand a wf:Expression ;
     wf:leftOperand wf:pi_stirringDemand ;
     wf:rightOperand wf:oci_noMixingEnergy .
 
-wf:MixingEnergy a wf:PerformanceIndex ;
+wf:MixingEnergy a wf:PerformanceIndex, wf:EnergyIndex ; wf:hasMechanism wf:Mixing ;
     rdfs:label "Mixing energy"@en ;
     obo:IAO_0000115 "Mixing energy is the performance index whose value is the time average of the power a plant's mixers draw over an evaluation window."@en ;
     wf:declaresSymbol wf:pi_V, wf:pi_kLa ;

@@ -1,0 +1,9 @@
+# cq: "Is any index binding bound to a formula rather than to a variable or a number?"
+# expect: rows == 0
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# A formula is a model's claim or an index's scoring rule. A binding only
+# points at what supplies a symbol's value.
+SELECT ?binding ?formula WHERE {
+  ?binding a wf:IndexBinding ; wf:hasSymbolBinding/wf:boundTo ?formula .
+  ?formula a wf:Expression .
+}

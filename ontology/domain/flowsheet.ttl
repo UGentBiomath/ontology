@@ -5,6 +5,7 @@
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
 @prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
 @prefix qudt: <http://qudt.org/schema/qudt/> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
 @prefix unit: <http://qudt.org/vocab/unit/> .
 @prefix wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#> .
 
@@ -28,6 +29,7 @@ The plant graph has no boundary. A forcing is held by a run configuration, not b
 ## is its own closure when read standalone — so each declares its own.
 dc:title a owl:AnnotationProperty .
 dc:creator a owl:AnnotationProperty .
+skos:closeMatch a owl:AnnotationProperty .
 
 obo:IAO_0000115 a owl:AnnotationProperty ; rdfs:label "definition"@en ;
     rdfs:isDefinedBy <http://purl.obolibrary.org/obo/iao.owl> .
@@ -82,6 +84,34 @@ wf:StorageVessel a owl:Class ; rdfs:subClassOf wf:ProcessUnit ;
     rdfs:comment "The inventory is what distinguishes it from the joins: a mixer and a splitter fix their outlet flows from their inlet flows at every instant, and a vessel accumulates the difference."@en .
 
 [] a owl:AllDisjointClasses ; owl:members ( wf:Mixer wf:Splitter wf:StorageVessel ) .
+
+## ─────────────────────────────────────────────────────────────────────────
+## 2b. The pump
+##
+## A pump is a component, not a unit: it takes no port and carries no stream of
+## its own, and says which stream it drives, the way a level switch says which
+## vessel it reads. What it draws is not stated here: an energy model of the
+## pump (models/power-draw.ttl) computes its power draw from the flow it reads,
+## with the head and efficiency in that model's parameter set, so a pump curve
+## can later replace the constants without the pump changing. Not an actuator:
+## an actuator is what sets a quantity it is given (domain/control.ttl), and a
+## pump may simply deliver whatever demand draws. A pump a controller sets is
+## typed both.
+## ─────────────────────────────────────────────────────────────────────────
+
+wf:Pump a owl:Class ; rdfs:subClassOf wf:Component ;
+    rdfs:label "Pump"@en ;
+    obo:IAO_0000115 "A pump is a component that drives the flow of a stream by adding head to it."@en ;
+    skos:closeMatch <https://openenergyplatform.org/ontology/oeo/OEO_00010090> ,   # pump
+                    <https://brickschema.org/schema/Brick#Pump> ,
+                    <https://saref.etsi.org/saref4bldg/Pump> .
+
+wf:drives
+    a owl:ObjectProperty ;
+    rdfs:domain wf:Pump ;
+    rdfs:range wf:Stream ;
+    rdfs:label "drives"@en ;
+    obo:IAO_0000115 "Drives relates a pump to a stream whose flow it moves."@en .
 
 ## ─────────────────────────────────────────────────────────────────────────
 ## 3. The supply edge

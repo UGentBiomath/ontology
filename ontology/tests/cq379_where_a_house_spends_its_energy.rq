@@ -1,0 +1,15 @@
+# cq: "Where does a premise spend its energy: on which component, on what, and read off which flow?"
+# expect: rows >= 5
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# One energy model per component that draws power: three draw pumps, the
+# reverse osmosis feed pump and the bioreactor. Each reads the flow it handles
+# off its host's model and computes P; the index is bound to each P, and the
+# mechanism is the model's family's.
+SELECT ?binding ?component ?mechanism ?flow WHERE {
+  ?binding a wf:IndexBinding ; wf:bindsIndex wf:EnergyUse ;
+           wf:hasSymbolBinding [ wf:bindsSymbol wf:pi_P ; wf:boundTo ?power ] .
+  ?model wf:hasModelVariable ?power, ?read ;
+         wf:modelOf ?component ;
+         wf:conformsTo/wf:hasMechanism ?mechanism .
+  ?read wf:readsVariable ?flow .
+}

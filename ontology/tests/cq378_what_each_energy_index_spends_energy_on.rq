@@ -1,0 +1,13 @@
+# cq: "What does each energy index, and each family of energy models, say its energy goes into?"
+# expect: rows >= 6
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
+# Aeration, pumping and mixing energy score a benchmark's own rule and are each
+# one mechanism. Energy use is read off energy models, so its mechanisms are
+# their families': a pump's and a membrane feed's hydraulic work, a stated
+# specific energy's aeration.
+SELECT ?tagged ?mechanism WHERE {
+  { ?tagged a wf:EnergyIndex } UNION { ?tagged a wf:ModelFamily }
+  ?tagged wf:hasMechanism ?mechanism .
+  ?mechanism skos:inScheme wf:EnergyMechanism .
+}

@@ -258,11 +258,29 @@ wf:ConventionalPremise
 
 ## wf:HypotheticalSystem itself is core/system.ttl's: a study's proposed
 ## elements are hypothetical for the same reason.
+##
+## A copy's parts are derived from the exemplar's parts they copy, so an element
+## inside a derived premise is reached by its role in the exemplar (its
+## rainwater tank, its roof) and never by the name the build gave it.
 
 wf:derivedFrom
     a owl:ObjectProperty, owl:FunctionalProperty ;
     rdfs:subPropertyOf prov:wasDerivedFrom ;
-    rdfs:domain wf:Premise ;
-    rdfs:range wf:Premise ;
+    rdfs:domain wf:System ;
+    rdfs:range wf:System ;
     rdfs:label "derived from"@en ;
-    obo:IAO_0000115 "Derived from relates a premise to the exemplar whose layout and equipment it copies."@en .
+    obo:IAO_0000115 "Derived from relates a system to the exemplar whose layout and equipment it copies."@en .
+
+## ─────────────────────────────────────────────────────────────────────────
+## The communal tank
+##
+## A tank several premises drain their roofs to and draw on. Being communal is
+## a role the vessel bears for the premises it serves, not a kind of vessel: the
+## same tank built for one house is a house's tank.
+## ─────────────────────────────────────────────────────────────────────────
+
+wf:CommunalTankRole a owl:Class ; rdfs:subClassOf obo:BFO_0000023 ;   # role
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty obo:BFO_0000197 ;
+        owl:someValuesFrom wf:StorageVessel ] ;
+    rdfs:label "Communal tank role"@en ;
+    obo:IAO_0000115 "A communal tank role is a role that a storage vessel bears in storing the rainwater of several premises and supplying each of them."@en .

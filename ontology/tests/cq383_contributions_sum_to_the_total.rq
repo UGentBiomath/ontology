@@ -1,0 +1,30 @@
+# cq: "Do the contributions of an index's bindings to a run, grouped by mechanism, sum to the index's total?"
+# expect: ask false
+PREFIX wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+PREFIX prov: <http://www.w3.org/ns/prov#>
+# A run writes an index's total, and beside it one value per binding: the index
+# scored over that binding alone. Where the statistic is linear, what each
+# mechanism took is the sum of the contributions of the bindings read off models
+# of its families, and the mechanisms add back up to the total. A contribution
+# whose family states no mechanism is grouped by itself rather than dropped, so
+# the check covers every binding. Asked of a run's graph; the ontology holds no
+# run, so here it only checks the query.
+ASK {
+  {
+    SELECT ?index ?run (SUM(?part) AS ?sum) WHERE {
+      {
+        SELECT ?index ?run ?mechanism (SUM(?v) AS ?part) WHERE {
+          ?c wf:forIndex ?index ; wf:forBinding ?binding ;
+             wf:numericValue ?v ; prov:wasGeneratedBy ?run .
+          OPTIONAL {
+            ?binding wf:hasSymbolBinding/wf:boundTo ?bound .
+            ?model wf:hasModelVariable ?bound ; wf:conformsTo/wf:hasMechanism ?mechanism .
+          }
+        } GROUP BY ?index ?run ?mechanism
+      }
+    } GROUP BY ?index ?run
+  }
+  ?total wf:forIndex ?index ; wf:numericValue ?t ; prov:wasGeneratedBy ?run .
+  FILTER NOT EXISTS { ?total wf:forBinding ?any }
+  FILTER (ABS(?sum - ?t) > 1e-9 * ABS(?t) + 1e-12)
+}

@@ -1,4 +1,5 @@
 @prefix obo:  <http://purl.obolibrary.org/obo/> .
+@prefix dc:   <http://purl.org/dc/terms/> .
 @prefix sosa: <http://www.w3.org/ns/sosa/> .
 @prefix owl:  <http://www.w3.org/2002/07/owl#> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
@@ -18,6 +19,7 @@
     owl:imports <https://ugentbiomath.github.io/WaterFRAME/ontology/domain/place.ttl> ;
     owl:imports <https://ugentbiomath.github.io/WaterFRAME/ontology/models/surface-runoff.ttl> ;
     owl:imports <https://ugentbiomath.github.io/WaterFRAME/ontology/models/fixture-defaults.ttl> ;
+    owl:imports <https://ugentbiomath.github.io/WaterFRAME/ontology/domain/performance.ttl> ;
     rdfs:comment "A four-person house that reuses its own greywater: eight fixtures, four vessels, a membrane bioreactor and a reverse osmosis skid."@en .
 
 ## The house in one paragraph. Six fixtures drain to a membrane bioreactor,
@@ -3945,6 +3947,140 @@ wf:hh_config a wf:RunConfiguration ;
     wf:solver wf:bdf ;
     wf:relativeTolerance 1e-6 ;
     wf:absoluteTolerance 1e-8 .
+
+## ---------------------------------------------------------------------------
+## Energy. Three draw pumps, the reverse osmosis feed and the bioreactor, each
+## read as e times Q: rho*g*H/eta for a pump, dP/eta for the membrane feed,
+## and a stated kWh/m3 for the bioreactor.
+## ---------------------------------------------------------------------------
+
+wf:hh_water_density a qudt:QuantityValue ; rdfs:label "rho = 1000.0 kg/m3"@en ;
+    wf:numericValue 1000.0 ; wf:hasUnit unit:KiloGM-PER-M3 ;
+    dc:source "origin/dev-thanos src/agents/household_model/core/parameter_resolver.py" .
+wf:hh_gravity a qudt:QuantityValue ; rdfs:label "g = 9.81 m/s2"@en ;
+    wf:numericValue 9.81 ; wf:hasUnit unit:M-PER-SEC2 ;
+    dc:source "origin/dev-thanos src/agents/household_model/core/parameter_resolver.py" .
+
+wf:hh_rw_pump a wf:Pump ;
+    rdfs:label "Rainwater draw pump"@en ;
+    wf:partOf wf:hh_premise ;
+    wf:drives wf:hh_rw_draw ;
+    wf:hasHead wf:hh_rw_pump_head ;
+    wf:hasEfficiency wf:hh_rw_pump_eta .
+wf:hh_rw_pump_head a qudt:QuantityValue ; rdfs:label "H = 20.0 m"@en ;
+    wf:numericValue 20.0 ; wf:hasUnit unit:M ;
+    dc:source "origin/dev-thanos src/agents/household_model/core/parameter_resolver.py" .
+wf:hh_rw_pump_eta a qudt:QuantityValue ; rdfs:label "eta = 0.65"@en ;
+    wf:numericValue 0.65 ; wf:hasUnit wf:UNITLESS ;
+    dc:source "origin/dev-thanos src/agents/household_model/core/parameter_resolver.py" .
+wf:hh_rw_pump_lift a wf:Expression ; rdfs:label "rho * g * H"@en ;
+    wf:hasOperator wf:Multiplication ;
+    wf:operand wf:hh_water_density, wf:hh_gravity, wf:hh_rw_pump_head .
+wf:hh_rw_pump_e a wf:Expression ; rdfs:label "rho * g * H / eta"@en ;
+    wf:hasOperator wf:Division ;
+    wf:leftOperand wf:hh_rw_pump_lift ; wf:rightOperand wf:hh_rw_pump_eta .
+
+wf:hh_energy_rwDraw a wf:IndexBinding ;
+    rdfs:label "Energy of the rainwater draw"@en ;
+    wf:bindsIndex wf:FlowEnergy ;
+    wf:bindsInModel wf:hh_model ;
+    wf:hasMechanism wf:HydraulicWork ;
+    wf:hasSymbolBinding [ wf:bindsSymbol wf:pi_e ; wf:boundTo wf:hh_rw_pump_e ] ,
+                        [ wf:bindsSymbol wf:pi_Q ; wf:boundTo wf:hh_rwt_Q_draw ] .
+
+wf:hh_pw_pump a wf:Pump ;
+    rdfs:label "Potable water draw pump"@en ;
+    wf:partOf wf:hh_premise ;
+    wf:drives wf:hh_pw_draw ;
+    wf:hasHead wf:hh_pw_pump_head ;
+    wf:hasEfficiency wf:hh_pw_pump_eta .
+wf:hh_pw_pump_head a qudt:QuantityValue ; rdfs:label "H = 10.0 m"@en ;
+    wf:numericValue 10.0 ; wf:hasUnit unit:M ;
+    dc:source "origin/dev-thanos src/agents/household_model/core/parameter_resolver.py" .
+wf:hh_pw_pump_eta a qudt:QuantityValue ; rdfs:label "eta = 0.65"@en ;
+    wf:numericValue 0.65 ; wf:hasUnit wf:UNITLESS ;
+    dc:source "origin/dev-thanos src/agents/household_model/core/parameter_resolver.py" .
+wf:hh_pw_pump_lift a wf:Expression ; rdfs:label "rho * g * H"@en ;
+    wf:hasOperator wf:Multiplication ;
+    wf:operand wf:hh_water_density, wf:hh_gravity, wf:hh_pw_pump_head .
+wf:hh_pw_pump_e a wf:Expression ; rdfs:label "rho * g * H / eta"@en ;
+    wf:hasOperator wf:Division ;
+    wf:leftOperand wf:hh_pw_pump_lift ; wf:rightOperand wf:hh_pw_pump_eta .
+
+wf:hh_energy_pwDraw a wf:IndexBinding ;
+    rdfs:label "Energy of the potable water draw"@en ;
+    wf:bindsIndex wf:FlowEnergy ;
+    wf:bindsInModel wf:hh_model ;
+    wf:hasMechanism wf:HydraulicWork ;
+    wf:hasSymbolBinding [ wf:bindsSymbol wf:pi_e ; wf:boundTo wf:hh_pw_pump_e ] ,
+                        [ wf:bindsSymbol wf:pi_Q ; wf:boundTo wf:hh_pwt_Q_draw ] .
+
+wf:hh_pg_pump a wf:Pump ;
+    rdfs:label "Purified greywater draw pump"@en ;
+    wf:partOf wf:hh_premise ;
+    wf:drives wf:hh_pg_draw ;
+    wf:hasHead wf:hh_pg_pump_head ;
+    wf:hasEfficiency wf:hh_pg_pump_eta .
+wf:hh_pg_pump_head a qudt:QuantityValue ; rdfs:label "H = 10.0 m"@en ;
+    wf:numericValue 10.0 ; wf:hasUnit unit:M ;
+    dc:source "origin/dev-thanos src/agents/household_model/core/parameter_resolver.py" .
+wf:hh_pg_pump_eta a qudt:QuantityValue ; rdfs:label "eta = 0.65"@en ;
+    wf:numericValue 0.65 ; wf:hasUnit wf:UNITLESS ;
+    dc:source "origin/dev-thanos src/agents/household_model/core/parameter_resolver.py" .
+wf:hh_pg_pump_lift a wf:Expression ; rdfs:label "rho * g * H"@en ;
+    wf:hasOperator wf:Multiplication ;
+    wf:operand wf:hh_water_density, wf:hh_gravity, wf:hh_pg_pump_head .
+wf:hh_pg_pump_e a wf:Expression ; rdfs:label "rho * g * H / eta"@en ;
+    wf:hasOperator wf:Division ;
+    wf:leftOperand wf:hh_pg_pump_lift ; wf:rightOperand wf:hh_pg_pump_eta .
+
+wf:hh_energy_pgDraw a wf:IndexBinding ;
+    rdfs:label "Energy of the purified greywater draw"@en ;
+    wf:bindsIndex wf:FlowEnergy ;
+    wf:bindsInModel wf:hh_model ;
+    wf:hasMechanism wf:HydraulicWork ;
+    wf:hasSymbolBinding [ wf:bindsSymbol wf:pi_e ; wf:boundTo wf:hh_pg_pump_e ] ,
+                        [ wf:bindsSymbol wf:pi_Q ; wf:boundTo wf:hh_pgt_Q_draw ] .
+
+wf:hh_ro wf:hasEfficiency wf:hh_ro_eta .
+wf:hh_ro_dp a qudt:QuantityValue ; rdfs:label "dP = 500000.0 Pa"@en ;
+    wf:numericValue 500000.0 ; wf:hasUnit unit:PA ;
+    dc:source "origin/dev-thanos src/agents/household_model/core/parameter_resolver.py" .
+wf:hh_ro_eta a qudt:QuantityValue ; rdfs:label "eta = 0.5"@en ;
+    wf:numericValue 0.5 ; wf:hasUnit wf:UNITLESS ;
+    dc:source "origin/dev-thanos src/agents/household_model/core/parameter_resolver.py" .
+wf:hh_ro_e a wf:Expression ; rdfs:label "dP / eta"@en ;
+    wf:hasOperator wf:Division ;
+    wf:leftOperand wf:hh_ro_dp ; wf:rightOperand wf:hh_ro_eta .
+
+wf:hh_energy_roFeed a wf:IndexBinding ;
+    rdfs:label "Energy of the reverse osmosis feed"@en ;
+    wf:bindsIndex wf:FlowEnergy ;
+    wf:bindsInModel wf:hh_model ;
+    wf:hasMechanism wf:HydraulicWork ;
+    wf:hasSymbolBinding [ wf:bindsSymbol wf:pi_e ; wf:boundTo wf:hh_ro_e ] ,
+                        [ wf:bindsSymbol wf:pi_Q ; wf:boundTo wf:hh_ro_Q_in ] .
+
+wf:hh_mbr_e a qudt:QuantityValue ; rdfs:label "e = 0.5 kWh/m3"@en ;
+    wf:numericValue 0.5 ; wf:hasUnit wf:KiloW-HR-PER-M3 ;
+    dc:source "origin/dev-thanos src/agents/household_model/core/parameter_resolver.py" .
+
+wf:hh_energy_mbrProduct a wf:IndexBinding ;
+    rdfs:label "Energy of the bioreactor product"@en ;
+    wf:bindsIndex wf:FlowEnergy ;
+    wf:bindsInModel wf:hh_model ;
+    wf:hasMechanism wf:Aeration ;
+    wf:hasSymbolBinding [ wf:bindsSymbol wf:pi_e ; wf:boundTo wf:hh_mbr_e ] ,
+                        [ wf:bindsSymbol wf:pi_Q ; wf:boundTo wf:hh_mbr_Q_out ] .
+
+wf:hh_config wf:reportsIndex wf:FlowEnergy ;
+    wf:hasEvaluationWindow wf:hh_window .
+wf:hh_window a obo:BFO_0000202 ;
+    rdfs:label "Whole horizon"@en ;
+    obo:BFO_0000139 wf:hh_horizon ;                     # temporal part of
+    wf:startOffset wf:hh_window_start ; wf:endOffset wf:hh_window_end .
+wf:hh_window_start a qudt:QuantityValue ; wf:numericValue 0 ; wf:hasUnit unit:DAY .
+wf:hh_window_end a qudt:QuantityValue ; wf:numericValue 360 ; wf:hasUnit unit:DAY .
 
 ## Every vessel starts with clean water in it: the run's first day is the
 ## house filling its own loop, and what each vessel holds after that is the

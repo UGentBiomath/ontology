@@ -1,0 +1,12 @@
+# cq: "Where is a premise's flow energy read, on which flow, and what does each binding's energy go into?"
+# expect: rows >= 5
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# One binding per stream the house spends energy on: three draw pumps, the
+# reverse osmosis feed and the bioreactor. Each states its energy per cubic
+# metre beside the flow, as a formula over the pump's facts or outright.
+SELECT ?binding ?mechanism ?flow ?energy WHERE {
+  ?binding a wf:IndexBinding ; wf:bindsIndex wf:FlowEnergy ;
+           wf:hasMechanism ?mechanism ;
+           wf:hasSymbolBinding [ wf:bindsSymbol wf:pi_Q ; wf:boundTo ?flow ] ,
+                               [ wf:bindsSymbol wf:pi_e ; wf:boundTo ?energy ] .
+}

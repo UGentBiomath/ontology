@@ -1,0 +1,10 @@
+# cq: "What does each energy index say its energy goes into?"
+# expect: rows >= 3
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
+# Aeration, pumping and mixing energy are each one mechanism. Flow energy is
+# bound at several kinds of place, so its mechanism is on each binding instead.
+SELECT ?index ?mechanism WHERE {
+  ?index a wf:EnergyIndex ; wf:hasMechanism ?mechanism .
+  ?mechanism skos:inScheme wf:EnergyMechanism .
+}

@@ -123,7 +123,9 @@ wf:NullDimensionKindIdentityShape
 ## supplying it, and nothing before this checked that the two agree. "Share",
 ## not "equal": a unit can carry more than one asserted quantity kind (QUDT's
 ## own units do), so the two units are in agreement as soon as one of the
-## kinds asserted on the value's unit is also asserted on the symbol's.
+## kinds asserted on the value's unit is also asserted on the symbol's. A kind
+## counts with its broader kinds: kWh/m³ is a volumetric energy demand, J/m³ an
+## energy density, and the first is a case of the second.
 
 wf:ValueSymbolUnitAgreementShape
     a sh:NodeShape ;
@@ -138,8 +140,8 @@ wf:ValueSymbolUnitAgreementShape
               $this wf:forSymbol ?symbol ; wf:hasUnit ?vu .
               ?symbol wf:hasUnit ?su .
               FILTER NOT EXISTS {
-                ?vu qudt:hasQuantityKind ?k .
-                ?su qudt:hasQuantityKind ?k .
+                ?vu qudt:hasQuantityKind/wf:broaderKind* ?k .
+                ?su qudt:hasQuantityKind/wf:broaderKind* ?k .
               }
             }
         """ ;

@@ -691,7 +691,8 @@ wf:hubLayout_layout_target a wf:SwitchTarget ;
 
 wf:hubLayout_hubVolume a wf:ContinuousDesignVariable ;
     rdfs:label "Volume of the communal rainwater tank"@en ;
-    wf:hasTarget wf:hubLayout_hubVolume_target, wf:hubLayout_hubVolume_floor ;
+    wf:hasTarget wf:hubLayout_hubVolume_target, wf:hubLayout_hubVolume_floor,
+                 wf:hubLayout_hubVolume_refillOn ;
     wf:activeWhen wf:hubLayout_hub ;
     wf:lowerBound wf:hubLayout_hubVolume_low ;
     wf:upperBound wf:hubLayout_hubVolume_high .
@@ -710,6 +711,15 @@ wf:hubLayout_hubVolume_floor a wf:ParameterTarget ;
     wf:targetScope wf:hubLayout_place ;
     wf:targetSymbol wf:TANK_V_min ;
     wf:targetRatio "0.05"^^xsd:double .
+
+## And the level its refill switch comes on at, 8 % of it: the switch is reached
+## by the role it bears, as the tank is.
+wf:hubLayout_hubVolume_refillOn a wf:ParameterTarget ;
+    rdfs:label "Refill level of the communal tank, 8 % of its volume"@en ;
+    wf:targetKind wf:CommunalTankRefillRole ;
+    wf:targetScope wf:hubLayout_place ;
+    wf:targetSymbol wf:LSF_V_on ;
+    wf:targetRatio "0.08"^^xsd:double .
 
 wf:hubLayout_hubVolume_low a qudt:QuantityValue ;
     rdfs:label "40 m3"@en ; wf:numericValue 40.0 ; wf:hasUnit wf:M3 .

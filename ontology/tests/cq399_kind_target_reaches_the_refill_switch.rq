@@ -1,0 +1,11 @@
+# cq: "Which system does a target naming the communal tank refill role reach in its scope?"
+# expect: rows == 1
+PREFIX obo: <http://purl.obolibrary.org/obo/>
+PREFIX wf:  <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# The switch refilling the communal tank bears a role of its own, so a variable
+# sizing the tank reaches it by kind, whichever hub the network computes.
+SELECT DISTINCT ?system WHERE {
+  wf:hubLayout_hubVolume_refillOn wf:targetKind ?kind ; wf:targetScope ?scope .
+  ?scope wf:hasPart+ ?system .
+  ?system obo:BFO_0000196/a ?kind .
+}

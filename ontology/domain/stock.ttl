@@ -305,3 +305,100 @@ wf:binnedIn
     rdfs:label "binned in"@en ;
     obo:IAO_0000115 "Binned in relates a system of a stock to the archetype that stands for it: the representative system of its bin."@en ;
     rdfs:comment "Only a system derived from an exemplar is binned. One with its own layout is simulated as itself."@en .
+
+## ─────────────────────────────────────────────────────────────────────────
+## Members bundled: chains and group templates
+##
+## Some equipment exists once per member of a stock, joined member to member:
+## the mixers joining every house's sewer connection, the collector of a shared
+## tank. A member chain states its node once, as a template: a real unit with
+## its model, wired with ordinary streams and signal edges. A port or variable
+## of an exemplar's part stands for the member's part derived from it; a stream
+## or a write from the node to itself joins one copy to the next. The expand
+## step copies the node once per member a model simulates, in the order of the
+## members' names, and wires the copies. A side with no start or end loses its
+## end copy: the first member feeds the second copy, or the last is fed from the
+## one before. A group template is a system stated once and copied once per
+## model of its composite, over the members that model simulates; its values may
+## be sums over the members, which the expand step writes.
+## ─────────────────────────────────────────────────────────────────────────
+
+wf:MemberChain a owl:Class ;
+    rdfs:subClassOf obo:IAO_0000030 ;
+    rdfs:label "Member chain"@en ;
+    obo:IAO_0000115 "A member chain is an information content entity stating one node, as a template, to be copied once per member of a stock that a model simulates, each copy joined to the member's part its stand-in links name and to the copies before and after it."@en ;
+    rdfs:comment "Stand-in links are ordinary streams and signal edges between the node and a part of an exemplar. A stream from the node to itself joins one copy's outlet to the next copy's inlet; a write from the node's variable X to its variable Y is the next copy's X writing this copy's Y, an ask passed up the chain."@en .
+
+wf:hasMemberChain
+    a owl:ObjectProperty ;
+    rdfs:domain wf:System ;
+    rdfs:range wf:MemberChain ;
+    rdfs:label "has member chain"@en ;
+    obo:IAO_0000115 "Has member chain relates a system to a member chain whose copies are its parts."@en .
+
+wf:chainNode
+    a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:domain wf:MemberChain ;
+    rdfs:range wf:System ;
+    rdfs:label "chain node"@en ;
+    obo:IAO_0000115 "Chain node relates a member chain to the unit it copies once per member."@en .
+
+wf:chainStart
+    a owl:ObjectProperty ;
+    rdfs:domain wf:MemberChain ;
+    rdfs:label "chain start"@en ;
+    obo:IAO_0000115 "Chain start relates a member chain to a port or variable the first copy's previous side joins: a port feeds its inlet, a variable is written by its ask."@en ;
+    rdfs:comment "With no start, the first copy is left out and the first member joins the second copy where the first copy would."@en .
+
+wf:chainEnd
+    a owl:ObjectProperty ;
+    rdfs:domain wf:MemberChain ;
+    rdfs:label "chain end"@en ;
+    obo:IAO_0000115 "Chain end relates a member chain to a port or variable the last copy's next side joins: a port is fed from its outlet, a variable writes its ask."@en ;
+    rdfs:comment "With no end, the last copy is left out and the last member joins the copy before it where the last copy would."@en .
+
+wf:hasGroupTemplate
+    a owl:ObjectProperty ;
+    rdfs:domain wf:System ;
+    rdfs:range wf:System ;
+    rdfs:label "has group template"@en ;
+    obo:IAO_0000115 "Has group template relates a composite to a system stated once and copied once per model of the composite that simulates members of its chains, the copy part of the composite and its model a submodel of that model."@en ;
+    rdfs:comment "The template is part of no model tree, so it is computed nowhere until copied. A model with no members gets no copy."@en .
+
+wf:countsOver
+    a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:domain qudt:QuantityValue ;
+    rdfs:range wf:MemberChain ;
+    rdfs:label "counts over"@en ;
+    obo:IAO_0000115 "Counts over relates a value stated over members to the member chain whose members it is summed over."@en .
+
+wf:sumOverMembers
+    a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:domain qudt:QuantityValue ;
+    rdfs:label "sum over members"@en ;
+    obo:IAO_0000115 "Sum over members relates a value to the term it is the sum of over its chain's members: each member's count times the value its part derived from the term's part gives the term's symbol, times the term's factor."@en .
+
+wf:ofPart
+    a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:range wf:System ;
+    rdfs:label "of part"@en ;
+    obo:IAO_0000115 "Of part relates a term of a sum over members to the exemplar part whose counterpart in each member it reads."@en .
+
+wf:ofSymbol
+    a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:range wf:SymbolDeclaration ;
+    rdfs:label "of symbol"@en ;
+    obo:IAO_0000115 "Of symbol relates a term of a sum over members to the symbol whose value it reads from each member part's model."@en .
+
+wf:sumFactor
+    a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:range xsd:decimal ;
+    rdfs:label "sum factor"@en ;
+    obo:IAO_0000115 "Sum factor relates a term of a sum over members to the number the sum is multiplied by; one where none is stated."@en .
+
+wf:perMember
+    a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:domain qudt:QuantityValue ;
+    rdfs:range xsd:decimal ;
+    rdfs:label "per member"@en ;
+    obo:IAO_0000115 "Per member relates a value to the amount it holds for each member of its chain: the value is that amount times the members' counts summed."@en .

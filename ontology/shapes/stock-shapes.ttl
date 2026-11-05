@@ -151,3 +151,48 @@ wf:DrawnSystemShape
         sh:minCount 1 ;
         sh:message "A drawn system is derived from an exemplar." ;
     ] .
+
+## ---------------------------------------------------------------------------
+## 5. A member chain names one node; a value over members names the chain it
+##    counts over, and each term of a sum its part and symbol.
+## ---------------------------------------------------------------------------
+
+wf:MemberChainShape
+    a sh:NodeShape ;
+    sh:targetClass wf:MemberChain ;
+    rdfs:label "Member chain shape"@en ;
+    sh:property [
+        sh:path wf:chainNode ;
+        sh:minCount 1 ; sh:maxCount 1 ;
+        sh:message "A member chain names exactly one node to copy per member." ;
+    ] .
+
+wf:SumOverMembersShape
+    a sh:NodeShape ;
+    sh:targetSubjectsOf wf:sumOverMembers ;
+    rdfs:label "Sum over members shape"@en ;
+    sh:property [
+        sh:path wf:countsOver ;
+        sh:minCount 1 ; sh:maxCount 1 ; sh:class wf:MemberChain ;
+        sh:message "A value summed over members names the one member chain it counts over." ;
+    ] ;
+    sh:property [
+        sh:path ( wf:sumOverMembers wf:ofPart ) ;
+        sh:minCount 1 ; sh:maxCount 1 ;
+        sh:message "A sum over members names the exemplar part it reads." ;
+    ] ;
+    sh:property [
+        sh:path ( wf:sumOverMembers wf:ofSymbol ) ;
+        sh:minCount 1 ; sh:maxCount 1 ;
+        sh:message "A sum over members names the symbol it reads." ;
+    ] .
+
+wf:PerMemberShape
+    a sh:NodeShape ;
+    sh:targetSubjectsOf wf:perMember ;
+    rdfs:label "Per member shape"@en ;
+    sh:property [
+        sh:path wf:countsOver ;
+        sh:minCount 1 ; sh:maxCount 1 ; sh:class wf:MemberChain ;
+        sh:message "A value per member names the one member chain it counts over." ;
+    ] .

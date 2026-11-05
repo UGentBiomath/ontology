@@ -158,6 +158,41 @@ wf:SRC_Q_out a wf:DerivedSymbol ;
     wf:hasUnit unit:M3-PER-DAY ;
     wf:definedBy wf:SRC_Q_in .
 
+## A fixture asks for what its people use: one demand per person, the same
+## for every household drawn from an exemplar, times how many people there are.
+## A family of its own because the mains, a tanker and a refill are sources too,
+## and their demand is asked of them by a switch or a junction, never per person.
+
+wf:PerCapitaSource a wf:ModelFamily ;
+    rdfs:label "Per-capita source"@en ;
+    obo:IAO_0000115 "Per-capita source is the model family of a fixed-composition source whose demand is a per-person demand times the number of people it serves."@en .
+
+wf:PerCapitaSource wf:declaresSymbol
+    wf:PCS_n, wf:PCS_q_demand, wf:PCS_Q_demand,
+    wf:SRC_Q_in, wf:SRC_C_in, wf:SRC_C_out, wf:SRC_Q_out .
+
+wf:PCS_n a wf:ParameterSymbol ;
+    rdfs:label "n"@en ;
+    obo:IAO_0000115 "n is the parameter symbol of the per-capita source family standing for the number of people a device serves."@en ;
+    wf:hasUnit wf:UNITLESS .
+
+wf:PCS_q_demand a wf:ParameterSymbol ;
+    rdfs:label "q_demand"@en ;
+    obo:IAO_0000115 "q_demand is the parameter symbol of the per-capita source family standing for the volumetric flow one person asks of a device."@en ;
+    wf:hasUnit unit:M3-PER-DAY .
+
+wf:PCS_Q_demand a wf:DerivedSymbol ;
+    rdfs:label "Q_demand"@en ;
+    obo:IAO_0000115 "Q_demand is the derived symbol of the per-capita source family standing for the volumetric flow a device asks of whatever supplies it: n people at q_demand each."@en ;
+    wf:hasUnit unit:M3-PER-DAY ;
+    wf:definedBy wf:pcs_demand .
+
+## Q_demand = n q_demand
+wf:pcs_demand a wf:Expression ;
+    rdfs:label "n q_demand"@en ;
+    wf:hasOperator wf:Multiplication ;
+    wf:operand wf:PCS_n, wf:PCS_q_demand .
+
 ## ─────────────────────────────────────────────────────────────────────────
 ## The premise and the household in it
 ##

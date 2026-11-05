@@ -274,6 +274,30 @@ wf:drawnBy
     obo:IAO_0000115 "Drawn by relates a system to the stock that drew it from its place's make-up."@en ;
     rdfs:comment "A drawn system is hypothetical: it stands for one the place may hold, not one anyone built."@en .
 
+## How a model of a stock's system computes it: every system as itself, or one
+## representative per archetype counted as many times as its bin holds. The
+## expand step reads it off the model a run chooses and fills in its submodels.
+
+wf:Lumping a owl:Class ;
+    rdfs:subClassOf obo:IAO_0000030 ;
+    rdfs:label "Lumping"@en ;
+    obo:IAO_0000115 "A lumping is an information content entity saying how a model of a stock's system computes the stock: system by system, or by archetype."@en .
+
+wf:ExplicitLumping a wf:Lumping, owl:NamedIndividual ;
+    rdfs:label "explicit lumping"@en ;
+    obo:IAO_0000115 "Explicit lumping is the lumping that simulates every system of the stock as itself."@en .
+
+wf:ArchetypeLumping a wf:Lumping, owl:NamedIndividual ;
+    rdfs:label "archetype lumping"@en ;
+    obo:IAO_0000115 "Archetype lumping is the lumping that simulates one representative per archetype, counted as many times as its bin holds systems."@en .
+
+wf:hasLumping
+    a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:domain wf:MathematicalModel ;
+    rdfs:range wf:Lumping ;
+    rdfs:label "has lumping"@en ;
+    obo:IAO_0000115 "Has lumping relates a model of a stock's system to how it computes the stock."@en .
+
 wf:binnedIn
     a owl:ObjectProperty, owl:FunctionalProperty ;
     rdfs:domain wf:System ;

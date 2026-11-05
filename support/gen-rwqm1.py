@@ -26,6 +26,7 @@ Run from anywhere; outputs are written next to this script's ontology.
 from __future__ import annotations
 
 import math
+from decimal import Decimal
 import pathlib
 import re
 
@@ -666,7 +667,10 @@ def node(x: X) -> str:
 
 
 def fmt(v):
-    return repr(float(v))
+    # xsd:decimal, positional: a bare 1e-05 in Turtle is an xsd:double, which
+    # wf:numericValue's decimal range makes HermiT call inconsistent.
+    d = format(Decimal(repr(float(v))), "f")
+    return d if "." in d else d + ".0"
 
 
 def emit_model() -> str:

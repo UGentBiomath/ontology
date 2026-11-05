@@ -39,7 +39,10 @@ reason_run() {  # <label> <input>
 reason_pids=()
 reason_labels=()
 reason_run index "$O/index.ttl" & reason_pids+=($!) ; reason_labels+=("WaterFRAME is consistent and all classes are satisfiable.")
-for c in "$O"/examples/candidate-*.ttl; do
+# The generated examples go through the same door: a writer that emits a double
+# where wf:numericValue says decimal passes the profile check and fails here.
+for c in "$O"/examples/candidate-*.ttl "$O/examples/river-segment.ttl" \
+         "$O/examples/bsm1-initial-state.ttl" "$O/examples/urban-demo-world.ttl"; do
   label="$(basename "$c" .ttl)"
   reason_run "$label" "$c" & reason_pids+=($!) ; reason_labels+=("${c#"$O"/} is consistent on its own.")
 done

@@ -1110,7 +1110,7 @@ def emit_interfaces() -> tuple[str, str]:
     h2r = []
     for j, (maps, carried) in household.items():
         for k, c in compensated(maps, carried).items():
-            h2r.append(f"        [ wf:mapsFrom wf:demo_sewer_C ; wf:mapsFromComponent wf:{j} ;\n"
+            h2r.append(f"        [ wf:mapsFrom wf:demo_chamber_C ; wf:mapsFromComponent wf:{j} ;\n"
                        f"          wf:mapsTo wf:rseg_C_in ; wf:mapsToComponent wf:RWQM1_{k} ;\n"
                        f"          wf:definedBy {node(c)} ]")
     flow = node(L(1.0))
@@ -1192,10 +1192,10 @@ wf:rseg_plantEffluent a wf:ModelInterface ;
 
 wf:rseg_overflow a wf:ModelInterface ;
     rdfs:label "Overflow chamber spill → river segment"@en ;
-    wf:interfaceFrom wf:demo_sewer_mOut ;
+    wf:interfaceFrom wf:demo_chamber_mWeir ;
     wf:interfaceTo wf:rseg_mIn ;
     wf:hasVariableMapping
-        [ wf:mapsFrom wf:demo_sewer_Q ; wf:mapsTo wf:rseg_Q ; wf:definedBy {flow} ] ,
+        [ wf:mapsFrom wf:demo_chamber_Q_over ; wf:mapsTo wf:rseg_Q ; wf:definedBy {flow} ] ,
 {" ,\n".join(h2r)} .
 
 {nodes}

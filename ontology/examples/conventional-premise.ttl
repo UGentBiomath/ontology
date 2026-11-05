@@ -78,6 +78,7 @@ wf:cv_roof_area a obo:BFO_0000019 ;
     wf:hasMagnitude wf:cv_roof_area_val .
 wf:cv_roof_area_val a qudt:QuantityValue ;
     rdfs:label "20.0 M2"@en ;
+    wf:forTemplateParameter wf:RoofArea ;
     wf:numericValue 20.0 ; wf:hasUnit unit:M2 .
 
 wf:cv_roof_runoff a obo:BFO_0000019 ;
@@ -1122,10 +1123,12 @@ wf:cv_mn7_C_b a wf:ModelVariable ; rdfs:label "C_b of mains distribution node 7"
 
 wf:cv_shower_model a wf:MathematicalModel ;
     rdfs:label "Bath and shower model"@en ;
-    wf:conformsTo wf:FixedCompositionSource ;
+    wf:conformsTo wf:PerCapitaSource ;
     wf:modelOf wf:cv_shower ;
     wf:hasModelPort wf:cv_shower_mIn, wf:cv_shower_mDrain ;
-    wf:hasModelVariable wf:cv_shower_Q_demand,
+    wf:hasModelVariable wf:cv_shower_n,
+                        wf:cv_shower_q_demand,
+                        wf:cv_shower_Q_demand,
                         wf:cv_shower_Q_in,
                         wf:cv_shower_C_in,
                         wf:cv_shower_C_out,
@@ -1136,8 +1139,12 @@ wf:cv_shower_mIn a wf:ModelInletPort ; rdfs:label "Bath and shower model inlet"@
 wf:cv_shower_mDrain a wf:ModelOutletPort ; rdfs:label "Bath and shower model drain"@en ;
     wf:portVariable wf:cv_shower_Q_out, wf:cv_shower_C_out .
 
+wf:cv_shower_n a wf:ModelVariable ; rdfs:label "n of bath and shower"@en ;
+    wf:declaredAs wf:PCS_n .
+wf:cv_shower_q_demand a wf:ModelVariable ; rdfs:label "q_demand of bath and shower"@en ;
+    wf:declaredAs wf:PCS_q_demand .
 wf:cv_shower_Q_demand a wf:ModelVariable ; rdfs:label "Q_demand of bath and shower"@en ;
-    wf:declaredAs wf:SRC_Q_demand ;
+    wf:declaredAs wf:PCS_Q_demand ;
     wf:writesVariable wf:cv_mn1_Q_ask_a .
 wf:cv_shower_Q_in a wf:ModelVariable ; rdfs:label "Q_in of bath and shower"@en ;
     wf:declaredAs wf:SRC_Q_in .
@@ -1148,12 +1155,26 @@ wf:cv_shower_C_out a wf:ModelVariable ; rdfs:label "C_out of bath and shower"@en
 wf:cv_shower_Q_out a wf:ModelVariable ; rdfs:label "Q_out of bath and shower"@en ;
     wf:declaredAs wf:SRC_Q_out .
 
+wf:cv_shower_people a wf:InstanceParameterSet ;
+    rdfs:label "Bath and shower people"@en ;
+    wf:parameterSetFor wf:cv_shower_model ;
+    wf:hasParameterValue wf:cv_shower_n_value .
+
+wf:cv_shower_n_value a qudt:QuantityValue ;
+    rdfs:label "n = 4.0"@en ;
+    wf:forSymbol wf:PCS_n ;
+    wf:numericValue 4.0 ; wf:hasUnit wf:UNITLESS .
+
+wf:cv_shower_n_value wf:forTemplateParameter wf:HouseholdOccupants .
+
 wf:cv_bsink_model a wf:MathematicalModel ;
     rdfs:label "Bathroom sink model"@en ;
-    wf:conformsTo wf:FixedCompositionSource ;
+    wf:conformsTo wf:PerCapitaSource ;
     wf:modelOf wf:cv_bsink ;
     wf:hasModelPort wf:cv_bsink_mIn, wf:cv_bsink_mDrain ;
-    wf:hasModelVariable wf:cv_bsink_Q_demand,
+    wf:hasModelVariable wf:cv_bsink_n,
+                        wf:cv_bsink_q_demand,
+                        wf:cv_bsink_Q_demand,
                         wf:cv_bsink_Q_in,
                         wf:cv_bsink_C_in,
                         wf:cv_bsink_C_out,
@@ -1164,8 +1185,12 @@ wf:cv_bsink_mIn a wf:ModelInletPort ; rdfs:label "Bathroom sink model inlet"@en 
 wf:cv_bsink_mDrain a wf:ModelOutletPort ; rdfs:label "Bathroom sink model drain"@en ;
     wf:portVariable wf:cv_bsink_Q_out, wf:cv_bsink_C_out .
 
+wf:cv_bsink_n a wf:ModelVariable ; rdfs:label "n of bathroom sink"@en ;
+    wf:declaredAs wf:PCS_n .
+wf:cv_bsink_q_demand a wf:ModelVariable ; rdfs:label "q_demand of bathroom sink"@en ;
+    wf:declaredAs wf:PCS_q_demand .
 wf:cv_bsink_Q_demand a wf:ModelVariable ; rdfs:label "Q_demand of bathroom sink"@en ;
-    wf:declaredAs wf:SRC_Q_demand ;
+    wf:declaredAs wf:PCS_Q_demand ;
     wf:writesVariable wf:cv_mn2_Q_ask_a .
 wf:cv_bsink_Q_in a wf:ModelVariable ; rdfs:label "Q_in of bathroom sink"@en ;
     wf:declaredAs wf:SRC_Q_in .
@@ -1176,12 +1201,26 @@ wf:cv_bsink_C_out a wf:ModelVariable ; rdfs:label "C_out of bathroom sink"@en ;
 wf:cv_bsink_Q_out a wf:ModelVariable ; rdfs:label "Q_out of bathroom sink"@en ;
     wf:declaredAs wf:SRC_Q_out .
 
+wf:cv_bsink_people a wf:InstanceParameterSet ;
+    rdfs:label "Bathroom sink people"@en ;
+    wf:parameterSetFor wf:cv_bsink_model ;
+    wf:hasParameterValue wf:cv_bsink_n_value .
+
+wf:cv_bsink_n_value a qudt:QuantityValue ;
+    rdfs:label "n = 4.0"@en ;
+    wf:forSymbol wf:PCS_n ;
+    wf:numericValue 4.0 ; wf:hasUnit wf:UNITLESS .
+
+wf:cv_bsink_n_value wf:forTemplateParameter wf:HouseholdOccupants .
+
 wf:cv_washer_model a wf:MathematicalModel ;
     rdfs:label "Washing machine model"@en ;
-    wf:conformsTo wf:FixedCompositionSource ;
+    wf:conformsTo wf:PerCapitaSource ;
     wf:modelOf wf:cv_washer ;
     wf:hasModelPort wf:cv_washer_mIn, wf:cv_washer_mDrain ;
-    wf:hasModelVariable wf:cv_washer_Q_demand,
+    wf:hasModelVariable wf:cv_washer_n,
+                        wf:cv_washer_q_demand,
+                        wf:cv_washer_Q_demand,
                         wf:cv_washer_Q_in,
                         wf:cv_washer_C_in,
                         wf:cv_washer_C_out,
@@ -1192,8 +1231,12 @@ wf:cv_washer_mIn a wf:ModelInletPort ; rdfs:label "Washing machine model inlet"@
 wf:cv_washer_mDrain a wf:ModelOutletPort ; rdfs:label "Washing machine model drain"@en ;
     wf:portVariable wf:cv_washer_Q_out, wf:cv_washer_C_out .
 
+wf:cv_washer_n a wf:ModelVariable ; rdfs:label "n of washing machine"@en ;
+    wf:declaredAs wf:PCS_n .
+wf:cv_washer_q_demand a wf:ModelVariable ; rdfs:label "q_demand of washing machine"@en ;
+    wf:declaredAs wf:PCS_q_demand .
 wf:cv_washer_Q_demand a wf:ModelVariable ; rdfs:label "Q_demand of washing machine"@en ;
-    wf:declaredAs wf:SRC_Q_demand ;
+    wf:declaredAs wf:PCS_Q_demand ;
     wf:writesVariable wf:cv_mn3_Q_ask_a .
 wf:cv_washer_Q_in a wf:ModelVariable ; rdfs:label "Q_in of washing machine"@en ;
     wf:declaredAs wf:SRC_Q_in .
@@ -1204,12 +1247,26 @@ wf:cv_washer_C_out a wf:ModelVariable ; rdfs:label "C_out of washing machine"@en
 wf:cv_washer_Q_out a wf:ModelVariable ; rdfs:label "Q_out of washing machine"@en ;
     wf:declaredAs wf:SRC_Q_out .
 
+wf:cv_washer_people a wf:InstanceParameterSet ;
+    rdfs:label "Washing machine people"@en ;
+    wf:parameterSetFor wf:cv_washer_model ;
+    wf:hasParameterValue wf:cv_washer_n_value .
+
+wf:cv_washer_n_value a qudt:QuantityValue ;
+    rdfs:label "n = 4.0"@en ;
+    wf:forSymbol wf:PCS_n ;
+    wf:numericValue 4.0 ; wf:hasUnit wf:UNITLESS .
+
+wf:cv_washer_n_value wf:forTemplateParameter wf:HouseholdOccupants .
+
 wf:cv_dish_model a wf:MathematicalModel ;
     rdfs:label "Dishwasher model"@en ;
-    wf:conformsTo wf:FixedCompositionSource ;
+    wf:conformsTo wf:PerCapitaSource ;
     wf:modelOf wf:cv_dish ;
     wf:hasModelPort wf:cv_dish_mIn, wf:cv_dish_mDrain ;
-    wf:hasModelVariable wf:cv_dish_Q_demand,
+    wf:hasModelVariable wf:cv_dish_n,
+                        wf:cv_dish_q_demand,
+                        wf:cv_dish_Q_demand,
                         wf:cv_dish_Q_in,
                         wf:cv_dish_C_in,
                         wf:cv_dish_C_out,
@@ -1220,8 +1277,12 @@ wf:cv_dish_mIn a wf:ModelInletPort ; rdfs:label "Dishwasher model inlet"@en ;
 wf:cv_dish_mDrain a wf:ModelOutletPort ; rdfs:label "Dishwasher model drain"@en ;
     wf:portVariable wf:cv_dish_Q_out, wf:cv_dish_C_out .
 
+wf:cv_dish_n a wf:ModelVariable ; rdfs:label "n of dishwasher"@en ;
+    wf:declaredAs wf:PCS_n .
+wf:cv_dish_q_demand a wf:ModelVariable ; rdfs:label "q_demand of dishwasher"@en ;
+    wf:declaredAs wf:PCS_q_demand .
 wf:cv_dish_Q_demand a wf:ModelVariable ; rdfs:label "Q_demand of dishwasher"@en ;
-    wf:declaredAs wf:SRC_Q_demand ;
+    wf:declaredAs wf:PCS_Q_demand ;
     wf:writesVariable wf:cv_mn4_Q_ask_a .
 wf:cv_dish_Q_in a wf:ModelVariable ; rdfs:label "Q_in of dishwasher"@en ;
     wf:declaredAs wf:SRC_Q_in .
@@ -1232,12 +1293,26 @@ wf:cv_dish_C_out a wf:ModelVariable ; rdfs:label "C_out of dishwasher"@en ;
 wf:cv_dish_Q_out a wf:ModelVariable ; rdfs:label "Q_out of dishwasher"@en ;
     wf:declaredAs wf:SRC_Q_out .
 
+wf:cv_dish_people a wf:InstanceParameterSet ;
+    rdfs:label "Dishwasher people"@en ;
+    wf:parameterSetFor wf:cv_dish_model ;
+    wf:hasParameterValue wf:cv_dish_n_value .
+
+wf:cv_dish_n_value a qudt:QuantityValue ;
+    rdfs:label "n = 4.0"@en ;
+    wf:forSymbol wf:PCS_n ;
+    wf:numericValue 4.0 ; wf:hasUnit wf:UNITLESS .
+
+wf:cv_dish_n_value wf:forTemplateParameter wf:HouseholdOccupants .
+
 wf:cv_ksink_model a wf:MathematicalModel ;
     rdfs:label "Kitchen sink model"@en ;
-    wf:conformsTo wf:FixedCompositionSource ;
+    wf:conformsTo wf:PerCapitaSource ;
     wf:modelOf wf:cv_ksink ;
     wf:hasModelPort wf:cv_ksink_mIn, wf:cv_ksink_mDrain ;
-    wf:hasModelVariable wf:cv_ksink_Q_demand,
+    wf:hasModelVariable wf:cv_ksink_n,
+                        wf:cv_ksink_q_demand,
+                        wf:cv_ksink_Q_demand,
                         wf:cv_ksink_Q_in,
                         wf:cv_ksink_C_in,
                         wf:cv_ksink_C_out,
@@ -1248,8 +1323,12 @@ wf:cv_ksink_mIn a wf:ModelInletPort ; rdfs:label "Kitchen sink model inlet"@en ;
 wf:cv_ksink_mDrain a wf:ModelOutletPort ; rdfs:label "Kitchen sink model drain"@en ;
     wf:portVariable wf:cv_ksink_Q_out, wf:cv_ksink_C_out .
 
+wf:cv_ksink_n a wf:ModelVariable ; rdfs:label "n of kitchen sink"@en ;
+    wf:declaredAs wf:PCS_n .
+wf:cv_ksink_q_demand a wf:ModelVariable ; rdfs:label "q_demand of kitchen sink"@en ;
+    wf:declaredAs wf:PCS_q_demand .
 wf:cv_ksink_Q_demand a wf:ModelVariable ; rdfs:label "Q_demand of kitchen sink"@en ;
-    wf:declaredAs wf:SRC_Q_demand ;
+    wf:declaredAs wf:PCS_Q_demand ;
     wf:writesVariable wf:cv_mn5_Q_ask_a .
 wf:cv_ksink_Q_in a wf:ModelVariable ; rdfs:label "Q_in of kitchen sink"@en ;
     wf:declaredAs wf:SRC_Q_in .
@@ -1260,12 +1339,26 @@ wf:cv_ksink_C_out a wf:ModelVariable ; rdfs:label "C_out of kitchen sink"@en ;
 wf:cv_ksink_Q_out a wf:ModelVariable ; rdfs:label "Q_out of kitchen sink"@en ;
     wf:declaredAs wf:SRC_Q_out .
 
+wf:cv_ksink_people a wf:InstanceParameterSet ;
+    rdfs:label "Kitchen sink people"@en ;
+    wf:parameterSetFor wf:cv_ksink_model ;
+    wf:hasParameterValue wf:cv_ksink_n_value .
+
+wf:cv_ksink_n_value a qudt:QuantityValue ;
+    rdfs:label "n = 4.0"@en ;
+    wf:forSymbol wf:PCS_n ;
+    wf:numericValue 4.0 ; wf:hasUnit wf:UNITLESS .
+
+wf:cv_ksink_n_value wf:forTemplateParameter wf:HouseholdOccupants .
+
 wf:cv_toilet_model a wf:MathematicalModel ;
     rdfs:label "Toilet model"@en ;
-    wf:conformsTo wf:FixedCompositionSource ;
+    wf:conformsTo wf:PerCapitaSource ;
     wf:modelOf wf:cv_toilet ;
     wf:hasModelPort wf:cv_toilet_mIn, wf:cv_toilet_mDrain ;
-    wf:hasModelVariable wf:cv_toilet_Q_demand,
+    wf:hasModelVariable wf:cv_toilet_n,
+                        wf:cv_toilet_q_demand,
+                        wf:cv_toilet_Q_demand,
                         wf:cv_toilet_Q_in,
                         wf:cv_toilet_C_in,
                         wf:cv_toilet_C_out,
@@ -1276,8 +1369,12 @@ wf:cv_toilet_mIn a wf:ModelInletPort ; rdfs:label "Toilet model inlet"@en ;
 wf:cv_toilet_mDrain a wf:ModelOutletPort ; rdfs:label "Toilet model drain"@en ;
     wf:portVariable wf:cv_toilet_Q_out, wf:cv_toilet_C_out .
 
+wf:cv_toilet_n a wf:ModelVariable ; rdfs:label "n of toilet"@en ;
+    wf:declaredAs wf:PCS_n .
+wf:cv_toilet_q_demand a wf:ModelVariable ; rdfs:label "q_demand of toilet"@en ;
+    wf:declaredAs wf:PCS_q_demand .
 wf:cv_toilet_Q_demand a wf:ModelVariable ; rdfs:label "Q_demand of toilet"@en ;
-    wf:declaredAs wf:SRC_Q_demand ;
+    wf:declaredAs wf:PCS_Q_demand ;
     wf:writesVariable wf:cv_mn6_Q_ask_a .
 wf:cv_toilet_Q_in a wf:ModelVariable ; rdfs:label "Q_in of toilet"@en ;
     wf:declaredAs wf:SRC_Q_in .
@@ -1288,12 +1385,26 @@ wf:cv_toilet_C_out a wf:ModelVariable ; rdfs:label "C_out of toilet"@en ;
 wf:cv_toilet_Q_out a wf:ModelVariable ; rdfs:label "Q_out of toilet"@en ;
     wf:declaredAs wf:SRC_Q_out .
 
+wf:cv_toilet_people a wf:InstanceParameterSet ;
+    rdfs:label "Toilet people"@en ;
+    wf:parameterSetFor wf:cv_toilet_model ;
+    wf:hasParameterValue wf:cv_toilet_n_value .
+
+wf:cv_toilet_n_value a qudt:QuantityValue ;
+    rdfs:label "n = 4.0"@en ;
+    wf:forSymbol wf:PCS_n ;
+    wf:numericValue 4.0 ; wf:hasUnit wf:UNITLESS .
+
+wf:cv_toilet_n_value wf:forTemplateParameter wf:HouseholdOccupants .
+
 wf:cv_clean_model a wf:MathematicalModel ;
     rdfs:label "Utility sink model"@en ;
-    wf:conformsTo wf:FixedCompositionSource ;
+    wf:conformsTo wf:PerCapitaSource ;
     wf:modelOf wf:cv_clean ;
     wf:hasModelPort wf:cv_clean_mIn, wf:cv_clean_mDrain ;
-    wf:hasModelVariable wf:cv_clean_Q_demand,
+    wf:hasModelVariable wf:cv_clean_n,
+                        wf:cv_clean_q_demand,
+                        wf:cv_clean_Q_demand,
                         wf:cv_clean_Q_in,
                         wf:cv_clean_C_in,
                         wf:cv_clean_C_out,
@@ -1304,8 +1415,12 @@ wf:cv_clean_mIn a wf:ModelInletPort ; rdfs:label "Utility sink model inlet"@en ;
 wf:cv_clean_mDrain a wf:ModelOutletPort ; rdfs:label "Utility sink model drain"@en ;
     wf:portVariable wf:cv_clean_Q_out, wf:cv_clean_C_out .
 
+wf:cv_clean_n a wf:ModelVariable ; rdfs:label "n of utility sink"@en ;
+    wf:declaredAs wf:PCS_n .
+wf:cv_clean_q_demand a wf:ModelVariable ; rdfs:label "q_demand of utility sink"@en ;
+    wf:declaredAs wf:PCS_q_demand .
 wf:cv_clean_Q_demand a wf:ModelVariable ; rdfs:label "Q_demand of utility sink"@en ;
-    wf:declaredAs wf:SRC_Q_demand ;
+    wf:declaredAs wf:PCS_Q_demand ;
     wf:writesVariable wf:cv_mn7_Q_ask_a .
 wf:cv_clean_Q_in a wf:ModelVariable ; rdfs:label "Q_in of utility sink"@en ;
     wf:declaredAs wf:SRC_Q_in .
@@ -1316,25 +1431,55 @@ wf:cv_clean_C_out a wf:ModelVariable ; rdfs:label "C_out of utility sink"@en ;
 wf:cv_clean_Q_out a wf:ModelVariable ; rdfs:label "Q_out of utility sink"@en ;
     wf:declaredAs wf:SRC_Q_out .
 
+wf:cv_clean_people a wf:InstanceParameterSet ;
+    rdfs:label "Utility sink people"@en ;
+    wf:parameterSetFor wf:cv_clean_model ;
+    wf:hasParameterValue wf:cv_clean_n_value .
+
+wf:cv_clean_n_value a qudt:QuantityValue ;
+    rdfs:label "n = 4.0"@en ;
+    wf:forSymbol wf:PCS_n ;
+    wf:numericValue 4.0 ; wf:hasUnit wf:UNITLESS .
+
+wf:cv_clean_n_value wf:forTemplateParameter wf:HouseholdOccupants .
+
 wf:cv_garden_model a wf:MathematicalModel ;
     rdfs:label "Garden tap model"@en ;
-    wf:conformsTo wf:FixedCompositionSource ;
+    wf:conformsTo wf:PerCapitaSource ;
     wf:modelOf wf:cv_garden ;
     wf:hasModelPort wf:cv_garden_mIn ;
-    wf:hasModelVariable wf:cv_garden_Q_demand,
+    wf:hasModelVariable wf:cv_garden_n,
+                        wf:cv_garden_q_demand,
+                        wf:cv_garden_Q_demand,
                         wf:cv_garden_Q_in,
                         wf:cv_garden_C_in .
 
 wf:cv_garden_mIn a wf:ModelInletPort ; rdfs:label "Garden tap model inlet"@en ;
     wf:portVariable wf:cv_garden_Q_in, wf:cv_garden_C_in .
 
+wf:cv_garden_n a wf:ModelVariable ; rdfs:label "n of garden tap"@en ;
+    wf:declaredAs wf:PCS_n .
+wf:cv_garden_q_demand a wf:ModelVariable ; rdfs:label "q_demand of garden tap"@en ;
+    wf:declaredAs wf:PCS_q_demand .
 wf:cv_garden_Q_demand a wf:ModelVariable ; rdfs:label "Q_demand of garden tap"@en ;
-    wf:declaredAs wf:SRC_Q_demand ;
+    wf:declaredAs wf:PCS_Q_demand ;
     wf:writesVariable wf:cv_mn7_Q_ask_b .
 wf:cv_garden_Q_in a wf:ModelVariable ; rdfs:label "Q_in of garden tap"@en ;
     wf:declaredAs wf:SRC_Q_in .
 wf:cv_garden_C_in a wf:ModelVariable ; rdfs:label "C_in of garden tap"@en ;
     wf:declaredAs wf:SRC_C_in .
+
+wf:cv_garden_people a wf:InstanceParameterSet ;
+    rdfs:label "Garden tap people"@en ;
+    wf:parameterSetFor wf:cv_garden_model ;
+    wf:hasParameterValue wf:cv_garden_n_value .
+
+wf:cv_garden_n_value a qudt:QuantityValue ;
+    rdfs:label "n = 4.0"@en ;
+    wf:forSymbol wf:PCS_n ;
+    wf:numericValue 4.0 ; wf:hasUnit wf:UNITLESS .
+
+wf:cv_garden_n_value wf:forTemplateParameter wf:HouseholdOccupants .
 
 wf:cv_sw1_model a wf:MathematicalModel ;
     rdfs:label "Drain collection node 1 model"@en ;
@@ -1565,112 +1710,112 @@ wf:cv_showerDemand a wf:Forcing ;
     rdfs:label "Bath and shower demand"@en ;
     wf:hasInterpolationRule wf:ZeroOrderHold ;
     wf:samplesLocation "file:///ontology/examples/conventional-premise-demand.csv"^^xsd:anyURI ;
-    wf:contentHash "sha256:bd7b66ab90baad94f58ca138c1fbaf64190b52d4cc3fe155198e18ab0e1aaace" ;
-    wf:forcesModelVariable wf:cv_shower_Q_demand ;
+    wf:contentHash "sha256:f597c9ad4d47b1ae0640412c2e67f408d00f1a179b159b9d07d2b7801619fe08" ;
+    wf:forcesModelVariable wf:cv_shower_q_demand ;
     wf:hasColumn wf:cv_showerDemandColumn .
 
 wf:cv_showerDemandColumn a wf:SeriesColumn ;
     rdfs:label "Bath and shower demand column"@en ;
     wf:columnHeader "Q_shower" ;
-    wf:columnTarget wf:SRC_Q_demand ;
+    wf:columnTarget wf:PCS_q_demand ;
     wf:hasUnit unit:M3-PER-DAY .
 
 wf:cv_bsinkDemand a wf:Forcing ;
     rdfs:label "Bathroom sink demand"@en ;
     wf:hasInterpolationRule wf:ZeroOrderHold ;
     wf:samplesLocation "file:///ontology/examples/conventional-premise-demand.csv"^^xsd:anyURI ;
-    wf:contentHash "sha256:bd7b66ab90baad94f58ca138c1fbaf64190b52d4cc3fe155198e18ab0e1aaace" ;
-    wf:forcesModelVariable wf:cv_bsink_Q_demand ;
+    wf:contentHash "sha256:f597c9ad4d47b1ae0640412c2e67f408d00f1a179b159b9d07d2b7801619fe08" ;
+    wf:forcesModelVariable wf:cv_bsink_q_demand ;
     wf:hasColumn wf:cv_bsinkDemandColumn .
 
 wf:cv_bsinkDemandColumn a wf:SeriesColumn ;
     rdfs:label "Bathroom sink demand column"@en ;
     wf:columnHeader "Q_bathroomSink" ;
-    wf:columnTarget wf:SRC_Q_demand ;
+    wf:columnTarget wf:PCS_q_demand ;
     wf:hasUnit unit:M3-PER-DAY .
 
 wf:cv_washerDemand a wf:Forcing ;
     rdfs:label "Washing machine demand"@en ;
     wf:hasInterpolationRule wf:ZeroOrderHold ;
     wf:samplesLocation "file:///ontology/examples/conventional-premise-demand.csv"^^xsd:anyURI ;
-    wf:contentHash "sha256:bd7b66ab90baad94f58ca138c1fbaf64190b52d4cc3fe155198e18ab0e1aaace" ;
-    wf:forcesModelVariable wf:cv_washer_Q_demand ;
+    wf:contentHash "sha256:f597c9ad4d47b1ae0640412c2e67f408d00f1a179b159b9d07d2b7801619fe08" ;
+    wf:forcesModelVariable wf:cv_washer_q_demand ;
     wf:hasColumn wf:cv_washerDemandColumn .
 
 wf:cv_washerDemandColumn a wf:SeriesColumn ;
     rdfs:label "Washing machine demand column"@en ;
     wf:columnHeader "Q_washer" ;
-    wf:columnTarget wf:SRC_Q_demand ;
+    wf:columnTarget wf:PCS_q_demand ;
     wf:hasUnit unit:M3-PER-DAY .
 
 wf:cv_dishDemand a wf:Forcing ;
     rdfs:label "Dishwasher demand"@en ;
     wf:hasInterpolationRule wf:ZeroOrderHold ;
     wf:samplesLocation "file:///ontology/examples/conventional-premise-demand.csv"^^xsd:anyURI ;
-    wf:contentHash "sha256:bd7b66ab90baad94f58ca138c1fbaf64190b52d4cc3fe155198e18ab0e1aaace" ;
-    wf:forcesModelVariable wf:cv_dish_Q_demand ;
+    wf:contentHash "sha256:f597c9ad4d47b1ae0640412c2e67f408d00f1a179b159b9d07d2b7801619fe08" ;
+    wf:forcesModelVariable wf:cv_dish_q_demand ;
     wf:hasColumn wf:cv_dishDemandColumn .
 
 wf:cv_dishDemandColumn a wf:SeriesColumn ;
     rdfs:label "Dishwasher demand column"@en ;
     wf:columnHeader "Q_dishwasher" ;
-    wf:columnTarget wf:SRC_Q_demand ;
+    wf:columnTarget wf:PCS_q_demand ;
     wf:hasUnit unit:M3-PER-DAY .
 
 wf:cv_ksinkDemand a wf:Forcing ;
     rdfs:label "Kitchen sink demand"@en ;
     wf:hasInterpolationRule wf:ZeroOrderHold ;
     wf:samplesLocation "file:///ontology/examples/conventional-premise-demand.csv"^^xsd:anyURI ;
-    wf:contentHash "sha256:bd7b66ab90baad94f58ca138c1fbaf64190b52d4cc3fe155198e18ab0e1aaace" ;
-    wf:forcesModelVariable wf:cv_ksink_Q_demand ;
+    wf:contentHash "sha256:f597c9ad4d47b1ae0640412c2e67f408d00f1a179b159b9d07d2b7801619fe08" ;
+    wf:forcesModelVariable wf:cv_ksink_q_demand ;
     wf:hasColumn wf:cv_ksinkDemandColumn .
 
 wf:cv_ksinkDemandColumn a wf:SeriesColumn ;
     rdfs:label "Kitchen sink demand column"@en ;
     wf:columnHeader "Q_kitchenSink" ;
-    wf:columnTarget wf:SRC_Q_demand ;
+    wf:columnTarget wf:PCS_q_demand ;
     wf:hasUnit unit:M3-PER-DAY .
 
 wf:cv_toiletDemand a wf:Forcing ;
     rdfs:label "Toilet demand"@en ;
     wf:hasInterpolationRule wf:ZeroOrderHold ;
     wf:samplesLocation "file:///ontology/examples/conventional-premise-demand.csv"^^xsd:anyURI ;
-    wf:contentHash "sha256:bd7b66ab90baad94f58ca138c1fbaf64190b52d4cc3fe155198e18ab0e1aaace" ;
-    wf:forcesModelVariable wf:cv_toilet_Q_demand ;
+    wf:contentHash "sha256:f597c9ad4d47b1ae0640412c2e67f408d00f1a179b159b9d07d2b7801619fe08" ;
+    wf:forcesModelVariable wf:cv_toilet_q_demand ;
     wf:hasColumn wf:cv_toiletDemandColumn .
 
 wf:cv_toiletDemandColumn a wf:SeriesColumn ;
     rdfs:label "Toilet demand column"@en ;
     wf:columnHeader "Q_toilet" ;
-    wf:columnTarget wf:SRC_Q_demand ;
+    wf:columnTarget wf:PCS_q_demand ;
     wf:hasUnit unit:M3-PER-DAY .
 
 wf:cv_cleanDemand a wf:Forcing ;
     rdfs:label "Utility sink demand"@en ;
     wf:hasInterpolationRule wf:ZeroOrderHold ;
     wf:samplesLocation "file:///ontology/examples/conventional-premise-demand.csv"^^xsd:anyURI ;
-    wf:contentHash "sha256:bd7b66ab90baad94f58ca138c1fbaf64190b52d4cc3fe155198e18ab0e1aaace" ;
-    wf:forcesModelVariable wf:cv_clean_Q_demand ;
+    wf:contentHash "sha256:f597c9ad4d47b1ae0640412c2e67f408d00f1a179b159b9d07d2b7801619fe08" ;
+    wf:forcesModelVariable wf:cv_clean_q_demand ;
     wf:hasColumn wf:cv_cleanDemandColumn .
 
 wf:cv_cleanDemandColumn a wf:SeriesColumn ;
     rdfs:label "Utility sink demand column"@en ;
     wf:columnHeader "Q_cleaning" ;
-    wf:columnTarget wf:SRC_Q_demand ;
+    wf:columnTarget wf:PCS_q_demand ;
     wf:hasUnit unit:M3-PER-DAY .
 
 wf:cv_gardenDemand a wf:Forcing ;
     rdfs:label "Garden tap demand"@en ;
     wf:hasInterpolationRule wf:ZeroOrderHold ;
     wf:samplesLocation "file:///ontology/examples/conventional-premise-demand.csv"^^xsd:anyURI ;
-    wf:contentHash "sha256:bd7b66ab90baad94f58ca138c1fbaf64190b52d4cc3fe155198e18ab0e1aaace" ;
-    wf:forcesModelVariable wf:cv_garden_Q_demand ;
+    wf:contentHash "sha256:f597c9ad4d47b1ae0640412c2e67f408d00f1a179b159b9d07d2b7801619fe08" ;
+    wf:forcesModelVariable wf:cv_garden_q_demand ;
     wf:hasColumn wf:cv_gardenDemandColumn .
 
 wf:cv_gardenDemandColumn a wf:SeriesColumn ;
     rdfs:label "Garden tap demand column"@en ;
     wf:columnHeader "Q_garden" ;
-    wf:columnTarget wf:SRC_Q_demand ;
+    wf:columnTarget wf:PCS_q_demand ;
     wf:hasUnit unit:M3-PER-DAY .
 
 wf:cv_roofRainfall a wf:WeatherForcing ;

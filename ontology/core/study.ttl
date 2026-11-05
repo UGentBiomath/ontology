@@ -255,11 +255,12 @@ wf:SwitchTarget
                  wf:StockSeedTarget wf:SwitchTarget ) .
 
 wf:hasTarget
-    a owl:ObjectProperty, owl:FunctionalProperty ;
+    a owl:ObjectProperty ;
     rdfs:domain wf:DesignVariable ;
     rdfs:range wf:DesignTarget ;
     rdfs:label "has target"@en ;
-    obo:IAO_0000115 "Has target relates a design variable to what its value is applied to."@en .
+    obo:IAO_0000115 "Has target relates a design variable to what its value is applied to."@en ;
+    rdfs:comment "A variable may carry several parameter targets, each setting its own symbol, so one value sizes everything stated relative to it: a tank's capacity, its starting volume and the thresholds of the switch that refills it. A variable of any other target carries that one target."@en .
 
 wf:targetSubsystem
     a owl:ObjectProperty, owl:FunctionalProperty ;
@@ -289,6 +290,14 @@ wf:targetSymbol
     rdfs:range wf:SymbolDeclaration ;
     rdfs:label "target symbol"@en ;
     obo:IAO_0000115 "Target symbol relates a parameter target to the symbol declaration whose value it sets."@en .
+
+wf:targetRatio
+    a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:domain wf:ParameterTarget ;
+    rdfs:range xsd:double ;
+    rdfs:label "target ratio"@en ;
+    obo:IAO_0000115 "Target ratio is a dimensionless positive number stated on a parameter target: the value the target's symbol is set to is that number times its design variable's value."@en ;
+    rdfs:comment "Absent means 1, the variable's value itself. A ratio lets one variable set every quantity stated relative to the same capacity, a starting volume at 1 or a refill threshold at 0.08, so that a design point changing the capacity keeps them in proportion."@en .
 
 ## The fields of a make-up a design may set: how many systems, and the share
 ## of each exemplar. A share names the exemplar it is a share of; with two

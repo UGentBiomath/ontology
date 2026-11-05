@@ -332,6 +332,37 @@ wf:DesignTargetShape
         """ ;
     ] .
 
+## A ratio scales what a parameter target writes: a positive number, stated at
+## most once. Only parameter targets carry several to one variable; a model
+## choice, a switch, a make-up field or a seed is one decision, made once.
+
+wf:TargetRatioShape
+    a sh:NodeShape ;
+    sh:targetClass wf:ParameterTarget ;
+    rdfs:label "Target ratio shape"@en ;
+    sh:property [
+        sh:path wf:targetRatio ; sh:maxCount 1 ;
+        sh:datatype xsd:double ; sh:minExclusive 0 ;
+        sh:message "Parameter target {$this} states a ratio that is not one positive double, so what it writes is not the variable's value scaled." ;
+    ] .
+
+wf:SeveralTargetsShape
+    a sh:NodeShape ;
+    sh:targetClass wf:DesignVariable ;
+    rdfs:label "Several targets shape"@en ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "Design variable {$this} has several targets, and {?target} is not a parameter target." ;
+        sh:prefixes <https://ugentbiomath.github.io/WaterFRAME/ontology/shapes/study-shapes.ttl> ;
+        sh:select """
+            SELECT $this ?target WHERE {
+              $this wf:hasTarget ?target, ?other .
+              FILTER (?target != ?other)
+              FILTER NOT EXISTS { ?target a wf:ParameterTarget }
+            }
+        """ ;
+    ] .
+
 ## A switch can only reach what the design offers to switch: an element outside
 ## the superstructure is base, and no candidate may change the base.
 

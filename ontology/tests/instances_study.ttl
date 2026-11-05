@@ -691,7 +691,7 @@ wf:hubLayout_layout_target a wf:SwitchTarget ;
 
 wf:hubLayout_hubVolume a wf:ContinuousDesignVariable ;
     rdfs:label "Volume of the communal rainwater tank"@en ;
-    wf:hasTarget wf:hubLayout_hubVolume_target ;
+    wf:hasTarget wf:hubLayout_hubVolume_target, wf:hubLayout_hubVolume_floor ;
     wf:activeWhen wf:hubLayout_hub ;
     wf:lowerBound wf:hubLayout_hubVolume_low ;
     wf:upperBound wf:hubLayout_hubVolume_high .
@@ -701,6 +701,15 @@ wf:hubLayout_hubVolume_target a wf:ParameterTarget ;
     wf:targetKind wf:CommunalTankRole ;
     wf:targetScope wf:hubLayout_place ;
     wf:targetSymbol wf:TANK_V_max .
+
+## The same volume sets the tank's floor, at 5 % of it: a target's ratio scales
+## what it writes, so a bigger tank keeps its floor in proportion.
+wf:hubLayout_hubVolume_floor a wf:ParameterTarget ;
+    rdfs:label "Floor of the communal tank, 5 % of its volume"@en ;
+    wf:targetKind wf:CommunalTankRole ;
+    wf:targetScope wf:hubLayout_place ;
+    wf:targetSymbol wf:TANK_V_min ;
+    wf:targetRatio "0.05"^^xsd:double .
 
 wf:hubLayout_hubVolume_low a qudt:QuantityValue ;
     rdfs:label "40 m3"@en ; wf:numericValue 40.0 ; wf:hasUnit wf:M3 .

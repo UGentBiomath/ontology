@@ -150,6 +150,20 @@ wf:hasOption
     obo:IAO_0000115 "Has option relates a categorical design variable to one of the things it may pick."@en ;
     rdfs:comment "Range is open: a model, a superstructure bundle, an exemplar and a switch state are all options somewhere, and what an option may be follows from the variable's target."@en .
 
+## A variable may apply only under some options of another: a communal tank's
+## volume means nothing where the layout chosen keeps every house's own tank.
+## This is the conditional (hierarchical) variable of superstructure design: in
+## a point where no variable takes any option it names, it is inactive, sets
+## nothing and need not be given, and two points differing only in inactive
+## variables are the same point.
+
+wf:activeWhen
+    a owl:ObjectProperty ;
+    rdfs:domain wf:DesignVariable ;
+    rdfs:label "active when"@en ;
+    obo:IAO_0000115 "Active when relates a design variable to an option of another variable of its design, in a point taking which it applies."@en ;
+    rdfs:comment "Several are alternatives: the variable applies when any one is taken. Absent means it always applies. A design index reading an inactive variable reads zero: what the point leaves out costs nothing."@en .
+
 ## Point count and spacing say how a grid places points in a range. A solver
 ## that searches the range rather than tiling it reads neither, so they are
 ## demanded only where the design's solver is a grid (shapes/study-shapes.ttl).
@@ -258,16 +272,16 @@ wf:targetKind
     a owl:ObjectProperty, owl:FunctionalProperty ;
     rdfs:domain wf:DesignTarget ;
     rdfs:label "target kind"@en ;
-    obo:IAO_0000115 "Target kind relates a design target to the class of system every member of which it applies to."@en ;
-    rdfs:comment "The object is a class named as an individual, the OWL 2 punning a class IRI admits; no range is stated, because a range of owl:Class would put the axiom outside OWL 2 DL."@en .
+    obo:IAO_0000115 "Target kind relates a design target to the class of system, or of role a system bears, every system of which it applies to."@en ;
+    rdfs:comment "The object is a class named as an individual, the OWL 2 punning a class IRI admits; no range is stated, because a range of owl:Class would put the axiom outside OWL 2 DL. A role class reaches the systems bearing a role of it (obo:BFO_0000196): a communal tank is a storage vessel bearing the communal tank role, not a kind of vessel."@en .
 
 wf:targetScope
     a owl:ObjectProperty, owl:FunctionalProperty ;
     rdfs:domain wf:DesignTarget ;
     rdfs:range wf:System ;
     rdfs:label "target scope"@en ;
-    obo:IAO_0000115 "Target scope relates a design target naming a kind to the system whose parts of that kind alone it applies to."@en ;
-    rdfs:comment "Absent means every system of the kind the candidate contains."@en .
+    obo:IAO_0000115 "Target scope relates a design target naming a kind, or a switch target, to the system whose parts alone it applies to: the parts of that kind, or the systems derived from the exemplar elements the switch's bundles name."@en ;
+    rdfs:comment "Absent means every such system the candidate contains."@en .
 
 wf:targetSymbol
     a owl:ObjectProperty, owl:FunctionalProperty ;

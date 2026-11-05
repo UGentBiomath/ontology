@@ -653,3 +653,110 @@ wf:askedSweep_runD a wf:SimulationRun ;
 wf:askedSweep_runD_mains a qudt:QuantityValue ;
     wf:forIndex wf:urbanDemo_mainsVolume ; wf:numericValue 100.0 ; wf:hasUnit wf:M3 ;
     prov:wasGeneratedBy wf:askedSweep_runD .
+
+## ---------------------------------------------------------------------------
+## The hub layout and its conditional variables
+##
+## A layout keeps every house's own tank or puts in a communal one. The
+## communal tank's volume applies only under the hub, and reaches the tank by
+## the role it bears; the house's tank volume only without it.
+## ---------------------------------------------------------------------------
+
+wf:hubLayout_design a wf:StudyDesign ;
+    rdfs:label "Hub layout design"@en ;
+    wf:baseConfiguration wf:urbanDemo_base ;
+    wf:hasDesignVariable wf:hubLayout_layout, wf:hubLayout_hubVolume, wf:hubLayout_houseVolume ;
+    wf:hasSuperstructureElement wf:hubLayout_hubSystem .
+
+wf:hubLayout_place a wf:System ;
+    rdfs:label "Hub layout neighbourhood"@en ;
+    wf:hasPart wf:hubLayout_hubSystem .
+
+wf:hubLayout_hubSystem a wf:HypotheticalSystem ;
+    rdfs:label "Communal rainwater hub"@en ;
+    wf:hasPart wf:prem_hubTank .
+
+wf:hubLayout_hub a wf:SuperstructureBundle ;
+    rdfs:label "One communal rainwater tank"@en ;
+    wf:bundlesElement wf:hubLayout_hubSystem .
+
+wf:hubLayout_layout a wf:CategoricalDesignVariable ;
+    rdfs:label "Whether the houses share a communal rainwater tank"@en ;
+    wf:hasTarget wf:hubLayout_layout_target ;
+    wf:hasOption wf:prem_noSharing, wf:hubLayout_hub .
+
+wf:hubLayout_layout_target a wf:SwitchTarget ;
+    rdfs:label "Which rainwater layout the neighbourhood has"@en ;
+    wf:targetScope wf:hubLayout_place .
+
+wf:hubLayout_hubVolume a wf:ContinuousDesignVariable ;
+    rdfs:label "Volume of the communal rainwater tank"@en ;
+    wf:hasTarget wf:hubLayout_hubVolume_target ;
+    wf:activeWhen wf:hubLayout_hub ;
+    wf:lowerBound wf:hubLayout_hubVolume_low ;
+    wf:upperBound wf:hubLayout_hubVolume_high .
+
+wf:hubLayout_hubVolume_target a wf:ParameterTarget ;
+    rdfs:label "Overflow volume of the communal tank"@en ;
+    wf:targetKind wf:CommunalTankRole ;
+    wf:targetScope wf:hubLayout_place ;
+    wf:targetSymbol wf:TANK_V_max .
+
+wf:hubLayout_hubVolume_low a qudt:QuantityValue ;
+    rdfs:label "40 m3"@en ; wf:numericValue 40.0 ; wf:hasUnit wf:M3 .
+
+wf:hubLayout_hubVolume_high a qudt:QuantityValue ;
+    rdfs:label "160 m3"@en ; wf:numericValue 160.0 ; wf:hasUnit wf:M3 .
+
+## Two runs, one per layout. The hub's point sizes the hub and gives the
+## house's tank, which the hub leaves out, no value; the other's sizes the
+## house's tank and gives the hub none.
+wf:hubLayout_study a wf:Study ;
+    rdfs:label "Hub layout study"@en ;
+    wf:hasStudyDesign wf:hubLayout_design ;
+    obo:BFO_0000117 wf:hubLayout_run, wf:hubLayout_ownRun .
+
+wf:hubLayout_ownRun a wf:SimulationRun ;
+    rdfs:label "Own tanks run, 20 m3"@en ;
+    wf:hasDesignPoint wf:hubLayout_ownPoint .
+
+wf:hubLayout_ownPoint a wf:DesignPoint ;
+    rdfs:label "Own tanks of 20 m3"@en ;
+    wf:hasAssignment wf:hubLayout_ownPoint_layout, wf:hubLayout_ownPoint_volume .
+
+wf:hubLayout_ownPoint_layout a wf:DesignAssignment ;
+    wf:assignsVariable wf:hubLayout_layout ;
+    wf:assignedOption wf:prem_noSharing .
+
+wf:hubLayout_ownPoint_volume a wf:DesignAssignment ;
+    wf:assignsVariable wf:hubLayout_houseVolume ;
+    wf:assignedValue wf:hubLayout_ownPoint_volume_value .
+
+wf:hubLayout_ownPoint_volume_value a qudt:QuantityValue ;
+    rdfs:label "20 m3"@en ; wf:numericValue 20.0 ; wf:hasUnit wf:M3 .
+
+wf:hubLayout_run a wf:SimulationRun ;
+    rdfs:label "Communal tank run, 80 m3"@en ;
+    wf:hasDesignPoint wf:hubLayout_point .
+
+wf:hubLayout_point a wf:DesignPoint ;
+    rdfs:label "Communal tank of 80 m3"@en ;
+    wf:hasAssignment wf:hubLayout_point_layout, wf:hubLayout_point_volume .
+
+wf:hubLayout_point_layout a wf:DesignAssignment ;
+    wf:assignsVariable wf:hubLayout_layout ;
+    wf:assignedOption wf:hubLayout_hub .
+
+wf:hubLayout_point_volume a wf:DesignAssignment ;
+    wf:assignsVariable wf:hubLayout_hubVolume ;
+    wf:assignedValue wf:hubLayout_point_volume_value .
+
+wf:hubLayout_point_volume_value a qudt:QuantityValue ;
+    rdfs:label "80 m3"@en ; wf:numericValue 80.0 ; wf:hasUnit wf:M3 .
+
+wf:hubLayout_houseVolume a wf:ContinuousDesignVariable ;
+    rdfs:label "Rainwater tank volume of today's house"@en ;
+    wf:hasTarget wf:urbanDemo_tankVolume_target ;
+    wf:activeWhen wf:prem_noSharing ;
+    wf:lowerBound wf:urbanDemo_tankVolume_low ;
+    wf:upperBound wf:urbanDemo_tankVolume_high .

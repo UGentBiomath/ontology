@@ -243,7 +243,7 @@ wf:GridVariableSpacingShape
 ## ---------------------------------------------------------------------------
 ## 5. A target names one thing to set
 ##
-## A subsystem or a kind, never both; a scope only narrows a kind; a parameter
+## A subsystem or a kind, never both; a scope narrows a kind or a switch; a parameter
 ## target names its symbol; a population field is set on one neighbourhood, and
 ## a share says whose share it is; a switched element is in the superstructure.
 ## ---------------------------------------------------------------------------
@@ -276,6 +276,8 @@ wf:DesignTargetShape
               $this wf:hasTarget ?target .
               ?target wf:targetScope ?scope .
               FILTER NOT EXISTS { ?target wf:targetKind ?kind }
+              # A switch's scope narrows the exemplar elements its bundles name.
+              FILTER NOT EXISTS { ?target a wf:SwitchTarget }
             }
         """ ;
     ] ;
@@ -367,6 +369,9 @@ wf:SuperstructureMembershipShape
 ## ---------------------------------------------------------------------------
 ## 6. A design point gives every variable one admissible value
 ##
+## Every active one: a variable active only under options the point does not
+## take is inactive there (wf:activeWhen), and is given none.
+##
 ## Checked on the point rather than on the run's parameter sets, because a
 ## model choice and a switch have no parameter value to be caught in.
 ## ---------------------------------------------------------------------------
@@ -386,6 +391,12 @@ wf:DesignPointCoverageShape
                      wf:hasStudyDesign ?design .
               ?design wf:hasDesignVariable ?variable .
               FILTER NOT EXISTS { $this wf:hasAssignment ?a . ?a wf:assignsVariable ?variable }
+              # A variable the point leaves inactive is given no value.
+              FILTER NOT EXISTS {
+                ?variable wf:activeWhen ?any .
+                FILTER NOT EXISTS { ?variable wf:activeWhen ?o .
+                                    $this wf:hasAssignment/wf:assignedOption ?o }
+              }
             }
         """ ;
     ] .
@@ -552,6 +563,34 @@ wf:BestRunShape
               ?point wf:hasViolation ?violation .
               ?violation wf:violationOf ?criterion ; wf:numericValue ?x .
               FILTER (?x > 0)
+            }
+        """ ;
+    ] .
+
+## ---------------------------------------------------------------------------
+## Conditional variables
+##
+## A variable active under an option is active under one some other variable
+## of its own design can take; else it is never active, or always inactive in
+## a way no point can change.
+## ---------------------------------------------------------------------------
+
+wf:ConditionalVariableShape
+    a sh:NodeShape ;
+    sh:targetSubjectsOf wf:activeWhen ;
+    rdfs:label "Conditional variable shape"@en ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "Design variable {$this} is active when {?option} is taken, which no other variable of its design offers." ;
+        sh:prefixes <https://ugentbiomath.github.io/WaterFRAME/ontology/shapes/study-shapes.ttl> ;
+        sh:select """
+            SELECT $this ?option WHERE {
+              $this wf:activeWhen ?option .
+              FILTER NOT EXISTS {
+                ?design wf:hasDesignVariable $this, ?other .
+                ?other wf:hasOption ?option .
+                FILTER (?other != $this)
+              }
             }
         """ ;
     ] .

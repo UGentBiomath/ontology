@@ -1,0 +1,12 @@
+# cq: "Which system does a target naming the communal tank role reach in its scope?"
+# expect: rows == 1
+PREFIX obo: <http://purl.obolibrary.org/obo/>
+PREFIX wf:  <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# A kind may be a class of role: the target reaches the systems in its scope
+# that bear a role of it, so a communal tank is reached without being a kind
+# of vessel of its own.
+SELECT DISTINCT ?system WHERE {
+  wf:hubLayout_hubVolume_target wf:targetKind ?kind ; wf:targetScope ?scope .
+  ?scope wf:hasPart+ ?system .
+  ?system obo:BFO_0000196/a ?kind .
+}

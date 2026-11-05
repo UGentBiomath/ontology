@@ -5,6 +5,7 @@
 @prefix skos: <http://www.w3.org/2004/02/skos/core#> .
 @prefix sosa: <http://www.w3.org/ns/sosa/> .
 @prefix wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
 
 
 <https://ugentbiomath.github.io/WaterFRAME/ontology/domain/place.ttl>
@@ -154,6 +155,31 @@ wf:WeatherForcing
     rdfs:label "Weather forcing"@en ;
     obo:IAO_0000115 "A weather forcing is a forcing that states one kind of weather over a place for a run."@en ;
     rdfs:comment "It names its place with sosa:hasUltimateFeatureOfInterest and binds to no variable by name: the build finds the variables by kind."@en .
+
+wf:StormRainForcing
+    a owl:Class ;
+    rdfs:subClassOf wf:WeatherForcing ;
+    rdfs:label "Storm rain forcing"@en ;
+    obo:IAO_0000115 "A storm rain forcing is a weather forcing of rain drawn under a seed from stated storm statistics, its series summing to the stated depth."@en ;
+    rdfs:comment "Storms arrive as a Poisson process, last an exponential time at constant intensity, and carry exponential depths rescaled to the month's total."@en .
+
+wf:stormsPerMonth
+    a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:domain wf:StormRainForcing ; rdfs:range xsd:double ;
+    rdfs:label "storms per month"@en ;
+    obo:IAO_0000115 "Storms per month relates a storm rain forcing to the mean number of storms arriving in a month."@en .
+
+wf:meanStormDuration
+    a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:domain wf:StormRainForcing ; rdfs:range xsd:double ;
+    rdfs:label "mean storm duration"@en ;
+    obo:IAO_0000115 "Mean storm duration relates a storm rain forcing to the mean duration of its storms, in hours."@en .
+
+wf:monthlyDepth
+    a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:domain wf:StormRainForcing ; rdfs:range xsd:double ;
+    rdfs:label "monthly depth"@en ;
+    obo:IAO_0000115 "Monthly depth relates a storm rain forcing to the rain depth its month's storms sum to, in millimetres."@en .
 
 wf:hasWeatherKind
     a owl:ObjectProperty, owl:FunctionalProperty ;

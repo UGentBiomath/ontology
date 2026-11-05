@@ -45,6 +45,7 @@ wf:cv_premise a wf:Premise, wf:SupplyDependentPremise, wf:WastewaterDependentPre
                wf:cv_mn6,
                wf:cv_mn7,
                wf:cv_roof,
+               wf:cv_sewer,
                wf:cv_shower,
                wf:cv_sw1,
                wf:cv_sw2,
@@ -475,23 +476,23 @@ wf:cv_sw5_out a wf:OutletPort ; rdfs:label "Drain collection node 5 outlet"@en ;
     wf:portModeledBy wf:cv_sw5_mOut .
 
 wf:cv_sw6 a wf:Mixer ;
-    rdfs:label "Sewer connection"@en ;
+    rdfs:label "Wastewater connection"@en ;
     wf:hasFunction wf:cv_sw6_function ;
     wf:hasInletPort wf:cv_sw6_a, wf:cv_sw6_b ;
     wf:hasOutletPort wf:cv_sw6_out ;
     wf:isModeledBy wf:cv_sw6_model .
 
 wf:cv_sw6_function a wf:HydraulicFunction ;
-    rdfs:label "Joining function of the sewer connection"@en ;
+    rdfs:label "Joining function of the wastewater connection"@en ;
     obo:BFO_0000054 wf:cv_sw6_process .
 wf:cv_sw6_process a wf:HydraulicTransportProcess ;
-    rdfs:label "Merging of the drains at the sewer connection"@en .
+    rdfs:label "Merging of the drains at the wastewater connection"@en .
 
-wf:cv_sw6_a a wf:InletPort ; rdfs:label "Sewer connection first inlet"@en ;
+wf:cv_sw6_a a wf:InletPort ; rdfs:label "Wastewater connection first inlet"@en ;
     wf:portModeledBy wf:cv_sw6_mA .
-wf:cv_sw6_b a wf:InletPort ; rdfs:label "Sewer connection second inlet"@en ;
+wf:cv_sw6_b a wf:InletPort ; rdfs:label "Wastewater connection second inlet"@en ;
     wf:portModeledBy wf:cv_sw6_mB .
-wf:cv_sw6_out a wf:OutletPort ; rdfs:label "Sewer connection outlet"@en ;
+wf:cv_sw6_out a wf:OutletPort ; rdfs:label "Wastewater connection outlet"@en ;
     wf:portModeledBy wf:cv_sw6_mOut .
 
 ## ---------------------------------------------------------------------------
@@ -655,8 +656,74 @@ wf:cv_dr_in7 a wf:Stream ;
     wf:hasSourcePort wf:cv_clean_drain ;
     wf:hasTargetPort wf:cv_sw6_b .
 
-## The sewer connection's outlet and the roof's downpipe end at ports the
-## flowsheet stops at: what the sewer does with either is outside the premise.
+## The drains and the roof's downpipe join in the house's one sewer connection.
+
+wf:cv_sewer a wf:Mixer ;
+    rdfs:label "House sewer connection"@en ;
+    wf:hasFunction wf:cv_sewer_function ;
+    wf:hasInletPort wf:cv_sewer_a, wf:cv_sewer_b ;
+    wf:hasOutletPort wf:cv_sewer_out ;
+    wf:isModeledBy wf:cv_sewer_model .
+
+wf:cv_sewer_function a wf:HydraulicFunction ;
+    rdfs:label "Joining function of the house sewer connection"@en ;
+    obo:BFO_0000054 wf:cv_sewer_process .
+wf:cv_sewer_process a wf:HydraulicTransportProcess ;
+    rdfs:label "Merging of what leaves the premise at the house sewer connection"@en .
+
+wf:cv_sewer_a a wf:InletPort ; rdfs:label "House sewer connection first inlet"@en ;
+    wf:portModeledBy wf:cv_sewer_mA .
+wf:cv_sewer_b a wf:InletPort ; rdfs:label "House sewer connection second inlet"@en ;
+    wf:accepts wf:Rainwater ;
+    wf:portModeledBy wf:cv_sewer_mB .
+wf:cv_sewer_out a wf:OutletPort ; rdfs:label "House sewer connection outlet"@en ;
+    wf:accepts wf:CombinedWastewater ;
+    wf:portModeledBy wf:cv_sewer_mOut .
+
+wf:cv_hs_in1 a wf:Stream ;
+    rdfs:label "Wastewater to the house sewer connection"@en ;
+    wf:hasSourcePort wf:cv_sw6_out ;
+    wf:hasTargetPort wf:cv_sewer_a .
+
+wf:cv_hs_in2 a wf:Stream ;
+    rdfs:label "Roof downpipe to the house sewer connection"@en ;
+    wf:hasMedium wf:Rainwater ;
+    wf:hasSourcePort wf:cv_roof_out ;
+    wf:hasTargetPort wf:cv_sewer_b .
+
+wf:cv_sewer_model a wf:MathematicalModel ;
+    rdfs:label "House sewer connection model"@en ;
+    wf:conformsTo wf:FlowMixer ;
+    wf:modelOf wf:cv_sewer ;
+    wf:modelOfProcess wf:cv_sewer_process ;
+    wf:appliesLawDirectly wf:mix_flowSum, wf:mix_flowWeightedMean ;
+    wf:hasModelPort wf:cv_sewer_mA, wf:cv_sewer_mB, wf:cv_sewer_mOut ;
+    wf:hasModelVariable wf:cv_sewer_Q_a,
+                        wf:cv_sewer_Q_b,
+                        wf:cv_sewer_C_a,
+                        wf:cv_sewer_C_b,
+                        wf:cv_sewer_Q_out,
+                        wf:cv_sewer_C_out .
+
+wf:cv_sewer_mA a wf:ModelInletPort ; rdfs:label "House sewer connection model first inlet"@en ;
+    wf:portVariable wf:cv_sewer_Q_a, wf:cv_sewer_C_a .
+wf:cv_sewer_mB a wf:ModelInletPort ; rdfs:label "House sewer connection model second inlet"@en ;
+    wf:portVariable wf:cv_sewer_Q_b, wf:cv_sewer_C_b .
+wf:cv_sewer_mOut a wf:ModelOutletPort ; rdfs:label "House sewer connection model outlet"@en ;
+    wf:portVariable wf:cv_sewer_Q_out, wf:cv_sewer_C_out .
+
+wf:cv_sewer_Q_a a wf:ModelVariable ; rdfs:label "Q_a of house sewer connection"@en ;
+    wf:declaredAs wf:MIX_Q_a .
+wf:cv_sewer_Q_b a wf:ModelVariable ; rdfs:label "Q_b of house sewer connection"@en ;
+    wf:declaredAs wf:MIX_Q_b .
+wf:cv_sewer_C_a a wf:ModelVariable ; rdfs:label "C_a of house sewer connection"@en ;
+    wf:declaredAs wf:MIX_C_a .
+wf:cv_sewer_C_b a wf:ModelVariable ; rdfs:label "C_b of house sewer connection"@en ;
+    wf:declaredAs wf:MIX_C_b .
+wf:cv_sewer_Q_out a wf:ModelVariable ; rdfs:label "Q_out of house sewer connection"@en ;
+    wf:declaredAs wf:MIX_Q_out .
+wf:cv_sewer_C_out a wf:ModelVariable ; rdfs:label "C_out of house sewer connection"@en ;
+    wf:declaredAs wf:MIX_C_out .
 
 ## ---------------------------------------------------------------------------
 ## 3. The models
@@ -680,6 +747,7 @@ wf:cv_model a wf:MathematicalModel ;
                    wf:cv_mn6_model,
                    wf:cv_mn7_model,
                    wf:cv_roof_model,
+                   wf:cv_sewer_model,
                    wf:cv_shower_model,
                    wf:cv_sw1_model,
                    wf:cv_sw2_model,
@@ -1439,7 +1507,7 @@ wf:cv_sw5_C_out a wf:ModelVariable ; rdfs:label "C_out of drain collection node 
     wf:declaredAs wf:MIX_C_out .
 
 wf:cv_sw6_model a wf:MathematicalModel ;
-    rdfs:label "Sewer connection model"@en ;
+    rdfs:label "Wastewater connection model"@en ;
     wf:conformsTo wf:FlowMixer ;
     wf:modelOf wf:cv_sw6 ;
     wf:modelOfProcess wf:cv_sw6_process ;
@@ -1452,24 +1520,24 @@ wf:cv_sw6_model a wf:MathematicalModel ;
                         wf:cv_sw6_Q_out,
                         wf:cv_sw6_C_out .
 
-wf:cv_sw6_mA a wf:ModelInletPort ; rdfs:label "Sewer connection model first inlet"@en ;
+wf:cv_sw6_mA a wf:ModelInletPort ; rdfs:label "Wastewater connection model first inlet"@en ;
     wf:portVariable wf:cv_sw6_Q_a, wf:cv_sw6_C_a .
-wf:cv_sw6_mB a wf:ModelInletPort ; rdfs:label "Sewer connection model second inlet"@en ;
+wf:cv_sw6_mB a wf:ModelInletPort ; rdfs:label "Wastewater connection model second inlet"@en ;
     wf:portVariable wf:cv_sw6_Q_b, wf:cv_sw6_C_b .
-wf:cv_sw6_mOut a wf:ModelOutletPort ; rdfs:label "Sewer connection model outlet"@en ;
+wf:cv_sw6_mOut a wf:ModelOutletPort ; rdfs:label "Wastewater connection model outlet"@en ;
     wf:portVariable wf:cv_sw6_Q_out, wf:cv_sw6_C_out .
 
-wf:cv_sw6_Q_a a wf:ModelVariable ; rdfs:label "Q_a of sewer connection"@en ;
+wf:cv_sw6_Q_a a wf:ModelVariable ; rdfs:label "Q_a of wastewater connection"@en ;
     wf:declaredAs wf:MIX_Q_a .
-wf:cv_sw6_Q_b a wf:ModelVariable ; rdfs:label "Q_b of sewer connection"@en ;
+wf:cv_sw6_Q_b a wf:ModelVariable ; rdfs:label "Q_b of wastewater connection"@en ;
     wf:declaredAs wf:MIX_Q_b .
-wf:cv_sw6_C_a a wf:ModelVariable ; rdfs:label "C_a of sewer connection"@en ;
+wf:cv_sw6_C_a a wf:ModelVariable ; rdfs:label "C_a of wastewater connection"@en ;
     wf:declaredAs wf:MIX_C_a .
-wf:cv_sw6_C_b a wf:ModelVariable ; rdfs:label "C_b of sewer connection"@en ;
+wf:cv_sw6_C_b a wf:ModelVariable ; rdfs:label "C_b of wastewater connection"@en ;
     wf:declaredAs wf:MIX_C_b .
-wf:cv_sw6_Q_out a wf:ModelVariable ; rdfs:label "Q_out of sewer connection"@en ;
+wf:cv_sw6_Q_out a wf:ModelVariable ; rdfs:label "Q_out of wastewater connection"@en ;
     wf:declaredAs wf:MIX_Q_out .
-wf:cv_sw6_C_out a wf:ModelVariable ; rdfs:label "C_out of sewer connection"@en ;
+wf:cv_sw6_C_out a wf:ModelVariable ; rdfs:label "C_out of wastewater connection"@en ;
     wf:declaredAs wf:MIX_C_out .
 
 ## ---------------------------------------------------------------------------

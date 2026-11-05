@@ -29,7 +29,7 @@
 ## osmosis skid on stored rainwater and, below a deeper threshold, by a delivery
 ## tanker. The rainwater vessel also waters the garden, feeds the utility sink
 ## and tops the greywater vessel up. The toilet drains to a blackwater vessel
-## that empties to the ground.
+## that empties to the sewer, where every vessel's weir also spills.
 ##
 ## Four vessels means four floors, and a vessel at its floor yields nothing, so
 ## every draw that could run short is divided pro rata by a rationing splitter
@@ -66,6 +66,9 @@ wf:hh_premise a wf:Premise, wf:SupplySemiAutonomousPremise, wf:WastewaterAutonom
                wf:hh_gw3,
                wf:hh_gw4,
                wf:hh_gw5,
+               wf:hh_hs1,
+               wf:hh_hs2,
+               wf:hh_hs3,
                wf:hh_ksink,
                wf:hh_mbr,
                wf:hh_pg1,
@@ -91,6 +94,7 @@ wf:hh_premise a wf:Premise, wf:SupplySemiAutonomousPremise, wf:WastewaterAutonom
                wf:hh_rw_refill,
                wf:hh_rwin,
                wf:hh_rwt,
+               wf:hh_sewer,
                wf:hh_shower,
                wf:hh_showerJ,
                wf:hh_swbwDrain,
@@ -1499,8 +1503,279 @@ wf:hh_rwin_to_rwt a wf:Stream ;
     wf:hasSourcePort wf:hh_rwin_out ;
     wf:hasTargetPort wf:hh_rwt_in .
 
-## The blackwater vessel's draw and the three weirs end at ports the flowsheet
-## stops at: what infiltrates and what spills are outside the run.
+## Everything the house does not keep goes to the combined sewer through one
+## connection: the blackwater vessel's draw and every vessel's weir, joined
+## blackwater first, then the purified greywater, then the potable water, the
+## rainwater last. What has reached the sewer by the second node is the
+## house's wastewater; under a shared layout the rainwater vessel is gone and
+## its inlet here is closed at zero.
+
+wf:hh_hs1 a wf:Mixer ;
+    rdfs:label "House sewer node 1"@en ;
+    wf:hasFunction wf:hh_hs1_function ;
+    wf:hasInletPort wf:hh_hs1_a, wf:hh_hs1_b ;
+    wf:hasOutletPort wf:hh_hs1_out ;
+    wf:isModeledBy wf:hh_hs1_model .
+
+wf:hh_hs1_function a wf:HydraulicFunction ;
+    rdfs:label "Joining function of the house sewer node 1"@en ;
+    obo:BFO_0000054 wf:hh_hs1_process .
+wf:hh_hs1_process a wf:HydraulicTransportProcess ;
+    rdfs:label "Merging of what leaves the premise at the house sewer node 1"@en .
+
+wf:hh_hs1_a a wf:InletPort ; rdfs:label "House sewer node 1 first inlet"@en ;
+    wf:accepts wf:Blackwater ;
+    wf:portModeledBy wf:hh_hs1_mA .
+wf:hh_hs1_b a wf:InletPort ; rdfs:label "House sewer node 1 second inlet"@en ;
+    wf:accepts wf:Blackwater ;
+    wf:portModeledBy wf:hh_hs1_mB .
+wf:hh_hs1_out a wf:OutletPort ; rdfs:label "House sewer node 1 outlet"@en ;
+    wf:portModeledBy wf:hh_hs1_mOut .
+
+wf:hh_hs2 a wf:Mixer ;
+    rdfs:label "House sewer node 2"@en ;
+    wf:hasFunction wf:hh_hs2_function ;
+    wf:hasInletPort wf:hh_hs2_a, wf:hh_hs2_b ;
+    wf:hasOutletPort wf:hh_hs2_out ;
+    wf:isModeledBy wf:hh_hs2_model .
+
+wf:hh_hs2_function a wf:HydraulicFunction ;
+    rdfs:label "Joining function of the house sewer node 2"@en ;
+    obo:BFO_0000054 wf:hh_hs2_process .
+wf:hh_hs2_process a wf:HydraulicTransportProcess ;
+    rdfs:label "Merging of what leaves the premise at the house sewer node 2"@en .
+
+wf:hh_hs2_a a wf:InletPort ; rdfs:label "House sewer node 2 first inlet"@en ;
+    wf:portModeledBy wf:hh_hs2_mA .
+wf:hh_hs2_b a wf:InletPort ; rdfs:label "House sewer node 2 second inlet"@en ;
+    wf:accepts wf:ReclaimedWater ;
+    wf:portModeledBy wf:hh_hs2_mB .
+wf:hh_hs2_out a wf:OutletPort ; rdfs:label "House sewer node 2 outlet"@en ;
+    wf:portModeledBy wf:hh_hs2_mOut .
+
+wf:hh_hs3 a wf:Mixer ;
+    rdfs:label "House sewer node 3"@en ;
+    wf:hasFunction wf:hh_hs3_function ;
+    wf:hasInletPort wf:hh_hs3_a, wf:hh_hs3_b ;
+    wf:hasOutletPort wf:hh_hs3_out ;
+    wf:isModeledBy wf:hh_hs3_model .
+
+wf:hh_hs3_function a wf:HydraulicFunction ;
+    rdfs:label "Joining function of the house sewer node 3"@en ;
+    obo:BFO_0000054 wf:hh_hs3_process .
+wf:hh_hs3_process a wf:HydraulicTransportProcess ;
+    rdfs:label "Merging of what leaves the premise at the house sewer node 3"@en .
+
+wf:hh_hs3_a a wf:InletPort ; rdfs:label "House sewer node 3 first inlet"@en ;
+    wf:portModeledBy wf:hh_hs3_mA .
+wf:hh_hs3_b a wf:InletPort ; rdfs:label "House sewer node 3 second inlet"@en ;
+    wf:accepts wf:PotableWater ;
+    wf:portModeledBy wf:hh_hs3_mB .
+wf:hh_hs3_out a wf:OutletPort ; rdfs:label "House sewer node 3 outlet"@en ;
+    wf:portModeledBy wf:hh_hs3_mOut .
+
+wf:hh_sewer a wf:Mixer ;
+    rdfs:label "House sewer connection"@en ;
+    wf:hasFunction wf:hh_sewer_function ;
+    wf:hasInletPort wf:hh_sewer_a, wf:hh_sewer_b ;
+    wf:hasOutletPort wf:hh_sewer_out ;
+    wf:isModeledBy wf:hh_sewer_model .
+
+wf:hh_sewer_function a wf:HydraulicFunction ;
+    rdfs:label "Joining function of the house sewer connection"@en ;
+    obo:BFO_0000054 wf:hh_sewer_process .
+wf:hh_sewer_process a wf:HydraulicTransportProcess ;
+    rdfs:label "Merging of what leaves the premise at the house sewer connection"@en .
+
+wf:hh_sewer_a a wf:InletPort ; rdfs:label "House sewer connection first inlet"@en ;
+    wf:portModeledBy wf:hh_sewer_mA .
+wf:hh_sewer_b a wf:InletPort ; rdfs:label "House sewer connection second inlet"@en ;
+    wf:accepts wf:Rainwater ;
+    wf:portModeledBy wf:hh_sewer_mB .
+wf:hh_sewer_out a wf:OutletPort ; rdfs:label "House sewer connection outlet"@en ;
+    wf:accepts wf:CombinedWastewater ;
+    wf:portModeledBy wf:hh_sewer_mOut .
+
+wf:hh_hs_in1 a wf:Stream ;
+    rdfs:label "Blackwater tank drain to the sewer"@en ;
+    wf:hasMedium wf:Blackwater ;
+    wf:hasSourcePort wf:hh_bwt_draw ;
+    wf:hasTargetPort wf:hh_hs1_a .
+
+wf:hh_hs_in2 a wf:Stream ;
+    rdfs:label "Blackwater tank overflow to the sewer"@en ;
+    wf:hasMedium wf:Blackwater ;
+    wf:hasSourcePort wf:hh_bwt_weir ;
+    wf:hasTargetPort wf:hh_hs1_b .
+
+wf:hh_hs_in3 a wf:Stream ;
+    rdfs:label "Purified greywater tank overflow to the sewer"@en ;
+    wf:hasMedium wf:ReclaimedWater ;
+    wf:hasSourcePort wf:hh_pgt_weir ;
+    wf:hasTargetPort wf:hh_hs2_b .
+
+wf:hh_hs_link1 a wf:Stream ;
+    rdfs:label "House sewer link 1"@en ;
+    wf:hasSourcePort wf:hh_hs1_out ;
+    wf:hasTargetPort wf:hh_hs2_a .
+
+wf:hh_hs_in4 a wf:Stream ;
+    rdfs:label "Potable water tank overflow to the sewer"@en ;
+    wf:hasMedium wf:PotableWater ;
+    wf:hasSourcePort wf:hh_pwt_weir ;
+    wf:hasTargetPort wf:hh_hs3_b .
+
+wf:hh_hs_link2 a wf:Stream ;
+    rdfs:label "House sewer link 2"@en ;
+    wf:hasSourcePort wf:hh_hs2_out ;
+    wf:hasTargetPort wf:hh_hs3_a .
+
+wf:hh_hs_in5 a wf:Stream ;
+    rdfs:label "Rainwater tank overflow to the sewer"@en ;
+    wf:hasMedium wf:Rainwater ;
+    wf:hasSourcePort wf:hh_rwt_weir ;
+    wf:hasTargetPort wf:hh_sewer_b .
+
+wf:hh_hs_link3 a wf:Stream ;
+    rdfs:label "House sewer link 3"@en ;
+    wf:hasSourcePort wf:hh_hs3_out ;
+    wf:hasTargetPort wf:hh_sewer_a .
+
+wf:hh_hs1_model a wf:MathematicalModel ;
+    rdfs:label "House sewer node 1 model"@en ;
+    wf:conformsTo wf:FlowMixer ;
+    wf:modelOf wf:hh_hs1 ;
+    wf:modelOfProcess wf:hh_hs1_process ;
+    wf:appliesLawDirectly wf:mix_flowSum, wf:mix_flowWeightedMean ;
+    wf:hasModelPort wf:hh_hs1_mA, wf:hh_hs1_mB, wf:hh_hs1_mOut ;
+    wf:hasModelVariable wf:hh_hs1_Q_a,
+                        wf:hh_hs1_Q_b,
+                        wf:hh_hs1_C_a,
+                        wf:hh_hs1_C_b,
+                        wf:hh_hs1_Q_out,
+                        wf:hh_hs1_C_out .
+
+wf:hh_hs1_mA a wf:ModelInletPort ; rdfs:label "House sewer node 1 model first inlet"@en ;
+    wf:portVariable wf:hh_hs1_Q_a, wf:hh_hs1_C_a .
+wf:hh_hs1_mB a wf:ModelInletPort ; rdfs:label "House sewer node 1 model second inlet"@en ;
+    wf:portVariable wf:hh_hs1_Q_b, wf:hh_hs1_C_b .
+wf:hh_hs1_mOut a wf:ModelOutletPort ; rdfs:label "House sewer node 1 model outlet"@en ;
+    wf:portVariable wf:hh_hs1_Q_out, wf:hh_hs1_C_out .
+
+wf:hh_hs1_Q_a a wf:ModelVariable ; rdfs:label "Q_a of house sewer node 1"@en ;
+    wf:declaredAs wf:MIX_Q_a .
+wf:hh_hs1_Q_b a wf:ModelVariable ; rdfs:label "Q_b of house sewer node 1"@en ;
+    wf:declaredAs wf:MIX_Q_b .
+wf:hh_hs1_C_a a wf:ModelVariable ; rdfs:label "C_a of house sewer node 1"@en ;
+    wf:declaredAs wf:MIX_C_a .
+wf:hh_hs1_C_b a wf:ModelVariable ; rdfs:label "C_b of house sewer node 1"@en ;
+    wf:declaredAs wf:MIX_C_b .
+wf:hh_hs1_Q_out a wf:ModelVariable ; rdfs:label "Q_out of house sewer node 1"@en ;
+    wf:declaredAs wf:MIX_Q_out .
+wf:hh_hs1_C_out a wf:ModelVariable ; rdfs:label "C_out of house sewer node 1"@en ;
+    wf:declaredAs wf:MIX_C_out .
+
+wf:hh_hs2_model a wf:MathematicalModel ;
+    rdfs:label "House sewer node 2 model"@en ;
+    wf:conformsTo wf:FlowMixer ;
+    wf:modelOf wf:hh_hs2 ;
+    wf:modelOfProcess wf:hh_hs2_process ;
+    wf:appliesLawDirectly wf:mix_flowSum, wf:mix_flowWeightedMean ;
+    wf:hasModelPort wf:hh_hs2_mA, wf:hh_hs2_mB, wf:hh_hs2_mOut ;
+    wf:hasModelVariable wf:hh_hs2_Q_a,
+                        wf:hh_hs2_Q_b,
+                        wf:hh_hs2_C_a,
+                        wf:hh_hs2_C_b,
+                        wf:hh_hs2_Q_out,
+                        wf:hh_hs2_C_out .
+
+wf:hh_hs2_mA a wf:ModelInletPort ; rdfs:label "House sewer node 2 model first inlet"@en ;
+    wf:portVariable wf:hh_hs2_Q_a, wf:hh_hs2_C_a .
+wf:hh_hs2_mB a wf:ModelInletPort ; rdfs:label "House sewer node 2 model second inlet"@en ;
+    wf:portVariable wf:hh_hs2_Q_b, wf:hh_hs2_C_b .
+wf:hh_hs2_mOut a wf:ModelOutletPort ; rdfs:label "House sewer node 2 model outlet"@en ;
+    wf:portVariable wf:hh_hs2_Q_out, wf:hh_hs2_C_out .
+
+wf:hh_hs2_Q_a a wf:ModelVariable ; rdfs:label "Q_a of house sewer node 2"@en ;
+    wf:declaredAs wf:MIX_Q_a .
+wf:hh_hs2_Q_b a wf:ModelVariable ; rdfs:label "Q_b of house sewer node 2"@en ;
+    wf:declaredAs wf:MIX_Q_b .
+wf:hh_hs2_C_a a wf:ModelVariable ; rdfs:label "C_a of house sewer node 2"@en ;
+    wf:declaredAs wf:MIX_C_a .
+wf:hh_hs2_C_b a wf:ModelVariable ; rdfs:label "C_b of house sewer node 2"@en ;
+    wf:declaredAs wf:MIX_C_b .
+wf:hh_hs2_Q_out a wf:ModelVariable ; rdfs:label "Q_out of house sewer node 2"@en ;
+    wf:declaredAs wf:MIX_Q_out .
+wf:hh_hs2_C_out a wf:ModelVariable ; rdfs:label "C_out of house sewer node 2"@en ;
+    wf:declaredAs wf:MIX_C_out .
+
+wf:hh_hs3_model a wf:MathematicalModel ;
+    rdfs:label "House sewer node 3 model"@en ;
+    wf:conformsTo wf:FlowMixer ;
+    wf:modelOf wf:hh_hs3 ;
+    wf:modelOfProcess wf:hh_hs3_process ;
+    wf:appliesLawDirectly wf:mix_flowSum, wf:mix_flowWeightedMean ;
+    wf:hasModelPort wf:hh_hs3_mA, wf:hh_hs3_mB, wf:hh_hs3_mOut ;
+    wf:hasModelVariable wf:hh_hs3_Q_a,
+                        wf:hh_hs3_Q_b,
+                        wf:hh_hs3_C_a,
+                        wf:hh_hs3_C_b,
+                        wf:hh_hs3_Q_out,
+                        wf:hh_hs3_C_out .
+
+wf:hh_hs3_mA a wf:ModelInletPort ; rdfs:label "House sewer node 3 model first inlet"@en ;
+    wf:portVariable wf:hh_hs3_Q_a, wf:hh_hs3_C_a .
+wf:hh_hs3_mB a wf:ModelInletPort ; rdfs:label "House sewer node 3 model second inlet"@en ;
+    wf:portVariable wf:hh_hs3_Q_b, wf:hh_hs3_C_b .
+wf:hh_hs3_mOut a wf:ModelOutletPort ; rdfs:label "House sewer node 3 model outlet"@en ;
+    wf:portVariable wf:hh_hs3_Q_out, wf:hh_hs3_C_out .
+
+wf:hh_hs3_Q_a a wf:ModelVariable ; rdfs:label "Q_a of house sewer node 3"@en ;
+    wf:declaredAs wf:MIX_Q_a .
+wf:hh_hs3_Q_b a wf:ModelVariable ; rdfs:label "Q_b of house sewer node 3"@en ;
+    wf:declaredAs wf:MIX_Q_b .
+wf:hh_hs3_C_a a wf:ModelVariable ; rdfs:label "C_a of house sewer node 3"@en ;
+    wf:declaredAs wf:MIX_C_a .
+wf:hh_hs3_C_b a wf:ModelVariable ; rdfs:label "C_b of house sewer node 3"@en ;
+    wf:declaredAs wf:MIX_C_b .
+wf:hh_hs3_Q_out a wf:ModelVariable ; rdfs:label "Q_out of house sewer node 3"@en ;
+    wf:declaredAs wf:MIX_Q_out .
+wf:hh_hs3_C_out a wf:ModelVariable ; rdfs:label "C_out of house sewer node 3"@en ;
+    wf:declaredAs wf:MIX_C_out .
+
+wf:hh_sewer_model a wf:MathematicalModel ;
+    rdfs:label "House sewer connection model"@en ;
+    wf:conformsTo wf:FlowMixer ;
+    wf:modelOf wf:hh_sewer ;
+    wf:modelOfProcess wf:hh_sewer_process ;
+    wf:appliesLawDirectly wf:mix_flowSum, wf:mix_flowWeightedMean ;
+    wf:hasModelPort wf:hh_sewer_mA, wf:hh_sewer_mB, wf:hh_sewer_mOut ;
+    wf:hasModelVariable wf:hh_sewer_Q_a,
+                        wf:hh_sewer_Q_b,
+                        wf:hh_sewer_C_a,
+                        wf:hh_sewer_C_b,
+                        wf:hh_sewer_Q_out,
+                        wf:hh_sewer_C_out .
+
+wf:hh_sewer_mA a wf:ModelInletPort ; rdfs:label "House sewer connection model first inlet"@en ;
+    wf:portVariable wf:hh_sewer_Q_a, wf:hh_sewer_C_a .
+wf:hh_sewer_mB a wf:ModelInletPort ; rdfs:label "House sewer connection model second inlet"@en ;
+    wf:portVariable wf:hh_sewer_Q_b, wf:hh_sewer_C_b .
+wf:hh_sewer_mOut a wf:ModelOutletPort ; rdfs:label "House sewer connection model outlet"@en ;
+    wf:portVariable wf:hh_sewer_Q_out, wf:hh_sewer_C_out .
+
+wf:hh_sewer_Q_a a wf:ModelVariable ; rdfs:label "Q_a of house sewer connection"@en ;
+    wf:declaredAs wf:MIX_Q_a .
+wf:hh_sewer_Q_b a wf:ModelVariable ; rdfs:label "Q_b of house sewer connection"@en ;
+    wf:declaredAs wf:MIX_Q_b .
+wf:hh_sewer_C_a a wf:ModelVariable ; rdfs:label "C_a of house sewer connection"@en ;
+    wf:declaredAs wf:MIX_C_a .
+wf:hh_sewer_C_b a wf:ModelVariable ; rdfs:label "C_b of house sewer connection"@en ;
+    wf:declaredAs wf:MIX_C_b .
+wf:hh_sewer_Q_out a wf:ModelVariable ; rdfs:label "Q_out of house sewer connection"@en ;
+    wf:declaredAs wf:MIX_Q_out .
+wf:hh_sewer_C_out a wf:ModelVariable ; rdfs:label "C_out of house sewer connection"@en ;
+    wf:declaredAs wf:MIX_C_out .
 
 ## ---------------------------------------------------------------------------
 ## 3. The models
@@ -1528,6 +1803,9 @@ wf:hh_model a wf:MathematicalModel ;
                    wf:hh_gw3_model,
                    wf:hh_gw4_model,
                    wf:hh_gw5_model,
+                   wf:hh_hs1_model,
+                   wf:hh_hs2_model,
+                   wf:hh_hs3_model,
                    wf:hh_ksink_model,
                    wf:hh_mbr_model,
                    wf:hh_pg1_model,
@@ -1553,6 +1831,7 @@ wf:hh_model a wf:MathematicalModel ;
                    wf:hh_rw_refill_model,
                    wf:hh_rwin_model,
                    wf:hh_rwt_model,
+                   wf:hh_sewer_model,
                    wf:hh_showerJ_model,
                    wf:hh_shower_model,
                    wf:hh_swbwDrain_model,

@@ -1,0 +1,258 @@
+@prefix qudt: <http://qudt.org/schema/qudt/> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix unit: <http://qudt.org/vocab/unit/> .
+@prefix wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+wf:demoStudy_cost_binding a wf:IndexBinding ;
+    wf:bindsIndex wf:demoStudy_cost ;
+    wf:hasSymbolBinding [ wf:bindsSymbol wf:demoStudy_cost_V ;
+            wf:boundTo wf:demoStudy_tankVolume ],
+        [ wf:bindsSymbol wf:demoStudy_cost_c ;
+            wf:boundTo [ a qudt:QuantityValue ;
+                    rdfs:label "250 EUR/m3"@en ;
+                    wf:numericValue 250.0 ] ] .
+
+wf:demoStudy_design a wf:StudyDesign ;
+    rdfs:label "Urban demo study, neighbourhood only"@en ;
+    wf:baseConfiguration <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/config> ;
+    wf:hasCriterion wf:demoStudy_cheapest,
+        wf:demoStudy_cheapestHub,
+        wf:demoStudy_withinBudget ;
+    wf:hasDesignVariable wf:demoStudy_hubVolume,
+        wf:demoStudy_layout,
+        wf:demoStudy_lumping,
+        wf:demoStudy_ratedFlow,
+        wf:demoStudy_share,
+        wf:demoStudy_tankVolume,
+        wf:demoStudy_tanker ;
+    wf:hasReferencePoint wf:demoStudy_asBuilt ;
+    wf:hasSuperstructureElement <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/archetype>,
+        <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/explicit>,
+        wf:hh_tanker ;
+    wf:studySolver wf:fullFactorialGrid .
+
+wf:demoStudy_hubCost_binding a wf:IndexBinding ;
+    wf:bindsIndex wf:demoStudy_hubCost ;
+    wf:hasSymbolBinding [ wf:bindsSymbol wf:demoStudy_hubCost_V ;
+            wf:boundTo wf:demoStudy_hubVolume ],
+        [ wf:bindsSymbol wf:demoStudy_hubCost_c ;
+            wf:boundTo [ a qudt:QuantityValue ;
+                    rdfs:label "250 EUR/m3"@en ;
+                    wf:numericValue 250.0 ] ] .
+
+wf:demoStudy_asBuilt a wf:DesignPoint ;
+    rdfs:label "The demo neighbourhood as built"@en ;
+    wf:hasAssignment [ a wf:DesignAssignment ;
+            wf:assignedValue [ a qudt:QuantityValue ;
+                    wf:hasUnit wf:UNITLESS ;
+                    wf:numericValue 0.5 ] ;
+            wf:assignsVariable wf:demoStudy_share ],
+        [ a wf:DesignAssignment ;
+            wf:assignedValue [ a qudt:QuantityValue ;
+                    wf:hasUnit wf:M3 ;
+                    wf:numericValue 20.0 ] ;
+            wf:assignsVariable wf:demoStudy_tankVolume ],
+        [ a wf:DesignAssignment ;
+            wf:assignedOption <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/model/explicit> ;
+            wf:assignsVariable wf:demoStudy_lumping ],
+        [ a wf:DesignAssignment ;
+            wf:assignedOption wf:SwitchedOn ;
+            wf:assignsVariable wf:demoStudy_tanker ],
+        [ a wf:DesignAssignment ;
+            wf:assignedOption wf:demoStudy_noSharing ;
+            wf:assignsVariable wf:demoStudy_layout ] .
+
+wf:demoStudy_cheapest a wf:StudyCriterion ;
+    rdfs:label "Minimise the rainwater tank's cost"@en ;
+    wf:criterionIndex wf:demoStudy_cost ;
+    wf:criterionSense wf:Minimise .
+
+wf:demoStudy_cheapestHub a wf:StudyCriterion ;
+    rdfs:label "Minimise the communal rainwater tank's cost"@en ;
+    wf:criterionIndex wf:demoStudy_hubCost ;
+    wf:criterionSense wf:Minimise .
+
+wf:demoStudy_ratedFlow a wf:ContinuousDesignVariable ;
+    rdfs:label "Rated flow of the communal tank's booster pump"@en ;
+    wf:activeWhen wf:demoStudy_hub ;
+    wf:hasSpacing wf:LinearSpacing ;
+    wf:hasTarget [ a wf:ParameterTarget ;
+            wf:targetKind wf:CommunalTankRole ;
+            wf:targetScope wf:demo_nb ;
+            wf:targetSymbol wf:TANK_Q_max ] ;
+    wf:lowerBound [ a qudt:QuantityValue ;
+            wf:hasUnit unit:M3-PER-DAY ;
+            wf:numericValue 2.0 ] ;
+    wf:pointCount 2 ;
+    wf:upperBound [ a qudt:QuantityValue ;
+            wf:hasUnit unit:M3-PER-DAY ;
+            wf:numericValue 20.0 ] .
+
+wf:demoStudy_withinBudget a wf:StudyCriterion ;
+    rdfs:label "Keep the rainwater tank within budget"@en ;
+    wf:criterionIndex wf:demoStudy_cost ;
+    wf:criterionSense wf:AtMost ;
+    wf:criterionValue [ a qudt:QuantityValue ;
+            rdfs:label "8000 EUR"@en ;
+            wf:hasUnit unit:CCY_EUR ;
+            wf:numericValue 8000.0 ] .
+
+wf:demoStudy_hubCost a wf:DesignIndex ;
+    rdfs:label "Communal rainwater tank cost"@en ;
+    wf:declaresSymbol wf:demoStudy_hubCost_V,
+        wf:demoStudy_hubCost_c ;
+    wf:definedBy [ a wf:Expression ;
+            wf:hasOperator wf:Multiplication ;
+            wf:operand wf:demoStudy_hubCost_V,
+                wf:demoStudy_hubCost_c ] ;
+    wf:hasUnit unit:CCY_EUR .
+
+wf:demoStudy_hubVolume a wf:ContinuousDesignVariable ;
+    rdfs:label "Volume of the communal rainwater tank"@en ;
+    wf:activeWhen wf:demoStudy_hub ;
+    wf:hasSpacing wf:LinearSpacing ;
+    wf:hasTarget [ a wf:ParameterTarget ;
+            wf:targetKind wf:CommunalTankRole ;
+            wf:targetScope wf:demo_nb ;
+            wf:targetSymbol wf:TANK_V_max ],
+        [ a wf:ParameterTarget ;
+            wf:targetKind wf:CommunalTankRole ;
+            wf:targetRatio 1e+00 ;
+            wf:targetScope wf:demo_nb ;
+            wf:targetSymbol wf:TANK_V ],
+        [ a wf:ParameterTarget ;
+            wf:targetKind wf:CommunalTankRole ;
+            wf:targetRatio 5e-02 ;
+            wf:targetScope wf:demo_nb ;
+            wf:targetSymbol wf:TANK_V_min ],
+        [ a wf:ParameterTarget ;
+            wf:targetKind wf:CommunalTankRole ;
+            wf:targetRatio 5e-02 ;
+            wf:targetScope wf:demo_nb ;
+            wf:targetSymbol wf:TANK_V_band ],
+        [ a wf:ParameterTarget ;
+            wf:targetKind wf:CommunalTankRefillRole ;
+            wf:targetRatio 8e-02 ;
+            wf:targetScope wf:demo_nb ;
+            wf:targetSymbol wf:LSF_V_on ],
+        [ a wf:ParameterTarget ;
+            wf:targetKind wf:CommunalTankRefillRole ;
+            wf:targetRatio 6.7e-01 ;
+            wf:targetScope wf:demo_nb ;
+            wf:targetSymbol wf:LSF_V_band ] ;
+    wf:lowerBound [ a qudt:QuantityValue ;
+            wf:hasUnit wf:M3 ;
+            wf:numericValue 40.0 ] ;
+    wf:pointCount 2 ;
+    wf:upperBound [ a qudt:QuantityValue ;
+            wf:hasUnit wf:M3 ;
+            wf:numericValue 160.0 ] .
+
+wf:demoStudy_layout a wf:CategoricalDesignVariable ;
+    rdfs:label "Whether the reuse houses share a communal rainwater tank"@en ;
+    wf:hasOption wf:demoStudy_hub,
+        wf:demoStudy_noSharing ;
+    wf:hasTarget [ a wf:SwitchTarget ;
+            wf:targetScope wf:demo_nb ] .
+
+wf:demoStudy_lumping a wf:CategoricalDesignVariable ;
+    rdfs:label "How the neighbourhood is computed"@en ;
+    wf:hasOption <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/model/archetype>,
+        <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/model/explicit> ;
+    wf:hasTarget [ a wf:ModelChoiceTarget ;
+            wf:targetSubsystem wf:demo_nb ] .
+
+wf:demoStudy_share a wf:ContinuousDesignVariable ;
+    rdfs:label "Share of premises built like today's house"@en ;
+    wf:hasSpacing wf:LinearSpacing ;
+    wf:hasTarget [ a wf:MakeUpFieldTarget ;
+            wf:fieldExemplar wf:hh_premise ;
+            wf:makeUpField wf:ExemplarShare ;
+            wf:targetSubsystem wf:demo_nb ] ;
+    wf:lowerBound [ a qudt:QuantityValue ;
+            wf:hasUnit wf:UNITLESS ;
+            wf:numericValue 0.0 ] ;
+    wf:pointCount 2 ;
+    wf:upperBound [ a qudt:QuantityValue ;
+            wf:hasUnit wf:UNITLESS ;
+            wf:numericValue 1.0 ] .
+
+wf:demoStudy_tanker a wf:CategoricalDesignVariable ;
+    rdfs:label "Whether today's house keeps its delivery tanker"@en ;
+    wf:hasOption wf:SwitchedOff,
+        wf:SwitchedOn ;
+    wf:hasTarget [ a wf:SwitchTarget ;
+            wf:targetSubsystem wf:hh_tanker ] .
+
+wf:demoStudy_cost a wf:DesignIndex ;
+    rdfs:label "Rainwater tank cost"@en ;
+    wf:declaresSymbol wf:demoStudy_cost_V,
+        wf:demoStudy_cost_c ;
+    wf:definedBy [ a wf:Expression ;
+            wf:hasOperator wf:Multiplication ;
+            wf:operand wf:demoStudy_cost_V,
+                wf:demoStudy_cost_c ] ;
+    wf:hasUnit unit:CCY_EUR .
+
+wf:demoStudy_cost_V a wf:SymbolDeclaration ;
+    rdfs:label "V"@en ;
+    wf:hasUnit wf:M3 .
+
+wf:demoStudy_cost_c a wf:SymbolDeclaration ;
+    rdfs:label "c"@en .
+
+wf:demoStudy_hub a wf:SuperstructureBundle ;
+    rdfs:label "One communal rainwater tank for the reuse houses"@en ;
+    wf:bundlesElement <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/archetype>,
+        <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/explicit> .
+
+wf:demoStudy_hubCost_V a wf:SymbolDeclaration ;
+    rdfs:label "V"@en ;
+    wf:hasUnit wf:M3 .
+
+wf:demoStudy_hubCost_c a wf:SymbolDeclaration ;
+    rdfs:label "c"@en .
+
+wf:demoStudy_noSharing a wf:SuperstructureBundle ;
+    rdfs:label "No sharing: each reuse house keeps its own rainwater tank"@en ;
+    wf:bundlesExemplarElement wf:hh_rw_refill,
+        wf:hh_rwin,
+        wf:hh_rwt,
+        wf:hh_swrwRefill .
+
+wf:demoStudy_tankVolume a wf:ContinuousDesignVariable ;
+    rdfs:label "Rainwater tank volume of today's house"@en ;
+    wf:activeWhen wf:demoStudy_noSharing ;
+    wf:hasSpacing wf:LinearSpacing ;
+    wf:hasTarget [ a wf:ParameterTarget ;
+            wf:targetSubsystem wf:hh_rwt ;
+            wf:targetSymbol wf:TANK_V_max ],
+        [ a wf:ParameterTarget ;
+            wf:targetRatio 1e+00 ;
+            wf:targetSubsystem wf:hh_rwt ;
+            wf:targetSymbol wf:TANK_V ],
+        [ a wf:ParameterTarget ;
+            wf:targetRatio 5e-02 ;
+            wf:targetSubsystem wf:hh_rwt ;
+            wf:targetSymbol wf:TANK_V_min ],
+        [ a wf:ParameterTarget ;
+            wf:targetRatio 5e-02 ;
+            wf:targetSubsystem wf:hh_rwt ;
+            wf:targetSymbol wf:TANK_V_band ],
+        [ a wf:ParameterTarget ;
+            wf:targetRatio 6e-02 ;
+            wf:targetSubsystem wf:hh_swrwRefill ;
+            wf:targetSymbol wf:LSF_V_on ],
+        [ a wf:ParameterTarget ;
+            wf:targetRatio 1e-01 ;
+            wf:targetSubsystem wf:hh_swrwRefill ;
+            wf:targetSymbol wf:LSF_V_band ] ;
+    wf:lowerBound [ a qudt:QuantityValue ;
+            wf:hasUnit wf:M3 ;
+            wf:numericValue 5.0 ] ;
+    wf:pointCount 2 ;
+    wf:upperBound [ a qudt:QuantityValue ;
+            wf:hasUnit wf:M3 ;
+            wf:numericValue 40.0 ] .
+

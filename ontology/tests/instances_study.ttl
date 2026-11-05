@@ -339,7 +339,18 @@ wf:urbanDemo_design a wf:StudyDesign ;
                     wf:urbanDemo_minimiseMains, wf:urbanDemo_minimiseSpills,
                     wf:urbanDemo_reportSelfReliance, wf:urbanDemo_withinBudget ;
     wf:studySolver wf:urbanDemo_strategy ;
-    wf:studySolverParameterSet wf:urbanDemo_strategySettings .
+    wf:studySolverParameterSet wf:urbanDemo_strategySettings ;
+    wf:hasReferencePoint wf:urbanDemo_asBuilt .
+
+## The plant as it stands today: half the premises like today's house, each
+## with its 20 m3 tank.
+wf:urbanDemo_asBuilt a wf:DesignPoint ;
+    rdfs:label "Urban network demo, as built"@en ;
+    wf:hasAssignment
+        [ a wf:DesignAssignment ; wf:assignsVariable wf:urbanDemo_share ;
+          wf:assignedValue [ a qudt:QuantityValue ; wf:numericValue 0.5 ; wf:hasUnit wf:UNITLESS ] ],
+        [ a wf:DesignAssignment ; wf:assignsVariable wf:urbanDemo_tankVolume ;
+          wf:assignedValue [ a qudt:QuantityValue ; wf:numericValue 20.0 ; wf:hasUnit wf:M3 ] ] .
 
 wf:urbanDemo_share a wf:ContinuousDesignVariable ;
     rdfs:label "Share of premises built like today's house"@en ;

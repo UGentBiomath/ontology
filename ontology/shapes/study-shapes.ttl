@@ -536,6 +536,34 @@ wf:PushOutletCarrierShape
         """ ;
     ] .
 
+wf:ReferencePointShape
+    a sh:NodeShape ;
+    sh:targetClass wf:StudyDesign ;
+    rdfs:label "Reference point shape"@en ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "In study design {$this}, the reference point assigns {?variable}, which is not one of the design's variables." ;
+        sh:prefixes <https://ugentbiomath.github.io/WaterFRAME/ontology/shapes/study-shapes.ttl> ;
+        sh:select """
+            SELECT $this ?variable WHERE {
+              $this wf:hasReferencePoint/wf:hasAssignment/wf:assignsVariable ?variable .
+              FILTER NOT EXISTS { $this wf:hasDesignVariable ?variable }
+            }
+        """ ;
+    ] ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "In study design {$this}, the reference point assigns {?variable} more than once." ;
+        sh:prefixes <https://ugentbiomath.github.io/WaterFRAME/ontology/shapes/study-shapes.ttl> ;
+        sh:select """
+            SELECT $this ?variable WHERE {
+              $this wf:hasReferencePoint/wf:hasAssignment ?a, ?b .
+              ?a wf:assignsVariable ?variable . ?b wf:assignsVariable ?variable .
+              FILTER (?a != ?b)
+            }
+        """ ;
+    ] .
+
 ## ---------------------------------------------------------------------------
 ## 8. What a study records of the points it asked
 ##

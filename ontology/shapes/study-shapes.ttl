@@ -31,13 +31,50 @@ wf:BoundCriterionValueShape
     rdfs:comment "A criterion asking that an index stay under or over something must say what."@en ;
     sh:sparql [
         a sh:SPARQLConstraint ;
-        sh:message "Study criterion {$this} is a bound but states no value to bound at." ;
+        sh:message "Study criterion {$this} is a bound but states neither a value nor a reference point to bound at." ;
         sh:prefixes <https://ugentbiomath.github.io/WaterFRAME/ontology/shapes/study-shapes.ttl> ;
         sh:select """
             SELECT $this WHERE {
               $this wf:criterionSense ?sense .
               FILTER (?sense IN (wf:AtMost, wf:AtLeast))
               FILTER NOT EXISTS { $this wf:criterionValue ?v }
+              FILTER NOT EXISTS { $this wf:criterionReference ?r }
+            }
+        """ ;
+    ] .
+
+wf:BoundCriterionOneBoundShape
+    a sh:NodeShape ;
+    sh:targetClass wf:StudyCriterion ;
+    rdfs:label "Bound criterion one bound shape"@en ;
+    rdfs:comment "A bound is set at a value or at a reference point's, never at both."@en ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "Study criterion {$this} states both a value and a reference point to bound at." ;
+        sh:prefixes <https://ugentbiomath.github.io/WaterFRAME/ontology/shapes/study-shapes.ttl> ;
+        sh:select """
+            SELECT $this WHERE {
+              $this wf:criterionValue ?v ;
+                    wf:criterionReference ?r ;
+                    wf:criterionSense ?sense .
+              FILTER (?sense IN (wf:AtMost, wf:AtLeast))
+            }
+        """ ;
+    ] .
+
+wf:CriterionReferenceShape
+    a sh:NodeShape ;
+    sh:targetClass wf:StudyCriterion ;
+    rdfs:label "Criterion reference shape"@en ;
+    rdfs:comment "A criterion is measured against its own design's reference point, and nobody else's."@en ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "Study criterion {$this} names {?point} as its reference, which is not the reference point of a design that has it." ;
+        sh:prefixes <https://ugentbiomath.github.io/WaterFRAME/ontology/shapes/study-shapes.ttl> ;
+        sh:select """
+            SELECT $this ?point WHERE {
+              $this wf:criterionReference ?point .
+              FILTER NOT EXISTS { ?design wf:hasCriterion $this ; wf:hasReferencePoint ?point }
             }
         """ ;
     ] .
@@ -49,12 +86,13 @@ wf:RankingCriterionValueShape
     rdfs:comment "A value on a criterion that ranks rather than bounds is a bound nothing enforces."@en ;
     sh:sparql [
         a sh:SPARQLConstraint ;
-        sh:message "Study criterion {$this} ranks by its index yet carries the value {?value}, which nothing reads." ;
+        sh:message "Study criterion {$this} ranks by its index yet carries the bound {?value}, which nothing reads." ;
         sh:prefixes <https://ugentbiomath.github.io/WaterFRAME/ontology/shapes/study-shapes.ttl> ;
         sh:select """
             SELECT $this ?value WHERE {
               $this wf:criterionSense ?sense ;
-                    wf:criterionValue ?value .
+                    ?bound ?value .
+              FILTER (?bound IN (wf:criterionValue, wf:criterionReference))
               FILTER (?sense IN (wf:Minimise, wf:Maximise, wf:Report))
             }
         """ ;

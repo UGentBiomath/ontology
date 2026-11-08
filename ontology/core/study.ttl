@@ -593,7 +593,23 @@ wf:criterionValue
     rdfs:range qudt:QuantityValue ;
     rdfs:label "criterion value"@en ;
     obo:IAO_0000115 "Criterion value relates a study criterion to the value its bound is set at."@en ;
-    rdfs:comment "Carried by the two bounding senses and by neither of the ranking ones, which shapes/study-shapes.ttl enforces in both directions."@en .
+    rdfs:comment "Carried by the two bounding senses and by neither of the ranking ones, which shapes/study-shapes.ttl enforces in both directions. A bound set by the reference point carries criterion reference instead, and the session writes the value it resolves to on a criterion of the study (resolved criterion)."@en .
+
+wf:criterionReference
+    a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:domain wf:StudyCriterion ;
+    rdfs:range wf:DesignPoint ;
+    rdfs:label "criterion reference"@en ;
+    obo:IAO_0000115 "Criterion reference relates a study criterion to the design point whose index value its bound is set at."@en ;
+    rdfs:comment "The design point is the reference point of the design the criterion belongs to, without margin. Stands where criterion value would, never beside it (shapes/study-shapes.ttl)."@en .
+
+wf:resolvedCriterion
+    a owl:ObjectProperty ;
+    rdfs:domain wf:Study ;
+    rdfs:range wf:StudyCriterion ;
+    rdfs:label "resolved criterion"@en ;
+    obo:IAO_0000115 "Resolved criterion relates a study to a criterion it wrote down with the bound a reference run set."@en ;
+    rdfs:comment "Derived from the design's criterion and from the reference run, and states the bound as criterion value; the violations of the study's points are measured against it."@en .
 
 wf:criterionSource
     a owl:ObjectProperty, owl:FunctionalProperty ;

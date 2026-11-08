@@ -1,0 +1,46 @@
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix qudt: <http://qudt.org/schema/qudt/> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#> .
+
+# Test ABox for a bound set by the reference point: a design holding spills at
+# most to the as-built point's, and the record of a study of it, which writes
+# the bound down as the value the reference run measured.
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology/tests/instances_reference_bound.ttl>
+    a owl:Ontology ;
+    rdfs:comment "Test instances for bounds set by a reference run."@en .
+
+wf:refBound_design a wf:StudyDesign ;
+    rdfs:label "Spills held to the as-built point's"@en ;
+    wf:hasReferencePoint wf:refBound_asBuilt ;
+    wf:hasCriterion wf:refBound_spillsAtMost .
+
+wf:refBound_asBuilt a wf:DesignPoint ;
+    rdfs:label "As built"@en .
+
+wf:refBound_spillsAtMost a wf:StudyCriterion ;
+    rdfs:label "Spill events at most the as-built point's"@en ;
+    wf:criterionIndex wf:OverflowEventCount ;
+    wf:criterionSense wf:AtMost ;
+    wf:criterionReference wf:refBound_asBuilt .
+
+wf:refBound_study a wf:Study ;
+    wf:hasStudyDesign wf:refBound_design ;
+    wf:askedPoint wf:refBound_asBuilt ;
+    wf:resolvedCriterion wf:refBound_study_spillsAtMost .
+
+wf:refBound_asBuilt_run a wf:SimulationRun ;
+    rdfs:label "As-built run"@en ;
+    wf:hasDesignPoint wf:refBound_asBuilt .
+
+wf:refBound_study_spillsAtMost a wf:StudyCriterion ;
+    rdfs:label "Resolved: spill events at most 7"@en ;
+    wf:criterionIndex wf:OverflowEventCount ;
+    wf:criterionSense wf:AtMost ;
+    wf:criterionValue wf:refBound_study_spillsAtMost_value ;
+    prov:wasDerivedFrom wf:refBound_asBuilt_run, wf:refBound_spillsAtMost .
+
+wf:refBound_study_spillsAtMost_value a qudt:QuantityValue ;
+    wf:numericValue 7.0 ; wf:hasUnit wf:UNITLESS .

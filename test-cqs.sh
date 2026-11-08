@@ -74,6 +74,7 @@ trap 'rm -rf "$TMP"' EXIT
              "$R/ontology/tests/instances_time.ttl" \
              "$R/ontology/tests/instances_simulation.ttl" \
              "$R/ontology/tests/instances_study.ttl" \
+             "$R/ontology/tests/instances_reference_bound.ttl" \
              "$R/ontology/tests/instances_evaluation.ttl" \
              "$R/ontology/tests/instances_treatment.ttl" \
              "$R/ontology/tests/instances_units.ttl" \

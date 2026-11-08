@@ -41,7 +41,7 @@ reason_labels=()
 reason_run index "$O/index.ttl" & reason_pids+=($!) ; reason_labels+=("WaterFRAME is consistent and all classes are satisfiable.")
 # The generated examples go through the same door: a writer that emits a double
 # where wf:numericValue says decimal passes the profile check and fails here.
-for c in "$O"/examples/candidate-*.ttl "$O/examples/river-segment.ttl" \
+for c in "$O"/examples/candidate-*.ttl "$O/examples/river-segment.ttl" "$O"/library/*.ttl \
          "$O/examples/bsm1-initial-state.ttl" "$O/examples/urban-demo-world.ttl"; do
   label="$(basename "$c" .ttl)"
   reason_run "$label" "$c" & reason_pids+=($!) ; reason_labels+=("${c#"$O"/} is consistent on its own.")
@@ -80,7 +80,7 @@ for f in "$O/index.ttl" "$O/bridges/sewernet.ttl" \
          "$O/examples/rationing.ttl" "$O/examples/level-switch.ttl" \
          "$O/examples/household.ttl" "$O/examples/conventional-premise.ttl" \
          "$O/examples/bsm1-inlet-fractionation.ttl" \
-         "$O/examples/candidate-a.ttl" "$O/examples/candidate-b.ttl"; do
+         "$O/examples/candidate-a.ttl" "$O/examples/candidate-b.ttl" "$O"/library/*.ttl; do
   # ROBOT exits non-zero on a violation, so the `|| true` keeps `set -e` from
   # killing the run before the report is read. Failure is matched on "NOT in
   # profile" — the success string contains "in profile" as a substring.

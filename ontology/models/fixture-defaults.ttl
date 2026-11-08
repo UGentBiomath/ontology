@@ -92,15 +92,21 @@ wf:gw_tss a qudt:QuantityValue ;
 ## ---------------------------------------------------------------------------
 ## Toilet blackwater
 ##
-## Nitrogen and phosphorus from one characterisation campaign. Its nitrogen is
-## five to eight times the figure Western treatment studies quote and its
-## phosphorus is lower, a disagreement that plausibly tracks how much flush water
-## dilutes the excreta. The competing numbers are not here because they were
-## found only as a search-engine compilation with no paper behind them; when one
-## is found, the two sets will need a stated condition to be chosen between.
+## European excreta loads per person and day, the sum of urine (Table 2) and
+## faeces (Table 3) as Table 4's last column prints it: COD 70, BOD5 25, total
+## nitrogen 11.9, total phosphorus 1.5 g/(p·d). Suspended solids are the faeces'
+## 38 g/(p·d); urine's printed 57 reads as total solids and is left out.
 ##
-## The oxygen demands are bounded at one standard deviation either side of the
-## mean: the campaign reports a spread and no extremes.
+## The source gives no concentrations, "since they are highly dependent on the
+## volume of flush water". These are the loads over 30 L of flush water per
+## person and day (five 6 L flushes), so they hold at that flush volume only.
+## The ontology has no per-person flow kind to state that as wf:holdsUnder yet.
+##
+## Bounds are the sum of the two tables' min-max ranges over the same 30 L.
+## Table 4's directly measured excreta medians differ (COD 50, BOD5 32, TSS 51);
+## the sum is kept because its data quality is better. Whether faeces COD counts
+## toilet paper is not said. Replaces a Jakarta campaign (TN 673.5, COD 508.6
+## g/m3) whose COD:N of 0.75 starved the plant of carbon (wayfinder ticket 70).
 ## ---------------------------------------------------------------------------
 
 wf:Toilet rdfs:subClassOf
@@ -109,34 +115,41 @@ wf:Toilet rdfs:subClassOf
 
 wf:blackwater_defaults a wf:FamilyDefaultSet ;
     rdfs:label "Toilet blackwater"@en ;
-    dc:source "Preliminary Analysis of Blackwater and Greywater Characteristics in the Jakarta Greater Region Area, ResearchGate publication 337434640." ;
+    dc:source "Meinzinger, F., Oldenburg, M. (2009), Characteristics of source-separated household wastewater flows: a statistical assessment, Water Science & Technology 59(9), 1785-1791, Tables 2-4 (pp. 1788-1789), doi:10.2166/wst.2009.185." ;
     wf:parameterSetFor wf:FixedCompositionSource, wf:PerCapitaSource ;
-    wf:hasParameterValue wf:bw_tn, wf:bw_tp, wf:bw_cod, wf:bw_bod5 .
+    wf:hasParameterValue wf:bw_tn, wf:bw_tp, wf:bw_cod, wf:bw_bod5, wf:bw_tss .
 
 wf:bw_tn a qudt:QuantityValue ;
-    rdfs:label "C_out(total nitrogen) = 673.5 g/m3"@en ;
+    rdfs:label "C_out(total nitrogen) = 396.7 g/m3"@en ;
     wf:forSymbol wf:SRC_C_out ;
     wf:forConservative wf:TotalNitrogen ;
-    wf:numericValue 673.5 ; wf:hasUnit unit:GM-PER-M3 ;
-    wf:plausibleLow 511.0 ; wf:plausibleHigh 836.0 .
+    wf:numericValue 396.7 ; wf:hasUnit unit:GM-PER-M3 ;
+    wf:plausibleLow 128.3 ; wf:plausibleHigh 673.3 .
 
 wf:bw_tp a qudt:QuantityValue ;
-    rdfs:label "C_out(total phosphorus) = 18.95 g/m3"@en ;
+    rdfs:label "C_out(total phosphorus) = 50.0 g/m3"@en ;
     wf:forSymbol wf:SRC_C_out ;
     wf:forConservative wf:TotalPhosphorus ;
-    wf:numericValue 18.95 ; wf:hasUnit unit:GM-PER-M3 ;
-    wf:plausibleLow 16.6 ; wf:plausibleHigh 21.3 .
+    wf:numericValue 50.0 ; wf:hasUnit unit:GM-PER-M3 ;
+    wf:plausibleLow 23.3 ; wf:plausibleHigh 140.0 .
 
 wf:bw_cod a qudt:QuantityValue ;
-    rdfs:label "C_out(organic COD) = 508.6 g/m3"@en ;
+    rdfs:label "C_out(organic COD) = 2333 g/m3"@en ;
     wf:forSymbol wf:SRC_C_out ;
     wf:forConservative wf:OrganicCOD ;
-    wf:numericValue 508.6 ; wf:hasUnit unit:GM-PER-M3 ;
-    wf:plausibleLow 368.5 ; wf:plausibleHigh 649.6 .
+    wf:numericValue 2333.3 ; wf:hasUnit unit:GM-PER-M3 ;
+    wf:plausibleLow 1400.0 ; wf:plausibleHigh 2900.0 .
 
 wf:bw_bod5 a qudt:QuantityValue ;
-    rdfs:label "C_out(five-day biochemical oxygen demand) = 206.3 g/m3"@en ;
+    rdfs:label "C_out(five-day biochemical oxygen demand) = 833 g/m3"@en ;
     wf:forSymbol wf:SRC_C_out ;
     wf:forConservative wf:BOD5 ;
-    wf:numericValue 206.3 ; wf:hasUnit unit:GM-PER-M3 ;
-    wf:plausibleLow 117.4 ; wf:plausibleHigh 295.2 .
+    wf:numericValue 833.3 ; wf:hasUnit unit:GM-PER-M3 ;
+    wf:plausibleLow 700.0 ; wf:plausibleHigh 1000.0 .
+
+wf:bw_tss a qudt:QuantityValue ;
+    rdfs:label "C_out(total suspended solids) = 1267 g/m3"@en ;
+    wf:forSymbol wf:SRC_C_out ;
+    wf:forConservative wf:TSS ;
+    wf:numericValue 1266.7 ; wf:hasUnit unit:GM-PER-M3 ;
+    wf:plausibleLow 700.0 ; wf:plausibleHigh 2000.0 .

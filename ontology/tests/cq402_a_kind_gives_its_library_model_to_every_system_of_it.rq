@@ -1,0 +1,17 @@
+# cq: "Which library models may each reach take, and is every one of them the one its kind states?"
+# expect: rows == 2
+PREFIX wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+PREFIX owl:  <http://www.w3.org/2002/07/owl#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+# The library is stated on the kind, Kind ⊑ wf:hasDefaultModel hasValue entry,
+# and nothing is stated on either reach. The reasoner gives each reach the entry
+# (the subkind's reach by inheritance), and as a library model too, the default
+# being one. The pipeline reads the same answer off the class-side statement
+# without a reasoner (waterframe/choice.py): the second half of the pattern is
+# that reading, so a row here is an inference the pipeline's query agrees with.
+SELECT DISTINCT ?reach ?entry WHERE {
+  VALUES ?reach { wf:lib_reach wf:lib_mountainReach }
+  ?reach wf:hasLibraryModel ?entry ; wf:hasDefaultModel ?entry .
+  ?reach a ?kind .
+  ?kind rdfs:subClassOf [ owl:onProperty wf:hasDefaultModel ; owl:hasValue ?entry ] .
+}

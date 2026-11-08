@@ -64,6 +64,7 @@ trap 'rm -rf "$TMP"' EXIT
              "$R/ontology/models/overflow-chamber.ttl" \
              "$R/ontology/models/rwqm1.ttl" \
              "$R/ontology/models/asm1-to-rwqm1.ttl" \
+             "$R/ontology/library/river-segment.ttl" \
   --data     "$R/ontology/tests/instances.ttl" \
              "$R/ontology/tests/instances_process.ttl" \
              "$R/ontology/tests/instances_observation.ttl" \
@@ -86,6 +87,7 @@ trap 'rm -rf "$TMP"' EXIT
              "$R/ontology/tests/instances_premise.ttl" \
              "$R/ontology/tests/instances_place.ttl" \
              "$R/ontology/tests/instances_stock.ttl" \
+             "$R/ontology/tests/instances_library.ttl" \
              "$R/ontology/examples/minimal-plant.ttl" \
              "$R/ontology/examples/tank.ttl" \
              "$R/ontology/examples/priority.ttl" \

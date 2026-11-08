@@ -449,9 +449,10 @@ wf:isOutletPortOf a owl:ObjectProperty ;
     rdfs:label "is outlet port of"@en .
 
 wf:accepts a owl:ObjectProperty ;
-    rdfs:domain wf:Port ; rdfs:range wf:StreamKind ;
+    rdfs:domain [ a owl:Class ; owl:unionOf ( wf:Port wf:ModelPort ) ] ;
+    rdfs:range wf:StreamKind ;
     rdfs:label "accepts"@en ;
-    rdfs:comment "Relates a port to a stream kind it may carry. A digester inlet accepts sludge and not backwash water; a SHACL shape uses this to catch a wiring that would feed it the wrong medium."@en .
+    rdfs:comment "Relates a port to a stream kind it may carry. A digester inlet accepts sludge and not backwash water; a SHACL shape uses this to catch a wiring that would feed it the wrong medium. A library entry's model port states it too: the entry fits a unit whose streams at that port carry a medium it accepts (core/simulation.ttl, the model library)."@en .
 
 ## ─────────────────────────────────────────────────────────────────────────
 ## Streams — what actually flows between two units. First-class, because a
@@ -489,6 +490,8 @@ wf:Backwash     a wf:StreamKind ; rdfs:label "Backwash"@en ;
     obo:IAO_0000115 "Backwash is the stream kind of the reverse-flow water used to clean a filter bed, and of the spent water it returns."@en .
 wf:Air          a wf:StreamKind ; rdfs:label "Air"@en ;
     obo:IAO_0000115 "Air is the stream kind of the gas supplied to an aerated unit or drawn through a stripping tower."@en .
+wf:RiverWater   a wf:StreamKind ; rdfs:label "River water"@en ;
+    obo:IAO_0000115 "River water is the stream kind of the water a river carries from one stretch of it to the next."@en .
 wf:MixedLiquor  a wf:StreamKind ; rdfs:label "Mixed liquor"@en ;
     obo:IAO_0000115 "Mixed liquor is the stream kind of the suspension of water and microbial floc circulating inside a biological treatment train, before its solids have been separated."@en ;
     rdfs:comment "Distinct from sludge, which is drawn from a separation unit and concentrated. The internal streams of an activated sludge train and its nitrate recycle carry this."@en .
@@ -522,7 +525,7 @@ wf:CombinedWastewater a wf:StreamKind ; rdfs:label "Combined wastewater"@en ;
 [] a owl:AllDifferent ; owl:distinctMembers
    ( wf:Influent wf:Effluent wf:Sludge wf:Biogas wf:ChemicalDose wf:Backwash wf:Air
      wf:MixedLiquor wf:PotableWater wf:ReclaimedWater wf:Greywater wf:Blackwater
-     wf:Rainwater wf:CombinedWastewater ) .
+     wf:Rainwater wf:CombinedWastewater wf:RiverWater ) .
 
 wf:hasMedium a owl:ObjectProperty, owl:FunctionalProperty ;
     rdfs:domain wf:Stream ; rdfs:range wf:StreamKind ;

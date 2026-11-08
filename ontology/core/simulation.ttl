@@ -100,8 +100,9 @@ wf:configuredModel
 ## run may state, without touching the tree. A choice names a subsystem or a
 ## kind and the model picked. The build looks a subsystem up in this order, and
 ## the first answer wins: the run's choice for that subsystem, the run's choice
-## for a kind it is of, then the model the tree itself reaches there (the pin).
-## A choice naming a model that is not one of the subsystem's is a build error.
+## for a kind it is of, then the model the tree itself reaches there (the pin),
+## then the model library (below). A choice naming a model that is neither one
+## of the subsystem's nor a library model it may take is a build error.
 ## The physical flowsheet never changes; the compiled model graph does.
 
 wf:ModelChoice
@@ -109,7 +110,7 @@ wf:ModelChoice
     rdfs:subClassOf obo:IAO_0000030 ;                      # information content entity
     rdfs:label "Model choice"@en ;
     obo:IAO_0000115 "A model choice is an information content entity that states which model computes a subsystem, or every subsystem of a kind."@en ;
-    rdfs:comment "Stated by a run configuration today. A choice a candidate's design point made points back to its assignment by prov:wasDerivedFrom."@en .
+    rdfs:comment "Stated by a run configuration, or by a composite model for its parts (wf:hasPartChoice); written back, resolved, on the configuration (wf:resolvesModelChoice). A choice a candidate's design point made points back to its assignment by prov:wasDerivedFrom."@en .
 
 wf:statesModelChoice
     a owl:ObjectProperty ;
@@ -138,6 +139,85 @@ wf:chosenModel
     rdfs:range wf:MathematicalModel ;
     rdfs:label "chosen model"@en ;
     obo:IAO_0000115 "Chosen model relates a model choice to the model it picks."@en .
+
+## The model library. An entry is a model authored once and attached to no
+## subsystem; a kind of subsystem states which entries it may take, on the
+## class: Kind ⊑ wf:hasLibraryModel hasValue entry (no punning, and a subkind
+## inherits). Its default is stated the same way with wf:hasDefaultModel. A
+## chosen entry is copied under the subsystem (waterframe.expand), plugs matched
+## by direction and accepted medium (wf:accepts on its model ports), geometry
+## read off the subsystem through a template parameter's wf:fromNodeProperty.
+## The run's lookup, most specific first: the run's choice for the subsystem,
+## the run's choice for a kind it is of, the model attached to it (the pin), the
+## choice a composite model containing it states for its kind (wf:hasPartChoice),
+## the kind's default, the one entry that fits. Each resolved choice is written
+## on the configuration with the level that answered (wf:resolvesModelChoice).
+
+wf:hasLibraryModel
+    a owl:ObjectProperty ;
+    rdfs:domain wf:System ;
+    rdfs:range wf:MathematicalModel ;
+    rdfs:label "has library model"@en ;
+    obo:IAO_0000115 "Has library model relates a system to a library model it may take as its model."@en ;
+    rdfs:comment "Stated on a kind as a hasValue restriction, so every system of the kind (and of any subkind) has it by inference."@en .
+
+wf:hasDefaultModel
+    a owl:ObjectProperty ;
+    rdfs:subPropertyOf wf:hasLibraryModel ;
+    rdfs:label "has default model"@en ;
+    obo:IAO_0000115 "Has default model relates a system to the library model it takes when nothing more specific chooses one."@en ;
+    rdfs:comment "Two defaults reaching one system is a build error: nothing ranks them."@en .
+
+wf:hasPartChoice
+    a owl:ObjectProperty ;
+    rdfs:domain wf:MathematicalModel ;
+    rdfs:range wf:ModelChoice ;
+    rdfs:label "has part choice"@en ;
+    obo:IAO_0000115 "Has part choice relates a composite model to a model choice it states for every part of its system of the choice's kind."@en ;
+    rdfs:comment "A composite entry: which entry each kind of part inside the system takes. It carries no wiring; the system's own streams wire the parts."@en .
+
+wf:fromNodeProperty
+    a owl:AnnotationProperty ;
+    rdfs:label "from node property"@en ;
+    obo:IAO_0000115 "From node property relates a library entry's template parameter to the property whose quality, on the system the entry is chosen for, gives the parameter's value."@en ;
+    rdfs:comment "An annotation, because its value is a property: as an object property it would pun the property as an individual. Read by the pipeline, not the reasoner. A system lacking the property is a build error naming the system, the entry and the property."@en .
+
+wf:resolvesModelChoice
+    a owl:ObjectProperty ;
+    rdfs:domain wf:RunConfiguration ;
+    rdfs:range wf:ModelChoice ;
+    rdfs:label "resolves model choice"@en ;
+    obo:IAO_0000115 "Resolves model choice relates a run configuration to a model choice its lookup resolved: the model one subsystem is computed by, defaults included."@en .
+
+wf:choiceLevel
+    a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:domain wf:ModelChoice ;
+    rdfs:range wf:ChoiceLevel ;
+    rdfs:label "choice level"@en ;
+    obo:IAO_0000115 "Choice level relates a resolved model choice to the level of the lookup that answered it."@en .
+
+wf:ChoiceLevel
+    a owl:Class ;
+    rdfs:subClassOf obo:IAO_0000030 ;                      # information content entity
+    rdfs:label "Choice level"@en ;
+    obo:IAO_0000115 "A choice level is an information content entity naming one level of the model lookup: where the answer for a subsystem was stated."@en .
+
+wf:RunSubsystemLevel a wf:ChoiceLevel ; rdfs:label "Run, by subsystem"@en ;
+    obo:IAO_0000115 "Run by subsystem is the choice level of a model the run configuration chose for that subsystem."@en .
+wf:RunKindLevel a wf:ChoiceLevel ; rdfs:label "Run, by kind"@en ;
+    obo:IAO_0000115 "Run by kind is the choice level of a model the run configuration chose for a kind the subsystem is of."@en .
+wf:PinLevel a wf:ChoiceLevel ; rdfs:label "Pin"@en ;
+    obo:IAO_0000115 "Pin is the choice level of the model attached to the subsystem itself."@en .
+wf:CompositeLevel a wf:ChoiceLevel ; rdfs:label "Composite entry"@en ;
+    obo:IAO_0000115 "Composite entry is the choice level of a model a composite model of a system containing the subsystem chose for its kind."@en .
+wf:LibraryDefaultLevel a wf:ChoiceLevel ; rdfs:label "Library default"@en ;
+    obo:IAO_0000115 "Library default is the choice level of the default model of a kind the subsystem is of."@en .
+wf:OnlyEntryLevel a wf:ChoiceLevel ; rdfs:label "Only fitting entry"@en ;
+    obo:IAO_0000115 "Only fitting entry is the choice level of the one library model the subsystem may take and fits, where no default is stated."@en .
+
+[] a owl:AllDifferent ; owl:distinctMembers
+   ( wf:RunSubsystemLevel wf:RunKindLevel wf:PinLevel wf:CompositeLevel
+     wf:LibraryDefaultLevel wf:OnlyEntryLevel ) .
 
 wf:configuredParameterSet
     a owl:ObjectProperty ;

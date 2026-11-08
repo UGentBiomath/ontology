@@ -3,12 +3,15 @@
 PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
 # The failure the pipeline would otherwise hit after an expensive integration:
 # an index whose integrand reads a symbol no binding supplies. Composite indices
-# declare no symbols of their own and are reached through their terms.
+# declare no symbols of their own and are reached through their terms. A
+# binding stated in a submodel of the configured model counts, as the pipeline
+# reads it.
 ASK {
   ?config wf:reportsIndex ?index ; wf:configuredModel ?model .
   ?index wf:declaresSymbol ?symbol .
   FILTER NOT EXISTS {
-    ?binding wf:bindsIndex ?index ; wf:bindsInModel ?model ;
+    ?model wf:hasSubmodel* ?bound .
+    ?binding wf:bindsIndex ?index ; wf:bindsInModel ?bound ;
              wf:hasSymbolBinding/wf:bindsSymbol ?symbol .
   }
 }

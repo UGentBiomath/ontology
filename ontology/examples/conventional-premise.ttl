@@ -1863,3 +1863,77 @@ wf:cv_config a wf:RunConfiguration ;
     wf:relativeTolerance 1e-6 ;
     wf:absoluteTolerance 1e-8 .
 
+## ---------------------------------------------------------------------------
+## Water accounts. Use is each fixture's demand; outside water is the delivery
+## tanker's and the mains', or the rainwater tank's mains refill.
+## ---------------------------------------------------------------------------
+
+wf:cv_use_shower a wf:IndexBinding ;
+    rdfs:label "Water use of the bath and shower"@en ;
+    wf:bindsIndex wf:WaterUse ;
+    wf:bindsInModel wf:cv_shower_model ;
+    wf:hasSymbolBinding [ wf:bindsSymbol wf:pi_Q ; wf:boundTo wf:cv_shower_Q_demand ] .
+
+wf:cv_use_bsink a wf:IndexBinding ;
+    rdfs:label "Water use of the bathroom sink"@en ;
+    wf:bindsIndex wf:WaterUse ;
+    wf:bindsInModel wf:cv_bsink_model ;
+    wf:hasSymbolBinding [ wf:bindsSymbol wf:pi_Q ; wf:boundTo wf:cv_bsink_Q_demand ] .
+
+wf:cv_use_washer a wf:IndexBinding ;
+    rdfs:label "Water use of the washing machine"@en ;
+    wf:bindsIndex wf:WaterUse ;
+    wf:bindsInModel wf:cv_washer_model ;
+    wf:hasSymbolBinding [ wf:bindsSymbol wf:pi_Q ; wf:boundTo wf:cv_washer_Q_demand ] .
+
+wf:cv_use_dish a wf:IndexBinding ;
+    rdfs:label "Water use of the dishwasher"@en ;
+    wf:bindsIndex wf:WaterUse ;
+    wf:bindsInModel wf:cv_dish_model ;
+    wf:hasSymbolBinding [ wf:bindsSymbol wf:pi_Q ; wf:boundTo wf:cv_dish_Q_demand ] .
+
+wf:cv_use_ksink a wf:IndexBinding ;
+    rdfs:label "Water use of the kitchen sink"@en ;
+    wf:bindsIndex wf:WaterUse ;
+    wf:bindsInModel wf:cv_ksink_model ;
+    wf:hasSymbolBinding [ wf:bindsSymbol wf:pi_Q ; wf:boundTo wf:cv_ksink_Q_demand ] .
+
+wf:cv_use_toilet a wf:IndexBinding ;
+    rdfs:label "Water use of the toilet"@en ;
+    wf:bindsIndex wf:WaterUse ;
+    wf:bindsInModel wf:cv_toilet_model ;
+    wf:hasSymbolBinding [ wf:bindsSymbol wf:pi_Q ; wf:boundTo wf:cv_toilet_Q_demand ] .
+
+wf:cv_use_clean a wf:IndexBinding ;
+    rdfs:label "Water use of the utility sink"@en ;
+    wf:bindsIndex wf:WaterUse ;
+    wf:bindsInModel wf:cv_clean_model ;
+    wf:hasSymbolBinding [ wf:bindsSymbol wf:pi_Q ; wf:boundTo wf:cv_clean_Q_demand ] .
+
+wf:cv_use_garden a wf:IndexBinding ;
+    rdfs:label "Water use of the garden tap"@en ;
+    wf:bindsIndex wf:WaterUse ;
+    wf:bindsInModel wf:cv_garden_model ;
+    wf:hasSymbolBinding [ wf:bindsSymbol wf:pi_Q ; wf:boundTo wf:cv_garden_Q_demand ] .
+
+wf:cv_outside_mains a wf:IndexBinding ;
+    rdfs:label "Outside water from the mains"@en ;
+    wf:bindsIndex wf:OutsideWater ;
+    wf:bindsInModel wf:cv_mains_model ;
+    wf:hasSymbolBinding [ wf:bindsSymbol wf:pi_Q ; wf:boundTo wf:cv_mains_Q_out ] .
+
+wf:cv_outsideVolume_mains a wf:IndexBinding ;
+    rdfs:label "Outside water volume from the mains"@en ;
+    wf:bindsIndex wf:OutsideWaterVolume ;
+    wf:bindsInModel wf:cv_mains_model ;
+    wf:hasSymbolBinding [ wf:bindsSymbol wf:pi_Q ; wf:boundTo wf:cv_mains_Q_out ] .
+
+wf:cv_config wf:reportsIndex wf:WaterUse, wf:OutsideWater, wf:OwnSupply, wf:SelfReliance, wf:OutsideWaterVolume ;
+    wf:hasEvaluationWindow wf:cv_window .
+wf:cv_window a obo:BFO_0000202 ;
+    rdfs:label "Whole horizon"@en ;
+    obo:BFO_0000139 wf:cv_horizon ;                     # temporal part of
+    wf:startOffset wf:cv_window_start ; wf:endOffset wf:cv_window_end .
+wf:cv_window_start a qudt:QuantityValue ; wf:numericValue 0 ; wf:hasUnit unit:DAY .
+wf:cv_window_end a qudt:QuantityValue ; wf:numericValue 360 ; wf:hasUnit unit:DAY .
+

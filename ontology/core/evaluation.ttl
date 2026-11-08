@@ -128,6 +128,37 @@ wf:termWeight
     obo:IAO_0000115 "Term weight relates an index term to the value its index is multiplied by."@en ;
     rdfs:comment "Dimensioned, so that a cost in kilowatt hours per day made partly of a sludge production in kilograms per day is a sum a dimensional check accepts."@en .
 
+## A ratio is the other arithmetic between indices that cannot be a weighted
+## sum. The share of a water use met from a plant's own sources is a volume
+## over a volume, and each volume is itself a sum over the places the plant
+## draws or uses water, so the quotient is taken of the two summed numbers and
+## never of the places' own quotients.
+
+wf:RatioIndex
+    a owl:Class ;
+    rdfs:subClassOf wf:PerformanceIndex ;
+    rdfs:subClassOf [ a owl:Restriction ;
+        owl:onProperty wf:numeratorIndex ; owl:cardinality "1"^^xsd:nonNegativeInteger ] ;
+    rdfs:subClassOf [ a owl:Restriction ;
+        owl:onProperty wf:denominatorIndex ; owl:cardinality "1"^^xsd:nonNegativeInteger ] ;
+    rdfs:label "Ratio index"@en ;
+    obo:IAO_0000115 "A ratio index is a performance index whose number is the number of one performance index divided by the number of another, both over the same occasion."@en ;
+    rdfs:comment "It states no integrand and no statistic; the two indices it divides carry those. Its unit is the numerator's over the denominator's."@en .
+
+wf:numeratorIndex
+    a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:domain wf:RatioIndex ;
+    rdfs:range wf:PerformanceIndex ;
+    rdfs:label "numerator index"@en ;
+    obo:IAO_0000115 "Numerator index relates a ratio index to the performance index whose number is divided."@en .
+
+wf:denominatorIndex
+    a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:domain wf:RatioIndex ;
+    rdfs:range wf:PerformanceIndex ;
+    rdfs:label "denominator index"@en ;
+    obo:IAO_0000115 "Denominator index relates a ratio index to the performance index whose number divides."@en .
+
 ## ---------------------------------------------------------------------------
 ## 2. The statistic
 ##
@@ -330,7 +361,7 @@ wf:bindsInModel
     rdfs:range wf:MathematicalModel ;
     rdfs:label "binds in model"@en ;
     obo:IAO_0000115 "Binds in model relates an index binding to a model whose variables it draws on."@en ;
-    rdfs:comment "The model a run configures, so that a graph carrying two plants keeps their bindings apart. Several, where one plant is modelled more than one way and the variables a binding names are in each of them."@en .
+    rdfs:comment "The model a run configures, or a submodel of it (a unit's own model, so a binding leaves with its unit), so that a graph carrying two plants keeps their bindings apart. Several, where one plant is modelled more than one way and the variables a binding names are in each of them."@en .
 
 wf:hasSymbolBinding
     a owl:ObjectProperty ;

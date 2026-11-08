@@ -1036,3 +1036,57 @@ wf:RiverPHRange a wf:PerformanceIndex ;
     wf:hasIntegrand wf:pi_pH ;
     wf:hasStatistic wf:WindowRange ;
     wf:hasUnit wf:UNITLESS .
+
+## ---------------------------------------------------------------------------
+## 10. Where a network's water comes from
+##
+## A household's water use is what its fixtures ask for, every end use and the
+## garden included. Outside water is what it takes from beyond its own site: the
+## mains, the delivery tanker, and the mains a shared tank is topped up with. A
+## plant states which of its units those are by binding the indices below, so a
+## house that reuses water and one that does not are scored by one recipe. What
+## a network supplies itself is its use less what came from outside, and its
+## self-reliance is that as a share of its use. Both are summed over every
+## binding, counted as many times as the premise it is read at stands for,
+## before the share is taken.
+## ---------------------------------------------------------------------------
+
+wf:WaterUse a wf:PerformanceIndex ;
+    rdfs:label "Water use"@en ;
+    obo:IAO_0000115 "Water use is the performance index whose value is the time average, over an evaluation window, of the summed volumetric flows the fixtures it is bound to ask for."@en ;
+    wf:declaresSymbol wf:pi_Q ;
+    wf:hasIntegrand wf:pi_Q ;
+    wf:hasStatistic wf:TimeAverage ;
+    wf:hasUnit unit:M3-PER-DAY .
+
+wf:OutsideWater a wf:PerformanceIndex ;
+    rdfs:label "Outside water"@en ;
+    obo:IAO_0000115 "Outside water is the performance index whose value is the time average, over an evaluation window, of the summed volumetric flows the sources it is bound to bring in from beyond the network's own site."@en ;
+    wf:declaresSymbol wf:pi_Q ;
+    wf:hasIntegrand wf:pi_Q ;
+    wf:hasStatistic wf:TimeAverage ;
+    wf:hasUnit unit:M3-PER-DAY .
+
+wf:OwnSupply a wf:CompositeIndex ;
+    rdfs:label "Own supply"@en ;
+    obo:IAO_0000115 "Own supply is the composite index whose value is the water a network uses less the water it takes from outside, over an evaluation window."@en ;
+    wf:hasTerm
+        [ a wf:IndexTerm ; wf:termIndex wf:WaterUse ; wf:termWeight wf:pi_one ] ,
+        [ a wf:IndexTerm ; wf:termIndex wf:OutsideWater ; wf:termWeight wf:pi_minusOne ] ;
+    wf:hasUnit unit:M3-PER-DAY .
+
+wf:SelfReliance a wf:RatioIndex ;
+    rdfs:label "Self-reliance"@en ;
+    obo:IAO_0000115 "Self-reliance is the ratio index whose value is the share of the water a network uses that it supplies itself, its own supply over its use."@en ;
+    wf:numeratorIndex wf:OwnSupply ;
+    wf:denominatorIndex wf:WaterUse ;
+    wf:hasUnit wf:UNITLESS .
+
+wf:OutsideWaterVolume a wf:PerformanceIndex ;
+    rdfs:label "Outside water volume"@en ;
+    obo:IAO_0000115 "Outside water volume is the performance index whose value is the volume of water, over the whole of an evaluation window, drawn from outside the network: mains and tanker."@en ;
+    wf:declaresSymbol wf:pi_Q ;
+    wf:hasIntegrand wf:pi_Q ;
+    wf:hasStatistic wf:TimeIntegral ;
+    wf:hasUnit wf:M3 ;
+    rdfs:comment "Bound to the same sources as outside water, as a volume instead of a rate."@en .

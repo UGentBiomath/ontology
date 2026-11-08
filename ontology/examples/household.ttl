@@ -4674,7 +4674,84 @@ wf:hh_energy_mbr_blower a wf:IndexBinding ;
     wf:hasSymbolBinding [ wf:bindsSymbol wf:pi_P ; wf:boundTo wf:hh_mbr_blower_P ] .
 
 wf:hh_model wf:hasSubmodel wf:hh_rw_pump_model, wf:hh_pw_pump_model, wf:hh_pg_pump_model, wf:hh_ro_pump_model, wf:hh_mbr_blower_model .
-wf:hh_config wf:reportsIndex wf:EnergyUse ;
+## ---------------------------------------------------------------------------
+## Water accounts. Use is each fixture's demand; outside water is the delivery
+## tanker's and the mains', or the rainwater tank's mains refill.
+## ---------------------------------------------------------------------------
+
+wf:hh_use_shower a wf:IndexBinding ;
+    rdfs:label "Water use of the bath and shower"@en ;
+    wf:bindsIndex wf:WaterUse ;
+    wf:bindsInModel wf:hh_shower_model ;
+    wf:hasSymbolBinding [ wf:bindsSymbol wf:pi_Q ; wf:boundTo wf:hh_shower_Q_demand ] .
+
+wf:hh_use_bsink a wf:IndexBinding ;
+    rdfs:label "Water use of the bathroom sink"@en ;
+    wf:bindsIndex wf:WaterUse ;
+    wf:bindsInModel wf:hh_bsink_model ;
+    wf:hasSymbolBinding [ wf:bindsSymbol wf:pi_Q ; wf:boundTo wf:hh_bsink_Q_demand ] .
+
+wf:hh_use_washer a wf:IndexBinding ;
+    rdfs:label "Water use of the washing machine"@en ;
+    wf:bindsIndex wf:WaterUse ;
+    wf:bindsInModel wf:hh_washer_model ;
+    wf:hasSymbolBinding [ wf:bindsSymbol wf:pi_Q ; wf:boundTo wf:hh_washer_Q_demand ] .
+
+wf:hh_use_dish a wf:IndexBinding ;
+    rdfs:label "Water use of the dishwasher"@en ;
+    wf:bindsIndex wf:WaterUse ;
+    wf:bindsInModel wf:hh_dish_model ;
+    wf:hasSymbolBinding [ wf:bindsSymbol wf:pi_Q ; wf:boundTo wf:hh_dish_Q_demand ] .
+
+wf:hh_use_ksink a wf:IndexBinding ;
+    rdfs:label "Water use of the kitchen sink"@en ;
+    wf:bindsIndex wf:WaterUse ;
+    wf:bindsInModel wf:hh_ksink_model ;
+    wf:hasSymbolBinding [ wf:bindsSymbol wf:pi_Q ; wf:boundTo wf:hh_ksink_Q_demand ] .
+
+wf:hh_use_toilet a wf:IndexBinding ;
+    rdfs:label "Water use of the toilet"@en ;
+    wf:bindsIndex wf:WaterUse ;
+    wf:bindsInModel wf:hh_toilet_model ;
+    wf:hasSymbolBinding [ wf:bindsSymbol wf:pi_Q ; wf:boundTo wf:hh_toilet_Q_demand ] .
+
+wf:hh_use_clean a wf:IndexBinding ;
+    rdfs:label "Water use of the utility sink"@en ;
+    wf:bindsIndex wf:WaterUse ;
+    wf:bindsInModel wf:hh_clean_model ;
+    wf:hasSymbolBinding [ wf:bindsSymbol wf:pi_Q ; wf:boundTo wf:hh_clean_Q_demand ] .
+
+wf:hh_use_garden a wf:IndexBinding ;
+    rdfs:label "Water use of the garden tap"@en ;
+    wf:bindsIndex wf:WaterUse ;
+    wf:bindsInModel wf:hh_garden_model ;
+    wf:hasSymbolBinding [ wf:bindsSymbol wf:pi_Q ; wf:boundTo wf:hh_garden_Q_demand ] .
+
+wf:hh_outside_tanker a wf:IndexBinding ;
+    rdfs:label "Outside water from the tanker"@en ;
+    wf:bindsIndex wf:OutsideWater ;
+    wf:bindsInModel wf:hh_tanker_model ;
+    wf:hasSymbolBinding [ wf:bindsSymbol wf:pi_Q ; wf:boundTo wf:hh_tanker_Q_out ] .
+
+wf:hh_outsideVolume_tanker a wf:IndexBinding ;
+    rdfs:label "Outside water volume from the tanker"@en ;
+    wf:bindsIndex wf:OutsideWaterVolume ;
+    wf:bindsInModel wf:hh_tanker_model ;
+    wf:hasSymbolBinding [ wf:bindsSymbol wf:pi_Q ; wf:boundTo wf:hh_tanker_Q_out ] .
+
+wf:hh_outside_rw_refill a wf:IndexBinding ;
+    rdfs:label "Outside water from the rw refill"@en ;
+    wf:bindsIndex wf:OutsideWater ;
+    wf:bindsInModel wf:hh_rw_refill_model ;
+    wf:hasSymbolBinding [ wf:bindsSymbol wf:pi_Q ; wf:boundTo wf:hh_rw_refill_Q_out ] .
+
+wf:hh_outsideVolume_rw_refill a wf:IndexBinding ;
+    rdfs:label "Outside water volume from the rw refill"@en ;
+    wf:bindsIndex wf:OutsideWaterVolume ;
+    wf:bindsInModel wf:hh_rw_refill_model ;
+    wf:hasSymbolBinding [ wf:bindsSymbol wf:pi_Q ; wf:boundTo wf:hh_rw_refill_Q_out ] .
+
+wf:hh_config wf:reportsIndex wf:EnergyUse, wf:WaterUse, wf:OutsideWater, wf:OwnSupply, wf:SelfReliance, wf:OutsideWaterVolume ;
     wf:hasEvaluationWindow wf:hh_window .
 wf:hh_window a obo:BFO_0000202 ;
     rdfs:label "Whole horizon"@en ;

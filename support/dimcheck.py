@@ -250,10 +250,12 @@ def roots(g: Graph) -> list:
 
 
 def indices(g: Graph) -> list:
-    """Every performance index, composite ones last: a composite reads its terms."""
+    """Every performance index, composite and ratio ones last: they read other indices."""
     return sorted(set(g.subjects(RDF.type, WF.PerformanceIndex))
-                  | set(g.subjects(RDF.type, WF.CompositeIndex)),
-                  key=lambda i: ((i, RDF.type, WF.CompositeIndex) in g, str(i)))
+                  | set(g.subjects(RDF.type, WF.CompositeIndex))
+                  | set(g.subjects(RDF.type, WF.RatioIndex)),
+                  key=lambda i: ((i, RDF.type, WF.CompositeIndex) in g,
+                                 (i, RDF.type, WF.RatioIndex) in g, str(i)))
 
 
 def _integer(g: Graph, node, predicate, default: int = 0) -> int:
@@ -275,6 +277,13 @@ def index_dimension(g: Graph, index) -> Dim:
                 raise Failure(index, f"a term of {_short(index)} is incomplete")
             dims.append(index_dimension(g, of) + leaf_dimension(g, weight))
         return _same(index, dims, "sums")
+
+    if (index, RDF.type, WF.RatioIndex) in g:
+        top, bottom = g.value(index, WF.numeratorIndex), g.value(index, WF.denominatorIndex)
+        if top is None or bottom is None:
+            raise Failure(index, f"{_short(index)} is a ratio and states no numerator "
+                                 "or no denominator")
+        return index_dimension(g, top) - index_dimension(g, bottom)
 
     integrand = g.value(index, WF.hasIntegrand)
     if integrand is None:

@@ -18,6 +18,8 @@ wf:demoStudy_design a wf:StudyDesign ;
     wf:baseConfiguration <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/config> ;
     wf:hasCriterion wf:demoStudy_cheapest,
         wf:demoStudy_cheapestHub,
+        wf:demoStudy_outsideWater,
+        wf:demoStudy_selfReliance,
         wf:demoStudy_withinBudget ;
     wf:hasDesignVariable wf:demoStudy_hubVolume,
         wf:demoStudy_layout,
@@ -73,6 +75,11 @@ wf:demoStudy_cheapestHub a wf:StudyCriterion ;
     wf:criterionIndex wf:demoStudy_hubCost ;
     wf:criterionSense wf:Minimise .
 
+wf:demoStudy_outsideWater a wf:StudyCriterion ;
+    rdfs:label "Report the water bought from outside"@en ;
+    wf:criterionIndex wf:OutsideWaterVolume ;
+    wf:criterionSense wf:Report .
+
 wf:demoStudy_ratedFlow a wf:ContinuousDesignVariable ;
     rdfs:label "Rated flow of the communal tank's booster pump"@en ;
     wf:activeWhen wf:demoStudy_hub ;
@@ -88,6 +95,11 @@ wf:demoStudy_ratedFlow a wf:ContinuousDesignVariable ;
     wf:upperBound [ a qudt:QuantityValue ;
             wf:hasUnit unit:M3-PER-DAY ;
             wf:numericValue 20.0 ] .
+
+wf:demoStudy_selfReliance a wf:StudyCriterion ;
+    rdfs:label "Report the share of the water use met on site"@en ;
+    wf:criterionIndex wf:SelfReliance ;
+    wf:criterionSense wf:Report .
 
 wf:demoStudy_withinBudget a wf:StudyCriterion ;
     rdfs:label "Keep the rainwater tank within budget"@en ;

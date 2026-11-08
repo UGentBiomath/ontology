@@ -405,19 +405,8 @@ wf:urbanDemo_sharing_target a wf:SwitchTarget ;
     rdfs:label "Which sharing layout is built"@en .
 
 ## The criteria. The effluent quality index and the overflow COD load and event
-## count are domain/performance.ttl's; the other two simulated indices stand in
-## for ones the stock build will define, and carry only what a
-## criterion reads.
-
-wf:urbanDemo_mainsVolume a wf:PerformanceIndex ;
-    rdfs:label "Mains water volume (stand-in)"@en ;
-    obo:IAO_0000115 "Mains water volume is the performance index whose value is the volume of water a network draws from the mains over an evaluation window."@en ;
-    wf:hasUnit wf:M3 .
-
-wf:urbanDemo_selfReliance a wf:PerformanceIndex ;
-    rdfs:label "Self-reliance (stand-in)"@en ;
-    obo:IAO_0000115 "Self-reliance is the performance index whose value is the share of a network's water use met from its own sources over an evaluation window."@en ;
-    wf:hasUnit wf:UNITLESS .
+## count and the water accounts (outside water volume, self-reliance) are
+## domain/performance.ttl's.
 
 wf:urbanDemo_minimiseEQI a wf:StudyCriterion ;
     rdfs:label "Minimise effluent quality index"@en ;
@@ -430,8 +419,8 @@ wf:urbanDemo_minimiseOverflowCOD a wf:StudyCriterion ;
     wf:criterionSense wf:Minimise .
 
 wf:urbanDemo_minimiseMains a wf:StudyCriterion ;
-    rdfs:label "Minimise mains water volume"@en ;
-    wf:criterionIndex wf:urbanDemo_mainsVolume ;
+    rdfs:label "Minimise outside water volume"@en ;
+    wf:criterionIndex wf:OutsideWaterVolume ;
     wf:criterionSense wf:Minimise .
 
 wf:urbanDemo_minimiseSpills a wf:StudyCriterion ;
@@ -441,7 +430,7 @@ wf:urbanDemo_minimiseSpills a wf:StudyCriterion ;
 
 wf:urbanDemo_reportSelfReliance a wf:StudyCriterion ;
     rdfs:label "Report self-reliance"@en ;
-    wf:criterionIndex wf:urbanDemo_selfReliance ;
+    wf:criterionIndex wf:SelfReliance ;
     wf:criterionSense wf:Report .
 
 ## The budget: a design index, so it is checked before anything runs. The tank
@@ -650,7 +639,7 @@ wf:askedSweep_runA a wf:SimulationRun ;
     rdfs:label "Tank sizing run, 5 m3"@en ;
     wf:hasDesignPoint wf:askedSweep_pointA .
 wf:askedSweep_runA_mains a qudt:QuantityValue ;
-    wf:forIndex wf:urbanDemo_mainsVolume ; wf:numericValue 120.0 ; wf:hasUnit wf:M3 ;
+    wf:forIndex wf:OutsideWaterVolume ; wf:numericValue 120.0 ; wf:hasUnit wf:M3 ;
     prov:wasGeneratedBy wf:askedSweep_runA .
 
 wf:askedSweep_runB a wf:FailedRun ;
@@ -662,7 +651,7 @@ wf:askedSweep_runD a wf:SimulationRun ;
     rdfs:label "Tank sizing run, 12 m3"@en ;
     wf:hasDesignPoint wf:askedSweep_pointD .
 wf:askedSweep_runD_mains a qudt:QuantityValue ;
-    wf:forIndex wf:urbanDemo_mainsVolume ; wf:numericValue 100.0 ; wf:hasUnit wf:M3 ;
+    wf:forIndex wf:OutsideWaterVolume ; wf:numericValue 100.0 ; wf:hasUnit wf:M3 ;
     prov:wasGeneratedBy wf:askedSweep_runD .
 
 ## ---------------------------------------------------------------------------

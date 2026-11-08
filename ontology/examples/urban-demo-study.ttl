@@ -1,0 +1,178 @@
+@prefix qudt: <http://qudt.org/schema/qudt/> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix unit: <http://qudt.org/vocab/unit/> .
+@prefix wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+wf:urbanStudy_design a wf:StudyDesign ;
+    rdfs:label "Urban demo study"@en ;
+    wf:baseConfiguration wf:demo_network_config ;
+    wf:hasCriterion wf:urbanStudy_effluentQuality,
+        wf:urbanStudy_energy,
+        wf:urbanStudy_noMoreSpills,
+        wf:urbanStudy_outsideWater,
+        wf:urbanStudy_selfReliance,
+        wf:urbanStudy_spillEvents,
+        wf:urbanStudy_spilledCOD,
+        wf:urbanStudy_withinBudget ;
+    wf:hasDesignVariable wf:urbanStudy_hubVolume,
+        wf:urbanStudy_layout,
+        wf:urbanStudy_ratedFlow ;
+    wf:hasReferencePoint wf:urbanStudy_asBuilt ;
+    wf:hasSuperstructureElement <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/archetype>,
+        <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/explicit> ;
+    wf:studySolver wf:fullFactorialGrid .
+
+wf:urbanStudy_hubCost_binding a wf:IndexBinding ;
+    wf:bindsIndex wf:urbanStudy_hubCost ;
+    wf:hasSymbolBinding [ wf:bindsSymbol wf:urbanStudy_hubCost_V ;
+            wf:boundTo wf:urbanStudy_hubVolume ],
+        [ wf:bindsSymbol wf:urbanStudy_hubCost_c ;
+            wf:boundTo [ a qudt:QuantityValue ;
+                    rdfs:label "250 EUR/m3"@en ;
+                    wf:numericValue 250.0 ] ] .
+
+wf:urbanStudy_effluentQuality a wf:StudyCriterion ;
+    rdfs:label "Minimise the plant's effluent quality index"@en ;
+    wf:criterionIndex wf:EffluentQualityIndex ;
+    wf:criterionSense wf:Minimise .
+
+wf:urbanStudy_energy a wf:StudyCriterion ;
+    rdfs:label "Minimise the pumps' energy use"@en ;
+    wf:criterionIndex wf:EnergyUse ;
+    wf:criterionSense wf:Minimise .
+
+wf:urbanStudy_noMoreSpills a wf:StudyCriterion ;
+    rdfs:label "Spill no more often than as built"@en ;
+    wf:criterionIndex wf:OverflowEventCount ;
+    wf:criterionReference wf:urbanStudy_asBuilt ;
+    wf:criterionSense wf:AtMost .
+
+wf:urbanStudy_outsideWater a wf:StudyCriterion ;
+    rdfs:label "Minimise the water bought from the mains"@en ;
+    wf:criterionIndex wf:OutsideWaterVolume ;
+    wf:criterionSense wf:Minimise .
+
+wf:urbanStudy_ratedFlow a wf:ContinuousDesignVariable ;
+    rdfs:label "Rated flow of the communal tank's booster pump"@en ;
+    wf:activeWhen wf:urbanStudy_hub ;
+    wf:hasSpacing wf:LinearSpacing ;
+    wf:hasTarget [ a wf:ParameterTarget ;
+            wf:targetKind wf:CommunalTankRole ;
+            wf:targetScope wf:demo_nb ;
+            wf:targetSymbol wf:TANK_Q_max ] ;
+    wf:lowerBound [ a qudt:QuantityValue ;
+            wf:hasUnit unit:M3-PER-DAY ;
+            wf:numericValue 2.0 ] ;
+    wf:pointCount 2 ;
+    wf:upperBound [ a qudt:QuantityValue ;
+            wf:hasUnit unit:M3-PER-DAY ;
+            wf:numericValue 20.0 ] .
+
+wf:urbanStudy_selfReliance a wf:StudyCriterion ;
+    rdfs:label "Report the share of the water use met on site"@en ;
+    wf:criterionIndex wf:SelfReliance ;
+    wf:criterionSense wf:Report .
+
+wf:urbanStudy_spillEvents a wf:StudyCriterion ;
+    rdfs:label "Minimise the storm overflow's spill events"@en ;
+    wf:criterionIndex wf:OverflowEventCount ;
+    wf:criterionSense wf:Minimise .
+
+wf:urbanStudy_spilledCOD a wf:StudyCriterion ;
+    rdfs:label "Minimise the COD the storm overflow spills"@en ;
+    wf:criterionIndex wf:OverflowCODLoad ;
+    wf:criterionSense wf:Minimise .
+
+wf:urbanStudy_withinBudget a wf:StudyCriterion ;
+    rdfs:label "Keep the communal tank within budget"@en ;
+    wf:criterionIndex wf:urbanStudy_hubCost ;
+    wf:criterionSense wf:AtMost ;
+    wf:criterionValue [ a qudt:QuantityValue ;
+            rdfs:label "30000 EUR"@en ;
+            wf:hasUnit unit:CCY_EUR ;
+            wf:numericValue 30000.0 ] .
+
+wf:urbanStudy_asBuilt a wf:DesignPoint ;
+    rdfs:label "The urban network as built"@en ;
+    wf:hasAssignment [ a wf:DesignAssignment ;
+            wf:assignedOption wf:urbanStudy_noSharing ;
+            wf:assignsVariable wf:urbanStudy_layout ] .
+
+wf:urbanStudy_hubCost a wf:DesignIndex ;
+    rdfs:label "Communal rainwater tank cost"@en ;
+    wf:declaresSymbol wf:urbanStudy_hubCost_V,
+        wf:urbanStudy_hubCost_c ;
+    wf:definedBy [ a wf:Expression ;
+            wf:hasOperator wf:Multiplication ;
+            wf:operand wf:urbanStudy_hubCost_V,
+                wf:urbanStudy_hubCost_c ] ;
+    wf:hasUnit unit:CCY_EUR .
+
+wf:urbanStudy_hubVolume a wf:ContinuousDesignVariable ;
+    rdfs:label "Volume of the communal rainwater tank"@en ;
+    wf:activeWhen wf:urbanStudy_hub ;
+    wf:hasSpacing wf:LinearSpacing ;
+    wf:hasTarget [ a wf:ParameterTarget ;
+            wf:targetKind wf:CommunalTankRole ;
+            wf:targetScope wf:demo_nb ;
+            wf:targetSymbol wf:TANK_V_max ],
+        [ a wf:ParameterTarget ;
+            wf:targetKind wf:CommunalTankRole ;
+            wf:targetRatio 1e+00 ;
+            wf:targetScope wf:demo_nb ;
+            wf:targetSymbol wf:TANK_V ],
+        [ a wf:ParameterTarget ;
+            wf:targetKind wf:CommunalTankRole ;
+            wf:targetRatio 5e-02 ;
+            wf:targetScope wf:demo_nb ;
+            wf:targetSymbol wf:TANK_V_min ],
+        [ a wf:ParameterTarget ;
+            wf:targetKind wf:CommunalTankRole ;
+            wf:targetRatio 5e-02 ;
+            wf:targetScope wf:demo_nb ;
+            wf:targetSymbol wf:TANK_V_band ],
+        [ a wf:ParameterTarget ;
+            wf:targetKind wf:CommunalTankRefillRole ;
+            wf:targetRatio 8e-02 ;
+            wf:targetScope wf:demo_nb ;
+            wf:targetSymbol wf:LSF_V_on ],
+        [ a wf:ParameterTarget ;
+            wf:targetKind wf:CommunalTankRefillRole ;
+            wf:targetRatio 6.7e-01 ;
+            wf:targetScope wf:demo_nb ;
+            wf:targetSymbol wf:LSF_V_band ] ;
+    wf:lowerBound [ a qudt:QuantityValue ;
+            wf:hasUnit wf:M3 ;
+            wf:numericValue 40.0 ] ;
+    wf:pointCount 2 ;
+    wf:upperBound [ a qudt:QuantityValue ;
+            wf:hasUnit wf:M3 ;
+            wf:numericValue 160.0 ] .
+
+wf:urbanStudy_layout a wf:CategoricalDesignVariable ;
+    rdfs:label "Whether the reuse houses share a communal rainwater tank"@en ;
+    wf:hasOption wf:urbanStudy_hub,
+        wf:urbanStudy_noSharing ;
+    wf:hasTarget [ a wf:SwitchTarget ;
+            wf:targetScope wf:demo_nb ] .
+
+wf:urbanStudy_noSharing a wf:SuperstructureBundle ;
+    rdfs:label "No sharing: each reuse house keeps its own rainwater tank"@en ;
+    wf:bundlesExemplarElement wf:hh_rw_refill,
+        wf:hh_rwin,
+        wf:hh_rwt,
+        wf:hh_swrwRefill .
+
+wf:urbanStudy_hub a wf:SuperstructureBundle ;
+    rdfs:label "One communal rainwater tank for the reuse houses"@en ;
+    wf:bundlesElement <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/archetype>,
+        <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/explicit> .
+
+wf:urbanStudy_hubCost_V a wf:SymbolDeclaration ;
+    rdfs:label "V"@en ;
+    wf:hasUnit wf:M3 .
+
+wf:urbanStudy_hubCost_c a wf:SymbolDeclaration ;
+    rdfs:label "c"@en .
+

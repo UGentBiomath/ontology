@@ -49,6 +49,32 @@ wf:demo_chamber_parameters a wf:InstanceParameterSet ;
             wf:numericValue 1125000.0 ] ;
     wf:parameterSetFor wf:demo_chamber_model .
 
+wf:demo_chamber_spillCODLoad a wf:IndexBinding ;
+    rdfs:label "Spilled COD at the storm overflow"@en ;
+    wf:bindsInModel wf:demo_chamber_model ;
+    wf:bindsIndex wf:OverflowCODLoad ;
+    wf:hasSymbolBinding [ wf:bindsSymbol wf:pi_C_COD ;
+            wf:boundTo wf:demo_chamber_C ;
+            wf:forComponent wf:OrganicCOD ],
+        [ wf:bindsSymbol wf:pi_Q ;
+            wf:boundTo wf:demo_chamber_Q_over ] .
+
+wf:demo_chamber_spillEvents a wf:IndexBinding ;
+    rdfs:label "Spill events at the storm overflow"@en ;
+    wf:bindsInModel wf:demo_chamber_model ;
+    wf:bindsIndex wf:OverflowEventCount ;
+    wf:hasSymbolBinding [ wf:bindsSymbol wf:pi_Q ;
+            wf:boundTo wf:demo_chamber_Q_over ],
+        [ wf:bindsSymbol wf:pi_Q_tolerance ;
+            wf:boundTo wf:demo_chamber_tolerance ] .
+
+wf:demo_chamber_spillVolume a wf:IndexBinding ;
+    rdfs:label "Spill volume at the storm overflow"@en ;
+    wf:bindsInModel wf:demo_chamber_model ;
+    wf:bindsIndex wf:OverflowVolume ;
+    wf:hasSymbolBinding [ wf:bindsSymbol wf:pi_Q ;
+            wf:boundTo wf:demo_chamber_Q_over ] .
+
 wf:demo_effluent a wf:Stream ;
     rdfs:label "BSM1 effluent to the river"@en ;
     wf:hasMedium wf:Effluent ;
@@ -222,7 +248,13 @@ wf:demo_network_config a wf:RunConfiguration ;
     wf:hasOutputStep <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/outputStep> ;
     wf:hasSimulatedHorizon <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/horizon> ;
     wf:relativeTolerance 1e-06 ;
-    wf:solver wf:bdf .
+    wf:reportsIndex wf:EffluentQualityIndex,
+        wf:OverflowCODLoad,
+        wf:OverflowEventCount,
+        wf:OverflowVolume ;
+    wf:solver wf:bdf ;
+    wf:statesModelChoice <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/config/lumping> ;
+    wf:statesStock <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/stock> .
 
 wf:demo_paved_toSewer a wf:Stream ;
     rdfs:label "Paved runoff to the combined sewer"@en ;
@@ -269,50 +301,45 @@ wf:demo_river a wf:River ;
 
 wf:demo_river_baseFlow a wf:InstanceParameterSet ;
     wf:hasParameterValue [ a qudt:QuantityValue ;
-            wf:forComponent wf:RWQM1_S_CO3 ;
+            wf:forComponent wf:RWQM1_S_NH3 ;
             wf:forSymbol wf:MIX_C_a ;
-            wf:hasUnit wf:GM-C-PER-M3 ;
-            wf:numericValue 0.07126190179226922 ],
-        [ a qudt:QuantityValue ;
-            wf:forComponent wf:RWQM1_S_S ;
-            wf:forSymbol wf:MIX_C_a ;
-            wf:hasUnit wf:GM-COD-PER-M3 ;
-            wf:numericValue 1.0 ],
-        [ a qudt:QuantityValue ;
-            wf:forComponent wf:RWQM1_S_O2 ;
-            wf:forSymbol wf:MIX_C_a ;
-            wf:hasUnit wf:GM-COD-PER-M3 ;
-            wf:numericValue 9.5 ],
-        [ a qudt:QuantityValue ;
-            wf:forComponent wf:RWQM1_S_H2PO4 ;
-            wf:forSymbol wf:MIX_C_a ;
-            wf:hasUnit wf:GM-P-PER-M3 ;
-            wf:numericValue 0.010439330003719948 ],
-        [ a qudt:QuantityValue ;
-            wf:forComponent wf:RWQM1_S_Ca ;
-            wf:forSymbol wf:MIX_C_a ;
-            wf:hasUnit wf:GM-CA-PER-M3 ;
-            wf:numericValue 50.0 ],
+            wf:hasUnit wf:GM-N-PER-M3 ;
+            wf:numericValue 0.0016592528675422587 ],
         [ a qudt:QuantityValue ;
             wf:forComponent wf:RWQM1_S_NO2 ;
             wf:forSymbol wf:MIX_C_a ;
             wf:hasUnit wf:GM-N-PER-M3 ;
             wf:numericValue 0.02 ],
         [ a qudt:QuantityValue ;
-            wf:forComponent wf:RWQM1_X_S ;
+            wf:forComponent wf:RWQM1_X_N1 ;
             wf:forSymbol wf:MIX_C_a ;
             wf:hasUnit wf:GM-COD-PER-M3 ;
-            wf:numericValue 1.0 ],
+            wf:numericValue 0.05 ],
+        [ a qudt:QuantityValue ;
+            wf:forComponent wf:RWQM1_S_NH4 ;
+            wf:forSymbol wf:MIX_C_a ;
+            wf:hasUnit wf:GM-N-PER-M3 ;
+            wf:numericValue 0.09834074713245775 ],
+        [ a qudt:QuantityValue ;
+            wf:forComponent wf:RWQM1_S_H ;
+            wf:forSymbol wf:MIX_C_a ;
+            wf:hasUnit wf:GM-H-PER-M3 ;
+            wf:numericValue 0.00001584893192461114 ],
         [ a qudt:QuantityValue ;
             wf:forComponent wf:RWQM1_X_N2 ;
             wf:forSymbol wf:MIX_C_a ;
             wf:hasUnit wf:GM-COD-PER-M3 ;
             wf:numericValue 0.05 ],
         [ a qudt:QuantityValue ;
-            wf:forComponent wf:RWQM1_X_N1 ;
+            wf:forComponent wf:RWQM1_X_P ;
+            wf:forSymbol wf:MIX_C_a ;
+            wf:hasUnit wf:GM-P-PER-M3 ;
+            wf:numericValue 0.0 ],
+        [ a qudt:QuantityValue ;
+            wf:forComponent wf:RWQM1_S_S ;
             wf:forSymbol wf:MIX_C_a ;
             wf:hasUnit wf:GM-COD-PER-M3 ;
-            wf:numericValue 0.05 ],
+            wf:numericValue 1.0 ],
         [ a qudt:QuantityValue ;
             wf:forComponent wf:RWQM1_X_I ;
             wf:forSymbol wf:MIX_C_a ;
@@ -324,25 +351,30 @@ wf:demo_river_baseFlow a wf:InstanceParameterSet ;
             wf:hasUnit wf:GM-N-PER-M3 ;
             wf:numericValue 2.0 ],
         [ a qudt:QuantityValue ;
-            wf:forComponent wf:RWQM1_S_I ;
+            wf:forComponent wf:RWQM1_S_CO3 ;
+            wf:forSymbol wf:MIX_C_a ;
+            wf:hasUnit wf:GM-C-PER-M3 ;
+            wf:numericValue 0.07126190179226922 ],
+        [ a qudt:QuantityValue ;
+            wf:forComponent wf:RWQM1_S_O2 ;
             wf:forSymbol wf:MIX_C_a ;
             wf:hasUnit wf:GM-COD-PER-M3 ;
-            wf:numericValue 5.0 ],
+            wf:numericValue 9.5 ],
         [ a qudt:QuantityValue ;
             wf:forComponent wf:RWQM1_X_II ;
             wf:forSymbol wf:MIX_C_a ;
             wf:hasUnit wf:GM-TSS-PER-M3 ;
             wf:numericValue 10.0 ],
         [ a qudt:QuantityValue ;
-            wf:forComponent wf:RWQM1_S_H ;
+            wf:forComponent wf:RWQM1_X_S ;
             wf:forSymbol wf:MIX_C_a ;
-            wf:hasUnit wf:GM-H-PER-M3 ;
-            wf:numericValue 0.00001584893192461114 ],
+            wf:hasUnit wf:GM-COD-PER-M3 ;
+            wf:numericValue 1.0 ],
         [ a qudt:QuantityValue ;
-            wf:forComponent wf:RWQM1_S_NH3 ;
+            wf:forComponent wf:RWQM1_S_CO2 ;
             wf:forSymbol wf:MIX_C_a ;
-            wf:hasUnit wf:GM-N-PER-M3 ;
-            wf:numericValue 0.0016592528675422587 ],
+            wf:hasUnit wf:GM-C-PER-M3 ;
+            wf:numericValue 1.2778634679382093 ],
         [ a qudt:QuantityValue ;
             wf:forComponent wf:RWQM1_S_HCO3 ;
             wf:forSymbol wf:MIX_C_a ;
@@ -353,45 +385,45 @@ wf:demo_river_baseFlow a wf:InstanceParameterSet ;
             wf:hasUnit unit:M3-PER-DAY ;
             wf:numericValue 72500.0 ],
         [ a qudt:QuantityValue ;
-            wf:forComponent wf:RWQM1_X_P ;
+            wf:forComponent wf:RWQM1_X_H ;
+            wf:forSymbol wf:MIX_C_a ;
+            wf:hasUnit wf:GM-COD-PER-M3 ;
+            wf:numericValue 0.5 ],
+        [ a qudt:QuantityValue ;
+            wf:forComponent wf:RWQM1_S_H2PO4 ;
             wf:forSymbol wf:MIX_C_a ;
             wf:hasUnit wf:GM-P-PER-M3 ;
-            wf:numericValue 0.0 ],
+            wf:numericValue 0.010439330003719948 ],
+        [ a qudt:QuantityValue ;
+            wf:forComponent wf:RWQM1_S_I ;
+            wf:forSymbol wf:MIX_C_a ;
+            wf:hasUnit wf:GM-COD-PER-M3 ;
+            wf:numericValue 5.0 ],
+        [ a qudt:QuantityValue ;
+            wf:forComponent wf:RWQM1_S_Ca ;
+            wf:forSymbol wf:MIX_C_a ;
+            wf:hasUnit wf:GM-CA-PER-M3 ;
+            wf:numericValue 50.0 ],
         [ a qudt:QuantityValue ;
             wf:forComponent wf:RWQM1_X_ALG ;
             wf:forSymbol wf:MIX_C_a ;
             wf:hasUnit wf:GM-COD-PER-M3 ;
             wf:numericValue 0.5 ],
         [ a qudt:QuantityValue ;
-            wf:forComponent wf:RWQM1_S_NH4 ;
+            wf:forComponent wf:RWQM1_S_HPO4 ;
             wf:forSymbol wf:MIX_C_a ;
-            wf:hasUnit wf:GM-N-PER-M3 ;
-            wf:numericValue 0.09834074713245775 ],
-        [ a qudt:QuantityValue ;
-            wf:forComponent wf:RWQM1_X_CON ;
-            wf:forSymbol wf:MIX_C_a ;
-            wf:hasUnit wf:GM-COD-PER-M3 ;
-            wf:numericValue 0.05 ],
-        [ a qudt:QuantityValue ;
-            wf:forComponent wf:RWQM1_X_H ;
-            wf:forSymbol wf:MIX_C_a ;
-            wf:hasUnit wf:GM-COD-PER-M3 ;
-            wf:numericValue 0.5 ],
+            wf:hasUnit wf:GM-P-PER-M3 ;
+            wf:numericValue 0.039560669996280065 ],
         [ a qudt:QuantityValue ;
             wf:forComponent wf:RWQM1_S_OH ;
             wf:forSymbol wf:MIX_C_a ;
             wf:hasUnit wf:GM-H-PER-M3 ;
             wf:numericValue 0.00028541153110325454 ],
         [ a qudt:QuantityValue ;
-            wf:forComponent wf:RWQM1_S_HPO4 ;
+            wf:forComponent wf:RWQM1_X_CON ;
             wf:forSymbol wf:MIX_C_a ;
-            wf:hasUnit wf:GM-P-PER-M3 ;
-            wf:numericValue 0.039560669996280065 ],
-        [ a qudt:QuantityValue ;
-            wf:forComponent wf:RWQM1_S_CO2 ;
-            wf:forSymbol wf:MIX_C_a ;
-            wf:hasUnit wf:GM-C-PER-M3 ;
-            wf:numericValue 1.2778634679382093 ] ;
+            wf:hasUnit wf:GM-COD-PER-M3 ;
+            wf:numericValue 0.05 ] ;
     wf:parameterSetFor wf:demo_effluentMixer_model .
 
 wf:demo_river_link0 a wf:Stream ;
@@ -525,147 +557,147 @@ wf:demo_river_out a wf:Stream ;
 
 wf:demo_river_overflow a wf:ModelInterface ;
     rdfs:label "Overflow chamber spill → river segment"@en ;
-    wf:hasVariableMapping [ wf:definedBy wf:H2A_f_XS ;
+    wf:hasVariableMapping [ wf:definedBy wf:rwqm1_x679 ;
             wf:mapsFrom wf:demo_chamber_C ;
             wf:mapsFromComponent wf:OrganicCOD ;
-            wf:mapsTo wf:demo_spillMixer_C_b ;
-            wf:mapsToComponent wf:RWQM1_X_S ],
-        [ wf:definedBy wf:rwqm1_c100 ;
-            wf:mapsFrom wf:demo_chamber_Q_over ;
-            wf:mapsTo wf:demo_spillMixer_Q_b ],
-        [ wf:definedBy wf:rwqm1_c617 ;
-            wf:mapsFrom wf:demo_chamber_C ;
-            wf:mapsFromComponent wf:TotalNitrogen ;
             wf:mapsTo wf:demo_spillMixer_C_b ;
             wf:mapsToComponent wf:RWQM1_S_NH4 ],
-        [ wf:definedBy wf:H2A_f_XI ;
-            wf:mapsFrom wf:demo_chamber_C ;
-            wf:mapsFromComponent wf:OrganicCOD ;
-            wf:mapsTo wf:demo_spillMixer_C_b ;
-            wf:mapsToComponent wf:RWQM1_X_I ],
-        [ wf:definedBy wf:H2A_f_SI ;
-            wf:mapsFrom wf:demo_chamber_C ;
-            wf:mapsFromComponent wf:OrganicCOD ;
-            wf:mapsTo wf:demo_spillMixer_C_b ;
-            wf:mapsToComponent wf:RWQM1_S_I ],
-        [ wf:definedBy wf:rwqm1_x689 ;
-            wf:mapsFrom wf:demo_chamber_C ;
-            wf:mapsFromComponent wf:OrganicCOD ;
-            wf:mapsTo wf:demo_spillMixer_C_b ;
-            wf:mapsToComponent wf:RWQM1_S_HPO4 ],
-        [ wf:definedBy wf:rwqm1_x667 ;
-            wf:mapsFrom wf:demo_chamber_C ;
-            wf:mapsFromComponent wf:TotalNitrogen ;
-            wf:mapsTo wf:demo_spillMixer_C_b ;
-            wf:mapsToComponent wf:RWQM1_S_HCO3 ],
-        [ wf:definedBy wf:rwqm1_x694 ;
-            wf:mapsFrom wf:demo_chamber_C ;
-            wf:mapsFromComponent wf:TotalPhosphorus ;
-            wf:mapsTo wf:demo_spillMixer_C_b ;
-            wf:mapsToComponent wf:RWQM1_S_HCO3 ],
-        [ wf:definedBy wf:rwqm1_c624 ;
-            wf:mapsFrom wf:demo_chamber_C ;
-            wf:mapsFromComponent wf:TotalPhosphorus ;
-            wf:mapsTo wf:demo_spillMixer_C_b ;
-            wf:mapsToComponent wf:RWQM1_S_HPO4 ],
-        [ wf:definedBy wf:rwqm1_x693 ;
-            wf:mapsFrom wf:demo_chamber_C ;
-            wf:mapsFromComponent wf:OrganicCOD ;
-            wf:mapsTo wf:demo_spillMixer_C_b ;
-            wf:mapsToComponent wf:RWQM1_S_HCO3 ],
         [ wf:definedBy wf:H2A_f_XBH ;
             wf:mapsFrom wf:demo_chamber_C ;
             wf:mapsFromComponent wf:OrganicCOD ;
             wf:mapsTo wf:demo_spillMixer_C_b ;
             wf:mapsToComponent wf:RWQM1_X_H ],
+        [ wf:definedBy wf:H2A_f_XS ;
+            wf:mapsFrom wf:demo_chamber_C ;
+            wf:mapsFromComponent wf:OrganicCOD ;
+            wf:mapsTo wf:demo_spillMixer_C_b ;
+            wf:mapsToComponent wf:RWQM1_X_S ],
+        [ wf:definedBy wf:rwqm1_x689 ;
+            wf:mapsFrom wf:demo_chamber_C ;
+            wf:mapsFromComponent wf:OrganicCOD ;
+            wf:mapsTo wf:demo_spillMixer_C_b ;
+            wf:mapsToComponent wf:RWQM1_S_HPO4 ],
         [ wf:definedBy wf:H2A_f_SS ;
             wf:mapsFrom wf:demo_chamber_C ;
             wf:mapsFromComponent wf:OrganicCOD ;
             wf:mapsTo wf:demo_spillMixer_C_b ;
             wf:mapsToComponent wf:RWQM1_S_S ],
-        [ wf:definedBy wf:rwqm1_x679 ;
+        [ wf:definedBy wf:H2A_f_XI ;
             wf:mapsFrom wf:demo_chamber_C ;
             wf:mapsFromComponent wf:OrganicCOD ;
             wf:mapsTo wf:demo_spillMixer_C_b ;
-            wf:mapsToComponent wf:RWQM1_S_NH4 ] ;
+            wf:mapsToComponent wf:RWQM1_X_I ],
+        [ wf:definedBy wf:rwqm1_c100 ;
+            wf:mapsFrom wf:demo_chamber_Q_over ;
+            wf:mapsTo wf:demo_spillMixer_Q_b ],
+        [ wf:definedBy wf:rwqm1_x694 ;
+            wf:mapsFrom wf:demo_chamber_C ;
+            wf:mapsFromComponent wf:TotalPhosphorus ;
+            wf:mapsTo wf:demo_spillMixer_C_b ;
+            wf:mapsToComponent wf:RWQM1_S_HCO3 ],
+        [ wf:definedBy wf:rwqm1_x693 ;
+            wf:mapsFrom wf:demo_chamber_C ;
+            wf:mapsFromComponent wf:OrganicCOD ;
+            wf:mapsTo wf:demo_spillMixer_C_b ;
+            wf:mapsToComponent wf:RWQM1_S_HCO3 ],
+        [ wf:definedBy wf:H2A_f_SI ;
+            wf:mapsFrom wf:demo_chamber_C ;
+            wf:mapsFromComponent wf:OrganicCOD ;
+            wf:mapsTo wf:demo_spillMixer_C_b ;
+            wf:mapsToComponent wf:RWQM1_S_I ],
+        [ wf:definedBy wf:rwqm1_c617 ;
+            wf:mapsFrom wf:demo_chamber_C ;
+            wf:mapsFromComponent wf:TotalNitrogen ;
+            wf:mapsTo wf:demo_spillMixer_C_b ;
+            wf:mapsToComponent wf:RWQM1_S_NH4 ],
+        [ wf:definedBy wf:rwqm1_c624 ;
+            wf:mapsFrom wf:demo_chamber_C ;
+            wf:mapsFromComponent wf:TotalPhosphorus ;
+            wf:mapsTo wf:demo_spillMixer_C_b ;
+            wf:mapsToComponent wf:RWQM1_S_HPO4 ],
+        [ wf:definedBy wf:rwqm1_x667 ;
+            wf:mapsFrom wf:demo_chamber_C ;
+            wf:mapsFromComponent wf:TotalNitrogen ;
+            wf:mapsTo wf:demo_spillMixer_C_b ;
+            wf:mapsToComponent wf:RWQM1_S_HCO3 ] ;
     wf:interfaceFrom wf:demo_chamber_mWeir ;
     wf:interfaceTo wf:demo_spillMixer_mB .
 
 wf:demo_river_plantEffluent a wf:ModelInterface ;
     rdfs:label "BSM1 effluent → river segment"@en ;
-    wf:hasVariableMapping [ wf:definedBy wf:rwqm1_x659 ;
+    wf:hasVariableMapping [ wf:definedBy wf:rwqm1_x667 ;
             wf:mapsFrom wf:bsm1_settler_C_out ;
-            wf:mapsFromComponent wf:ASM1_X_BA ;
+            wf:mapsFromComponent wf:ASM1_X_ND ;
             wf:mapsTo wf:demo_effluentMixer_C_b ;
-            wf:mapsToComponent wf:RWQM1_X_I ],
-        [ wf:definedBy wf:A2R_f_N2 ;
-            wf:mapsFrom wf:bsm1_settler_C_out ;
-            wf:mapsFromComponent wf:ASM1_X_BA ;
-            wf:mapsTo wf:demo_effluentMixer_C_b ;
-            wf:mapsToComponent wf:RWQM1_X_N2 ],
-        [ wf:definedBy wf:rwqm1_c137 ;
-            wf:mapsFrom wf:bsm1_settler_C_out ;
-            wf:mapsFromComponent wf:ASM1_S_I ;
-            wf:mapsTo wf:demo_effluentMixer_C_b ;
-            wf:mapsToComponent wf:RWQM1_S_I ],
-        [ wf:definedBy wf:rwqm1_c137 ;
-            wf:mapsFrom wf:bsm1_settler_C_out ;
-            wf:mapsFromComponent wf:ASM1_X_I ;
-            wf:mapsTo wf:demo_effluentMixer_C_b ;
-            wf:mapsToComponent wf:RWQM1_X_I ],
+            wf:mapsToComponent wf:RWQM1_S_HCO3 ],
         [ wf:definedBy wf:rwqm1_x645 ;
             wf:mapsFrom wf:bsm1_settler_C_out ;
             wf:mapsFromComponent wf:ASM1_X_P ;
             wf:mapsTo wf:demo_effluentMixer_C_b ;
             wf:mapsToComponent wf:RWQM1_S_HCO3 ],
-        [ wf:definedBy wf:rwqm1_x667 ;
+        [ wf:definedBy wf:rwqm1_c617 ;
             wf:mapsFrom wf:bsm1_settler_C_out ;
-            wf:mapsFromComponent wf:ASM1_X_ND ;
+            wf:mapsFromComponent wf:ASM1_S_NO ;
             wf:mapsTo wf:demo_effluentMixer_C_b ;
-            wf:mapsToComponent wf:RWQM1_S_HCO3 ],
+            wf:mapsToComponent wf:RWQM1_S_NO3 ],
         [ wf:definedBy wf:rwqm1_c137 ;
             wf:mapsFrom wf:bsm1_settler_C_out ;
-            wf:mapsFromComponent wf:ASM1_X_S ;
+            wf:mapsFromComponent wf:ASM1_S_I ;
             wf:mapsTo wf:demo_effluentMixer_C_b ;
-            wf:mapsToComponent wf:RWQM1_X_S ],
-        [ wf:definedBy wf:rwqm1_x649 ;
+            wf:mapsToComponent wf:RWQM1_S_I ],
+        [ wf:definedBy wf:rwqm1_x659 ;
             wf:mapsFrom wf:bsm1_settler_C_out ;
-            wf:mapsFromComponent wf:ASM1_X_BH ;
+            wf:mapsFromComponent wf:ASM1_X_BA ;
             wf:mapsTo wf:demo_effluentMixer_C_b ;
             wf:mapsToComponent wf:RWQM1_X_I ],
-        [ wf:definedBy wf:rwqm1_c617 ;
+        [ wf:definedBy wf:rwqm1_x643 ;
             wf:mapsFrom wf:bsm1_settler_C_out ;
-            wf:mapsFromComponent wf:ASM1_S_ND ;
+            wf:mapsFromComponent wf:ASM1_S_I ;
             wf:mapsTo wf:demo_effluentMixer_C_b ;
-            wf:mapsToComponent wf:RWQM1_S_NH4 ],
-        [ wf:definedBy wf:rwqm1_c617 ;
-            wf:mapsFrom wf:bsm1_settler_C_out ;
-            wf:mapsFromComponent wf:ASM1_S_NH ;
-            wf:mapsTo wf:demo_effluentMixer_C_b ;
-            wf:mapsToComponent wf:RWQM1_S_NH4 ],
-        [ wf:definedBy wf:rwqm1_x654 ;
+            wf:mapsToComponent wf:RWQM1_S_HCO3 ],
+        [ wf:definedBy wf:rwqm1_x655 ;
             wf:mapsFrom wf:bsm1_settler_C_out ;
             wf:mapsFromComponent wf:ASM1_X_BH ;
             wf:mapsTo wf:demo_effluentMixer_C_b ;
-            wf:mapsToComponent wf:RWQM1_S_NH4 ],
-        [ wf:definedBy wf:rwqm1_x672 ;
+            wf:mapsToComponent wf:RWQM1_S_HCO3 ],
+        [ wf:definedBy wf:rwqm1_x645 ;
             wf:mapsFrom wf:bsm1_settler_C_out ;
-            wf:mapsFromComponent wf:ASM1_S_ALK ;
+            wf:mapsFromComponent wf:ASM1_X_I ;
             wf:mapsTo wf:demo_effluentMixer_C_b ;
-            wf:mapsToComponent wf:RWQM1_S_CO2 ],
+            wf:mapsToComponent wf:RWQM1_S_HCO3 ],
         [ wf:definedBy wf:A2R_f_H ;
             wf:mapsFrom wf:bsm1_settler_C_out ;
             wf:mapsFromComponent wf:ASM1_X_BH ;
             wf:mapsTo wf:demo_effluentMixer_C_b ;
             wf:mapsToComponent wf:RWQM1_X_H ],
+        [ wf:definedBy wf:rwqm1_x638 ;
+            wf:mapsFrom wf:bsm1_settler_C_out ;
+            wf:mapsFromComponent wf:ASM1_X_S ;
+            wf:mapsTo wf:demo_effluentMixer_C_b ;
+            wf:mapsToComponent wf:RWQM1_S_NH4 ],
         [ wf:definedBy wf:rwqm1_x640 ;
             wf:mapsFrom wf:bsm1_settler_C_out ;
             wf:mapsFromComponent wf:ASM1_X_S ;
             wf:mapsTo wf:demo_effluentMixer_C_b ;
             wf:mapsToComponent wf:RWQM1_S_HCO3 ],
-        [ wf:definedBy wf:rwqm1_x665 ;
+        [ wf:definedBy wf:rwqm1_x654 ;
             wf:mapsFrom wf:bsm1_settler_C_out ;
-            wf:mapsFromComponent wf:ASM1_X_BA ;
+            wf:mapsFromComponent wf:ASM1_X_BH ;
+            wf:mapsTo wf:demo_effluentMixer_C_b ;
+            wf:mapsToComponent wf:RWQM1_S_NH4 ],
+        [ wf:definedBy wf:rwqm1_c668 ;
+            wf:mapsFrom wf:bsm1_settler_C_out ;
+            wf:mapsFromComponent wf:ASM1_S_ALK ;
+            wf:mapsTo wf:demo_effluentMixer_C_b ;
+            wf:mapsToComponent wf:RWQM1_S_HCO3 ],
+        [ wf:definedBy wf:rwqm1_x640 ;
+            wf:mapsFrom wf:bsm1_settler_C_out ;
+            wf:mapsFromComponent wf:ASM1_S_S ;
+            wf:mapsTo wf:demo_effluentMixer_C_b ;
+            wf:mapsToComponent wf:RWQM1_S_HCO3 ],
+        [ wf:definedBy wf:rwqm1_x638 ;
+            wf:mapsFrom wf:bsm1_settler_C_out ;
+            wf:mapsFromComponent wf:ASM1_S_S ;
             wf:mapsTo wf:demo_effluentMixer_C_b ;
             wf:mapsToComponent wf:RWQM1_S_NH4 ],
         [ wf:definedBy wf:rwqm1_c137 ;
@@ -673,29 +705,11 @@ wf:demo_river_plantEffluent a wf:ModelInterface ;
             wf:mapsFromComponent wf:ASM1_S_O ;
             wf:mapsTo wf:demo_effluentMixer_C_b ;
             wf:mapsToComponent wf:RWQM1_S_O2 ],
-        [ wf:definedBy wf:rwqm1_c617 ;
-            wf:mapsFrom wf:bsm1_settler_C_out ;
-            wf:mapsFromComponent wf:ASM1_S_NO ;
-            wf:mapsTo wf:demo_effluentMixer_C_b ;
-            wf:mapsToComponent wf:RWQM1_S_NO3 ],
-        [ wf:definedBy wf:rwqm1_c100 ;
-            wf:mapsFrom wf:bsm1_settler_Qe ;
-            wf:mapsTo wf:demo_effluentMixer_Q_b ],
-        [ wf:definedBy wf:rwqm1_x638 ;
-            wf:mapsFrom wf:bsm1_settler_C_out ;
-            wf:mapsFromComponent wf:ASM1_X_S ;
-            wf:mapsTo wf:demo_effluentMixer_C_b ;
-            wf:mapsToComponent wf:RWQM1_S_NH4 ],
-        [ wf:definedBy wf:rwqm1_x642 ;
-            wf:mapsFrom wf:bsm1_settler_C_out ;
-            wf:mapsFromComponent wf:ASM1_S_I ;
-            wf:mapsTo wf:demo_effluentMixer_C_b ;
-            wf:mapsToComponent wf:RWQM1_S_NH4 ],
-        [ wf:definedBy wf:A2R_f_N1 ;
+        [ wf:definedBy wf:rwqm1_x665 ;
             wf:mapsFrom wf:bsm1_settler_C_out ;
             wf:mapsFromComponent wf:ASM1_X_BA ;
             wf:mapsTo wf:demo_effluentMixer_C_b ;
-            wf:mapsToComponent wf:RWQM1_X_N1 ],
+            wf:mapsToComponent wf:RWQM1_S_NH4 ],
         [ wf:definedBy wf:rwqm1_c137 ;
             wf:mapsFrom wf:bsm1_settler_C_out ;
             wf:mapsFromComponent wf:ASM1_S_S ;
@@ -706,19 +720,32 @@ wf:demo_river_plantEffluent a wf:ModelInterface ;
             wf:mapsFromComponent wf:ASM1_X_P ;
             wf:mapsTo wf:demo_effluentMixer_C_b ;
             wf:mapsToComponent wf:RWQM1_X_I ],
-        [ wf:definedBy wf:rwqm1_x638 ;
+        [ wf:definedBy wf:rwqm1_c137 ;
             wf:mapsFrom wf:bsm1_settler_C_out ;
-            wf:mapsFromComponent wf:ASM1_S_S ;
+            wf:mapsFromComponent wf:ASM1_X_S ;
+            wf:mapsTo wf:demo_effluentMixer_C_b ;
+            wf:mapsToComponent wf:RWQM1_X_S ],
+        [ wf:definedBy wf:rwqm1_c617 ;
+            wf:mapsFrom wf:bsm1_settler_C_out ;
+            wf:mapsFromComponent wf:ASM1_S_ND ;
             wf:mapsTo wf:demo_effluentMixer_C_b ;
             wf:mapsToComponent wf:RWQM1_S_NH4 ],
-        [ wf:definedBy wf:rwqm1_x640 ;
+        [ wf:definedBy wf:A2R_f_N1 ;
             wf:mapsFrom wf:bsm1_settler_C_out ;
-            wf:mapsFromComponent wf:ASM1_S_S ;
+            wf:mapsFromComponent wf:ASM1_X_BA ;
             wf:mapsTo wf:demo_effluentMixer_C_b ;
-            wf:mapsToComponent wf:RWQM1_S_HCO3 ],
-        [ wf:definedBy wf:rwqm1_x644 ;
+            wf:mapsToComponent wf:RWQM1_X_N1 ],
+        [ wf:definedBy wf:rwqm1_x672 ;
             wf:mapsFrom wf:bsm1_settler_C_out ;
-            wf:mapsFromComponent wf:ASM1_X_I ;
+            wf:mapsFromComponent wf:ASM1_S_ALK ;
+            wf:mapsTo wf:demo_effluentMixer_C_b ;
+            wf:mapsToComponent wf:RWQM1_S_CO2 ],
+        [ wf:definedBy wf:rwqm1_c100 ;
+            wf:mapsFrom wf:bsm1_settler_Qe ;
+            wf:mapsTo wf:demo_effluentMixer_Q_b ],
+        [ wf:definedBy wf:rwqm1_x642 ;
+            wf:mapsFrom wf:bsm1_settler_C_out ;
+            wf:mapsFromComponent wf:ASM1_S_I ;
             wf:mapsTo wf:demo_effluentMixer_C_b ;
             wf:mapsToComponent wf:RWQM1_S_NH4 ],
         [ wf:definedBy wf:rwqm1_x666 ;
@@ -726,26 +753,26 @@ wf:demo_river_plantEffluent a wf:ModelInterface ;
             wf:mapsFromComponent wf:ASM1_X_BA ;
             wf:mapsTo wf:demo_effluentMixer_C_b ;
             wf:mapsToComponent wf:RWQM1_S_HCO3 ],
-        [ wf:definedBy wf:rwqm1_x643 ;
-            wf:mapsFrom wf:bsm1_settler_C_out ;
-            wf:mapsFromComponent wf:ASM1_S_I ;
-            wf:mapsTo wf:demo_effluentMixer_C_b ;
-            wf:mapsToComponent wf:RWQM1_S_HCO3 ],
-        [ wf:definedBy wf:rwqm1_x658 ;
-            wf:mapsFrom wf:bsm1_settler_C_out ;
-            wf:mapsFromComponent wf:ASM1_X_BA ;
-            wf:mapsTo wf:demo_effluentMixer_C_b ;
-            wf:mapsToComponent wf:RWQM1_X_S ],
         [ wf:definedBy wf:rwqm1_c617 ;
             wf:mapsFrom wf:bsm1_settler_C_out ;
             wf:mapsFromComponent wf:ASM1_X_ND ;
             wf:mapsTo wf:demo_effluentMixer_C_b ;
             wf:mapsToComponent wf:RWQM1_S_NH4 ],
-        [ wf:definedBy wf:rwqm1_x655 ;
+        [ wf:definedBy wf:rwqm1_x644 ;
+            wf:mapsFrom wf:bsm1_settler_C_out ;
+            wf:mapsFromComponent wf:ASM1_X_P ;
+            wf:mapsTo wf:demo_effluentMixer_C_b ;
+            wf:mapsToComponent wf:RWQM1_S_NH4 ],
+        [ wf:definedBy wf:A2R_f_N2 ;
+            wf:mapsFrom wf:bsm1_settler_C_out ;
+            wf:mapsFromComponent wf:ASM1_X_BA ;
+            wf:mapsTo wf:demo_effluentMixer_C_b ;
+            wf:mapsToComponent wf:RWQM1_X_N2 ],
+        [ wf:definedBy wf:rwqm1_x649 ;
             wf:mapsFrom wf:bsm1_settler_C_out ;
             wf:mapsFromComponent wf:ASM1_X_BH ;
             wf:mapsTo wf:demo_effluentMixer_C_b ;
-            wf:mapsToComponent wf:RWQM1_S_HCO3 ],
+            wf:mapsToComponent wf:RWQM1_X_I ],
         [ wf:definedBy wf:rwqm1_x648 ;
             wf:mapsFrom wf:bsm1_settler_C_out ;
             wf:mapsFromComponent wf:ASM1_X_BH ;
@@ -758,19 +785,24 @@ wf:demo_river_plantEffluent a wf:ModelInterface ;
             wf:mapsToComponent wf:RWQM1_S_HCO3 ],
         [ wf:definedBy wf:rwqm1_x644 ;
             wf:mapsFrom wf:bsm1_settler_C_out ;
-            wf:mapsFromComponent wf:ASM1_X_P ;
+            wf:mapsFromComponent wf:ASM1_X_I ;
             wf:mapsTo wf:demo_effluentMixer_C_b ;
             wf:mapsToComponent wf:RWQM1_S_NH4 ],
-        [ wf:definedBy wf:rwqm1_c668 ;
+        [ wf:definedBy wf:rwqm1_x658 ;
             wf:mapsFrom wf:bsm1_settler_C_out ;
-            wf:mapsFromComponent wf:ASM1_S_ALK ;
+            wf:mapsFromComponent wf:ASM1_X_BA ;
             wf:mapsTo wf:demo_effluentMixer_C_b ;
-            wf:mapsToComponent wf:RWQM1_S_HCO3 ],
-        [ wf:definedBy wf:rwqm1_x645 ;
+            wf:mapsToComponent wf:RWQM1_X_S ],
+        [ wf:definedBy wf:rwqm1_c137 ;
             wf:mapsFrom wf:bsm1_settler_C_out ;
             wf:mapsFromComponent wf:ASM1_X_I ;
             wf:mapsTo wf:demo_effluentMixer_C_b ;
-            wf:mapsToComponent wf:RWQM1_S_HCO3 ] ;
+            wf:mapsToComponent wf:RWQM1_X_I ],
+        [ wf:definedBy wf:rwqm1_c617 ;
+            wf:mapsFrom wf:bsm1_settler_C_out ;
+            wf:mapsFromComponent wf:ASM1_S_NH ;
+            wf:mapsTo wf:demo_effluentMixer_C_b ;
+            wf:mapsToComponent wf:RWQM1_S_NH4 ] ;
     wf:interfaceFrom wf:bsm1_settler_mOutOverflow ;
     wf:interfaceTo wf:demo_effluentMixer_mB .
 
@@ -1079,16 +1111,6 @@ wf:demo_chamber_V a wf:ModelVariable ;
 wf:demo_chamber_initialState a wf:RunParameterSet ;
     rdfs:label "Overflow chamber initial state"@en ;
     wf:hasParameterValue [ a qudt:QuantityValue ;
-            wf:forComponent wf:TotalPhosphorus ;
-            wf:forSymbol wf:TANK_C ;
-            wf:hasUnit unit:GM-PER-M3 ;
-            wf:numericValue 0.0 ],
-        [ a qudt:QuantityValue ;
-            wf:forComponent wf:TSS ;
-            wf:forSymbol wf:TANK_C ;
-            wf:hasUnit unit:GM-PER-M3 ;
-            wf:numericValue 0.0 ],
-        [ a qudt:QuantityValue ;
             wf:forSymbol wf:TANK_V ;
             wf:hasUnit wf:M3 ;
             wf:numericValue 10.0 ],
@@ -1101,16 +1123,27 @@ wf:demo_chamber_initialState a wf:RunParameterSet ;
             wf:forComponent wf:TotalNitrogen ;
             wf:forSymbol wf:TANK_C ;
             wf:hasUnit unit:GM-PER-M3 ;
+            wf:numericValue 0.0 ],
+        [ a qudt:QuantityValue ;
+            wf:forComponent wf:TotalPhosphorus ;
+            wf:forSymbol wf:TANK_C ;
+            wf:hasUnit unit:GM-PER-M3 ;
+            wf:numericValue 0.0 ],
+        [ a qudt:QuantityValue ;
+            wf:forComponent wf:TSS ;
+            wf:forSymbol wf:TANK_C ;
+            wf:hasUnit unit:GM-PER-M3 ;
             wf:numericValue 0.0 ] ;
     wf:parameterSetFor wf:demo_chamber_model .
+
+wf:demo_chamber_tolerance a qudt:QuantityValue ;
+    rdfs:label "1 m3/d"@en ;
+    wf:hasUnit unit:M3-PER-DAY ;
+    wf:numericValue 1.0 .
 
 wf:demo_effluentMixer_a a wf:InletPort ;
     rdfs:label "River mixer at the plant outfall, first inlet"@en ;
     wf:portModeledBy wf:demo_effluentMixer_mA .
-
-<https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/config/lumping> a wf:ModelChoice ;
-    wf:choiceSubsystem wf:demo_nb ;
-    wf:chosenModel <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/model/archetype> .
 
 <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/horizon_span> a qudt:QuantityValue ;
     wf:hasUnit unit:DAY ;
@@ -1446,15 +1479,6 @@ wf:demo_effluentMixer_a a wf:InletPort ;
         wf:TotalNitrogen,
         wf:TotalPhosphorus .
 
-<https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/model/explicit> a wf:MathematicalModel ;
-    rdfs:label "Neighbourhood model, explicit"@en ;
-    wf:hasLumping wf:ExplicitLumping ;
-    wf:modelOf wf:demo_nb ;
-    wf:tracksComponent wf:OrganicCOD,
-        wf:TSS,
-        wf:TotalNitrogen,
-        wf:TotalPhosphorus .
-
 <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/place> a wf:Neighbourhood ;
     rdfs:label "Neighbourhood place"@en ;
     wf:hasMakeUp <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/place/makeUp> ;
@@ -1592,10 +1616,6 @@ wf:demo_effluentMixer_a a wf:InletPort ;
     wf:shareExemplar wf:hh_premise ;
     wf:shareFraction 0.5 .
 
-<https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/stock> a wf:Stock ;
-    wf:stockOf wf:demo_nb ;
-    wf:stockSeed 20261027 .
-
 wf:demo_nb_toSewer a wf:Stream ;
     rdfs:label "Neighbourhood to the combined sewer"@en ;
     dc1:source "Gernaey, Flores-Alsina, Rosen, Benedetti, Jeppsson (2011), Environ. Model. Softw. 26:1255, BSM2 influent generator: 80 000 PE, Qpermm 1 500 m3/mm = 150 ha connected, aH 75 % impervious" ;
@@ -1607,7 +1627,8 @@ wf:demo_nb_toSewer a wf:Stream ;
 
 wf:demo_network_model a wf:MathematicalModel ;
     rdfs:label "Sewer, plant and river model"@en ;
-    wf:hasSubmodel wf:demo_plant_model,
+    wf:hasSubmodel <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/model/explicit>,
+        wf:demo_plant_model,
         wf:demo_river_model,
         wf:demo_sewer_model .
 
@@ -7570,6 +7591,10 @@ wf:demo_junction_out a wf:OutletPort ;
     rdfs:label "Combined sewer junction, outlet"@en ;
     wf:portModeledBy wf:demo_junction_mOut .
 
+<https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/config/lumping> a wf:ModelChoice ;
+    wf:choiceSubsystem wf:demo_nb ;
+    wf:chosenModel <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/model/archetype> .
+
 <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/horizon> a obo:BFO_0000202 ;
     wf:hasSpan <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/horizon_span> .
 
@@ -7919,6 +7944,15 @@ wf:demo_junction_out a wf:OutletPort ;
     wf:accepts wf:Rainwater ;
     wf:portModeledBy <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/tank_mWeir> .
 
+<https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/model/explicit> a wf:MathematicalModel ;
+    rdfs:label "Neighbourhood model, explicit"@en ;
+    wf:hasLumping wf:ExplicitLumping ;
+    wf:modelOf wf:demo_nb ;
+    wf:tracksComponent wf:OrganicCOD,
+        wf:TSS,
+        wf:TotalNitrogen,
+        wf:TotalPhosphorus .
+
 <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/outputStep> a qudt:QuantityValue ;
     wf:hasUnit unit:MIN ;
     wf:numericValue 15 .
@@ -7932,6 +7966,10 @@ wf:demo_junction_out a wf:OutletPort ;
     wf:hasShare <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/place/makeUp/share/0>,
         <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/place/makeUp/share/1> ;
     wf:hasSystemCount 20 .
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/stock> a wf:Stock ;
+    wf:stockOf wf:demo_nb ;
+    wf:stockSeed 20261027 .
 
 wf:demo_paved a wf:PavedSurface ;
     rdfs:label "Paved surface"@en ;
@@ -9981,9 +10019,6 @@ wf:demo_chamber a wf:StormOverflow ;
         wf:demo_chamber_weir ;
     wf:isModeledBy wf:demo_chamber_model .
 
-wf:demo_chamber_Q_over a wf:ModelVariable ;
-    wf:declaredAs wf:CHAMBER_Q_over .
-
 wf:demo_chamber_mWeir a wf:ModelOutletPort ;
     wf:portVariable wf:demo_chamber_C,
         wf:demo_chamber_Q_over .
@@ -10163,22 +10198,6 @@ wf:rwqm1_x667 a wf:Expression ;
     wf:operand wf:rwqm1_c617,
         wf:rwqm1_c639 .
 
-wf:demo_chamber_model a wf:MathematicalModel ;
-    rdfs:label "Overflow chamber model"@en ;
-    wf:appliesLawDirectly wf:chamber_volumeBalance,
-        wf:tank_massBalance ;
-    wf:conformsTo wf:OverflowChamber ;
-    wf:hasModelPort wf:demo_chamber_mDraw,
-        wf:demo_chamber_mIn,
-        wf:demo_chamber_mWeir ;
-    wf:hasModelVariable wf:demo_chamber_C,
-        wf:demo_chamber_C_in,
-        wf:demo_chamber_Q_draw,
-        wf:demo_chamber_Q_in,
-        wf:demo_chamber_Q_over,
-        wf:demo_chamber_V ;
-    wf:modelOf wf:demo_chamber .
-
 wf:demo_nb a wf:HypotheticalSystem,
         wf:System ;
     rdfs:label "Neighbourhood"@en ;
@@ -10237,10 +10256,29 @@ wf:rwqm1_c637 a qudt:QuantityValue ;
     wf:hasUnit wf:GM-N-PER-GM-COD ;
     wf:numericValue 0.03351869014520195 .
 
+wf:demo_chamber_Q_over a wf:ModelVariable ;
+    wf:declaredAs wf:CHAMBER_Q_over .
+
 wf:rwqm1_c641 a qudt:QuantityValue ;
     rdfs:label "0.0160587"@en ;
     wf:hasUnit wf:GM-N-PER-GM-COD ;
     wf:numericValue 0.01605874227074995 .
+
+wf:demo_chamber_model a wf:MathematicalModel ;
+    rdfs:label "Overflow chamber model"@en ;
+    wf:appliesLawDirectly wf:chamber_volumeBalance,
+        wf:tank_massBalance ;
+    wf:conformsTo wf:OverflowChamber ;
+    wf:hasModelPort wf:demo_chamber_mDraw,
+        wf:demo_chamber_mIn,
+        wf:demo_chamber_mWeir ;
+    wf:hasModelVariable wf:demo_chamber_C,
+        wf:demo_chamber_C_in,
+        wf:demo_chamber_Q_draw,
+        wf:demo_chamber_Q_in,
+        wf:demo_chamber_Q_over,
+        wf:demo_chamber_V ;
+    wf:modelOf wf:demo_chamber .
 
 wf:rwqm1_c639 a qudt:QuantityValue ;
     rdfs:label "0.857143"@en ;

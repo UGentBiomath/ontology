@@ -251,7 +251,7 @@ wf:urbanDemo_network a wf:System ;
     rdfs:label "Urban demo network"@en ;
     wf:hasPart wf:urbanDemo_neighbourhood .
 
-wf:urbanDemo_neighbourhood a wf:System ;
+wf:urbanDemo_neighbourhood a wf:PremiseGroup ;
     rdfs:label "Urban demo neighbourhood"@en ;
     wf:hasPart wf:hh_premise, wf:urbanDemo_neighbour .
 
@@ -291,13 +291,8 @@ wf:urbanDemo_model a wf:MathematicalModel ;
     rdfs:label "Urban demo network model"@en ;
     wf:modelOf wf:urbanDemo_network .
 
-wf:urbanDemo_explicitModel a wf:MathematicalModel ;
-    rdfs:label "Neighbourhood model, every premise explicit"@en ;
-    wf:modelOf wf:urbanDemo_neighbourhood .
-
-wf:urbanDemo_archetypeModel a wf:MathematicalModel ;
-    rdfs:label "Neighbourhood model, archetype-weighted"@en ;
-    wf:modelOf wf:urbanDemo_neighbourhood .
+## The neighbourhood's models are the library's (library/neighbourhood.ttl):
+## a premise group may take either lumping's entry.
 
 wf:urbanDemo_base a wf:RunConfiguration ;
     rdfs:label "Urban demo base configuration"@en ;
@@ -318,7 +313,7 @@ wf:urbanDemo_archetypeConfig a wf:RunConfiguration ;
 wf:urbanDemo_archetypeChoice a wf:ModelChoice ;
     rdfs:label "Neighbourhood computed by archetype"@en ;
     wf:choiceSubsystem wf:urbanDemo_neighbourhood ;
-    wf:chosenModel wf:urbanDemo_archetypeModel .
+    wf:chosenModel wf:archetypeNeighbourhood_model .
 
 ## ---------------------------------------------------------------------------
 ## The demo design
@@ -390,7 +385,7 @@ wf:urbanDemo_tankVolume_high a qudt:QuantityValue ;
 wf:urbanDemo_lumping a wf:CategoricalDesignVariable ;
     rdfs:label "How the neighbourhood is computed"@en ;
     wf:hasTarget wf:urbanDemo_lumping_target ;
-    wf:hasOption wf:urbanDemo_explicitModel, wf:urbanDemo_archetypeModel .
+    wf:hasOption wf:explicitNeighbourhood_model, wf:archetypeNeighbourhood_model .
 
 wf:urbanDemo_lumping_target a wf:ModelChoiceTarget ;
     rdfs:label "Model of the neighbourhood"@en ;

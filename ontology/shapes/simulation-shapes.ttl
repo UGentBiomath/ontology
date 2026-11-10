@@ -91,7 +91,9 @@ wf:ForcingIsPinnedShape
 
 <https://ugentbiomath.github.io/WaterFRAME/ontology/shapes/simulation-shapes.ttl>
     a owl:Ontology ;
-    sh:declare [ sh:prefix "wf" ; sh:namespace "https://ugentbiomath.github.io/WaterFRAME/ontology#"^^xsd:anyURI ] .
+    sh:declare [ sh:prefix "wf" ; sh:namespace "https://ugentbiomath.github.io/WaterFRAME/ontology#"^^xsd:anyURI ] ,
+               [ sh:prefix "rdfs" ; sh:namespace "http://www.w3.org/2000/01/rdf-schema#"^^xsd:anyURI ] ,
+               [ sh:prefix "owl" ; sh:namespace "http://www.w3.org/2002/07/owl#"^^xsd:anyURI ] .
 
 ## A provider that states no locator and no version is a name, not a binding:
 ## nothing can be reached through it and no drift in what it reaches is visible.
@@ -179,12 +181,17 @@ wf:ModelChoiceShape
     sh:message "Model choice {$this} names neither a subsystem nor a kind, or both." ;
     sh:sparql [
         a sh:SPARQLConstraint ;
-        sh:message "Model choice {$this} picks a model that is not a model of the subsystem it names." ;
+        sh:message "Model choice {$this} picks a model that is neither a model of the subsystem it names nor a library entry it may take." ;
         sh:prefixes <https://ugentbiomath.github.io/WaterFRAME/ontology/shapes/simulation-shapes.ttl> ;
         sh:select """
             SELECT $this WHERE {
               $this wf:choiceSubsystem ?subsystem ; wf:chosenModel ?model .
               FILTER NOT EXISTS { ?model wf:modelOf ?subsystem }
+              FILTER NOT EXISTS {
+                { ?subsystem a/rdfs:subClassOf* ?kind . ?kind rdfs:subClassOf ?r .
+                  ?r owl:onProperty/rdfs:subPropertyOf* wf:hasLibraryModel ; owl:hasValue ?model . }
+                UNION { ?subsystem ?lp ?model . ?lp rdfs:subPropertyOf* wf:hasLibraryModel }
+              }
             }
         """ ;
     ] .

@@ -1,12 +1,21 @@
-# cq: "Does any model choice variable offer an option that is not a model of the subsystem it targets?"
+# cq: "Does any model choice variable offer an option that is not a library entry its subsystem may take?"
 # expect: ask false
 PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
-# A choice among models is a choice among ways of computing one thing; an
-# option about something else would be a different subsystem slipped in.
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX owl: <http://www.w3.org/2002/07/owl#>
+# A choice among models is a choice among ways of computing one thing: each
+# option is an entry the library offers the subsystem (on a kind it is of, or on
+# it), copied under it once chosen. An option about something else would be a
+# different subsystem slipped in.
 ASK {
   ?variable wf:hasTarget ?target ;
             wf:hasOption ?option .
   ?target a wf:ModelChoiceTarget ;
           wf:targetSubsystem ?subsystem .
-  FILTER NOT EXISTS { ?option a wf:MathematicalModel ; wf:modelOf ?subsystem }
+  FILTER NOT EXISTS {
+    VALUES ?lp { wf:hasLibraryModel wf:hasDefaultModel }
+    { ?subsystem a/rdfs:subClassOf* ?kind . ?kind rdfs:subClassOf ?r .
+      ?r owl:onProperty ?lp ; owl:hasValue ?option . }
+    UNION { ?subsystem ?lp ?option }
+  }
 }

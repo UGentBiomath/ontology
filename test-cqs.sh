@@ -65,6 +65,7 @@ trap 'rm -rf "$TMP"' EXIT
              "$R/ontology/models/rwqm1.ttl" \
              "$R/ontology/models/asm1-to-rwqm1.ttl" \
              "$R/ontology/library/river-segment.ttl" \
+             "$R/ontology/library/neighbourhood.ttl" \
   --data     "$R/ontology/tests/instances.ttl" \
              "$R/ontology/tests/instances_process.ttl" \
              "$R/ontology/tests/instances_observation.ttl" \

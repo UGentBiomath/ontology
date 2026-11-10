@@ -11,7 +11,7 @@
 <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/config> a wf:RunConfiguration ;
     rdfs:label "Neighbourhood configuration"@en ;
     wf:absoluteTolerance 1e-08 ;
-    wf:configuredModel <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/model/explicit> ;
+    wf:configuredModel <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/model> ;
     wf:hasForcing <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/place/rain> ;
     wf:hasOutputStep <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/outputStep> ;
     wf:hasSimulatedHorizon <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/horizon> ;
@@ -129,20 +129,11 @@
     wf:hasParameterValue <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/tank_Qmax> ;
     wf:parameterSetFor <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/tank_model> .
 
-<https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/model/archetype> a wf:MathematicalModel ;
-    rdfs:label "Neighbourhood model, archetype"@en ;
-    wf:hasLumping wf:ArchetypeLumping ;
-    wf:modelOf wf:demo_nb ;
-    wf:tracksComponent wf:OrganicCOD,
-        wf:TSS,
-        wf:TotalNitrogen,
-        wf:TotalPhosphorus .
-
 wf:hh_rw1_Q_ask wf:writesVariable <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/rat_Q_ask_a> .
 
 <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/config/lumping> a wf:ModelChoice ;
     wf:choiceSubsystem wf:demo_nb ;
-    wf:chosenModel <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/model/explicit> .
+    wf:chosenModel wf:explicitNeighbourhood_model .
 
 <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/horizon> a obo:BFO_0000202 ;
     wf:hasSpan <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/horizon_span> .
@@ -637,6 +628,14 @@ wf:hh_rw1_Q_ask wf:writesVariable <https://ugentbiomath.github.io/WaterFRAME/ont
     wf:stockOf wf:demo_nb ;
     wf:stockSeed 20261027 .
 
+wf:demo_nb a wf:PremiseGroup ;
+    rdfs:label "Neighbourhood"@en ;
+    obo:BFO_0000171 <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/place> ;
+    wf:hasGroupTemplate <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub> ;
+    wf:hasMemberChain <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/houseSewers> ;
+    wf:hasOutletPort <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/out> ;
+    wf:hasPart wf:hh_premise .
+
 <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/houseSewers/join> a wf:Mixer ;
     rdfs:label "Neighbourhood sewer node"@en ;
     wf:hasFunction <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/houseSewers/join_function> ;
@@ -983,15 +982,6 @@ wf:hh_rw1_Q_ask wf:writesVariable <https://ugentbiomath.github.io/WaterFRAME/ont
     wf:accepts wf:Rainwater ;
     wf:portModeledBy <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/tank_mWeir> .
 
-<https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/model/explicit> a wf:MathematicalModel ;
-    rdfs:label "Neighbourhood model, explicit"@en ;
-    wf:hasLumping wf:ExplicitLumping ;
-    wf:modelOf wf:demo_nb ;
-    wf:tracksComponent wf:OrganicCOD,
-        wf:TSS,
-        wf:TotalNitrogen,
-        wf:TotalPhosphorus .
-
 <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/out> a wf:OutletPort ;
     rdfs:label "Neighbourhood sewer outlet"@en ;
     wf:accepts wf:CombinedWastewater .
@@ -1032,14 +1022,6 @@ wf:hh_rw1_Q_ask wf:writesVariable <https://ugentbiomath.github.io/WaterFRAME/ont
 <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/tank_Q_draw> a wf:ModelVariable ;
     rdfs:label "Q_draw of communal rainwater tank"@en ;
     wf:declaredAs wf:TANK_Q_draw .
-
-wf:demo_nb a wf:System ;
-    rdfs:label "Neighbourhood"@en ;
-    obo:BFO_0000171 <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/place> ;
-    wf:hasGroupTemplate <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub> ;
-    wf:hasMemberChain <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/houseSewers> ;
-    wf:hasOutletPort <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/out> ;
-    wf:hasPart wf:hh_premise .
 
 <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/refill_Q_out> a wf:ModelVariable ;
     rdfs:label "Q_out of communal tank refill"@en ;

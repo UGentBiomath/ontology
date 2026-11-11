@@ -23,12 +23,25 @@ trap 'rm -rf "$TMP"' EXIT
 # Each reasoner run is its own JVM over its own closure, so they run at the
 # same time. Their output is held per run and replayed in order afterwards,
 # rather than interleaved as it arrives.
+#
+# A reasoner pass is the slow part (minutes per closure) and its verdict depends
+# only on the files it reads, so a pass is remembered under .cache/, keyed by the
+# content of every ontology file and of this script. Only a pass is remembered:
+# a failure always runs again. WATERFRAME_NO_CACHE=1 forces every run.
+# ponytail: one key over the whole tree, so editing any .ttl re-runs every
+# closure; key each run on its own import closure if that starts to bite.
+CACHE="$(dirname "$O")/.cache"
+mkdir -p "$CACHE"
+KEY="$( { find "$O" \( -name '*.ttl' -o -name '*.xml' \) -print0 | sort -z | xargs -0 cat; cat "$0"; } \
+        | shasum -a 256 | cut -c1-16)"
 reason_run() {  # <label> <input>
+  local ok="$CACHE/hermit-$KEY-$1.ok"
+  if [ -z "${WATERFRAME_NO_CACHE:-}" ] && [ -e "$ok" ]; then return 0; fi
   robot reason \
     --reasoner hermit \
     --catalog "$O/catalog-v001.xml" \
     --input "$2" \
-    --output "$TMP/$1.ttl" 2>"$TMP/$1.log"
+    --output "$TMP/$1.ttl" 2>"$TMP/$1.log" && touch "$ok"
 }
 
 # Candidate flowsheets are outside index.ttl and each gets its own invocation.
@@ -43,7 +56,8 @@ reason_run index "$O/index.ttl" & reason_pids+=($!) ; reason_labels+=("WaterFRAM
 # where wf:numericValue says decimal passes the profile check and fails here.
 for c in "$O"/examples/candidate-*.ttl "$O/examples/river-segment.ttl" "$O"/library/*.ttl \
          "$O/examples/bsm1-initial-state.ttl" "$O/examples/urban-demo-world.ttl"; do
-  label="$(basename "$c" .ttl)"
+  # by path, not basename: examples/ and library/ both hold a river-segment.ttl
+  label="$(c="${c#"$O"/}"; echo "${c%.ttl}" | tr / _)"
   reason_run "$label" "$c" & reason_pids+=($!) ; reason_labels+=("${c#"$O"/} is consistent on its own.")
 done
 

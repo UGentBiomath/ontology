@@ -33,6 +33,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import multiprocessing
 import operator
 import re
 import sys
@@ -108,16 +109,27 @@ def check_expect(graph: Graph, query: str, expect: str) -> tuple[bool, str]:
     return ok, f"{n} rows (want {expect})"
 
 
+_GRAPH: Graph | None = None  # the graph forked CQ workers inherit
+
+
+def _run_cq(rq: Path) -> dict:
+    question, expect, body = parse_cq(rq.read_text())
+    try:
+        ok, detail = check_expect(_GRAPH, body, expect)
+    except Exception as exc:  # a broken query is a failed CQ, not a crash
+        ok, detail = False, f"query error: {exc}"
+    return {"file": rq.name, "q": question, "ok": ok, "detail": detail}
+
+
 def run_cqs(graph: Graph, queries_dir: Path) -> list[dict]:
-    out = []
-    for rq in sorted(queries_dir.glob("*.rq")):
-        question, expect, body = parse_cq(rq.read_text())
-        try:
-            ok, detail = check_expect(graph, body, expect)
-        except Exception as exc:  # a broken query is a failed CQ, not a crash
-            ok, detail = False, f"query error: {exc}"
-        out.append({"file": rq.name, "q": question, "ok": ok, "detail": detail})
-    return out
+    """Each CQ in its own worker. The workers are forked, so they share the
+    materialised graph rather than reloading it; ``map`` keeps file order."""
+    global _GRAPH
+    _GRAPH = graph
+    rqs = sorted(queries_dir.glob("*.rq"))
+    # ponytail: fork, not spawn — spawn would reload the closure per worker.
+    with multiprocessing.get_context("fork").Pool() as pool:
+        return pool.map(_run_cq, rqs, chunksize=1)
 
 
 # --- Ontology quality checks (SPARQL smells, OOPS!-style) -------------------

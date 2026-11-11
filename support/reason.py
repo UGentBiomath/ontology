@@ -21,13 +21,39 @@ against the data graph's namespace manager, so the bindings travel beside it.
 from __future__ import annotations
 
 import hashlib
+from functools import lru_cache
 from pathlib import Path
 
 import owlrl
 from owlrl.OWLRL import OWLRL_Semantics
 from rdflib import BNode, Graph, OWL, URIRef
+from rdflib.plugins.sparql import processor as _processor
 
 CACHE = Path(__file__).resolve().parent.parent / ".cache"
+
+
+@lru_cache(maxsize=None)
+def _prepared(text: str, base, namespaces: tuple):
+    return _processor.translateQuery(_processor.parseQuery(text), base, dict(namespaces))
+
+
+def _query(self, strOrQuery, initBindings=None, initNs=None, base=None, DEBUG=False):
+    """rdflib's SPARQL entry point, parsing each query text once per process.
+
+    pyshacl hands every SPARQL constraint to rdflib as text, once per focus
+    node, and rdflib parses and translates it every time: most of a SHACL run
+    was pyparsing re-reading the same few queries. A translated query is what
+    ``prepareQuery`` returns for reuse, so evaluating one again is safe.
+    """
+    if isinstance(strOrQuery, str):
+        strOrQuery = _prepared(strOrQuery, base,
+                               tuple(sorted((k, str(v)) for k, v in (initNs or {}).items())))
+    return _processor.evalQuery(self.graph, strOrQuery, initBindings, base)
+
+
+# ponytail: patches rdflib 7.x SPARQLProcessor.query; drop if rdflib or pyshacl
+# start caching prepared queries themselves.
+_processor.SPARQLProcessor.query = _query
 
 
 class NoSelfSameAs(OWLRL_Semantics):

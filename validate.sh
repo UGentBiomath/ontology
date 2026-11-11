@@ -26,16 +26,29 @@ trap 'rm -rf "$TMP"' EXIT
 #
 # A reasoner pass is the slow part (minutes per closure) and its verdict depends
 # only on the files it reads, so a pass is remembered under .cache/, keyed by the
-# content of every ontology file and of this script. Only a pass is remembered:
-# a failure always runs again. WATERFRAME_NO_CACHE=1 forces every run.
-# ponytail: one key over the whole tree, so editing any .ttl re-runs every
-# closure; key each run on its own import closure if that starts to bite.
+# content of that input's own owl:imports closure, the catalog and this script
+# (support/closure_key.py): an edit re-runs only the closures that read the
+# edited file. Only a pass is remembered: a failure always runs again.
+# WATERFRAME_NO_CACHE=1 forces every run.
 CACHE="$(dirname "$O")/.cache"
 mkdir -p "$CACHE"
-KEY="$( { find "$O" \( -name '*.ttl' -o -name '*.xml' \) -print0 | sort -z | xargs -0 cat; cat "$0"; } \
-        | shasum -a 256 | cut -c1-16)"
+
+# Candidate flowsheets are outside index.ttl and each gets its own invocation.
+# They share the flat wf: namespace and are kept apart by document and prefix,
+# so two of them in one closure would be one plant with two of everything —
+# consistent, and not what either document says. One world at a time is the
+# whole isolation mechanism, and this is where that is enforced.
+# The generated examples go through the same door: a writer that emits a double
+# where wf:numericValue says decimal passes the profile check and fails here.
+reason_inputs=("$O/index.ttl" "$O"/examples/candidate-*.ttl "$O/examples/river-segment.ttl" \
+               "$O"/library/*.ttl "$O/examples/bsm1-initial-state.ttl" "$O/examples/urban-demo-world.ttl")
+uv run --quiet "$(dirname "$O")/support/closure_key.py" "$O/catalog-v001.xml" "$0" -- \
+  "${reason_inputs[@]}" > "$TMP/keys"
+
 reason_run() {  # <label> <input>
-  local ok="$CACHE/hermit-$KEY-$1.ok"
+  local key ok
+  key="$(awk -v f="$2" '$2 == f { print $1 }' "$TMP/keys")"
+  ok="$CACHE/hermit-$1-$key.ok"
   if [ -z "${WATERFRAME_NO_CACHE:-}" ] && [ -e "$ok" ]; then return 0; fi
   robot reason \
     --reasoner hermit \
@@ -44,21 +57,14 @@ reason_run() {  # <label> <input>
     --output "$TMP/$1.ttl" 2>"$TMP/$1.log" && touch "$ok"
 }
 
-# Candidate flowsheets are outside index.ttl and each gets its own invocation.
-# They share the flat wf: namespace and are kept apart by document and prefix,
-# so two of them in one closure would be one plant with two of everything —
-# consistent, and not what either document says. One world at a time is the
-# whole isolation mechanism, and this is where that is enforced.
 reason_pids=()
 reason_labels=()
-reason_run index "$O/index.ttl" & reason_pids+=($!) ; reason_labels+=("WaterFRAME is consistent and all classes are satisfiable.")
-# The generated examples go through the same door: a writer that emits a double
-# where wf:numericValue says decimal passes the profile check and fails here.
-for c in "$O"/examples/candidate-*.ttl "$O/examples/river-segment.ttl" "$O"/library/*.ttl \
-         "$O/examples/bsm1-initial-state.ttl" "$O/examples/urban-demo-world.ttl"; do
+for c in "${reason_inputs[@]}"; do
   # by path, not basename: examples/ and library/ both hold a river-segment.ttl
   label="$(c="${c#"$O"/}"; echo "${c%.ttl}" | tr / _)"
-  reason_run "$label" "$c" & reason_pids+=($!) ; reason_labels+=("${c#"$O"/} is consistent on its own.")
+  if [ "$c" = "$O/index.ttl" ]; then what="WaterFRAME is consistent and all classes are satisfiable."
+  else what="${c#"$O"/} is consistent on its own."; fi
+  reason_run "$label" "$c" & reason_pids+=($!) ; reason_labels+=("$what")
 done
 
 reason_failed=0

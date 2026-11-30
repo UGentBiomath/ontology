@@ -53,6 +53,8 @@ trap 'rm -rf "$TMP"' EXIT
              "$R/ontology/models/tanks-in-series.ttl" \
              "$R/ontology/models/point-settler.ttl" \
              "$R/ontology/models/removal-defaults.ttl" \
+             "$R/ontology/domain/cost.ttl" \
+             "$R/ontology/models/cost-forms.ttl" \
              "$R/ontology/domain/premise.ttl" \
              "$R/ontology/models/fixture-defaults.ttl" \
              "$R/ontology/domain/place.ttl" \
@@ -88,6 +90,7 @@ trap 'rm -rf "$TMP"' EXIT
              "$R/ontology/tests/instances_premise.ttl" \
              "$R/ontology/tests/instances_place.ttl" \
              "$R/ontology/tests/instances_stock.ttl" \
+             "$R/ontology/tests/instances_cost.ttl" \
              "$R/ontology/tests/instances_library.ttl" \
              "$R/ontology/examples/minimal-plant.ttl" \
              "$R/ontology/examples/tank.ttl" \
@@ -119,6 +122,7 @@ trap 'rm -rf "$TMP"' EXIT
              "$R/ontology/shapes/premise-shapes.ttl" \
              "$R/ontology/shapes/place-shapes.ttl" \
              "$R/ontology/shapes/stock-shapes.ttl" \
+             "$R/ontology/shapes/cost-shapes.ttl" \
   > "$TMP/1-audit.md"; } & p1=$!
 
 # Candidate flowsheets are loaded one world per invocation, never two at once:
@@ -223,6 +227,8 @@ trap 'rm -rf "$TMP"' EXIT
              "$R/ontology/models/tanks-in-series.ttl" \
              "$R/ontology/models/point-settler.ttl" \
              "$R/ontology/models/removal-defaults.ttl" \
+             "$R/ontology/domain/cost.ttl" \
+             "$R/ontology/models/cost-forms.ttl" \
              "$R/ontology/domain/premise.ttl" \
              "$R/ontology/models/fixture-defaults.ttl" \
              "$R/ontology/domain/place.ttl" \

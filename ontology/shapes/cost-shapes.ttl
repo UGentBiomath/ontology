@@ -1,0 +1,252 @@
+@prefix sh:   <http://www.w3.org/ns/shacl#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix dc:   <http://purl.org/dc/terms/> .
+@prefix qudt: <http://qudt.org/schema/qudt/> .
+@prefix wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#> .
+
+## What a cost fact must say. SHACL and not OWL: a set with no source, or no
+## region, or two components, is something the open world would shrug at, and a
+## costing would read as a number with nothing behind it. Open-world axioms
+## would also conjure the missing region instead of reporting it.
+##
+## One shape per rule, so a violation names the rule it broke. Three kinds of
+## set are published: a cost, a multiplier between bases and a lifetime. What
+## is asked of all three is a source and a licence; the rest is asked of the
+## kind it concerns.
+
+## ---------------------------------------------------------------------------
+## 1. What a cost set is a cost of, and on what footing: exactly one component
+##    and one basis, each one of the individuals. A set that states two is
+##    two facts under one source, and one that states none cannot be placed in
+##    a total.
+## ---------------------------------------------------------------------------
+
+wf:CostSetComponentShape
+    a sh:NodeShape ;
+    sh:targetClass wf:CostDefaultSet ;
+    rdfs:label "Cost set component shape"@en ;
+    sh:property [
+        sh:path wf:hasCostComponent ;
+        sh:minCount 1 ; sh:maxCount 1 ;
+        sh:in ( wf:CapexComponent wf:OpexComponent wf:EnergyComponent
+                wf:AerationEnergyComponent wf:PumpingEnergyComponent wf:MixingEnergyComponent
+                wf:SludgeDisposalComponent wf:ChemicalsComponent wf:LabourComponent
+                wf:MaintenanceComponent wf:OtherOpexComponent ) ;
+        sh:message "A cost default set is a cost of exactly one cost component, one of the individuals the vocabulary names." ;
+    ] .
+
+wf:CostSetBasisShape
+    a sh:NodeShape ;
+    sh:targetClass wf:CostDefaultSet ;
+    rdfs:label "Cost set basis shape"@en ;
+    sh:property [
+        sh:path wf:hasCostBasis ;
+        sh:minCount 1 ; sh:maxCount 1 ;
+        sh:in ( wf:EquipmentBasis wf:InstalledBasis wf:TotalProjectBasis ) ;
+        sh:message "A cost default set is stated on exactly one cost basis, one of the individuals the vocabulary names." ;
+    ] .
+
+## ---------------------------------------------------------------------------
+## 2. Where the numbers came from, and on what terms they may be used. Asked of
+##    the set and not of each value, because a cost is a fit and its
+##    coefficients mean nothing apart.
+## ---------------------------------------------------------------------------
+
+wf:CostSetSourceShape
+    a sh:NodeShape ;
+    sh:targetClass wf:CostDefaultSet ;
+    sh:targetClass wf:BasisMultiplierDefaultSet ;
+    sh:targetClass wf:LifetimeDefaultSet ;
+    rdfs:label "Cost set source shape"@en ;
+    sh:property [
+        sh:path dc:source ;
+        sh:minCount 1 ;
+        sh:message "A published cost, multiplier or lifetime names its source: a resolvable identifier, a bibliographic string, or a plain statement that it was invented for an example." ;
+    ] .
+
+wf:CostSetLicenseShape
+    a sh:NodeShape ;
+    sh:targetClass wf:CostDefaultSet ;
+    sh:targetClass wf:BasisMultiplierDefaultSet ;
+    sh:targetClass wf:LifetimeDefaultSet ;
+    rdfs:label "Cost set license shape"@en ;
+    sh:property [
+        sh:path dc:license ;
+        sh:minCount 1 ;
+        sh:message "A published cost, multiplier or lifetime states the licence its source's numbers may be used under, so restricted data cannot be committed by accident." ;
+    ] .
+
+## ---------------------------------------------------------------------------
+## 3. The conditions a cost set holds under. A set holds for one region and one
+##    year's prices, and a multiplier for one region. Qualified counts, because
+##    the same property carries conditions of other kinds, a driver validity
+##    among them.
+## ---------------------------------------------------------------------------
+
+wf:CostSetRegionShape
+    a sh:NodeShape ;
+    sh:targetClass wf:CostDefaultSet ;
+    sh:targetClass wf:BasisMultiplierDefaultSet ;
+    rdfs:label "Cost set region shape"@en ;
+    sh:property [
+        sh:path wf:holdsUnder ;
+        sh:qualifiedValueShape [ sh:class wf:Place ] ;
+        sh:qualifiedMinCount 1 ; sh:qualifiedMaxCount 1 ;
+        sh:message "A cost default set or a basis multiplier holds under exactly one region, a place named by its ISO 3166 code." ;
+    ] .
+
+wf:CostSetBaseYearShape
+    a sh:NodeShape ;
+    sh:targetClass wf:CostDefaultSet ;
+    rdfs:label "Cost set base year shape"@en ;
+    sh:property [
+        sh:path wf:holdsUnder ;
+        sh:qualifiedValueShape [ sh:class wf:BaseYear ] ;
+        sh:qualifiedMinCount 1 ; sh:qualifiedMaxCount 1 ;
+        sh:message "A cost default set holds under exactly one base year: the year whose prices its numbers are in." ;
+    ] .
+
+## A power law is fitted over a range of its driver and read outside it only as
+## an extrapolation, so it says what the range is. A unit price holds for any
+## quantity and a multiplier has no driver, so neither is asked.
+wf:CostSetDriverValidityShape
+    a sh:NodeShape ;
+    sh:targetClass wf:CostDefaultSet ;
+    rdfs:label "Cost set driver validity shape"@en ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "Power-law cost set {$this} does not hold under exactly one driver validity: a fit says the range of the driver it was made over." ;
+        sh:prefixes wf: ;
+        sh:select """
+            SELECT $this WHERE {
+              $this wf:parameterSetFor wf:PowerLawCost .
+              {
+                SELECT $this (COUNT(?validity) AS ?n) WHERE {
+                  OPTIONAL { $this wf:holdsUnder ?validity . ?validity a wf:DriverValidity }
+                } GROUP BY $this
+              }
+              FILTER (?n != 1)
+            }
+        """ ;
+    ] .
+
+wf:DriverValidityBoundsShape
+    a sh:NodeShape ;
+    sh:targetClass wf:DriverValidity ;
+    rdfs:label "Driver validity bounds shape"@en ;
+    sh:property [
+        sh:path wf:validLow ;
+        sh:minCount 1 ; sh:maxCount 1 ;
+        sh:message "A driver validity states the smallest driver the fit was made over." ;
+    ] ;
+    sh:property [
+        sh:path wf:validHigh ;
+        sh:minCount 1 ; sh:maxCount 1 ;
+        sh:message "A driver validity states the largest driver the fit was made over." ;
+    ] .
+
+wf:DriverValidityOrderShape
+    a sh:NodeShape ;
+    sh:targetClass wf:DriverValidity ;
+    rdfs:label "Driver validity order shape"@en ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "Driver validity {$this} has a smallest driver above its largest." ;
+        sh:prefixes wf: ;
+        sh:select """
+            SELECT $this WHERE {
+              $this wf:validLow ?low ; wf:validHigh ?high .
+              FILTER (?low > ?high)
+            }
+        """ ;
+    ] .
+
+## ---------------------------------------------------------------------------
+## 4. The currency. It is the unit of the coefficient that carries it, a for a
+##    power law and p for a unit price, so a set with a bare number there is a
+##    cost in nothing, and one in a unit of length is not a cost.
+## ---------------------------------------------------------------------------
+
+wf:CostSetCurrencyShape
+    a sh:NodeShape ;
+    sh:targetClass qudt:QuantityValue ;
+    rdfs:label "Cost set currency shape"@en ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "Value {$this} is the coefficient of a cost default set that carries its currency, and its unit is not a currency." ;
+        sh:prefixes wf: ;
+        sh:select """
+            SELECT $this WHERE {
+              ?set a wf:CostDefaultSet ; wf:hasParameterValue $this .
+              $this wf:forSymbol ?symbol .
+              FILTER (?symbol IN (wf:PLC_a, wf:UPC_p))
+              FILTER NOT EXISTS { $this wf:hasUnit ?unit . ?unit a qudt:CurrencyUnit }
+            }
+        """ ;
+    ] .
+
+## ---------------------------------------------------------------------------
+## 5. The driver. A set is evaluated at a number, and that number is a design
+##    index summed over the units the set covers, so a set with nothing driving
+##    it has no number to be evaluated at.
+## ---------------------------------------------------------------------------
+
+wf:CostSetDriverShape
+    a sh:NodeShape ;
+    sh:targetClass wf:CostDefaultSet ;
+    rdfs:label "Cost set driver shape"@en ;
+    sh:property [
+        sh:path wf:hasCostDriver ;
+        sh:minCount 1 ;
+        sh:message "A cost default set names at least one cost driver: the design index its form is evaluated at." ;
+    ] .
+
+wf:CostDriverIndexShape
+    a sh:NodeShape ;
+    sh:targetClass wf:CostDriver ;
+    rdfs:label "Cost driver index shape"@en ;
+    sh:property [
+        sh:path wf:driverIndex ;
+        sh:minCount 1 ; sh:maxCount 1 ;
+        sh:class wf:DesignIndex ;
+        sh:message "A cost driver names exactly one design index, the number summed over the units of its kind." ;
+    ] .
+
+## ---------------------------------------------------------------------------
+## 6. The multiplier between two bases names both, and they differ: a factor
+##    from a basis to itself is no multiplier.
+## ---------------------------------------------------------------------------
+
+wf:BasisMultiplierBasesShape
+    a sh:NodeShape ;
+    sh:targetClass wf:BasisMultiplierDefaultSet ;
+    rdfs:label "Basis multiplier bases shape"@en ;
+    sh:property [
+        sh:path wf:fromBasis ;
+        sh:minCount 1 ; sh:maxCount 1 ;
+        sh:in ( wf:EquipmentBasis wf:InstalledBasis wf:TotalProjectBasis ) ;
+        sh:message "A basis multiplier names the one cost basis it is applied to." ;
+    ] ;
+    sh:property [
+        sh:path wf:toBasis ;
+        sh:minCount 1 ; sh:maxCount 1 ;
+        sh:in ( wf:EquipmentBasis wf:InstalledBasis wf:TotalProjectBasis ) ;
+        sh:message "A basis multiplier names the one cost basis it leads to." ;
+    ] .
+
+## ---------------------------------------------------------------------------
+## 7. The capital part is one of the two. A third kind of part has no lifetime
+##    anyone has published, so a set naming one could not be annualised.
+## ---------------------------------------------------------------------------
+
+wf:CapitalPartShape
+    a sh:NodeShape ;
+    sh:targetSubjectsOf wf:capitalPart ;
+    rdfs:label "Capital part shape"@en ;
+    sh:property [
+        sh:path wf:capitalPart ;
+        sh:in ( wf:CivilPart wf:ElectromechanicalPart ) ;
+        sh:message "A capital part is civil or electromechanical." ;
+    ] .

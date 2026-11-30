@@ -216,6 +216,31 @@ wf:CostDriverIndexShape
         sh:message "A cost driver names exactly one design index, the number summed over the units of its kind." ;
     ] .
 
+wf:CostDriverUnitShape
+    a sh:NodeShape ;
+    sh:targetClass wf:CostDriver ;
+    rdfs:label "Cost driver unit shape"@en ;
+    sh:property [
+        sh:path wf:hasUnit ;
+        sh:minCount 1 ; sh:maxCount 1 ;
+        sh:class qudt:Unit ;
+        sh:message "A cost driver names exactly one unit: the unit the source fitted its curve in, which the design value is converted to before it is raised to b." ;
+    ] ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "Cost driver {$this} is stated in a unit of another dimension than its design index." ;
+        sh:prefixes wf: ;
+        sh:select """
+            SELECT $this WHERE {
+              $this wf:hasUnit ?u ; wf:driverIndex ?i .
+              ?i wf:hasUnit ?iu .
+              ?u <http://qudt.org/schema/qudt/hasDimensionVector> ?d .
+              ?iu <http://qudt.org/schema/qudt/hasDimensionVector> ?id .
+              FILTER (?d != ?id)
+            }
+        """ ;
+    ] .
+
 ## ---------------------------------------------------------------------------
 ## 6. The multiplier between two bases names both, and they differ: a factor
 ##    from a basis to itself is no multiplier.

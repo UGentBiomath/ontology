@@ -1,0 +1,28 @@
+@prefix dc:   <http://purl.org/dc/terms/> .
+@prefix qudt: <http://qudt.org/schema/qudt/> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix unit: <http://qudt.org/vocab/unit/> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#> .
+
+## Negative fixture for wf:TabulatedCostPointShape.
+##
+## A printed point with a cost and no driver.
+
+wf:t2 a wf:CostDefaultSet ;
+    wf:parameterSetFor wf:TabulatedCost ;
+    wf:coversKind wf:StorageVessel ;
+    dc:source "invented" ;
+    dc:license "CC0-1.0" ;
+    wf:hasCostComponent wf:CapexComponent ;
+    wf:hasCostBasis wf:InstalledBasis ;
+    wf:hasCostDriver wf:t2_d ;
+    wf:holdsUnder <https://www.iso.org/obp/ui/#iso:code:3166:BE> , wf:t2_y , wf:t2_r ;
+    wf:hasParameterValue wf:t2_p1 , wf:t2_p2 , wf:t2_p3 ;
+    rdfs:label "fixture" .
+wf:t2_d a wf:CostDriver ; wf:driverIndex wf:DesignVolume ; wf:hasUnit wf:M3 .
+wf:t2_y a wf:BaseYear ; wf:inYear 2021 .
+wf:t2_r a wf:DriverValidity ; wf:validLow 1.0 ; wf:validHigh 2.0 .
+wf:t2_p1 a qudt:QuantityValue ; wf:forSymbol wf:TC_C ; wf:atDriver 1.0 ; wf:numericValue 100.0 ; wf:hasUnit unit:CCY_EUR .
+wf:t2_p2 a qudt:QuantityValue ; wf:forSymbol wf:TC_C ; wf:atDriver 2.0 ; wf:numericValue 150.0 ; wf:hasUnit unit:CCY_EUR .
+wf:t2_p3 a qudt:QuantityValue ; wf:forSymbol wf:TC_C ; wf:numericValue 175.0 ; wf:hasUnit unit:CCY_EUR .

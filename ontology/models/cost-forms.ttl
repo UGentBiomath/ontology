@@ -2,6 +2,8 @@
 @prefix dc:   <http://purl.org/dc/terms/> .
 @prefix owl:  <http://www.w3.org/2002/07/owl#> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix qudt: <http://qudt.org/schema/qudt/> .
 @prefix unit: <http://qudt.org/vocab/unit/> .
 @prefix wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#> .
 
@@ -13,7 +15,7 @@
                 <https://ugentbiomath.github.io/WaterFRAME/ontology/core/units.ttl> ;
     dc:title "waterFRAME: Cost forms"@en ;
     dc:creator "Jean-David Therrien" ;
-    rdfs:comment """The shapes a cost takes, as model families: a power law in a driver, a quantity times a unit price, and the two small families that hold a multiplier between cost bases and a lifetime.
+    rdfs:comment """The shapes a cost takes, as model families: a power law in a driver, a table of printed points read by interpolation, a quantity times a unit price, and the two small families that hold a multiplier between cost bases and a lifetime.
 
 A family declares its symbols and the expression its derived symbol is, and publishes no number. The numbers a family is fitted with come as default sets of the class domain/cost.ttl gives them, one file per source (models/cost-<source>.ttl).
 
@@ -74,6 +76,37 @@ wf:plc_power a wf:Expression ;
     wf:hasOperator wf:Exponentiation ;
     wf:leftOperand wf:PLC_X ;
     wf:rightOperand wf:PLC_b .
+
+## ---------------------------------------------------------------------------
+## The table of printed points
+##
+## What a source prints as costs at a few sizes and publishes no curve through.
+## One value node per printed point, each a value of the one symbol and each
+## stating the driver it is printed at. Between two neighbouring points the
+## cost is the straight line joining them; below the first and above the last
+## the set does not apply, which is what its driver validity says (the span of
+## its points), so a costing reports it as out of range and never extrapolates.
+## A fit derived from the points is not a fact and is not stored.
+## ---------------------------------------------------------------------------
+
+wf:TabulatedCost a wf:ModelFamily ;
+    rdfs:label "Tabulated cost"@en ;
+    obo:IAO_0000115 "Tabulated cost is the model family that gives what a unit costs as the straight-line interpolation between the costs printed at the two driver values nearest the unit's."@en ;
+    rdfs:comment "Not a curve fitted by the source: a series of sizes with a cost each, as a price list or a table of options prints it. The cost at a printed driver is the printed cost."@en .
+
+wf:TabulatedCost wf:declaresSymbol wf:TC_C .
+
+wf:TC_C a wf:ParameterSymbol ;
+    rdfs:label "C_i"@en ;
+    obo:IAO_0000115 "C_i is the parameter symbol of the tabulated cost family standing for the cost printed at one driver value, which the value node states with wf:atDriver."@en ;
+    wf:hasUnit unit:CCY_EUR .
+
+wf:atDriver
+    a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:domain qudt:QuantityValue ;
+    rdfs:range xsd:decimal ;
+    rdfs:label "at driver"@en ;
+    obo:IAO_0000115 "At driver relates a printed cost point to the driver value, in the driver's own unit, that the cost is printed at."@en .
 
 ## ---------------------------------------------------------------------------
 ## The unit price

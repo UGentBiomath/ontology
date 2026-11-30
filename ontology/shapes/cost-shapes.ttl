@@ -111,19 +111,20 @@ wf:CostSetBaseYearShape
     ] .
 
 ## A power law is fitted over a range of its driver and read outside it only as
-## an extrapolation, so it says what the range is. A unit price holds for any
-## quantity and a multiplier has no driver, so neither is asked.
+## an extrapolation, and a table of points is not read outside its first and
+## last, so each says what the range is. A unit price holds for any quantity and
+## a multiplier has no driver, so neither is asked.
 wf:CostSetDriverValidityShape
     a sh:NodeShape ;
     sh:targetClass wf:CostDefaultSet ;
     rdfs:label "Cost set driver validity shape"@en ;
     sh:sparql [
         a sh:SPARQLConstraint ;
-        sh:message "Power-law cost set {$this} does not hold under exactly one driver validity: a fit says the range of the driver it was made over." ;
+        sh:message "Power-law or tabulated cost set {$this} does not hold under exactly one driver validity: a fit says the range of the driver it was made over." ;
         sh:prefixes wf: ;
         sh:select """
             SELECT $this WHERE {
-              $this wf:parameterSetFor wf:PowerLawCost .
+              $this wf:parameterSetFor ?form . FILTER (?form IN (wf:PowerLawCost, wf:TabulatedCost))
               {
                 SELECT $this (COUNT(?validity) AS ?n) WHERE {
                   OPTIONAL { $this wf:holdsUnder ?validity . ?validity a wf:DriverValidity }
@@ -183,7 +184,7 @@ wf:CostSetCurrencyShape
             SELECT $this WHERE {
               ?set a wf:CostDefaultSet ; wf:hasParameterValue $this .
               $this wf:forSymbol ?symbol .
-              FILTER (?symbol IN (wf:PLC_a, wf:UPC_p))
+              FILTER (?symbol IN (wf:PLC_a, wf:UPC_p, wf:TC_C))
               FILTER NOT EXISTS { $this wf:hasUnit ?unit . ?unit a qudt:CurrencyUnit }
             }
         """ ;
@@ -276,4 +277,66 @@ wf:CapitalPartShape
         sh:path wf:capitalPart ;
         sh:in ( wf:CivilPart wf:ElectromechanicalPart ) ;
         sh:message "A capital part is civil or electromechanical." ;
+    ] .
+
+## ---------------------------------------------------------------------------
+## 8. A table of printed points. At least two, at different drivers, or there is
+##    nothing to interpolate between; each states a driver and a cost that are
+##    numbers; and the set's driver validity is the span of its points, because
+##    a table is not read outside its first and last.
+## ---------------------------------------------------------------------------
+
+wf:TabulatedCostPointCountShape
+    a sh:NodeShape ;
+    sh:targetClass wf:CostDefaultSet ;
+    rdfs:label "Tabulated cost point count shape"@en ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "Tabulated cost set {$this} prints fewer than two points at different drivers: a line between neighbours needs two." ;
+        sh:prefixes wf: ;
+        sh:select """
+            SELECT $this WHERE {
+              $this wf:parameterSetFor wf:TabulatedCost .
+              {
+                SELECT $this (COUNT(DISTINCT ?x) AS ?n) WHERE {
+                  OPTIONAL { $this wf:hasParameterValue ?p . ?p wf:forSymbol wf:TC_C ; wf:atDriver ?x }
+                } GROUP BY $this
+              }
+              FILTER (?n < 2)
+            }
+        """ ;
+    ] .
+
+wf:TabulatedCostPointShape
+    a sh:NodeShape ;
+    sh:targetClass qudt:QuantityValue ;
+    rdfs:label "Tabulated cost point shape"@en ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "Printed point {$this} of a tabulated cost lacks a numeric driver or a numeric cost." ;
+        sh:prefixes wf: ;
+        sh:select """
+            SELECT $this WHERE {
+              $this wf:forSymbol wf:TC_C .
+              FILTER NOT EXISTS { $this wf:atDriver ?x ; wf:numericValue ?c . FILTER (isNumeric(?x) && isNumeric(?c)) }
+            }
+        """ ;
+    ] .
+
+wf:TabulatedCostSpanShape
+    a sh:NodeShape ;
+    sh:targetClass wf:CostDefaultSet ;
+    rdfs:label "Tabulated cost span shape"@en ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "Tabulated cost set {$this} holds under a driver validity that is not the span of its printed points." ;
+        sh:prefixes wf: ;
+        sh:select """
+            SELECT $this WHERE {
+              $this wf:parameterSetFor wf:TabulatedCost ; wf:holdsUnder ?v . ?v a wf:DriverValidity ; wf:validLow ?lo ; wf:validHigh ?hi .
+              { SELECT $this (MIN(?x) AS ?first) (MAX(?x) AS ?last) WHERE {
+                  $this wf:hasParameterValue ?p . ?p wf:forSymbol wf:TC_C ; wf:atDriver ?x } GROUP BY $this }
+              FILTER (?lo != ?first || ?hi != ?last)
+            }
+        """ ;
     ] .

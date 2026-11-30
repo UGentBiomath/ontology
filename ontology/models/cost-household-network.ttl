@@ -1,0 +1,509 @@
+@prefix obo:  <http://purl.obolibrary.org/obo/> .
+@prefix dc:   <http://purl.org/dc/terms/> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix qudt: <http://qudt.org/schema/qudt/> .
+@prefix unit: <http://qudt.org/vocab/unit/> .
+@prefix wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#> .
+
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology/models/cost-household-network.ttl>
+    a owl:Ontology ;
+    owl:imports <https://ugentbiomath.github.io/WaterFRAME/ontology/domain/cost.ttl> ,
+                <https://ugentbiomath.github.io/WaterFRAME/ontology/models/cost-forms.ttl> ,
+                <https://ugentbiomath.github.io/WaterFRAME/ontology/domain/flowsheet.ttl> ,
+                <https://ugentbiomath.github.io/WaterFRAME/ontology/domain/treatment.ttl> ;
+    dc:title "waterFRAME: Household and network costs, Garrido-Baserba et al. (2022), Stec and Słyś (2022), Stec and Mazur (2019)"@en ;
+    dc:creator "Jean-David Therrien" ;
+    rdfs:comment """Capital and operating costs of household-scale water systems: a greywater membrane bioreactor, its tanks and pump, a rainwater tank, and installed greywater and rainwater systems.
+
+The three sources print costs at a few sizes and no curve, so each series is a wf:TabulatedCost set of printed points, read by interpolation between neighbours and not outside the first and last. No fit derived from the points is stored. Values the sources print once (the pump constants) are unit-price sets.
+
+Garrido-Baserba et al. (2022) is CC BY-NC and its sets carry that tag (costing map decision 8); the prices are in dollars read as USD, for the EU-27 setting of the paper, and are in 2019 prices where the paper says so (the MBR) and assigned 2019 elsewhere. Stec and Słyś (2022) gives euro outlays for houses in eight European cities (region EU), Stec and Mazur (2019) euro prices for Poland; both are CC BY, installed, with the price year inferred.
+
+Rows two readers agreed on are written; the choices that were settled by default are marked "default, JD may revise" in the set's comment and listed on the ticket (working-docs/wayfinder/costing/tickets/07-extract-household-network.md). The extraction sheets are working-docs/wayfinder/costing/extractions/garrido-baserba-2022.md and stec-2019-2022.md."""@en .
+
+dc:title a owl:AnnotationProperty .
+dc:creator a owl:AnnotationProperty .
+dc:source a owl:AnnotationProperty .
+dc:license a owl:AnnotationProperty .
+
+## ---------------------------------------------------------------------------
+## Conditions and drivers shared by the sets
+## ---------------------------------------------------------------------------
+
+wf:gb22_year a wf:BaseYear ;
+    rdfs:label "2019 prices"@en ;
+    rdfs:comment "Printed for the MBR (Table 4-15, 2019 prices). Every other Garrido-Baserba row is assigned 2019 as well, the same study and date: inferred, not printed."@en ;
+    wf:inYear 2019 .
+
+wf:ss22_year a wf:BaseYear ;
+    rdfs:label "2021 prices"@en ;
+    rdfs:comment "Not printed. Inferred from the article's online date (January 2022)."@en ;
+    wf:inYear 2021 .
+
+wf:sm19_year a wf:BaseYear ;
+    rdfs:label "2018 prices"@en ;
+    rdfs:comment "Not printed. Inferred as the year before the article's online date (August 2019), since the data predate publication: a default."@en ;
+    wf:inYear 2018 .
+
+wf:hn_pe a wf:CostDriver ;
+    rdfs:label "design organic load, PE"@en ;
+    wf:driverIndex wf:DesignOrganicLoad ;
+    wf:hasUnit wf:PE .
+
+wf:hn_pe_mbr a wf:CostDriver ;
+    rdfs:label "membrane bioreactor design organic load, PE"@en ;
+    wf:driverKind wf:MembraneBioreactor ;
+    wf:driverIndex wf:DesignOrganicLoad ;
+    wf:hasUnit wf:PE .
+
+wf:hn_plant_flow_m3d a wf:CostDriver ;
+    rdfs:label "plant design flow, m3/d"@en ;
+    wf:driverIndex wf:DesignFlow ;
+    wf:hasUnit unit:M3-PER-DAY .
+
+wf:hn_vol_tank a wf:CostDriver ;
+    rdfs:label "storage vessel design volume, m3"@en ;
+    wf:driverKind wf:StorageVessel ;
+    wf:driverIndex wf:DesignVolume ;
+    wf:hasUnit wf:M3 .
+
+wf:hn_flow_uf_lpd a wf:CostDriver ;
+    rdfs:label "membrane module design flow, L/d"@en ;
+    wf:driverKind wf:MembraneModule ;
+    wf:driverIndex wf:DesignFlow ;
+    wf:hasUnit unit:L-PER-DAY .
+
+wf:gb22_mbr_capex_correlation_range a wf:DriverValidity ;
+    rdfs:label "12 to 300"@en ;
+    wf:validLow 12 ; wf:validHigh 300 .
+
+wf:gb22_mbr_capex_correlation a wf:CostDefaultSet ;
+    rdfs:label "MBR capital cost, literature correlation (Garrido-Baserba et al. 2022, Table 4-15)"@en ;
+    dc:source "Garrido-Baserba, M., Barnosell, I., Molinos-Senante, M., Sedlak, D.L., Rabaey, K., Schraa, O., Verdaguer, M., Rosso, D., Poch, M. (2022). The third route: A techno-economic evaluation of extreme water and wastewater decentralization. Water Research 218, 118408, doi:10.1016/j.watres.2022.118408, Supplementary Information, Table 4-15." ;
+    dc:license "CC BY-NC (printed on p. 1 of the main paper); non-commercial data, committed with its licence tag (costing map decision 8)." ;
+    rdfs:comment "Side-stream multi-tube membrane bioreactor for greywater, CAPEX from the literature correlation (Fletcher et al. 2007; Lo et al. 2015), the paper's final value at 12 PE. Equipment list only (Table 4-14 has no installation line). Printed at 12, 60, 120 and 300 PE (Table 4-15). Low and high costs of the paper's two methods; the building rows at 12 PE (terraced houses and short-top) print the same cost, so one point. 12 PE is five terraced houses sharing one system, costed as one: it is the lowest driver, with no division per house (default, JD may revise). The point at 12 PE carries the paper's two methods as its plausible range, 1763.88 (correlation) to 6585.64 (supplier, oversized)."@en ;
+    wf:parameterSetFor wf:TabulatedCost ;
+    wf:hasCostComponent wf:CapexComponent ;
+    wf:hasCostBasis wf:EquipmentBasis ;
+    wf:coversKind wf:MembraneBioreactor ;
+    wf:hasCostDriver wf:hn_pe_mbr ;
+    wf:holdsUnder <https://www.iso.org/obp/ui/#iso:code:3166:EU> , wf:gb22_year , wf:gb22_mbr_capex_correlation_range ;
+    wf:hasParameterValue wf:gb22_mbr_capex_correlation_p1 , wf:gb22_mbr_capex_correlation_p2 , wf:gb22_mbr_capex_correlation_p3 , wf:gb22_mbr_capex_correlation_p4 .
+
+wf:gb22_mbr_capex_correlation_p1 a qudt:QuantityValue ;
+    wf:forSymbol wf:TC_C ; wf:atDriver 12 ; wf:numericValue 1763.88 ; wf:hasUnit unit:CCY_USD ;
+    wf:plausibleLow 1763.88 ; wf:plausibleHigh 6585.64 .
+wf:gb22_mbr_capex_correlation_p2 a qudt:QuantityValue ;
+    wf:forSymbol wf:TC_C ; wf:atDriver 60 ; wf:numericValue 7177.47 ; wf:hasUnit unit:CCY_USD .
+wf:gb22_mbr_capex_correlation_p3 a qudt:QuantityValue ;
+    wf:forSymbol wf:TC_C ; wf:atDriver 120 ; wf:numericValue 13136.20 ; wf:hasUnit unit:CCY_USD .
+wf:gb22_mbr_capex_correlation_p4 a qudt:QuantityValue ;
+    wf:forSymbol wf:TC_C ; wf:atDriver 300 ; wf:numericValue 29206.09 ; wf:hasUnit unit:CCY_USD .
+
+wf:gb22_mbr_capex_supplier_range a wf:DriverValidity ;
+    rdfs:label "12 to 300"@en ;
+    wf:validLow 12 ; wf:validHigh 300 .
+
+wf:gb22_mbr_capex_supplier a wf:CostDefaultSet ;
+    rdfs:label "MBR capital cost, supplier data (Garrido-Baserba et al. 2022, Table 4-15)"@en ;
+    dc:source "Garrido-Baserba, M., Barnosell, I., Molinos-Senante, M., Sedlak, D.L., Rabaey, K., Schraa, O., Verdaguer, M., Rosso, D., Poch, M. (2022). The third route: A techno-economic evaluation of extreme water and wastewater decentralization. Water Research 218, 118408, doi:10.1016/j.watres.2022.118408, Supplementary Information, Table 4-15 (supplier column) and Table 4-14." ;
+    dc:license "CC BY-NC (printed on p. 1 of the main paper); non-commercial data, committed with its licence tag (costing map decision 8)." ;
+    rdfs:comment "The same MBR as the correlation set, priced from supplier quotes. At 12 and 60 PE the supplier set is oversized (no smaller units). It already includes the raw-water and equalization, treated-water and sludge tanks (Table 4-14, lines for 120 PE): a bundle that uses it adds no tank. Printed at 12, 60, 120 and 300 PE (Table 4-15). Low and high costs of the paper's two methods; the building rows at 12 PE (terraced houses and short-top) print the same cost, so one point. 12 PE is five terraced houses sharing one system, costed as one: it is the lowest driver, with no division per house (default, JD may revise)."@en ;
+    wf:parameterSetFor wf:TabulatedCost ;
+    wf:hasCostComponent wf:CapexComponent ;
+    wf:hasCostBasis wf:EquipmentBasis ;
+    wf:coversKind wf:MembraneBioreactor ;
+    wf:hasCostDriver wf:hn_pe_mbr ;
+    wf:holdsUnder <https://www.iso.org/obp/ui/#iso:code:3166:EU> , wf:gb22_year , wf:gb22_mbr_capex_supplier_range ;
+    wf:hasParameterValue wf:gb22_mbr_capex_supplier_p1 , wf:gb22_mbr_capex_supplier_p2 , wf:gb22_mbr_capex_supplier_p3 , wf:gb22_mbr_capex_supplier_p4 .
+
+wf:gb22_mbr_capex_supplier_p1 a qudt:QuantityValue ;
+    wf:forSymbol wf:TC_C ; wf:atDriver 12 ; wf:numericValue 6585.64 ; wf:hasUnit unit:CCY_USD .
+wf:gb22_mbr_capex_supplier_p2 a qudt:QuantityValue ;
+    wf:forSymbol wf:TC_C ; wf:atDriver 60 ; wf:numericValue 10680.20 ; wf:hasUnit unit:CCY_USD .
+wf:gb22_mbr_capex_supplier_p3 a qudt:QuantityValue ;
+    wf:forSymbol wf:TC_C ; wf:atDriver 120 ; wf:numericValue 15173.07 ; wf:hasUnit unit:CCY_USD .
+wf:gb22_mbr_capex_supplier_p4 a qudt:QuantityValue ;
+    wf:forSymbol wf:TC_C ; wf:atDriver 300 ; wf:numericValue 26740.17 ; wf:hasUnit unit:CCY_USD .
+
+wf:gb22_mbr_opex_range a wf:DriverValidity ;
+    rdfs:label "12 to 300"@en ;
+    wf:validLow 12 ; wf:validHigh 300 .
+
+wf:gb22_mbr_opex a wf:CostDefaultSet ;
+    rdfs:label "MBR operating cost per year (Garrido-Baserba et al. 2022, Table 4-15)"@en ;
+    dc:source "Garrido-Baserba, M., Barnosell, I., Molinos-Senante, M., Sedlak, D.L., Rabaey, K., Schraa, O., Verdaguer, M., Rosso, D., Poch, M. (2022). The third route: A techno-economic evaluation of extreme water and wastewater decentralization. Water Research 218, 118408, doi:10.1016/j.watres.2022.118408, Supplementary Information, Table 4-15." ;
+    dc:license "CC BY-NC (printed on p. 1 of the main paper); non-commercial data, committed with its licence tag (costing map decision 8)." ;
+    rdfs:comment "Operating cost of the MBR in USD per year. Printed at 12, 60, 120 and 300 PE (Table 4-15). Low and high costs of the paper's two methods; the building rows at 12 PE (terraced houses and short-top) print the same cost, so one point. 12 PE is five terraced houses sharing one system, costed as one: it is the lowest driver, with no division per house (default, JD may revise)."@en ;
+    wf:parameterSetFor wf:TabulatedCost ;
+    wf:hasCostComponent wf:OpexComponent ;
+    wf:coversKind wf:MembraneBioreactor ;
+    wf:hasCostDriver wf:hn_pe_mbr ;
+    wf:holdsUnder <https://www.iso.org/obp/ui/#iso:code:3166:EU> , wf:gb22_year , wf:gb22_mbr_opex_range ;
+    wf:hasParameterValue wf:gb22_mbr_opex_p1 , wf:gb22_mbr_opex_p2 , wf:gb22_mbr_opex_p3 , wf:gb22_mbr_opex_p4 .
+
+wf:gb22_mbr_opex_p1 a qudt:QuantityValue ;
+    wf:forSymbol wf:TC_C ; wf:atDriver 12 ; wf:numericValue 409.45 ; wf:hasUnit unit:CCY_USD .
+wf:gb22_mbr_opex_p2 a qudt:QuantityValue ;
+    wf:forSymbol wf:TC_C ; wf:atDriver 60 ; wf:numericValue 1788.72 ; wf:hasUnit unit:CCY_USD .
+wf:gb22_mbr_opex_p3 a qudt:QuantityValue ;
+    wf:forSymbol wf:TC_C ; wf:atDriver 120 ; wf:numericValue 3354.75 ; wf:hasUnit unit:CCY_USD .
+wf:gb22_mbr_opex_p4 a qudt:QuantityValue ;
+    wf:forSymbol wf:TC_C ; wf:atDriver 300 ; wf:numericValue 7650.97 ; wf:hasUnit unit:CCY_USD .
+
+wf:gb22_t26_raw_range a wf:DriverValidity ;
+    rdfs:label "4.72 to 118.12"@en ;
+    wf:validLow 4.72 ; wf:validHigh 118.12 .
+
+wf:gb22_t26_raw a wf:CostDefaultSet ;
+    rdfs:label "Greywater raw water and equalization tank, Garrido-Baserba et al. 2022 Table 4-26"@en ;
+    dc:source "Garrido-Baserba, M., Barnosell, I., Molinos-Senante, M., Sedlak, D.L., Rabaey, K., Schraa, O., Verdaguer, M., Rosso, D., Poch, M. (2022). The third route: A techno-economic evaluation of extreme water and wastewater decentralization. Water Research 218, 118408, doi:10.1016/j.watres.2022.118408, Supplementary Information, Table 4-26." ;
+    dc:license "CC BY-NC (printed on p. 1 of the main paper); non-commercial data, committed with its licence tag (costing map decision 8)." ;
+    rdfs:comment "Tank of the raw water and equalization tank in the principal scenario (a week's production per the caption; the caption is dropped, volume is the driver). Purchase price of one tank (equipment). Price year inferred (2019) and currency read as USD, both outside the MBR rows. Rows for the two 12 PE buildings print the same volume and cost, so one point. Raw, treated and sludge tanks all cover wf:StorageVessel and so rival each other on kind; a costing picks the set by role."@en ;
+    wf:parameterSetFor wf:TabulatedCost ;
+    wf:hasCostComponent wf:CapexComponent ;
+    wf:hasCostBasis wf:EquipmentBasis ;
+    wf:coversKind wf:StorageVessel ;
+    wf:hasCostDriver wf:hn_vol_tank ;
+    wf:holdsUnder <https://www.iso.org/obp/ui/#iso:code:3166:EU> , wf:gb22_year , wf:gb22_t26_raw_range ;
+    wf:hasParameterValue wf:gb22_t26_raw_p1 , wf:gb22_t26_raw_p2 , wf:gb22_t26_raw_p3 , wf:gb22_t26_raw_p4 .
+
+wf:gb22_t26_raw_p1 a qudt:QuantityValue ;
+    wf:forSymbol wf:TC_C ; wf:atDriver 4.72 ; wf:numericValue 626 ; wf:hasUnit unit:CCY_USD .
+wf:gb22_t26_raw_p2 a qudt:QuantityValue ;
+    wf:forSymbol wf:TC_C ; wf:atDriver 23.62 ; wf:numericValue 1180 ; wf:hasUnit unit:CCY_USD .
+wf:gb22_t26_raw_p3 a qudt:QuantityValue ;
+    wf:forSymbol wf:TC_C ; wf:atDriver 47.25 ; wf:numericValue 1863 ; wf:hasUnit unit:CCY_USD .
+wf:gb22_t26_raw_p4 a qudt:QuantityValue ;
+    wf:forSymbol wf:TC_C ; wf:atDriver 118.12 ; wf:numericValue 2393 ; wf:hasUnit unit:CCY_USD .
+
+wf:gb22_t26_treated_range a wf:DriverValidity ;
+    rdfs:label "9.45 to 236.23"@en ;
+    wf:validLow 9.45 ; wf:validHigh 236.23 .
+
+wf:gb22_t26_treated a wf:CostDefaultSet ;
+    rdfs:label "Greywater treated water tank, Garrido-Baserba et al. 2022 Table 4-26"@en ;
+    dc:source "Garrido-Baserba, M., Barnosell, I., Molinos-Senante, M., Sedlak, D.L., Rabaey, K., Schraa, O., Verdaguer, M., Rosso, D., Poch, M. (2022). The third route: A techno-economic evaluation of extreme water and wastewater decentralization. Water Research 218, 118408, doi:10.1016/j.watres.2022.118408, Supplementary Information, Table 4-26." ;
+    dc:license "CC BY-NC (printed on p. 1 of the main paper); non-commercial data, committed with its licence tag (costing map decision 8)." ;
+    rdfs:comment "Tank of the treated water tank in the principal scenario (a week's production per the caption; the caption is dropped, volume is the driver). Purchase price of one tank (equipment). Price year inferred (2019) and currency read as USD, both outside the MBR rows. Rows for the two 12 PE buildings print the same volume and cost, so one point. Raw, treated and sludge tanks all cover wf:StorageVessel and so rival each other on kind; a costing picks the set by role."@en ;
+    wf:parameterSetFor wf:TabulatedCost ;
+    wf:hasCostComponent wf:CapexComponent ;
+    wf:hasCostBasis wf:EquipmentBasis ;
+    wf:coversKind wf:StorageVessel ;
+    wf:hasCostDriver wf:hn_vol_tank ;
+    wf:holdsUnder <https://www.iso.org/obp/ui/#iso:code:3166:EU> , wf:gb22_year , wf:gb22_t26_treated_range ;
+    wf:hasParameterValue wf:gb22_t26_treated_p1 , wf:gb22_t26_treated_p2 , wf:gb22_t26_treated_p3 , wf:gb22_t26_treated_p4 .
+
+wf:gb22_t26_treated_p1 a qudt:QuantityValue ;
+    wf:forSymbol wf:TC_C ; wf:atDriver 9.45 ; wf:numericValue 783 ; wf:hasUnit unit:CCY_USD .
+wf:gb22_t26_treated_p2 a qudt:QuantityValue ;
+    wf:forSymbol wf:TC_C ; wf:atDriver 47.25 ; wf:numericValue 1381 ; wf:hasUnit unit:CCY_USD .
+wf:gb22_t26_treated_p3 a qudt:QuantityValue ;
+    wf:forSymbol wf:TC_C ; wf:atDriver 94.49 ; wf:numericValue 1842 ; wf:hasUnit unit:CCY_USD .
+wf:gb22_t26_treated_p4 a qudt:QuantityValue ;
+    wf:forSymbol wf:TC_C ; wf:atDriver 236.23 ; wf:numericValue 3125 ; wf:hasUnit unit:CCY_USD .
+
+wf:gb22_t26_sludge_range a wf:DriverValidity ;
+    rdfs:label "0.21 to 5.19"@en ;
+    wf:validLow 0.21 ; wf:validHigh 5.19 .
+
+wf:gb22_t26_sludge a wf:CostDefaultSet ;
+    rdfs:label "Greywater sludge tank, Garrido-Baserba et al. 2022 Table 4-26"@en ;
+    dc:source "Garrido-Baserba, M., Barnosell, I., Molinos-Senante, M., Sedlak, D.L., Rabaey, K., Schraa, O., Verdaguer, M., Rosso, D., Poch, M. (2022). The third route: A techno-economic evaluation of extreme water and wastewater decentralization. Water Research 218, 118408, doi:10.1016/j.watres.2022.118408, Supplementary Information, Table 4-26." ;
+    dc:license "CC BY-NC (printed on p. 1 of the main paper); non-commercial data, committed with its licence tag (costing map decision 8)." ;
+    rdfs:comment "Tank of the sludge tank in the principal scenario (a week's production per the caption; the caption is dropped, volume is the driver). Purchase price of one tank (equipment). Price year inferred (2019) and currency read as USD, both outside the MBR rows. Rows for the two 12 PE buildings print the same volume and cost, so one point. Raw, treated and sludge tanks all cover wf:StorageVessel and so rival each other on kind; a costing picks the set by role."@en ;
+    wf:parameterSetFor wf:TabulatedCost ;
+    wf:hasCostComponent wf:CapexComponent ;
+    wf:hasCostBasis wf:EquipmentBasis ;
+    wf:coversKind wf:StorageVessel ;
+    wf:hasCostDriver wf:hn_vol_tank ;
+    wf:holdsUnder <https://www.iso.org/obp/ui/#iso:code:3166:EU> , wf:gb22_year , wf:gb22_t26_sludge_range ;
+    wf:hasParameterValue wf:gb22_t26_sludge_p1 , wf:gb22_t26_sludge_p2 , wf:gb22_t26_sludge_p3 , wf:gb22_t26_sludge_p4 .
+
+wf:gb22_t26_sludge_p1 a qudt:QuantityValue ;
+    wf:forSymbol wf:TC_C ; wf:atDriver 0.21 ; wf:numericValue 103 ; wf:hasUnit unit:CCY_USD .
+wf:gb22_t26_sludge_p2 a qudt:QuantityValue ;
+    wf:forSymbol wf:TC_C ; wf:atDriver 1.04 ; wf:numericValue 713 ; wf:hasUnit unit:CCY_USD .
+wf:gb22_t26_sludge_p3 a qudt:QuantityValue ;
+    wf:forSymbol wf:TC_C ; wf:atDriver 2.08 ; wf:numericValue 1147 ; wf:hasUnit unit:CCY_USD .
+wf:gb22_t26_sludge_p4 a qudt:QuantityValue ;
+    wf:forSymbol wf:TC_C ; wf:atDriver 5.19 ; wf:numericValue 2155 ; wf:hasUnit unit:CCY_USD .
+
+wf:gb22_t27_raw_range a wf:DriverValidity ;
+    rdfs:label "30 to 800"@en ;
+    wf:validLow 30 ; wf:validHigh 800 .
+
+wf:gb22_t27_raw a wf:CostDefaultSet ;
+    rdfs:label "Greywater raw water and equalization tank, Garrido-Baserba et al. 2022 Table 4-27"@en ;
+    dc:source "Garrido-Baserba, M., Barnosell, I., Molinos-Senante, M., Sedlak, D.L., Rabaey, K., Schraa, O., Verdaguer, M., Rosso, D., Poch, M. (2022). The third route: A techno-economic evaluation of extreme water and wastewater decentralization. Water Research 218, 118408, doi:10.1016/j.watres.2022.118408, Supplementary Information, Table 4-27." ;
+    dc:license "CC BY-NC (printed on p. 1 of the main paper); non-commercial data, committed with its licence tag (costing map decision 8)." ;
+    rdfs:comment "Tank of the raw water and equalization tank in the additional scenario (two weeks' production per the caption; the caption is dropped, volume is the driver). Purchase price of one tank (equipment). Price year inferred (2019) and currency read as USD, both outside the MBR rows. Rows for the two 12 PE buildings print the same volume and cost, so one point. Raw, treated and sludge tanks all cover wf:StorageVessel and so rival each other on kind; a costing picks the set by role."@en ;
+    wf:parameterSetFor wf:TabulatedCost ;
+    wf:hasCostComponent wf:CapexComponent ;
+    wf:hasCostBasis wf:EquipmentBasis ;
+    wf:coversKind wf:StorageVessel ;
+    wf:hasCostDriver wf:hn_vol_tank ;
+    wf:holdsUnder <https://www.iso.org/obp/ui/#iso:code:3166:EU> , wf:gb22_year , wf:gb22_t27_raw_range ;
+    wf:hasParameterValue wf:gb22_t27_raw_p1 , wf:gb22_t27_raw_p2 , wf:gb22_t27_raw_p3 , wf:gb22_t27_raw_p4 .
+
+wf:gb22_t27_raw_p1 a qudt:QuantityValue ;
+    wf:forSymbol wf:TC_C ; wf:atDriver 30 ; wf:numericValue 1580 ; wf:hasUnit unit:CCY_USD .
+wf:gb22_t27_raw_p2 a qudt:QuantityValue ;
+    wf:forSymbol wf:TC_C ; wf:atDriver 160 ; wf:numericValue 3934 ; wf:hasUnit unit:CCY_USD .
+wf:gb22_t27_raw_p3 a qudt:QuantityValue ;
+    wf:forSymbol wf:TC_C ; wf:atDriver 300 ; wf:numericValue 6793 ; wf:hasUnit unit:CCY_USD .
+wf:gb22_t27_raw_p4 a qudt:QuantityValue ;
+    wf:forSymbol wf:TC_C ; wf:atDriver 800 ; wf:numericValue 19679 ; wf:hasUnit unit:CCY_USD .
+
+wf:gb22_t27_treated_range a wf:DriverValidity ;
+    rdfs:label "30 to 800"@en ;
+    wf:validLow 30 ; wf:validHigh 800 .
+
+wf:gb22_t27_treated a wf:CostDefaultSet ;
+    rdfs:label "Greywater treated water tank, Garrido-Baserba et al. 2022 Table 4-27"@en ;
+    dc:source "Garrido-Baserba, M., Barnosell, I., Molinos-Senante, M., Sedlak, D.L., Rabaey, K., Schraa, O., Verdaguer, M., Rosso, D., Poch, M. (2022). The third route: A techno-economic evaluation of extreme water and wastewater decentralization. Water Research 218, 118408, doi:10.1016/j.watres.2022.118408, Supplementary Information, Table 4-27." ;
+    dc:license "CC BY-NC (printed on p. 1 of the main paper); non-commercial data, committed with its licence tag (costing map decision 8)." ;
+    rdfs:comment "Tank of the treated water tank in the additional scenario (two weeks' production per the caption; the caption is dropped, volume is the driver). Purchase price of one tank (equipment). Price year inferred (2019) and currency read as USD, both outside the MBR rows. Rows for the two 12 PE buildings print the same volume and cost, so one point. Raw, treated and sludge tanks all cover wf:StorageVessel and so rival each other on kind; a costing picks the set by role."@en ;
+    wf:parameterSetFor wf:TabulatedCost ;
+    wf:hasCostComponent wf:CapexComponent ;
+    wf:hasCostBasis wf:EquipmentBasis ;
+    wf:coversKind wf:StorageVessel ;
+    wf:hasCostDriver wf:hn_vol_tank ;
+    wf:holdsUnder <https://www.iso.org/obp/ui/#iso:code:3166:EU> , wf:gb22_year , wf:gb22_t27_treated_range ;
+    wf:hasParameterValue wf:gb22_t27_treated_p1 , wf:gb22_t27_treated_p2 , wf:gb22_t27_treated_p3 , wf:gb22_t27_treated_p4 .
+
+wf:gb22_t27_treated_p1 a qudt:QuantityValue ;
+    wf:forSymbol wf:TC_C ; wf:atDriver 30 ; wf:numericValue 1580 ; wf:hasUnit unit:CCY_USD .
+wf:gb22_t27_treated_p2 a qudt:QuantityValue ;
+    wf:forSymbol wf:TC_C ; wf:atDriver 160 ; wf:numericValue 3934 ; wf:hasUnit unit:CCY_USD .
+wf:gb22_t27_treated_p3 a qudt:QuantityValue ;
+    wf:forSymbol wf:TC_C ; wf:atDriver 300 ; wf:numericValue 6793 ; wf:hasUnit unit:CCY_USD .
+wf:gb22_t27_treated_p4 a qudt:QuantityValue ;
+    wf:forSymbol wf:TC_C ; wf:atDriver 800 ; wf:numericValue 19679 ; wf:hasUnit unit:CCY_USD .
+
+wf:gb22_t27_sludge_range a wf:DriverValidity ;
+    rdfs:label "0.9 to 18"@en ;
+    wf:validLow 0.9 ; wf:validHigh 18 .
+
+wf:gb22_t27_sludge a wf:CostDefaultSet ;
+    rdfs:label "Greywater sludge tank, Garrido-Baserba et al. 2022 Table 4-27"@en ;
+    dc:source "Garrido-Baserba, M., Barnosell, I., Molinos-Senante, M., Sedlak, D.L., Rabaey, K., Schraa, O., Verdaguer, M., Rosso, D., Poch, M. (2022). The third route: A techno-economic evaluation of extreme water and wastewater decentralization. Water Research 218, 118408, doi:10.1016/j.watres.2022.118408, Supplementary Information, Table 4-27." ;
+    dc:license "CC BY-NC (printed on p. 1 of the main paper); non-commercial data, committed with its licence tag (costing map decision 8)." ;
+    rdfs:comment "Tank of the sludge tank in the additional scenario (two weeks' production per the caption; the caption is dropped, volume is the driver). Purchase price of one tank (equipment). Price year inferred (2019) and currency read as USD, both outside the MBR rows. Rows for the two 12 PE buildings print the same volume and cost, so one point. The mid-rise and mid/high-rise cells of the sludge column (4 and 7 m3, 713 and 1147 USD) repeat Table 4-26 and are excluded as a copy error. Raw, treated and sludge tanks all cover wf:StorageVessel and so rival each other on kind; a costing picks the set by role."@en ;
+    wf:parameterSetFor wf:TabulatedCost ;
+    wf:hasCostComponent wf:CapexComponent ;
+    wf:hasCostBasis wf:EquipmentBasis ;
+    wf:coversKind wf:StorageVessel ;
+    wf:hasCostDriver wf:hn_vol_tank ;
+    wf:holdsUnder <https://www.iso.org/obp/ui/#iso:code:3166:EU> , wf:gb22_year , wf:gb22_t27_sludge_range ;
+    wf:hasParameterValue wf:gb22_t27_sludge_p1 , wf:gb22_t27_sludge_p2 .
+
+wf:gb22_t27_sludge_p1 a qudt:QuantityValue ;
+    wf:forSymbol wf:TC_C ; wf:atDriver 0.9 ; wf:numericValue 448 ; wf:hasUnit unit:CCY_USD .
+wf:gb22_t27_sludge_p2 a qudt:QuantityValue ;
+    wf:forSymbol wf:TC_C ; wf:atDriver 18 ; wf:numericValue 2164 ; wf:hasUnit unit:CCY_USD .
+
+wf:gb22_rain_collection_range a wf:DriverValidity ;
+    rdfs:label "3.72 to 93.00"@en ;
+    wf:validLow 3.72 ; wf:validHigh 93.00 .
+
+wf:gb22_rain_collection a wf:CostDefaultSet ;
+    rdfs:label "Rainwater collection tank, Garrido-Baserba et al. 2022 Table 4-28"@en ;
+    dc:source "Garrido-Baserba, M., Barnosell, I., Molinos-Senante, M., Sedlak, D.L., Rabaey, K., Schraa, O., Verdaguer, M., Rosso, D., Poch, M. (2022). The third route: A techno-economic evaluation of extreme water and wastewater decentralization. Water Research 218, 118408, doi:10.1016/j.watres.2022.118408, Supplementary Information, Table 4-28." ;
+    dc:license "CC BY-NC (printed on p. 1 of the main paper); non-commercial data, committed with its licence tag (costing map decision 8)." ;
+    rdfs:comment "Collection tank. Rainwater tank, Table 4-28: both tanks sized to a month's potable demand, one volume for both. Purchase price of the tank alone (the rainwater pump is a separate set). Price year inferred (2019), currency read as USD. The two 12 PE buildings print 3.73 and 3.72 m3 with the same cost, both kept."@en ;
+    wf:parameterSetFor wf:TabulatedCost ;
+    wf:hasCostComponent wf:CapexComponent ;
+    wf:hasCostBasis wf:EquipmentBasis ;
+    wf:coversKind wf:StorageVessel ;
+    wf:hasCostDriver wf:hn_vol_tank ;
+    wf:holdsUnder <https://www.iso.org/obp/ui/#iso:code:3166:EU> , wf:gb22_year , wf:gb22_rain_collection_range ;
+    wf:hasParameterValue wf:gb22_rain_collection_p1 , wf:gb22_rain_collection_p2 , wf:gb22_rain_collection_p3 , wf:gb22_rain_collection_p4 , wf:gb22_rain_collection_p5 .
+
+wf:gb22_rain_collection_p1 a qudt:QuantityValue ;
+    wf:forSymbol wf:TC_C ; wf:atDriver 3.72 ; wf:numericValue 717.39 ; wf:hasUnit unit:CCY_USD .
+wf:gb22_rain_collection_p2 a qudt:QuantityValue ;
+    wf:forSymbol wf:TC_C ; wf:atDriver 3.73 ; wf:numericValue 717.39 ; wf:hasUnit unit:CCY_USD .
+wf:gb22_rain_collection_p3 a qudt:QuantityValue ;
+    wf:forSymbol wf:TC_C ; wf:atDriver 18.60 ; wf:numericValue 1180.00 ; wf:hasUnit unit:CCY_USD .
+wf:gb22_rain_collection_p4 a qudt:QuantityValue ;
+    wf:forSymbol wf:TC_C ; wf:atDriver 37.20 ; wf:numericValue 1805.00 ; wf:hasUnit unit:CCY_USD .
+wf:gb22_rain_collection_p5 a qudt:QuantityValue ;
+    wf:forSymbol wf:TC_C ; wf:atDriver 93.00 ; wf:numericValue 3340.00 ; wf:hasUnit unit:CCY_USD .
+
+wf:gb22_rain_treated_range a wf:DriverValidity ;
+    rdfs:label "3.72 to 93.00"@en ;
+    wf:validLow 3.72 ; wf:validHigh 93.00 .
+
+wf:gb22_rain_treated a wf:CostDefaultSet ;
+    rdfs:label "Treated-water holding tank for rainwater, Garrido-Baserba et al. 2022 Table 4-28"@en ;
+    dc:source "Garrido-Baserba, M., Barnosell, I., Molinos-Senante, M., Sedlak, D.L., Rabaey, K., Schraa, O., Verdaguer, M., Rosso, D., Poch, M. (2022). The third route: A techno-economic evaluation of extreme water and wastewater decentralization. Water Research 218, 118408, doi:10.1016/j.watres.2022.118408, Supplementary Information, Table 4-28." ;
+    dc:license "CC BY-NC (printed on p. 1 of the main paper); non-commercial data, committed with its licence tag (costing map decision 8)." ;
+    rdfs:comment "Potable water holding tank. Rainwater tank, Table 4-28: both tanks sized to a month's potable demand, one volume for both. Purchase price of the tank alone (the rainwater pump is a separate set). Price year inferred (2019), currency read as USD. The two 12 PE buildings print 3.73 and 3.72 m3 with the same cost, both kept."@en ;
+    wf:parameterSetFor wf:TabulatedCost ;
+    wf:hasCostComponent wf:CapexComponent ;
+    wf:hasCostBasis wf:EquipmentBasis ;
+    wf:coversKind wf:StorageVessel ;
+    wf:hasCostDriver wf:hn_vol_tank ;
+    wf:holdsUnder <https://www.iso.org/obp/ui/#iso:code:3166:EU> , wf:gb22_year , wf:gb22_rain_treated_range ;
+    wf:hasParameterValue wf:gb22_rain_treated_p1 , wf:gb22_rain_treated_p2 , wf:gb22_rain_treated_p3 , wf:gb22_rain_treated_p4 , wf:gb22_rain_treated_p5 .
+
+wf:gb22_rain_treated_p1 a qudt:QuantityValue ;
+    wf:forSymbol wf:TC_C ; wf:atDriver 3.72 ; wf:numericValue 745.53 ; wf:hasUnit unit:CCY_USD .
+wf:gb22_rain_treated_p2 a qudt:QuantityValue ;
+    wf:forSymbol wf:TC_C ; wf:atDriver 3.73 ; wf:numericValue 745.53 ; wf:hasUnit unit:CCY_USD .
+wf:gb22_rain_treated_p3 a qudt:QuantityValue ;
+    wf:forSymbol wf:TC_C ; wf:atDriver 18.60 ; wf:numericValue 1296.00 ; wf:hasUnit unit:CCY_USD .
+wf:gb22_rain_treated_p4 a qudt:QuantityValue ;
+    wf:forSymbol wf:TC_C ; wf:atDriver 37.20 ; wf:numericValue 1898.00 ; wf:hasUnit unit:CCY_USD .
+wf:gb22_rain_treated_p5 a qudt:QuantityValue ;
+    wf:forSymbol wf:TC_C ; wf:atDriver 93.00 ; wf:numericValue 3377.00 ; wf:hasUnit unit:CCY_USD .
+
+wf:gb22_pump_capex_per_pe a wf:CostDefaultSet ;
+    rdfs:label "Greywater/rainwater pump capital cost per PE (Garrido-Baserba et al. 2022, Section 3)"@en ;
+    dc:source "Garrido-Baserba, M., Barnosell, I., Molinos-Senante, M., Sedlak, D.L., Rabaey, K., Schraa, O., Verdaguer, M., Rosso, D., Poch, M. (2022). The third route: A techno-economic evaluation of extreme water and wastewater decentralization. Water Research 218, 118408, doi:10.1016/j.watres.2022.118408, Supplementary Information, Section 3 (pump constants adapted from Roefs et al. (2017), Netherlands)." ;
+    dc:license "CC BY-NC (printed on p. 1 of the main paper); non-commercial data, committed with its licence tag (costing map decision 8)." ;
+    rdfs:comment "Greywater and rainwater pump constant, adapted from Roefs et al. (2017). The cost basis is not printed; equipment is the default, JD may revise. Price year inferred (2019), currency read as USD. Covers no kind: read off the household system, the way a plant's auxiliaries are. The per-capita and flow-based constants are two methods that 'yield the same final costs'. 33 USD per PE."@en ;
+    wf:parameterSetFor wf:UnitPriceCost ;
+    wf:hasCostComponent wf:CapexComponent ;
+    wf:hasCostBasis wf:EquipmentBasis ;
+    wf:hasCostDriver wf:hn_pe ;
+    wf:holdsUnder <https://www.iso.org/obp/ui/#iso:code:3166:EU> , wf:gb22_year ;
+    wf:hasParameterValue wf:gb22_pump_capex_per_pe_p .
+
+wf:gb22_pump_capex_per_pe_p a qudt:QuantityValue ;
+    wf:forSymbol wf:UPC_p ; wf:numericValue 33 ; wf:hasUnit unit:CCY_USD .
+
+wf:gb22_pump_opex_per_pe a wf:CostDefaultSet ;
+    rdfs:label "Greywater/rainwater pump operating cost per PE-year (Garrido-Baserba et al. 2022, Section 3)"@en ;
+    dc:source "Garrido-Baserba, M., Barnosell, I., Molinos-Senante, M., Sedlak, D.L., Rabaey, K., Schraa, O., Verdaguer, M., Rosso, D., Poch, M. (2022). The third route: A techno-economic evaluation of extreme water and wastewater decentralization. Water Research 218, 118408, doi:10.1016/j.watres.2022.118408, Supplementary Information, Section 3 (pump constants adapted from Roefs et al. (2017), Netherlands)." ;
+    dc:license "CC BY-NC (printed on p. 1 of the main paper); non-commercial data, committed with its licence tag (costing map decision 8)." ;
+    rdfs:comment "Greywater and rainwater pump constant, adapted from Roefs et al. (2017). The cost basis is not printed; equipment is the default, JD may revise. Price year inferred (2019), currency read as USD. Covers no kind: read off the household system, the way a plant's auxiliaries are. The per-capita and flow-based constants are two methods that 'yield the same final costs'. 1.13 USD per PE and year."@en ;
+    wf:parameterSetFor wf:UnitPriceCost ;
+    wf:hasCostComponent wf:OpexComponent ;
+    wf:hasCostDriver wf:hn_pe ;
+    wf:holdsUnder <https://www.iso.org/obp/ui/#iso:code:3166:EU> , wf:gb22_year ;
+    wf:hasParameterValue wf:gb22_pump_opex_per_pe_p .
+
+wf:gb22_pump_opex_per_pe_p a qudt:QuantityValue ;
+    wf:forSymbol wf:UPC_p ; wf:numericValue 1.13 ; wf:hasUnit unit:CCY_USD .
+
+wf:gb22_pump_capex_per_flow a wf:CostDefaultSet ;
+    rdfs:label "Greywater/rainwater pump capital cost per daily flow (Garrido-Baserba et al. 2022, Section 3)"@en ;
+    dc:source "Garrido-Baserba, M., Barnosell, I., Molinos-Senante, M., Sedlak, D.L., Rabaey, K., Schraa, O., Verdaguer, M., Rosso, D., Poch, M. (2022). The third route: A techno-economic evaluation of extreme water and wastewater decentralization. Water Research 218, 118408, doi:10.1016/j.watres.2022.118408, Supplementary Information, Section 3 (pump constants adapted from Roefs et al. (2017), Netherlands)." ;
+    dc:license "CC BY-NC (printed on p. 1 of the main paper); non-commercial data, committed with its licence tag (costing map decision 8)." ;
+    rdfs:comment "Greywater and rainwater pump constant, adapted from Roefs et al. (2017). The cost basis is not printed; equipment is the default, JD may revise. Price year inferred (2019), currency read as USD. Covers no kind: read off the household system, the way a plant's auxiliaries are. The per-capita and flow-based constants are two methods that 'yield the same final costs'. 304 USD per m3/d of operational flow (printed as 304 $/m3; the time unit is inferred from the arithmetic 33 USD x 12 PE = 304 USD x 1.30 m3/d, agreed by JD)."@en ;
+    wf:parameterSetFor wf:UnitPriceCost ;
+    wf:hasCostComponent wf:CapexComponent ;
+    wf:hasCostBasis wf:EquipmentBasis ;
+    wf:hasCostDriver wf:hn_plant_flow_m3d ;
+    wf:holdsUnder <https://www.iso.org/obp/ui/#iso:code:3166:EU> , wf:gb22_year ;
+    wf:hasParameterValue wf:gb22_pump_capex_per_flow_p .
+
+wf:gb22_pump_capex_per_flow_p a qudt:QuantityValue ;
+    wf:forSymbol wf:UPC_p ; wf:numericValue 304 ; wf:hasUnit unit:CCY_USD .
+
+wf:gb22_pump_opex_per_flow a wf:CostDefaultSet ;
+    rdfs:label "Greywater/rainwater pump operating cost per daily flow-year (Garrido-Baserba et al. 2022, Section 3)"@en ;
+    dc:source "Garrido-Baserba, M., Barnosell, I., Molinos-Senante, M., Sedlak, D.L., Rabaey, K., Schraa, O., Verdaguer, M., Rosso, D., Poch, M. (2022). The third route: A techno-economic evaluation of extreme water and wastewater decentralization. Water Research 218, 118408, doi:10.1016/j.watres.2022.118408, Supplementary Information, Section 3 (pump constants adapted from Roefs et al. (2017), Netherlands)." ;
+    dc:license "CC BY-NC (printed on p. 1 of the main paper); non-commercial data, committed with its licence tag (costing map decision 8)." ;
+    rdfs:comment "Greywater and rainwater pump constant, adapted from Roefs et al. (2017). The cost basis is not printed; equipment is the default, JD may revise. Price year inferred (2019), currency read as USD. Covers no kind: read off the household system, the way a plant's auxiliaries are. The per-capita and flow-based constants are two methods that 'yield the same final costs'. 10.5 USD per m3/d of operational flow and year."@en ;
+    wf:parameterSetFor wf:UnitPriceCost ;
+    wf:hasCostComponent wf:OpexComponent ;
+    wf:hasCostDriver wf:hn_plant_flow_m3d ;
+    wf:holdsUnder <https://www.iso.org/obp/ui/#iso:code:3166:EU> , wf:gb22_year ;
+    wf:hasParameterValue wf:gb22_pump_opex_per_flow_p .
+
+wf:gb22_pump_opex_per_flow_p a qudt:QuantityValue ;
+    wf:forSymbol wf:UPC_p ; wf:numericValue 10.5 ; wf:hasUnit unit:CCY_USD .
+
+## ---------------------------------------------------------------------------
+## Stec and Słyś (2022), Table 4: rainwater harvesting system against tank volume
+## ---------------------------------------------------------------------------
+
+wf:ss22_rwhs_range a wf:DriverValidity ;
+    rdfs:label "1 to 11"@en ;
+    wf:validLow 1 ; wf:validHigh 11 .
+
+wf:ss22_rwhs a wf:CostDefaultSet ;
+    rdfs:label "Installed rainwater harvesting system against tank volume (Stec and Słyś 2022, Table 4)"@en ;
+    dc:source "Stec, A., Słyś, D. (2022). Financial and Social Factors Influencing the Use of Unconventional Water Systems in Single-Family Houses in Eight European Countries. Resources 11(2), 16, doi:10.3390/resources11020016, Table 4." ;
+    dc:license "CC BY (Creative Commons Attribution, article footer)." ;
+    rdfs:comment "Rainwater harvesting systems offered by European producers, read as a tank with its pump, filter and controls installed (most of the cost is fixed). One set of outlays for single-family houses in eight European cities. Basis installed: the paper's 'financial outlays incurred for the implementation'. Price year inferred (2021). The text reports optimal tanks of 13 to 17 m3 for 3 to 4 people in some cities, above the table's 11 m3: those sizes are out of range."@en ;
+    wf:parameterSetFor wf:TabulatedCost ;
+    wf:hasCostComponent wf:CapexComponent ;
+    wf:hasCostBasis wf:InstalledBasis ;
+    wf:coversKind wf:StorageVessel ;
+    wf:hasCostDriver wf:hn_vol_tank ;
+    wf:holdsUnder <https://www.iso.org/obp/ui/#iso:code:3166:EU> , wf:ss22_year , wf:ss22_rwhs_range ;
+    wf:hasParameterValue wf:ss22_rwhs_p1 , wf:ss22_rwhs_p2 , wf:ss22_rwhs_p3 , wf:ss22_rwhs_p4 , wf:ss22_rwhs_p5 , wf:ss22_rwhs_p6 , wf:ss22_rwhs_p7 , wf:ss22_rwhs_p8 .
+
+wf:ss22_rwhs_p1 a qudt:QuantityValue ;
+    wf:forSymbol wf:TC_C ; wf:atDriver 1 ; wf:numericValue 2216 ; wf:hasUnit unit:CCY_EUR .
+wf:ss22_rwhs_p2 a qudt:QuantityValue ;
+    wf:forSymbol wf:TC_C ; wf:atDriver 2 ; wf:numericValue 2259 ; wf:hasUnit unit:CCY_EUR .
+wf:ss22_rwhs_p3 a qudt:QuantityValue ;
+    wf:forSymbol wf:TC_C ; wf:atDriver 3 ; wf:numericValue 2313 ; wf:hasUnit unit:CCY_EUR .
+wf:ss22_rwhs_p4 a qudt:QuantityValue ;
+    wf:forSymbol wf:TC_C ; wf:atDriver 4 ; wf:numericValue 2421 ; wf:hasUnit unit:CCY_EUR .
+wf:ss22_rwhs_p5 a qudt:QuantityValue ;
+    wf:forSymbol wf:TC_C ; wf:atDriver 5 ; wf:numericValue 2569 ; wf:hasUnit unit:CCY_EUR .
+wf:ss22_rwhs_p6 a qudt:QuantityValue ;
+    wf:forSymbol wf:TC_C ; wf:atDriver 7 ; wf:numericValue 2729 ; wf:hasUnit unit:CCY_EUR .
+wf:ss22_rwhs_p7 a qudt:QuantityValue ;
+    wf:forSymbol wf:TC_C ; wf:atDriver 9 ; wf:numericValue 3106 ; wf:hasUnit unit:CCY_EUR .
+wf:ss22_rwhs_p8 a qudt:QuantityValue ;
+    wf:forSymbol wf:TC_C ; wf:atDriver 11 ; wf:numericValue 3647 ; wf:hasUnit unit:CCY_EUR .
+
+## ---------------------------------------------------------------------------
+## Stec and Mazur (2019), Table 3: Poland
+## ---------------------------------------------------------------------------
+
+wf:sm19_gwrs_uf_range a wf:DriverValidity ;
+    rdfs:label "250 to 750"@en ;
+    wf:validLow 250 ; wf:validHigh 750 .
+
+wf:sm19_gwrs_uf a wf:CostDefaultSet ;
+    rdfs:label "Installed ultrafiltration greywater recycling system against capacity (Stec and Mazur 2019, Table 3)"@en ;
+    dc:source "Stec, A., Mazur, A. (2019). An Analysis of Eco-Technology Allowing Water and Energy Saving in an Environmentally Friendly House: A Case Study from Poland. Buildings 9(8), 180, doi:10.3390/buildings9080180, Table 3; sizes from Table 6." ;
+    dc:license "CC BY (Creative Commons Attribution, article footer)." ;
+    rdfs:comment "Greywater recycling system on ultrafiltration, 'the cost of purchasing and installing' at 250, 500 and 750 L of treated water per day (the text's capacity; Table 6 calls it storage volume in dm3). The pairing of the three costs with the three sizes is by order, inferred. Prices look converted from PLN at about 4.2 PLN per euro (inferred, not printed). Price year inferred (2018)."@en ;
+    wf:parameterSetFor wf:TabulatedCost ;
+    wf:hasCostComponent wf:CapexComponent ;
+    wf:hasCostBasis wf:InstalledBasis ;
+    wf:coversKind wf:MembraneModule ;
+    wf:hasCostDriver wf:hn_flow_uf_lpd ;
+    wf:holdsUnder <https://www.iso.org/obp/ui/#iso:code:3166:PL> , wf:sm19_year , wf:sm19_gwrs_uf_range ;
+    wf:hasParameterValue wf:sm19_gwrs_uf_p1 , wf:sm19_gwrs_uf_p2 , wf:sm19_gwrs_uf_p3 .
+
+wf:sm19_gwrs_uf_p1 a qudt:QuantityValue ;
+    wf:forSymbol wf:TC_C ; wf:atDriver 250 ; wf:numericValue 3222 ; wf:hasUnit unit:CCY_EUR .
+wf:sm19_gwrs_uf_p2 a qudt:QuantityValue ;
+    wf:forSymbol wf:TC_C ; wf:atDriver 500 ; wf:numericValue 3580 ; wf:hasUnit unit:CCY_EUR .
+wf:sm19_gwrs_uf_p3 a qudt:QuantityValue ;
+    wf:forSymbol wf:TC_C ; wf:atDriver 750 ; wf:numericValue 4010 ; wf:hasUnit unit:CCY_EUR .
+
+wf:sm19_rwhs_range a wf:DriverValidity ;
+    rdfs:label "2.5 to 3.0"@en ;
+    wf:validLow 2.5 ; wf:validHigh 3.0 .
+
+wf:sm19_rwhs a wf:CostDefaultSet ;
+    rdfs:label "Installed rainwater harvesting system against tank volume, Poland (Stec and Mazur 2019, Table 3)"@en ;
+    dc:source "Stec, A., Mazur, A. (2019). An Analysis of Eco-Technology Allowing Water and Energy Saving in an Environmentally Friendly House: A Case Study from Poland. Buildings 9(8), 180, doi:10.3390/buildings9080180, Table 3; sizes from Table 6." ;
+    dc:license "CC BY (Creative Commons Attribution, article footer)." ;
+    rdfs:comment "Rainwater harvesting system, 'the cost of purchasing and installing', for a tank of 2.5 or 3.0 m3. The pairing of the two costs with the two sizes is by order, inferred. Prices look converted from PLN (about 4.2 per euro, inferred). Price year inferred (2018)."@en ;
+    wf:parameterSetFor wf:TabulatedCost ;
+    wf:hasCostComponent wf:CapexComponent ;
+    wf:hasCostBasis wf:InstalledBasis ;
+    wf:coversKind wf:StorageVessel ;
+    wf:hasCostDriver wf:hn_vol_tank ;
+    wf:holdsUnder <https://www.iso.org/obp/ui/#iso:code:3166:PL> , wf:sm19_year , wf:sm19_rwhs_range ;
+    wf:hasParameterValue wf:sm19_rwhs_p1 , wf:sm19_rwhs_p2 .
+
+wf:sm19_rwhs_p1 a qudt:QuantityValue ;
+    wf:forSymbol wf:TC_C ; wf:atDriver 2.5 ; wf:numericValue 1670 ; wf:hasUnit unit:CCY_EUR .
+wf:sm19_rwhs_p2 a qudt:QuantityValue ;
+    wf:forSymbol wf:TC_C ; wf:atDriver 3.0 ; wf:numericValue 1790 ; wf:hasUnit unit:CCY_EUR .
+

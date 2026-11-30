@@ -41,12 +41,14 @@ wf:CostSetBasisShape
     a sh:NodeShape ;
     sh:targetClass wf:CostDefaultSet ;
     rdfs:label "Cost set basis shape"@en ;
-    sh:property [
-        sh:path wf:hasCostBasis ;
-        sh:minCount 1 ; sh:maxCount 1 ;
-        sh:in ( wf:EquipmentBasis wf:InstalledBasis wf:TotalProjectBasis ) ;
-        sh:message "A cost default set is stated on exactly one cost basis, one of the individuals the vocabulary names." ;
-    ] .
+    sh:message "A capital cost set is stated on exactly one cost basis; an operating cost set names none." ;
+    sh:or (
+        [ sh:property [ sh:path wf:hasCostComponent ; sh:hasValue wf:CapexComponent ] ;
+          sh:property [ sh:path wf:hasCostBasis ; sh:minCount 1 ; sh:maxCount 1 ;
+                        sh:in ( wf:EquipmentBasis wf:InstalledBasis wf:TotalProjectBasis ) ] ]
+        [ sh:not [ sh:property [ sh:path wf:hasCostComponent ; sh:hasValue wf:CapexComponent ] ] ;
+          sh:property [ sh:path wf:hasCostBasis ; sh:maxCount 0 ] ]
+    ) .
 
 ## ---------------------------------------------------------------------------
 ## 2. Where the numbers came from, and on what terms they may be used. Asked of

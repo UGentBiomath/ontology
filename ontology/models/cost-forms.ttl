@@ -1,0 +1,152 @@
+@prefix obo:  <http://purl.obolibrary.org/obo/> .
+@prefix dc:   <http://purl.org/dc/terms/> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix unit: <http://qudt.org/vocab/unit/> .
+@prefix wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#> .
+
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology/models/cost-forms.ttl>
+    a owl:Ontology ;
+    owl:imports <https://ugentbiomath.github.io/WaterFRAME/ontology/domain/cost.ttl> ,
+                <https://ugentbiomath.github.io/WaterFRAME/ontology/core/expression.ttl> ,
+                <https://ugentbiomath.github.io/WaterFRAME/ontology/core/units.ttl> ;
+    dc:title "waterFRAME: Cost forms"@en ;
+    dc:creator "Jean-David Therrien" ;
+    rdfs:comment """The shapes a cost takes, as model families: a power law in a driver, a quantity times a unit price, and the two small families that hold a multiplier between cost bases and a lifetime.
+
+A family declares its symbols and the expression its derived symbol is, and publishes no number. The numbers a family is fitted with come as default sets of the class domain/cost.ttl gives them, one file per source (models/cost-<source>.ttl).
+
+Every currency symbol carries the QUDT euro. A currency is dimensionless in QUDT, so the unit a set states on the symbol's value (dollars, euros) changes no dimension, and the set's own unit is what says which currency it is in. The driver's unit is the unit of the design index it is read from, which no family fixes: the symbol is a bare number of whatever that is, and the coefficient fitted over it absorbs the rest."""@en .
+
+dc:title a owl:AnnotationProperty .
+dc:creator a owl:AnnotationProperty .
+dc:source a owl:AnnotationProperty .
+
+obo:IAO_0000115 a owl:AnnotationProperty ; rdfs:label "definition"@en ;
+    rdfs:isDefinedBy <http://purl.obolibrary.org/obo/iao.owl> .
+
+## ---------------------------------------------------------------------------
+## The power law
+##
+## C = a X^b. The commonest form a screening cost is published in: a cost that
+## grows with size, at an exponent usually below one for equipment and near it
+## for pipe and tank. a carries the currency and the units of X, b is a pure
+## number, and X is the driver of the set the family's numbers arrive in.
+## ---------------------------------------------------------------------------
+
+wf:PowerLawCost a wf:ModelFamily ;
+    rdfs:label "Power-law cost"@en ;
+    obo:IAO_0000115 "Power-law cost is the model family that gives what a unit costs as a coefficient times its driver raised to an exponent."@en ;
+    rdfs:comment "The six-tenths rule and every capital cost curve fitted to a log-log plot are this."@en .
+
+wf:PowerLawCost wf:declaresSymbol wf:PLC_a, wf:PLC_b, wf:PLC_X, wf:PLC_C .
+
+wf:PLC_a a wf:ParameterSymbol ;
+    rdfs:label "a"@en ;
+    obo:IAO_0000115 "a is the parameter symbol of the power-law cost family standing for what one unit of the driver costs when the driver is one."@en ;
+    wf:hasUnit unit:CCY_EUR .
+
+wf:PLC_b a wf:ParameterSymbol ;
+    rdfs:label "b"@en ;
+    obo:IAO_0000115 "b is the parameter symbol of the power-law cost family standing for the exponent the driver is raised to."@en ;
+    wf:hasUnit wf:UNITLESS .
+
+wf:PLC_X a wf:ParameterSymbol ;
+    rdfs:label "X"@en ;
+    obo:IAO_0000115 "X is the parameter symbol of the power-law cost family standing for the driver: the sum, over the units a set covers, of the design index it names."@en ;
+    wf:hasUnit wf:UNITLESS .
+
+wf:PLC_C a wf:DerivedSymbol ;
+    rdfs:label "C"@en ;
+    obo:IAO_0000115 "C is the derived symbol of the power-law cost family standing for what the covered units cost."@en ;
+    wf:hasUnit unit:CCY_EUR ;
+    wf:definedBy wf:plc_cost .
+
+## C = a X^b
+wf:plc_cost a wf:Expression ;
+    rdfs:label "a X^b"@en ;
+    wf:hasOperator wf:Multiplication ;
+    wf:operand wf:PLC_a, wf:plc_power .
+
+wf:plc_power a wf:Expression ;
+    rdfs:label "X^b"@en ;
+    wf:hasOperator wf:Exponentiation ;
+    wf:leftOperand wf:PLC_X ;
+    wf:rightOperand wf:PLC_b .
+
+## ---------------------------------------------------------------------------
+## The unit price
+##
+## C = q p. A quantity bought at a price: a design index says how much, a price
+## default set says at what. The same price symbol is what a performance index
+## declares when it scores the quantity in a run, so one number is a price
+## whichever way the quantity arrives.
+## ---------------------------------------------------------------------------
+
+wf:UnitPriceCost a wf:ModelFamily ;
+    rdfs:label "Unit-price cost"@en ;
+    obo:IAO_0000115 "Unit-price cost is the model family that gives what a quantity costs as the quantity times the price of one unit of it."@en ;
+    rdfs:comment "A tariff that varies in time enters as its average over the occasion."@en .
+
+wf:UnitPriceCost wf:declaresSymbol wf:UPC_q, wf:UPC_p, wf:UPC_C .
+
+wf:UPC_q a wf:ParameterSymbol ;
+    rdfs:label "q"@en ;
+    obo:IAO_0000115 "q is the parameter symbol of the unit-price cost family standing for the quantity bought: a design index summed over the units a set covers."@en ;
+    wf:hasUnit wf:UNITLESS .
+
+wf:UPC_p a wf:ParameterSymbol ;
+    rdfs:label "p"@en ;
+    obo:IAO_0000115 "p is the parameter symbol of the unit-price cost family standing for the price of one unit of the quantity."@en ;
+    wf:hasUnit unit:CCY_EUR .
+
+wf:UPC_C a wf:DerivedSymbol ;
+    rdfs:label "C"@en ;
+    obo:IAO_0000115 "C is the derived symbol of the unit-price cost family standing for what the quantity costs."@en ;
+    wf:hasUnit unit:CCY_EUR ;
+    wf:definedBy wf:upc_cost .
+
+## C = q p
+wf:upc_cost a wf:Expression ;
+    rdfs:label "q p"@en ;
+    wf:hasOperator wf:Multiplication ;
+    wf:operand wf:UPC_q, wf:UPC_p .
+
+## ---------------------------------------------------------------------------
+## The multiplier between two cost bases
+##
+## One symbol, applied as a factor. Which basis it leads from and to is on the
+## set (wf:fromBasis, wf:toBasis), since a family cannot say it for the sets
+## that will use it.
+## ---------------------------------------------------------------------------
+
+wf:BasisMultiplier a wf:ModelFamily ;
+    rdfs:label "Basis multiplier"@en ;
+    obo:IAO_0000115 "Basis multiplier is the model family that carries the factor taking a cost from one cost basis to another."@en .
+
+wf:BasisMultiplier wf:declaresSymbol wf:BM_m .
+
+wf:BM_m a wf:ParameterSymbol ;
+    rdfs:label "m"@en ;
+    obo:IAO_0000115 "m is the parameter symbol of the basis multiplier family standing for the factor a cost on one basis is multiplied by to be a cost on another."@en ;
+    wf:hasUnit wf:UNITLESS .
+
+## ---------------------------------------------------------------------------
+## The lifetime
+##
+## What annualisation divides a capital cost by. One set per capital part,
+## where a source separates civil works from equipment, and one for the whole
+## asset where it does not.
+## ---------------------------------------------------------------------------
+
+wf:AssetLifetime a wf:ModelFamily ;
+    rdfs:label "Asset lifetime"@en ;
+    obo:IAO_0000115 "Asset lifetime is the model family that carries how long an asset, or one part of it, lasts before it is replaced."@en .
+
+wf:AssetLifetime wf:declaresSymbol wf:AL_L .
+
+wf:AL_L a wf:ParameterSymbol ;
+    rdfs:label "L"@en ;
+    obo:IAO_0000115 "L is the parameter symbol of the asset lifetime family standing for the time an asset lasts before it is replaced."@en ;
+    wf:hasUnit unit:YR .

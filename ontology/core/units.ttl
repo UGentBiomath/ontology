@@ -630,6 +630,11 @@ wf:CODMassRate a qudt:QuantityKind ;
     rdfs:label "COD mass rate"@en ;
     obo:IAO_0000115 "COD mass rate is a quantity kind that states an amount of chemical oxygen demand passing a boundary per unit time."@en .
 
+wf:BOD5MassRate a qudt:QuantityKind ;
+    qudt:hasDimensionVector qkdv:A0E0L0I0M1H0T-1D0 ;
+    rdfs:label "BOD5 mass rate"@en ;
+    obo:IAO_0000115 "BOD5 mass rate is a quantity kind that states an amount of five-day biochemical oxygen demand passing a boundary per unit time."@en .
+
 ## Energy per unit volume pumped or aerated, and power per unit volume mixed:
 ## what an operating cost is quoted against. Neither is a special case of the
 ## energy or the power it is a density of, so neither names one as a broader
@@ -713,6 +718,8 @@ wf:TSSMassRate wf:qualifiedBySubstance
     [ wf:forConservative wf:TSS ; wf:substanceExponent 1 ] .
 wf:CODMassRate wf:qualifiedBySubstance
     [ wf:forConservative wf:COD ; wf:substanceExponent 1 ] .
+wf:BOD5MassRate wf:qualifiedBySubstance
+    [ wf:forConservative wf:BOD5 ; wf:substanceExponent 1 ] .
 wf:SpecificEnergyPerTSS wf:qualifiedBySubstance
     [ wf:forConservative wf:TSS ; wf:substanceExponent -1 ] .
 wf:SpecificEnergyPerCOD wf:qualifiedBySubstance
@@ -843,6 +850,28 @@ wf:KiloGM-COD-PER-DAY a qudt:Unit ;
     qudt:hasDimensionVector qkdv:A0E0L0I0M1H0T-1D0 ;
     qudt:hasQuantityKind wf:CODMassRate ;
     obo:IAO_0000115 "Kilogram COD per day is the unit that expresses a COD mass rate as kilograms of chemical oxygen demand crossing a boundary in one day."@en .
+
+wf:KiloGM-BOD5-PER-DAY a qudt:Unit ;
+    rdfs:label "Kilogram BOD5 per Day"@en ;
+    qudt:symbol "kg BOD5/d" ;
+    qudt:conversionMultiplier 1.1574074074074074e-5 ;
+    qudt:hasDimensionVector qkdv:A0E0L0I0M1H0T-1D0 ;
+    qudt:hasQuantityKind wf:BOD5MassRate ;
+    obo:IAO_0000115 "Kilogram BOD5 per day is the unit that expresses a BOD5 mass rate as kilograms of five-day biochemical oxygen demand crossing a boundary in one day."@en .
+
+## The load the sewage-treatment literature sizes a plant by: 60 g of BOD5 per
+## day, the figure the Urban Waste Water Treatment Directive (91/271/EEC,
+## Art. 2(6)) takes as one population equivalent. The multiplier is the SI
+## coherent one, kilograms per second: 0.060 kg/d over 86400 s/d.
+wf:PE a qudt:Unit ;
+    rdfs:label "Population Equivalent"@en ;
+    qudt:symbol "PE" ;
+    qudt:conversionMultiplier 6.944444444444444e-7 ;
+    qudt:hasDimensionVector qkdv:A0E0L0I0M1H0T-1D0 ;
+    qudt:hasQuantityKind wf:BOD5MassRate ;
+    obo:IAO_0000115 "Population equivalent is the unit that expresses a BOD5 mass rate as multiples of 60 grams of five-day biochemical oxygen demand per day."@en ;
+    rdfs:comment "A unit of load, not a person; capitas convert to PE only through their load. One PE is 0.060 kg BOD5/d, so a load in wf:KiloGM-BOD5-PER-DAY converts to PE by dividing by 0.06."@en ;
+    dc:source <http://data.europa.eu/eli/dir/1991/271/oj> .
 
 wf:KiloW-HR-PER-M3 a qudt:Unit ;
     rdfs:label "Kilowatt Hour per Cubic Metre"@en ;

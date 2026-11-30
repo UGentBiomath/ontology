@@ -1,0 +1,491 @@
+@prefix obo:  <http://purl.obolibrary.org/obo/> .
+@prefix dc:   <http://purl.org/dc/terms/> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix qudt: <http://qudt.org/schema/qudt/> .
+@prefix unit: <http://qudt.org/vocab/unit/> .
+@prefix wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#> .
+
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology/domain/cost.ttl>
+    a owl:Ontology ;
+    owl:imports <https://ugentbiomath.github.io/WaterFRAME/ontology/core/model.ttl> ,
+                <https://ugentbiomath.github.io/WaterFRAME/ontology/core/evaluation.ttl> ,
+                <https://ugentbiomath.github.io/WaterFRAME/ontology/core/units.ttl> ,
+                <https://ugentbiomath.github.io/WaterFRAME/ontology/domain/treatment.ttl> ,
+                <https://ugentbiomath.github.io/WaterFRAME/ontology/domain/place.ttl> ;
+    dc:title "waterFRAME: Cost vocabulary"@en ;
+    dc:creator "Jean-David Therrien" ;
+    rdfs:comment """What a screening-level cost fact is made of, and the terms a cost is stated against.
+
+A cost fact is a family default set like any other published number. Its form is a model family (models/cost-forms.ttl: a power law, a unit price), its numbers are the coefficients that family declares, and what makes it a cost fact rather than a removal or a composition is the class of the set: wf:CostDefaultSet. Nothing is written about a cost function as a thing of its own, because a formula is a claim about the world and lives in a model, and the numbers it is fitted with live in a default set.
+
+Which cost a set is about, and on what footing, are individuals and not classes: the component (capital, or one of the operating components) and the basis (equipment, installed, total project). A performance index that scores one of those components in a run names it with wf:costsAs, which is why the component has to be a thing an object property can point at.
+
+Where, when and over what range a set holds are conditions the set holds under (wf:holdsUnder), the way every other family default set states the conditions it is published for: a region, a base year, and the range of the driver the fit was made over. The currency is the unit of the first coefficient, so a set in dollars and a set in euros are told apart by what they already carry.
+
+A set covers kinds of unit, and its driver is the sum, over the units of those kinds, of a design index of the unit. The raw quantities those indices read are the ones a unit already has (volume, area) and the two this module adds: a design flow and a maximum kLa. Numbers are never written here; they arrive with their source in models/cost-<source>.ttl."""@en .
+
+dc:title a owl:AnnotationProperty .
+dc:creator a owl:AnnotationProperty .
+dc:source a owl:AnnotationProperty .
+dc:license a owl:AnnotationProperty .
+
+obo:IAO_0000115 a owl:AnnotationProperty ; rdfs:label "definition"@en ;
+    rdfs:isDefinedBy <http://purl.obolibrary.org/obo/iao.owl> .
+
+## ---------------------------------------------------------------------------
+## 1. The cost fact
+## ---------------------------------------------------------------------------
+
+wf:CostDefaultSet
+    a owl:Class ;
+    rdfs:subClassOf wf:FamilyDefaultSet ;
+    rdfs:label "Cost default set"@en ;
+    obo:IAO_0000115 "A cost default set is a family default set that supplies the coefficients of a cost form for one cost component, on one cost basis, over the kinds of unit it covers."@en ;
+    rdfs:comment "Instance and run overrides come with the tier it already is: a plant that knows what its own blower cost states it as an instance parameter set on the same symbols."@en .
+
+## ---------------------------------------------------------------------------
+## 2. What is costed: the component
+##
+## Individuals, as wf:AggregationStatistic's are, because a performance index
+## has to point at one (wf:costsAs) and an object property needs a thing to
+## point at. The hierarchy is parthood between components: the energy of the
+## aeration is part of the energy, and the energy part of the operating cost.
+## ---------------------------------------------------------------------------
+
+wf:CostComponent
+    a owl:Class ;
+    rdfs:subClassOf obo:IAO_0000030 ;                      # information content entity
+    rdfs:label "Cost component"@en ;
+    obo:IAO_0000115 "A cost component is an information content entity that names one part of what running or building a system costs."@en .
+
+wf:partOfComponent
+    a owl:ObjectProperty, owl:TransitiveProperty ;
+    rdfs:domain wf:CostComponent ;
+    rdfs:range wf:CostComponent ;
+    rdfs:label "part of component"@en ;
+    obo:IAO_0000115 "Part of component relates a cost component to the wider cost component it is a part of."@en ;
+    rdfs:comment "Between components and not wf:partOf, which is between systems: a cost is not a part of a plant."@en .
+
+wf:CapexComponent a wf:CostComponent ;
+    rdfs:label "capital cost"@en ;
+    obo:IAO_0000115 "Capital cost is the cost component that is what it costs to build a system."@en .
+
+wf:OpexComponent a wf:CostComponent ;
+    rdfs:label "operating cost"@en ;
+    obo:IAO_0000115 "Operating cost is the cost component that is what it costs to run a system, and has every operating component as a part."@en .
+
+wf:EnergyComponent a wf:CostComponent ;
+    wf:partOfComponent wf:OpexComponent ;
+    rdfs:label "energy cost"@en ;
+    obo:IAO_0000115 "Energy cost is the cost component that is what the energy a system draws costs."@en .
+
+wf:AerationEnergyComponent a wf:CostComponent ;
+    wf:partOfComponent wf:EnergyComponent ;
+    rdfs:label "aeration energy cost"@en ;
+    obo:IAO_0000115 "Aeration energy cost is the cost component that is what the energy spent transferring oxygen to the water costs."@en .
+
+wf:PumpingEnergyComponent a wf:CostComponent ;
+    wf:partOfComponent wf:EnergyComponent ;
+    rdfs:label "pumping energy cost"@en ;
+    obo:IAO_0000115 "Pumping energy cost is the cost component that is what the energy spent moving water and sludge costs."@en .
+
+wf:MixingEnergyComponent a wf:CostComponent ;
+    wf:partOfComponent wf:EnergyComponent ;
+    rdfs:label "mixing energy cost"@en ;
+    obo:IAO_0000115 "Mixing energy cost is the cost component that is what the energy spent keeping a vessel's contents mixed costs."@en .
+
+wf:SludgeDisposalComponent a wf:CostComponent ;
+    wf:partOfComponent wf:OpexComponent ;
+    rdfs:label "sludge disposal cost"@en ;
+    obo:IAO_0000115 "Sludge disposal cost is the cost component that is what getting the sludge a system produces off the site costs."@en .
+
+wf:ChemicalsComponent a wf:CostComponent ;
+    wf:partOfComponent wf:OpexComponent ;
+    rdfs:label "chemicals cost"@en ;
+    obo:IAO_0000115 "Chemicals cost is the cost component that is what the reagents a system doses cost."@en .
+
+wf:LabourComponent a wf:CostComponent ;
+    wf:partOfComponent wf:OpexComponent ;
+    rdfs:label "labour cost"@en ;
+    obo:IAO_0000115 "Labour cost is the cost component that is what the people who run a system cost."@en .
+
+wf:MaintenanceComponent a wf:CostComponent ;
+    wf:partOfComponent wf:OpexComponent ;
+    rdfs:label "maintenance cost"@en ;
+    obo:IAO_0000115 "Maintenance cost is the cost component that is what keeping a system's equipment in repair costs."@en .
+
+wf:OtherOpexComponent a wf:CostComponent ;
+    wf:partOfComponent wf:OpexComponent ;
+    rdfs:label "other operating cost"@en ;
+    obo:IAO_0000115 "Other operating cost is the cost component that is what running a system costs beyond every other operating component."@en .
+
+[] a owl:AllDifferent ; owl:distinctMembers
+   ( wf:CapexComponent wf:OpexComponent wf:EnergyComponent wf:AerationEnergyComponent
+     wf:PumpingEnergyComponent wf:MixingEnergyComponent wf:SludgeDisposalComponent
+     wf:ChemicalsComponent wf:LabourComponent wf:MaintenanceComponent wf:OtherOpexComponent ) .
+
+wf:hasCostComponent
+    a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:domain wf:CostDefaultSet ;
+    rdfs:range wf:CostComponent ;
+    rdfs:label "has cost component"@en ;
+    obo:IAO_0000115 "Has cost component relates a cost default set to the one cost component its numbers are a cost of."@en .
+
+wf:costsAs
+    a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:domain wf:PerformanceIndex ;
+    rdfs:range wf:CostComponent ;
+    rdfs:label "costs as"@en ;
+    obo:IAO_0000115 "Costs as relates a performance index to the cost component its number replaces when a run supplies it."@en ;
+    rdfs:comment "The index's integrand is a quantity times a price, and the price is a symbol the index declares and a plant binds, like any other. Which price is not said here: a tariff, a market model and a forcing all arrive through the binding."@en .
+
+## ---------------------------------------------------------------------------
+## 3. On what footing: the basis
+## ---------------------------------------------------------------------------
+
+wf:CostBasis
+    a owl:Class ;
+    rdfs:subClassOf obo:IAO_0000030 ;                      # information content entity
+    rdfs:label "Cost basis"@en ;
+    obo:IAO_0000115 "A cost basis is an information content entity that names how much of a project a cost covers."@en .
+
+wf:EquipmentBasis a wf:CostBasis ;
+    rdfs:label "equipment"@en ;
+    obo:IAO_0000115 "Equipment is the cost basis that covers the purchased equipment alone."@en .
+
+wf:InstalledBasis a wf:CostBasis ;
+    rdfs:label "installed"@en ;
+    obo:IAO_0000115 "Installed is the cost basis that covers the equipment and putting it in place."@en .
+
+wf:TotalProjectBasis a wf:CostBasis ;
+    rdfs:label "total project"@en ;
+    obo:IAO_0000115 "Total project is the cost basis that covers the installed cost and everything else the project spends, engineering and site works included."@en .
+
+[] a owl:AllDifferent ; owl:distinctMembers
+   ( wf:EquipmentBasis wf:InstalledBasis wf:TotalProjectBasis ) .
+
+wf:hasCostBasis
+    a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:domain wf:CostDefaultSet ;
+    rdfs:range wf:CostBasis ;
+    rdfs:label "has cost basis"@en ;
+    obo:IAO_0000115 "Has cost basis relates a cost default set to the one cost basis its numbers are stated on."@en ;
+    rdfs:comment "An operating component still names one, because the shape asks every set for one; no source states an operating cost on a basis, so what a set of one states is the source's own reading of it."@en .
+
+## Installed to total project is a sourced multiplier of its own, a default set
+## on a family of its own (models/cost-forms.ttl), because it holds for a region
+## and not for a kind of unit and is applied only when a study asks for the
+## total project.
+
+wf:BasisMultiplierDefaultSet
+    a owl:Class ;
+    rdfs:subClassOf wf:FamilyDefaultSet ;
+    rdfs:label "Basis multiplier default set"@en ;
+    obo:IAO_0000115 "A basis multiplier default set is a family default set that supplies the factor taking a cost from one cost basis to another."@en .
+
+wf:fromBasis
+    a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:domain wf:BasisMultiplierDefaultSet ;
+    rdfs:range wf:CostBasis ;
+    rdfs:label "from basis"@en ;
+    obo:IAO_0000115 "From basis relates a basis multiplier default set to the cost basis its multiplier is applied to."@en .
+
+wf:toBasis
+    a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:domain wf:BasisMultiplierDefaultSet ;
+    rdfs:range wf:CostBasis ;
+    rdfs:label "to basis"@en ;
+    obo:IAO_0000115 "To basis relates a basis multiplier default set to the cost basis its multiplier leads to."@en .
+
+## ---------------------------------------------------------------------------
+## 4. Civil works and equipment, and how long each lasts
+##
+## A cost set may state a cost for one part of an asset alone, and the lifetime
+## that annualisation divides it by is a sourced default set per part. A set
+## with no part is a whole asset, and so is a lifetime set with none.
+## ---------------------------------------------------------------------------
+
+wf:CapitalPart
+    a owl:Class ;
+    rdfs:subClassOf obo:IAO_0000030 ;                      # information content entity
+    rdfs:label "Capital part"@en ;
+    obo:IAO_0000115 "A capital part is an information content entity that names one of the parts of an asset that wear out on their own schedule."@en .
+
+wf:CivilPart a wf:CapitalPart ;
+    rdfs:label "civil"@en ;
+    obo:IAO_0000115 "Civil is the capital part that is the structures: basins, buildings, channels and foundations."@en .
+
+wf:ElectromechanicalPart a wf:CapitalPart ;
+    rdfs:label "electromechanical"@en ;
+    obo:IAO_0000115 "Electromechanical is the capital part that is the machinery and its electrical and control equipment."@en .
+
+[] a owl:AllDifferent ; owl:distinctMembers ( wf:CivilPart wf:ElectromechanicalPart ) .
+
+wf:LifetimeDefaultSet
+    a owl:Class ;
+    rdfs:subClassOf wf:FamilyDefaultSet ;
+    rdfs:label "Lifetime default set"@en ;
+    obo:IAO_0000115 "A lifetime default set is a family default set that supplies how long an asset, or one part of it, lasts."@en .
+
+wf:capitalPart
+    a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:domain [ a owl:Class ; owl:unionOf ( wf:CostDefaultSet wf:LifetimeDefaultSet ) ] ;
+    rdfs:range wf:CapitalPart ;
+    rdfs:label "capital part"@en ;
+    obo:IAO_0000115 "Capital part relates a cost default set or a lifetime default set to the one part of an asset its numbers are about."@en ;
+    rdfs:comment "Absent means the whole asset."@en .
+
+## ---------------------------------------------------------------------------
+## 5. What a set covers, and what drives it
+##
+## A set covers kinds of unit: the object is a class named as an individual, as
+## wf:targetKind's is, with no range for the reason that property gives. A set
+## covering no kind is the plant's own, for the auxiliaries nothing else counts.
+##
+## Its driver is a number the form is evaluated at, and it is the sum, over the
+## covered units, of a design index of each. The index is how a unit's driver is
+## derived without a run, and a driver that cannot be derived is a set that does
+## not apply.
+## ---------------------------------------------------------------------------
+
+wf:coversKind
+    a owl:ObjectProperty ;
+    rdfs:domain wf:CostDefaultSet ;
+    rdfs:label "covers kind"@en ;
+    obo:IAO_0000115 "Covers kind relates a cost default set to a class of unit whose cost it states, together with the other classes it covers."@en ;
+    rdfs:comment "The object is a class named as an individual, the OWL 2 punning a class IRI admits; no range is stated, because a range of owl:Class would put the axiom outside OWL 2 DL. A unit of a subclass is covered, and a set that states a cost for the whole bundle is not also stated for each member: nothing is counted twice."@en .
+
+wf:CostDriver
+    a owl:Class ;
+    rdfs:subClassOf obo:IAO_0000030 ;                      # information content entity
+    rdfs:subClassOf [ a owl:Restriction ;
+        owl:onProperty wf:driverIndex ; owl:cardinality "1"^^xsd:nonNegativeInteger ] ;
+    rdfs:label "Cost driver"@en ;
+    obo:IAO_0000115 "A cost driver is an information content entity that pairs a kind of unit with the design index whose value is summed into the number a cost form is evaluated at."@en .
+
+wf:hasCostDriver
+    a owl:ObjectProperty ;
+    rdfs:domain wf:CostDefaultSet ;
+    rdfs:range wf:CostDriver ;
+    rdfs:label "has cost driver"@en ;
+    obo:IAO_0000115 "Has cost driver relates a cost default set to one of the pairs of a kind and a design index that make up its driver."@en .
+
+wf:driverIndex
+    a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:domain wf:CostDriver ;
+    rdfs:range wf:DesignIndex ;
+    rdfs:label "driver index"@en ;
+    obo:IAO_0000115 "Driver index relates a cost driver to the design index it reads off each unit."@en .
+
+wf:driverKind
+    a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:domain wf:CostDriver ;
+    rdfs:label "driver kind"@en ;
+    obo:IAO_0000115 "Driver kind relates a cost driver to the class of unit it is read off."@en ;
+    rdfs:comment "A class named as an individual, as wf:coversKind's object is. Absent on the driver of a set that covers no kind, which is read off the plant."@en .
+
+## ---------------------------------------------------------------------------
+## 6. Where, when and over what range a set holds
+##
+## All three are conditions the set holds under, so choosing among sets on
+## region is choosing among sets on any other condition. A region is a place,
+## named by its ISO 3166 code; the euro area and the European Union are not
+## countries and take the code the standard reserves for them.
+## ---------------------------------------------------------------------------
+
+wf:BaseYear
+    a owl:Class ;
+    rdfs:subClassOf obo:IAO_0000030 ;                      # information content entity
+    rdfs:label "Base year"@en ;
+    obo:IAO_0000115 "A base year is an information content entity that names the calendar year whose prices a cost set is stated in."@en .
+
+wf:inYear
+    a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:domain wf:BaseYear ;
+    rdfs:range xsd:integer ;
+    rdfs:label "in year"@en ;
+    obo:IAO_0000115 "In year relates a base year to the calendar year it is."@en .
+
+wf:DriverValidity
+    a owl:Class ;
+    rdfs:subClassOf obo:IAO_0000030 ;                      # information content entity
+    rdfs:label "Driver validity"@en ;
+    obo:IAO_0000115 "A driver validity is an information content entity that states the range of a cost set's driver over which the form was fitted."@en ;
+    rdfs:comment "Not a spread: a value node's plausible range says how instances of a kind vary around a typical value, and this says where a fit may be read. Outside it a set is extrapolated and a costing says so."@en .
+
+wf:validLow
+    a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:domain wf:DriverValidity ;
+    rdfs:range xsd:decimal ;
+    rdfs:label "valid low"@en ;
+    obo:IAO_0000115 "Valid low relates a driver validity to the smallest driver the fit was made over, in the driver's own unit."@en .
+
+wf:validHigh
+    a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:domain wf:DriverValidity ;
+    rdfs:range xsd:decimal ;
+    rdfs:label "valid high"@en ;
+    obo:IAO_0000115 "Valid high relates a driver validity to the largest driver the fit was made over, in the driver's own unit."@en .
+
+<https://www.iso.org/obp/ui/#iso:code:3166:BE> a wf:Place ;
+    rdfs:label "Belgium (ISO 3166 BE)"@en .
+<https://www.iso.org/obp/ui/#iso:code:3166:NL> a wf:Place ;
+    rdfs:label "Netherlands (ISO 3166 NL)"@en .
+<https://www.iso.org/obp/ui/#iso:code:3166:US> a wf:Place ;
+    rdfs:label "United States (ISO 3166 US)"@en .
+<https://www.iso.org/obp/ui/#iso:code:3166:EU> a wf:Place ;
+    rdfs:label "European Union (ISO 3166 reserved code EU)"@en .
+
+## ---------------------------------------------------------------------------
+## 7. The raw quantities a driver is read from
+##
+## A unit already has a working volume and a surface area
+## (domain/treatment.ttl). A flow it is designed for and the largest kLa its
+## aeration can deliver are the two that were missing.
+## ---------------------------------------------------------------------------
+
+wf:hasDesignFlow a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:subPropertyOf obo:BFO_0000196 ;                   # bearer of
+    rdfs:domain wf:ProcessUnit ;
+    rdfs:range obo:BFO_0000019 ;                           # quality
+    rdfs:label "has design flow"@en ;
+    obo:IAO_0000115 "Has design flow relates a process unit to the quality that is the volumetric flow it is sized to pass."@en .
+
+wf:hasMaximumKLa a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:subPropertyOf obo:BFO_0000196 ;                   # bearer of
+    rdfs:domain wf:ProcessUnit ;
+    rdfs:range obo:BFO_0000019 ;                           # quality
+    rdfs:label "has maximum kLa"@en ;
+    obo:IAO_0000115 "Has maximum kLa relates a process unit to the quality that is the largest oxygen transfer coefficient its aeration can deliver."@en ;
+    rdfs:comment "What the equipment can do and not what a run does with it: a controlled kLa is a model variable and varies up to this."@en .
+
+## ---------------------------------------------------------------------------
+## 8. Design indices a cost is driven by or scored on
+##
+## Written as design indices because each is a number about a candidate that
+## needs no run. Each states its symbols and its expression; which unit of a
+## candidate a symbol is read from is the evaluator's, since the same index is
+## read on every unit of the kind a driver names.
+## ---------------------------------------------------------------------------
+
+wf:DV_V a wf:SymbolDeclaration ;
+    rdfs:label "V"@en ;
+    wf:hasUnit wf:M3 ;
+    obo:IAO_0000115 "V is the symbol declaration of the design volume standing for the volume of liquid a unit holds in normal operation."@en .
+
+wf:DesignVolume a wf:DesignIndex ;
+    rdfs:label "Design volume"@en ;
+    obo:IAO_0000115 "Design volume is the design index whose value is the volume of liquid a unit holds in normal operation."@en ;
+    wf:declaresSymbol wf:DV_V ;
+    wf:definedBy wf:DV_V ;
+    wf:hasUnit wf:M3 ;
+    rdfs:comment "Read off wf:hasWorkingVolume."@en .
+
+wf:DA_A a wf:SymbolDeclaration ;
+    rdfs:label "A"@en ;
+    wf:hasUnit unit:M2 ;
+    obo:IAO_0000115 "A is the symbol declaration of the design surface area standing for the area of a unit's liquid surface in plan."@en .
+
+wf:DesignSurfaceArea a wf:DesignIndex ;
+    rdfs:label "Design surface area"@en ;
+    obo:IAO_0000115 "Design surface area is the design index whose value is the area of a unit's liquid surface in plan."@en ;
+    wf:declaresSymbol wf:DA_A ;
+    wf:definedBy wf:DA_A ;
+    wf:hasUnit unit:M2 ;
+    rdfs:comment "Read off wf:hasSurfaceArea."@en .
+
+wf:DQ_Q a wf:SymbolDeclaration ;
+    rdfs:label "Q_design"@en ;
+    wf:hasUnit unit:M3-PER-DAY ;
+    obo:IAO_0000115 "Q_design is the symbol declaration of the design flow standing for the volumetric flow a unit is sized to pass."@en .
+
+wf:DesignFlow a wf:DesignIndex ;
+    rdfs:label "Design flow"@en ;
+    obo:IAO_0000115 "Design flow is the design index whose value is the volumetric flow a unit is sized to pass."@en ;
+    wf:declaresSymbol wf:DQ_Q ;
+    wf:definedBy wf:DQ_Q ;
+    wf:hasUnit unit:M3-PER-DAY ;
+    rdfs:comment "Read off wf:hasDesignFlow."@en .
+
+wf:OC_KLa a wf:SymbolDeclaration ;
+    rdfs:label "KLa_max"@en ;
+    wf:hasUnit unit:PER-DAY ;
+    obo:IAO_0000115 "KLa_max is the symbol declaration of the oxygen capacity standing for the largest oxygen transfer coefficient a unit's aeration can deliver."@en .
+
+wf:OC_Cs a wf:SymbolDeclaration ;
+    rdfs:label "Cs"@en ;
+    wf:hasUnit unit:GM-PER-M3 ;
+    obo:IAO_0000115 "Cs is the symbol declaration of the oxygen capacity standing for the saturation concentration of dissolved oxygen the transfer is driven against."@en .
+
+wf:OC_V a wf:SymbolDeclaration ;
+    rdfs:label "V_aer"@en ;
+    wf:hasUnit wf:M3 ;
+    obo:IAO_0000115 "V_aer is the symbol declaration of the oxygen capacity standing for the volume of liquid a unit aerates."@en .
+
+wf:oc_expression a wf:Expression ;
+    rdfs:label "KLa_max * Cs * V_aer"@en ;
+    wf:hasOperator wf:Multiplication ;
+    wf:operand wf:OC_KLa, wf:OC_Cs, wf:OC_V .
+
+wf:OxygenCapacity a wf:DesignIndex ;
+    rdfs:label "Oxygen capacity"@en ;
+    obo:IAO_0000115 "Oxygen capacity is the design index whose value is the mass of oxygen per day a unit's aeration can transfer, as its largest kLa times the saturation concentration times the volume it aerates."@en ;
+    wf:declaresSymbol wf:OC_KLa, wf:OC_Cs, wf:OC_V ;
+    wf:definedBy wf:oc_expression ;
+    wf:hasUnit unit:GM-PER-DAY ;
+    rdfs:comment "Read off wf:hasMaximumKLa and wf:hasWorkingVolume. The saturation concentration is a constant the binding supplies: it depends on temperature and elevation, which a design does not state."@en .
+
+wf:DOL_Q a wf:SymbolDeclaration ;
+    rdfs:label "Q"@en ;
+    wf:hasUnit unit:M3-PER-DAY ;
+    obo:IAO_0000115 "Q is the symbol declaration of the design organic load standing for the volumetric flow of one source reaching the plant."@en .
+
+wf:DOL_C a wf:SymbolDeclaration ;
+    rdfs:label "C_BOD5"@en ;
+    wf:hasUnit unit:GM-PER-M3 ;
+    obo:IAO_0000115 "C_BOD5 is the symbol declaration of the design organic load standing for the five-day biochemical oxygen demand concentration of one source reaching the plant."@en .
+
+wf:dol_expression a wf:Expression ;
+    rdfs:label "Q * C_BOD5"@en ;
+    wf:hasOperator wf:Multiplication ;
+    wf:operand wf:DOL_Q, wf:DOL_C .
+
+wf:DesignOrganicLoad a wf:DesignIndex ;
+    rdfs:label "Design organic load"@en ;
+    obo:IAO_0000115 "Design organic load is the design index whose value is the five-day biochemical oxygen demand a plant is fed, in population equivalents, summed over the sources reaching it of their flow times their BOD5 concentration."@en ;
+    wf:declaresSymbol wf:DOL_Q, wf:DOL_C ;
+    wf:definedBy wf:dol_expression ;
+    wf:hasUnit wf:PE ;
+    rdfs:comment "One binding per source, summed, the way an index with several bindings on a model sums them. The product is in grams per day and the unit is wf:PE, 60 grams of BOD5 per day, so the conversion is the unit's. A source with no composition is counted by its people instead, at one population equivalent each, and the number says it was (wf:DesignLoadMethod). PE is a unit of load and not of people, so capitas reach it only through a load or through this fallback."@en .
+
+wf:DesignLoadMethod
+    a owl:Class ;
+    rdfs:subClassOf obo:IAO_0000030 ;                      # information content entity
+    rdfs:label "Design load method"@en ;
+    obo:IAO_0000115 "A design load method is an information content entity that names how a design organic load was arrived at."@en .
+
+wf:PEFromLoads a wf:DesignLoadMethod ;
+    rdfs:label "from loads"@en ;
+    obo:IAO_0000115 "From loads is the design load method that sums flow times BOD5 concentration over the sources reaching a plant."@en .
+
+wf:PEFromHeadcount a wf:DesignLoadMethod ;
+    rdfs:label "from headcount"@en ;
+    obo:IAO_0000115 "From headcount is the design load method that counts the people a source stands for, at one population equivalent each, where the source states no composition."@en .
+
+[] a owl:AllDifferent ; owl:distinctMembers ( wf:PEFromLoads wf:PEFromHeadcount ) .
+
+wf:CC_C a wf:SymbolDeclaration ;
+    rdfs:label "C"@en ;
+    wf:hasUnit unit:CCY_EUR ;
+    obo:IAO_0000115 "C is the symbol declaration of the capital cost standing for what a candidate costs to build."@en .
+
+wf:CapitalCost a wf:DesignIndex ;
+    rdfs:label "Capital cost"@en ;
+    obo:IAO_0000115 "Capital cost is the design index whose value is what a candidate flowsheet costs to build, summed over the cost default sets its units are covered by."@en ;
+    wf:declaresSymbol wf:CC_C ;
+    wf:definedBy wf:CC_C ;
+    wf:hasUnit unit:CCY_EUR ;
+    rdfs:comment "The study's hook for a cost term in its objective. The sum is not an expression in the algebra, which has no sum over a set of units, so the symbol is bound to what the costing agent returns."@en .

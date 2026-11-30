@@ -100,6 +100,8 @@ qkdv:A0E0L3I0M0H0T0D0 a qudt:QuantityKindDimensionVector ;
     rdfs:label "L3 — the dimension of volume"@en .
 qkdv:A0E0L-3I0M0H0T0D0 a qudt:QuantityKindDimensionVector ;
     rdfs:label "L-3 — the dimension of a cost per volume (QUDT's currency is dimensionless)"@en .
+qkdv:A0E0L3I0M0H0T-1D0 a qudt:QuantityKindDimensionVector ;
+    rdfs:label "L3 T-1 — the dimension of volumetric flow rate"@en .
 qkdv:A0E0L1I0M0H0T-1D0 a qudt:QuantityKindDimensionVector ;
     rdfs:label "L1 T-1 — the dimension of velocity"@en .
 qkdv:A0E0L-3I0M1H0T-1D0 a qudt:QuantityKindDimensionVector ;
@@ -115,6 +117,7 @@ quantitykind:MoleFraction a qudt:QuantityKind .
 quantitykind:AmountOfSubstancePerVolume a qudt:QuantityKind .
 quantitykind:MassConcentrationRateOfChange a qudt:QuantityKind .
 quantitykind:Volume a qudt:QuantityKind .
+quantitykind:VolumeFlowRate a qudt:QuantityKind .
 quantitykind:Velocity a qudt:QuantityKind .
 quantitykind:EnergyDensity a qudt:QuantityKind .
 quantitykind:Density a qudt:QuantityKind .
@@ -872,6 +875,18 @@ wf:PE a qudt:Unit ;
     obo:IAO_0000115 "Population equivalent is the unit that expresses a BOD5 mass rate as multiples of 60 grams of five-day biochemical oxygen demand per day."@en ;
     rdfs:comment "A unit of load, not a person; capitas convert to PE only through their load. One PE is 0.060 kg BOD5/d, so a load in wf:KiloGM-BOD5-PER-DAY converts to PE by dividing by 0.06."@en ;
     dc:source <http://data.europa.eu/eli/dir/1991/271/oj> .
+
+## The flow unit of the US design literature CAPDET (1982) states every plant
+## flow in. Not in QUDT, which has the US gallon per day but not its million.
+## The multiplier is the SI coherent one: 3785.411784 m3/d over 86400 s/d.
+wf:MegaGAL_US-PER-DAY a qudt:Unit ;
+    rdfs:label "Million US Gallons per Day"@en ;
+    qudt:symbol "mgd" ;
+    qudt:conversionMultiplier 0.04381263638888889 ;
+    qudt:hasDimensionVector qkdv:A0E0L3I0M0H0T-1D0 ;
+    qudt:hasQuantityKind quantitykind:VolumeFlowRate ;
+    obo:IAO_0000115 "Million US gallons per day is the unit that expresses a volumetric flow rate as millions of US liquid gallons passed in one day."@en ;
+    rdfs:comment "One mgd is 3785.411784 m3/d. A unit of the US literature only: a flow stated in it converts to unit:M3-PER-DAY by multiplying by 3785.411784."@en .
 
 wf:KiloW-HR-PER-M3 a qudt:Unit ;
     rdfs:label "Kilowatt Hour per Cubic Metre"@en ;

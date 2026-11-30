@@ -1,0 +1,13 @@
+# cq: "Which cost default sets rival each other for a kind of unit and a cost component, and in which region does each hold?"
+# expect: rows == 2
+PREFIX wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# One set per region for the same kind and component is a choice made by region
+# preference; the invented basin sets are one for Belgium and one for the United
+# States, so a costing for either region has exactly one to read.
+SELECT ?set ?region WHERE {
+  ?set a wf:CostDefaultSet ;
+       wf:coversKind wf:AerationBasin ;
+       wf:hasCostComponent wf:CapexComponent ;
+       wf:holdsUnder ?region .
+  ?region a wf:Place .
+}

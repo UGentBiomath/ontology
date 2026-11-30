@@ -10,7 +10,8 @@
 <https://ugentbiomath.github.io/WaterFRAME/ontology/models/cost-gillot-1999.ttl>
     a owl:Ontology ;
     owl:imports <https://ugentbiomath.github.io/WaterFRAME/ontology/domain/cost.ttl> ,
-                <https://ugentbiomath.github.io/WaterFRAME/ontology/models/cost-forms.ttl> ;
+                <https://ugentbiomath.github.io/WaterFRAME/ontology/models/cost-forms.ttl> ,
+                <https://ugentbiomath.github.io/WaterFRAME/ontology/domain/flowsheet.ttl> ;
     dc:title "waterFRAME: Capital costs, Gillot et al. (c. 1999) after Vermeire (1999)"@en ;
     dc:creator "Jean-David Therrien" ;
     rdfs:comment """Capital cost curves for a Flemish oxidation-ditch plant, read off Table 1 of Gillot et al. (c. 1999), who took them from Vermeire's (1999) Ghent University engineer's thesis.
@@ -21,7 +22,7 @@ The source states a maximum error of 25 % on the total plant investment, so each
 
 What each curve covers follows the costing map's decision 3. The ditch construction is a stage cost over every anoxic and aerated basin, driven by their summed volume. The aeration equipment is driven by the oxygen capacity of the aerated basins. The settler's two items are per clarifier, on surface area. The items driven by the plant's flow, including the four items the paper leaves undefined (construction, infrastructure, electricity, instrumentation), cover no kind: they are the plant's auxiliaries, read off its design flow.
 
-Not here, pending a question to the map: the sludge recirculation screws (row 8, driven by the recirculation flow rather than the plant's), and the storage tank and thickener (rows 9 and 10), whose kinds the vocabulary does not yet name. Only rows ticked on the extraction sheet (working-docs/wayfinder/costing/extractions/gillot-1999.md) are written."""@en .
+The sludge recirculation screws are per clarifier, on the flow it is sized to return rather than the plant's. The storage tank and thickener are one item in the source; both of its sets cover the buffer tank and the thickener, construction on their summed volume and equipment on the thickener's area. Only rows ticked on the extraction sheet (working-docs/wayfinder/costing/extractions/gillot-1999.md) are written."""@en .
 
 dc:title a owl:AnnotationProperty .
 dc:creator a owl:AnnotationProperty .
@@ -233,6 +234,111 @@ wf:gillot99_settler_rack_a a qudt:QuantityValue ;
     wf:plausibleLow 4753.5 ; wf:plausibleHigh 7922.5 .
 wf:gillot99_settler_rack_b a qudt:QuantityValue ;
     wf:forSymbol wf:PLC_b ; wf:numericValue 0.325 ; wf:hasUnit wf:UNITLESS .
+
+## ---------------------------------------------------------------------------
+## Row 8. Sludge recirculation screws, on the flow the clarifier is sized to
+## return (its design recycle flow), not the plant's flow.
+## ---------------------------------------------------------------------------
+
+wf:gillot99_recirculation_driver a wf:CostDriver ;
+    rdfs:label "clarifier design recycle flow, m3/h"@en ;
+    wf:driverKind wf:Clarifier ;
+    wf:driverIndex wf:DesignRecycleFlow ;
+    wf:hasUnit unit:M3-PER-HR .
+
+wf:gillot99_recirculation_range a wf:DriverValidity ;
+    rdfs:label "35 to 2340 m3/h"@en ;
+    wf:validLow 35.0 ; wf:validHigh 2340.0 .
+
+wf:gillot99_recirculation_screws a wf:CostDefaultSet ;
+    rdfs:label "Sludge recirculation, electromechanical: screws (Gillot et al. c. 1999, Table 1 row 8)"@en ;
+    dc:source "Gillot, S., De Clercq, B., Defour, D., Simoens, F., Gernaey, K., Vanrolleghem, P.A. (c. 1999). Optimization of wastewater treatment plant design and operation using simulation and cost analysis. Unpublished manuscript (venue not printed), Table 1; cost functions from Vermeire, P. (1999), engineer's thesis, Ghent University." ;
+    dc:license "No licence stated (unpublished manuscript); coefficients cited as published facts with attribution." ;
+    wf:parameterSetFor wf:PowerLawCost ;
+    wf:hasCostComponent wf:CapexComponent ;
+    wf:hasCostBasis wf:InstalledBasis ;
+    wf:capitalPart wf:ElectromechanicalPart ;
+    wf:coversKind wf:Clarifier ;
+    wf:hasCostDriver wf:gillot99_recirculation_driver ;
+    wf:holdsUnder <https://www.iso.org/obp/ui/#iso:code:3166:BE> , wf:gillot99_year , wf:gillot99_recirculation_range ;
+    wf:hasParameterValue wf:gillot99_recirculation_screws_a , wf:gillot99_recirculation_screws_b .
+
+wf:gillot99_recirculation_screws_a a qudt:QuantityValue ;
+    wf:forSymbol wf:PLC_a ; wf:numericValue 5038.0 ; wf:hasUnit unit:CCY_EUR ;
+    wf:plausibleLow 3778.5 ; wf:plausibleHigh 6297.5 .
+wf:gillot99_recirculation_screws_b a qudt:QuantityValue ;
+    wf:forSymbol wf:PLC_b ; wf:numericValue 0.304 ; wf:hasUnit wf:UNITLESS .
+
+## ---------------------------------------------------------------------------
+## Rows 9-10. Storage tank and thickener, one item in the source: construction
+## of the buffer tank and the thickener on their summed volume, then the sludge
+## mechanism, pumps and the rest on the thickener's surface area. Both sets
+## cover both kinds; the second is driven by the thickener alone.
+## ---------------------------------------------------------------------------
+
+wf:gillot99_sludge_driver_buffer a wf:CostDriver ;
+    rdfs:label "buffer tank design volume, m3"@en ;
+    wf:driverKind wf:BufferTank ;
+    wf:driverIndex wf:DesignVolume ;
+    wf:hasUnit wf:M3 .
+
+wf:gillot99_sludge_driver_thickener a wf:CostDriver ;
+    rdfs:label "thickener design volume, m3"@en ;
+    wf:driverKind wf:Thickener ;
+    wf:driverIndex wf:DesignVolume ;
+    wf:hasUnit wf:M3 .
+
+wf:gillot99_thickener_area_driver a wf:CostDriver ;
+    rdfs:label "thickener surface area, m2"@en ;
+    wf:driverKind wf:Thickener ;
+    wf:driverIndex wf:DesignSurfaceArea ;
+    wf:hasUnit unit:M2 .
+
+wf:gillot99_sludge_volume_range a wf:DriverValidity ;
+    rdfs:label "330 to 1860 m3"@en ;
+    wf:validLow 330.0 ; wf:validHigh 1860.0 .
+
+wf:gillot99_thickener_area_range a wf:DriverValidity ;
+    rdfs:label "8 to 30 m2"@en ;
+    wf:validLow 8.0 ; wf:validHigh 30.0 .
+
+wf:gillot99_sludge_civil a wf:CostDefaultSet ;
+    rdfs:label "Storage tank + thickener, construction: buffer tank + thickener (Gillot et al. c. 1999, Table 1 row 9)"@en ;
+    dc:source "Gillot, S., De Clercq, B., Defour, D., Simoens, F., Gernaey, K., Vanrolleghem, P.A. (c. 1999). Optimization of wastewater treatment plant design and operation using simulation and cost analysis. Unpublished manuscript (venue not printed), Table 1; cost functions from Vermeire, P. (1999), engineer's thesis, Ghent University." ;
+    dc:license "No licence stated (unpublished manuscript); coefficients cited as published facts with attribution." ;
+    wf:parameterSetFor wf:PowerLawCost ;
+    wf:hasCostComponent wf:CapexComponent ;
+    wf:hasCostBasis wf:InstalledBasis ;
+    wf:capitalPart wf:CivilPart ;
+    wf:coversKind wf:BufferTank , wf:Thickener ;
+    wf:hasCostDriver wf:gillot99_sludge_driver_buffer , wf:gillot99_sludge_driver_thickener ;
+    wf:holdsUnder <https://www.iso.org/obp/ui/#iso:code:3166:BE> , wf:gillot99_year , wf:gillot99_sludge_volume_range ;
+    wf:hasParameterValue wf:gillot99_sludge_civil_a , wf:gillot99_sludge_civil_b .
+
+wf:gillot99_sludge_civil_a a qudt:QuantityValue ;
+    wf:forSymbol wf:PLC_a ; wf:numericValue 5559.0 ; wf:hasUnit unit:CCY_EUR ;
+    wf:plausibleLow 4169.25 ; wf:plausibleHigh 6948.75 .
+wf:gillot99_sludge_civil_b a qudt:QuantityValue ;
+    wf:forSymbol wf:PLC_b ; wf:numericValue 0.473 ; wf:hasUnit wf:UNITLESS .
+
+wf:gillot99_sludge_em a wf:CostDefaultSet ;
+    rdfs:label "Storage tank + thickener, electromechanical: sludge mechanism, pumps, ... (Gillot et al. c. 1999, Table 1 row 10)"@en ;
+    dc:source "Gillot, S., De Clercq, B., Defour, D., Simoens, F., Gernaey, K., Vanrolleghem, P.A. (c. 1999). Optimization of wastewater treatment plant design and operation using simulation and cost analysis. Unpublished manuscript (venue not printed), Table 1; cost functions from Vermeire, P. (1999), engineer's thesis, Ghent University." ;
+    dc:license "No licence stated (unpublished manuscript); coefficients cited as published facts with attribution." ;
+    wf:parameterSetFor wf:PowerLawCost ;
+    wf:hasCostComponent wf:CapexComponent ;
+    wf:hasCostBasis wf:InstalledBasis ;
+    wf:capitalPart wf:ElectromechanicalPart ;
+    wf:coversKind wf:BufferTank , wf:Thickener ;
+    wf:hasCostDriver wf:gillot99_thickener_area_driver ;
+    wf:holdsUnder <https://www.iso.org/obp/ui/#iso:code:3166:BE> , wf:gillot99_year , wf:gillot99_thickener_area_range ;
+    wf:hasParameterValue wf:gillot99_sludge_em_a , wf:gillot99_sludge_em_b .
+
+wf:gillot99_sludge_em_a a qudt:QuantityValue ;
+    wf:forSymbol wf:PLC_a ; wf:numericValue 10093.0 ; wf:hasUnit unit:CCY_EUR ;
+    wf:plausibleLow 7569.75 ; wf:plausibleHigh 12616.25 .
+wf:gillot99_sludge_em_b a qudt:QuantityValue ;
+    wf:forSymbol wf:PLC_b ; wf:numericValue 0.149 ; wf:hasUnit wf:UNITLESS .
 
 ## ---------------------------------------------------------------------------
 ## Row 11. Effluent unit, venturi meter: a plant auxiliary on the design flow,

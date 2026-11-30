@@ -1,0 +1,11 @@
+# cq: "Which cost sets are driven by the flow a unit is sized to send back upstream, and which kind of unit bears that flow?"
+# expect: rows == 1
+PREFIX wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# A recirculation pump or screw is sized on the flow it returns, not on the flow
+# the plant is sized on, so its cost reads the design recycle flow off the unit
+# whose outlet is returned. Gillot/Vermeire's sludge recirculation screws are
+# the one such set: read off the clarifier.
+SELECT ?set ?kind WHERE {
+  ?set a wf:CostDefaultSet ; wf:hasCostDriver ?driver .
+  ?driver wf:driverIndex wf:DesignRecycleFlow ; wf:driverKind ?kind .
+}

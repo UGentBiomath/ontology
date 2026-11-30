@@ -1,0 +1,12 @@
+# cq: "Which cost sets cover a buffer tank or a thickener, and which design index of which kind drives each?"
+# expect: rows == 3
+PREFIX wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# Gillot/Vermeire cost the storage tank and the thickener as one item: the
+# construction on the summed volume of both (two drivers), the equipment on the
+# thickener's area alone (one driver). Both sets cover both kinds, so a plant
+# with the two units is costed once for the item.
+SELECT DISTINCT ?set ?kind ?index WHERE {
+  ?set a wf:CostDefaultSet ; wf:coversKind ?covered ; wf:hasCostDriver ?driver .
+  VALUES ?covered { wf:BufferTank wf:Thickener }
+  ?driver wf:driverKind ?kind ; wf:driverIndex ?index .
+}

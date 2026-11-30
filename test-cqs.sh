@@ -55,6 +55,7 @@ trap 'rm -rf "$TMP"' EXIT
              "$R/ontology/models/removal-defaults.ttl" \
              "$R/ontology/domain/cost.ttl" \
              "$R/ontology/models/cost-forms.ttl" \
+             "$R/ontology/models/cost-gillot-1999.ttl" \
              "$R/ontology/domain/premise.ttl" \
              "$R/ontology/models/fixture-defaults.ttl" \
              "$R/ontology/domain/place.ttl" \
@@ -229,6 +230,7 @@ trap 'rm -rf "$TMP"' EXIT
              "$R/ontology/models/removal-defaults.ttl" \
              "$R/ontology/domain/cost.ttl" \
              "$R/ontology/models/cost-forms.ttl" \
+             "$R/ontology/models/cost-gillot-1999.ttl" \
              "$R/ontology/domain/premise.ttl" \
              "$R/ontology/models/fixture-defaults.ttl" \
              "$R/ontology/domain/place.ttl" \

@@ -1,13 +1,19 @@
 # cq: "Which cost default sets rival each other for a kind of unit and a cost component, and in which region does each hold?"
 # expect: rows == 2
+PREFIX dc:   <http://purl.org/dc/terms/>
 PREFIX wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#>
 # One set per region for the same kind and component is a choice made by region
 # preference; the invented basin sets are one for Belgium and one for the United
-# States, so a costing for either region has exactly one to read.
+# States, so a costing for either region has exactly one to read. Scoped to the
+# invented fixture: real sets (models/cost-<source>.ttl) that split a capital
+# cost into civil and electromechanical parts complement each other rather than
+# rival, and how rivalry reads across parts is left to the cost CQ ticket.
 SELECT ?set ?region WHERE {
   ?set a wf:CostDefaultSet ;
        wf:coversKind wf:AerationBasin ;
        wf:hasCostComponent wf:CapexComponent ;
-       wf:holdsUnder ?region .
+       wf:holdsUnder ?region ;
+       dc:source ?source .
   ?region a wf:Place .
+  FILTER (STRSTARTS(?source, "Invented"))
 }

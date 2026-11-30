@@ -25,7 +25,7 @@ Which cost a set is about, and on what footing, are individuals and not classes:
 
 Where, when and over what range a set holds are conditions the set holds under (wf:holdsUnder), the way every other family default set states the conditions it is published for: a region, a base year, and the range of the driver the fit was made over. The currency is the unit of the first coefficient, so a set in dollars and a set in euros are told apart by what they already carry.
 
-A set covers kinds of unit, and its driver is the sum, over the units of those kinds, of a design index of the unit. The raw quantities those indices read are the ones a unit already has (volume, area) and the two this module adds: a design flow and a maximum kLa. Numbers are never written here; they arrive with their source in models/cost-<source>.ttl."""@en .
+A set covers kinds of unit, and its driver is the sum, over the units of those kinds, of a design index of the unit. The raw quantities those indices read are the ones a unit already has (volume, area) and the three this module adds: a design flow, a design recycle flow and a maximum kLa. Numbers are never written here; they arrive with their source in models/cost-<source>.ttl."""@en .
 
 dc:title a owl:AnnotationProperty .
 dc:creator a owl:AnnotationProperty .
@@ -344,8 +344,9 @@ wf:validHigh
 ## 7. The raw quantities a driver is read from
 ##
 ## A unit already has a working volume and a surface area
-## (domain/treatment.ttl). A flow it is designed for and the largest kLa its
-## aeration can deliver are the two that were missing.
+## (domain/treatment.ttl). A flow it is designed for, a flow it is designed to
+## send back upstream, and the largest kLa its aeration can deliver are the
+## three that were missing.
 ## ---------------------------------------------------------------------------
 
 wf:hasDesignFlow a owl:ObjectProperty, owl:FunctionalProperty ;
@@ -362,6 +363,14 @@ wf:hasMaximumKLa a owl:ObjectProperty, owl:FunctionalProperty ;
     rdfs:label "has maximum kLa"@en ;
     obo:IAO_0000115 "Has maximum kLa relates a process unit to the quality that is the largest oxygen transfer coefficient its aeration can deliver."@en ;
     rdfs:comment "What the equipment can do and not what a run does with it: a controlled kLa is a model variable and varies up to this."@en .
+
+wf:hasDesignRecycleFlow a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:subPropertyOf obo:BFO_0000196 ;                   # bearer of
+    rdfs:domain wf:ProcessUnit ;
+    rdfs:range obo:BFO_0000019 ;                           # quality
+    rdfs:label "has design recycle flow"@en ;
+    obo:IAO_0000115 "Has design recycle flow relates a process unit to the quality that is the volumetric flow it is sized to send back upstream of itself."@en ;
+    rdfs:comment "Borne by the unit whose outlet is returned: a clarifier for its return sludge. Not the plant's flow, which is wf:hasDesignFlow, and not what a run returns, which a controller may vary up to this."@en .
 
 ## ---------------------------------------------------------------------------
 ## 8. Design indices a cost is driven by or scored on
@@ -410,6 +419,19 @@ wf:DesignFlow a wf:DesignIndex ;
     wf:definedBy wf:DQ_Q ;
     wf:hasUnit unit:M3-PER-DAY ;
     rdfs:comment "Read off wf:hasDesignFlow."@en .
+
+wf:DRF_Q a wf:SymbolDeclaration ;
+    rdfs:label "Q_recycle"@en ;
+    wf:hasUnit unit:M3-PER-DAY ;
+    obo:IAO_0000115 "Q_recycle is the symbol declaration of the design recycle flow standing for the volumetric flow a unit is sized to send back upstream of itself."@en .
+
+wf:DesignRecycleFlow a wf:DesignIndex ;
+    rdfs:label "Design recycle flow"@en ;
+    obo:IAO_0000115 "Design recycle flow is the design index whose value is the volumetric flow a unit is sized to send back upstream of itself."@en ;
+    wf:declaresSymbol wf:DRF_Q ;
+    wf:definedBy wf:DRF_Q ;
+    wf:hasUnit unit:M3-PER-DAY ;
+    rdfs:comment "Read off wf:hasDesignRecycleFlow. What a recirculation pump or screw is sized on, which is not the flow the plant is sized on."@en .
 
 wf:OC_KLa a wf:SymbolDeclaration ;
     rdfs:label "KLa_max"@en ;

@@ -1,0 +1,10 @@
+# cq: "Is there an operand that carries no operator and reaches no unit?"
+# expect: ask false
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# The precondition the dimensional propagation rests on: a leaf with no unit is
+# a hole the arithmetic cannot cross.
+ASK {
+  ?e wf:operand ?leaf .
+  FILTER NOT EXISTS { ?leaf wf:hasOperator ?op }
+  FILTER NOT EXISTS { ?leaf wf:hasUnit ?u }
+}

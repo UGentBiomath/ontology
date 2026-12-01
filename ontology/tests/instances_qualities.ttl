@@ -1,0 +1,50 @@
+@prefix obo:  <http://purl.obolibrary.org/obo/> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix qudt: <http://qudt.org/schema/qudt/> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix unit: <http://qudt.org/vocab/unit/> .
+@prefix wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#> .
+
+# Test ABox for domain/qualities.ttl — one treated effluent sample carrying three
+# qualities, chosen to span the three parameter groups and three units:
+#
+#   mercury   0.05 µg/L   a trace metal, quoted in the unit a directive uses
+#   E. coli   120 /L      a count, not a mass concentration
+#   BOD5      12.0 mg/L   an aggregate, with no substance behind it
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology/tests/instances_qualities.ttl>
+    a owl:Ontology ;
+    rdfs:comment "Test instances for the water-quality module."@en .
+
+wf:qaEffluentSample a obo:BFO_0000040 ;                    # material entity
+    rdfs:label "Effluent grab sample"@en .
+
+wf:qaEffluent_hg a obo:BFO_0000019 ;                       # quality
+    obo:BFO_0000197 wf:qaEffluentSample ;                  # inheres in
+    wf:hasQuantityKind wf:MercuryConcentration ;
+    qudt:quantityValue wf:qaEffluent_hgValue ;
+    rdfs:label "mercury concentration of the effluent sample"@en .
+
+wf:qaEffluent_hgValue a qudt:QuantityValue ;
+    wf:numericValue 0.05 ;
+    wf:hasUnit unit:MicroGM-PER-L .
+
+wf:qaEffluent_ecoli a obo:BFO_0000019 ;
+    obo:BFO_0000197 wf:qaEffluentSample ;
+    wf:hasQuantityKind wf:EscherichiaColiCount ;
+    qudt:quantityValue wf:qaEffluent_ecoliValue ;
+    rdfs:label "E. coli count of the effluent sample"@en .
+
+wf:qaEffluent_ecoliValue a qudt:QuantityValue ;
+    wf:numericValue 120.0 ;
+    wf:hasUnit unit:NUM-PER-L .
+
+wf:qaEffluent_bod a obo:BFO_0000019 ;
+    obo:BFO_0000197 wf:qaEffluentSample ;
+    wf:hasQuantityKind wf:BiochemicalOxygenDemandConcentration ;
+    qudt:quantityValue wf:qaEffluent_bodValue ;
+    rdfs:label "BOD5 of the effluent sample"@en .
+
+wf:qaEffluent_bodValue a qudt:QuantityValue ;
+    wf:numericValue 12.0 ;
+    wf:hasUnit unit:MilliGM-PER-L .

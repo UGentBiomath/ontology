@@ -1,0 +1,16 @@
+# cq: "Is any study composed of a single run?"
+# expect: ask false
+PREFIX obo: <http://purl.obolibrary.org/obo/>
+PREFIX wf:  <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# A study of one run is that run. The class exists to say what several runs
+# together are for, and one that holds a single run has lost its differentia.
+ASK {
+  ?study a wf:Study ;
+         obo:BFO_0000117 ?run .
+  ?run a wf:SimulationRun .
+  FILTER NOT EXISTS {
+    ?study obo:BFO_0000117 ?other .
+    ?other a wf:SimulationRun .
+    FILTER (?other != ?run)
+  }
+}

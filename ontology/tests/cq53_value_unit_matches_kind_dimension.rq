@@ -1,0 +1,23 @@
+# cq: "Is any magnitude recorded in a unit of the wrong dimension for what it measures?"
+# expect: ask false
+PREFIX qudt: <http://qudt.org/schema/qudt/>
+PREFIX wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# What the value node is worth: a number attached to a quality can now be
+# checked against that quality, because both sides reach a dimension vector. An
+# invert level in millimetres is fine and this passes it; an invert level in
+# mg/L is not, and this catches it. Nothing else in the repo would have.
+#
+# Runs over inferred quantity kinds too, and that is the interesting half. A
+# manhole invert is a magnitude of wf:InvertElevation, and the
+# hasQuantityKind ∘ broaderKind chain (core/units.ttl) makes it a magnitude of
+# quantitykind:Altitude as well — so the minted kind and the QUDT kind it hangs
+# under must BOTH agree with the unit, which is exactly the check that stops a
+# minted kind from being parented under something of the wrong dimension.
+ASK {
+  ?quantity wf:hasQuantityKind ?kind ;
+            qudt:quantityValue ?node .
+  ?kind qudt:hasDimensionVector ?kindDimension .
+  ?node wf:hasUnit ?unit .
+  ?unit qudt:hasDimensionVector ?unitDimension .
+  FILTER (?kindDimension != ?unitDimension)
+}

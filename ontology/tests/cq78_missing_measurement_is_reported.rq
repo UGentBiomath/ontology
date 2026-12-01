@@ -1,0 +1,14 @@
+# cq: "Which limits has the effluent sample failed for want of a measurement rather than for a bad one?"
+# expect: rows == 1
+PREFIX obo: <http://purl.obolibrary.org/obo/>
+PREFIX wf:  <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# The cadmium limit, and only it: the sample carries mercury, E. coli and BOD5,
+# and nobody ran a cadmium analysis. Naming the gap is what makes the answer
+# actionable — "unfit" sends nobody to the lab.
+SELECT ?limit WHERE {
+  wf:qaEffluentSample wf:unmetLimit ?limit .
+  ?limit wf:limitOnKind ?kind .
+  FILTER NOT EXISTS {
+    ?quality obo:BFO_0000197 wf:qaEffluentSample ; wf:hasQuantityKind ?kind .
+  }
+}

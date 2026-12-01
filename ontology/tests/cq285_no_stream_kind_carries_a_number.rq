@@ -1,0 +1,11 @@
+# cq: "Does any stream kind carry a number of its own?"
+# expect: ask false
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# The guard on the whole arrangement. A typical concentration stamped on
+# greywater itself would merge the axis the stream kinds were kept bare to
+# separate: what a water is, and what it is measured to contain.
+ASK {
+  ?kind a wf:StreamKind ; ?p ?value .
+  ?value a ?valueType .
+  FILTER (?valueType = <http://qudt.org/schema/qudt/QuantityValue>)
+}

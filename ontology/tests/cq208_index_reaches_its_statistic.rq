@@ -1,0 +1,14 @@
+# cq: "Which statistic does each performance index reduce its integrand by, and what does that do to the unit?"
+# expect: rows >= 40
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# The two halves of an index, and the third fact that joins them to a dimension:
+# a statistic says what power of the integrand's own unit and what power of time
+# its result carries, which is what lets support/dimcheck.py check an index end
+# to end rather than stopping at the tree.
+SELECT ?index ?statistic ?valueExponent ?timeExponent WHERE {
+  ?index a wf:PerformanceIndex ;
+         wf:hasIntegrand ?integrand ;
+         wf:hasStatistic ?statistic .
+  ?statistic wf:statisticValueExponent ?valueExponent ;
+             wf:statisticTimeExponent ?timeExponent .
+}

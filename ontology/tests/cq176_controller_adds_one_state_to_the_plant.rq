@@ -1,0 +1,10 @@
+# cq: "How many states does the return sludge controller add to the minimal plant?"
+# expect: rows == 1
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# The integrator is an ODE state like any other, so closing this loop enlarges
+# the plant's state vector. Nothing is typed as a state variable here: the
+# classification comes off wf:declaredAs.
+SELECT ?variable WHERE {
+  wf:mini_controller_model wf:hasModelVariable ?variable .
+  ?variable a wf:StateModelVariable .
+}

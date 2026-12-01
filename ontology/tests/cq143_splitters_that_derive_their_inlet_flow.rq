@@ -1,0 +1,15 @@
+# cq: "Which splitters compute their inlet flow rather than receive it from upstream?"
+# expect: rows == 1
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# The demand-driven case: both branches are pumped and the inlet is their sum.
+# Which of the two splitter families a model belongs to is not asked — the
+# causal direction is read off the symbols themselves.
+SELECT DISTINCT ?model WHERE {
+  ?model wf:modelOf ?unit .
+  ?unit a wf:Splitter .
+  ?model wf:hasModelPort ?port .
+  ?port a wf:ModelInletPort ;
+        wf:portVariable ?variable .
+  ?variable wf:declaredAs ?symbol .
+  ?symbol a wf:DerivedSymbol .
+}

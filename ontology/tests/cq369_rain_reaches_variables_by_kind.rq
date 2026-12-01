@@ -1,0 +1,9 @@
+# cq: "Which model variables would a rain forcing bind to?"
+# expect: rows == 2
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# Found through the family's symbol, never named by the forcing: each
+# exemplar's roof model reads rain intensity through the surface runoff i.
+SELECT ?variable WHERE {
+  ?variable wf:declaredAs ?symbol .
+  ?symbol wf:receivesWeather wf:RainIntensity .
+}

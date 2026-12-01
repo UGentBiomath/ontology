@@ -1,0 +1,25 @@
+@prefix obo:  <http://purl.obolibrary.org/obo/> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#> .
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology/library/neighbourhood.ttl>
+    a owl:Ontology ;
+    owl:imports <https://ugentbiomath.github.io/WaterFRAME/ontology/domain/stock.ttl> ,
+                <https://ugentbiomath.github.io/WaterFRAME/ontology/core/simulation.ttl> ;
+    rdfs:comment """Library entries: the two ways a premise group is computed, premise by premise or one representative per archetype. Every premise group may take either; it takes the explicit one unless something more specific chooses. The chosen one is copied under the group (waterframe.expand) before its stock is drawn, and lumping fills it. Neither has model ports: the group's ports are boundaries its premises' streams are spliced through."""@en .
+
+wf:PremiseGroup rdfs:subClassOf
+    [ a owl:Restriction ; owl:onProperty wf:hasDefaultModel ; owl:hasValue wf:explicitNeighbourhood_model ] ,
+    [ a owl:Restriction ; owl:onProperty wf:hasLibraryModel ; owl:hasValue wf:archetypeNeighbourhood_model ] .
+
+wf:explicitNeighbourhood_model a wf:MathematicalModel ;
+    rdfs:label "Neighbourhood model, explicit"@en ;
+    wf:hasLumping wf:ExplicitLumping ;
+    # what its own units (the house sewers joined) carry: the premises' conservatives
+    wf:tracksComponent wf:OrganicCOD, wf:TotalNitrogen, wf:TotalPhosphorus, wf:TSS .
+
+wf:archetypeNeighbourhood_model a wf:MathematicalModel ;
+    rdfs:label "Neighbourhood model, archetype"@en ;
+    wf:hasLumping wf:ArchetypeLumping ;
+    wf:tracksComponent wf:OrganicCOD, wf:TotalNitrogen, wf:TotalPhosphorus, wf:TSS .

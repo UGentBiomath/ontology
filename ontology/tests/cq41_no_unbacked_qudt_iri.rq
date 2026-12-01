@@ -1,0 +1,51 @@
+# cq: "Is any unit or quantity kind in use unbacked by a dimension vector?"
+# expect: ask false
+PREFIX qudt: <http://qudt.org/schema/qudt/>
+PREFIX wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# The regression guard. Five invented IRIs (qudt:GramPerCubicMetre,
+# qudt:CubicMetrePerDay, qudt:PerDay, qudt:MassConcentration, qudt:VolumeFlowRate)
+# lived in the test ABox and both gates passed, because nothing checked that an
+# external IRI was backed by an external triple. This is that check.
+#
+# Backing is tested with qudt:hasDimensionVector, not rdf:type: wf:hasUnit has
+# rdfs:range qudt:Unit, so OWL-RL types *any* object of it — including a typo —
+# as a qudt:Unit. A dimension vector only comes from the real vocabulary.
+#
+# Three patterns, because there are three ways to get this wrong:
+#
+#   1. Anything a wf: predicate points at under qudt.org. Covers all of
+#      qudt.org, not just vocab/ — the original five fakes were minted in the
+#      *schema* namespace, which is where a hand-typed IRI naturally lands when
+#      you guess the prefix rather than look the term up.
+#
+#   2. Anything used as a unit or quantity kind, whatever its namespace. This
+#      catches WaterFRAME's own minted units (core/units.ttl): wf:KiloW-HR-PER-DAY
+#      is a wf: IRI, so pattern 1 skips it, but a native unit with no dimension
+#      vector is exactly as unusable — cq42 and cq46 both go silent on it, and
+#      silence reads as success.
+#
+#   3. What a native unit declares itself a magnitude of. core/units.ttl states
+#      that with qudt:hasQuantityKind — QUDT's own predicate, not a wf: one — so
+#      patterns 1 and 2 both skip it, and a fabricated quantity kind reached only
+#      this way is invisible to them.
+#
+#      Scoped to wf: subjects, because the merged graph also contains the vendored
+#      subset's copies of this predicate. QUDT states fourteen quantity kinds for
+#      unit:SEC alone and support/qudt-subset.rq vendors one of them, so an
+#      unscoped pattern reports the snapshot's incompleteness — which is QUDT's
+#      business — instead of WaterFRAME's fabrications. Every triple WaterFRAME
+#      authors on this predicate has a wf: subject: a native unit is minted in the
+#      wf: namespace, and nothing here asserts a quantity kind for a QUDT unit.
+ASK {
+  { ?s ?p ?term .
+    FILTER (STRSTARTS(STR(?p), "https://ugentbiomath.github.io/WaterFRAME/ontology#"))
+    FILTER (isIRI(?term) && STRSTARTS(STR(?term), "http://qudt.org/")) }
+  UNION
+  { ?s wf:hasUnit ?term }
+  UNION
+  { ?s wf:hasQuantityKind ?term }
+  UNION
+  { ?s qudt:hasQuantityKind ?term .
+    FILTER (STRSTARTS(STR(?s), "https://ugentbiomath.github.io/WaterFRAME/ontology#")) }
+  FILTER NOT EXISTS { ?term qudt:hasDimensionVector ?dv }
+}

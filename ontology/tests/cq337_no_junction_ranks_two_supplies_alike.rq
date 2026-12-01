@@ -1,0 +1,11 @@
+# cq: "Does any junction take two supplies of the same rank?"
+# expect: ask false
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# Preference has to be a strict order for a priority mixer to have anything to
+# decide, so two streams arriving at one junction at the same rank is an
+# authoring error rather than a tie to be broken at run time.
+ASK {
+  ?a wf:hasTargetPort/^wf:hasInletPort ?junction ; wf:supplyRank ?rank .
+  ?b wf:hasTargetPort/^wf:hasInletPort ?junction ; wf:supplyRank ?rank .
+  FILTER (?a != ?b)
+}

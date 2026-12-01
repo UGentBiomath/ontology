@@ -1,0 +1,14 @@
+# cq: "For each controller, which quantity kind does it read and which does it set?"
+# expect: rows == 3
+PREFIX wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+PREFIX sosa: <http://www.w3.org/ns/sosa/>
+# The world half of a loop, and it stays apart from the model half by ranging
+# over quantity kinds rather than over model variables. A blower sets an air
+# flow; the transfer coefficient is the model's parameter for it.
+SELECT ?controller ?observed ?actuated WHERE {
+  ?controller a wf:Controller ;
+              wf:readsSensor ?sensor ;
+              wf:drivesActuator ?actuator .
+  ?sensor sosa:observes ?observed .
+  ?actuator wf:sets ?actuated .
+}

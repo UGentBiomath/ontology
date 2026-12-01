@@ -1,0 +1,10 @@
+# cq: "Which control volume does each of the settler's outlets take its stream from?"
+# expect: rows == 2
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# A model resolved over depth holds one value of each state per volume, and an
+# outlet exposes one of them. A unit with a single outlet can leave that to
+# convention; a settler cannot, having an outlet at each end of its axis.
+SELECT ?port ?region WHERE {
+  wf:settler1_model wf:hasModelPort ?port .
+  ?port wf:drawsFromCellRegion ?region .
+}

@@ -1,0 +1,243 @@
+@prefix obo:  <http://purl.obolibrary.org/obo/> .
+@prefix dc:   <http://purl.org/dc/terms/> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix qudt: <http://qudt.org/schema/qudt/> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology/core/time.ttl>
+    a owl:Ontology ;
+    owl:imports <http://purl.obolibrary.org/obo/bfo.owl> ;
+    owl:imports <https://ugentbiomath.github.io/WaterFRAME/ontology/core/model.ttl> ;
+    owl:imports <https://ugentbiomath.github.io/WaterFRAME/ontology/bridges/provenance.ttl> ;
+    dc:title "waterFRAME: Time and dynamics module"@en ;
+    dc:creator "Jean-David Therrien" ;
+    rdfs:comment "Time series as first-class information content entities, told apart as sensor-side or model-side by what their columns are about, and the temporal-interval machinery a dynamic run's evaluation window is positioned within. The backbone is real BFO 2020's temporal layer, used directly with no stub declarations. Samples never enter the graph — a series states its shape (resolution, span, columns) and points at an external location for the data itself."@en .
+
+## Metadata vocabulary used in this file's own header. OWL 2 DL wants every
+## annotation property declared inside the closure that uses it, and a module
+## is its own closure when read standalone — so each declares its own.
+dc:title a owl:AnnotationProperty .
+dc:creator a owl:AnnotationProperty .
+
+## ---------------------------------------------------------------------------
+## 1. Time series
+## ---------------------------------------------------------------------------
+
+wf:TimeSeries
+    a owl:Class ;
+    rdfs:subClassOf obo:IAO_0000030 ,                      # information content entity
+        prov:Entity ;
+    rdfs:label "Time series"@en ;
+    obo:IAO_0000115 "A time series is an information content entity that records a sequence of columns sampled over time, whose actual samples live outside the graph at an external location."@en .
+
+wf:samplesLocation
+    a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:domain wf:TimeSeries ;
+    rdfs:range xsd:anyURI ;
+    rdfs:label "samples location"@en ;
+    obo:IAO_0000115 "Samples location relates a time series to the URI where its sample data is stored."@en ;
+    rdfs:comment "The graph never materializes an individual sample — this is the one pointer out to where they are."@en .
+
+wf:hasResolution
+    a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:domain wf:TimeSeries ;
+    rdfs:range qudt:QuantityValue ;
+    rdfs:label "has resolution"@en ;
+    obo:IAO_0000115 "Has resolution relates a time series to the quantity value stating the interval between its samples."@en .
+
+wf:hasSpan
+    a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:domain [ a owl:Class ;
+                  owl:unionOf ( wf:TimeSeries obo:BFO_0000202 ) ] ;
+    rdfs:range qudt:QuantityValue ;
+    rdfs:label "has span"@en ;
+    obo:IAO_0000115 "Has span relates a time series or a temporal interval to the quantity value stating the total duration it covers."@en ;
+    rdfs:comment "The two subjects need the same statement: a file covers a stretch of time and so does an interval, and neither is positioned by wf:startOffset and wf:endOffset, which say where an interval sits inside a containing one rather than how long it is."@en .
+
+## What a series states about the moments between its samples. A solver asks for
+## a value at an arbitrary instant and a file holds values at a resolution, so
+## the rule joining the two decides what the data means — and an integral over
+## the signal, which is what an influent quality index is, differs by more than
+## rounding depending on which rule is in force. A property of the series, not
+## of the run that reads it.
+
+wf:InterpolationRule
+    a owl:Class ;
+    rdfs:subClassOf obo:IAO_0000030 ;                      # information content entity
+    rdfs:label "Interpolation rule"@en ;
+    obo:IAO_0000115 "An interpolation rule is an information content entity that fixes what value a time series takes between two of its samples."@en .
+
+wf:ZeroOrderHold
+    a wf:InterpolationRule ;
+    rdfs:label "Zero-order hold"@en ;
+    obo:IAO_0000115 "Zero-order hold is the interpolation rule under which a series keeps each sample's value until the next sample."@en .
+
+wf:LinearInterpolation
+    a wf:InterpolationRule ;
+    rdfs:label "Linear interpolation"@en ;
+    obo:IAO_0000115 "Linear interpolation is the interpolation rule under which a series runs straight between consecutive samples."@en .
+
+[] a owl:AllDifferent ; owl:distinctMembers ( wf:ZeroOrderHold wf:LinearInterpolation ) .
+
+wf:hasInterpolationRule
+    a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:domain wf:TimeSeries ;
+    rdfs:range wf:InterpolationRule ;
+    rdfs:label "has interpolation rule"@en ;
+    obo:IAO_0000115 "Has interpolation rule relates a time series to what its value is between samples."@en .
+
+## ---------------------------------------------------------------------------
+## 2. Columns
+## ---------------------------------------------------------------------------
+##
+## One column per reified declaration: a header-name literal, a unit, and a
+## target that is either a world-side measurable quantity or a model-side
+## symbol. Column order lives in the file's header row, never in the graph —
+## nothing here numbers a column, the same discipline wf:cellCount keeps for
+## control volumes.
+
+wf:SeriesColumn
+    a owl:Class ;
+    rdfs:subClassOf obo:IAO_0000030 ;                      # information content entity
+    rdfs:label "Series column"@en ;
+    obo:IAO_0000115 "A series column is an information content entity that declares one column of a time series: its header name, its unit, and what it is a column of."@en .
+
+wf:hasColumn
+    a owl:ObjectProperty ;
+    rdfs:subPropertyOf wf:hasPart ;                   # has part
+    rdfs:domain wf:TimeSeries ;
+    rdfs:range wf:SeriesColumn ;
+    rdfs:label "has column"@en ;
+    obo:IAO_0000115 "Has column relates a time series to one of the columns it declares."@en .
+
+wf:columnHeader
+    a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:domain wf:SeriesColumn ;
+    rdfs:range xsd:string ;
+    rdfs:label "column header"@en ;
+    obo:IAO_0000115 "Column header relates a series column to the literal header name under which it appears in the external file."@en .
+
+wf:columnTarget
+    a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:domain wf:SeriesColumn ;
+    rdfs:range [ a owl:Class ; owl:unionOf ( wf:MeasurableQuantity wf:SymbolDeclaration ) ] ;
+    rdfs:label "column target"@en ;
+    obo:IAO_0000115 "Column target relates a series column to the world-side measurable quantity or model-side symbol its numbers are about."@en .
+
+## wf:hasUnit (core/units.ttl) is reused directly on a series column — the same
+## functional, qudt:Unit-ranged property a value node or a symbol declaration
+## carries. No new unit property is minted here.
+
+## ---------------------------------------------------------------------------
+## 3. Sensor series and model series
+## ---------------------------------------------------------------------------
+##
+## Defined by someValuesFrom alone, deliberately: the harness that checks this
+## module's competency questions materializes OWL-RL, which has no rule to
+## forward-derive class membership through an allValuesFrom restriction. The
+## same pattern already classifies wf:StateModelVariable and wf:ModelParameter
+## off wf:declaredAs in core/model.ttl. Homogeneity — a series never mixing
+## sensor-side and model-side columns — is what a someValuesFrom pair cannot
+## enforce; ontology/shapes/time-shapes.ttl carries that check instead, since
+## wf:MeasurableQuantity and wf:SymbolDeclaration are already disjoint (real
+## BFO's own continuant/occurrent and SDC/GDC partition), so a shape catching a
+## mixed series is catching bad data, not a possibility the reasoner permits.
+
+wf:SensorSeries
+    a owl:Class ;
+    owl:equivalentClass [
+        a owl:Class ;
+        owl:intersectionOf (
+            wf:TimeSeries
+            [ a owl:Restriction ; owl:onProperty wf:hasColumn ;
+              owl:someValuesFrom [
+                  a owl:Class ;
+                  owl:intersectionOf (
+                      wf:SeriesColumn
+                      [ a owl:Restriction ; owl:onProperty wf:columnTarget ;
+                        owl:someValuesFrom wf:MeasurableQuantity ]
+                  )
+              ] ]
+        )
+    ] ;
+    owl:disjointWith wf:ModelSeries ;
+    rdfs:label "Sensor series"@en ;
+    obo:IAO_0000115 "A sensor series is a time series with a column whose target is a world-side measurable quantity."@en .
+
+wf:ModelSeries
+    a owl:Class ;
+    owl:equivalentClass [
+        a owl:Class ;
+        owl:intersectionOf (
+            wf:TimeSeries
+            [ a owl:Restriction ; owl:onProperty wf:hasColumn ;
+              owl:someValuesFrom [
+                  a owl:Class ;
+                  owl:intersectionOf (
+                      wf:SeriesColumn
+                      [ a owl:Restriction ; owl:onProperty wf:columnTarget ;
+                        owl:someValuesFrom wf:SymbolDeclaration ]
+                  )
+              ] ]
+        )
+    ] ;
+    rdfs:label "Model series"@en ;
+    obo:IAO_0000115 "A model series is a time series with a column whose target is a model-side symbol."@en .
+
+## Provenance rides PROV edges, not subclasses: a sensor series is generated by
+## the observation(s) that fed it (prov:wasGeneratedBy, Entity <- Activity —
+## sosa:Observation already aligns to prov:Activity in bridges/provenance.ttl);
+## a model series is derived from the sensor series it was extracted from
+## (prov:wasDerivedFrom, Entity <- Entity). BSM1's supplied weather files skip
+## the middle: nothing requires a series to have either edge.
+
+## ---------------------------------------------------------------------------
+## 4. Forcing
+## ---------------------------------------------------------------------------
+##
+## A class, not a role: real BFO's bearer-of has domain independent continuant
+## minus spatial region, and a time series is a generically dependent
+## continuant, so a series cannot bear a role. Left primitive rather than
+## defined — what makes a series a forcing is a fact about where it plugs in,
+## not a fact this module's vocabulary alone can derive. The supply edges and
+## the completeness check (a forcing must supply every symbol its downstream
+## inlet demands) belong to the flowsheet-joins domain.
+
+wf:Forcing
+    a owl:Class ;
+    rdfs:subClassOf wf:TimeSeries ;
+    rdfs:label "Forcing"@en ;
+    obo:IAO_0000115 "A forcing is a time series that supplies a run with values it does not solve for."@en ;
+    rdfs:comment "Two shapes of supply: an influent standing where an upstream model's outlet port would, and a signal entering a model at one variable — an instrument's noise, an ambient temperature."@en .
+
+## ---------------------------------------------------------------------------
+## 5. Intervals
+## ---------------------------------------------------------------------------
+##
+## An evaluation window is a temporal interval that is a temporal part of a
+## containing interval, positioned by two offsets from that interval's start.
+## For a simulation run the container is the simulated horizon, which is
+## stretches of plant behaviour rather than of wall-clock time; core/simulation.ttl
+## declares both. obo:BFO_0000139 (temporal part of) and obo:BFO_0000202
+## (temporal interval) are used directly, with no stub declaration — bfo-core
+## already carries their full axioms, including transitivity. The two offset
+## properties are WaterFRAME's own: BFO has no notion of an interval's
+## position relative to another interval's start.
+
+wf:startOffset
+    a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:domain obo:BFO_0000202 ;                          # temporal interval
+    rdfs:range qudt:QuantityValue ;
+    rdfs:label "start offset"@en ;
+    obo:IAO_0000115 "Start offset relates a temporal interval to the quantity value stating how long after the start of the interval it is a temporal part of, its own start falls."@en .
+
+wf:endOffset
+    a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:domain obo:BFO_0000202 ;                          # temporal interval
+    rdfs:range qudt:QuantityValue ;
+    rdfs:label "end offset"@en ;
+    obo:IAO_0000115 "End offset relates a temporal interval to the quantity value stating how long after the start of the interval it is a temporal part of, its own end falls."@en .

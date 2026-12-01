@@ -1,0 +1,11 @@
+# cq: "Which units of the plant can be reached from themselves by following the flow?"
+# expect: rows == 10
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# All ten, which is what the two recycles do to the flowsheet. Without the
+# return sludge and the internal recycle the train would be a chain and no unit
+# would reach itself; with them every unit lies on a cycle, and a build that
+# orders units by flow has to break one rather than sort them.
+SELECT DISTINCT ?unit WHERE {
+  wf:bsm1 wf:hasPart ?unit .
+  ?unit ( wf:hasPort / ^wf:hasSourcePort / wf:hasTargetPort / ^wf:hasPort )+ ?unit .
+}

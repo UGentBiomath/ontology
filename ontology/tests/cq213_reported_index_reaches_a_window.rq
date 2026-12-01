@@ -1,0 +1,12 @@
+# cq: "Over what stretch of simulated time is each reported index computed?"
+# expect: rows >= 30
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# The window belongs to the occasion, never to the index: one effluent quality
+# index serves all six weather runs, and the run configuration is what says
+# which days of each it is read over.
+SELECT DISTINCT ?index ?window ?start ?end WHERE {
+  wf:bsm1_dryClosedLoopConfiguration wf:reportsIndex ?index ;
+      wf:hasEvaluationWindow ?window .
+  ?window wf:startOffset/wf:numericValue ?start ;
+          wf:endOffset/wf:numericValue ?end .
+}

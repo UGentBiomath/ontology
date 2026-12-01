@@ -1,0 +1,93 @@
+@prefix obo:  <http://purl.obolibrary.org/obo/> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix quantitykind: <http://qudt.org/vocab/quantitykind/> .
+@prefix qudt: <http://qudt.org/schema/qudt/> .
+@prefix unit: <http://qudt.org/vocab/unit/> .
+@prefix wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#> .
+
+# Test ABox for domain/sewer.ttl — makes the sewer-network CQs answerable.
+# A small combined network, flow left→right:
+#   Inlet ─swC1─► Manhole ─swC2─► PumpingStation ─swC3─► DischargeStructure
+# Plus a stray stormwater conduit (swCS) to exercise the negative CQ.
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology/tests/instances_sewer.ttl>
+    a owl:Ontology ;
+    rdfs:comment "Test instances for the Sewer-network module."@en .
+
+wf:swNet1 a wf:CombinedNetwork .
+
+# Nodes (all structures), each part of the network.
+wf:swInlet1 a wf:Inlet          ; wf:partOf wf:swNet1 .
+wf:swMh1    a wf:Manhole         ; wf:partOf wf:swNet1 .
+wf:swPs1    a wf:PumpingStation  ; wf:partOf wf:swNet1 .
+wf:swOut1   a wf:DischargeStructure ; wf:partOf wf:swNet1 .
+
+# Conduits and their directed incidence to nodes.
+wf:swC1 a wf:Pipe ; wf:partOf wf:swNet1 ;
+    wf:hasUpstreamNode wf:swInlet1 ; wf:hasDownstreamNode wf:swMh1 ;
+    wf:conveys wf:swW1 ; wf:hasCategory wf:swCatC .
+wf:swC2 a wf:Pipe ; wf:partOf wf:swNet1 ;
+    wf:hasUpstreamNode wf:swMh1 ; wf:hasDownstreamNode wf:swPs1 ;
+    wf:hasDefect wf:swD1 .
+wf:swC3 a wf:Pipe ; wf:partOf wf:swNet1 ;
+    wf:hasUpstreamNode wf:swPs1 ; wf:hasDownstreamNode wf:swOut1 .
+
+# A stormwater conduit conveying stormwater runoff (never sanitary — CQ20).
+wf:swCS a wf:Pipe ; wf:partOf wf:swNet1 ;
+    wf:hasCategory wf:swCatS ; wf:conveys wf:swWS .
+
+# Water portions, categories, defect, inspection event.
+wf:swW1   a wf:CombinedWastewater .
+wf:swWS   a wf:StormwaterRunoff .
+wf:swCatC a wf:CombinedConduit .
+wf:swCatS a wf:StormwaterConduit .
+wf:swD1   a wf:Crack .
+wf:swInsp1 a wf:Inspection ; wf:targets wf:swC1 .
+
+# Quality particulars, one per bearer, each a magnitude of a shared kind. Before
+# the kind split there was nothing to write here: wf:Diameter was a class and an
+# instance of it carried no information beyond "some conduit has a diameter".
+wf:swC1_diameter a wf:NetworkQuality ;
+    obo:BFO_0000197 wf:swC1 ;                    # inheres in
+    wf:hasQuantityKind quantitykind:Diameter .
+wf:swC1_slope a wf:NetworkQuality ;
+    obo:BFO_0000197 wf:swC1 ;
+    wf:hasQuantityKind wf:Slope .
+
+# The two-hop case: this is a magnitude of wf:GeolocationQualityXY, which is a
+# wf:GeolocationQuality, which is a quantitykind:Distance. Nothing below says
+# "distance"; cq49 asks for one anyway.
+wf:swMh1_xyAccuracy a wf:NetworkQuality ;
+    obo:BFO_0000197 wf:swMh1 ;
+    wf:hasQuantityKind wf:GeolocationQualityXY .
+
+# Same manhole, two elevations that differ only in their datum — which is why
+# the datum is in the kind name rather than in a property that can go missing.
+wf:swMh1_invert a wf:NetworkQuality ;
+    obo:BFO_0000197 wf:swMh1 ;
+    wf:hasQuantityKind wf:InvertElevation .
+wf:swMh1_rim a wf:NetworkQuality ;
+    obo:BFO_0000197 wf:swMh1 ;
+    wf:hasQuantityKind wf:RimElevation .
+
+# Magnitudes. The two quoted in the units a sewer utility actually quotes them
+# in — a diameter in mm, an invert level in m — which is the point of putting
+# the unit on the value node and not on the quality: neither number is wrong,
+# and nothing had to agree on a house unit first. The rim/invert pair is also
+# the case that makes the datum-in-the-kind-name choice pay off: two lengths of
+# the same manhole, in the same unit, distinguished by nothing but their kind.
+wf:swC1_diameter_val a qudt:QuantityValue ;
+    wf:numericValue 400.0 ;
+    wf:hasUnit unit:MilliM .
+wf:swC1_diameter qudt:quantityValue wf:swC1_diameter_val .
+
+wf:swMh1_invert_val a qudt:QuantityValue ;
+    wf:numericValue 12.35 ;
+    wf:hasUnit unit:M .
+wf:swMh1_invert qudt:quantityValue wf:swMh1_invert_val .
+
+wf:swMh1_rim_val a qudt:QuantityValue ;
+    wf:numericValue 14.80 ;
+    wf:hasUnit unit:M .
+wf:swMh1_rim qudt:quantityValue wf:swMh1_rim_val .

@@ -1,0 +1,54 @@
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix qudt: <http://qudt.org/schema/qudt/> .
+@prefix unit: <http://qudt.org/vocab/unit/> .
+@prefix wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#> .
+
+## Negative fixture for wf:LevelSwitchBandWithinCapacityShape.
+##
+## A switch whose threshold plus band sits past the capacity of the vessel it
+## reads: V_on + V_band = 9, the vessel's own V_max is 8. The state the switch
+## is latched to never arrives.
+
+wf:lbc_tank a wf:MathematicalModel ;
+    rdfs:label "Violation fixture vessel model"@en ;
+    wf:conformsTo wf:VariableVolumeTank ;
+    wf:hasModelVariable wf:lbc_tank_V, wf:lbc_tank_Vmax .
+
+wf:lbc_tank_V a wf:ModelVariable ;
+    rdfs:label "V of the violation fixture vessel"@en ;
+    wf:declaredAs wf:TANK_V .
+wf:lbc_tank_Vmax a wf:ModelVariable ;
+    rdfs:label "V_max of the violation fixture vessel"@en ;
+    wf:declaredAs wf:TANK_V_max .
+
+wf:lbc_tank_parameters a wf:InstanceParameterSet ;
+    rdfs:label "Violation fixture vessel parameters"@en ;
+    wf:parameterSetFor wf:lbc_tank ;
+    wf:hasParameterValue wf:lbc_Vmax_value .
+
+wf:lbc_Vmax_value a qudt:QuantityValue ;
+    rdfs:label "V_max = 8 m3"@en ;
+    wf:forSymbol wf:TANK_V_max ; wf:numericValue 8.0 ; wf:hasUnit wf:M3 .
+
+wf:lbc_switch a wf:MathematicalModel ;
+    rdfs:label "Violation fixture level switch model"@en ;
+    wf:conformsTo wf:LevelSwitchedFlow ;
+    wf:hasModelVariable wf:lbc_switch_V .
+
+wf:lbc_switch_V a wf:ModelVariable ;
+    rdfs:label "V read by the violation fixture level switch"@en ;
+    wf:declaredAs wf:LSF_V ;
+    wf:readsVariable wf:lbc_tank_V .
+
+wf:lbc_switch_parameters a wf:InstanceParameterSet ;
+    rdfs:label "Violation fixture level switch parameters"@en ;
+    wf:parameterSetFor wf:lbc_switch ;
+    wf:hasParameterValue wf:lbc_Von_value, wf:lbc_Vband_value .
+
+wf:lbc_Von_value a qudt:QuantityValue ;
+    rdfs:label "V_on = 5 m3"@en ;
+    wf:forSymbol wf:LSF_V_on ; wf:numericValue 5.0 ; wf:hasUnit wf:M3 .
+
+wf:lbc_Vband_value a qudt:QuantityValue ;
+    rdfs:label "V_band = 4 m3"@en ;
+    wf:forSymbol wf:LSF_V_band ; wf:numericValue 4.0 ; wf:hasUnit wf:M3 .

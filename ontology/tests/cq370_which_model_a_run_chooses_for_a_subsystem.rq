@@ -1,0 +1,19 @@
+# cq: "Which model does a run configuration choose for a subsystem, and is it one that subsystem may take?"
+# expect: rows == 1
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX owl: <http://www.w3.org/2002/07/owl#>
+# The choice is stated beside the tree, not in it: the configured model stays
+# the base's, and the build looks the subsystem up through the choice. What it
+# may take is a model of it, or an entry the library offers it.
+SELECT DISTINCT ?config ?subsystem ?model WHERE {
+  ?config a wf:RunConfiguration ;
+          wf:statesModelChoice ?choice .
+  ?choice wf:choiceSubsystem ?subsystem ;
+          wf:chosenModel ?model .
+  { ?model wf:modelOf ?subsystem } UNION
+  { VALUES ?lp { wf:hasLibraryModel wf:hasDefaultModel }
+    { ?subsystem a/rdfs:subClassOf* ?kind . ?kind rdfs:subClassOf ?r .
+      ?r owl:onProperty ?lp ; owl:hasValue ?model . }
+    UNION { ?subsystem ?lp ?model } }
+}

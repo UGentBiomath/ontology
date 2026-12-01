@@ -1,0 +1,17 @@
+# cq: "Do two models conforming to one family start the same run from different numbers?"
+# expect: rows == 2
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# wf:tank1_cstr and wf:settler1_solubles both conform to wf:CSTR, so both answer
+# to wf:CSTR_C: the aeration tank at 2.8082 g/m3 and the settler's soluble
+# transport at 0.88949. The set reaches the model it is for, which is the
+# coordinate that tells the two apart; the run reaches both sets because the
+# edge to a parameter set is not functional. Pinned to the two numbers, so a
+# resolution that hands one model the other's value drops a row.
+SELECT DISTINCT ?model ?value WHERE {
+  wf:plant1_dry_config wf:configuredParameterSet ?set .
+  ?set wf:parameterSetFor ?model ; wf:hasParameterValue ?node .
+  ?model wf:conformsTo wf:CSTR .
+  ?node wf:forSymbol wf:CSTR_C ; wf:numericValue ?value .
+  FILTER ( (?model = wf:tank1_cstr && ?value = 2.8082)
+        || (?model = wf:settler1_solubles && ?value = 0.88949) )
+}

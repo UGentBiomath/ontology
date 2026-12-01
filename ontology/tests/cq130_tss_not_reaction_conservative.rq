@@ -1,0 +1,8 @@
+# cq: "Must total suspended solids balance across a reaction?"
+# expect: ask false
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# Negative control on the split. Growth makes solids out of a soluble substrate
+# carrying none, so a check that expected TSS to close over a reaction column
+# would report correct ASM1 as broken. TSS stays a conservative — it closes
+# across mixing and across an interface — and is not a reaction one.
+ASK { wf:TSS a wf:ReactionConservative }

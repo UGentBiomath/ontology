@@ -1,0 +1,15 @@
+# cq: "Which mass-concentration parameters measure no single substance?"
+# expect: rows >= 11
+PREFIX quantitykind: <http://qudt.org/vocab/quantitykind/>
+PREFIX qudt: <http://qudt.org/schema/qudt/>
+PREFIX wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# An oxygen demand, an alkalinity and a colour are defined by the method that
+# produces them, not by a compound: there is nothing for wf:quantifies to point
+# at. The asymmetry between the substance set and the parameter set is a fact
+# about water analysis, so it is asserted positively here rather than left to be
+# read as an omission.
+SELECT ?kind WHERE {
+  ?kind wf:broaderKind quantitykind:MassConcentration .
+  FILTER (STRSTARTS(STR(?kind), "https://ugentbiomath.github.io/WaterFRAME/ontology#"))
+  FILTER NOT EXISTS { ?kind wf:quantifies ?substance }
+}

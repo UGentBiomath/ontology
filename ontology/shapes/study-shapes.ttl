@@ -1,0 +1,700 @@
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix sh:   <http://www.w3.org/ns/shacl#> .
+@prefix wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+
+## What a study design can state incoherently and OWL cannot catch: a criterion
+## whose value and whose sense disagree about whether there is a bound, a range
+## whose ends are not a range, a variable whose kind and values disagree, a
+## target that names nothing or too much, a grid with nothing to tile, a design
+## point that skips a variable or leaves the range, and a superstructure in
+## which some element's water has nowhere to go.
+##
+## Isolation between authored candidate flowsheets is not among them. Which
+## document a triple came from is not in the merged graph the validator sees,
+## so the rule that such a candidate's individuals carry its own prefix is
+## enforced where the documents are still separate: the gates load one
+## candidate world per invocation.
+##
+## Every disjunction below is its own sh:sparql rather than a UNION inside one:
+## an initial binding for $this does not reach inside a UNION branch.
+
+## ---------------------------------------------------------------------------
+## 1. A bound has a value; a ranking does not
+## ---------------------------------------------------------------------------
+
+wf:BoundCriterionValueShape
+    a sh:NodeShape ;
+    sh:targetClass wf:StudyCriterion ;
+    rdfs:label "Bound criterion value shape"@en ;
+    rdfs:comment "A criterion asking that an index stay under or over something must say what."@en ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "Study criterion {$this} is a bound but states neither a value nor a reference point to bound at." ;
+        sh:prefixes <https://ugentbiomath.github.io/WaterFRAME/ontology/shapes/study-shapes.ttl> ;
+        sh:select """
+            SELECT $this WHERE {
+              $this wf:criterionSense ?sense .
+              FILTER (?sense IN (wf:AtMost, wf:AtLeast))
+              FILTER NOT EXISTS { $this wf:criterionValue ?v }
+              FILTER NOT EXISTS { $this wf:criterionReference ?r }
+            }
+        """ ;
+    ] .
+
+wf:BoundCriterionOneBoundShape
+    a sh:NodeShape ;
+    sh:targetClass wf:StudyCriterion ;
+    rdfs:label "Bound criterion one bound shape"@en ;
+    rdfs:comment "A bound is set at a value or at a reference point's, never at both."@en ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "Study criterion {$this} states both a value and a reference point to bound at." ;
+        sh:prefixes <https://ugentbiomath.github.io/WaterFRAME/ontology/shapes/study-shapes.ttl> ;
+        sh:select """
+            SELECT $this WHERE {
+              $this wf:criterionValue ?v ;
+                    wf:criterionReference ?r ;
+                    wf:criterionSense ?sense .
+              FILTER (?sense IN (wf:AtMost, wf:AtLeast))
+            }
+        """ ;
+    ] .
+
+wf:CriterionReferenceShape
+    a sh:NodeShape ;
+    sh:targetClass wf:StudyCriterion ;
+    rdfs:label "Criterion reference shape"@en ;
+    rdfs:comment "A criterion is measured against its own design's reference point, and nobody else's."@en ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "Study criterion {$this} names {?point} as its reference, which is not the reference point of a design that has it." ;
+        sh:prefixes <https://ugentbiomath.github.io/WaterFRAME/ontology/shapes/study-shapes.ttl> ;
+        sh:select """
+            SELECT $this ?point WHERE {
+              $this wf:criterionReference ?point .
+              FILTER NOT EXISTS { ?design wf:hasCriterion $this ; wf:hasReferencePoint ?point }
+            }
+        """ ;
+    ] .
+
+wf:RankingCriterionValueShape
+    a sh:NodeShape ;
+    sh:targetClass wf:StudyCriterion ;
+    rdfs:label "Ranking criterion value shape"@en ;
+    rdfs:comment "A value on a criterion that ranks rather than bounds is a bound nothing enforces."@en ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "Study criterion {$this} ranks by its index yet carries the bound {?value}, which nothing reads." ;
+        sh:prefixes <https://ugentbiomath.github.io/WaterFRAME/ontology/shapes/study-shapes.ttl> ;
+        sh:select """
+            SELECT $this ?value WHERE {
+              $this wf:criterionSense ?sense ;
+                    ?bound ?value .
+              FILTER (?bound IN (wf:criterionValue, wf:criterionReference))
+              FILTER (?sense IN (wf:Minimise, wf:Maximise, wf:Report))
+            }
+        """ ;
+    ] .
+
+## ---------------------------------------------------------------------------
+## 2. A range runs upwards, in the unit of the symbol it is a range of
+##
+## The unit check is what stands between a sweep and a set of points placed
+## three orders of magnitude from where they were meant to be: a range written
+## in litres over a symbol declared in cubic metres passes every other check
+## here.
+## ---------------------------------------------------------------------------
+
+wf:DesignVariableRangeShape
+    a sh:NodeShape ;
+    sh:targetClass wf:DesignVariable ;
+    rdfs:label "Design variable range shape"@en ;
+    rdfs:comment "The lower bound is below the upper, compared in the one unit both are written in."@en ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "Design variable {$this} has a lower bound ({?lo}) that is not below its upper bound ({?hi})." ;
+        sh:prefixes <https://ugentbiomath.github.io/WaterFRAME/ontology/shapes/study-shapes.ttl> ;
+        sh:select """
+            SELECT $this ?lo ?hi WHERE {
+              $this wf:lowerBound ?lower ;
+                    wf:upperBound ?upper .
+              ?lower wf:numericValue ?lo ; wf:hasUnit ?unit .
+              ?upper wf:numericValue ?hi ; wf:hasUnit ?unit .
+              FILTER (?lo >= ?hi)
+            }
+        """ ;
+    ] .
+
+wf:DesignVariableUnitShape
+    a sh:NodeShape ;
+    sh:targetClass wf:DesignVariable ;
+    rdfs:label "Design variable unit shape"@en ;
+    rdfs:comment "Both bounds are written in the unit the symbol they bound is declared in."@en ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "Design variable {$this} has a lower bound on symbol {?symbol} in {?boundUnit}, but that symbol is declared in {?symbolUnit}." ;
+        sh:prefixes <https://ugentbiomath.github.io/WaterFRAME/ontology/shapes/study-shapes.ttl> ;
+        sh:select """
+            SELECT $this ?symbol ?boundUnit ?symbolUnit WHERE {
+              $this wf:hasTarget ?target ;
+                    wf:lowerBound ?bound .
+              ?target wf:targetSymbol ?symbol .
+              ?symbol wf:hasUnit ?symbolUnit .
+              ?bound wf:hasUnit ?boundUnit .
+              FILTER (?boundUnit != ?symbolUnit)
+            }
+        """ ;
+    ] ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "Design variable {$this} has an upper bound on symbol {?symbol} in {?boundUnit}, but that symbol is declared in {?symbolUnit}." ;
+        sh:prefixes <https://ugentbiomath.github.io/WaterFRAME/ontology/shapes/study-shapes.ttl> ;
+        sh:select """
+            SELECT $this ?symbol ?boundUnit ?symbolUnit WHERE {
+              $this wf:hasTarget ?target ;
+                    wf:upperBound ?bound .
+              ?target wf:targetSymbol ?symbol .
+              ?symbol wf:hasUnit ?symbolUnit .
+              ?bound wf:hasUnit ?boundUnit .
+              FILTER (?boundUnit != ?symbolUnit)
+            }
+        """ ;
+    ] .
+
+## ---------------------------------------------------------------------------
+## 3. A variable's kind decides what it states
+##
+## A number has a range and no options; a choice has options and no range. An
+## integer's range ends on whole numbers, or the count of what lies inside it is
+## not what it appears to be.
+## ---------------------------------------------------------------------------
+
+wf:DesignVariableKindShape
+    a sh:NodeShape ;
+    sh:targetClass wf:DesignVariable ;
+    rdfs:label "Design variable kind shape"@en ;
+    rdfs:comment "Every design variable is continuous, integer or categorical, and says which."@en ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "Design variable {$this} states no kind: it is not continuous, integer or categorical." ;
+        sh:prefixes <https://ugentbiomath.github.io/WaterFRAME/ontology/shapes/study-shapes.ttl> ;
+        sh:select """
+            SELECT $this WHERE {
+              FILTER NOT EXISTS {
+                $this a ?kind .
+                FILTER (?kind IN (wf:ContinuousDesignVariable, wf:IntegerDesignVariable, wf:CategoricalDesignVariable))
+              }
+            }
+        """ ;
+    ] .
+
+wf:NumericDesignVariableShape
+    a sh:NodeShape ;
+    sh:targetClass wf:ContinuousDesignVariable, wf:IntegerDesignVariable ;
+    rdfs:label "Numeric design variable shape"@en ;
+    rdfs:comment "A continuous or integer variable states both ends of its range and lists no options."@en ;
+    sh:property [
+        sh:path wf:lowerBound ; sh:minCount 1 ;
+        sh:message "Numeric design variable {$this} states no lower bound." ;
+    ] ;
+    sh:property [
+        sh:path wf:upperBound ; sh:minCount 1 ;
+        sh:message "Numeric design variable {$this} states no upper bound." ;
+    ] ;
+    sh:property [
+        sh:path wf:hasOption ; sh:maxCount 0 ;
+        sh:message "Numeric design variable {$this} lists options; only a categorical variable picks from a list." ;
+    ] ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "Integer design variable {$this} has a bound ({?x}) that is not a whole number." ;
+        sh:prefixes <https://ugentbiomath.github.io/WaterFRAME/ontology/shapes/study-shapes.ttl> ;
+        sh:select """
+            SELECT $this ?x WHERE {
+              $this a wf:IntegerDesignVariable ;
+                    (wf:lowerBound|wf:upperBound) ?bound .
+              ?bound wf:numericValue ?x .
+              FILTER (?x != FLOOR(?x))
+            }
+        """ ;
+    ] .
+
+wf:CategoricalDesignVariableShape
+    a sh:NodeShape ;
+    sh:targetClass wf:CategoricalDesignVariable ;
+    rdfs:label "Categorical design variable shape"@en ;
+    rdfs:comment "A categorical variable lists at least two options, since one option is no choice, and states no range."@en ;
+    sh:property [
+        sh:path wf:hasOption ; sh:minCount 2 ;
+        sh:message "Categorical design variable {$this} lists fewer than two options." ;
+    ] ;
+    sh:property [
+        sh:path wf:lowerBound ; sh:maxCount 0 ;
+        sh:message "Categorical design variable {$this} states a lower bound; its values are options, not numbers." ;
+    ] ;
+    sh:property [
+        sh:path wf:upperBound ; sh:maxCount 0 ;
+        sh:message "Categorical design variable {$this} states an upper bound; its values are options, not numbers." ;
+    ] .
+
+## ---------------------------------------------------------------------------
+## 4. A grid needs something to tile
+##
+## A full factorial grid places points by count and spacing, so every number it
+## varies has to state both. A search strategy reads neither, which is why the
+## two are not demanded of every continuous variable.
+## ---------------------------------------------------------------------------
+
+wf:GridVariableSpacingShape
+    a sh:NodeShape ;
+    sh:targetClass wf:StudyDesign ;
+    rdfs:label "Grid variable spacing shape"@en ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "Study design {$this} is placed by a grid, but its continuous variable {?variable} states no point count." ;
+        sh:prefixes <https://ugentbiomath.github.io/WaterFRAME/ontology/shapes/study-shapes.ttl> ;
+        sh:select """
+            SELECT $this ?variable WHERE {
+              $this wf:studySolver wf:fullFactorialGrid ;
+                    wf:hasDesignVariable ?variable .
+              ?variable a wf:ContinuousDesignVariable .
+              FILTER NOT EXISTS { ?variable wf:pointCount ?n }
+            }
+        """ ;
+    ] ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "Study design {$this} is placed by a grid, but its continuous variable {?variable} states no spacing." ;
+        sh:prefixes <https://ugentbiomath.github.io/WaterFRAME/ontology/shapes/study-shapes.ttl> ;
+        sh:select """
+            SELECT $this ?variable WHERE {
+              $this wf:studySolver wf:fullFactorialGrid ;
+                    wf:hasDesignVariable ?variable .
+              ?variable a wf:ContinuousDesignVariable .
+              FILTER NOT EXISTS { ?variable wf:hasSpacing ?s }
+            }
+        """ ;
+    ] .
+
+## ---------------------------------------------------------------------------
+## 5. A target names one thing to set
+##
+## A subsystem or a kind, never both; a scope narrows a kind or a switch; a parameter
+## target names its symbol; a population field is set on one neighbourhood, and
+## a share says whose share it is; a switched element is in the superstructure.
+## ---------------------------------------------------------------------------
+
+wf:DesignTargetShape
+    a sh:NodeShape ;
+    sh:targetClass wf:DesignVariable ;
+    rdfs:label "Design target shape"@en ;
+    sh:property [
+        sh:path wf:hasTarget ; sh:minCount 1 ;
+        sh:message "Design variable {$this} names no target, so nothing says what its value is applied to." ;
+    ] ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "The target of design variable {$this} names both a subsystem and a kind." ;
+        sh:prefixes <https://ugentbiomath.github.io/WaterFRAME/ontology/shapes/study-shapes.ttl> ;
+        sh:select """
+            SELECT $this WHERE {
+              $this wf:hasTarget ?target .
+              ?target wf:targetSubsystem ?subsystem ; wf:targetKind ?kind .
+            }
+        """ ;
+    ] ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "The target of design variable {$this} states a scope but no kind for the scope to narrow." ;
+        sh:prefixes <https://ugentbiomath.github.io/WaterFRAME/ontology/shapes/study-shapes.ttl> ;
+        sh:select """
+            SELECT $this WHERE {
+              $this wf:hasTarget ?target .
+              ?target wf:targetScope ?scope .
+              FILTER NOT EXISTS { ?target wf:targetKind ?kind }
+              # A switch's scope narrows the exemplar elements its bundles name.
+              FILTER NOT EXISTS { ?target a wf:SwitchTarget }
+            }
+        """ ;
+    ] ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "The parameter or model choice target of design variable {$this} names neither a subsystem nor a kind." ;
+        sh:prefixes <https://ugentbiomath.github.io/WaterFRAME/ontology/shapes/study-shapes.ttl> ;
+        sh:select """
+            SELECT $this WHERE {
+              $this wf:hasTarget ?target .
+              ?target a ?class .
+              FILTER (?class IN (wf:ParameterTarget, wf:ModelChoiceTarget))
+              FILTER NOT EXISTS { ?target wf:targetSubsystem ?subsystem }
+              FILTER NOT EXISTS { ?target wf:targetKind ?kind }
+            }
+        """ ;
+    ] ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "The parameter target of design variable {$this} names no symbol to set." ;
+        sh:prefixes <https://ugentbiomath.github.io/WaterFRAME/ontology/shapes/study-shapes.ttl> ;
+        sh:select """
+            SELECT $this WHERE {
+              $this wf:hasTarget ?target .
+              ?target a wf:ParameterTarget .
+              FILTER NOT EXISTS { ?target wf:targetSymbol ?symbol }
+            }
+        """ ;
+    ] ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "The make-up field target of design variable {$this} does not name both the system and the field it sets." ;
+        sh:prefixes <https://ugentbiomath.github.io/WaterFRAME/ontology/shapes/study-shapes.ttl> ;
+        sh:select """
+            SELECT $this WHERE {
+              $this wf:hasTarget ?target .
+              ?target a wf:MakeUpFieldTarget .
+              FILTER (NOT EXISTS { ?target wf:targetSubsystem ?n } || NOT EXISTS { ?target wf:makeUpField ?f })
+            }
+        """ ;
+    ] ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "Design variable {$this} sets an exemplar share without naming the exemplar it is a share of." ;
+        sh:prefixes <https://ugentbiomath.github.io/WaterFRAME/ontology/shapes/study-shapes.ttl> ;
+        sh:select """
+            SELECT $this WHERE {
+              $this wf:hasTarget ?target .
+              ?target wf:makeUpField wf:ExemplarShare .
+              FILTER NOT EXISTS { ?target wf:fieldExemplar ?exemplar }
+            }
+        """ ;
+    ] .
+
+## A ratio scales what a parameter target writes: a positive number, stated at
+## most once. Only parameter targets carry several to one variable; a model
+## choice, a switch, a make-up field or a seed is one decision, made once.
+
+wf:TargetRatioShape
+    a sh:NodeShape ;
+    sh:targetClass wf:ParameterTarget ;
+    rdfs:label "Target ratio shape"@en ;
+    sh:property [
+        sh:path wf:targetRatio ; sh:maxCount 1 ;
+        sh:datatype xsd:double ; sh:minExclusive 0 ;
+        sh:message "Parameter target {$this} states a ratio that is not one positive double, so what it writes is not the variable's value scaled." ;
+    ] .
+
+wf:SeveralTargetsShape
+    a sh:NodeShape ;
+    sh:targetClass wf:DesignVariable ;
+    rdfs:label "Several targets shape"@en ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "Design variable {$this} has several targets, and {?target} is not a parameter target." ;
+        sh:prefixes <https://ugentbiomath.github.io/WaterFRAME/ontology/shapes/study-shapes.ttl> ;
+        sh:select """
+            SELECT $this ?target WHERE {
+              $this wf:hasTarget ?target, ?other .
+              FILTER (?target != ?other)
+              FILTER NOT EXISTS { ?target a wf:ParameterTarget }
+            }
+        """ ;
+    ] .
+
+## A switch can only reach what the design offers to switch: an element outside
+## the superstructure is base, and no candidate may change the base.
+
+wf:SuperstructureMembershipShape
+    a sh:NodeShape ;
+    sh:targetClass wf:StudyDesign ;
+    rdfs:label "Superstructure membership shape"@en ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "Study design {$this} switches {?element}, which is not one of its superstructure elements." ;
+        sh:prefixes <https://ugentbiomath.github.io/WaterFRAME/ontology/shapes/study-shapes.ttl> ;
+        sh:select """
+            SELECT $this ?element WHERE {
+              $this wf:hasDesignVariable ?variable .
+              ?variable wf:hasTarget ?target .
+              ?target a wf:SwitchTarget ; wf:targetSubsystem ?element .
+              FILTER NOT EXISTS { $this wf:hasSuperstructureElement ?element }
+            }
+        """ ;
+    ] ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "Study design {$this} offers bundle {?bundle}, whose element {?element} is not one of its superstructure elements." ;
+        sh:prefixes <https://ugentbiomath.github.io/WaterFRAME/ontology/shapes/study-shapes.ttl> ;
+        sh:select """
+            SELECT $this ?bundle ?element WHERE {
+              $this wf:hasDesignVariable ?variable .
+              ?variable wf:hasOption ?bundle .
+              ?bundle wf:bundlesElement ?element .
+              FILTER NOT EXISTS { $this wf:hasSuperstructureElement ?element }
+            }
+        """ ;
+    ] .
+
+## ---------------------------------------------------------------------------
+## 6. A design point gives every variable one admissible value
+##
+## Every active one: a variable active only under options the point does not
+## take is inactive there (wf:activeWhen), and is given none.
+##
+## Checked on the point rather than on the run's parameter sets, because a
+## model choice and a switch have no parameter value to be caught in.
+## ---------------------------------------------------------------------------
+
+wf:DesignPointCoverageShape
+    a sh:NodeShape ;
+    sh:targetClass wf:DesignPoint ;
+    rdfs:label "Design point coverage shape"@en ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "Design point {$this} is recorded on a run of a study whose variable {?variable} it gives no value." ;
+        sh:prefixes <https://ugentbiomath.github.io/WaterFRAME/ontology/shapes/study-shapes.ttl> ;
+        sh:select """
+            SELECT $this ?variable WHERE {
+              ?run wf:hasDesignPoint $this .
+              ?study <http://purl.obolibrary.org/obo/BFO_0000117> ?run ;
+                     wf:hasStudyDesign ?design .
+              ?design wf:hasDesignVariable ?variable .
+              FILTER NOT EXISTS { $this wf:hasAssignment ?a . ?a wf:assignsVariable ?variable }
+              # A variable the point leaves inactive is given no value.
+              FILTER NOT EXISTS {
+                ?variable wf:activeWhen ?any .
+                FILTER NOT EXISTS { ?variable wf:activeWhen ?o .
+                                    $this wf:hasAssignment/wf:assignedOption ?o }
+              }
+            }
+        """ ;
+    ] .
+
+wf:DesignAssignmentShape
+    a sh:NodeShape ;
+    sh:targetClass wf:DesignAssignment ;
+    rdfs:label "Design assignment shape"@en ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "Design assignment {$this} gives categorical variable {?variable} a number, or a numeric one an option." ;
+        sh:prefixes <https://ugentbiomath.github.io/WaterFRAME/ontology/shapes/study-shapes.ttl> ;
+        sh:select """
+            SELECT $this ?variable WHERE {
+              $this wf:assignsVariable ?variable .
+              FILTER (
+                (EXISTS { ?variable a wf:CategoricalDesignVariable } && EXISTS { $this wf:assignedValue ?v })
+                || (NOT EXISTS { ?variable a wf:CategoricalDesignVariable } && EXISTS { $this wf:assignedOption ?o })
+              )
+            }
+        """ ;
+    ] ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "Design assignment {$this} picks {?option}, which is not an option of {?variable}." ;
+        sh:prefixes <https://ugentbiomath.github.io/WaterFRAME/ontology/shapes/study-shapes.ttl> ;
+        sh:select """
+            SELECT $this ?variable ?option WHERE {
+              $this wf:assignsVariable ?variable ;
+                    wf:assignedOption ?option .
+              FILTER NOT EXISTS { ?variable wf:hasOption ?option }
+            }
+        """ ;
+    ] ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "Design assignment {$this} gives {?variable} the value {?x}, outside its range." ;
+        sh:prefixes <https://ugentbiomath.github.io/WaterFRAME/ontology/shapes/study-shapes.ttl> ;
+        sh:select """
+            SELECT $this ?variable ?x WHERE {
+              $this wf:assignsVariable ?variable ;
+                    wf:assignedValue ?value .
+              ?value wf:numericValue ?x ; wf:hasUnit ?unit .
+              ?variable wf:lowerBound ?lower ; wf:upperBound ?upper .
+              ?lower wf:numericValue ?lo ; wf:hasUnit ?unit .
+              ?upper wf:numericValue ?hi ; wf:hasUnit ?unit .
+              FILTER (?x < ?lo || ?x > ?hi)
+            }
+        """ ;
+    ] .
+
+## ---------------------------------------------------------------------------
+## 7. Every push outlet has somewhere to send its water
+##
+## Roof runoff and wastewater leave whether or not anything takes them, so a
+## design in which some element's push outlet has no stream that could carry
+## it, to anything a candidate may contain, describes no candidate at all. That
+## is an authoring error, caught here once per design. Whether one such stream
+## is on in a given candidate is the build's question, asked before the run.
+##
+## What a candidate may contain is the base — every part of the system the base
+## configuration's model is of — and the superstructure. Pull outlets may stand
+## idle and are not checked.
+## ---------------------------------------------------------------------------
+
+wf:PushOutletCarrierShape
+    a sh:NodeShape ;
+    sh:targetClass wf:StudyDesign ;
+    rdfs:label "Push outlet carrier shape"@en ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "In study design {$this}, push outlet {?port} of base element {?element} has no stream that could carry its water to anything a candidate may contain." ;
+        sh:prefixes <https://ugentbiomath.github.io/WaterFRAME/ontology/shapes/study-shapes.ttl> ;
+        sh:select """
+            SELECT $this ?element ?port WHERE {
+              $this wf:baseConfiguration ?config .
+              ?config wf:configuredModel ?model .
+              ?model wf:modelOf ?root .
+              ?root wf:hasPart ?element .
+              ?element wf:hasOutletPort ?port .
+              ?port a wf:PushOutletPort .
+              FILTER NOT EXISTS {
+                ?stream wf:hasSourcePort ?port ; wf:hasTargetPort ?inlet .
+                ?inlet wf:isInletPortOf ?to .
+                FILTER (EXISTS { ?root wf:hasPart ?to } || EXISTS { $this wf:hasSuperstructureElement ?to })
+              }
+            }
+        """ ;
+    ] ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "In study design {$this}, push outlet {?port} of superstructure element {?element} has no stream that could carry its water to anything a candidate may contain." ;
+        sh:prefixes <https://ugentbiomath.github.io/WaterFRAME/ontology/shapes/study-shapes.ttl> ;
+        sh:select """
+            SELECT $this ?element ?port WHERE {
+              $this wf:hasSuperstructureElement ?element .
+              ?element wf:hasOutletPort ?port .
+              ?port a wf:PushOutletPort .
+              FILTER NOT EXISTS {
+                ?stream wf:hasSourcePort ?port ; wf:hasTargetPort ?inlet .
+                ?inlet wf:isInletPortOf ?to .
+                FILTER (EXISTS { $this wf:baseConfiguration/wf:configuredModel/wf:modelOf/wf:hasPart ?to }
+                        || EXISTS { $this wf:hasSuperstructureElement ?to })
+              }
+            }
+        """ ;
+    ] .
+
+wf:ReferencePointShape
+    a sh:NodeShape ;
+    sh:targetClass wf:StudyDesign ;
+    rdfs:label "Reference point shape"@en ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "In study design {$this}, the reference point assigns {?variable}, which is not one of the design's variables." ;
+        sh:prefixes <https://ugentbiomath.github.io/WaterFRAME/ontology/shapes/study-shapes.ttl> ;
+        sh:select """
+            SELECT $this ?variable WHERE {
+              $this wf:hasReferencePoint/wf:hasAssignment/wf:assignsVariable ?variable .
+              FILTER NOT EXISTS { $this wf:hasDesignVariable ?variable }
+            }
+        """ ;
+    ] ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "In study design {$this}, the reference point assigns {?variable} more than once." ;
+        sh:prefixes <https://ugentbiomath.github.io/WaterFRAME/ontology/shapes/study-shapes.ttl> ;
+        sh:select """
+            SELECT $this ?variable WHERE {
+              $this wf:hasReferencePoint/wf:hasAssignment ?a, ?b .
+              ?a wf:assignsVariable ?variable . ?b wf:assignsVariable ?variable .
+              FILTER (?a != ?b)
+            }
+        """ ;
+    ] .
+
+## ---------------------------------------------------------------------------
+## 8. What a study records of the points it asked
+##
+## A run that broke says what broke it. A point turned away before any run has
+## no run, and a study names as best only a run that completed and broke none
+## of its bounds; whether nothing beats it is the strategy's promise and is not
+## checked.
+## ---------------------------------------------------------------------------
+
+wf:FailedRunShape
+    a sh:NodeShape ;
+    sh:targetClass wf:FailedRun ;
+    rdfs:label "Failed run shape"@en ;
+    sh:property [
+        sh:path wf:failureMessage ;
+        sh:minCount 1 ;
+        sh:message "Failed run {$this} says nothing of what broke it." ;
+    ] .
+
+wf:InfeasiblePointShape
+    a sh:NodeShape ;
+    sh:targetClass wf:DesignPoint ;
+    rdfs:label "Infeasible point shape"@en ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "Design point {$this} was turned away as infeasible and is still the design point of run {?run}." ;
+        sh:prefixes <https://ugentbiomath.github.io/WaterFRAME/ontology/shapes/study-shapes.ttl> ;
+        sh:select """
+            SELECT $this ?run WHERE {
+              $this wf:infeasibleBecause ?reason .
+              ?run wf:hasDesignPoint $this .
+            }
+        """ ;
+    ] .
+
+wf:BestRunShape
+    a sh:NodeShape ;
+    sh:targetClass wf:Study ;
+    rdfs:label "Best run shape"@en ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "Study {$this} names run {?run} as best, and it failed." ;
+        sh:prefixes <https://ugentbiomath.github.io/WaterFRAME/ontology/shapes/study-shapes.ttl> ;
+        sh:select """
+            SELECT $this ?run WHERE { $this wf:bestRun ?run . ?run a wf:FailedRun . }
+        """ ;
+    ] ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "Study {$this} names run {?run} as best, and it breaks bound {?criterion} by {?x}." ;
+        sh:prefixes <https://ugentbiomath.github.io/WaterFRAME/ontology/shapes/study-shapes.ttl> ;
+        sh:select """
+            SELECT $this ?run ?criterion ?x WHERE {
+              $this wf:bestRun ?run .
+              ?run wf:hasDesignPoint ?point .
+              ?point wf:hasViolation ?violation .
+              ?violation wf:violationOf ?criterion ; wf:numericValue ?x .
+              FILTER (?x > 0)
+            }
+        """ ;
+    ] .
+
+## ---------------------------------------------------------------------------
+## Conditional variables
+##
+## A variable active under an option is active under one some other variable
+## of its own design can take; else it is never active, or always inactive in
+## a way no point can change.
+## ---------------------------------------------------------------------------
+
+wf:ConditionalVariableShape
+    a sh:NodeShape ;
+    sh:targetSubjectsOf wf:activeWhen ;
+    rdfs:label "Conditional variable shape"@en ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "Design variable {$this} is active when {?option} is taken, which no other variable of its design offers." ;
+        sh:prefixes <https://ugentbiomath.github.io/WaterFRAME/ontology/shapes/study-shapes.ttl> ;
+        sh:select """
+            SELECT $this ?option WHERE {
+              $this wf:activeWhen ?option .
+              FILTER NOT EXISTS {
+                ?design wf:hasDesignVariable $this, ?other .
+                ?other wf:hasOption ?option .
+                FILTER (?other != $this)
+              }
+            }
+        """ ;
+    ] .
+
+## sh:prefixes above points at this file's own IRI; declare it as an ontology
+## carrying the prefix map, which is what SHACL resolves that pointer against.
+<https://ugentbiomath.github.io/WaterFRAME/ontology/shapes/study-shapes.ttl>
+    a owl:Ontology ;
+    sh:declare [ sh:prefix "wf" ; sh:namespace "https://ugentbiomath.github.io/WaterFRAME/ontology#"^^xsd:anyURI ] ;
+    sh:declare [ sh:prefix "xsd" ; sh:namespace "http://www.w3.org/2001/XMLSchema#"^^xsd:anyURI ] .

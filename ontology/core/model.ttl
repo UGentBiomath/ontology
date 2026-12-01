@@ -1,0 +1,1348 @@
+@prefix obo:  <http://purl.obolibrary.org/obo/> .
+@prefix dc:   <http://purl.org/dc/terms/> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix qudt: <http://qudt.org/schema/qudt/> .
+@prefix wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#> .
+
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology/core/model.ttl>
+    a owl:Ontology ;
+    owl:imports <https://ugentbiomath.github.io/WaterFRAME/ontology/core/system.ttl> ;
+    owl:imports <https://ugentbiomath.github.io/WaterFRAME/ontology/core/process.ttl> ;
+    dc:title "waterFRAME: Mathematical model module"@en ;
+    dc:creator "Jean-David Therrien" ;
+    dc:source <http://www.thewaternetwork.com/ontocape/OntoCAPE/model/mathematical_model.owl> ;
+    rdfs:comment """What goes on *inside* a treatment or conveyance unit, and how unit models compose at their boundaries.
+
+A process unit enacts real processes; a MathematicalModel is *about* those processes. Two decompositions run at right angles to each other and are kept apart by two properties. A plant model has unit models as submodels (wf:hasSubmodel) — that is the flowsheet. A unit model has aspect models (wf:hasAspectModel) — biokinetic, hydraulic, mass transfer, settling — which are orthogonal views of the same tank rather than pieces of it. Both compose under wf:hasPart/wf:partOf, so a law applied deep in either tree is reachable from the top.
+
+A model family — ASM1, the CSTR, two-film transfer, Takács 1991 — is a published, citable structure, and is an individual here rather than a class. The family declares the symbols; a particular tank's model conforms to the family and its variables point back at the declarations. Units and composition over the conservatives (COD, N, P, charge, TSS) therefore sit once on the declaration rather than once per tank, and an interface conversion between two unit models stays checkable rather than merely asserted.
+
+Parameter values sit in three tiers — family default, model instance, run — with precedence run > instance > family. Which value wins is arithmetic over the tiers, resolved by the pipeline, not by the reasoner.
+
+Conceptually mapped from OntoCAPE's model/ package (mathematical_model, process_model, process_unit_model, laws) — NOT imported. OntoCAPE's root metamodel puts Model under System and ModelVariable under Property, which contradicts BFO's continuant partition; its upper level is also OWL Full (transitive properties carrying cardinality restrictions) and known-inconsistent under a DL reasoner. See docs/design notes/ontocape-mapping-decision.md.
+
+The vocabulary is anchored in Henze et al. (2008) Ch. 14, Gujer (2008) Ch. 12 and Spriet & Vansteenkiste (1982) — see docs/design notes/modelling-vocabulary-anchor.md for what each supplies and what is deliberately left out."""@en .
+
+## Metadata vocabulary used in this file's own header. OWL 2 DL wants every
+## annotation property declared inside the closure that uses it, and a module
+## is its own closure when read standalone — so each declares its own.
+dc:title a owl:AnnotationProperty .
+dc:creator a owl:AnnotationProperty .
+dc:source a owl:AnnotationProperty .
+dc:date a owl:AnnotationProperty .
+
+obo:IAO_0000115 a owl:AnnotationProperty ; rdfs:label "definition"@en ;
+    rdfs:isDefinedBy <http://purl.obolibrary.org/obo/iao.owl> .
+
+## ---------------------------------------------------------------------------
+## Reused IAO terms, stub-declared (IAO is not vendored or imported).
+## ---------------------------------------------------------------------------
+
+## Everything this module introduces is an information artifact: a model, a law,
+## a variable and a port are all things that can be written down, copied and
+## borne by many carriers. That is BFO's generically dependent continuant, and
+## IAO's information content entity is its established specialization.
+obo:IAO_0000030 a owl:Class ;
+    rdfs:subClassOf obo:BFO_0000031 ;                      # generically dependent continuant
+    rdfs:label "information content entity"@en ;
+    rdfs:isDefinedBy <http://purl.obolibrary.org/obo/iao.owl> .
+
+obo:IAO_0000136 a owl:ObjectProperty ;                     # is about
+    rdfs:label "is about"@en ;
+    rdfs:isDefinedBy <http://purl.obolibrary.org/obo/iao.owl> .
+
+## Stub, not an import — see the note on qudt:QuantityKind in core/process.ttl:
+## the QUDT schema is out of OWL 2 DL, and unit conversion is arithmetic a
+## reasoner never touches. The unit individuals live in
+## ontology/imports/qudt-units-subset.ttl, loaded as test data.
+qudt:Unit a owl:Class ;
+    rdfs:label "Unit"@en ;
+    rdfs:isDefinedBy <http://qudt.org/schema/qudt/> .
+
+qudt:QuantityValue a owl:Class ;
+    rdfs:subClassOf obo:IAO_0000030 ;                      # information content entity
+    rdfs:label "Quantity value"@en ;
+    rdfs:isDefinedBy <http://qudt.org/schema/qudt/> .
+
+## ---------------------------------------------------------------------------
+## 1. The model itself
+## ---------------------------------------------------------------------------
+
+wf:MathematicalModel
+    a owl:Class ;
+    rdfs:subClassOf obo:IAO_0000030 ;                      # information content entity
+    rdfs:label "Mathematical model"@en ;
+    obo:IAO_0000115 "A mathematical model is an information content entity that uses mathematical language to describe what it is about."@en ;
+    rdfs:comment "An information artifact, NOT a system: contrast OntoCAPE, where Model is a subclass of System and a model would therefore be a material entity under BFO."@en .
+
+wf:modelOf
+    a owl:ObjectProperty ;
+    rdfs:subPropertyOf obo:IAO_0000136 ;                   # is about
+    owl:inverseOf wf:isModeledBy ;
+    rdfs:domain wf:MathematicalModel ;
+    rdfs:label "model of"@en ;
+    obo:IAO_0000115 "Model of relates a mathematical model to what it represents."@en ;
+    rdfs:comment "Range is deliberately open: models are about material entities and occurrents alike."@en .
+
+wf:modelOfProcess
+    a owl:ObjectProperty ;
+    rdfs:subPropertyOf wf:modelOf ;
+    rdfs:range obo:BFO_0000015 ;                           # process
+    rdfs:label "model of process"@en ;
+    obo:IAO_0000115 "Model of process relates a mathematical model to the process it represents."@en ;
+    rdfs:comment "What the model aspects are defined over: a model is a biokinetic model in virtue of being about a biological conversion process, so asserting this one triple is enough for the reasoner to type the model."@en .
+
+wf:isModeledBy
+    a owl:ObjectProperty ;
+    rdfs:range wf:MathematicalModel ;
+    rdfs:label "is modeled by"@en ;
+    obo:IAO_0000115 "Is modeled by relates a process unit, a material entity or a process to a mathematical model of it."@en ;
+    rdfs:comment "The inverse of wf:modelOf, and the one a flowsheet author writes."@en .
+
+## The two decompositions. wf:hasSubmodel walks the flowsheet — a plant model
+## down to its unit models. wf:hasAspectModel walks into a single unit — a unit
+## model down to the biokinetic, hydraulic and mass-transfer views of the same
+## tank. They are siblings under wf:hasPart, deliberately not nested: an
+## aspect model is not a smaller flowsheet, and making one a subproperty of the
+## other would let a model of a tank's aeration count as a model of a unit.
+
+wf:hasSubmodel
+    a owl:ObjectProperty ;
+    rdfs:subPropertyOf wf:hasPart ;                   # has part (transitive)
+    owl:inverseOf wf:isSubmodelOf ;
+    rdfs:domain wf:MathematicalModel ;
+    rdfs:range wf:MathematicalModel ;
+    rdfs:label "has submodel"@en ;
+    obo:IAO_0000115 "Has submodel relates a mathematical model to a model of a part of the system it is about."@en ;
+    rdfs:comment "The flowsheet edge: a plant model has its unit models as submodels. Rides BFO's transitive continuant parthood, so no separate Submodel class is needed — a submodel is just a model with a parent."@en .
+
+## What a model carries through its balances. A plant tracks one component for
+## every substance whose amount it moves from unit to unit, and it says so
+## rather than leaving it to be read off the families it conforms to: a model
+## that mentions no substance still leaves that substance untouched, which it
+## cannot do unless the substance is already on the roster.
+##
+## Two kinds of thing can be a component, and which one applies is a fact about
+## resolution. Where a model resolves a substance quantity more finely than the
+## substance quantity itself does — ASM1 splits biodegradable COD into a soluble
+## readily degraded part and a particulate slowly degraded one — the finer thing
+## has no name but the symbol declaring it, and the symbol is the component.
+## Where a model carries a substance quantity whole, it is the component, and a
+## symbol shadowing it would carry nothing the substance quantity lacks: its
+## unit is already reachable through the quantity kind that substance qualifies.
+
+wf:tracksComponent
+    a owl:ObjectProperty ;
+    rdfs:domain wf:MathematicalModel ;
+    rdfs:range [ a owl:Class ; owl:unionOf ( wf:SymbolDeclaration wf:SubstanceQuantity ) ] ;
+    rdfs:label "tracks component"@en ;
+    obo:IAO_0000115 "Tracks component relates a mathematical model to a symbol declaration or substance quantity naming one substance whose amount it carries through its balances."@en ;
+    rdfs:comment "A model tracking nothing carries one component its statements never name, which is what a flowsheet exercising levels and routing rather than composition means by a concentration."@en .
+
+wf:isSubmodelOf
+    a owl:ObjectProperty ;
+    rdfs:subPropertyOf wf:partOf ;                   # part of (transitive)
+    rdfs:domain wf:MathematicalModel ;
+    rdfs:range wf:MathematicalModel ;
+    rdfs:label "is submodel of"@en ;
+    obo:IAO_0000115 "Is submodel of relates a mathematical model to the model it is part of."@en .
+
+wf:hasAspectModel
+    a owl:ObjectProperty ;
+    rdfs:subPropertyOf wf:hasPart ;                   # has part (transitive)
+    owl:inverseOf wf:isAspectModelOf ;
+    rdfs:domain wf:MathematicalModel ;
+    rdfs:range wf:MathematicalModel ;
+    rdfs:label "has aspect model"@en ;
+    obo:IAO_0000115 "Has aspect model relates a mathematical model to a model of one phenomenon occurring throughout the same system it is about."@en ;
+    rdfs:comment "The facet edge: one aeration tank model has a biokinetic, a hydraulic and a mass-transfer aspect at once. The aspects share the tank rather than dividing it."@en .
+
+wf:isAspectModelOf
+    a owl:ObjectProperty ;
+    rdfs:subPropertyOf wf:partOf ;                   # part of (transitive)
+    rdfs:domain wf:MathematicalModel ;
+    rdfs:range wf:MathematicalModel ;
+    rdfs:label "is aspect model of"@en ;
+    obo:IAO_0000115 "Is aspect model of relates a mathematical model to the model whose system it describes one phenomenon of."@en .
+
+wf:cellCount
+    a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:domain wf:MathematicalModel ;
+    rdfs:range xsd:positiveInteger ;
+    rdfs:label "cell count"@en ;
+    obo:IAO_0000115 "Cell count is the number of control volumes a mathematical model resolves the system it is about into."@en ;
+    rdfs:comment "How many, not which: no expression names a control volume by index, and the only position the graph states is where the inflow enters. A settler that stratifies solids over ten layers while mixing solubles over four carries the count twice, once on each aspect model."@en .
+
+## A cell count says how many control volumes there are; it says nothing about
+## which end of them ordinal 1 sits at, and a solver needs both. Cell ordering
+## fills that one gap without describing a single cell: the roster names a
+## direction, never an index.
+
+wf:CellOrdering
+    a owl:Class ;
+    rdfs:subClassOf obo:IAO_0000030 ;                      # information content entity
+    rdfs:label "Cell ordering"@en ;
+    obo:IAO_0000115 "A cell ordering is an information content entity that fixes the direction a mathematical model's control volumes are numbered in, and where the numbering starts."@en .
+
+wf:hasCellOrdering
+    a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:domain wf:MathematicalModel ;
+    rdfs:range wf:CellOrdering ;
+    rdfs:label "has cell ordering"@en ;
+    obo:IAO_0000115 "Has cell ordering relates a mathematical model to the direction its control volumes are numbered in."@en .
+
+wf:DepthDownwardOrdering
+    a wf:CellOrdering ;
+    rdfs:label "Depth-downward ordering"@en ;
+    obo:IAO_0000115 "Depth-downward ordering is the cell ordering whose first control volume is the one nearest the surface, numbering down through increasing depth."@en .
+
+wf:AlongFlowOrdering
+    a wf:CellOrdering ;
+    rdfs:label "Along-flow ordering"@en ;
+    obo:IAO_0000115 "Along-flow ordering is the cell ordering whose first control volume is the one nearest the inlet, numbering downstream in the direction of flow."@en .
+
+[] a owl:AllDifferent ; owl:distinctMembers ( wf:DepthDownwardOrdering wf:AlongFlowOrdering ) .
+
+## A cell count says how many control volumes a model resolves its system into
+## and an ordering says which way they are numbered. A cell region says which of
+## them a balance holds in. The regions are a partition rather than a set of
+## tags: a control volume falls in exactly one, so a family declaring one
+## balance per region needs no precedence rule, and no expression names a cell
+## by index.
+##
+## Two partitions, the second refining the first. Where a model declares no feed
+## position its volumes divide into first, interior and last. Where it declares
+## one, the interior divides further into the volumes before the feed, the feed
+## volume itself, and the volumes after it — the division a settler needs,
+## because bulk flow runs toward the effluent above the feed and toward the
+## underflow below it. The feed volume is interior by construction; a feed at
+## the first or last ordinal is a modelling error, caught by a shape.
+
+wf:CellRegion
+    a owl:Class ;
+    rdfs:subClassOf obo:IAO_0000030 ;                      # information content entity
+    rdfs:label "Cell region"@en ;
+    obo:IAO_0000115 "A cell region is an information content entity that names one part of the partition a mathematical model's control volumes fall into."@en .
+
+wf:FirstCell
+    a wf:CellRegion ;
+    rdfs:label "First cell"@en ;
+    obo:IAO_0000115 "First cell is the cell region holding the control volume at ordinal one."@en .
+
+wf:InteriorCell
+    a wf:CellRegion ;
+    rdfs:label "Interior cell"@en ;
+    obo:IAO_0000115 "Interior cell is the cell region holding every control volume that is neither the first nor the last."@en .
+
+wf:LastCell
+    a wf:CellRegion ;
+    rdfs:label "Last cell"@en ;
+    obo:IAO_0000115 "Last cell is the cell region holding the control volume at the highest ordinal."@en .
+
+wf:BeforeFeedCell
+    a wf:CellRegion ;
+    rdfs:label "Before-feed cell"@en ;
+    obo:IAO_0000115 "Before-feed cell is the cell region holding every interior control volume at a lower ordinal than the feed volume."@en .
+
+wf:FeedCell
+    a wf:CellRegion ;
+    rdfs:label "Feed cell"@en ;
+    obo:IAO_0000115 "Feed cell is the cell region holding the one control volume a model's inflow enters."@en .
+
+wf:AfterFeedCell
+    a wf:CellRegion ;
+    rdfs:label "After-feed cell"@en ;
+    obo:IAO_0000115 "After-feed cell is the cell region holding every interior control volume at a higher ordinal than the feed volume."@en .
+
+[] a owl:AllDifferent ; owl:distinctMembers (
+    wf:FirstCell wf:InteriorCell wf:LastCell
+    wf:BeforeFeedCell wf:FeedCell wf:AfterFeedCell ) .
+
+wf:feedCellOrdinal
+    a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:domain wf:MathematicalModel ;
+    rdfs:range xsd:positiveInteger ;
+    rdfs:label "feed cell ordinal"@en ;
+    obo:IAO_0000115 "Feed cell ordinal relates a mathematical model to the position, under its own cell ordering, of the control volume its inflow enters."@en ;
+    rdfs:comment "The one position the graph states. Every other volume is reached as a region or as a neighbour, never as a number."@en .
+
+## ---------------------------------------------------------------------------
+## 2. Composition levels
+##
+## Henze et al. (2008) Ch. 14 separates an activated sludge model from a
+## wastewater treatment plant model. The distinction is structural, so it is
+## derived from the flowsheet rather than asserted: a model of a process unit is
+## a unit model, and a model with a unit model under it is a plant model.
+## ---------------------------------------------------------------------------
+
+wf:UnitModel
+    a owl:Class ;
+    owl:equivalentClass [
+        a owl:Class ;
+        owl:intersectionOf (
+            wf:MathematicalModel
+            [ a owl:Restriction ; owl:onProperty wf:modelOf ;
+              owl:someValuesFrom wf:ProcessUnit ]
+        )
+    ] ;
+    rdfs:label "Unit model"@en ;
+    obo:IAO_0000115 "A unit model is a mathematical model that is about a process unit."@en ;
+    rdfs:comment "The level at which a flowsheet names things. Its aspect models are about processes, not units, so they do not become unit models themselves."@en .
+
+wf:PlantModel
+    a owl:Class ;
+    owl:equivalentClass [
+        a owl:Class ;
+        owl:intersectionOf (
+            wf:MathematicalModel
+            [ a owl:Restriction ; owl:onProperty wf:hasSubmodel ;
+              owl:someValuesFrom wf:UnitModel ]
+        )
+    ] ;
+    rdfs:label "Plant model"@en ;
+    obo:IAO_0000115 "A plant model is a mathematical model that has a unit model as a submodel."@en ;
+    rdfs:comment "The ensemble a simulation runs: unit models plus the interfaces between them."@en .
+
+## ---------------------------------------------------------------------------
+## 3. Model aspects — defined classes, so the reasoner does the typing.
+##    One unit model normally has all of these as aspect models at once: they
+##    are orthogonal views of the same tank, not competing classifications of
+##    it. The four are Henze et al. (2008) Ch. 14 p. 373's decomposition of a
+##    treatment plant model.
+## ---------------------------------------------------------------------------
+
+wf:BiokineticModel
+    a owl:Class ;
+    owl:equivalentClass [
+        a owl:Class ;
+        owl:intersectionOf (
+            wf:MathematicalModel
+            [ a owl:Restriction ; owl:onProperty wf:modelOfProcess ;
+              owl:someValuesFrom wf:BiologicalConversionProcess ]
+        )
+    ] ;
+    dc:source "Henze, van Loosdrecht, Ekama & Brdjanovic (2008), Biological Wastewater Treatment, Ch. 14, p. 373." ;
+    rdfs:label "Biokinetic model"@en ;
+    obo:IAO_0000115 "A biokinetic model is a mathematical model that is about a biological conversion process, giving the rate laws and stoichiometry of growth, decay and hydrolysis."@en ;
+    rdfs:comment "ASM1, ASM2d, ASM3, ADM1."@en .
+
+wf:HydraulicModel
+    a owl:Class ;
+    owl:equivalentClass [
+        a owl:Class ;
+        owl:intersectionOf (
+            wf:MathematicalModel
+            [ a owl:Restriction ; owl:onProperty wf:modelOfProcess ;
+              owl:someValuesFrom wf:HydraulicTransportProcess ]
+        )
+    ] ;
+    dc:source "Henze, van Loosdrecht, Ekama & Brdjanovic (2008), Biological Wastewater Treatment, Ch. 14, p. 373." ;
+    rdfs:label "Hydraulic model"@en ;
+    obo:IAO_0000115 "A hydraulic model is a mathematical model that is about the movement and mixing of a water matrix within a unit, independent of what reacts in it."@en ;
+    rdfs:comment "Completely mixed, plug flow, tanks-in-series, Saint-Venant."@en .
+
+wf:MassTransferModel
+    a owl:Class ;
+    owl:equivalentClass [
+        a owl:Class ;
+        owl:intersectionOf (
+            wf:MathematicalModel
+            [ a owl:Restriction ; owl:onProperty wf:modelOfProcess ;
+              owl:someValuesFrom wf:GasLiquidTransferProcess ]
+        )
+    ] ;
+    dc:source "Henze, van Loosdrecht, Ekama & Brdjanovic (2008), Biological Wastewater Treatment, Ch. 14, p. 373." ;
+    rdfs:label "Mass transfer model"@en ;
+    obo:IAO_0000115 "A mass transfer model is a mathematical model that is about constituent transfer across a phase boundary."@en ;
+    rdfs:comment "Oxygen dissolution under aeration, gas stripping."@en .
+
+wf:SettlingModel
+    a owl:Class ;
+    owl:equivalentClass [
+        a owl:Class ;
+        owl:intersectionOf (
+            wf:MathematicalModel
+            [ a owl:Restriction ; owl:onProperty wf:modelOfProcess ;
+              owl:someValuesFrom wf:SedimentationProcess ]
+        )
+    ] ;
+    dc:source "Henze, van Loosdrecht, Ekama & Brdjanovic (2008), Biological Wastewater Treatment, Ch. 14, p. 373." ;
+    rdfs:label "Settling model"@en ;
+    obo:IAO_0000115 "A settling model is a mathematical model that is about gravity separation of suspended solids, resolving a solids flux law over depth."@en .
+
+## ---------------------------------------------------------------------------
+## 4. Laws
+## ---------------------------------------------------------------------------
+
+wf:Law
+    a owl:Class ;
+    rdfs:subClassOf obo:IAO_0000030 ;                      # information content entity
+    rdfs:label "Law"@en ;
+    rdfs:comment "A statement of physical, chemical or biological regularity that a model applies — a balance, a rate expression, a flux relation, an equilibrium condition. An information artifact, and generically dependent: one law is applied by many models, which is exactly what a BFO generically dependent continuant permits."@en .
+
+wf:BalanceLaw
+    a owl:Class ;
+    rdfs:subClassOf wf:Law ;
+    rdfs:label "Balance law"@en ;
+    rdfs:comment "A conservation statement over a control volume: accumulation equals input minus output plus generation. Mass, energy, momentum, population."@en .
+
+wf:ReactionKineticsLaw
+    a owl:Class ;
+    rdfs:subClassOf wf:Law ;
+    rdfs:label "Reaction kinetics law"@en ;
+    rdfs:comment "A rate expression for a conversion process as a function of the state — Monod, first-order, Haldane inhibition."@en .
+
+wf:TransportLaw
+    a owl:Class ;
+    rdfs:subClassOf wf:Law ;
+    rdfs:label "Transport law"@en ;
+    rdfs:comment "A flux expression driven by a gradient or a body force — advection, dispersion, gravity settling."@en .
+
+wf:InterphaseTransferLaw
+    a owl:Class ;
+    rdfs:subClassOf wf:Law ;
+    rdfs:label "Interphase transfer law"@en ;
+    rdfs:comment "A flux expression across a phase boundary, driven by departure from equilibrium between the two phases."@en .
+
+wf:EquilibriumConstraint
+    a owl:Class ;
+    rdfs:subClassOf wf:Law ;
+    rdfs:label "Equilibrium constraint"@en ;
+    rdfs:comment "An algebraic condition that holds when a driving force vanishes — chemical, phase, thermal or mechanical equilibrium. A constraint rather than a rate: it fixes a relation among state variables instead of a derivative."@en .
+
+wf:ControlLaw
+    a owl:Class ;
+    rdfs:subClassOf wf:Law ;
+    rdfs:label "Control law"@en ;
+    obo:IAO_0000115 "A control law is a law that gives the value a manipulated quantity is set to from the departure of a controlled quantity from its target."@en ;
+    rdfs:comment "States a regularity of how a plant is operated rather than of its physics — the only law here that a person chose."@en .
+
+## Named leaves the current scenarios need.
+
+wf:MassBalanceLaw
+    a owl:Class ;
+    rdfs:subClassOf wf:BalanceLaw ;
+    rdfs:label "Mass balance law"@en ;
+    rdfs:comment "Conservation of mass over a control volume — the backbone equation of every treatment unit model."@en .
+
+wf:MonodGrowthLaw
+    a owl:Class ;
+    rdfs:subClassOf wf:ReactionKineticsLaw ;
+    rdfs:label "Monod growth law"@en ;
+    rdfs:comment "Saturation kinetics for microbial growth: rate proportional to S/(K+S). The characteristic rate expression of the ASM family."@en .
+
+wf:SolidsFluxLaw
+    a owl:Class ;
+    rdfs:subClassOf wf:TransportLaw ;
+    rdfs:label "Solids flux law"@en ;
+    rdfs:comment "Gravity settling flux as a function of solids concentration — the double-exponential Vesilind form in Takács, the compression-corrected form in Bürger–Diehl."@en .
+
+wf:TwoFilmTransferLaw
+    a owl:Class ;
+    rdfs:subClassOf wf:InterphaseTransferLaw ;
+    rdfs:label "Two-film transfer law"@en ;
+    rdfs:comment "Gas–liquid transfer as kLa times the saturation deficit, with the resistance located in stagnant films either side of the interface. The standard oxygen transfer model for aerated basins."@en .
+
+## The law↔model link comes in two properties on purpose. wf:appliesLawDirectly
+## is asserted and *simple*, so it stays legal in cardinality restrictions.
+## wf:appliesLaw closes over parthood and is therefore non-simple: never put a
+## cardinality restriction on it. This split is the direct fix for the bug that
+## makes OntoCAPE's upper level OWL Full — there, `contains` is transitive AND
+## carries cardinality restrictions, so a DL reasoner drops the transitivity and
+## then reports inconsistency.
+
+wf:appliesLawDirectly
+    a owl:ObjectProperty ;
+    rdfs:subPropertyOf wf:appliesLaw ;
+    rdfs:domain wf:MathematicalModel ;
+    rdfs:range wf:Law ;
+    rdfs:label "applies law directly"@en ;
+    rdfs:comment "Relates a mathematical model to a law it applies in its own equations, as opposed to one applied by a submodel or an aspect model. Simple by construction — safe to use in cardinality restrictions."@en .
+
+wf:appliesLaw
+    a owl:ObjectProperty ;
+    owl:propertyChainAxiom ( wf:hasPart wf:appliesLaw ) ;
+    rdfs:domain wf:MathematicalModel ;
+    rdfs:range wf:Law ;
+    rdfs:label "applies law"@en ;
+    rdfs:comment "Relates a mathematical model to a law applied anywhere beneath it. The property chain over BFO has-part means a plant-level model reaches a law applied by the two-film aspect of one tank several levels down, without anyone asserting it. Non-simple — do not use in cardinality restrictions; use wf:appliesLawDirectly for those."@en .
+
+## ---------------------------------------------------------------------------
+## 5. Model families
+##
+## ASM1 is a published structure with a fixed state vector, a fixed process list
+## and a default parameter set — one thing in the literature, cited by name. It
+## is an individual here, not a class: a tank's model does not instantiate ASM1
+## the way a tank instantiates ProcessUnit, it is *built to* ASM1, and the
+## family carries an author, a year and a source the way any other citable
+## record does.
+##
+## The published families live one per source under ontology/models/, each
+## carrying its own symbols, expressions and stoichiometry beside its citation.
+## A family invented for a single plant stays in that plant's file; the tier is
+## for families a reader can look up.
+## ---------------------------------------------------------------------------
+wf:ModelFamily
+    a owl:Class ;
+    rdfs:subClassOf obo:IAO_0000030 ;                      # information content entity
+    rdfs:label "Model family"@en ;
+    obo:IAO_0000115 "A model family is an information content entity that fixes the state vector, the process list and the symbol set a mathematical model is built to."@en ;
+    rdfs:comment "The published structure, not any one use of it: ASM1 at a particular tank's volume and parameters is a model conforming to the family, not the family itself."@en .
+
+wf:conformsTo
+    a owl:ObjectProperty ;
+    owl:inverseOf wf:hasConformingModel ;
+    rdfs:domain wf:MathematicalModel ;
+    rdfs:range wf:ModelFamily ;
+    rdfs:label "conforms to"@en ;
+    obo:IAO_0000115 "Conforms to relates a mathematical model to the model family whose structure it is built to."@en .
+
+wf:hasConformingModel
+    a owl:ObjectProperty ;
+    rdfs:domain wf:ModelFamily ;
+    rdfs:range wf:MathematicalModel ;
+    rdfs:label "has conforming model"@en ;
+    obo:IAO_0000115 "Has conforming model relates a model family to a mathematical model built to its structure."@en .
+## ---------------------------------------------------------------------------
+## 6. Symbols
+##
+## A family declares its symbols once — S_NH is one symbol of ASM1, whatever
+## tank it is evaluated in. A per-unit model variable points back at the
+## declaration, and that is where the unit and the composition over the
+## conservatives live: they are properties of the symbol, identical in every
+## tank, and duplicating them per tank is how a flowsheet drifts.
+##
+## Whether a symbol is a state or a parameter is a property of the symbol, not
+## of the occasion. ASM1 solves for S_NH and is given mu_H in every run there
+## is; a run that fixes S_NH is not using ASM1.
+## ---------------------------------------------------------------------------
+
+wf:SymbolDeclaration
+    a owl:Class ;
+    rdfs:subClassOf obo:IAO_0000030 ;                      # information content entity
+    rdfs:label "Symbol declaration"@en ;
+    obo:IAO_0000115 "A symbol declaration is an information content entity that names one quantity of a model family and fixes the unit and composition every model variable standing for it carries."@en .
+
+wf:StateSymbol
+    a owl:Class ;
+    rdfs:subClassOf wf:SymbolDeclaration ;
+    owl:disjointWith wf:ParameterSymbol ;
+    rdfs:label "State symbol"@en ;
+    obo:IAO_0000115 "A state symbol is a symbol declaration whose quantity the model family solves for."@en .
+
+wf:ParameterSymbol
+    a owl:Class ;
+    rdfs:subClassOf wf:SymbolDeclaration ;
+    rdfs:label "Parameter symbol"@en ;
+    obo:IAO_0000115 "A parameter symbol is a symbol declaration whose quantity the model family is supplied with."@en ;
+    rdfs:comment "Supplied, not necessarily fixed: a kLa held constant in one run and driven by a controller in the next is a parameter in both."@en .
+
+## Two further kinds, so the four together cover every column a Petersen matrix
+## has. Solved for, supplied, computed, or accounted for without being carried.
+
+wf:DerivedSymbol
+    a owl:Class ;
+    rdfs:subClassOf wf:SymbolDeclaration ;
+    rdfs:label "Derived symbol"@en ;
+    obo:IAO_0000115 "A derived symbol is a symbol declaration whose quantity the model family computes from its other symbols."@en ;
+    rdfs:comment "Two ways of saying what it computes. The general case states an expression with wf:definedBy — a process rate is one. The aggregate case states wf:aggregatesConservative instead, where every coefficient of the sum is already in the composition matrix and writing it out as an expression would be a second copy that can drift."@en .
+
+wf:UntrackedSymbol
+    a owl:Class ;
+    rdfs:subClassOf wf:SymbolDeclaration ;
+    rdfs:label "Untracked symbol"@en ;
+    obo:IAO_0000115 "An untracked symbol is a symbol declaration whose quantity the model family neither solves for, is supplied with, nor computes, and which it carries only so the substance the symbol stands for enters its balances."@en ;
+    rdfs:comment "ASM1's dinitrogen is the case: no state is integrated for it and no run supplies it, but a continuity check over anoxic growth that omits it closes COD on the wrong number."@en .
+
+[] a owl:AllDisjointClasses ; owl:members
+    ( wf:StateSymbol wf:ParameterSymbol wf:DerivedSymbol wf:UntrackedSymbol ) .
+
+## What a symbol is a quantity of. The structural, reasoner-enforced link from
+## any symbol to the substance quantity it stands for — a conservative (S_NH is
+## a quantity of total nitrogen) or a fraction (S_S is a quantity of
+## biodegradable COD). Functional: one substance quantity per symbol, the one
+## it IS rather than the ones its composition coefficients touch. A subproperty
+## carries the derived-symbol specialisation: totalling is a kind of quantifying.
+
+wf:quantifiesConservative
+    a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:subPropertyOf wf:standsForSubstance ;
+    rdfs:domain wf:SymbolDeclaration ;
+    rdfs:range wf:SubstanceQuantity ;
+    rdfs:label "quantifies substance quantity"@en ;
+    obo:IAO_0000115 "Quantifies substance quantity relates a symbol declaration to the substance quantity it is a magnitude of."@en .
+
+wf:aggregatesConservative
+    a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:subPropertyOf wf:quantifiesConservative ;
+    rdfs:domain wf:DerivedSymbol ;
+    rdfs:range wf:SubstanceQuantity ;
+    rdfs:label "aggregates conservative"@en ;
+    obo:IAO_0000115 "Aggregates conservative relates a derived symbol to the substance quantity it totals."@en ;
+    rdfs:comment "The whole content of a symbol like X_TSS: its value is each summand's composition coefficient for that substance quantity times that summand's own value, added up. What is summed over is the family's state symbols unless wf:aggregatesOver names one symbol instead."@en .
+
+## A family generic in the transported component carries one symbol for many
+## numbers, so which symbol is totalled has to be said: a settler's solids are
+## a total over the layer's own concentration, and the solids arriving at it are
+## a total over the feed's, and both are grams of suspended solids per cubic
+## metre in the same family.
+
+wf:aggregatesOver
+    a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:domain wf:DerivedSymbol ;
+    rdfs:range wf:SymbolDeclaration ;
+    rdfs:label "aggregates over"@en ;
+    obo:IAO_0000115 "Aggregates over relates a derived symbol totalling a conservative to the one symbol, across the components it stands for, whose values are summed."@en ;
+    rdfs:comment "Absent, the sum runs over the family's state symbols, which is what a family with one symbol per component means by a total."@en .
+
+## Defined, not asserted: it falls out of a value's own symbol and parameter
+## set once both are typed, and works only because wf:StateSymbol and
+## wf:ParameterSymbol are already disjoint — the same pattern that classifies
+## wf:StateModelVariable off wf:declaredAs.
+wf:InitialCondition
+    a owl:Class ;
+    owl:equivalentClass [
+        a owl:Class ;
+        owl:intersectionOf (
+            qudt:QuantityValue
+            [ a owl:Restriction ; owl:onProperty wf:forSymbol ;
+              owl:someValuesFrom wf:StateSymbol ]
+            [ a owl:Restriction ; owl:onProperty [ owl:inverseOf wf:hasParameterValue ] ;
+              owl:someValuesFrom wf:RunParameterSet ]
+        )
+    ] ;
+    rdfs:label "Initial condition"@en ;
+    obo:IAO_0000115 "An initial condition is a quantity value for a state symbol that a run parameter set carries."@en .
+
+wf:declaresSymbol
+    a owl:ObjectProperty ;
+    rdfs:domain obo:IAO_0000030 ;                          # information content entity
+    rdfs:range wf:SymbolDeclaration ;
+    rdfs:label "declares symbol"@en ;
+    obo:IAO_0000115 "Declares symbol relates an information content entity to one of the symbols its own statements are written over."@en ;
+    rdfs:comment "Two things declare symbols. A model family declares the ones making up its state vector and parameter set. A performance index (core/evaluation.ttl) declares the ones its integrand reads, which a plant then binds to variables of its own."@en .
+
+wf:declaredAs
+    a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:domain wf:ModelVariable ;
+    rdfs:range wf:SymbolDeclaration ;
+    rdfs:label "declared as"@en ;
+    obo:IAO_0000115 "Declared as relates a model variable to the symbol declaration it is an occurrence of."@en ;
+    rdfs:comment "Functional: one variable stands for one symbol. This is the hop that carries a variable's unit and composition, and the reason a variable's own type need not be asserted."@en .
+
+## ---------------------------------------------------------------------------
+## 7. Parameter values
+##
+## Three tiers, and a value that appears in more than one is an override.
+## Precedence is run > model instance > family default, which is arithmetic over
+## the tiers rather than an entailment: OWL has no notion of one assertion
+## beating another, and a shape that tried to forbid the loser would forbid the
+## override. The pipeline resolves it; the graph records what each tier offers.
+##
+## No shape restricts what a run may override. A run that changes a stoichiometric
+## coefficient is unusual but legal, and ruling it out would rule out the design
+## studies the graph exists to support.
+## ---------------------------------------------------------------------------
+
+wf:ParameterSet
+    a owl:Class ;
+    rdfs:subClassOf obo:IAO_0000030 ;                      # information content entity
+    rdfs:label "Parameter set"@en ;
+    obo:IAO_0000115 "A parameter set is an information content entity that supplies values for the symbols of a model family, model or run."@en .
+
+wf:FamilyDefaultSet
+    a owl:Class ;
+    rdfs:subClassOf wf:ParameterSet ;
+    rdfs:label "Family default set"@en ;
+    obo:IAO_0000115 "A family default set is a parameter set that supplies the values a model family publishes, holding wherever nothing overrides them."@en ;
+    rdfs:comment "ASM1 at 15 °C and ASM1 at 20 °C are two of these on one family."@en .
+
+wf:InstanceParameterSet
+    a owl:Class ;
+    rdfs:subClassOf wf:ParameterSet ;
+    rdfs:label "Instance parameter set"@en ;
+    obo:IAO_0000115 "An instance parameter set is a parameter set that supplies the values one particular model carries, overriding its family's defaults."@en ;
+    rdfs:comment "Where a tank's own volume and kLa sit — properties of this plant, not of the family."@en .
+
+wf:RunParameterSet
+    a owl:Class ;
+    rdfs:subClassOf wf:ParameterSet ;
+    rdfs:label "Run parameter set"@en ;
+    obo:IAO_0000115 "A run parameter set is a parameter set that supplies the values one execution of a model uses, overriding both the model's own values and its family's defaults."@en .
+
+wf:parameterSetFor
+    a owl:ObjectProperty ;
+    rdfs:domain wf:ParameterSet ;
+    rdfs:label "parameter set for"@en ;
+    obo:IAO_0000115 "Parameter set for relates a parameter set to the model family or mathematical model whose symbols it supplies values for."@en ;
+    rdfs:comment "Range is open across the tiers: a family default set points at a family, the other two at a model."@en .
+
+wf:hasParameterValue
+    a owl:ObjectProperty ;
+    rdfs:domain wf:ParameterSet ;
+    rdfs:range qudt:QuantityValue ;
+    rdfs:label "has parameter value"@en ;
+    obo:IAO_0000115 "Has parameter value relates a parameter set to one of the numbers it supplies."@en .
+
+## wf:valueOf is the one is-about edge every value node carries: what it is a
+## number of, whether that is a world-side quantity or a family's symbol.
+## wf:forSymbol narrows it to the symbol case, which is the only one a
+## parameter set needs. Functional in both directions once qudt:quantityValue's
+## inverse is asserted below: a value node states one number, of one thing.
+
+wf:valueOf
+    a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:subPropertyOf obo:IAO_0000136 ;                   # is about
+    rdfs:domain qudt:QuantityValue ;
+    rdfs:range [ a owl:Class ; owl:unionOf ( wf:MeasurableQuantity obo:IAO_0000030 ) ] ;
+    rdfs:label "value of"@en ;
+    obo:IAO_0000115 "Value of relates a quantity value to the measurable quantity, or to the information content entity naming one, whose magnitude it states."@en ;
+    rdfs:comment "Two subproperties narrow the second half: wf:forSymbol where the number is a value of a model family's symbol, wf:forIndex (core/evaluation.ttl) where it is a value of a performance index."@en .
+
+## Stub, not a redeclaration: the full definition of this QUDT property is in
+## core/units.ttl. This module adds the one axiom that belongs to it, since
+## the other end of the inverse (wf:valueOf) is native here.
+qudt:quantityValue
+    a owl:ObjectProperty ;
+    owl:inverseOf wf:valueOf ;
+    rdfs:range qudt:QuantityValue ;
+    rdfs:label "quantity value"@en ;
+    rdfs:isDefinedBy <http://qudt.org/schema/qudt/> .
+
+wf:forSymbol
+    a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:subPropertyOf wf:valueOf ;
+    rdfs:domain qudt:QuantityValue ;
+    rdfs:range wf:SymbolDeclaration ;
+    rdfs:label "for symbol"@en ;
+    obo:IAO_0000115 "For symbol relates a value node to the symbol declaration whose quantity it supplies a number for."@en .
+
+## A symbol names what a number is a number of, and for a lumped model whose
+## symbols are all substance-specific that is the whole address. Two things a
+## model family is generic in are not covered by it. A family declares one
+## symbol for a control volume's contents and a model resolves the vessel into
+## ten of them, so ten different numbers answer to that symbol at once; and a
+## family declares one symbol for the transported component and a plant carries
+## thirteen. Both coordinates are optional and both mean "every one of them"
+## when absent, which is what leaves a lumped, single-component model paying
+## nothing for either.
+##
+## The component coordinate is wf:forComponent, declared in core/reaction.ttl
+## where a stoichiometric coefficient already uses it for the same purpose.
+##
+## Neither coordinate is a subproperty of wf:valueOf: what the number is a value
+## *of* stays the symbol. These say which occurrence of it.
+
+wf:forCellOrdinal
+    a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:domain obo:IAO_0000030 ;                          # information content entity
+    rdfs:range xsd:positiveInteger ;
+    rdfs:label "for cell ordinal"@en ;
+    obo:IAO_0000115 "For cell ordinal is the position, in a model's control-volume numbering, of the one volume a value node or a symbol binding is for."@en ;
+    rdfs:comment "Which end ordinal 1 sits at is wf:hasCellOrdering's answer, so the same integer means the same volume to everyone reading the model. This is a coordinate on a number and not a description of a volume: no control volume is named, and a model still carries a count and no cells."@en .
+
+## A family default publishes the typical value for a kind of unit; the two ends
+## below say how much real instances of that kind vary around it. The spread is
+## variation in the world, not confidence in the number — a value nobody knows
+## well enough to bracket carries no bracket, and one nobody trusts well enough
+## to publish is not a default. Both ends are bare magnitudes in the unit the
+## node's wf:hasUnit already names, so a range cannot be stated in a unit its
+## own value is not.
+
+wf:plausibleLow
+    a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:domain qudt:QuantityValue ;
+    rdfs:range xsd:decimal ;
+    rdfs:label "plausible low"@en ;
+    obo:IAO_0000115 "Plausible low relates a quantity value to the smallest magnitude instances of the kind it is a typical value for are expected to take."@en .
+
+wf:plausibleHigh
+    a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:domain qudt:QuantityValue ;
+    rdfs:range xsd:decimal ;
+    rdfs:label "plausible high"@en ;
+    obo:IAO_0000115 "Plausible high relates a quantity value to the largest magnitude instances of the kind it is a typical value for are expected to take."@en .
+
+## Where a family default's numbers came from rides dc:source on the value node,
+## a DOI or other resolvable identifier where one exists and a bibliographic
+## string where none does. Values invented for an example say so there in words.
+
+## One family can carry two default sets — ASM1 at 15 °C and at 20 °C, blackwater
+## as conventionally flushed and as vacuum-collected. What separates them is the
+## conditions each is published for, and the range is open because those
+## conditions are of no one kind: a temperature, a place, a collection method.
+## Choosing between two sets is choosing on this, and a set carrying none is one
+## nothing distinguishes.
+
+wf:holdsUnder
+    a owl:ObjectProperty ;
+    rdfs:domain wf:ParameterSet ;
+    rdfs:label "holds under"@en ;
+    obo:IAO_0000115 "Holds under relates a parameter set to something fixing the conditions its values are published for."@en .
+
+## ---------------------------------------------------------------------------
+## 8. Model variables
+##
+## This is where OntoCAPE goes wrong and where the BFO grounding pays. There,
+## ModelVariable is a subclass of PhysicalQuantity (a Property) borne by the
+## model, and a separate correspondsToQuantity relation reaches across to the
+## real quantity of the modelled object. Under BFO a quality inheres in an
+## independent continuant, so a variable of a model cannot be a quality — the
+## quality inheres in the reactor contents, and the variable is an information
+## artifact ABOUT it.
+##
+## What it is about is one of exactly two things (core/process.ttl): a quality of
+## the water (obo:BFO_0000019 — concentration, temperature, pH) or a profile of a
+## process the water is in (wf:ProcessProfile — flow, growth rate, kLa, solids
+## flux). wf:representsQuantity ranges over the union, so the *model* side
+## keeps one name for the job while the *world* side keeps the categories apart.
+##
+## State and parameter are defined classes over the symbol, not asserted per
+## variable: the family already said which S_NH is, and saying it again per tank
+## is how five reactors end up disagreeing about one model.
+## ---------------------------------------------------------------------------
+
+wf:ModelVariable
+    a owl:Class ;
+    rdfs:subClassOf obo:IAO_0000030 ;                      # information content entity
+    rdfs:label "Model variable"@en ;
+    obo:IAO_0000115 "A model variable is an information content entity that is one occurrence of a model family's symbol in one model, whose value is either supplied to or solved by an evaluation of that model."@en ;
+    rdfs:comment "Not a quality: S_NH in an ASM1 deck is about the ammonium concentration of the tank contents; it is not that concentration."@en .
+
+wf:StateModelVariable
+    a owl:Class ;
+    owl:equivalentClass [
+        a owl:Class ;
+        owl:intersectionOf (
+            wf:ModelVariable
+            [ a owl:Restriction ; owl:onProperty wf:declaredAs ;
+              owl:someValuesFrom wf:StateSymbol ]
+        )
+    ] ;
+    rdfs:subClassOf [ a owl:Restriction ;
+        owl:onProperty wf:representsQuantity ; owl:someValuesFrom wf:MeasurableQuantity ] ;
+    owl:disjointWith wf:ModelParameter ;
+    rdfs:label "State model variable"@en ;
+    obo:IAO_0000115 "A state model variable is a model variable declared as a state symbol, which the model solves for."@en ;
+    rdfs:comment "Keep the two sides straight: out in the world sits a BFO quality inhering in the reactor contents (an ammonium concentration) or a BFO process profile of what the water is doing (a throughflow); this is the symbol in the deck that is about it, and it represents exactly one such quantity."@en .
+
+wf:ModelParameter
+    a owl:Class ;
+    owl:equivalentClass [
+        a owl:Class ;
+        owl:intersectionOf (
+            wf:ModelVariable
+            [ a owl:Restriction ; owl:onProperty wf:declaredAs ;
+              owl:someValuesFrom wf:ParameterSymbol ]
+        )
+    ] ;
+    rdfs:label "Model parameter"@en ;
+    obo:IAO_0000115 "A model parameter is a model variable declared as a parameter symbol, which is supplied to the model rather than solved by it."@en ;
+    rdfs:comment "A calibrated maximum growth rate, a kLa, a settling velocity coefficient — what a parameter set carries a value for."@en .
+
+wf:representsQuantity
+    a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:subPropertyOf obo:IAO_0000136 ;                   # is about
+    rdfs:domain wf:ModelVariable ;
+    rdfs:range wf:StatedQuantity ;
+    rdfs:label "represents quantity"@en ;
+    obo:IAO_0000115 "Represents quantity relates a model variable to the stated quantity it stands for, whether a quality of the plant or a target set for one — a one-to-one correspondence between symbol and world."@en ;
+    rdfs:comment "Because that quantity is tied to a specific material entity (a quality inheres in it, a rate profiles a process it participates in), this is also what ties the variable to a particular tank: it is the join that lets an observation of that tank (bridges/observation.ttl) inform this variable. Required on a state model variable, which the model solves for; optional on a model parameter, which may have no physical counterpart at all — a pre-construction design has no tank to bear a volume."@en .
+
+wf:hasModelVariable
+    a owl:ObjectProperty ;
+    rdfs:subPropertyOf wf:hasPart ;                   # has part
+    rdfs:domain wf:MathematicalModel ;
+    rdfs:range wf:ModelVariable ;
+    rdfs:label "has model variable"@en ;
+    rdfs:comment "Relates a mathematical model to a variable appearing in it."@en .
+
+## wf:hasUnit is declared in core/units.ttl (reached from here via
+## core/process.ttl) because value nodes need it and units.ttl sits below this
+## module. On this module's side it belongs to the symbol declaration: the unit
+## is a property of the family's symbol, not of any one tank's occurrence of it.
+
+## ---------------------------------------------------------------------------
+## 9. Composition over the conservatives (CBIM)
+##
+## The semantic content that makes an interface conversion checkable. Each
+## symbol declares how much of each conserved quantity a unit of it carries —
+## the composition row of the Petersen matrix. Two families with different state
+## vectors can then be interfaced without silently losing nitrogen, because the
+## element balances either close or they do not. This is the ontological form of
+## the Continuity-Based Interfacing Method.
+## ---------------------------------------------------------------------------
+
+## ---------------------------------------------------------------------------
+## Substance quantities — what a model symbol is a quantity of
+##
+## A substance quantity is an information content entity that names a measurable
+## aspect of a water stream a model tracks. Two disjoint kinds: a conservative,
+## which must balance across a model interface, and a fraction, which is a named
+## part of one. Chemical oxygen demand is a conservative; biodegradable COD is a
+## fraction of organic COD, which is itself a fraction of COD.
+##
+## The split is not cosmetic. Five of the ten individuals that carried
+## wf:Conservative did not balance across reactions — biodegradation converts
+## biodegradable COD into biomass and CO2 — so they were fractions misnamed as
+## conservatives. The retyping makes "conservative" mean what it says.
+## ---------------------------------------------------------------------------
+
+wf:SubstanceQuantity
+    a owl:Class ;
+    rdfs:subClassOf obo:IAO_0000030 ;                      # information content entity
+    rdfs:label "Substance quantity"@en ;
+    obo:IAO_0000115 "A substance quantity is an information content entity that names a measurable aspect of a water stream a model tracks, either a conservative that balances across a boundary or a fraction that is a named part of one."@en .
+
+wf:Conservative
+    a owl:Class ;
+    rdfs:subClassOf wf:SubstanceQuantity ;
+    rdfs:label "Conservative"@en ;
+    obo:IAO_0000115 "A conservative is a substance quantity that must balance across a model interface — chemical oxygen demand, total nitrogen, total phosphorus, ionic charge, total suspended solids. Left open rather than enumerated so that domains can add their own (metals, a specific micropollutant)."@en .
+
+## Not every conservative closes across every kind of boundary. One that closes
+## across a chemical or biological conversion as well as across a mixing or an
+## interface is a reaction conservative; one that closes only across the latter
+## is not. Total suspended solids is the case that forces the split: growth
+## makes biomass at 0.75 g TSS per g COD out of a soluble substrate carrying
+## none, so a continuity check that expects TSS to close over a reaction column
+## reports correct ASM1 as broken.
+
+wf:ReactionConservative
+    a owl:Class ;
+    rdfs:subClassOf wf:Conservative ;
+    rdfs:label "Reaction conservative"@en ;
+    obo:IAO_0000115 "A reaction conservative is a conservative that must balance across a chemical or biological conversion as well as across a model interface."@en .
+
+## A fraction is a substance quantity that is a named part of another, defined
+## by a disposition its bearer realizes — biodegradability, solubility — rather
+## than by what balances. A fraction does not close across a reaction, because
+## the very process that defines it converts it into something else.
+
+wf:Fraction
+    a owl:Class ;
+    rdfs:subClassOf wf:SubstanceQuantity ;
+    rdfs:subClassOf [ a owl:Restriction ;
+        owl:onProperty wf:fractionOf ; owl:cardinality "1"^^xsd:nonNegativeInteger ] ;
+    owl:disjointWith wf:Conservative ;
+    rdfs:label "Fraction"@en ;
+    obo:IAO_0000115 "A fraction is a substance quantity that is a named part of a conservative or of another fraction, defined by a disposition such as biodegradability or solubility rather than by what balances across a boundary."@en .
+
+wf:COD              a wf:ReactionConservative ; rdfs:label "COD"@en ;
+    rdfs:comment "Chemical oxygen demand — the electron-equivalent currency the ASM/ADM families balance in."@en .
+wf:TotalNitrogen    a wf:ReactionConservative ; rdfs:label "Total nitrogen"@en .
+wf:TotalPhosphorus  a wf:ReactionConservative ; rdfs:label "Total phosphorus"@en .
+wf:Charge           a wf:ReactionConservative ; rdfs:label "Ionic charge"@en .
+## Elemental conservatives. A model that states what each component is made of
+## element by element (RWQM1, after Reichert et al. 2001, Eq. 2) closes every
+## row over carbon, hydrogen and oxygen as well as over nitrogen, phosphorus and
+## charge; COD then follows from the rest. Phosphorus and nitrogen are the two
+## above. Calcium is here because RWQM1's calcite equilibrium moves it.
+wf:Carbon           a wf:ReactionConservative ; rdfs:label "Carbon"@en .
+wf:Hydrogen         a wf:ReactionConservative ; rdfs:label "Hydrogen"@en .
+wf:Oxygen           a wf:ReactionConservative ; rdfs:label "Oxygen"@en .
+wf:Calcium          a wf:ReactionConservative ; rdfs:label "Calcium"@en .
+wf:TSS              a wf:Conservative ; rdfs:label "Total suspended solids"@en ;
+    rdfs:comment "A conservative and not a reaction one: solids are made and destroyed by conversion, and only conserved across mixing, splitting and interface conversion."@en .
+
+## Five fractions — named parts of a conservative defined by a disposition.
+## Each is a row of the composition matrix a laboratory reports or a permit
+## bounds; none closes across a reaction, because the process that defines the
+## fraction converts it. Organic COD is what a COD test returns; biodegradable
+## COD is the part of it available to biomass; Kjeldahl nitrogen is organic and
+## ammoniacal nitrogen; BOD5 is what a five-day test reads of the biodegradable
+## part; pollution unit is the scale an effluent quality index weighs onto.
+
+wf:OrganicCOD       a wf:Fraction ; rdfs:label "Organic COD"@en ;
+    rdfs:comment "The chemical oxygen demand of a water's organic matter — what a COD test returns. Distinct from wf:COD, which is the signed electron-equivalent balance and counts dissolved oxygen and nitrate as negative demand."@en .
+wf:KjeldahlNitrogen a wf:Fraction ; rdfs:label "Kjeldahl nitrogen"@en ;
+    rdfs:comment "Organic and ammoniacal nitrogen: total nitrogen less its oxidised forms."@en .
+wf:BOD5             a wf:Fraction ; rdfs:label "Five-day biochemical oxygen demand"@en ;
+    rdfs:comment "The oxygen a water's biodegradable organics take up over five days, a fraction of its COD read on a scale of its own."@en .
+wf:BiodegradableCOD a wf:Fraction ; rdfs:label "Biodegradable COD"@en ;
+    rdfs:comment "The part of a water's organic COD that is available to biomass. What a five-day test reads a fixed fraction of."@en .
+wf:PollutionUnit    a wf:Fraction ; rdfs:label "Pollution unit"@en ;
+    rdfs:comment "The common scale an effluent quality index weighs solids, organics and nitrogen onto. A pollution unit is defined by the weights the index publishes and by nothing else."@en .
+
+## The scale a substance quantity's amounts are stated on
+##
+## Two of the fractions above are read on the scale of the whole they come
+## from: a gram of organic COD or of biodegradable COD is a gram of COD, and a
+## gram of Kjeldahl nitrogen is a gram of nitrogen, so each shares its parent's
+## unit rather than taking one of its own. BOD5 is the case that shows the
+## relation is not simply "is a fraction of": it is a fraction of the organics
+## and a gram of it is not a gram of COD, so it states its own scale and carries
+## a ratio to convert.
+##
+## Every substance quantity names a scale, its own where it owns one, so that a
+## check over the relation reads a missing assertion as an error rather than as
+## a conservative that happens to own its scale.
+
+wf:statedOnScaleOf
+    a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:domain wf:SubstanceQuantity ;
+    rdfs:range wf:SubstanceQuantity ;
+    rdfs:label "stated on scale of"@en ;
+    obo:IAO_0000115 "Stated on scale of relates a substance quantity to the substance quantity whose measurement scale its amounts are stated on."@en .
+
+wf:COD              wf:statedOnScaleOf wf:COD .
+wf:TotalNitrogen    wf:statedOnScaleOf wf:TotalNitrogen .
+wf:TotalPhosphorus  wf:statedOnScaleOf wf:TotalPhosphorus .
+wf:Charge           wf:statedOnScaleOf wf:Charge .
+wf:TSS              wf:statedOnScaleOf wf:TSS .
+wf:Carbon           wf:statedOnScaleOf wf:Carbon .
+wf:Hydrogen         wf:statedOnScaleOf wf:Hydrogen .
+wf:Oxygen           wf:statedOnScaleOf wf:Oxygen .
+wf:Calcium          wf:statedOnScaleOf wf:Calcium .
+wf:BOD5             wf:statedOnScaleOf wf:BOD5 .
+wf:PollutionUnit    wf:statedOnScaleOf wf:PollutionUnit .
+wf:OrganicCOD       wf:statedOnScaleOf wf:COD .
+wf:BiodegradableCOD wf:statedOnScaleOf wf:COD .
+wf:KjeldahlNitrogen wf:statedOnScaleOf wf:TotalNitrogen .
+
+## Which substance quantity a component of a flowsheet holds. A model either
+## resolves a substance more finely than the substance quantity does or it does
+## not: where it does, the component is a symbol and holds what that symbol is a
+## magnitude of; where it does not, the component is the substance quantity and
+## holds itself. Totalling is a kind of quantifying and quantifying is a kind of
+## standing for, so the two narrower relations reach this one and every
+## substance quantity states the identity outright rather than leaving it to be
+## assumed of anything that carries no narrower statement.
+
+wf:standsForSubstance
+    a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:domain [ a owl:Class ; owl:unionOf ( wf:SymbolDeclaration wf:SubstanceQuantity ) ] ;
+    rdfs:range wf:SubstanceQuantity ;
+    rdfs:label "stands for substance"@en ;
+    obo:IAO_0000115 "Stands for substance relates a component of a flowsheet model — a symbol declaration or a substance quantity — to the substance quantity it holds."@en .
+
+wf:COD              wf:standsForSubstance wf:COD .
+wf:TotalNitrogen    wf:standsForSubstance wf:TotalNitrogen .
+wf:TotalPhosphorus  wf:standsForSubstance wf:TotalPhosphorus .
+wf:Charge           wf:standsForSubstance wf:Charge .
+wf:TSS              wf:standsForSubstance wf:TSS .
+wf:Carbon           wf:standsForSubstance wf:Carbon .
+wf:Hydrogen         wf:standsForSubstance wf:Hydrogen .
+wf:Oxygen           wf:standsForSubstance wf:Oxygen .
+wf:Calcium          wf:standsForSubstance wf:Calcium .
+wf:BOD5             wf:standsForSubstance wf:BOD5 .
+wf:PollutionUnit    wf:standsForSubstance wf:PollutionUnit .
+wf:OrganicCOD       wf:standsForSubstance wf:OrganicCOD .
+wf:BiodegradableCOD wf:standsForSubstance wf:BiodegradableCOD .
+wf:KjeldahlNitrogen wf:standsForSubstance wf:KjeldahlNitrogen .
+
+## Which fraction is a fraction of which whole. A fraction points at its lump,
+## which may be a conservative (OrganicCOD fractionOf COD) or another fraction
+## (BiodegradableCOD fractionOf OrganicCOD). Distinct from wf:statedOnScaleOf:
+## a fraction is always stated on its lump's scale, but not everything stated on
+## a scale is a fraction of what owns it — BOD5 is stated on its own scale, and
+## a conservative is stated on its own scale reflexively without being a
+## fraction of itself.
+
+wf:fractionOf
+    a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:domain wf:Fraction ;
+    rdfs:range wf:SubstanceQuantity ;
+    rdfs:label "fraction of"@en ;
+    obo:IAO_0000115 "Fraction of relates a fraction to the substance quantity it is a named part of."@en .
+
+wf:OrganicCOD       wf:fractionOf wf:COD .
+wf:KjeldahlNitrogen wf:fractionOf wf:TotalNitrogen .
+wf:BiodegradableCOD wf:fractionOf wf:OrganicCOD .
+wf:BOD5             wf:fractionOf wf:BiodegradableCOD .
+wf:PollutionUnit    wf:fractionOf wf:COD .
+
+## Which side of a split a substance quantity or a symbol sits on. An annotation
+## property, like wf:quantifies, because the axis values are classes — BFO
+## dispositions and functions under obo:BFO_0000016 and obo:BFO_0000034 — and an
+## object property ranging over classes would require punning the design has
+## refused. The values are declared in domain/qualities.ttl.
+
+wf:splitBy
+    a owl:AnnotationProperty ;
+    rdfs:label "split by"@en ;
+    obo:IAO_0000115 "Split by relates a substance quantity or a symbol declaration to the disposition or function class whose realization characterises the part of the whole it stands for."@en .
+
+wf:CompositionCoefficient
+    a owl:Class ;
+    rdfs:subClassOf qudt:QuantityValue ;
+    rdfs:subClassOf [ a owl:Restriction ;
+        owl:onProperty wf:forConservative ; owl:cardinality "1"^^xsd:nonNegativeInteger ] ;
+    rdfs:label "Composition coefficient"@en ;
+    obo:IAO_0000115 "A composition coefficient is a quantity value that states how much of one substance quantity a unit amount of one symbol carries."@en ;
+    rdfs:comment "One entry of the composition matrix: X_BH carries 1 g COD and 0.086 g N per g COD, so it gets one of these per substance quantity it touches. Its number sits on the node itself (wf:numericValue, wf:hasUnit) rather than behind a separate value node, since a composition coefficient has no occasion to be local to."@en .
+
+wf:hasCompositionCoefficient
+    a owl:ObjectProperty ;
+    rdfs:domain wf:SymbolDeclaration ;
+    rdfs:range wf:CompositionCoefficient ;
+    rdfs:label "has composition coefficient"@en ;
+    rdfs:comment "Relates a symbol declaration to its composition over one substance quantity. The full set of these on a symbol is its column of the composition matrix, and it is what makes an interface conversion verifiable rather than merely declared."@en .
+
+wf:forConservative
+    a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:domain qudt:QuantityValue ;
+    rdfs:range wf:SubstanceQuantity ;
+    rdfs:label "for conservative"@en ;
+    rdfs:comment "Relates a quantity value to the substance quantity it quantifies — the row of the composition matrix a composition coefficient sits in, and the quantity a stated removal is a removal of."@en .
+
+## A component's mobility under a body force. Its sibling above says what a unit
+## amount of a symbol is made of; this says how it travels when a field acts on
+## the suspension carrying it.
+
+wf:SettleabilityCoefficient
+    a owl:Class ;
+    rdfs:subClassOf qudt:QuantityValue ;
+    rdfs:label "Settleability coefficient"@en ;
+    obo:IAO_0000115 "A settleability coefficient is a quantity value that states what multiple of a field-driven separation's characteristic velocity the component a symbol stands for travels at."@en ;
+    rdfs:comment "Dimensionless, and a multiplier on a velocity rather than a fraction of mass — which is what tells it apart from a composition coefficient of the same shape. Zero for anything dissolved. A negative value states that the component travels against the field, the case a flotation model is written for; nothing in this ontology yet supplies a velocity law that a negative one would be meaningful under."@en .
+
+wf:hasSettleabilityCoefficient
+    a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:domain wf:SymbolDeclaration ;
+    rdfs:range wf:SettleabilityCoefficient ;
+    rdfs:label "has settleability coefficient"@en ;
+    obo:IAO_0000115 "Has settleability coefficient relates a symbol declaration to the mobility, under a body force, of the component it stands for."@en .
+
+## The same shape again, one interface over. A vessel has one transfer
+## coefficient; what crosses its gas-liquid boundary at that coefficient is a
+## property of the component.
+
+wf:TransferabilityCoefficient
+    a owl:Class ;
+    rdfs:subClassOf qudt:QuantityValue ;
+    rdfs:label "Transferability coefficient"@en ;
+    obo:IAO_0000115 "A transferability coefficient is a quantity value that states what multiple of a vessel's gas-liquid transfer coefficient the component a symbol stands for crosses the interface at."@en ;
+    rdfs:comment "Dimensionless, and quoted against whichever gas the vessel's transfer coefficient is measured for — one for that gas, zero for a solute that does not leave the liquid. Zero is what lets a transfer term written over a generic component vanish by arithmetic in the thirteen places it does not apply."@en .
+
+wf:hasTransferabilityCoefficient
+    a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:domain wf:SymbolDeclaration ;
+    rdfs:range wf:TransferabilityCoefficient ;
+    rdfs:label "has transferability coefficient"@en ;
+    obo:IAO_0000115 "Has transferability coefficient relates a symbol declaration to the rate, relative to a vessel's transfer coefficient, at which the component it stands for crosses a gas-liquid interface."@en .
+
+## Which of these a family's generic multiplier is filled from. A family
+## declares one symbol standing for every component's mobility; a component
+## carries one number saying what its own is. Without this the two are two
+## unrelated facts, and the number never reaches the equation that needs it.
+
+wf:filledByCoefficient
+    a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:domain wf:ParameterSymbol ;
+    rdfs:label "filled by coefficient"@en ;
+    obo:IAO_0000115 "Filled by coefficient relates a parameter symbol standing for a per-component multiplier to the kind of coefficient a component carries to supply it."@en .
+
+## The other use a coefficient is put to: not filling a multiplier but deciding
+## which components a symbol is instantiated for at all. A model may resolve
+## fewer components than the plant carries — a settler transporting its solids
+## in total holds no dissolved concentration for anything that settles — and the
+## number that decides is the one the component already carries.
+
+wf:lumpedByCoefficient
+    a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:domain wf:StateSymbol ;
+    rdfs:label "lumped by coefficient"@en ;
+    obo:IAO_0000115 "Lumped by coefficient relates a state symbol generic in the transported component to the kind of coefficient whose non-zero value marks the components the symbol carries no state for and stands at zero for."@en ;
+    rdfs:comment "The components it excludes are carried by another of the family's states, in aggregate."@en .
+
+## ---------------------------------------------------------------------------
+## 10. Ports and the interface between unit models
+##
+## OntoCAPE's Coupling only expresses equality between index-matched variables
+## of two ports — adequate for connecting two copies of the same model, useless
+## across ASM1 → ADM1 or ASM1 → Takács, where the state vectors differ in length
+## and in meaning. Here the conversion is a first-class entity made of explicit
+## variable-to-variable mappings, so it can be inspected, reused and checked for
+## continuity.
+##
+## There is deliberately no PortIndex. OntoCAPE ordered port variables with an
+## Index subclass and matched them by position; position is exactly what breaks
+## between heterogeneous models. A sparse set of (source, target, coefficient)
+## triples IS the conversion matrix, and vector order stays the simulator's
+## business. Add a slot index only if a competency question demands one.
+##
+## A port's variables are what one unit model exposes to the next, and matching
+## them across a stream is by quantity kind and substance, never by symbol name.
+## That is what a unit model may be replaced without disturbing: a replacement
+## exposing the same quantities composes with the same flowsheet, and one that
+## reads a quantity nothing supplies leaves a variable unfed.
+## ---------------------------------------------------------------------------
+
+wf:ModelPort
+    a owl:Class ;
+    rdfs:subClassOf obo:IAO_0000030 ;                      # information content entity
+    rdfs:label "Model port"@en ;
+    rdfs:comment "The bundle of model variables a mathematical model exposes at one of its boundaries — its public interface, as against the variables internal to it."@en .
+
+wf:ModelInletPort
+    a owl:Class ;
+    rdfs:subClassOf wf:ModelPort ;
+    owl:disjointWith wf:ModelOutletPort ;
+    rdfs:label "Model inlet port"@en ;
+    rdfs:comment "A port whose variables the model reads — the input vector."@en .
+
+wf:ModelOutletPort
+    a owl:Class ;
+    rdfs:subClassOf wf:ModelPort ;
+    rdfs:label "Model outlet port"@en ;
+    rdfs:comment "A port whose variables the model writes — the output vector."@en .
+
+wf:hasModelPort
+    a owl:ObjectProperty ;
+    rdfs:subPropertyOf wf:hasPart ;                   # has part
+    rdfs:domain wf:MathematicalModel ;
+    rdfs:range wf:ModelPort ;
+    rdfs:label "has model port"@en ;
+    rdfs:comment "Relates a mathematical model to a boundary it exposes for coupling."@en .
+
+wf:portModeledBy
+    a owl:ObjectProperty ;
+    rdfs:subPropertyOf wf:isModeledBy ;
+    rdfs:range wf:ModelPort ;
+    rdfs:label "port modeled by"@en ;
+    rdfs:comment "Relates a physical port of a process unit (domain/treatment.ttl) to the model port that stands for it. Domain is deliberately left open, so this module does not have to import the world-side of the ontology."@en .
+
+wf:portVariable
+    a owl:ObjectProperty ;
+    rdfs:subPropertyOf wf:hasPart ;                   # has part
+    rdfs:domain wf:ModelPort ;
+    rdfs:range wf:ModelVariable ;
+    rdfs:label "port variable"@en ;
+    rdfs:comment "Relates a port to one of the model variables it exposes. Parthood, so a port's variables are also variables of the model the port belongs to."@en .
+
+wf:drawsFromCellRegion
+    a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:domain wf:ModelOutletPort ;
+    rdfs:range wf:CellRegion ;
+    rdfs:label "draws from cell region"@en ;
+    obo:IAO_0000115 "Draws from cell region relates a model outlet port to the part of its model's cell partition whose values it exposes."@en ;
+    rdfs:comment "A model resolving control volumes holds one value of each state per volume, and an outlet takes its stream from one of them. A lumped model carries nothing here, having one volume to draw from. Inlet ports carry nothing either: wf:feedCellOrdinal already fixes where the inflow lands."@en .
+
+wf:ModelInterface
+    a owl:Class ;
+    rdfs:subClassOf obo:IAO_0000030 ;                      # information content entity
+    rdfs:subClassOf [ a owl:Restriction ;
+        owl:onProperty wf:interfaceFrom ; owl:cardinality "1"^^xsd:nonNegativeInteger ] ;
+    rdfs:subClassOf [ a owl:Restriction ;
+        owl:onProperty wf:interfaceTo ; owl:cardinality "1"^^xsd:nonNegativeInteger ] ;
+    rdfs:label "Model interface"@en ;
+    rdfs:comment "The conversion that carries one model's output vector into the next model's input vector. Needed only where two models do not line up on quantity kind and substance alone; BSM1's plant declares none."@en .
+
+wf:interfaceFrom
+    a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:domain wf:ModelInterface ;
+    rdfs:range wf:ModelOutletPort ;
+    rdfs:label "interface from"@en ;
+    rdfs:comment "Relates an interface to the upstream outlet port supplying it."@en .
+
+wf:interfaceTo
+    a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:domain wf:ModelInterface ;
+    rdfs:range wf:ModelInletPort ;
+    rdfs:label "interface to"@en ;
+    rdfs:comment "Relates an interface to the downstream inlet port it feeds."@en .
+
+wf:hasVariableMapping
+    a owl:ObjectProperty ;
+    rdfs:domain wf:ModelInterface ;
+    rdfs:range wf:VariableMapping ;
+    rdfs:label "has variable mapping"@en ;
+    rdfs:comment "Relates an interface to one term of its conversion. The whole set of them is the conversion matrix, held sparsely."@en .
+
+wf:VariableMapping
+    a owl:Class ;
+    rdfs:subClassOf obo:IAO_0000030 ;                      # information content entity
+    rdfs:subClassOf [ a owl:Restriction ;
+        owl:onProperty wf:mapsFrom ; owl:cardinality "1"^^xsd:nonNegativeInteger ] ;
+    rdfs:subClassOf [ a owl:Restriction ;
+        owl:onProperty wf:mapsTo ; owl:cardinality "1"^^xsd:nonNegativeInteger ] ;
+    rdfs:label "Variable mapping"@en ;
+    rdfs:comment "One term of an interface conversion: this much of that upstream variable contributes to this downstream variable. Several mappings sharing a target sum into it, which is how a set of upstream COD fractions can get re-split downstream."@en .
+
+wf:mapsFrom
+    a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:domain wf:VariableMapping ;
+    rdfs:range wf:ModelVariable ;
+    rdfs:label "maps from"@en ;
+    rdfs:comment "Relates a mapping to the upstream model variable it draws from."@en .
+
+wf:mapsTo
+    a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:domain wf:VariableMapping ;
+    rdfs:range wf:ModelVariable ;
+    rdfs:label "maps to"@en ;
+    rdfs:comment "Relates a mapping to the downstream model variable it contributes to."@en .
+
+## A variable generic in the transported component stands for many numbers, so
+## a term between two of them says which. Absent, a term holds component for
+## component — the identity a pair of ASM1 ports needs. Present, it reads one
+## component and feeds another, which is what a fractionation is made of:
+## organic COD into S_S, total nitrogen into S_NH. Both or neither.
+
+wf:mapsFromComponent
+    a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:domain wf:VariableMapping ;
+    rdfs:range [ a owl:Class ; owl:unionOf ( wf:SymbolDeclaration wf:SubstanceQuantity ) ] ;
+    rdfs:label "maps from component"@en ;
+    obo:IAO_0000115 "Maps from component relates a variable mapping to the component of its upstream variable that it reads."@en .
+
+wf:mapsToComponent
+    a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:domain wf:VariableMapping ;
+    rdfs:range [ a owl:Class ; owl:unionOf ( wf:SymbolDeclaration wf:SubstanceQuantity ) ] ;
+    rdfs:label "maps to component"@en ;
+    obo:IAO_0000115 "Maps to component relates a variable mapping to the component of its downstream variable that it feeds."@en .
+
+## A conservative the downstream representation cannot carry leaves the
+## flowsheet at the interface. Said here, the loss is one continuity counts;
+## unsaid, it is an error. Phosphorus into ASM1 is the case.
+
+wf:declaresDrop
+    a owl:ObjectProperty ;
+    rdfs:domain wf:ModelInterface ;
+    rdfs:range wf:Conservative ;
+    rdfs:label "declares drop"@en ;
+    obo:IAO_0000115 "Declares drop relates a model interface to a conservative its upstream side carries and its downstream side cannot, which the interface lets leave the flowsheet."@en .
+
+## A mapping's coefficient is stated with wf:definedBy (core/expression.ttl),
+## the same hook a composition coefficient and a stoichiometric coefficient use:
+## the matrix entry can then be a parameter of the family rather than a frozen
+## number, and it needs no unit of its own — the unit follows from the source
+## and target symbols' declared units, so a stated one could only agree or
+## contradict. Together with the two symbols' composition coefficients this is
+## what a continuity check evaluates: summed over an interface, each
+## conservative must come out the same on both sides.
+
+## ---------------------------------------------------------------------------
+## Still to map from OntoCAPE laws.ttl (31 classes). Each needs a water-domain
+## use case before it earns a place; listed so the remaining surface is visible
+## in the file rather than in someone's memory.
+##
+##   BalanceLaw branch      AccumulationLaw, EnergyBalanceLaw, MomentumBalanceLaw,
+##                          PopulationBalanceLaw, SourceLaw
+##   TransportLaw branch    ConvectiveMaterialFlowLaw, GeneralizedFluxLaw,
+##                          IntraphaseMassDiffusionLaw, SurfaceMassDiffusionLaw,
+##                          IntraphaseHeatConductionLaw, HeatRadiationLaw,
+##                          IntraphaseViscousMomentumTransportLaw
+##   ExchangeLaw branch     InterfaceMassDiffusionLaw, InterfaceHeatConductionLaw,
+##                          InterfaceViscousMomentumTransportLaw
+##   Kinetics branch        ChemicalKineticsLaw, AdsorptionKineticsLaw, GrowthLaw,
+##                          ParticleKineticsLaw, NucleationLaw, BreakageLaw,
+##                          AgglomerationLaw
+##   Equilibrium branch     ChemicalReactionEquilibriumConstraint,
+##                          PhaseEquilibriumConstraint, ThermalEquilibriumConstraint,
+##                          MechanicalEquilibriumConstraint,
+##                          AdsorptionEquilibriumConstraint
+##   Constitutive branch    ConstitutiveLaw, PhenomenologicalCoefficientLaw,
+##                          ThermodynamicStateFunctionLaw
+##
+## Also unmapped, from OntoCAPE equation_system.ttl: the solver-facing metadata
+## (differentialIndex, Linearity, NumericalStiffness, ModelRepresentationForm,
+## the DAE/ODE/PDE system taxonomy). Worth adding when WaterFRAME needs to say
+## something about how a model is *solved*; nothing here needs it yet.
+## ---------------------------------------------------------------------------

@@ -1,0 +1,10 @@
+# cq: "Does any index's integrand read a number that is itself an index's value?"
+# expect: ask false
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# A number about an interval inside an algebra about instants is a category
+# error. Operands are symbols, literals and nested expressions; an index value
+# is none of the three.
+ASK {
+  ?index wf:hasIntegrand/wf:operand* ?operand .
+  ?operand wf:forIndex ?other .
+}

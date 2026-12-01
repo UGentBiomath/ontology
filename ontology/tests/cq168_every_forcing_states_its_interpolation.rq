@@ -1,0 +1,11 @@
+# cq: "Is there a forcing that does not say what it is worth between samples?"
+# expect: ask false
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# A solver asks a forcing for a value at instants its file has no sample at. An
+# integral over the signal — which is what an effluent quality index is —
+# differs by more than rounding depending on whether the series is held or
+# interpolated, so a forcing that leaves it unsaid leaves the result unsaid.
+ASK {
+  ?forcing a wf:Forcing .
+  FILTER NOT EXISTS { ?forcing wf:hasInterpolationRule ?rule }
+}

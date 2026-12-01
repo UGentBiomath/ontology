@@ -1,0 +1,22 @@
+# cq: "Which model variable does each of a plant's controllers manipulate?"
+# expect: rows == 5
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# The wall w1 hit: nothing related a parameter to a controller, so the open-loop
+# and closed-loop plants were the same graph. This is the edge that separates
+# them, and it needs no port on either side of it.
+#
+# Five and not three, because BSM1's two loops are each modelled twice: the
+# oxygen controller sets the transfer coefficient in one flowsheet and asks the
+# blower for it in the other, and what a controller manipulates is a fact about
+# the model of the loop rather than about the controller.
+#
+# Scoped to one plant's controllers, so the count stays that plant's rather than
+# the number every loaded plant contributes between them.
+SELECT ?controller ?model ?target WHERE {
+  VALUES ?controller { wf:bsm1_oxygenController wf:bsm1_nitrateController
+                       wf:demo_aerationSwitch }
+  ?controller a wf:Controller .
+  ?model wf:modelOf ?controller ;
+         wf:hasModelVariable ?output .
+  ?output wf:writesVariable ?target .
+}

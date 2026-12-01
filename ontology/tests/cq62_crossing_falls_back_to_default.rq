@@ -1,0 +1,15 @@
+# cq: "A ppm reading has to be read as mg/L and nobody measured the density — what does the conversion use?"
+# expect: rows == 1
+PREFIX qudt: <http://qudt.org/schema/qudt/>
+PREFIX wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# The case cq60 leaves open. cq60 answers "a density is missing"; this answers
+# what the conversion uses when nobody measured one — a lab reports mercury in
+# ppm and nothing weighed the sample.
+#
+# The FILTER names the expected value node, so a different default fails the
+# gate rather than counting as a row.
+SELECT ?input WHERE {
+  wf:unSampleB_hg qudt:quantityValue ?value .
+  ?value wf:crossingInput ?input .
+  FILTER (?input = wf:WaterDensity_20C)
+}

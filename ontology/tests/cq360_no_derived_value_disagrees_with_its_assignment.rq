@@ -1,0 +1,15 @@
+# cq: "Does any value derived from a design point state a different number from the assignment it came from?"
+# expect: ask false
+PREFIX prov: <http://www.w3.org/ns/prov#>
+PREFIX wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# A value appears twice, on the point and in the configuration. The derivation
+# is what makes that one claim rather than two, and this is where the two
+# would be caught disagreeing.
+ASK {
+  ?value prov:wasDerivedFrom ?assignment ;
+         wf:numericValue ?x ; wf:hasUnit ?unit .
+  ?assignment a wf:DesignAssignment ;
+              wf:assignedValue ?assigned .
+  ?assigned wf:numericValue ?y ; wf:hasUnit ?assignedUnit .
+  FILTER (?x != ?y || ?unit != ?assignedUnit)
+}

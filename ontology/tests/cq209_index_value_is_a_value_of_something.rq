@@ -1,0 +1,11 @@
+# cq: "Is a number reported for a performance index a value of that index?"
+# expect: ask true
+PREFIX qudt: <http://qudt.org/schema/qudt/>
+PREFIX wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# wf:forIndex is a subproperty of wf:valueOf, so an index value answers the same
+# is-about question a measurement or an initial condition does. Without that,
+# nothing joins the number to the recipe it came out of.
+ASK {
+  ?value a qudt:QuantityValue ; wf:forIndex wf:EffluentQualityIndex ; wf:valueOf ?subject .
+  FILTER (?subject = wf:EffluentQualityIndex)
+}

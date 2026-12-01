@@ -1,0 +1,10 @@
+# cq: "Does every component of a flowsheet say which substance quantity it holds?"
+# expect: ask false
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# A symbol says so by quantifying one, a substance quantity by standing for
+# itself. Both are wf:standsForSubstance, so a published number keyed on a
+# substance meets either kind of component through one relation.
+ASK {
+  ?component a wf:SubstanceQuantity .
+  FILTER NOT EXISTS { ?component wf:standsForSubstance ?substance }
+}

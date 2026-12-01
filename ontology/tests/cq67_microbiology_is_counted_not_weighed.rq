@@ -1,0 +1,19 @@
+# cq: "Which water-quality parameters are counts per volume rather than mass concentrations?"
+# expect: rows >= 6
+PREFIX qkdv: <http://qudt.org/vocab/dimensionvector/>
+PREFIX qudt: <http://qudt.org/schema/qudt/>
+PREFIX wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# A plate count reports colonies per volume and weighs nothing, so a
+# microbiological parameter carries the number-density dimension (L-3) and not
+# the mass-concentration dimension (L-3 M1). Filing one under mass concentration
+# would let a limit in mg/L be compared against a reading in counts per litre,
+# and every unit check would pass: both are "per litre".
+#
+# The FILTER pins the answer to parameters whose substance is a taxon, so a
+# microbiological kind that drifted onto quantitykind:MassConcentration drops out
+# of the result rather than merely reading oddly.
+SELECT ?kind ?taxon WHERE {
+  ?kind wf:quantifies ?taxon ;
+        qudt:hasDimensionVector qkdv:A0E0L-3I0M0H0T0D0 .
+  FILTER (STRSTARTS(STR(?taxon), "http://purl.obolibrary.org/obo/NCBITaxon_"))
+}

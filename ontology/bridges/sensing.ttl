@@ -1,0 +1,223 @@
+@prefix dc:   <http://purl.org/dc/terms/> .
+@prefix obo:  <http://purl.obolibrary.org/obo/> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix qkdv: <http://qudt.org/vocab/dimensionvector/> .
+@prefix quantitykind: <http://qudt.org/vocab/quantitykind/> .
+@prefix qudt: <http://qudt.org/schema/qudt/> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix sosa: <http://www.w3.org/ns/sosa/> .
+@prefix wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology/bridges/sensing.ttl>
+    a owl:Ontology ;
+    owl:imports <https://ugentbiomath.github.io/WaterFRAME/ontology/bridges/observation.ttl> ;
+    owl:imports <https://ugentbiomath.github.io/WaterFRAME/ontology/core/system.ttl> ;
+    dc:title "waterFRAME: sensing (what instruments measure, and what they are)"@en ;
+    dc:creator "Jean-David Therrien" ;
+    rdfs:comment "The water-quality parameter list as quantity kinds, what a sensor is capable of observing, how it does the measuring, and the tag data that says whether its reading can be trusted. Kept separate from bridges/observation.ttl, which maps SOSA onto BFO: an observation event and an instrument catalogue are different jobs. Nothing here defines a device type — see the note on measurement principle below."@en .
+
+## Metadata vocabulary used in this file's own header. OWL 2 DL wants every
+## annotation property declared inside the closure that uses it, and a module
+## is its own closure when read standalone — so each declares its own.
+dc:title a owl:AnnotationProperty .
+dc:creator a owl:AnnotationProperty .
+
+## ---------------------------------------------------------------------------
+## 1. The parameter list — quantity kinds, not classes
+## ---------------------------------------------------------------------------
+##
+## What a sensor measures is a *kind* of quantity, shared by every reading of it
+## anywhere: one ammonium-nitrogen concentration kind, and a separate quality
+## particular per tank that is a magnitude of it.
+
+## QUDT kinds reused as-is. Declared here so the module has no undeclared
+## entities when read standalone; their dimension vectors and applicable units
+## come from the real vocabulary (ontology/imports/qudt-units-subset.ttl).
+quantitykind:Acidity a qudt:QuantityKind ;
+    rdfs:label "Acidity"@en ;
+    rdfs:comment "pH. It is dimensionless, and unit:PH is bound to it."@en .
+quantitykind:Turbidity a qudt:QuantityKind ;
+    rdfs:label "Turbidity"@en .
+quantitykind:ElectricConductivity a qudt:QuantityKind ;
+    rdfs:label "Electric conductivity"@en .
+quantitykind:CelsiusTemperature a qudt:QuantityKind ;
+    rdfs:label "Celsius temperature"@en .
+quantitykind:LiquidLevel a qudt:QuantityKind ;
+    rdfs:label "Liquid level"@en .
+quantitykind:Depth a qudt:QuantityKind ;
+    rdfs:label "Depth"@en ;
+    rdfs:comment "The vertical measure of length from the surface of a liquid"@en .
+quantitykind:MassConcentration a qudt:QuantityKind ;
+    rdfs:label "Mass concentration"@en .
+quantitykind:LinearVelocity a qudt:QuantityKind ;
+    rdfs:label "Linear velocity"@en .
+
+## Species concentrations. QUDT mints substance-specific kinds of its own
+## (quantitykind:MassConcentrationOfWater), so this follows an established
+## upstream pattern rather than inventing one.
+##
+## All five are "as N" / "as O2" / "as COD" bases, stated in the labels, because
+## the unit cannot say it: mg/L of ammonium-as-N and mg/L of ammonium-as-NH4
+## differ by a factor of 1.29, so the kind, not the unit, carries what the
+## number means.
+
+wf:AmmoniumNitrogenConcentration a qudt:QuantityKind, sosa:ObservableProperty ;
+    wf:broaderKind quantitykind:MassConcentration ;
+    qudt:hasDimensionVector qkdv:A0E0L-3I0M1H0T0D0 ;
+    rdfs:label "Ammonium nitrogen concentration (as N)"@en ;
+    rdfs:comment "NH₄⁺-N plus NH₃-N, expressed as nitrogen."@en .
+
+wf:NitrateNitrogenConcentration a qudt:QuantityKind, sosa:ObservableProperty ;
+    wf:broaderKind quantitykind:MassConcentration ;
+    qudt:hasDimensionVector qkdv:A0E0L-3I0M1H0T0D0 ;
+    rdfs:label "Nitrate nitrogen concentration (as N)"@en ;
+    rdfs:comment "NO₃⁻-N, expressed as nitrogen. ASM1's S_NO lumps nitrate and nitrite; a UV-absorbance probe reports nitrate alone. Same kind here — the difference is an interpretation of the reading, not a different quantity."@en .
+
+wf:DissolvedOxygenConcentration a qudt:QuantityKind, sosa:ObservableProperty ;
+    wf:broaderKind quantitykind:MassConcentration ;
+    qudt:hasDimensionVector qkdv:A0E0L-3I0M1H0T0D0 ;
+    rdfs:label "Dissolved oxygen concentration (as O₂)"@en ;
+    rdfs:comment "Dissolved O₂ in the liquid phase."@en .
+
+wf:ChemicalOxygenDemandConcentration a qudt:QuantityKind, sosa:ObservableProperty ;
+    wf:broaderKind quantitykind:MassConcentration ;
+    qudt:hasDimensionVector qkdv:A0E0L-3I0M1H0T0D0 ;
+    rdfs:label "Chemical oxygen demand concentration (as COD)"@en ;
+    rdfs:comment "Total COD, as an oxygen equivalent."@en .
+
+wf:TotalSuspendedSolidsConcentration a qudt:QuantityKind, sosa:ObservableProperty ;
+    wf:broaderKind quantitykind:MassConcentration ;
+    qudt:hasDimensionVector qkdv:A0E0L-3I0M1H0T0D0 ;
+    rdfs:label "Total suspended solids concentration"@en ;
+    rdfs:comment "Total suspended solids concentration."@en .
+
+wf:RainfallIntensity a qudt:QuantityKind, sosa:ObservableProperty ;
+    wf:broaderKind quantitykind:LinearVelocity ;
+    qudt:hasDimensionVector qkdv:A0E0L1I0M0H0T-1D0 ;
+    rdfs:label "Rainfall intensity"@en ;
+    rdfs:comment "Depth of rainfall per unit time."@en .
+
+## The reused QUDT kinds are observable too, but a sensor observing pH observes
+## a QUDT individual, so the sosa:ObservableProperty typing has to be asserted
+## on QUDT's IRIs rather than declared alongside a minted term. That is a
+## statement about WaterFRAME's view of those kinds, not a claim about QUDT.
+quantitykind:Acidity                 a sosa:ObservableProperty .
+quantitykind:Turbidity               a sosa:ObservableProperty .
+quantitykind:ElectricConductivity    a sosa:ObservableProperty .
+quantitykind:CelsiusTemperature      a sosa:ObservableProperty .
+quantitykind:LiquidLevel             a sosa:ObservableProperty .
+
+## ---------------------------------------------------------------------------
+## 2. Capability — what an instrument can measure
+## ---------------------------------------------------------------------------
+##
+## One triple per instrument per parameter, and no device-type classes. What a
+## sensor measures is already fully said by sosa:observes; a wf:AmmoniumProbe
+## class would be that triple restated as a name, and the cross-product of
+## parameter × measurement principle is a taxonomy nobody can keep current.
+## Defined classes can be added later if an ingestion surface needs the names.
+
+sosa:observes a owl:ObjectProperty ;
+    rdfs:domain sosa:Sensor ;
+    rdfs:range sosa:ObservableProperty ;
+    rdfs:label "observes"@en ;
+    rdfs:isDefinedBy sosa: ;
+    rdfs:comment "Relates a sensor to a quantity kind it is capable of observing."@en .
+
+## ---------------------------------------------------------------------------
+## 3. Measurement principle
+## ---------------------------------------------------------------------------
+
+wf:Sensor a owl:Class ;
+    owl:equivalentClass sosa:Sensor ;
+    rdfs:label "Sensor"@en ;
+    rdfs:comment "WaterFRAME's name for sosa:Sensor."@en .
+
+wf:ElectrochemicalSensor a owl:Class ;
+    rdfs:subClassOf sosa:Sensor ;
+    rdfs:label "Electrochemical sensor"@en ;
+    rdfs:comment "Measures via a potential or current at an electrode — ion-selective ammonium and nitrate probes, Clark-cell dissolved oxygen, pH, conductivity. Fails by drift and by membrane fouling, so its reading is only as good as its calibration date."@en .
+
+wf:OpticalSensor a owl:Class ;
+    rdfs:subClassOf sosa:Sensor ;
+    rdfs:label "Optical sensor"@en ;
+    rdfs:comment "Measures via absorbance, scattering or fluorescence — turbidity, UV-absorbance nitrate, luminescent dissolved oxygen. Needs no reagent and drifts little, but fouls fast in mixed liquor, and a fouled optical probe reads plausibly rather than failing."@en .
+
+wf:ColorimetricSensor a owl:Class ;
+    rdfs:subClassOf sosa:Sensor ;
+    rdfs:label "Colorimetric sensor"@en ;
+    rdfs:comment "Measures by reacting a sample with a reagent and reading the colour — wet-chemistry ammonium and phosphate analysers. Accurate and slow, with a discrete sampling interval rather than a continuous signal, and it stops entirely when the reagent runs out."@en .
+
+
+[] a owl:AllDisjointClasses ;
+   owl:members ( wf:ElectrochemicalSensor wf:OpticalSensor wf:ColorimetricSensor ) .
+
+## ---------------------------------------------------------------------------
+## 4. Tag data — whether the reading can be trusted
+## ---------------------------------------------------------------------------
+##
+xsd:date a rdfs:Datatype .
+
+wf:assetIdentifier a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:domain obo:BFO_0000040 ;                          # material entity
+    rdfs:range xsd:string ;
+    rdfs:label "asset identifier"@en ;
+    rdfs:comment "The tag an instrument carries in the maintenance or SCADA system — the string an operator actually uses to refer to it."@en .
+
+wf:installationDate a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:domain obo:BFO_0000040 ;                          # material entity
+    rdfs:range xsd:date ;
+    rdfs:label "installation date"@en ;
+    rdfs:comment "When the instrument was put in place."@en .
+
+wf:mountPointLabel a owl:DatatypeProperty ;
+    rdfs:domain sosa:Sensor ;
+    rdfs:range xsd:string ;
+    rdfs:label "mount point label"@en ;
+    rdfs:comment "Where the instrument is mounted, as the maintenance system spells it — \"AT-1 north wall, handrail bracket\"."@en .
+
+
+## ---------------------------------------------------------------------------
+## 5. What an instrument is, apart from what it measures
+## ---------------------------------------------------------------------------
+##
+## A probe is slow, it reads over a bounded interval and its reading scatters.
+## These are facts about the device, true of it in its crate, and a sensor model
+## reads them through wf:representsQuantity rather than restating their numbers.
+
+wf:MeasurementFunction
+    a owl:Class ;
+    rdfs:subClassOf wf:Function ;
+    rdfs:label "Measurement function"@en ;
+    obo:IAO_0000115 "A measurement function is a function borne by an instrument, whose realization is the reporting of a magnitude of one quantity kind."@en .
+
+wf:hasResponseTime a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:subPropertyOf obo:BFO_0000196 ;                   # bearer of
+    rdfs:range obo:BFO_0000019 ;                           # quality
+    rdfs:label "has response time"@en ;
+    obo:IAO_0000115 "Has response time relates an instrument to the quality that is the time its output takes to cover ninety percent of a step change at its input."@en ;
+    rdfs:comment "No domain: a sensor and an actuator are both slow in this sense, and they are declared in different modules."@en .
+
+wf:hasLowerRangeLimit a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:subPropertyOf obo:BFO_0000196 ;                   # bearer of
+    rdfs:domain sosa:Sensor ;
+    rdfs:range obo:BFO_0000019 ;                           # quality
+    rdfs:label "has lower range limit"@en ;
+    obo:IAO_0000115 "Has lower range limit relates a sensor to the quality that is the smallest magnitude it can report."@en .
+
+wf:hasUpperRangeLimit a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:subPropertyOf obo:BFO_0000196 ;                   # bearer of
+    rdfs:domain sosa:Sensor ;
+    rdfs:range obo:BFO_0000019 ;                           # quality
+    rdfs:label "has upper range limit"@en ;
+    obo:IAO_0000115 "Has upper range limit relates a sensor to the quality that is the largest magnitude it can report."@en ;
+    rdfs:comment "A reading outside the two limits is not reported as it stands: the instrument returns the limit. That is a property of the instrument, distinct from an actuator's saturation and from a permit's quality limit."@en .
+
+wf:hasMeasurementPrecision a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:subPropertyOf obo:BFO_0000196 ;                   # bearer of
+    rdfs:domain sosa:Sensor ;
+    rdfs:range obo:BFO_0000019 ;                           # quality
+    rdfs:label "has measurement precision"@en ;
+    obo:IAO_0000115 "Has measurement precision relates a sensor to the quality that is the standard deviation of its reading about the value it is reading."@en .

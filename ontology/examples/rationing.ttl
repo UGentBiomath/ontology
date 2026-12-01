@@ -1,0 +1,706 @@
+@prefix obo:  <http://purl.obolibrary.org/obo/> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix qudt: <http://qudt.org/schema/qudt/> .
+@prefix unit: <http://qudt.org/vocab/unit/> .
+@prefix quantitykind: <http://qudt.org/vocab/quantitykind/> .
+@prefix wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#> .
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology/examples/rationing.ttl>
+    a owl:Ontology ;
+    owl:imports <https://ugentbiomath.github.io/WaterFRAME/ontology/core/simulation.ttl> ;
+    owl:imports <https://ugentbiomath.github.io/WaterFRAME/ontology/domain/control.ttl> ;
+    owl:imports <https://ugentbiomath.github.io/WaterFRAME/ontology/domain/premise.ttl> ;
+    rdfs:comment "Two fixtures drawing at once on one tank of reclaimed water, each with the mains behind it."@en .
+
+## The two fixtures ask for more than the tank's outlet can pass, so what it
+## yields is divided between them in proportion to what each asked for, and each
+## junction covers the rest from its own mains connection.
+##
+## The day passes through the four cases the arithmetic has: the asks together
+## sit under the cap and both fixtures are served from the tank alone; they rise
+## above it and each branch gets its share; both fixtures stop and nothing is
+## asked of anything; and the tank, never refilled, reaches the volume below
+## which it cannot be drawn and the mains carries both fixtures alone.
+##
+## Nothing is dissolved in the water that a process changes: the reaction rate
+## is zero and no biokinetic family is loaded, so the transported component is
+## whatever the tank was filled with.
+
+## ---------------------------------------------------------------------------
+## 1. The plant
+## ---------------------------------------------------------------------------
+
+wf:rt a wf:System ;
+    rdfs:label "Rationed-supply demonstration"@en ;
+    wf:hasPart wf:rt_tank, wf:rt_splitter,
+               wf:rt_showerJunction, wf:rt_washerJunction,
+               wf:rt_showerMains, wf:rt_washerMains,
+               wf:rt_shower, wf:rt_washer ;
+    wf:isModeledBy wf:rt_model .
+
+## No inlet port: the vessel is filled before the run starts, so its feed is a
+## parameter valued at zero rather than a stream.
+wf:rt_tank a wf:StorageVessel ;
+    rdfs:label "Reclaimed water tank"@en ;
+    wf:hasFunction wf:rt_tank_buffering ;
+    wf:hasWorkingVolume wf:rt_tank_capacity ;
+    wf:hasSurfaceArea wf:rt_tank_area ;
+    wf:hasOutletPort wf:rt_tank_draw, wf:rt_tank_weir ;
+    wf:isModeledBy wf:rt_tank_model .
+
+wf:rt_tank_buffering a wf:HydraulicFunction ;
+    rdfs:label "Buffering function of the reclaimed water tank"@en ;
+    obo:BFO_0000054 wf:rt_tank_holding .
+
+wf:rt_tank_holding a wf:HydraulicTransportProcess ;
+    rdfs:label "Holding of water in the reclaimed water tank"@en ;
+    obo:BFO_0000057 wf:rt_tank_contents .
+
+wf:rt_tank_contents a obo:BFO_0000040 ;
+    rdfs:label "Contents of the reclaimed water tank"@en .
+
+## The tee below the tank: one pipe up to the vessel, one branch to each
+## fixture's junction.
+wf:rt_splitter a wf:Splitter ;
+    rdfs:label "Reclaimed water distribution tee"@en ;
+    wf:hasFunction wf:rt_splitter_dividing ;
+    wf:hasInletPort wf:rt_splitter_in ;
+    wf:hasOutletPort wf:rt_splitter_a, wf:rt_splitter_b ;
+    wf:isModeledBy wf:rt_splitter_model .
+
+wf:rt_splitter_dividing a wf:HydraulicFunction ;
+    rdfs:label "Dividing function of the distribution tee"@en ;
+    obo:BFO_0000054 wf:rt_splitter_dividingProcess .
+
+wf:rt_splitter_dividingProcess a wf:HydraulicTransportProcess ;
+    rdfs:label "Dividing of the reclaimed water between the two fixtures"@en ;
+    obo:BFO_0000057 wf:rt_splitter_water .
+
+wf:rt_splitter_water a obo:BFO_0000040 ;
+    rdfs:label "Water in the distribution tee"@en .
+
+wf:rt_showerJunction a wf:Mixer ;
+    rdfs:label "Shower supply junction"@en ;
+    wf:hasFunction wf:rt_showerJunction_joining ;
+    wf:hasInletPort wf:rt_sj_a, wf:rt_sj_b ;
+    wf:hasOutletPort wf:rt_sj_out ;
+    wf:isModeledBy wf:rt_showerJunction_model .
+
+wf:rt_showerJunction_joining a wf:HydraulicFunction ;
+    rdfs:label "Joining function of the shower supply junction"@en ;
+    obo:BFO_0000054 wf:rt_showerJunction_merging .
+
+wf:rt_showerJunction_merging a wf:HydraulicTransportProcess ;
+    rdfs:label "Merging of the shower's two supplies"@en ;
+    obo:BFO_0000057 wf:rt_showerJunction_water .
+
+wf:rt_showerJunction_water a obo:BFO_0000040 ;
+    rdfs:label "Water in the shower supply junction"@en .
+
+wf:rt_washerJunction a wf:Mixer ;
+    rdfs:label "Washing machine supply junction"@en ;
+    wf:hasFunction wf:rt_washerJunction_joining ;
+    wf:hasInletPort wf:rt_wj_a, wf:rt_wj_b ;
+    wf:hasOutletPort wf:rt_wj_out ;
+    wf:isModeledBy wf:rt_washerJunction_model .
+
+wf:rt_washerJunction_joining a wf:HydraulicFunction ;
+    rdfs:label "Joining function of the washing machine supply junction"@en ;
+    obo:BFO_0000054 wf:rt_washerJunction_merging .
+
+wf:rt_washerJunction_merging a wf:HydraulicTransportProcess ;
+    rdfs:label "Merging of the washing machine's two supplies"@en ;
+    obo:BFO_0000057 wf:rt_washerJunction_water .
+
+wf:rt_washerJunction_water a obo:BFO_0000040 ;
+    rdfs:label "Water in the washing machine supply junction"@en .
+
+## Two mains connections, one per fixture: each is asked for a different flow,
+## and a variable takes one writer.
+wf:rt_showerMains a wf:ProcessUnit ;
+    rdfs:label "Mains connection at the shower"@en ;
+    wf:hasFunction wf:rt_showerMains_conveying ;
+    wf:hasOutletPort wf:rt_showerMains_out ;
+    wf:isModeledBy wf:rt_showerMains_model .
+
+wf:rt_showerMains_conveying a wf:HydraulicFunction ;
+    rdfs:label "Conveying function of the mains connection at the shower"@en ;
+    obo:BFO_0000054 wf:rt_showerMains_delivery .
+
+wf:rt_showerMains_delivery a wf:HydraulicTransportProcess ;
+    rdfs:label "Delivery of mains water to the shower"@en ;
+    obo:BFO_0000057 wf:rt_showerMains_water .
+
+wf:rt_showerMains_water a obo:BFO_0000040 ;
+    rdfs:label "Water in the mains connection at the shower"@en .
+
+wf:rt_washerMains a wf:ProcessUnit ;
+    rdfs:label "Mains connection at the washing machine"@en ;
+    wf:hasFunction wf:rt_washerMains_conveying ;
+    wf:hasOutletPort wf:rt_washerMains_out ;
+    wf:isModeledBy wf:rt_washerMains_model .
+
+wf:rt_washerMains_conveying a wf:HydraulicFunction ;
+    rdfs:label "Conveying function of the mains connection at the washing machine"@en ;
+    obo:BFO_0000054 wf:rt_washerMains_delivery .
+
+wf:rt_washerMains_delivery a wf:HydraulicTransportProcess ;
+    rdfs:label "Delivery of mains water to the washing machine"@en ;
+    obo:BFO_0000057 wf:rt_washerMains_water .
+
+wf:rt_washerMains_water a obo:BFO_0000040 ;
+    rdfs:label "Water in the mains connection at the washing machine"@en .
+
+wf:rt_shower a wf:Shower ;
+    rdfs:label "Shower"@en ;
+    wf:hasInletPort wf:rt_shower_in ;
+    wf:hasOutletPort wf:rt_shower_drain ;
+    wf:isModeledBy wf:rt_shower_model .
+
+wf:rt_washer a wf:WashingMachine ;
+    rdfs:label "Washing machine"@en ;
+    wf:hasInletPort wf:rt_washer_in ;
+    wf:hasOutletPort wf:rt_washer_drain ;
+    wf:isModeledBy wf:rt_washer_model .
+
+wf:rt_tank_draw a wf:OutletPort ; rdfs:label "Reclaimed water tank draw"@en ;
+    wf:accepts wf:ReclaimedWater ;
+    wf:portModeledBy wf:rt_tank_mDraw .
+wf:rt_tank_weir a wf:OutletPort ; rdfs:label "Reclaimed water tank overflow weir"@en ;
+    wf:accepts wf:ReclaimedWater ;
+    wf:portModeledBy wf:rt_tank_mWeir .
+wf:rt_splitter_in a wf:InletPort ; rdfs:label "Distribution tee inlet"@en ;
+    wf:accepts wf:ReclaimedWater ;
+    wf:portModeledBy wf:rt_splitter_mIn .
+wf:rt_splitter_a a wf:OutletPort ; rdfs:label "Distribution tee branch to the shower"@en ;
+    wf:accepts wf:ReclaimedWater ;
+    wf:portModeledBy wf:rt_splitter_mA .
+wf:rt_splitter_b a wf:OutletPort ; rdfs:label "Distribution tee branch to the washing machine"@en ;
+    wf:accepts wf:ReclaimedWater ;
+    wf:portModeledBy wf:rt_splitter_mB .
+wf:rt_sj_a a wf:InletPort ; rdfs:label "Shower junction first-preferred inlet"@en ;
+    wf:accepts wf:ReclaimedWater ;
+    wf:portModeledBy wf:rt_sj_mA .
+wf:rt_sj_b a wf:InletPort ; rdfs:label "Shower junction second-preferred inlet"@en ;
+    wf:accepts wf:PotableWater ;
+    wf:portModeledBy wf:rt_sj_mB .
+wf:rt_sj_out a wf:OutletPort ; rdfs:label "Shower junction outlet"@en ;
+    wf:accepts wf:PotableWater, wf:ReclaimedWater ;
+    wf:portModeledBy wf:rt_sj_mOut .
+wf:rt_wj_a a wf:InletPort ; rdfs:label "Washing machine junction first-preferred inlet"@en ;
+    wf:accepts wf:ReclaimedWater ;
+    wf:portModeledBy wf:rt_wj_mA .
+wf:rt_wj_b a wf:InletPort ; rdfs:label "Washing machine junction second-preferred inlet"@en ;
+    wf:accepts wf:PotableWater ;
+    wf:portModeledBy wf:rt_wj_mB .
+wf:rt_wj_out a wf:OutletPort ; rdfs:label "Washing machine junction outlet"@en ;
+    wf:accepts wf:PotableWater, wf:ReclaimedWater ;
+    wf:portModeledBy wf:rt_wj_mOut .
+wf:rt_showerMains_out a wf:OutletPort ; rdfs:label "Shower mains connection outlet"@en ;
+    wf:accepts wf:PotableWater ;
+    wf:portModeledBy wf:rt_showerMains_mOut .
+wf:rt_washerMains_out a wf:OutletPort ; rdfs:label "Washing machine mains connection outlet"@en ;
+    wf:accepts wf:PotableWater ;
+    wf:portModeledBy wf:rt_washerMains_mOut .
+wf:rt_shower_in a wf:InletPort ; rdfs:label "Shower supply inlet"@en ;
+    wf:accepts wf:PotableWater, wf:ReclaimedWater ;
+    wf:portModeledBy wf:rt_shower_mIn .
+wf:rt_shower_drain a wf:OutletPort ; rdfs:label "Shower drain"@en ;
+    wf:accepts wf:Greywater ;
+    wf:portModeledBy wf:rt_shower_mDrain .
+wf:rt_washer_in a wf:InletPort ; rdfs:label "Washing machine supply inlet"@en ;
+    wf:accepts wf:PotableWater, wf:ReclaimedWater ;
+    wf:portModeledBy wf:rt_washer_mIn .
+wf:rt_washer_drain a wf:OutletPort ; rdfs:label "Washing machine drain"@en ;
+    wf:accepts wf:Greywater ;
+    wf:portModeledBy wf:rt_washer_mDrain .
+
+wf:rt_draw a wf:Stream ;
+    rdfs:label "Reclaimed water drawn from the tank"@en ;
+    wf:hasMedium wf:ReclaimedWater ;
+    wf:hasSourcePort wf:rt_tank_draw ;
+    wf:hasTargetPort wf:rt_splitter_in .
+
+## The two supplies of each fixture, in the order it draws on them.
+wf:rt_showerBranch a wf:Stream ;
+    rdfs:label "Reclaimed water feed to the shower junction"@en ;
+    wf:hasMedium wf:ReclaimedWater ;
+    wf:hasSourcePort wf:rt_splitter_a ;
+    wf:hasTargetPort wf:rt_sj_a ;
+    wf:supplyRank 1 .
+
+wf:rt_showerPotableFeed a wf:Stream ;
+    rdfs:label "Mains feed to the shower junction"@en ;
+    wf:hasMedium wf:PotableWater ;
+    wf:hasSourcePort wf:rt_showerMains_out ;
+    wf:hasTargetPort wf:rt_sj_b ;
+    wf:supplyRank 2 .
+
+wf:rt_washerBranch a wf:Stream ;
+    rdfs:label "Reclaimed water feed to the washing machine junction"@en ;
+    wf:hasMedium wf:ReclaimedWater ;
+    wf:hasSourcePort wf:rt_splitter_b ;
+    wf:hasTargetPort wf:rt_wj_a ;
+    wf:supplyRank 1 .
+
+wf:rt_washerPotableFeed a wf:Stream ;
+    rdfs:label "Mains feed to the washing machine junction"@en ;
+    wf:hasMedium wf:PotableWater ;
+    wf:hasSourcePort wf:rt_washerMains_out ;
+    wf:hasTargetPort wf:rt_wj_b ;
+    wf:supplyRank 2 .
+
+wf:rt_showerSupply a wf:Stream ;
+    rdfs:label "Blended supply to the shower"@en ;
+    wf:hasSourcePort wf:rt_sj_out ;
+    wf:hasTargetPort wf:rt_shower_in .
+
+wf:rt_washerSupply a wf:Stream ;
+    rdfs:label "Blended supply to the washing machine"@en ;
+    wf:hasSourcePort wf:rt_wj_out ;
+    wf:hasTargetPort wf:rt_washer_in .
+
+## ---------------------------------------------------------------------------
+## 2. The models
+##
+## The asks travel down as control edges and the water comes back up the
+## streams: each fixture writes its junction's demand, each junction writes the
+## share asked of its branch of the tee, and the tee writes what the two of them
+## together ask of the vessel.
+## ---------------------------------------------------------------------------
+
+wf:rt_model a wf:MathematicalModel ;
+    rdfs:label "Rationed-supply flowsheet model"@en ;
+    wf:hasSubmodel wf:rt_tank_model, wf:rt_splitter_model,
+                   wf:rt_showerJunction_model, wf:rt_washerJunction_model,
+                   wf:rt_showerMains_model, wf:rt_washerMains_model,
+                   wf:rt_shower_model, wf:rt_washer_model .
+
+wf:rt_tank_model a wf:MathematicalModel ;
+    rdfs:label "Reclaimed water tank model"@en ;
+    wf:conformsTo wf:VariableVolumeTank ;
+    wf:modelOf wf:rt_tank ;
+    wf:modelOfProcess wf:rt_tank_holding ;
+    wf:appliesLawDirectly wf:tank_volumeBalance, wf:tank_massBalance ;
+    wf:hasModelPort wf:rt_tank_mDraw, wf:rt_tank_mWeir ;
+    wf:hasModelVariable wf:rt_tank_Q_in, wf:rt_tank_C_in, wf:rt_tank_Q_out,
+                        wf:rt_tank_A,
+                        wf:rt_tank_V_min, wf:rt_tank_V_max, wf:rt_tank_Q_max,
+                        wf:rt_tank_V,
+                        wf:rt_tank_C, wf:rt_tank_h,
+                        wf:rt_tank_Q_draw, wf:rt_tank_Q_over,
+                        wf:rt_tank_V_band .
+
+wf:rt_tank_mDraw a wf:ModelOutletPort ; rdfs:label "Tank model draw"@en ;
+    wf:portVariable wf:rt_tank_Q_draw, wf:rt_tank_C .
+wf:rt_tank_mWeir a wf:ModelOutletPort ; rdfs:label "Tank model weir"@en ;
+    wf:portVariable wf:rt_tank_Q_over, wf:rt_tank_C .
+
+wf:rt_tank_Q_in a wf:ModelVariable ; rdfs:label "Q_in of the tank"@en ;
+    wf:declaredAs wf:TANK_Q_in .
+wf:rt_tank_C_in a wf:ModelVariable ; rdfs:label "C_in of the tank"@en ;
+    wf:declaredAs wf:TANK_C_in .
+wf:rt_tank_Q_out a wf:ModelVariable ; rdfs:label "Q_out of the tank"@en ;
+    wf:declaredAs wf:TANK_Q_out .
+wf:rt_tank_A a wf:ModelVariable ; rdfs:label "A of the tank"@en ;
+    wf:declaredAs wf:TANK_A .
+wf:rt_tank_V_min a wf:ModelVariable ; rdfs:label "V_min of the tank"@en ;
+    wf:declaredAs wf:TANK_V_min .
+wf:rt_tank_V_max a wf:ModelVariable ; rdfs:label "V_max of the tank"@en ;
+    wf:declaredAs wf:TANK_V_max .
+wf:rt_tank_Q_max a wf:ModelVariable ; rdfs:label "Q_max of the tank"@en ;
+    wf:declaredAs wf:TANK_Q_max .
+wf:rt_tank_V a wf:ModelVariable ; rdfs:label "V of the tank"@en ;
+    wf:declaredAs wf:TANK_V .
+wf:rt_tank_C a wf:ModelVariable ; rdfs:label "C of the tank"@en ;
+    wf:declaredAs wf:TANK_C .
+wf:rt_tank_h a wf:ModelVariable ; rdfs:label "h of the tank"@en ;
+    wf:declaredAs wf:TANK_h .
+wf:rt_tank_Q_draw a wf:ModelVariable ; rdfs:label "Q_draw of the tank"@en ;
+    wf:declaredAs wf:TANK_Q_draw .
+wf:rt_tank_Q_over a wf:ModelVariable ; rdfs:label "Q_over of the tank"@en ;
+    wf:declaredAs wf:TANK_Q_over .
+wf:rt_tank_V_band a wf:ModelVariable ; rdfs:label "V_band of the tank"@en ;
+    wf:declaredAs wf:TANK_V_band .
+
+wf:rt_splitter_model a wf:MathematicalModel ;
+    rdfs:label "Distribution tee model"@en ;
+    wf:conformsTo wf:RationingSplitter ;
+    wf:modelOf wf:rt_splitter ;
+    wf:modelOfProcess wf:rt_splitter_dividingProcess ;
+    wf:appliesLawDirectly wf:rat_remainder ;
+    wf:hasModelPort wf:rt_splitter_mIn, wf:rt_splitter_mA, wf:rt_splitter_mB ;
+    wf:hasModelVariable wf:rt_splitter_Q_in, wf:rt_splitter_C,
+                        wf:rt_splitter_Q_ask_a, wf:rt_splitter_Q_ask_b,
+                        wf:rt_splitter_Q_ask,
+                        wf:rt_splitter_Q_a, wf:rt_splitter_Q_b,
+                        wf:rt_splitter_C_a, wf:rt_splitter_C_b .
+
+wf:rt_splitter_mIn a wf:ModelInletPort ; rdfs:label "Tee model inlet"@en ;
+    wf:portVariable wf:rt_splitter_Q_in, wf:rt_splitter_C .
+wf:rt_splitter_mA a wf:ModelOutletPort ; rdfs:label "Tee model branch to the shower"@en ;
+    wf:portVariable wf:rt_splitter_Q_a, wf:rt_splitter_C_a .
+wf:rt_splitter_mB a wf:ModelOutletPort ; rdfs:label "Tee model branch to the washing machine"@en ;
+    wf:portVariable wf:rt_splitter_Q_b, wf:rt_splitter_C_b .
+
+wf:rt_splitter_Q_in a wf:ModelVariable ; rdfs:label "Q_in of the tee"@en ;
+    wf:declaredAs wf:RAT_Q_in .
+wf:rt_splitter_C a wf:ModelVariable ; rdfs:label "C of the tee"@en ;
+    wf:declaredAs wf:RAT_C .
+wf:rt_splitter_Q_ask_a a wf:ModelVariable ; rdfs:label "Q_ask,a of the tee"@en ;
+    wf:declaredAs wf:RAT_Q_ask_a .
+wf:rt_splitter_Q_ask_b a wf:ModelVariable ; rdfs:label "Q_ask,b of the tee"@en ;
+    wf:declaredAs wf:RAT_Q_ask_b .
+wf:rt_splitter_Q_ask a wf:ModelVariable ; rdfs:label "Q_ask of the tee"@en ;
+    wf:declaredAs wf:RAT_Q_ask ;
+    wf:writesVariable wf:rt_tank_Q_out .
+wf:rt_splitter_Q_a a wf:ModelVariable ; rdfs:label "Q_a of the tee"@en ;
+    wf:declaredAs wf:RAT_Q_a .
+wf:rt_splitter_Q_b a wf:ModelVariable ; rdfs:label "Q_b of the tee"@en ;
+    wf:declaredAs wf:RAT_Q_b .
+wf:rt_splitter_C_a a wf:ModelVariable ; rdfs:label "C_a of the tee"@en ;
+    wf:declaredAs wf:RAT_C_a .
+wf:rt_splitter_C_b a wf:ModelVariable ; rdfs:label "C_b of the tee"@en ;
+    wf:declaredAs wf:RAT_C_b .
+
+wf:rt_showerJunction_model a wf:MathematicalModel ;
+    rdfs:label "Shower supply junction model"@en ;
+    wf:conformsTo wf:PriorityMixer ;
+    wf:modelOf wf:rt_showerJunction ;
+    wf:modelOfProcess wf:rt_showerJunction_merging ;
+    wf:appliesLawDirectly wf:pri_flowSum, wf:pri_flowWeightedMean ;
+    wf:hasModelPort wf:rt_sj_mA, wf:rt_sj_mB, wf:rt_sj_mOut ;
+    wf:hasModelVariable wf:rt_sj_Q_demand,
+                        wf:rt_sj_Q_a, wf:rt_sj_Q_b,
+                        wf:rt_sj_C_a, wf:rt_sj_C_b,
+                        wf:rt_sj_Q_ask_b,
+                        wf:rt_sj_Q_out, wf:rt_sj_C_out .
+
+wf:rt_sj_mA a wf:ModelInletPort ; rdfs:label "Shower junction model first-preferred inlet"@en ;
+    wf:portVariable wf:rt_sj_Q_a, wf:rt_sj_C_a .
+wf:rt_sj_mB a wf:ModelInletPort ; rdfs:label "Shower junction model second-preferred inlet"@en ;
+    wf:portVariable wf:rt_sj_Q_b, wf:rt_sj_C_b .
+wf:rt_sj_mOut a wf:ModelOutletPort ; rdfs:label "Shower junction model outlet"@en ;
+    wf:portVariable wf:rt_sj_Q_out, wf:rt_sj_C_out .
+
+wf:rt_sj_Q_demand a wf:ModelVariable ; rdfs:label "Q_demand of the shower junction"@en ;
+    wf:declaredAs wf:PRI_Q_demand ;
+    wf:writesVariable wf:rt_splitter_Q_ask_a .
+wf:rt_sj_Q_a a wf:ModelVariable ; rdfs:label "Q_a of the shower junction"@en ;
+    wf:declaredAs wf:PRI_Q_a .
+wf:rt_sj_Q_b a wf:ModelVariable ; rdfs:label "Q_b of the shower junction"@en ;
+    wf:declaredAs wf:PRI_Q_b .
+wf:rt_sj_C_a a wf:ModelVariable ; rdfs:label "C_a of the shower junction"@en ;
+    wf:declaredAs wf:PRI_C_a .
+wf:rt_sj_C_b a wf:ModelVariable ; rdfs:label "C_b of the shower junction"@en ;
+    wf:declaredAs wf:PRI_C_b .
+wf:rt_sj_Q_ask_b a wf:ModelVariable ; rdfs:label "Q_ask,b of the shower junction"@en ;
+    wf:declaredAs wf:PRI_Q_ask_b ;
+    wf:writesVariable wf:rt_showerMains_Q_in .
+wf:rt_sj_Q_out a wf:ModelVariable ; rdfs:label "Q_out of the shower junction"@en ;
+    wf:declaredAs wf:PRI_Q_out .
+wf:rt_sj_C_out a wf:ModelVariable ; rdfs:label "C_out of the shower junction"@en ;
+    wf:declaredAs wf:PRI_C_out .
+
+wf:rt_washerJunction_model a wf:MathematicalModel ;
+    rdfs:label "Washing machine supply junction model"@en ;
+    wf:conformsTo wf:PriorityMixer ;
+    wf:modelOf wf:rt_washerJunction ;
+    wf:modelOfProcess wf:rt_washerJunction_merging ;
+    wf:appliesLawDirectly wf:pri_flowSum, wf:pri_flowWeightedMean ;
+    wf:hasModelPort wf:rt_wj_mA, wf:rt_wj_mB, wf:rt_wj_mOut ;
+    wf:hasModelVariable wf:rt_wj_Q_demand,
+                        wf:rt_wj_Q_a, wf:rt_wj_Q_b,
+                        wf:rt_wj_C_a, wf:rt_wj_C_b,
+                        wf:rt_wj_Q_ask_b,
+                        wf:rt_wj_Q_out, wf:rt_wj_C_out .
+
+wf:rt_wj_mA a wf:ModelInletPort ; rdfs:label "Washing machine junction model first-preferred inlet"@en ;
+    wf:portVariable wf:rt_wj_Q_a, wf:rt_wj_C_a .
+wf:rt_wj_mB a wf:ModelInletPort ; rdfs:label "Washing machine junction model second-preferred inlet"@en ;
+    wf:portVariable wf:rt_wj_Q_b, wf:rt_wj_C_b .
+wf:rt_wj_mOut a wf:ModelOutletPort ; rdfs:label "Washing machine junction model outlet"@en ;
+    wf:portVariable wf:rt_wj_Q_out, wf:rt_wj_C_out .
+
+wf:rt_wj_Q_demand a wf:ModelVariable ; rdfs:label "Q_demand of the washing machine junction"@en ;
+    wf:declaredAs wf:PRI_Q_demand ;
+    wf:writesVariable wf:rt_splitter_Q_ask_b .
+wf:rt_wj_Q_a a wf:ModelVariable ; rdfs:label "Q_a of the washing machine junction"@en ;
+    wf:declaredAs wf:PRI_Q_a .
+wf:rt_wj_Q_b a wf:ModelVariable ; rdfs:label "Q_b of the washing machine junction"@en ;
+    wf:declaredAs wf:PRI_Q_b .
+wf:rt_wj_C_a a wf:ModelVariable ; rdfs:label "C_a of the washing machine junction"@en ;
+    wf:declaredAs wf:PRI_C_a .
+wf:rt_wj_C_b a wf:ModelVariable ; rdfs:label "C_b of the washing machine junction"@en ;
+    wf:declaredAs wf:PRI_C_b .
+wf:rt_wj_Q_ask_b a wf:ModelVariable ; rdfs:label "Q_ask,b of the washing machine junction"@en ;
+    wf:declaredAs wf:PRI_Q_ask_b ;
+    wf:writesVariable wf:rt_washerMains_Q_in .
+wf:rt_wj_Q_out a wf:ModelVariable ; rdfs:label "Q_out of the washing machine junction"@en ;
+    wf:declaredAs wf:PRI_Q_out .
+wf:rt_wj_C_out a wf:ModelVariable ; rdfs:label "C_out of the washing machine junction"@en ;
+    wf:declaredAs wf:PRI_C_out .
+
+## Each mains connection is a boundary: it delivers what it is asked for at a
+## composition the network fixes, and nothing upstream of it is modelled.
+wf:rt_showerMains_model a wf:MathematicalModel ;
+    rdfs:label "Shower mains connection model"@en ;
+    wf:conformsTo wf:FixedCompositionSource ;
+    wf:modelOf wf:rt_showerMains ;
+    wf:modelOfProcess wf:rt_showerMains_delivery ;
+    wf:hasModelPort wf:rt_showerMains_mOut ;
+    wf:hasModelVariable wf:rt_showerMains_Q_in, wf:rt_showerMains_C_out,
+                        wf:rt_showerMains_Q_out .
+
+wf:rt_showerMains_mOut a wf:ModelOutletPort ; rdfs:label "Shower mains model outlet"@en ;
+    wf:portVariable wf:rt_showerMains_Q_out, wf:rt_showerMains_C_out .
+
+wf:rt_showerMains_Q_in a wf:ModelVariable ; rdfs:label "Q_in of the shower mains"@en ;
+    wf:declaredAs wf:SRC_Q_in .
+wf:rt_showerMains_C_out a wf:ModelVariable ; rdfs:label "C_out of the shower mains"@en ;
+    wf:declaredAs wf:SRC_C_out .
+wf:rt_showerMains_Q_out a wf:ModelVariable ; rdfs:label "Q_out of the shower mains"@en ;
+    wf:declaredAs wf:SRC_Q_out .
+
+wf:rt_washerMains_model a wf:MathematicalModel ;
+    rdfs:label "Washing machine mains connection model"@en ;
+    wf:conformsTo wf:FixedCompositionSource ;
+    wf:modelOf wf:rt_washerMains ;
+    wf:modelOfProcess wf:rt_washerMains_delivery ;
+    wf:hasModelPort wf:rt_washerMains_mOut ;
+    wf:hasModelVariable wf:rt_washerMains_Q_in, wf:rt_washerMains_C_out,
+                        wf:rt_washerMains_Q_out .
+
+wf:rt_washerMains_mOut a wf:ModelOutletPort ; rdfs:label "Washing machine mains model outlet"@en ;
+    wf:portVariable wf:rt_washerMains_Q_out, wf:rt_washerMains_C_out .
+
+wf:rt_washerMains_Q_in a wf:ModelVariable ; rdfs:label "Q_in of the washing machine mains"@en ;
+    wf:declaredAs wf:SRC_Q_in .
+wf:rt_washerMains_C_out a wf:ModelVariable ; rdfs:label "C_out of the washing machine mains"@en ;
+    wf:declaredAs wf:SRC_C_out .
+wf:rt_washerMains_Q_out a wf:ModelVariable ; rdfs:label "Q_out of the washing machine mains"@en ;
+    wf:declaredAs wf:SRC_Q_out .
+
+wf:rt_shower_model a wf:MathematicalModel ;
+    rdfs:label "Shower model"@en ;
+    wf:conformsTo wf:FixedCompositionSource ;
+    wf:modelOf wf:rt_shower ;
+    wf:hasModelPort wf:rt_shower_mIn, wf:rt_shower_mDrain ;
+    wf:hasModelVariable wf:rt_shower_Q_demand, wf:rt_shower_Q_in,
+                        wf:rt_shower_C_in, wf:rt_shower_C_out,
+                        wf:rt_shower_Q_out .
+
+## The inlet carries what the junction blended, which the drain composition below
+## states outright and overrides: a shower's greywater is characterised as it
+## drains, supply included.
+wf:rt_shower_mIn a wf:ModelInletPort ; rdfs:label "Shower model inlet"@en ;
+    wf:portVariable wf:rt_shower_Q_in, wf:rt_shower_C_in .
+wf:rt_shower_mDrain a wf:ModelOutletPort ; rdfs:label "Shower model drain"@en ;
+    wf:portVariable wf:rt_shower_Q_out, wf:rt_shower_C_out .
+
+wf:rt_shower_Q_demand a wf:ModelVariable ; rdfs:label "Q_demand of the shower"@en ;
+    wf:declaredAs wf:SRC_Q_demand ;
+    wf:writesVariable wf:rt_sj_Q_demand .
+wf:rt_shower_Q_in a wf:ModelVariable ; rdfs:label "Q_in of the shower"@en ;
+    wf:declaredAs wf:SRC_Q_in .
+wf:rt_shower_C_in a wf:ModelVariable ; rdfs:label "C_in of the shower"@en ;
+    wf:declaredAs wf:SRC_C_in .
+wf:rt_shower_C_out a wf:ModelVariable ; rdfs:label "C_out of the shower"@en ;
+    wf:declaredAs wf:SRC_C_out .
+wf:rt_shower_Q_out a wf:ModelVariable ; rdfs:label "Q_out of the shower"@en ;
+    wf:declaredAs wf:SRC_Q_out .
+
+wf:rt_washer_model a wf:MathematicalModel ;
+    rdfs:label "Washing machine model"@en ;
+    wf:conformsTo wf:FixedCompositionSource ;
+    wf:modelOf wf:rt_washer ;
+    wf:hasModelPort wf:rt_washer_mIn, wf:rt_washer_mDrain ;
+    wf:hasModelVariable wf:rt_washer_Q_demand, wf:rt_washer_Q_in,
+                        wf:rt_washer_C_in, wf:rt_washer_C_out,
+                        wf:rt_washer_Q_out .
+
+wf:rt_washer_mIn a wf:ModelInletPort ; rdfs:label "Washing machine model inlet"@en ;
+    wf:portVariable wf:rt_washer_Q_in, wf:rt_washer_C_in .
+wf:rt_washer_mDrain a wf:ModelOutletPort ; rdfs:label "Washing machine model drain"@en ;
+    wf:portVariable wf:rt_washer_Q_out, wf:rt_washer_C_out .
+
+wf:rt_washer_Q_demand a wf:ModelVariable ; rdfs:label "Q_demand of the washing machine"@en ;
+    wf:declaredAs wf:SRC_Q_demand ;
+    wf:writesVariable wf:rt_wj_Q_demand .
+wf:rt_washer_Q_in a wf:ModelVariable ; rdfs:label "Q_in of the washing machine"@en ;
+    wf:declaredAs wf:SRC_Q_in .
+wf:rt_washer_C_in a wf:ModelVariable ; rdfs:label "C_in of the washing machine"@en ;
+    wf:declaredAs wf:SRC_C_in .
+wf:rt_washer_C_out a wf:ModelVariable ; rdfs:label "C_out of the washing machine"@en ;
+    wf:declaredAs wf:SRC_C_out .
+wf:rt_washer_Q_out a wf:ModelVariable ; rdfs:label "Q_out of the washing machine"@en ;
+    wf:declaredAs wf:SRC_Q_out .
+
+## ---------------------------------------------------------------------------
+## 3. The values
+##
+## Chosen so that one day holds every case: the asks open below the tank's draw
+## cap, rise above it, fall to nothing, and rise again on a vessel with too
+## little left to reach its floor before the day ends.
+## ---------------------------------------------------------------------------
+
+wf:rt_tank_capacity a obo:BFO_0000019 ;
+    rdfs:label "Capacity of the reclaimed water tank"@en ;
+    wf:hasQuantityKind quantitykind:Volume ;
+    qudt:quantityValue wf:rt_tank_capacity_val .
+wf:rt_tank_capacity_val a qudt:QuantityValue ;
+    rdfs:label "5 m3"@en ;
+    wf:numericValue 5.0 ; wf:hasUnit wf:M3 .
+
+wf:rt_tank_area a obo:BFO_0000019 ;
+    rdfs:label "Surface area of the reclaimed water tank"@en ;
+    wf:hasQuantityKind quantitykind:Area ;
+    qudt:quantityValue wf:rt_tank_area_val .
+wf:rt_tank_area_val a qudt:QuantityValue ;
+    rdfs:label "1 m2"@en ;
+    wf:numericValue 1.0 ; wf:hasUnit unit:M2 .
+
+wf:rt_tank_parameters a wf:InstanceParameterSet ;
+    rdfs:label "Reclaimed water tank parameters"@en ;
+    wf:parameterSetFor wf:rt_tank_model ;
+    wf:hasParameterValue wf:rt_A_value, wf:rt_Vmin_value, wf:rt_Vmax_value,
+                         wf:rt_Qmax_value, wf:rt_Qin_value, wf:rt_Cin_value, wf:rt_Vband_value .
+
+wf:rt_A_value a qudt:QuantityValue ;
+    rdfs:label "A = 1 m2"@en ;
+    wf:forSymbol wf:TANK_A ; wf:numericValue 1.0 ; wf:hasUnit unit:M2 .
+
+wf:rt_Vmin_value a qudt:QuantityValue ;
+    rdfs:label "V_min = 0.2 m3"@en ;
+    wf:forSymbol wf:TANK_V_min ; wf:numericValue 0.2 ; wf:hasUnit wf:M3 .
+
+wf:rt_Vmax_value a qudt:QuantityValue ;
+    rdfs:label "V_max = 5 m3"@en ;
+    wf:forSymbol wf:TANK_V_max ; wf:numericValue 5.0 ; wf:hasUnit wf:M3 .
+
+wf:rt_Vband_value a qudt:QuantityValue ;
+    rdfs:label "V_band = 0.1 m3"@en ;
+    wf:forSymbol wf:TANK_V_band ; wf:numericValue 0.1 ; wf:hasUnit wf:M3 .
+
+## The outlet works, and what makes the day's second phase a shortage: the two
+## fixtures ask for eighteen cubic metres a day between them.
+wf:rt_Qmax_value a qudt:QuantityValue ;
+    rdfs:label "Q_max = 6 m3/d"@en ;
+    wf:forSymbol wf:TANK_Q_max ; wf:numericValue 6.0 ; wf:hasUnit unit:M3-PER-DAY .
+
+wf:rt_Qin_value a qudt:QuantityValue ;
+    rdfs:label "Q_in = 0 m3/d"@en ;
+    wf:forSymbol wf:TANK_Q_in ; wf:numericValue 0.0 ; wf:hasUnit unit:M3-PER-DAY .
+
+wf:rt_Cin_value a qudt:QuantityValue ;
+    rdfs:label "C_in = 0 g/m3"@en ;
+    wf:forSymbol wf:TANK_C_in ; wf:numericValue 0.0 ; wf:hasUnit unit:GM-PER-M3 .
+
+wf:rt_showerMains_parameters a wf:InstanceParameterSet ;
+    rdfs:label "Shower mains connection parameters"@en ;
+    wf:parameterSetFor wf:rt_showerMains_model ;
+    wf:hasParameterValue wf:rt_showerMains_Cout_value .
+
+wf:rt_showerMains_Cout_value a qudt:QuantityValue ;
+    rdfs:label "C_out = 5 g/m3"@en ;
+    wf:forSymbol wf:SRC_C_out ; wf:numericValue 5.0 ; wf:hasUnit unit:GM-PER-M3 .
+
+wf:rt_washerMains_parameters a wf:InstanceParameterSet ;
+    rdfs:label "Washing machine mains connection parameters"@en ;
+    wf:parameterSetFor wf:rt_washerMains_model ;
+    wf:hasParameterValue wf:rt_washerMains_Cout_value .
+
+wf:rt_washerMains_Cout_value a qudt:QuantityValue ;
+    rdfs:label "C_out = 5 g/m3"@en ;
+    wf:forSymbol wf:SRC_C_out ; wf:numericValue 5.0 ; wf:hasUnit unit:GM-PER-M3 .
+
+wf:rt_shower_parameters a wf:InstanceParameterSet ;
+    rdfs:label "Shower parameters"@en ;
+    wf:parameterSetFor wf:rt_shower_model ;
+    wf:hasParameterValue wf:rt_shower_Cout_value .
+
+wf:rt_shower_Cout_value a qudt:QuantityValue ;
+    rdfs:label "C_out = 200 g/m3"@en ;
+    wf:forSymbol wf:SRC_C_out ; wf:numericValue 200.0 ; wf:hasUnit unit:GM-PER-M3 .
+
+wf:rt_washer_parameters a wf:InstanceParameterSet ;
+    rdfs:label "Washing machine parameters"@en ;
+    wf:parameterSetFor wf:rt_washer_model ;
+    wf:hasParameterValue wf:rt_washer_Cout_value .
+
+wf:rt_washer_Cout_value a qudt:QuantityValue ;
+    rdfs:label "C_out = 300 g/m3"@en ;
+    wf:forSymbol wf:SRC_C_out ; wf:numericValue 300.0 ; wf:hasUnit unit:GM-PER-M3 .
+
+## ---------------------------------------------------------------------------
+## 4. The run
+## ---------------------------------------------------------------------------
+
+## Two demands from one file, each entering at a variable rather than across a
+## port: no unit of this plant produces them, and what each reaches is the
+## junction below its fixture.
+wf:rt_showerDemandForcing a wf:Forcing ;
+    rdfs:label "Shower demand"@en ;
+    wf:hasInterpolationRule wf:ZeroOrderHold ;
+    wf:samplesLocation "file:///ontology/examples/rationing-demand.csv"^^xsd:anyURI ;
+    wf:contentHash "sha256:7789616ca4cddeca40e55d958e9189844b5626d8e8f1265d74643093c2b7abc4" ;
+    wf:forcesModelVariable wf:rt_shower_Q_demand ;
+    wf:hasColumn wf:rt_showerDemandColumn .
+
+wf:rt_showerDemandColumn a wf:SeriesColumn ;
+    rdfs:label "Shower demand column"@en ;
+    wf:columnHeader "Q_shower" ;
+    wf:columnTarget wf:SRC_Q_demand ;
+    wf:hasUnit unit:M3-PER-DAY .
+
+wf:rt_washerDemandForcing a wf:Forcing ;
+    rdfs:label "Washing machine demand"@en ;
+    wf:hasInterpolationRule wf:ZeroOrderHold ;
+    wf:samplesLocation "file:///ontology/examples/rationing-demand.csv"^^xsd:anyURI ;
+    wf:contentHash "sha256:7789616ca4cddeca40e55d958e9189844b5626d8e8f1265d74643093c2b7abc4" ;
+    wf:forcesModelVariable wf:rt_washer_Q_demand ;
+    wf:hasColumn wf:rt_washerDemandColumn .
+
+wf:rt_washerDemandColumn a wf:SeriesColumn ;
+    rdfs:label "Washing machine demand column"@en ;
+    wf:columnHeader "Q_washer" ;
+    wf:columnTarget wf:SRC_Q_demand ;
+    wf:hasUnit unit:M3-PER-DAY .
+
+wf:rt_horizon a obo:BFO_0000202 ;
+    rdfs:label "Rationed-supply horizon"@en ;
+    wf:hasSpan wf:rt_horizon_span .
+
+wf:rt_horizon_span a qudt:QuantityValue ;
+    rdfs:label "1 day"@en ;
+    wf:numericValue 1 ; wf:hasUnit unit:DAY .
+
+wf:rt_outputStep a qudt:QuantityValue ;
+    rdfs:label "15 minutes"@en ;
+    wf:numericValue 15 ; wf:hasUnit unit:MIN .
+
+wf:rt_config a wf:RunConfiguration ;
+    rdfs:label "Rationed-supply configuration"@en ;
+    wf:configuredModel wf:rt_model ;
+    wf:configuredParameterSet wf:rt_tank_initialState ;
+    wf:hasForcing wf:rt_showerDemandForcing, wf:rt_washerDemandForcing ;
+    wf:hasSimulatedHorizon wf:rt_horizon ;
+    wf:hasOutputStep wf:rt_outputStep ;
+    wf:solver wf:lsoda ;
+    wf:relativeTolerance 1e-8 ;
+    wf:absoluteTolerance 1e-10 .
+
+wf:rt_tank_initialState a wf:RunParameterSet ;
+    rdfs:label "Reclaimed water tank initial state"@en ;
+    wf:parameterSetFor wf:rt_tank_model ;
+    wf:hasParameterValue wf:rt_V0, wf:rt_C0 .
+
+wf:rt_V0 a qudt:QuantityValue ;
+    rdfs:label "V(0) = 4 m3"@en ;
+    wf:forSymbol wf:TANK_V ; wf:numericValue 4.0 ; wf:hasUnit wf:M3 .
+
+wf:rt_C0 a qudt:QuantityValue ;
+    rdfs:label "C(0) = 50 g/m3"@en ;
+    wf:forSymbol wf:TANK_C ; wf:numericValue 50.0 ; wf:hasUnit unit:GM-PER-M3 .

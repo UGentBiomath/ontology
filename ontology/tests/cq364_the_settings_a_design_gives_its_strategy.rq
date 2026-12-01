@@ -1,0 +1,13 @@
+# cq: "What value does a design give each setting its search strategy declares?"
+# expect: rows == 1
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# The settings are the strategy's own symbols, so adding a strategy adds
+# symbols and nothing else.
+SELECT ?design ?strategy ?setting ?x WHERE {
+  ?design wf:studySolver ?strategy ;
+          wf:studySolverParameterSet ?set .
+  ?strategy wf:declaresSymbol ?setting .
+  ?set wf:parameterSetFor ?strategy ;
+       wf:hasParameterValue ?value .
+  ?value wf:forSymbol ?setting ; wf:numericValue ?x .
+}

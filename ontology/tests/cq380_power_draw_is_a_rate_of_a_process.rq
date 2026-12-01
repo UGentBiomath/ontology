@@ -1,0 +1,9 @@
+# cq: "Is a power draw a quality of the machine, or a rate of the happening?"
+# expect: rows == 1
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+# A rate of the happening, like a flow rate: a process profile.
+SELECT ?parent WHERE {
+  wf:PowerDraw rdfs:subClassOf ?parent .
+  FILTER (?parent = wf:ProcessProfile)
+}

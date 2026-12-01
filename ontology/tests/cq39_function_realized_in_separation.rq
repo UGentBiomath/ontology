@@ -1,0 +1,12 @@
+# cq: "Is a solids-removal function realized in a separation process?"
+# expect: ask true
+PREFIX obo: <http://purl.obolibrary.org/obo/>
+PREFIX wf:  <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# The settler's function is realized in wf:settler1_settling, asserted only as a
+# wf:SedimentationProcess. Answering true requires the re-parenting done in
+# core/process.ttl: SedimentationProcess ⊑ SeparationProcess.
+ASK {
+  ?f a wf:SolidsRemovalFunction ;
+     obo:BFO_0000054 ?p .                                  # realized in
+  ?p a wf:SeparationProcess .
+}

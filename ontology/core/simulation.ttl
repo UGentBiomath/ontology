@@ -1,0 +1,635 @@
+@prefix obo:  <http://purl.obolibrary.org/obo/> .
+@prefix dc:   <http://purl.org/dc/terms/> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix qudt: <http://qudt.org/schema/qudt/> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix sosa: <http://www.w3.org/ns/sosa/> .
+@prefix wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology/core/simulation.ttl>
+    a owl:Ontology ;
+    owl:imports <http://purl.obolibrary.org/obo/bfo.owl> ;
+    owl:imports <https://ugentbiomath.github.io/WaterFRAME/ontology/core/time.ttl> ;
+    owl:imports <https://ugentbiomath.github.io/WaterFRAME/ontology/core/evaluation.ttl> ;
+    dc:title "waterFRAME: Simulation module"@en ;
+    dc:creator "Jean-David Therrien" ;
+    rdfs:comment """Running a model: what a run is, what configures it, and what it produces.
+
+A simulation run is an occurrent — a computation that happened, with a start, an end and an agent behind it. Its configuration is a continuant: the recipe of model, parameter set, forcing, solver and windows, which exists before any run and can be reused by several. Every execution is a distinct process, so two runs are never the same run; what has an identity worth arguing about is the configuration, and that identity is its declared content.
+
+A run is not an observation. Both are processes that produce numbers about the same world quantities, and the two meet at wf:representsQuantity, but an observation's result is caused by its feature of interest while a simulation's is caused by the model and the solver. The disjointness axiom below keeps a query for what is known about a tank able to tell measurement from output.
+
+Retention follows one line: the graph holds what one run hands another, and files hold what only people and plots consume. A steady-state result is in the graph as parameter values, because a dynamic run starts from it. A trajectory stays external behind wf:samplesLocation, because nothing downstream reads it as input."""@en .
+
+## Metadata vocabulary used in this file's own header. OWL 2 DL wants every
+## annotation property declared inside the closure that uses it, and a module
+## is its own closure when read standalone — so each declares its own.
+dc:title a owl:AnnotationProperty .
+dc:creator a owl:AnnotationProperty .
+
+## ---------------------------------------------------------------------------
+## 1. The run
+## ---------------------------------------------------------------------------
+
+wf:SimulationRun
+    a owl:Class ;
+    rdfs:subClassOf obo:BFO_0000015 ,                      # process
+        prov:Activity ;
+    owl:disjointWith sosa:Observation ;
+    rdfs:label "Simulation run"@en ;
+    obo:IAO_0000115 "A simulation run is a process that computes the trajectory or steady state a mathematical model implies under one configuration."@en .
+
+wf:hasRunConfiguration
+    a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:subPropertyOf prov:used ;
+    rdfs:domain wf:SimulationRun ;
+    rdfs:range wf:RunConfiguration ;
+    rdfs:label "has run configuration"@en ;
+    obo:IAO_0000115 "Has run configuration relates a simulation run to the configuration it was executed under."@en ;
+    rdfs:comment "A sub-property of prov:used, so a generic provenance tool sees the dependency without knowing anything about WaterFRAME."@en .
+
+wf:FailedRun
+    a owl:Class ;
+    rdfs:subClassOf wf:SimulationRun ;
+    rdfs:label "Failed run"@en ;
+    obo:IAO_0000115 "A failed run is a simulation run that broke before it finished, and so has no result."@en ;
+    rdfs:comment "Today an agent that could not answer breaks a run. The message says which agent and when."@en .
+
+wf:failureMessage
+    a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:domain wf:FailedRun ;
+    rdfs:range xsd:string ;
+    rdfs:label "failure message"@en ;
+    obo:IAO_0000115 "Failure message relates a failed run to the statement of what broke it: the agent, the simulated instant and the error."@en .
+
+## The runner is a prov:SoftwareAgent associated with the run, and carries the
+## version string. Wall-clock start and end ride prov:startedAtTime and
+## prov:endedAtTime directly — metadata about when a run happened, not part of
+## what makes it reproducible.
+
+wf:softwareVersion
+    a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:domain prov:SoftwareAgent ;
+    rdfs:range xsd:string ;
+    rdfs:label "software version"@en ;
+    obo:IAO_0000115 "Software version relates a software agent to the version identifier of the code it ran."@en .
+
+## ---------------------------------------------------------------------------
+## 2. The configuration
+## ---------------------------------------------------------------------------
+
+wf:RunConfiguration
+    a owl:Class ;
+    rdfs:subClassOf obo:IAO_0000030 ,                      # information content entity
+        prov:Entity ;
+    rdfs:label "Run configuration"@en ;
+    obo:IAO_0000115 "A run configuration is an information content entity that states everything a simulation run needs beyond the model itself: which parameter values, which forcing, which solver, and over what stretch of simulated time."@en .
+
+wf:configuredModel
+    a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:domain wf:RunConfiguration ;
+    rdfs:range wf:MathematicalModel ;
+    rdfs:label "configured model"@en ;
+    obo:IAO_0000115 "Configured model relates a run configuration to the mathematical model it configures."@en ;
+    rdfs:comment "The run never names a model itself, so two runs sharing a configuration are about one model by construction. The plant is reached from here through wf:modelOf."@en .
+
+## Which model computes a subsystem the configured tree reaches is a choice the
+## run may state, without touching the tree. A choice names a subsystem or a
+## kind and the model picked. The build looks a subsystem up in this order, and
+## the first answer wins: the run's choice for that subsystem, the run's choice
+## for a kind it is of, then the model the tree itself reaches there (the pin),
+## then the model library (below). A choice naming a model that is neither one
+## of the subsystem's nor a library model it may take is a build error.
+## The physical flowsheet never changes; the compiled model graph does.
+
+wf:ModelChoice
+    a owl:Class ;
+    rdfs:subClassOf obo:IAO_0000030 ;                      # information content entity
+    rdfs:label "Model choice"@en ;
+    obo:IAO_0000115 "A model choice is an information content entity that states which model computes a subsystem, or every subsystem of a kind."@en ;
+    rdfs:comment "Stated by a run configuration, or by a composite model for its parts (wf:hasPartChoice); written back, resolved, on the configuration (wf:resolvesModelChoice). A choice a candidate's design point made points back to its assignment by prov:wasDerivedFrom."@en .
+
+wf:statesModelChoice
+    a owl:ObjectProperty ;
+    rdfs:domain wf:RunConfiguration ;
+    rdfs:range wf:ModelChoice ;
+    rdfs:label "states model choice"@en ;
+    obo:IAO_0000115 "States model choice relates a run configuration to a model choice it makes for its run."@en .
+
+wf:choiceSubsystem
+    a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:domain wf:ModelChoice ;
+    rdfs:range wf:System ;
+    rdfs:label "choice subsystem"@en ;
+    obo:IAO_0000115 "Choice subsystem relates a model choice to the one system it picks a model for."@en .
+
+wf:choiceKind
+    a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:domain wf:ModelChoice ;
+    rdfs:label "choice kind"@en ;
+    obo:IAO_0000115 "Choice kind relates a model choice to the class of system every member of which it picks a model for."@en ;
+    rdfs:comment "A class named as an individual; no range, for the reason wf:targetKind has none."@en .
+
+wf:chosenModel
+    a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:domain wf:ModelChoice ;
+    rdfs:range wf:MathematicalModel ;
+    rdfs:label "chosen model"@en ;
+    obo:IAO_0000115 "Chosen model relates a model choice to the model it picks."@en .
+
+## The model library. An entry is a model authored once and attached to no
+## subsystem; a kind of subsystem states which entries it may take, on the
+## class: Kind ⊑ wf:hasLibraryModel hasValue entry (no punning, and a subkind
+## inherits). Its default is stated the same way with wf:hasDefaultModel. A
+## chosen entry is copied under the subsystem (waterframe.expand), plugs matched
+## by direction and accepted medium (wf:accepts on its model ports), geometry
+## read off the subsystem through a template parameter's wf:fromNodeProperty.
+## The run's lookup, most specific first: the run's choice for the subsystem,
+## the run's choice for a kind it is of, the model attached to it (the pin), the
+## choice a composite model containing it states for its kind (wf:hasPartChoice),
+## the kind's default, the one entry that fits. Each resolved choice is written
+## on the configuration with the level that answered (wf:resolvesModelChoice).
+
+wf:hasLibraryModel
+    a owl:ObjectProperty ;
+    rdfs:domain wf:System ;
+    rdfs:range wf:MathematicalModel ;
+    rdfs:label "has library model"@en ;
+    obo:IAO_0000115 "Has library model relates a system to a library model it may take as its model."@en ;
+    rdfs:comment "Stated on a kind as a hasValue restriction, so every system of the kind (and of any subkind) has it by inference."@en .
+
+wf:hasDefaultModel
+    a owl:ObjectProperty ;
+    rdfs:subPropertyOf wf:hasLibraryModel ;
+    rdfs:label "has default model"@en ;
+    obo:IAO_0000115 "Has default model relates a system to the library model it takes when nothing more specific chooses one."@en ;
+    rdfs:comment "Two defaults reaching one system is a build error: nothing ranks them."@en .
+
+wf:hasPartChoice
+    a owl:ObjectProperty ;
+    rdfs:domain wf:MathematicalModel ;
+    rdfs:range wf:ModelChoice ;
+    rdfs:label "has part choice"@en ;
+    obo:IAO_0000115 "Has part choice relates a composite model to a model choice it states for every part of its system of the choice's kind."@en ;
+    rdfs:comment "A composite entry: which entry each kind of part inside the system takes. It carries no wiring; the system's own streams wire the parts."@en .
+
+wf:fromNodeProperty
+    a owl:AnnotationProperty ;
+    rdfs:label "from node property"@en ;
+    obo:IAO_0000115 "From node property relates a library entry's template parameter to the property whose quality, on the system the entry is chosen for, gives the parameter's value."@en ;
+    rdfs:comment "An annotation, because its value is a property: as an object property it would pun the property as an individual. Read by the pipeline, not the reasoner. A system lacking the property is a build error naming the system, the entry and the property."@en .
+
+wf:resolvesModelChoice
+    a owl:ObjectProperty ;
+    rdfs:domain wf:RunConfiguration ;
+    rdfs:range wf:ModelChoice ;
+    rdfs:label "resolves model choice"@en ;
+    obo:IAO_0000115 "Resolves model choice relates a run configuration to a model choice its lookup resolved: the model one subsystem is computed by, defaults included."@en .
+
+wf:choiceLevel
+    a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:domain wf:ModelChoice ;
+    rdfs:range wf:ChoiceLevel ;
+    rdfs:label "choice level"@en ;
+    obo:IAO_0000115 "Choice level relates a resolved model choice to the level of the lookup that answered it."@en .
+
+wf:ChoiceLevel
+    a owl:Class ;
+    rdfs:subClassOf obo:IAO_0000030 ;                      # information content entity
+    rdfs:label "Choice level"@en ;
+    obo:IAO_0000115 "A choice level is an information content entity naming one level of the model lookup: where the answer for a subsystem was stated."@en .
+
+wf:RunSubsystemLevel a wf:ChoiceLevel ; rdfs:label "Run, by subsystem"@en ;
+    obo:IAO_0000115 "Run by subsystem is the choice level of a model the run configuration chose for that subsystem."@en .
+wf:RunKindLevel a wf:ChoiceLevel ; rdfs:label "Run, by kind"@en ;
+    obo:IAO_0000115 "Run by kind is the choice level of a model the run configuration chose for a kind the subsystem is of."@en .
+wf:PinLevel a wf:ChoiceLevel ; rdfs:label "Pin"@en ;
+    obo:IAO_0000115 "Pin is the choice level of the model attached to the subsystem itself."@en .
+wf:CompositeLevel a wf:ChoiceLevel ; rdfs:label "Composite entry"@en ;
+    obo:IAO_0000115 "Composite entry is the choice level of a model a composite model of a system containing the subsystem chose for its kind."@en .
+wf:LibraryDefaultLevel a wf:ChoiceLevel ; rdfs:label "Library default"@en ;
+    obo:IAO_0000115 "Library default is the choice level of the default model of a kind the subsystem is of."@en .
+wf:OnlyEntryLevel a wf:ChoiceLevel ; rdfs:label "Only fitting entry"@en ;
+    obo:IAO_0000115 "Only fitting entry is the choice level of the one library model the subsystem may take and fits, where no default is stated."@en .
+
+[] a owl:AllDifferent ; owl:distinctMembers
+   ( wf:RunSubsystemLevel wf:RunKindLevel wf:PinLevel wf:CompositeLevel
+     wf:LibraryDefaultLevel wf:OnlyEntryLevel ) .
+
+wf:configuredParameterSet
+    a owl:ObjectProperty ;
+    rdfs:domain wf:RunConfiguration ;
+    rdfs:range wf:RunParameterSet ;
+    rdfs:label "configured parameter set"@en ;
+    obo:IAO_0000115 "Configured parameter set relates a run configuration to a run-tier parameter set supplying its values."@en ;
+    rdfs:comment "The top tier of the three in core/model.ttl; its state-symbol values are what wf:InitialCondition is defined over. Not functional, because a run starts every model of the plant from its own numbers: five reactors conforming to one family hold five different states, and a set reaches the model it is for through wf:parameterSetFor."@en .
+
+## The protocol a benchmark states is a chain of runs, not one run: a plant is
+## stabilised on a constant input, driven through a warm-up fortnight, and only
+## then scored. Each leg starts where the one before it stopped, and a
+## configuration cannot name parameter sets no run has produced yet — so the
+## chain is declared between configurations and resolved to sets once the
+## earlier run exists.
+
+wf:continuesFrom
+    a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:domain wf:RunConfiguration ;
+    rdfs:range wf:RunConfiguration ;
+    rdfs:label "continues from"@en ;
+    obo:IAO_0000115 "Continues from relates a run configuration to the configuration whose run leaves the state it starts at."@en ;
+    rdfs:comment "A configuration either states where it starts, through wf:configuredParameterSet, or continues from one that does; stating both for one model offers two equally aimed values that nothing ranks."@en .
+
+wf:hasForcing
+    a owl:ObjectProperty ;
+    rdfs:domain wf:RunConfiguration ;
+    rdfs:range wf:Forcing ;
+    rdfs:label "has forcing"@en ;
+    obo:IAO_0000115 "Has forcing relates a run configuration to a time series driving the run from outside."@en .
+
+wf:hasSimulatedHorizon
+    a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:domain wf:RunConfiguration ;
+    rdfs:range obo:BFO_0000202 ;                           # temporal interval
+    rdfs:label "has simulated horizon"@en ;
+    obo:IAO_0000115 "Has simulated horizon relates a run configuration to the temporal interval its integration covers."@en ;
+    rdfs:comment "Simulated time, not wall-clock time: fourteen days of plant behaviour computed in three minutes on a laptop are two different intervals, and the evaluation window is a temporal part of the former."@en .
+
+wf:hasEvaluationWindow
+    a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:domain wf:RunConfiguration ;
+    rdfs:range obo:BFO_0000202 ;                           # temporal interval
+    rdfs:label "has evaluation window"@en ;
+    obo:IAO_0000115 "Has evaluation window relates a run configuration to the stretch of its simulated horizon over which results are reported."@en ;
+    rdfs:comment "Positioned within the horizon by wf:startOffset and wf:endOffset (core/time.ttl); the stretch before it is what the run needs to shed its initial transient."@en .
+
+wf:hasOutputStep
+    a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:domain wf:RunConfiguration ;
+    rdfs:range qudt:QuantityValue ;
+    rdfs:label "has output step"@en ;
+    obo:IAO_0000115 "Has output step relates a run configuration to the quantity value stating the interval at which the run records its state."@en ;
+    rdfs:comment "A duration, and therefore a value node with a unit — the same discipline wf:hasResolution keeps for a time series. Distinct from whatever internal step the solver takes. It is also the interval an index is aggregated over, so the samples a run keeps and the samples a statistic reads are one set."@en .
+
+## Which indices this occasion reports, and how their aggregation reads the
+## samples between them. A configuration that reports none is legal and silent;
+## a stabilisation run declares no evaluation window and reports no index for the
+## same reason.
+##
+## The window is the configuration's wf:hasEvaluationWindow. An index carries no
+## window of its own, so one effluent quality index serves every weather file
+## the benchmark runs and, later, a calendar month of a permit.
+
+wf:reportsIndex
+    a owl:ObjectProperty ;
+    rdfs:domain wf:RunConfiguration ;
+    rdfs:range wf:PerformanceIndex ;
+    rdfs:label "reports index"@en ;
+    obo:IAO_0000115 "Reports index relates a run configuration to a performance index the run is to compute over its evaluation window."@en .
+
+wf:hasOutputInterpolation
+    a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:domain wf:RunConfiguration ;
+    rdfs:range wf:InterpolationRule ;
+    rdfs:label "has output interpolation"@en ;
+    obo:IAO_0000115 "Has output interpolation relates a run configuration to what its recorded samples are worth between two of them."@en ;
+    rdfs:comment "What an integral over the run's own output means. A rectangular rule and a trapezoidal one over the same fifteen-minute samples differ by more than rounding, so it is declared rather than left to whatever aggregates them."@en .
+
+## ---------------------------------------------------------------------------
+## 3. Solver and solver provider
+##
+## Selection is declared; characterization is not. What a model is to solve —
+## differential index, stiffness, linearity, the DAE/ODE taxonomy noted at the
+## foot of core/model.ttl — has no term here, and gains one only if declaring a
+## tear ever needs it.
+##
+## A solver and a provider of one are separate entities. A solver is a method:
+## CVODE is the same method this year and next, and naming it is what makes two
+## runs a decade apart comparable. A provider is a deployment of a method at a
+## locator, with a version and a roster of what it can do — and it is the thing
+## that moves. A run configuration names the method; the run records the
+## provider it was resolved to.
+## ---------------------------------------------------------------------------
+
+wf:Solver
+    a owl:Class ;
+    rdfs:subClassOf obo:IAO_0000030 ;                      # information content entity
+    rdfs:label "Solver"@en ;
+    obo:IAO_0000115 "A solver is an information content entity naming a numerical method a computation may be carried out by."@en .
+
+## What a solver is a method *for* varies. Integrating a system of differential
+## equations forward in time is one reading; finding where a residual vanishes,
+## placing points in a space and searching one for an optimum are three others,
+## and a run of a model is not the only thing that needs a numerical method
+## named. Nothing is shared across the four but the role, so each subclass takes
+## its own properties and none is declared here.
+
+wf:IntegrationSolver
+    a owl:Class ;
+    rdfs:subClassOf wf:Solver ;
+    rdfs:label "Integration solver"@en ;
+    obo:IAO_0000115 "An integration solver is a solver that advances a system of differential equations over an interval of the independent variable."@en .
+
+wf:RootSolver
+    a owl:Class ;
+    rdfs:subClassOf wf:Solver ;
+    rdfs:label "Root solver"@en ;
+    obo:IAO_0000115 "A root solver is a solver that finds the values at which a system of algebraic equations is satisfied."@en .
+
+wf:SamplingSolver
+    a owl:Class ;
+    rdfs:subClassOf wf:Solver ;
+    rdfs:label "Sampling solver"@en ;
+    obo:IAO_0000115 "A sampling solver is a solver that places a set of points within a bounded space."@en .
+
+wf:OptimizationSolver
+    a owl:Class ;
+    rdfs:subClassOf wf:Solver ;
+    rdfs:label "Optimization solver"@en ;
+    obo:IAO_0000115 "An optimization solver is a solver that searches a bounded space for the point at which a stated objective is extreme."@en .
+
+[] a owl:AllDisjointClasses ;
+   owl:members ( wf:IntegrationSolver wf:RootSolver wf:SamplingSolver wf:OptimizationSolver ) .
+
+## The integration roster. A run configuration names one of these; what
+## implements it is a provider's business, and where no provider is declared the
+## name is still what a person reads to know how the integration was done.
+
+wf:cvode a wf:IntegrationSolver ; rdfs:label "CVODE"@en ;
+    obo:IAO_0000115 "CVODE is the solver of variable-order, variable-step backward differentiation and Adams methods from the SUNDIALS suite."@en .
+
+wf:lsoda a wf:IntegrationSolver ; rdfs:label "LSODA"@en ;
+    obo:IAO_0000115 "LSODA is the solver that switches automatically between a non-stiff Adams method and a stiff backward differentiation method as the problem demands."@en .
+
+wf:bdf a wf:IntegrationSolver ; rdfs:label "BDF"@en ;
+    obo:IAO_0000115 "BDF is the solver of implicit backward differentiation formulae, whose stability at large steps suits a stiff system."@en .
+
+wf:rk4 a wf:IntegrationSolver ; rdfs:label "Runge-Kutta 4"@en ;
+    obo:IAO_0000115 "Runge-Kutta 4 is the solver of the fixed-step, fourth-order explicit method."@en .
+
+## The one non-integration method named so far. A study design reaches it
+## through wf:studySolver in core/study.ttl.
+
+wf:fullFactorialGrid a wf:SamplingSolver ; rdfs:label "Full factorial grid"@en ;
+    obo:IAO_0000115 "Full factorial grid is the sampling solver placing one point at every combination of the values each variable's range is divided into."@en .
+
+wf:solver
+    a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:domain wf:RunConfiguration ;
+    rdfs:range wf:IntegrationSolver ;
+    rdfs:label "solver"@en ;
+    obo:IAO_0000115 "Solver relates a run configuration to the numerical method its integration is carried out by."@en .
+
+## Tolerances are bare literals, not value nodes: a relative tolerance is a
+## property of a numerical method rather than a quantity of anything in the
+## world, and it has no unit and no quantity kind to reach through.
+
+wf:relativeTolerance
+    a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:domain wf:RunConfiguration ;
+    rdfs:range xsd:double ;
+    rdfs:label "relative tolerance"@en ;
+    obo:IAO_0000115 "Relative tolerance relates a run configuration to the fractional local error its solver is permitted."@en .
+
+wf:absoluteTolerance
+    a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:domain wf:RunConfiguration ;
+    rdfs:range xsd:double ;
+    rdfs:label "absolute tolerance"@en ;
+    obo:IAO_0000115 "Absolute tolerance relates a run configuration to the unscaled local error its solver is permitted."@en .
+
+## What a provider claims it can do stops at event detection, which is the one
+## capability a mismatch is silent about. A model whose expressions contain a
+## conditional follows one branch until the condition flips; an integrator that
+## steps across the flip without halting at it returns a plausible wrong answer
+## rather than an error. Every other property of a method — order, step control,
+## stiffness range — narrows nothing a graph can check, so none is declared.
+
+## A provider is one deployment: the graph names what is needed, the provider
+## says who supplies it and where. Solvers and served models are both supplied
+## this way (docs/adr/0002-served-models-are-admitted.md), so where and which
+## version sit on the common superclass and neither kind is inferred from them.
+
+wf:Provider
+    a owl:Class ;
+    rdfs:subClassOf obo:IAO_0000030 ,                      # information content entity
+        prov:Entity ;
+    rdfs:label "Provider"@en ;
+    obo:IAO_0000115 "A provider is an information content entity that declares one deployment of a solver or a model, where it is reached and which version of the code it runs."@en .
+
+wf:SolverProvider
+    a owl:Class ;
+    rdfs:subClassOf wf:Provider ;
+    owl:disjointWith wf:ModelProvider ;
+    rdfs:label "Solver provider"@en ;
+    obo:IAO_0000115 "A solver provider is a provider that declares one implementation of a solver, where it is reached and what it can do."@en .
+
+wf:ModelProvider
+    a owl:Class ;
+    rdfs:subClassOf wf:Provider ;
+    rdfs:label "Model provider"@en ;
+    obo:IAO_0000115 "A model provider is a provider that declares one deployment of a served model and where it is reached."@en .
+
+wf:providesModel
+    a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:domain wf:ModelProvider ;
+    rdfs:range wf:ServedModel ;
+    rdfs:label "provides model"@en ;
+    obo:IAO_0000115 "Provides model relates a model provider to the served model it computes."@en .
+
+wf:providesSolver
+    a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:domain wf:SolverProvider ;
+    rdfs:range wf:Solver ;
+    rdfs:label "provides solver"@en ;
+    obo:IAO_0000115 "Provides solver relates a solver provider to the numerical method it implements."@en .
+
+wf:locator
+    a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:domain wf:Provider ;
+    rdfs:range xsd:anyURI ;
+    rdfs:label "locator"@en ;
+    obo:IAO_0000115 "Locator relates a provider to the URI its implementation is reached at."@en ;
+    rdfs:comment "A URI whether the implementation is a module in this process or a service over the network, so the two are the same statement in different schemes."@en .
+
+wf:implementationVersion
+    a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:domain wf:Provider ;
+    rdfs:range xsd:string ;
+    rdfs:label "implementation version"@en ;
+    obo:IAO_0000115 "Implementation version relates a provider to the version identifier of the code behind its locator."@en .
+
+wf:detectsEvents
+    a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:domain wf:SolverProvider ;
+    rdfs:range xsd:boolean ;
+    rdfs:label "detects events"@en ;
+    obo:IAO_0000115 "Detects events states whether a solver provider halts integration at the instant a declared condition changes value."@en .
+
+## A run records the provider it was resolved to on prov:used, which
+## bridges/provenance.ttl already carries. Not on the configuration: a
+## configuration exists before any run of it, and two runs of the same
+## configuration a year apart may resolve the same method to different
+## providers. When their numbers differ, this is where the difference is.
+
+## ---------------------------------------------------------------------------
+## 3b. Served models
+##
+## A served model is computed by a service rather than from equations the
+## pipeline derives (docs/adr/0002-served-models-are-admitted.md). The graph
+## states its interface, never its insides: the plugs it exposes
+## (wf:hasModelPort, wf:portVariable, with the representation each variable
+## carries), the parameters it reads, how often it trades values with the run,
+## and what it reports besides its outlets. How it is called — method, path,
+## authentication — is the pipeline's, as a solver's internals are. A service
+## states all of this about itself, in this vocabulary, and the pipeline merges
+## it before extract the way it merges the solver roster. Describing what agents
+## can do is in scope and these are the first terms for it: a service unable to
+## state something true here is a gap in the vocabulary, to be filled here.
+## ---------------------------------------------------------------------------
+
+wf:ServedModel
+    a owl:Class ;
+    rdfs:subClassOf wf:MathematicalModel ;
+    rdfs:label "Served model"@en ;
+    obo:IAO_0000115 "A served model is a mathematical model computed by an outside service rather than from equations the pipeline derives."@en ;
+    rdfs:comment "How a model computes is one facet of its description, and being served is the value of it this class records; it is a filter, never a rank. Nothing is compiled for a served model: its ports are boundaries of the compiled system. What it computes is covered by recorded comparisons against a native model, not by the graph."@en .
+
+wf:hasExchangeInterval
+    a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:domain wf:ServedModel ;
+    rdfs:range qudt:QuantityValue ;
+    rdfs:label "has exchange interval"@en ;
+    obo:IAO_0000115 "Has exchange interval relates a served model to the quantity value stating how often the run and the service trade values."@en ;
+    rdfs:comment "A duration, so a value node with a unit, as wf:hasOutputStep is. Between two exchanges the outputs stay as last returned, so inside a loop it is also the lag the coupling adds; outside every loop the service is called once and the interval is not used."@en .
+
+wf:reportsVariable
+    a owl:ObjectProperty ;
+    rdfs:domain wf:ServedModel ;
+    rdfs:range wf:ModelVariable ;
+    rdfs:label "reports variable"@en ;
+    obo:IAO_0000115 "Reports variable relates a served model to a model variable it returns for the record beyond those on its outlet ports."@en ;
+    rdfs:comment "Recorded as a trajectory like an outlet's series, and read by nothing downstream: a value the run must couple on belongs on a port."@en .
+
+## ---------------------------------------------------------------------------
+## 4. Steady-state and dynamic runs
+##
+## Dynamic is defined and steady-state is primitive, because the difference is
+## a forcing being present or absent and OWL-RL forward-derives the presence
+## only. A steady-state run carrying a forcing is caught by a shape in
+## shapes/simulation-shapes.ttl instead.
+## ---------------------------------------------------------------------------
+
+wf:DynamicRun
+    a owl:Class ;
+    owl:equivalentClass [
+        a owl:Class ;
+        owl:intersectionOf (
+            wf:SimulationRun
+            [ a owl:Restriction ; owl:onProperty wf:hasRunConfiguration ;
+              owl:someValuesFrom [
+                  a owl:Class ;
+                  owl:intersectionOf (
+                      wf:RunConfiguration
+                      [ a owl:Restriction ; owl:onProperty wf:hasForcing ;
+                        owl:someValuesFrom wf:Forcing ]
+                  )
+              ] ]
+        )
+    ] ;
+    owl:disjointWith wf:SteadyStateRun ;
+    rdfs:label "Dynamic run"@en ;
+    obo:IAO_0000115 "A dynamic run is a simulation run whose configuration declares a forcing."@en .
+
+wf:SteadyStateRun
+    a owl:Class ;
+    rdfs:subClassOf wf:SimulationRun ;
+    rdfs:label "Steady-state run"@en ;
+    obo:IAO_0000115 "A steady-state run is a simulation run that integrates to the state a model settles at under constant input."@en ;
+    rdfs:comment "Its results are the parameter values a dynamic run then starts from, which is why they sit in the graph rather than behind a file pointer."@en .
+
+## ---------------------------------------------------------------------------
+## 5. Results
+##
+## Two shapes, one edge. A trajectory is a wf:ModelSeries (core/time.ttl) whose
+## samples stay external; a steady state is the parameter values it leaves
+## behind. Both reach their run by prov:wasGeneratedBy, so no result class is
+## minted here — what a result is, is what generated it.
+## ---------------------------------------------------------------------------
+
+wf:producedParameterSet
+    a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:subPropertyOf prov:wasGeneratedBy ;
+    owl:inverseOf wf:producesParameterSet ;
+    rdfs:domain wf:RunParameterSet ;
+    rdfs:range wf:SimulationRun ;
+    rdfs:label "produced parameter set"@en ;
+    obo:IAO_0000115 "Produced parameter set relates a run parameter set to the simulation run that computed its values."@en ;
+    rdfs:comment "The chain that lets a dynamic run start where a steady-state run stopped: the same parameter set is this run's output and the next run's configured input, so what a run began from is a graph edge rather than a transcription."@en .
+
+wf:producesParameterSet
+    a owl:ObjectProperty ;
+    rdfs:domain wf:SimulationRun ;
+    rdfs:range wf:RunParameterSet ;
+    rdfs:label "produces parameter set"@en ;
+    obo:IAO_0000115 "Produces parameter set relates a simulation run to the parameter set carrying the values it computed."@en .
+
+## ---------------------------------------------------------------------------
+## 6. Pinning an input
+##
+## A file's contents can change under a fixed URI, and the whole numeric bar
+## rests on the influent file being byte-identical. A hash makes a changed file
+## a different entity, which is what PROV would say anyway.
+## ---------------------------------------------------------------------------
+
+wf:contentHash
+    a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:domain wf:TimeSeries ;
+    rdfs:range xsd:string ;
+    rdfs:label "content hash"@en ;
+    obo:IAO_0000115 "Content hash relates a time series to a digest of the external file holding its samples."@en .
+
+## ---------------------------------------------------------------------------
+## 7. What the graph does not declare
+##
+## The binding above is the whole of what a name in this ontology resolves to in
+## code: a solver, reached at a locator. Everything else a running simulation
+## needs is either declared elsewhere in the graph or belongs to the pipeline,
+## and the list of what belongs to the pipeline is closed:
+##
+##   - Computation order, tear placement and recycle detection. A recycle is the
+##     closure of wf:conveysTo and nothing marks one; which edge of a cycle to
+##     tear has no plant-side truth to record.
+##   - The expansion of a cell count into a state vector. The graph states how
+##     many volumes there are, which way they are numbered, where the inflow
+##     enters and which balance holds in which region; multiplying that out is
+##     code's.
+##   - The expansion of a model family generic in the transported component over
+##     a plant's components. The graph states each family's symbols and their
+##     units, and the substance axis in core/units.ttl tells a symbol standing
+##     for one component from a symbol standing for any of them; instantiating
+##     one copy per component is code's.
+##   - What a hydraulic model's net production term is supplied with. The graph
+##     states a biokinetic family's processes, their rate symbols and their
+##     stoichiometry; summing those into one rate per component is code's.
+##   - The latch a switching controller carries between steps — the branch held
+##     under a hysteresis band or a minimum dwell. The graph states the band and
+##     the dwell; what remembers the branch is the runner.
+##   - Which of several offers of one number applies. The graph records what
+##     each parameter set offers and how tightly each offer is aimed — a tier, a
+##     component, a control volume, and the models the set serves. Ranking those
+##     and picking a winner is arithmetic over the record, the way precedence
+##     across the three tiers already is.
+##   - The time base the numbers are read on. Every symbol declares its unit,
+##     and nothing checks that a plant's units agree or converts one that does
+##     not; the pipeline reads rates and flows as per-day, and converts only a
+##     declared duration, through QUDT's own multiplier.
+##   - Solver internals: step-size control, Jacobians, linear algebra.
+##   - The strategy a steady state is found by.
+##
+## Anything on this list that later wants a term reopens the boundary rather
+## than extending a property. "Models served over the network" was on it and was
+## reopened that way: docs/adr/0002-served-models-are-admitted.md, section 3b.
+## ---------------------------------------------------------------------------

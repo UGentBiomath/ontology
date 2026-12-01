@@ -1,0 +1,9 @@
+# cq: "Which of ASM1's symbols does its aerobic heterotrophic growth rate read?"
+# expect: rows == 6
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# wf:operand is a subproperty of BFO has-part, so OWL-RL materializes the whole
+# subtree under the top expression. Nothing here walks the tree.
+SELECT ?symbol WHERE {
+  wf:monod_heterotrophicGrowth wf:hasPart ?symbol .
+  ?symbol a wf:SymbolDeclaration .
+}

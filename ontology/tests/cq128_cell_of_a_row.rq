@@ -1,0 +1,9 @@
+# cq: "How much substrate does ASM1 consume per unit of aerobic heterotrophic growth?"
+# expect: rows == 1
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# One cell of the Petersen matrix, reached by its row and its column.
+SELECT ?expression WHERE {
+  wf:asm1_aerobicGrowthH wf:hasStoichiometricCoefficient ?cell .
+  ?cell wf:forComponent wf:ASM1_S_S ;
+        wf:definedBy ?expression .
+}

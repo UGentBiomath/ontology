@@ -1,0 +1,25 @@
+# cq: "Is any run of a study assigned a value outside the bounds its design variable declares?"
+# expect: ask false
+PREFIX obo: <http://purl.obolibrary.org/obo/>
+PREFIX wf:  <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# The design states a range and the runs state the values they were configured
+# with. A design point is checked against the range by shapes/study-shapes.ttl;
+# this catches a configuration disagreeing with the range whether or not it
+# says where its value came from. Compared within one unit — a bound written in
+# another is the unit shape's business, not this one's.
+ASK {
+  ?study wf:hasStudyDesign ?design .
+  ?design wf:hasDesignVariable ?variable .
+  ?variable wf:hasTarget ?target ;
+            wf:lowerBound ?lower ;
+            wf:upperBound ?upper .
+  ?target wf:targetSymbol ?symbol .
+  ?lower wf:numericValue ?lo ; wf:hasUnit ?unit .
+  ?upper wf:numericValue ?hi ; wf:hasUnit ?unit .
+  ?study obo:BFO_0000117 ?run .
+  ?run wf:hasRunConfiguration ?config .
+  ?config wf:configuredParameterSet ?set .
+  ?set wf:hasParameterValue ?value .
+  ?value wf:forSymbol ?symbol ; wf:numericValue ?x ; wf:hasUnit ?unit .
+  FILTER (?x < ?lo || ?x > ?hi)
+}

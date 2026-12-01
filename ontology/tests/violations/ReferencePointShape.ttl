@@ -1,0 +1,17 @@
+@prefix wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#> .
+
+## Negative fixture for wf:ReferencePointShape.
+##
+## A design whose reference point assigns a variable it does not have, and
+## another it assigns twice.
+
+wf:rp_design a wf:StudyDesign ;
+    wf:hasDesignVariable wf:rp_size ;
+    wf:hasReferencePoint wf:rp_point .
+
+wf:rp_point a wf:DesignPoint ;
+    wf:hasAssignment wf:rp_a, wf:rp_b, wf:rp_c .
+
+wf:rp_a a wf:DesignAssignment ; wf:assignsVariable wf:rp_size .
+wf:rp_b a wf:DesignAssignment ; wf:assignsVariable wf:rp_size .
+wf:rp_c a wf:DesignAssignment ; wf:assignsVariable wf:rp_stray .

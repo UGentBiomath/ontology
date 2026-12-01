@@ -1,0 +1,16 @@
+# cq: "At what resolution does each aspect of the settler's model work — how many control volumes per aspect?"
+# expect: rows == 2
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# The count is a declaration, not a set of nodes: nothing in the graph refers to
+# an individual layer, so materializing ten of them would buy nothing a single
+# integer does not already say.
+#
+# The VALUES clause pins which aspect carries which count, so two aspects that
+# happened to agree would not pass. Solids stratify over ten layers while
+# solubles mix over four — one settler, two resolutions, neither constraining
+# the other.
+SELECT ?aspect ?n WHERE {
+  VALUES (?aspect ?n) { (wf:settler1_solids 10) (wf:settler1_solubles 4) }
+  wf:settler1_model wf:hasAspectModel ?aspect .
+  ?aspect wf:cellCount ?n .
+}

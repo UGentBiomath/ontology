@@ -1,0 +1,12 @@
+# cq: "Which branch of a rationing splitter accounts for what arrived?"
+# expect: rows == 1
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# The remainder, and only it. Writing the second branch as the inlet less the
+# first makes the two sum to the inlet exactly rather than to within rounding,
+# and it is the one place water is conserved: the share above divides a flow,
+# and the asks that decide the division are signals no water travels on.
+SELECT ?symbol WHERE {
+  wf:RationingSplitter wf:declaresSymbol ?symbol .
+  ?symbol wf:definedBy ?rule .
+  ?rule a wf:MassBalanceLaw .
+}

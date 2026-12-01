@@ -1,0 +1,10 @@
+# cq: "Which model variables does a run's forcing supply directly, rather than across a port?"
+# expect: rows == 2
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# The two probes' scatter. A signal no unit of the plant produces enters the
+# run at the variable that carries it, which is the second shape of supply
+# beside an influent arriving at an inlet port.
+SELECT ?variable WHERE {
+  wf:bsm1_dryClosedLoopOnInstrumentsConfiguration wf:hasForcing ?forcing .
+  ?forcing wf:forcesModelVariable ?variable .
+}

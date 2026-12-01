@@ -1,0 +1,157 @@
+@prefix obo:  <http://purl.obolibrary.org/obo/> .
+@prefix dc:   <http://purl.org/dc/terms/> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix qudt: <http://qudt.org/schema/qudt/> .
+@prefix wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#> .
+
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology/models/household-to-asm1.ttl>
+    a owl:Ontology ;
+    owl:imports <https://ugentbiomath.github.io/WaterFRAME/ontology/core/model.ttl> ,
+                <https://ugentbiomath.github.io/WaterFRAME/ontology/core/expression.ttl> ,
+                <https://ugentbiomath.github.io/WaterFRAME/ontology/models/asm1.ttl> ;
+    dc:title "waterFRAME: Household conservatives into ASM1"@en ;
+    dc:creator "Jean-David Therrien" ;
+    rdfs:comment """The split fractions a fractionation from household conservatives (organic COD, total nitrogen, total phosphorus, suspended solids) into ASM1's states reads, declared once so that every interface making that conversion reads the same numbers, and a scenario overrides them in one place.
+
+A fraction is a parameter symbol of this family and nothing else: what a component is made of stays with ASM1, and the coefficients below that need it (the nitrogen biomass and inerts carry) read ASM1's own symbols for it rather than a copy. The interface states which fraction goes where; see examples/bsm1-inlet-fractionation.ttl."""@en .
+
+dc:title a owl:AnnotationProperty .
+dc:creator a owl:AnnotationProperty .
+dc:source a owl:AnnotationProperty .
+
+wf:HouseholdToASM1 a wf:ModelFamily ;
+    rdfs:label "Household conservatives into ASM1"@en ;
+    obo:IAO_0000115 "Household conservatives into ASM1 is a model family that declares the split fractions a fractionation from household conservatives into ASM1 states reads."@en ;
+    wf:declaresSymbol wf:H2A_f_SI, wf:H2A_f_SS, wf:H2A_f_XI, wf:H2A_f_XBH, wf:H2A_f_XS,
+                      wf:H2A_f_NH, wf:H2A_f_ND,
+                      wf:H2A_nOfOrganics, wf:H2A_ndOfTN, wf:H2A_xndOfTN,
+                      wf:H2A_ndOfCOD, wf:H2A_xndOfCOD .
+
+## Organic COD goes to five states. Four shares are stated and the fifth is
+## what is left, so overriding one share cannot unbalance COD.
+
+wf:H2A_f_SI a wf:ParameterSymbol ; rdfs:label "f_SI"@en ;
+    obo:IAO_0000115 "f_SI is the parameter symbol standing for the share of organic COD that is soluble inert."@en ;
+    wf:hasUnit wf:GM-COD-PER-GM-COD .
+wf:H2A_f_SS a wf:ParameterSymbol ; rdfs:label "f_SS"@en ;
+    obo:IAO_0000115 "f_SS is the parameter symbol standing for the share of organic COD that is readily biodegradable."@en ;
+    wf:hasUnit wf:GM-COD-PER-GM-COD .
+wf:H2A_f_XI a wf:ParameterSymbol ; rdfs:label "f_XI"@en ;
+    obo:IAO_0000115 "f_XI is the parameter symbol standing for the share of organic COD that is particulate inert."@en ;
+    wf:hasUnit wf:GM-COD-PER-GM-COD .
+wf:H2A_f_XBH a wf:ParameterSymbol ; rdfs:label "f_XBH"@en ;
+    obo:IAO_0000115 "f_XBH is the parameter symbol standing for the share of organic COD that is active heterotrophic biomass."@en ;
+    wf:hasUnit wf:GM-COD-PER-GM-COD .
+
+wf:H2A_f_XS a wf:DerivedSymbol ; rdfs:label "f_XS"@en ;
+    obo:IAO_0000115 "f_XS is the derived symbol standing for the share of organic COD that is slowly biodegradable, which is whatever the other four shares leave."@en ;
+    wf:hasUnit wf:GM-COD-PER-GM-COD ;
+    wf:definedBy wf:h2a_remainder .
+
+wf:h2a_remainder a wf:Expression ;
+    rdfs:label "1 - (f_SI + f_SS + f_XI + f_XBH)"@en ;
+    wf:hasOperator wf:Subtraction ;
+    wf:leftOperand wf:h2a_unityCOD ;
+    wf:rightOperand wf:h2a_statedShares .
+
+wf:h2a_statedShares a wf:Expression ;
+    rdfs:label "f_SI + f_SS + f_XI + f_XBH"@en ;
+    wf:hasOperator wf:Addition ;
+    wf:operand wf:H2A_f_SI, wf:H2A_f_SS, wf:H2A_f_XI, wf:H2A_f_XBH .
+
+## Total nitrogen: a share is ammonium and the rest organic, split soluble and
+## particulate. Biomass and inerts carry nitrogen of their own (i_XB, i_XP), so
+## what the organic COD brings is taken back off the organic nitrogen — the
+## BSM2 influent generator's "organic N = TKN - S_NH - i_XB X_BH", with the
+## inerts' share added because ASM1's composition matrix gives X_I one.
+
+wf:H2A_f_NH a wf:ParameterSymbol ; rdfs:label "f_NH"@en ;
+    obo:IAO_0000115 "f_NH is the parameter symbol standing for the share of total nitrogen that is ammonium."@en ;
+    wf:hasUnit wf:GM-N-PER-GM-N .
+wf:H2A_f_ND a wf:ParameterSymbol ; rdfs:label "f_ND"@en ;
+    obo:IAO_0000115 "f_ND is the parameter symbol standing for the share of organic nitrogen that is soluble."@en ;
+    wf:hasUnit wf:GM-N-PER-GM-N .
+
+wf:H2A_nOfOrganics a wf:DerivedSymbol ; rdfs:label "f_XBH i_XB + f_XI i_XP"@en ;
+    obo:IAO_0000115 "The derived symbol standing for the nitrogen a unit of organic COD carries once it is split into biomass and inerts."@en ;
+    wf:hasUnit wf:GM-N-PER-GM-COD ;
+    wf:definedBy wf:h2a_nOfOrganics .
+wf:h2a_nOfOrganics a wf:Expression ;
+    rdfs:label "f_XBH i_XB + f_XI i_XP"@en ;
+    wf:hasOperator wf:Addition ;
+    wf:operand wf:h2a_nOfBiomass, wf:h2a_nOfInerts .
+wf:h2a_nOfBiomass a wf:Expression ; rdfs:label "f_XBH i_XB"@en ;
+    wf:hasOperator wf:Multiplication ; wf:operand wf:H2A_f_XBH, wf:ASM1_i_XB .
+wf:h2a_nOfInerts a wf:Expression ; rdfs:label "f_XI i_XP"@en ;
+    wf:hasOperator wf:Multiplication ; wf:operand wf:H2A_f_XI, wf:ASM1_i_XP .
+
+wf:H2A_ndOfTN a wf:DerivedSymbol ; rdfs:label "f_ND (1 - f_NH)"@en ;
+    obo:IAO_0000115 "The derived symbol standing for the share of total nitrogen that becomes soluble organic nitrogen."@en ;
+    wf:hasUnit wf:GM-N-PER-GM-N ;
+    wf:definedBy wf:h2a_ndOfTN .
+wf:h2a_ndOfTN a wf:Expression ; rdfs:label "f_ND (1 - f_NH)"@en ;
+    wf:hasOperator wf:Multiplication ; wf:operand wf:H2A_f_ND, wf:h2a_organicShare .
+
+wf:H2A_xndOfTN a wf:DerivedSymbol ; rdfs:label "(1 - f_ND)(1 - f_NH)"@en ;
+    obo:IAO_0000115 "The derived symbol standing for the share of total nitrogen that becomes particulate organic nitrogen."@en ;
+    wf:hasUnit wf:GM-N-PER-GM-N ;
+    wf:definedBy wf:h2a_xndOfTN .
+wf:h2a_xndOfTN a wf:Expression ; rdfs:label "(1 - f_ND)(1 - f_NH)"@en ;
+    wf:hasOperator wf:Multiplication ; wf:operand wf:h2a_particulateShare, wf:h2a_organicShare .
+
+wf:H2A_ndOfCOD a wf:DerivedSymbol ; rdfs:label "-f_ND (f_XBH i_XB + f_XI i_XP)"@en ;
+    obo:IAO_0000115 "The derived symbol standing for the soluble organic nitrogen given up per unit of organic COD to the nitrogen biomass and inerts carry."@en ;
+    wf:hasUnit wf:GM-N-PER-GM-COD ;
+    wf:definedBy wf:h2a_ndOfCOD .
+wf:h2a_ndOfCOD a wf:Expression ; rdfs:label "-f_ND (f_XBH i_XB + f_XI i_XP)"@en ;
+    wf:hasOperator wf:Multiplication ;
+    wf:operand wf:h2a_negativeUnityN, wf:H2A_f_ND, wf:H2A_nOfOrganics .
+
+wf:H2A_xndOfCOD a wf:DerivedSymbol ; rdfs:label "-(1 - f_ND)(f_XBH i_XB + f_XI i_XP)"@en ;
+    obo:IAO_0000115 "The derived symbol standing for the particulate organic nitrogen given up per unit of organic COD to the nitrogen biomass and inerts carry."@en ;
+    wf:hasUnit wf:GM-N-PER-GM-COD ;
+    wf:definedBy wf:h2a_xndOfCOD .
+wf:h2a_xndOfCOD a wf:Expression ; rdfs:label "-(1 - f_ND)(f_XBH i_XB + f_XI i_XP)"@en ;
+    wf:hasOperator wf:Multiplication ;
+    wf:operand wf:h2a_negativeUnityN, wf:h2a_particulateShare, wf:H2A_nOfOrganics .
+
+wf:h2a_organicShare a wf:Expression ; rdfs:label "1 - f_NH"@en ;
+    wf:hasOperator wf:Subtraction ;
+    wf:leftOperand wf:h2a_unityN ; wf:rightOperand wf:H2A_f_NH .
+wf:h2a_particulateShare a wf:Expression ; rdfs:label "1 - f_ND"@en ;
+    wf:hasOperator wf:Subtraction ;
+    wf:leftOperand wf:h2a_unityN ; wf:rightOperand wf:H2A_f_ND .
+
+wf:h2a_unityCOD a qudt:QuantityValue ;
+    rdfs:label "1 g COD/g COD"@en ; wf:numericValue 1.0 ; wf:hasUnit wf:GM-COD-PER-GM-COD .
+wf:h2a_unityN a qudt:QuantityValue ;
+    rdfs:label "1 g N/g N"@en ; wf:numericValue 1.0 ; wf:hasUnit wf:GM-N-PER-GM-N .
+wf:h2a_negativeUnityN a qudt:QuantityValue ;
+    rdfs:label "-1 g N/g N"@en ; wf:numericValue -1.0 ; wf:hasUnit wf:GM-N-PER-GM-N .
+
+## Defaults: the fractions of BSM1's constant influent (Copp 2002), which the
+## BSM2 influent generator hard-codes for its households (Gernaey et al. 2005,
+## §4.4: particulate COD 18.2 % X_I, 71.8 % X_S, 10.0 % X_BH; organic N 39.6 %
+## soluble). On organic COD 381.19 g/m3 and total nitrogen 54.43 g N/m3.
+
+wf:h2a_defaults a wf:FamilyDefaultSet ;
+    rdfs:label "Household into ASM1, BSM2-derived defaults"@en ;
+    dc:source "Copp, J.B. (ed., 2002), The COST Simulation Benchmark, constant influent; Gernaey, Rosen and Jeppsson (2005), BSM2: a model for dynamic influent data generation, LUTEDX/(TEIE-7231), §4.4." ;
+    wf:parameterSetFor wf:HouseholdToASM1 ;
+    wf:hasParameterValue wf:h2a_default_f_SI, wf:h2a_default_f_SS, wf:h2a_default_f_XI,
+                         wf:h2a_default_f_XBH, wf:h2a_default_f_NH, wf:h2a_default_f_ND .
+
+wf:h2a_default_f_SI a qudt:QuantityValue ;
+    wf:forSymbol wf:H2A_f_SI ; wf:numericValue 0.0787 ; wf:hasUnit wf:GM-COD-PER-GM-COD .
+wf:h2a_default_f_SS a qudt:QuantityValue ;
+    wf:forSymbol wf:H2A_f_SS ; wf:numericValue 0.1823 ; wf:hasUnit wf:GM-COD-PER-GM-COD .
+wf:h2a_default_f_XI a qudt:QuantityValue ;
+    wf:forSymbol wf:H2A_f_XI ; wf:numericValue 0.1343 ; wf:hasUnit wf:GM-COD-PER-GM-COD .
+wf:h2a_default_f_XBH a qudt:QuantityValue ;
+    wf:forSymbol wf:H2A_f_XBH ; wf:numericValue 0.0739 ; wf:hasUnit wf:GM-COD-PER-GM-COD .
+wf:h2a_default_f_NH a qudt:QuantityValue ;
+    wf:forSymbol wf:H2A_f_NH ; wf:numericValue 0.5799 ; wf:hasUnit wf:GM-N-PER-GM-N .
+wf:h2a_default_f_ND a qudt:QuantityValue ;
+    wf:forSymbol wf:H2A_f_ND ; wf:numericValue 0.3962 ; wf:hasUnit wf:GM-N-PER-GM-N .

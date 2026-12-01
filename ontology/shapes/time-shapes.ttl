@@ -1,0 +1,95 @@
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix sh:   <http://www.w3.org/ns/shacl#> .
+@prefix wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+
+## ---------------------------------------------------------------------------
+## Column-target homogeneity
+## ---------------------------------------------------------------------------
+##
+## wf:SensorSeries and wf:ModelSeries in core/time.ttl are defined with
+## someValuesFrom alone, so the reasoner classifies a series that has both a
+## world-side-targeted column and a symbol-targeted column as BOTH kinds at
+## once rather than neither — someValuesFrom cannot forbid it, only allValuesFrom
+## could, and allValuesFrom does not forward-derive class membership under the
+## OWL-RL harness ontology/tests use. This shape is the actual homogeneity
+## check: a series never legitimately mixes the two, and this is where that
+## gets caught.
+
+wf:SeriesColumnTargetHomogeneityShape
+    a sh:NodeShape ;
+    sh:targetClass wf:TimeSeries ;
+    rdfs:label "Series column target homogeneity shape"@en ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "Series {$this} has a column targeting a world-side measurable quantity and a column targeting a model-side symbol — a series must be homogeneously sensor-side or model-side." ;
+        sh:prefixes <https://ugentbiomath.github.io/WaterFRAME/ontology/shapes/time-shapes.ttl> ;
+        # The world-side and model-side column chains are scoped in their own
+        # FILTER EXISTS rather than joined: a series is homogeneous or it is
+        # not, and no pair of offending columns is named, so the product of the
+        # two chains is work whose result is discarded.
+        sh:select """
+            SELECT $this WHERE {
+              $this a wf:TimeSeries .
+              FILTER EXISTS {
+                $this wf:hasColumn ?c1 . ?c1 wf:columnTarget ?t1 . ?t1 a wf:MeasurableQuantity .
+              }
+              FILTER EXISTS {
+                $this wf:hasColumn ?c2 . ?c2 wf:columnTarget ?t2 . ?t2 a wf:SymbolDeclaration .
+              }
+            }
+        """ ;
+    ] .
+
+## ---------------------------------------------------------------------------
+## Column unit / target quantity-kind agreement
+## ---------------------------------------------------------------------------
+##
+## Hoisted from the same pattern as units-shapes.ttl's symbol/value agreement
+## shape. A column's target names its quantity kind one of two ways depending
+## on which side it is: a world-side wf:MeasurableQuantity carries
+## wf:hasQuantityKind directly; a model-side wf:SymbolDeclaration carries no
+## such property of its own and is reached through its own wf:hasUnit instead.
+## "Share", not "equal" — a unit can assert more than one quantity kind, and
+## agreement holds as soon as one is common to both sides.
+
+wf:SeriesColumnUnitAgreementShape
+    a sh:NodeShape ;
+    sh:targetClass wf:SeriesColumn ;
+    rdfs:label "Series column unit agreement shape"@en ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "Column {$this} is expressed in a unit that names no quantity kind in common with its target's quantity kind." ;
+        sh:prefixes <https://ugentbiomath.github.io/WaterFRAME/ontology/shapes/time-shapes.ttl> ;
+        sh:select """
+            SELECT $this WHERE {
+              $this wf:columnTarget ?target ; wf:hasUnit ?cu .
+              FILTER NOT EXISTS {
+                ?cu qudt:hasQuantityKind ?k .
+                { ?target wf:hasQuantityKind ?k }
+                UNION
+                { ?target wf:hasUnit ?tu . ?tu qudt:hasQuantityKind ?k }
+              }
+            }
+        """ ;
+    ] .
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology/shapes/time-shapes.ttl>
+    a owl:Ontology ;
+    sh:declare [ sh:prefix "wf" ;   sh:namespace "https://ugentbiomath.github.io/WaterFRAME/ontology#"^^xsd:anyURI ] ;
+    sh:declare [ sh:prefix "qudt" ; sh:namespace "http://qudt.org/schema/qudt/"^^xsd:anyURI ] .
+
+## A forcing is read at instants its file has no sample at, so what it is worth
+## between samples decides what the run integrates. Required on a forcing and
+## optional elsewhere: a series nothing interpolates needs no rule.
+
+wf:ForcingStatesInterpolationShape
+    a sh:NodeShape ;
+    sh:targetClass wf:Forcing ;
+    sh:property [
+        sh:path wf:hasInterpolationRule ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:message "A forcing states exactly one interpolation rule." ;
+    ] .

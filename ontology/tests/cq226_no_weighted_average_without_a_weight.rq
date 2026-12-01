@@ -1,0 +1,9 @@
+# cq: "Does any weighted average have nothing to weigh by?"
+# expect: ask false
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# The other half of cq225: a weighted average with no weight would silently
+# become a time average, which is the reading it exists to be different from.
+ASK {
+  ?index wf:hasStatistic wf:WeightedTimeAverage .
+  FILTER NOT EXISTS { ?index wf:hasWeight ?weight }
+}

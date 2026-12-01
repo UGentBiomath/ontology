@@ -1,0 +1,9 @@
+# cq: "Which structures sit on a combined network?"
+# expect: rows >= 2
+PREFIX obo: <http://purl.obolibrary.org/obo/>
+PREFIX wf:  <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+SELECT ?structure WHERE {
+  ?structure a wf:Structure ;
+             wf:partOf ?net .
+  ?net a wf:CombinedNetwork .
+}

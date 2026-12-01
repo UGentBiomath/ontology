@@ -1,0 +1,232 @@
+@prefix obo:  <http://purl.obolibrary.org/obo/> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix sh:   <http://www.w3.org/ns/shacl#> .
+@prefix wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+
+## Derivation, not validation. Two sh:SPARQLRules resolve wf:crossingInput —
+## the quantity a dimensional crossing requires — for every value that has to
+## cross. Runs in support/audit.py's derive pass, after OWL-RL, so the rules see
+## quantity kinds materialized through wf:broaderKind.
+
+## ---------------------------------------------------------------------------
+## wf:crossingInput — the measurement a conversion needs, resolved
+## ---------------------------------------------------------------------------
+##
+## A value in ppm that has to be read as mg/L needs a density. Two places it can
+## come from, in this order:
+##
+##   1. a quality of the required kind borne by the same bearer — the density of
+##      *this* water, measured;
+##   2. the crossing's wf:defaultsTo — a stated stand-in under stated conditions.
+##
+## Two rules rather than one OPTIONAL, so a CQ can fail against one branch alone.
+
+wf:CrossingInputMeasuredShape
+    a sh:NodeShape ;
+    sh:targetClass wf:DimensionalCrossing ;
+    rdfs:label "Crossing input, measured"@en ;
+    rdfs:comment "Derives wf:crossingInput from a quality of the required kind borne by the same bearer as the value being crossed."@en ;
+    sh:rule [
+        a sh:SPARQLRule ;
+        sh:prefixes <https://ugentbiomath.github.io/WaterFRAME/ontology/shapes/units-shapes.ttl> ;
+        sh:construct """
+            CONSTRUCT { ?value wf:crossingInput ?input }
+            WHERE {
+              $this wf:crossesFrom          ?fromKind ;
+                    wf:requiresQuantityKind ?requiredKind .
+              ?crossed wf:hasQuantityKind ?fromKind ;
+                       obo:BFO_0000197   ?bearer ;
+                       qudt:quantityValue ?value .
+              ?measured wf:hasQuantityKind ?requiredKind ;
+                        obo:BFO_0000197   ?bearer ;
+                        qudt:quantityValue ?input .
+            }
+        """ ;
+    ] .
+
+wf:CrossingInputDefaultShape
+    a sh:NodeShape ;
+    sh:targetClass wf:DimensionalCrossing ;
+    rdfs:label "Crossing input, default"@en ;
+    rdfs:comment "Derives wf:crossingInput from the crossing's wf:defaultsTo, and only where the bearer has no quality of the required kind."@en ;
+    sh:rule [
+        a sh:SPARQLRule ;
+        sh:prefixes <https://ugentbiomath.github.io/WaterFRAME/ontology/shapes/units-shapes.ttl> ;
+        sh:construct """
+            CONSTRUCT { ?value wf:crossingInput ?input }
+            WHERE {
+              $this wf:crossesFrom          ?fromKind ;
+                    wf:requiresQuantityKind ?requiredKind ;
+                    wf:defaultsTo           ?input .
+              ?crossed wf:hasQuantityKind ?fromKind ;
+                       obo:BFO_0000197   ?bearer ;
+                       qudt:quantityValue ?value .
+              FILTER NOT EXISTS {
+                ?measured wf:hasQuantityKind ?requiredKind ;
+                          obo:BFO_0000197   ?bearer .
+              }
+            }
+        """ ;
+    ] .
+
+## obo:BFO_0000197 (inheres in) rather than the inverse of wf:hasStateVariable,
+## so both ways a quality reaches its bearer are covered; OWL-RL has already
+## folded wf:isStateVariableOf into it by the time these run.
+
+## ---------------------------------------------------------------------------
+## Null-dimension kind identity — where dimension alone cannot tell two
+## numbers apart
+## ---------------------------------------------------------------------------
+##
+## Every substance-qualified ratio unit in core/units.ttl shares the one
+## dimensionless dimension vector, so a check that stops at dimension cannot
+## tell a COD-per-COD ratio from a COD-per-nitrogen one. It also cannot stop
+## at "reaches the same broader kind": every ratio in the file broadens to
+## quantitykind:MassFraction or quantitykind:MoleFraction, so that check would
+## pass a COD-per-COD value off as interchangeable with a TSS-per-COD one —
+## the exact confusion this shape exists to catch. It compares the *asserted*
+## kind on each unit, never a kind reached through wf:broaderKind.
+##
+## The two composition-coefficient values it compares are the two sides of a
+## CBIM continuity term (cq27): a mapping's source and target symbols each
+## carry a coefficient for the same conservative, and cq27's arithmetic only
+## means what it says if both coefficients are ratios of the same two things.
+
+wf:NullDimensionKindIdentityShape
+    a sh:NodeShape ;
+    sh:targetClass wf:VariableMapping ;
+    rdfs:label "Null-dimension kind identity shape"@en ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "Mapping {$this} sums a source and a target composition coefficient for the same conservative; both are dimensionless, but their quantity kinds differ — a ratio measured against one basis is being treated as interchangeable with a ratio measured against another." ;
+        sh:prefixes <https://ugentbiomath.github.io/WaterFRAME/ontology/shapes/units-shapes.ttl> ;
+        sh:select """
+            SELECT $this WHERE {
+              $this wf:mapsFrom ?src ; wf:mapsTo ?tgt .
+              ?src wf:declaredAs ?srcSym . ?tgt wf:declaredAs ?tgtSym .
+              ?srcSym wf:hasCompositionCoefficient ?sc . ?sc wf:forConservative ?cons ; wf:hasUnit ?su .
+              ?tgtSym wf:hasCompositionCoefficient ?tc . ?tc wf:forConservative ?cons ; wf:hasUnit ?tu .
+              ?su qudt:hasDimensionVector qkdv:A0E0L0I0M0H0T0D1 ; qudt:hasQuantityKind ?sk .
+              ?tu qudt:hasDimensionVector qkdv:A0E0L0I0M0H0T0D1 ; qudt:hasQuantityKind ?tk .
+              FILTER (?sk != ?tk)
+            }
+        """ ;
+    ] .
+
+## ---------------------------------------------------------------------------
+## Symbol/value unit agreement
+## ---------------------------------------------------------------------------
+##
+## wf:hasUnit sits on both a symbol declaration and on every value node
+## supplying it, and nothing before this checked that the two agree. "Share",
+## not "equal": a unit can carry more than one asserted quantity kind (QUDT's
+## own units do), so the two units are in agreement as soon as one of the
+## kinds asserted on the value's unit is also asserted on the symbol's. A kind
+## counts with its broader kinds: kWh/m³ is a volumetric energy demand, J/m³ an
+## energy density, and the first is a case of the second.
+
+wf:ValueSymbolUnitAgreementShape
+    a sh:NodeShape ;
+    sh:targetSubjectsOf wf:forSymbol ;
+    rdfs:label "Value symbol unit agreement shape"@en ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "Value {$this} is expressed in a unit that names no quantity kind in common with its symbol's declared unit." ;
+        sh:prefixes <https://ugentbiomath.github.io/WaterFRAME/ontology/shapes/units-shapes.ttl> ;
+        sh:select """
+            SELECT $this WHERE {
+              $this wf:forSymbol ?symbol ; wf:hasUnit ?vu .
+              ?symbol wf:hasUnit ?su .
+              FILTER NOT EXISTS {
+                ?vu qudt:hasQuantityKind/wf:broaderKind* ?k .
+                ?su qudt:hasQuantityKind/wf:broaderKind* ?k .
+              }
+            }
+        """ ;
+    ] .
+
+## ---------------------------------------------------------------------------
+## Symbol/substance agreement
+## ---------------------------------------------------------------------------
+##
+## A total's declared unit has to be read on the scale of the conservative it
+## totals. Dimension cannot say so: a COD concentration, a nitrogen
+## concentration and a TSS concentration are all mass per volume, so the two
+## unit-agreement shapes above accept any of them wherever another belongs.
+## Substance is the axis that separates them, and wf:statedOnScaleOf is what
+## makes the comparison right for the fractions that share a parent's scale —
+## organic COD and biodegradable COD on the COD scale, Kjeldahl nitrogen on the
+## nitrogen scale.
+##
+## An unbound scale is a violation too: every conservative names one, so a
+## conservative that names none is unfinished rather than self-scaled.
+
+wf:SymbolSubstanceAgreementShape
+    a sh:NodeShape ;
+    sh:targetSubjectsOf wf:aggregatesConservative ;
+    rdfs:label "Symbol substance agreement shape"@en ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "Symbol {$this} totals a conservative whose scale its declared unit does not measure — the unit names a different substance, or the conservative names no scale at all." ;
+        sh:prefixes <https://ugentbiomath.github.io/WaterFRAME/ontology/shapes/units-shapes.ttl> ;
+        sh:select """
+            SELECT $this WHERE {
+              $this wf:aggregatesConservative ?cons ; wf:hasUnit ?unit .
+              OPTIONAL { ?cons wf:statedOnScaleOf ?scale }
+              FILTER ( !BOUND(?scale) || NOT EXISTS {
+                ?unit qudt:hasQuantityKind ?kind .
+                ?kind wf:qualifiedBySubstance ?se .
+                ?se wf:forConservative ?scale ; wf:substanceExponent 1 .
+              } )
+            }
+        """ ;
+    ] .
+
+## ---------------------------------------------------------------------------
+## What a substance quantity has to say for itself
+## ---------------------------------------------------------------------------
+##
+## A flowsheet holds a component either as a symbol or as the substance quantity
+## itself, and a substance quantity carrying neither of the two statements below
+## fails silently: a component named for it reaches no quantity kind, so nothing
+## is instantiated per component, and a published number about it reaches no
+## slot, so a unit that removes it reads as a unit that leaves it alone.
+
+wf:SubstanceConcentrationKindShape
+    a sh:NodeShape ;
+    sh:targetClass wf:SubstanceQuantity ;
+    rdfs:label "Substance concentration kind shape"@en ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "Substance quantity {$this} reaches no concentration kind: the scale it is stated on names none." ;
+        sh:prefixes <https://ugentbiomath.github.io/WaterFRAME/ontology/shapes/units-shapes.ttl> ;
+        sh:select """
+            SELECT $this WHERE {
+              FILTER NOT EXISTS { $this wf:statedOnScaleOf/wf:concentrationKind ?kind }
+            }
+        """ ;
+    ] .
+
+wf:SubstanceIdentityShape
+    a sh:NodeShape ;
+    sh:targetClass wf:SubstanceQuantity ;
+    rdfs:label "Substance identity shape"@en ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "Substance quantity {$this} does not stand for itself, so a component named for it holds nothing." ;
+        sh:prefixes <https://ugentbiomath.github.io/WaterFRAME/ontology/shapes/units-shapes.ttl> ;
+        sh:select """
+            SELECT $this WHERE {
+              FILTER NOT EXISTS { $this wf:standsForSubstance $this }
+            }
+        """ ;
+    ] .
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology/shapes/units-shapes.ttl>
+    a owl:Ontology ;
+    sh:declare [ sh:prefix "wf" ;   sh:namespace "https://ugentbiomath.github.io/WaterFRAME/ontology#"^^xsd:anyURI ] ;
+    sh:declare [ sh:prefix "obo" ;  sh:namespace "http://purl.obolibrary.org/obo/"^^xsd:anyURI ] ;
+    sh:declare [ sh:prefix "qudt" ; sh:namespace "http://qudt.org/schema/qudt/"^^xsd:anyURI ] ;
+    sh:declare [ sh:prefix "qkdv" ; sh:namespace "http://qudt.org/vocab/dimensionvector/"^^xsd:anyURI ] .

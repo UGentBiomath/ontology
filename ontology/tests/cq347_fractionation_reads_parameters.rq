@@ -1,0 +1,11 @@
+# cq: "Which parameter symbols do the BSM1 inlet fractionation's coefficients read?"
+# expect: rows == 8
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# Six fractions of wf:HouseholdToASM1, and ASM1's own i_XB and i_XP for the
+# nitrogen biomass and inerts carry: composition is read where it is declared,
+# never copied onto the interface.
+SELECT DISTINCT ?p WHERE {
+  wf:bsm1_inletFractionation wf:hasVariableMapping/wf:definedBy/
+      (wf:definedBy|wf:operand|wf:leftOperand|wf:rightOperand)* ?p .
+  ?p a wf:ParameterSymbol .
+}

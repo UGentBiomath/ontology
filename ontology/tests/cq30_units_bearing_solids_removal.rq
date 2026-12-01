@@ -1,0 +1,10 @@
+# cq: "Which process units bear a solids-removal function — i.e. what could stand where the clarifier stands?"
+# expect: rows >= 2
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# The interchangeability axis. Nothing here mentions Clarifier, DAFUnit or
+# GranularMediaFilter: the answer is whatever bears the function, which is what
+# makes the flat device taxonomy work.
+SELECT ?unit WHERE {
+  ?unit wf:hasFunction ?f .
+  ?f a wf:SolidsRemovalFunction .
+}

@@ -1,0 +1,12 @@
+# cq: "Which limit does the effluent sample exceed on a parameter that was measured?"
+# expect: rows == 1
+PREFIX obo: <http://purl.obolibrary.org/obo/>
+PREFIX wf:  <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# The E. coli limit for class A reclaimed water: 120 /L measured against 100 /L
+# allowed. The complement of cq78 over the same sample — one row each, and the
+# two rules that produce them fail separately.
+SELECT ?limit WHERE {
+  wf:qaEffluentSample wf:unmetLimit ?limit .
+  ?limit wf:limitOnKind ?kind .
+  ?quality obo:BFO_0000197 wf:qaEffluentSample ; wf:hasQuantityKind ?kind .
+}

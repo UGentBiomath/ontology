@@ -1,0 +1,287 @@
+@prefix obo:  <http://purl.obolibrary.org/obo/> .
+@prefix dc:   <http://purl.org/dc/terms/> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix qudt: <http://qudt.org/schema/qudt/> .
+@prefix unit: <http://qudt.org/vocab/unit/> .
+@prefix quantitykind: <http://qudt.org/vocab/quantitykind/> .
+@prefix sosa: <http://www.w3.org/ns/sosa/> .
+@prefix wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#> .
+
+## Test instances for domain/control.ttl.
+##
+## A tank whose blower switches on and off, and a three-source supply ranked by
+## preference. The switch carries the band and the dwell that keep a blower from
+## chattering, which is what a continuous controller has no need of.
+##
+## The continuous PI families are ontology/models/pi-controller.ttl, and the
+## plant that closes its loops with them is ontology/examples/bsm1-plant.ttl.
+
+## ---------------------------------------------------------------------------
+## 1. A tank with an on/off blower
+##
+## A sensor observes a quantity kind and an actuator sets one, and each is part
+## of the unit it acts in. Nothing states which unit a controller acts on: the
+## hop through the actuator is the only path there is.
+##
+## What a blower sets is an air flow, not a transfer coefficient. The transfer
+## coefficient is the model's parameter for it, and the two are joined by the
+## controller's output variable rather than by an identity between them.
+## ---------------------------------------------------------------------------
+
+wf:demo_aerationTank a wf:AerationBasin ;
+    rdfs:label "Switched aeration tank"@en ;
+    wf:hasFunction wf:demo_aerationTank_organicsRemoval ;
+    wf:isModeledBy wf:demo_aerationTank_model .
+
+wf:demo_aerationTank_organicsRemoval a wf:OrganicsRemovalFunction ;
+    rdfs:label "Organics removal of the switched aeration tank"@en ;
+    obo:BFO_0000054 wf:demo_aerationTank_conversion, wf:demo_aerationTank_transfer .
+
+wf:demo_aerationTank_conversion a wf:BiologicalConversionProcess ;
+    rdfs:label "Biological conversion in the switched aeration tank"@en .
+wf:demo_aerationTank_transfer a wf:GasLiquidTransferProcess ;
+    rdfs:label "Oxygen transfer in the switched aeration tank"@en .
+wf:demo_aerationSwitch_regulating a wf:HydraulicTransportProcess ;
+    rdfs:label "Regulation of the switched air supply"@en .
+
+wf:demo_oxygenProbe a wf:ElectrochemicalSensor ;
+    rdfs:label "Switched tank dissolved-oxygen probe"@en ;
+    sosa:observes wf:DissolvedOxygenConcentration ;
+    wf:partOf wf:demo_aerationTank .
+
+wf:demo_blower a wf:Actuator ;
+    rdfs:label "Switched tank blower"@en ;
+    wf:sets quantitykind:VolumeFlowRate ;
+    wf:partOf wf:demo_aerationTank .
+
+wf:demo_aerationSwitch a wf:Controller ;
+    rdfs:label "On/off aeration switch"@en ;
+    wf:hasFunction wf:demo_aerationControlFunction ;
+    wf:partOf wf:demo_aerationTank ;
+    wf:readsSensor wf:demo_oxygenProbe ;
+    wf:drivesActuator wf:demo_blower .
+
+wf:demo_aerationControlFunction a wf:ControlFunction ;
+    rdfs:label "Aeration control function of the switched tank"@en ;
+    obo:BFO_0000054 wf:demo_aerationSwitch_regulating .
+
+## ---------------------------------------------------------------------------
+## 2. What the switch reads and writes
+##
+## The nitrate family's controlled variable is a state of ASM1, so the symbol
+## it reads is declared here rather than in the biokinetic module.
+## ---------------------------------------------------------------------------
+
+wf:ASM1 wf:declaresSymbol wf:ASM1_S_NO .
+
+wf:ASM1_S_NO a wf:StateSymbol ;
+    rdfs:label "S_NO"@en ;
+    obo:IAO_0000115 "S_NO is the state symbol of ASM1 standing for the nitrate and nitrite nitrogen concentration of a water matrix."@en ;
+    wf:hasUnit wf:GM-N-PER-M3 .
+
+wf:demo_aerationTank_model a wf:MathematicalModel ;
+    rdfs:label "Switched aeration tank unit model"@en ;
+    wf:modelOf wf:demo_aerationTank ;
+    wf:hasAspectModel wf:demo_aeration .
+
+wf:demo_aeration a wf:MathematicalModel ;
+    rdfs:label "Two-film oxygen transfer in the switched aeration tank"@en ;
+    wf:conformsTo wf:TwoFilmTransfer ;
+    wf:modelOfProcess wf:demo_aerationTank_transfer ;
+    wf:appliesLawDirectly wf:twoFilm_transferRate ;
+    wf:hasModelVariable wf:demo_kLa .
+
+wf:demo_kLa a wf:ModelVariable ; rdfs:label "kLa (switched tank)"@en ;
+    wf:declaredAs wf:TFT_kLa .
+
+## ---------------------------------------------------------------------------
+## 3. Switching, on the conditional core/expression.ttl already carries
+##
+## wf:aeration_onOffControl is "kLa = if S_O < S_O,setpoint then kLa_on else 0".
+## The band and the dwell are what keep a blower from restarting every few
+## seconds as the reading crosses back and forth over the setpoint: once
+## aeration is on, the reading has to rise 0.2 g/m3 past the setpoint before it
+## stops, and once the blower has started it runs ten minutes whatever the
+## reading does.
+##
+## The initial branch is stated because a band makes the branch in force depend
+## on the branch that was in force, and at the first step there is not one.
+## ---------------------------------------------------------------------------
+
+wf:aeration_onOffControl
+    wf:hysteresisBand wf:demo_aerationBand ;
+    wf:minimumDwell wf:demo_aerationDwell ;
+    wf:initiallyHolds false .
+
+wf:demo_aerationBand a qudt:QuantityValue ;
+    rdfs:label "0.2 g/m3"@en ;
+    wf:numericValue 0.2 ; wf:hasUnit wf:GM-COD-PER-M3 .
+
+wf:demo_aerationDwell a qudt:QuantityValue ;
+    rdfs:label "10 min"@en ;
+    wf:numericValue 10.0 ; wf:hasUnit unit:MIN .
+
+## The switch runs on a scan, not continuously — one evaluation a minute. The
+## two PI loops above state no interval, which is what makes them continuous.
+wf:demo_aerationSwitch_model a wf:MathematicalModel ;
+    rdfs:label "On/off aeration switch model"@en ;
+    wf:modelOf wf:demo_aerationSwitch ;
+    wf:appliesLawDirectly wf:aeration_onOffControl ;
+    wf:executionInterval wf:demo_aerationScan ;
+    wf:hasModelVariable wf:demo_switch_u .
+
+wf:demo_aerationScan a qudt:QuantityValue ;
+    rdfs:label "1 min"@en ;
+    wf:numericValue 1.0 ; wf:hasUnit unit:MIN .
+
+wf:demo_switch_u a wf:ModelVariable ;
+    rdfs:label "kLa called for by the switch"@en ;
+    wf:declaredAs wf:TFT_kLa_on ;
+    wf:writesVariable wf:demo_kLa .
+
+## ---------------------------------------------------------------------------
+## 4. A ranked supply
+##
+## Three sources feeding one appliance, in the order it draws on them. The rank
+## is the whole statement of the preference; whether a run realizes it as a
+## blend or as a valve on one source at a time is the model's business, and both
+## are compiled from these three numbers.
+## ---------------------------------------------------------------------------
+
+wf:house_greywaterSupply a wf:ProcessUnit ; rdfs:label "Greywater supply"@en ;
+    wf:hasOutletPort wf:house_greywaterSupply_out .
+wf:house_reclaimedSupply a wf:ProcessUnit ; rdfs:label "Reclaimed water supply"@en ;
+    wf:hasOutletPort wf:house_reclaimedSupply_out .
+wf:house_potableSupply a wf:ProcessUnit ; rdfs:label "Potable water supply"@en ;
+    wf:hasOutletPort wf:house_potableSupply_out .
+wf:house_washingMachine a wf:WashingMachine ; rdfs:label "Washing machine"@en ;
+    wf:hasInletPort wf:house_washingMachine_in ;
+    wf:hasOutletPort wf:house_washingMachine_out .
+
+wf:house_greywaterSupply_out a wf:OutletPort ; rdfs:label "Greywater supply outlet"@en ;
+    wf:accepts wf:Greywater .
+wf:house_reclaimedSupply_out a wf:OutletPort ; rdfs:label "Reclaimed water supply outlet"@en ;
+    wf:accepts wf:ReclaimedWater .
+wf:house_potableSupply_out a wf:OutletPort ; rdfs:label "Potable water supply outlet"@en ;
+    wf:accepts wf:PotableWater .
+
+## The inlet accepts all three, which is what makes the rank a preference and
+## not a wiring constraint: any of the three is admissible here.
+wf:house_washingMachine_in a wf:InletPort ; rdfs:label "Washing machine supply inlet"@en ;
+    wf:accepts wf:Greywater, wf:ReclaimedWater, wf:PotableWater .
+
+## What it drains is not stated here: a washing machine drains greywater by its
+## kind (domain/premise.ttl), and the port reaches that medium through the
+## reasoner.
+wf:house_washingMachine_out a wf:OutletPort ;
+    rdfs:label "Washing machine drain"@en .
+
+wf:house_greywaterFeed a wf:Stream ;
+    rdfs:label "Greywater feed to the washing machine"@en ;
+    wf:hasMedium wf:Greywater ;
+    wf:hasSourcePort wf:house_greywaterSupply_out ;
+    wf:hasTargetPort wf:house_washingMachine_in ;
+    wf:supplyRank 1 .
+
+wf:house_reclaimedFeed a wf:Stream ;
+    rdfs:label "Reclaimed water feed to the washing machine"@en ;
+    wf:hasMedium wf:ReclaimedWater ;
+    wf:hasSourcePort wf:house_reclaimedSupply_out ;
+    wf:hasTargetPort wf:house_washingMachine_in ;
+    wf:supplyRank 2 .
+
+wf:house_potableFeed a wf:Stream ;
+    rdfs:label "Potable water feed to the washing machine"@en ;
+    wf:hasMedium wf:PotableWater ;
+    wf:hasSourcePort wf:house_potableSupply_out ;
+    wf:hasTargetPort wf:house_washingMachine_in ;
+    wf:supplyRank 3 .
+
+## ---------------------------------------------------------------------------
+## 5. What each source typically carries, and on whose say-so
+##
+## The composition of a supply belongs to the unit producing it, never to the
+## medium it carries, so asking what greywater typically holds is a walk from
+## the medium out to the units and in to their families' defaults.
+##
+## Two sets disagree about the greywater this supply drains: a cross-study
+## review and one instrumented household are both honest about greywater and
+## answer differently. Nothing yet distinguishes them, and until something does,
+## the answer to "what does greywater carry" is both of them. Which of a
+## family's sets a unit is entitled to is stated on the unit, so the walk to the
+## numbers passes through wf:drawsDefaultsFrom and not the family alone.
+##
+## The potable supply carries no family at all, which is the ordinary state of a
+## source nobody has characterised — and the reason the three feeds into the
+## washing machine cannot be averaged into one number.
+## ---------------------------------------------------------------------------
+
+wf:house_greywaterSupply_model a wf:MathematicalModel ;
+    rdfs:label "Greywater supply composition"@en ;
+    wf:conformsTo wf:FixedCompositionSource .
+
+wf:house_greywaterSupply wf:isModeledBy wf:house_greywaterSupply_model .
+wf:house_greywaterSupply wf:drawsDefaultsFrom wf:house_gw_defaults_review, wf:house_gw_defaults_household .
+
+wf:house_gw_defaults_review a wf:FamilyDefaultSet ;
+    rdfs:label "Greywater COD, cross-study review"@en ;
+    dc:source <https://doi.org/10.1007/s11356-013-1533-0> ;
+    wf:parameterSetFor wf:FixedCompositionSource ;
+    wf:hasParameterValue wf:house_gw_COD_review .
+
+wf:house_gw_COD_review a qudt:QuantityValue ;
+    rdfs:label "C_out(organic COD) = 400 g/m3"@en ;
+    wf:forSymbol wf:SRC_C_out ;
+    wf:forConservative wf:OrganicCOD ;
+    wf:numericValue 400.0 ; wf:hasUnit unit:GM-PER-M3 ;
+    wf:plausibleLow 100.0 ; wf:plausibleHigh 700.0 .
+
+wf:house_gw_defaults_household a wf:FamilyDefaultSet ;
+    rdfs:label "Greywater COD, one instrumented household"@en ;
+    dc:source <https://doi.org/10.3390/membranes11010063> ;
+    wf:parameterSetFor wf:FixedCompositionSource ;
+    wf:hasParameterValue wf:house_gw_COD_household .
+
+wf:house_gw_COD_household a qudt:QuantityValue ;
+    rdfs:label "C_out(organic COD) = 230 g/m3"@en ;
+    wf:forSymbol wf:SRC_C_out ;
+    wf:forConservative wf:OrganicCOD ;
+    wf:numericValue 230.0 ; wf:hasUnit unit:GM-PER-M3 ;
+    wf:plausibleLow 195.0 ; wf:plausibleHigh 265.0 .
+
+wf:house_reclaimedComposition a wf:ModelFamily ;
+    rdfs:label "Household reclaimed water composition"@en ;
+    obo:IAO_0000115 "Household reclaimed water composition is the model family that states the constituent concentrations of the water a household's treatment train returns fit for reuse."@en ;
+    wf:declaresSymbol wf:house_rw_COD .
+
+wf:house_rw_COD a wf:ParameterSymbol ;
+    rdfs:label "COD_rw"@en ;
+    obo:IAO_0000115 "COD_rw is the parameter symbol of the household reclaimed water composition family standing for the chemical oxygen demand of the water leaving the treatment train."@en ;
+    wf:hasUnit wf:GM-COD-PER-M3 .
+
+wf:house_reclaimedSupply_model a wf:MathematicalModel ;
+    rdfs:label "Reclaimed water supply composition"@en ;
+    wf:conformsTo wf:house_reclaimedComposition .
+
+wf:house_reclaimedSupply wf:isModeledBy wf:house_reclaimedSupply_model .
+
+wf:house_rw_defaults a wf:FamilyDefaultSet ;
+    rdfs:label "Reclaimed water COD after membrane treatment"@en ;
+    dc:source <https://doi.org/10.3390/membranes11010063> ;
+    wf:parameterSetFor wf:house_reclaimedComposition ;
+    wf:hasParameterValue wf:house_rw_COD_value .
+
+wf:house_rw_COD_value a qudt:QuantityValue ;
+    rdfs:label "COD_rw = 28 g COD/m3"@en ;
+    wf:forSymbol wf:house_rw_COD ;
+    wf:numericValue 28.0 ; wf:hasUnit wf:GM-COD-PER-M3 ;
+    wf:plausibleLow 14.0 ; wf:plausibleHigh 42.0 .
+
+## A feed out of a representative standing for three identical premises.
+wf:house_binnedFeed a wf:Stream ;
+    rdfs:label "Feed out of a representative of three premises"@en ;
+    wf:hasSourcePort wf:house_potableSupply_out ;
+    wf:hasTargetPort wf:house_washingMachine_in ;
+    wf:multiplicity 3 .

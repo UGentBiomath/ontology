@@ -1,0 +1,16 @@
+# cq: "Is a vessel's composition guarded against the vessel being empty?"
+# expect: ask true
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# The component balance divides by the stored volume, which is 0 in a vessel
+# drawn down to nothing. The quotient must sit under a conditional whose
+# condition is a relational comparison of that same volume, so the division is
+# never evaluated at the crossing itself.
+ASK {
+  wf:tank_massBalance wf:definedBy ?guard .
+  ?guard wf:hasOperator wf:Conditional ;
+         wf:condition ?cond ;
+         wf:leftOperand wf:tank_dilutionQuotient .
+  ?cond wf:hasOperator ?relOp ;
+        wf:leftOperand wf:TANK_V .
+  FILTER (?relOp IN (wf:GreaterThan, wf:AtLeast))
+}

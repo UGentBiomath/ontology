@@ -1,0 +1,10 @@
+# cq: "Does any term of a composite index leave the weight it enters at unstated?"
+# expect: ask false
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# What makes nesting safe: an index weighs the same term differently at each
+# layer — sludge production for disposal enters the total at one and the
+# operating cost at its sludge weight — and every layer says which it is.
+ASK {
+  ?index a wf:CompositeIndex ; wf:hasTerm ?term .
+  FILTER NOT EXISTS { ?term wf:termWeight ?weight }
+}

@@ -1,0 +1,38 @@
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#> .
+
+## Negative fixture for wf:NullDimensionKindIdentityShape.
+##
+## A mapping whose source and target symbols both carry a nitrogen composition
+## coefficient, but on different bases: the source's is nitrogen per COD, the
+## target's nitrogen per nitrogen. Both are dimensionless and carry the same
+## QUDT dimension vector, so only the quantity kind tells them apart.
+
+wf:ndk_src_symbol a wf:StateSymbol ;
+    rdfs:label "Violation fixture source symbol"@en ;
+    wf:hasUnit wf:GM-COD-PER-M3 ;
+    wf:hasCompositionCoefficient
+        [ wf:forConservative wf:TotalNitrogen ;
+          wf:numericValue 0.086 ;
+          wf:hasUnit wf:GM-N-PER-GM-COD ] .
+
+wf:ndk_tgt_symbol a wf:StateSymbol ;
+    rdfs:label "Violation fixture target symbol"@en ;
+    wf:hasUnit wf:GM-N-PER-M3 ;
+    wf:hasCompositionCoefficient
+        [ wf:forConservative wf:TotalNitrogen ;
+          wf:numericValue 1.000 ;
+          wf:hasUnit wf:GM-N-PER-GM-N ] .
+
+wf:ndk_src_variable a wf:ModelVariable ;
+    rdfs:label "Violation fixture source variable"@en ;
+    wf:declaredAs wf:ndk_src_symbol .
+
+wf:ndk_tgt_variable a wf:ModelVariable ;
+    rdfs:label "Violation fixture target variable"@en ;
+    wf:declaredAs wf:ndk_tgt_symbol .
+
+wf:ndk_mapping a wf:VariableMapping ;
+    rdfs:label "Violation fixture mapping"@en ;
+    wf:mapsFrom wf:ndk_src_variable ;
+    wf:mapsTo wf:ndk_tgt_variable .

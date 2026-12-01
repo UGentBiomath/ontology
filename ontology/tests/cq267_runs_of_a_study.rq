@@ -1,0 +1,10 @@
+# cq: "Which simulation runs make up the aeration volume sweep?"
+# expect: rows >= 3
+PREFIX obo: <http://purl.obolibrary.org/obo/>
+PREFIX wf:  <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# A study reaches its runs through BFO's has occurrent part rather than through
+# a property of its own, so a generic occurrent-part query finds them.
+SELECT ?run WHERE {
+  wf:volumeSweep obo:BFO_0000117 ?run .
+  ?run a wf:SimulationRun .
+}

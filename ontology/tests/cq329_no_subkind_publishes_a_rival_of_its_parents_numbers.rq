@@ -1,0 +1,30 @@
+# cq: "Does any kind of unit publish numbers that compete with its own parent kind's?"
+# expect: ask false
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+PREFIX owl: <http://www.w3.org/2002/07/owl#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+# A kind and a subkind of it may each publish a default set, and both reach a
+# unit of the subkind. The more specific kind's numbers are the ones that hold,
+# on the precedence the parameter tiers use — a precedence the ontology states
+# and no compiler resolves yet, so the arrangement is forbidden until one does.
+#
+# Two sets are rivals only where they say different things about the same
+# quantity: the same symbol, and the same constituent where either names one.
+# Only named kinds count: a restriction and the empty class are subclasses of
+# everything under OWL-RL and no unit is ever of either.
+ASK {
+  ?kind rdfs:subClassOf [ owl:onProperty wf:drawsDefaultsFrom ; owl:hasValue ?set ] .
+  ?subkind rdfs:subClassOf+ ?kind ;
+           rdfs:subClassOf [ owl:onProperty wf:drawsDefaultsFrom ; owl:hasValue ?otherSet ] .
+  ?set wf:parameterSetFor ?family ; wf:hasParameterValue ?node .
+  ?otherSet wf:parameterSetFor ?family ; wf:hasParameterValue ?otherNode .
+  ?node wf:forSymbol ?symbol .
+  ?otherNode wf:forSymbol ?symbol .
+  FILTER (?kind != ?subkind && ?set != ?otherSet)
+  FILTER (!isBlank(?kind) && !isBlank(?subkind) && ?subkind != owl:Nothing)
+  FILTER NOT EXISTS {
+    ?node wf:forConservative ?constituent .
+    ?otherNode wf:forConservative ?otherConstituent .
+    FILTER (?constituent != ?otherConstituent)
+  }
+}

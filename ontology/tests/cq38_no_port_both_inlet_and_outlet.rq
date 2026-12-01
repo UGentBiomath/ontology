@@ -1,0 +1,7 @@
+# cq: "Is any port both an inlet and an outlet?"
+# expect: ask false
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# Negative check on the disjointness guard. A port that were both would make the
+# flow topology cyclic at the vessel wall, and HermiT would report the ABox
+# inconsistent rather than merely answering true here.
+ASK { ?port a wf:InletPort, wf:OutletPort }

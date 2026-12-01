@@ -1,0 +1,10 @@
+# cq: "What does a level switch's output ultimately set?"
+# expect: rows == 1
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# Mirrors cq297's walk for a demand: the switch's output variable reaches the
+# vessel's inflow parameter through wf:writesVariable, the same edge a
+# junction's ask travels.
+SELECT ?target ?symbol WHERE {
+  wf:ls_switch_Q wf:writesVariable+ ?target .
+  ?target wf:declaredAs ?symbol .
+}

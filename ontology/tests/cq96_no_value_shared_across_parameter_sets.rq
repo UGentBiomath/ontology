@@ -1,0 +1,10 @@
+# cq: "Is any parameter value reachable from more than one parameter set?"
+# expect: ask false
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# The pattern shapes/model-shapes.ttl's ValueLocalityShape rejects. Run 1's
+# override of mu_H and its initial condition for S_S each sit under exactly
+# one parameter set, same as every other value in the fixture.
+ASK {
+  ?s1 wf:hasParameterValue ?v . ?s2 wf:hasParameterValue ?v .
+  FILTER (?s1 != ?s2)
+}

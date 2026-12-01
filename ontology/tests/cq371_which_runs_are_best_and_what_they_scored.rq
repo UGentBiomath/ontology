@@ -1,0 +1,13 @@
+# cq: "Which runs does a study name as best, and what did each score on the index it ranks by?"
+# expect: rows == 1
+PREFIX prov: <http://www.w3.org/ns/prov#>
+PREFIX wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# The sizing study ranks by mains water. Of the two runs that completed, 12 m3
+# draws less than 5 m3, so it is the one best run; the run that failed is not
+# in the running.
+SELECT ?run ?x WHERE {
+  wf:askedSweep wf:bestRun ?run .
+  ?value prov:wasGeneratedBy ?run ;
+         wf:forIndex wf:OutsideWaterVolume ;
+         wf:numericValue ?x .
+}

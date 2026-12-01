@@ -1,0 +1,11 @@
+# cq: "Does a fixture keep what it asks for apart from what it is given?"
+# expect: ask true
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# The two differ exactly when a supply cannot meet the ask, which is the whole
+# statement that a house may run short. What the fixture drains follows what it
+# was given, never what it wanted.
+ASK {
+  wf:FixedCompositionSource wf:declaresSymbol wf:SRC_Q_demand, wf:SRC_Q_in .
+  wf:SRC_Q_out wf:definedBy wf:SRC_Q_in .
+  FILTER NOT EXISTS { wf:SRC_Q_out wf:definedBy wf:SRC_Q_demand }
+}

@@ -1,0 +1,180 @@
+@prefix obo:  <http://purl.obolibrary.org/obo/> .
+@prefix dc:   <http://purl.org/dc/terms/> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#> .
+
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology/core/system.ttl>
+    a owl:Ontology ;
+    owl:imports <http://purl.obolibrary.org/obo/bfo.owl> ;
+    dc:title "waterFRAME: System module"@en ;
+    dc:creator "Jean-David Therrien" ;
+    rdfs:comment "Module describing the System concept, aligned to BFO."@en .
+
+## Metadata vocabulary used in this file's own header. OWL 2 DL wants every
+## annotation property declared inside the closure that uses it, and a module
+## is its own closure when read standalone — so each declares its own.
+dc:title a owl:AnnotationProperty .
+dc:creator a owl:AnnotationProperty .
+skos:closeMatch a owl:AnnotationProperty .
+
+obo:IAO_0000115 a owl:AnnotationProperty ; rdfs:label "definition"@en ;
+    rdfs:isDefinedBy <http://purl.obolibrary.org/obo/iao.owl> .
+
+## Native transitive parthood — BFO 2020 replaced the old generic part-of/
+## has-part pair with time-indexed continuant parthood (obo:BFO_0000176/178),
+## deliberately left non-transitive (parthood is only transitive at a fixed
+## time). WaterFRAME mints its own transitive subproperties, the same pattern
+## wf:conveysTo/wf:conveysFrom already uses below.
+wf:partOf
+    a owl:ObjectProperty, owl:TransitiveProperty ;
+    rdfs:subPropertyOf obo:BFO_0000176 ;                   # continuant part of
+    owl:inverseOf wf:hasPart ;
+    rdfs:domain obo:BFO_0000002 ;                          # continuant
+    rdfs:range obo:BFO_0000002 ;
+    rdfs:label "part of"@en ;
+    rdfs:comment "Part of is a continuant part of that holds across time, not just at an instant."@en .
+
+wf:hasPart
+    a owl:ObjectProperty, owl:TransitiveProperty ;
+    rdfs:subPropertyOf obo:BFO_0000178 ;                   # has continuant part
+    rdfs:domain obo:BFO_0000002 ;
+    rdfs:range obo:BFO_0000002 ;
+    rdfs:label "has part"@en ;
+    rdfs:comment "Inverse of wf:partOf."@en .
+
+## Classes
+
+wf:System
+    a owl:Class ;
+    rdfs:subClassOf obo:BFO_0000027 ;                      # object aggregate
+    owl:equivalentClass [
+        a owl:Class ;
+        owl:intersectionOf (
+            obo:BFO_0000027
+            [ a owl:Restriction ; owl:onProperty wf:hasPart ; owl:someValuesFrom obo:BFO_0000040 ]
+            [ a owl:Restriction ; owl:onProperty obo:BFO_0000196  ; owl:someValuesFrom wf:Function ]
+        )
+    ] ;
+    skos:closeMatch obo:RO_0002577 ;                       # "system" in RO
+    rdfs:label "System"@en ;
+    rdfs:comment "A system is an interconnected set of elements coherently organized in a way that achieves something, consisting of elements, interconnections, and a function or purpose (Meadows, 2008). The third conjunct is the *function or purpose*, not the process: a settler that is off-line still is a settler, because the function it bears persists between realizations. The process it enacts follows from the function via wf:enacts' property chain."@en .
+
+wf:Function
+    a owl:Class ;
+    rdfs:subClassOf obo:BFO_0000034 ;                      # function
+    rdfs:label "Function"@en ;
+    rdfs:comment "The purpose a system is built and configured to serve, realized in the processes it enacts. The interchangeability axis of a flowsheet: two units that bear the same function are candidates to swap, whatever mechanism each uses. Domain modules subclass this (wf:TreatmentFunction in domain/treatment.ttl)."@en .
+
+wf:Component
+    a owl:Class ;
+    rdfs:subClassOf obo:BFO_0000030 ;                      # object
+    rdfs:subClassOf [                                      # primitive, not defined:
+        a owl:Restriction ;                                # being part of a system is
+        owl:onProperty wf:partOf ;                         # part of — necessary but not
+        owl:someValuesFrom wf:System                       # sufficient, so aggregates
+    ] ;                                                    # (subsystems) aren't captured
+    rdfs:label "Component"@en ;
+    rdfs:comment "An object that is part of a system — an object-level part (contrast Subsystem, an aggregate-level part)."@en .
+
+wf:ProcessUnit
+    a owl:Class ;
+    rdfs:subClassOf wf:System ;                            # NOT wf:Component: a unit
+    rdfs:label "Process unit"@en ;                         # enacts a process, and
+    rdfs:comment "A system that carries out one identifiable step of a treatment or conveyance train — an aeration tank, a secondary settler, a sand filter, a pumping station. Subclassed under System, not Component: a unit bears a treatment function and is an aggregate of vessel plus contents plus internals, which is a BFO object aggregate, not a BFO object. A unit that is part of a plant is inferred wf:Subsystem. Domain modules (treatment, sewer) subclass this."@en .
+
+wf:Subsystem
+    a owl:Class ;
+    owl:equivalentClass [
+        a owl:Class ;
+        owl:intersectionOf (
+            wf:System
+            [ a owl:Restriction ; owl:onProperty wf:partOf ; owl:someValuesFrom wf:System ]
+        )
+    ] ;
+    rdfs:label "Subsystem"@en ;
+    rdfs:comment "A system that is itself part of another system — an aggregate-level part."@en .
+
+## Real and proposed systems can share one graph: a study's superstructure holds
+## the tank that is there and the tank that might be (core/study.ttl). What tells
+## them apart is stated, because nothing else in the graph can show it.
+
+wf:HypotheticalSystem
+    a owl:Class ;
+    rdfs:subClassOf wf:System ;
+    rdfs:label "Hypothetical system"@en ;
+    obo:IAO_0000115 "A hypothetical system is a system described as a proposal under consideration rather than as one that has been built."@en ;
+    rdfs:comment "Described the way a built system is — ports, functions, models — so that a candidate containing it compiles like any other. The class says only that what is described does not stand in the world yet."@en .
+
+## Object properties (this module's contribution: a system's relationship to
+## the processes it runs, split into an operational vs a supporting role)
+
+wf:hasFunction
+    a owl:ObjectProperty ;
+    rdfs:subPropertyOf obo:BFO_0000196 ;                    # bearer of
+    rdfs:domain obo:BFO_0000040 ;                          # material entity
+    rdfs:range wf:Function ;
+    rdfs:label "has function"@en ;
+    rdfs:comment "Relates a material entity to a function it bears. On a process unit this is the objective it is there to achieve; asserting it is what makes the unit a wf:System."@en .
+
+wf:enacts
+    a owl:ObjectProperty ;
+    rdfs:subPropertyOf obo:BFO_0000056 ;                   # participates in
+    owl:inverseOf wf:isEnactedBy ;
+    owl:propertyChainAxiom ( wf:hasFunction obo:BFO_0000054 ) ;   # has function ∘ has realization
+    rdfs:domain wf:System ;
+    rdfs:range obo:BFO_0000015 ;                           # process
+    rdfs:label "enacts"@en ;
+    rdfs:comment "Relates a system (bearing an operational role) to the process it is responsible for. The property chain closes BFO's three-part story — a bearer bears a function, the function has a realization in a process — so asserting the function and its realization is enough; nobody hand-maintains the unit→process edge. Non-simple because of that chain: never use it in a cardinality restriction or a property disjointness axiom."@en .
+
+wf:isEnactedBy
+    a owl:ObjectProperty ;
+    rdfs:subPropertyOf obo:BFO_0000057 ;                   # has participant
+    rdfs:domain obo:BFO_0000015 ;
+    rdfs:range wf:System ;
+    rdfs:label "is enacted by"@en ;
+    rdfs:comment "Relates a process to the system responsible for it."@en .
+
+wf:supports
+    a owl:ObjectProperty ;
+    rdfs:subPropertyOf obo:BFO_0000056 ;                   # participates in
+    owl:inverseOf wf:isSupportedBy ;
+    rdfs:domain wf:System ;
+    rdfs:range obo:BFO_0000015 ;                           # process
+    rdfs:label "supports"@en ;
+    rdfs:comment "Relates a supporting system (bearing a supporting role) to the process it assists."@en .
+
+wf:isSupportedBy
+    a owl:ObjectProperty ;
+    rdfs:subPropertyOf obo:BFO_0000057 ;                   # has participant
+    rdfs:domain obo:BFO_0000015 ;
+    rdfs:range wf:System ;
+    rdfs:label "is supported by"@en ;
+    rdfs:comment "Relates a process to a system that assists it."@en .
+
+## Flow topology — one reachability relation for every domain that moves water.
+## Lives here rather than in a domain module because a catchment's flow does not
+## stop at the plant fence: a sewer node conveys to a plant, a plant unit conveys
+## to a stream, a stream conveys to the next unit. Domain modules only supply the
+## *seeding* subproperties (sewer's node/conduit incidence, treatment's unit/port/
+## stream incidence); transitivity here turns those local edges into "everything
+## downstream of X" without anyone materializing the closure by hand.
+## Non-simple (transitive): keep out of cardinality restrictions.
+
+wf:conveysTo
+    a owl:ObjectProperty, owl:TransitiveProperty ;
+    owl:inverseOf wf:conveysFrom ;
+    rdfs:domain obo:BFO_0000040 ;                          # material entity
+    rdfs:range obo:BFO_0000040 ;
+    rdfs:label "conveys to"@en ;
+    rdfs:comment "Relates a material entity to one reachable downstream of it in the flow direction (transitive)."@en .
+
+wf:conveysFrom
+    a owl:ObjectProperty, owl:TransitiveProperty ;
+    rdfs:domain obo:BFO_0000040 ;
+    rdfs:range obo:BFO_0000040 ;
+    rdfs:label "conveys from"@en ;
+    rdfs:comment "Inverse of wf:conveysTo: relates a material entity to one upstream of it."@en .

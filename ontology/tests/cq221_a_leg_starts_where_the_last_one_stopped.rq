@@ -1,0 +1,16 @@
+# cq: "What state does a run configuration that continues from another start from?"
+# expect: rows == 4
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# A protocol is a chain of runs joined at the state each one leaves behind, and
+# a configuration cannot name a parameter set no run has produced yet. The chain
+# is declared between configurations, so the sets are found by walking it: the
+# predecessor, the run of it, and what that run produced.
+#
+# Four sets, one per model that holds state, reached without the leg naming any
+# of them.
+SELECT ?set ?model WHERE {
+  wf:plant1_warmup_config wf:continuesFrom ?predecessor .
+  ?run wf:hasRunConfiguration ?predecessor .
+  ?set wf:producedParameterSet ?run ;
+       wf:parameterSetFor ?model .
+}

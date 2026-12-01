@@ -1,0 +1,125 @@
+@prefix obo:  <http://purl.obolibrary.org/obo/> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix sh:   <http://www.w3.org/ns/shacl#> .
+@prefix wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+
+## Fitness for purpose, decided closed-world. Two sh:SPARQLRules derive
+## wf:unmetLimit for every water that has declared what it is assessed for; a
+## water is fit for a purpose when no limit for that purpose is unmet.
+##
+## The two rules are the two ways a limit goes unmet, and the first one is the
+## reason none of this is OWL: a parameter that was never measured is a limit
+## not met, while an OWL restriction reads the same silence as a value that
+## exists and is unknown, and classifies the water as fit.
+##
+## Runs in support/audit.py's derive pass, after OWL-RL, so the rules see
+## inherence materialized from every direction a quality can be attached.
+
+## ---------------------------------------------------------------------------
+## 1. Never measured
+## ---------------------------------------------------------------------------
+
+wf:UnmeasuredParameterShape
+    a sh:NodeShape ;
+    sh:targetClass wf:QualityLimit ;
+    rdfs:label "Unmeasured parameter shape"@en ;
+    rdfs:comment "Derives wf:unmetLimit for a water assessed for the limit's purpose that bears no quality of the limited kind."@en ;
+    sh:rule [
+        a sh:SPARQLRule ;
+        sh:prefixes <https://ugentbiomath.github.io/WaterFRAME/ontology/shapes/compliance-shapes.ttl> ;
+        sh:construct """
+            CONSTRUCT { ?water wf:unmetLimit $this }
+            WHERE {
+              $this wf:limitOnKind ?kind ;
+                    wf:forPurpose  ?purpose .
+              ?water wf:assessedFor ?purpose .
+              FILTER NOT EXISTS {
+                ?quality obo:BFO_0000197  ?water ;
+                         wf:hasQuantityKind ?kind .
+              }
+            }
+        """ ;
+    ] .
+
+## ---------------------------------------------------------------------------
+## 2. Measured and over the limit
+## ---------------------------------------------------------------------------
+##
+## Both sides are converted to the SI coherent unit before they are compared, so
+## a limit written in µg/L and a reading reported in mg/L compare correctly.
+## Sharing one dimension vector between the two units is a condition of the
+## comparison, not a check on it: where the dimensions differ the comparison is
+## a dimensional crossing and needs a further quantity (core/units.ttl).
+
+wf:ExceededLimitShape
+    a sh:NodeShape ;
+    sh:targetClass wf:QualityLimit ;
+    rdfs:label "Exceeded limit shape"@en ;
+    rdfs:comment "Derives wf:unmetLimit for a water assessed for the limit's purpose whose measurement of the limited kind, converted to SI, is above the limit."@en ;
+    sh:rule [
+        a sh:SPARQLRule ;
+        sh:prefixes <https://ugentbiomath.github.io/WaterFRAME/ontology/shapes/compliance-shapes.ttl> ;
+        sh:construct """
+            CONSTRUCT { ?water wf:unmetLimit $this }
+            WHERE {
+              $this wf:limitOnKind ?kind ;
+                    wf:forPurpose  ?purpose ;
+                    wf:maxValue    ?limitValue .
+              ?water wf:assessedFor ?purpose .
+              ?quality obo:BFO_0000197    ?water ;
+                       wf:hasQuantityKind ?kind ;
+                       qudt:quantityValue ?value .
+              ?value wf:numericValue ?number ;
+                     wf:hasUnit      ?unit .
+              ?unit qudt:conversionMultiplier ?multiplier ;
+                    qudt:hasDimensionVector   ?dimension .
+              ?limitValue wf:numericValue ?limitNumber ;
+                          wf:hasUnit      ?limitUnit .
+              ?limitUnit qudt:conversionMultiplier ?limitMultiplier ;
+                         qudt:hasDimensionVector   ?dimension .
+              FILTER (?number * ?multiplier > ?limitNumber * ?limitMultiplier)
+            }
+        """ ;
+    ] .
+
+## ---------------------------------------------------------------------------
+## 3. Validation — a limit that cannot be applied
+## ---------------------------------------------------------------------------
+##
+## The rules above are silent about a malformed limit: one with no value, or one
+## whose value is in a unit of the wrong dimension, simply never fires and the
+## water passes. This shape rejects the limit instead.
+
+wf:QualityLimitShape
+    a sh:NodeShape ;
+    sh:targetClass wf:QualityLimit ;
+    rdfs:label "Quality limit shape"@en ;
+    sh:property [ sh:path wf:limitOnKind ; sh:minCount 1 ;
+        sh:message "A quality limit bounds a named quantity kind." ] ;
+    sh:property [ sh:path wf:maxValue ; sh:minCount 1 ;
+        sh:message "A quality limit states the value that must not be exceeded." ] ;
+    sh:property [ sh:path wf:forPurpose ; sh:minCount 1 ;
+        sh:message "A quality limit applies to at least one use purpose; a limit for nothing is never checked." ] ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "Limit {$this} is written in a unit whose dimension is not that of the quantity kind it bounds." ;
+        sh:prefixes <https://ugentbiomath.github.io/WaterFRAME/ontology/shapes/compliance-shapes.ttl> ;
+        sh:select """
+            SELECT $this WHERE {
+              $this wf:limitOnKind ?kind ;
+                    wf:maxValue    ?limitValue .
+              ?kind qudt:hasDimensionVector ?kindDimension .
+              ?limitValue wf:hasUnit ?unit .
+              ?unit qudt:hasDimensionVector ?unitDimension .
+              FILTER (?kindDimension != ?unitDimension)
+            }
+        """ ;
+    ] .
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology/shapes/compliance-shapes.ttl>
+    a owl:Ontology ;
+    sh:declare [ sh:prefix "wf" ;   sh:namespace "https://ugentbiomath.github.io/WaterFRAME/ontology#"^^xsd:anyURI ] ;
+    sh:declare [ sh:prefix "obo" ;  sh:namespace "http://purl.obolibrary.org/obo/"^^xsd:anyURI ] ;
+    sh:declare [ sh:prefix "qudt" ; sh:namespace "http://qudt.org/schema/qudt/"^^xsd:anyURI ] .

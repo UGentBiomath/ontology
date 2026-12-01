@@ -1,0 +1,8 @@
+# cq: "Does any chain of run configurations loop back on itself?"
+# expect: ask false
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# wf:continuesFrom is functional, which holds a configuration to one predecessor
+# but says nothing about where the chain ends. A cycle is a protocol with no
+# first leg: every leg waits on a state no run has produced, and each link is
+# individually well-formed.
+ASK { ?config wf:continuesFrom+ ?config }

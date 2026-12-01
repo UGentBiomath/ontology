@@ -1,0 +1,10 @@
+# cq: "Is any candidate flowsheet in the graph without an agent it is attributed to?"
+# expect: ask false
+PREFIX prov: <http://www.w3.org/ns/prov#>
+PREFIX wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# A candidate is a flowsheet something produced by altering another, and what
+# produced it is the one thing a reader cannot recover from the file.
+ASK {
+  ?candidate wf:derivedFromCandidate ?parent .
+  FILTER NOT EXISTS { ?candidate prov:wasAttributedTo ?agent }
+}

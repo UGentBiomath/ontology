@@ -1,0 +1,464 @@
+@prefix obo:  <http://purl.obolibrary.org/obo/> .
+@prefix dc:   <http://purl.org/dc/terms/> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix qudt: <http://qudt.org/schema/qudt/> .
+@prefix unit: <http://qudt.org/vocab/unit/> .
+@prefix wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#> .
+
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology/core/expression.ttl>
+    a owl:Ontology ;
+    owl:imports <https://ugentbiomath.github.io/WaterFRAME/ontology/core/model.ttl> ;
+    owl:imports <http://purl.obolibrary.org/obo/bfo.owl> ;
+    dc:title "waterFRAME: Model expression module"@en ;
+    dc:creator "Jean-David Therrien" ;
+    dc:source <http://www.thewaternetwork.com/ontocape/OntoCAPE/supporting_concepts/mathematical_relation/mathematical_relation.owl> ;
+    rdfs:comment """The algebra a model family's equations are made of.
+
+core/model.ttl names a family's symbols and the laws it applies; this module says what those laws compute. An expression is a tree: an operator over operands, where an operand is a nested expression, a symbol declaration of the family, or a literal number. A rate law's tree hangs off the thing whose rate it is, a balance's off a time derivative — the left-hand side is the subject the tree is attached to, so no separate equation entity is needed.
+
+Expressions are declared on the model family, once. ASM1 carries its eight rate expressions, wf:CSTR its one balance, wf:Takacs1991 its settling flux, wf:TwoFilmTransfer its transfer term. Nothing is written per tank: a tank's model conforms to the family and its variables reach the family's symbols, which is the same factoring that put units and composition on the symbol declaration.
+
+The language is two-sorted. A numeric expression evaluates to a magnitude and carries a dimension; a boolean expression evaluates to a truth value and carries none. The two are disjoint, so a dimensional check is total over the numeric sort rather than carrying a special case for every truth-valued node.
+
+The operator roster is closed and enumerated. It lists exactly what the expression compiler implements, so an expression that parses is one that runs; extending the roster means extending both.
+
+Conceptually mapped from OntoCAPE's supporting_concepts/mathematical_relation — NOT imported. OntoCAPE reifies a general binary tree (Node/RootNode/InternalNode/Leaf, hasLeftChild/hasRightChild/hasParent), which forces an n-term sum into nested pairs and carries structural classes nothing queries. Here an operator's own arity and commutativity decide how its operands attach, and root, leaf and parent are read off the graph rather than asserted."""@en .
+
+dc:title a owl:AnnotationProperty .
+dc:creator a owl:AnnotationProperty .
+dc:source a owl:AnnotationProperty .
+
+obo:IAO_0000115 a owl:AnnotationProperty ; rdfs:label "definition"@en ;
+    rdfs:isDefinedBy <http://purl.obolibrary.org/obo/iao.owl> .
+
+## ---------------------------------------------------------------------------
+## 1. The two sorts
+##
+## An expression evaluates to a magnitude; a boolean expression evaluates to a
+## truth value. Disjoint, because the difference is what a dimensional check
+## rests on: a magnitude has a dimension, a truth value has none, and mixing
+## the two would put a branch inside the check for every condition node.
+## ---------------------------------------------------------------------------
+
+wf:Expression
+    a owl:Class ;
+    rdfs:subClassOf obo:IAO_0000030 ;                      # information content entity
+    owl:disjointWith wf:BooleanExpression ;
+    rdfs:label "Expression"@en ;
+    obo:IAO_0000115 "An expression is an information content entity that combines operands under an operator to denote a magnitude."@en ;
+    rdfs:comment "Generically dependent, like everything else in the model layer: one Monod term is written once and read by every tank whose model conforms to the family declaring it."@en .
+
+wf:BooleanExpression
+    a owl:Class ;
+    rdfs:subClassOf obo:IAO_0000030 ;                      # information content entity
+    rdfs:label "Boolean expression"@en ;
+    obo:IAO_0000115 "A boolean expression is an information content entity that combines operands under an operator to denote a truth value."@en ;
+    rdfs:comment "Reached only as the condition of a conditional expression, or as an operand of a logical operator."@en .
+
+## ---------------------------------------------------------------------------
+## Latching properties on conditional expressions
+##
+## A conditional carries a hysteresis band to latch: the branch in force
+## holds until the condition is crossed back by the band, so a vessel that
+## drains to its floor does not chatter the solver. Initially holds states
+## which branch a conditional starts on, because the band makes the branch
+## depend on the branch that was in force, which at the first step there is
+## not one of. Minimum dwell sets the shortest time a branch is held.
+## ---------------------------------------------------------------------------
+wf:hysteresisBand
+    a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:domain wf:Expression ;
+    rdfs:range [ a owl:Class ; owl:unionOf ( qudt:QuantityValue wf:ParameterSymbol ) ] ;
+    rdfs:label "hysteresis band"@en ;
+    obo:IAO_0000115 "Hysteresis band relates a conditional expression to the margin by which its condition must be crossed back before the branch in force changes again."@en ;
+    rdfs:comment "In the units the condition's two sides are compared in, and applied on whichever side of the threshold the held branch is not. A literal value is one number for every plant using the expression; a parameter symbol lets each plant bind its own, which a band declared on a shared family expression needs."@en .
+
+wf:minimumDwell
+    a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:domain wf:Expression ;
+    rdfs:range qudt:QuantityValue ;
+    rdfs:label "minimum dwell"@en ;
+    obo:IAO_0000115 "Minimum dwell relates a conditional expression to the shortest time a branch is held before another may take force."@en .
+
+wf:initiallyHolds
+    a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:domain wf:Expression ;
+    rdfs:range xsd:boolean ;
+    rdfs:label "initially holds"@en ;
+    obo:IAO_0000115 "Initially holds states whether a conditional expression's condition is taken to be satisfied at the start of a run."@en ;
+    rdfs:comment "Needed because a band and a dwell make the branch in force depend on the branch that was in force, which at the first step there is not one of."@en .
+
+## ---------------------------------------------------------------------------
+## 2. Operands
+##
+## Three kinds, and no leaf class: a symbol declaration and a value node are
+## already entities in their own right. Every operand reaches a unit — a symbol
+## through its declaration, a literal on the node itself — which is what lets
+## support/dimcheck.py treat all three under one rule.
+##
+## wf:operand rides wf:hasPart, so the operand closure materializes and
+## wf:appliesLaw's property chain reaches a law applied deep inside a tree.
+## Never put an OWL cardinality restriction on it or on its two subproperties:
+## a transitive property carrying cardinality is the defect that makes
+## OntoCAPE's upper level OWL Full. Arity is shapes/expression-shapes.ttl's
+## job, which the transitivity does not touch.
+## ---------------------------------------------------------------------------
+
+wf:operand
+    a owl:ObjectProperty ;
+    rdfs:subPropertyOf wf:hasPart ;                        # has part (transitive)
+    rdfs:domain [ a owl:Class ; owl:unionOf ( wf:Expression wf:BooleanExpression ) ] ;
+    rdfs:range [ a owl:Class ; owl:unionOf ( wf:Expression wf:BooleanExpression
+                                             wf:SymbolDeclaration qudt:QuantityValue ) ] ;
+    rdfs:label "operand"@en ;
+    obo:IAO_0000115 "Operand relates an expression to one of the terms its operator combines."@en ;
+    rdfs:comment "Unordered. Used directly for the operators whose result does not depend on the order of their terms, and specialized by wf:leftOperand and wf:rightOperand for those where it does."@en .
+
+wf:leftOperand
+    a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:subPropertyOf wf:operand ;
+    rdfs:label "left operand"@en ;
+    obo:IAO_0000115 "Left operand relates an expression to the term its operator takes first."@en ;
+    rdfs:comment "The minuend of a subtraction, the dividend of a division, the base of a power, the left side of a comparison."@en .
+
+wf:rightOperand
+    a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:subPropertyOf wf:operand ;
+    rdfs:label "right operand"@en ;
+    obo:IAO_0000115 "Right operand relates an expression to the term its operator takes second."@en ;
+    rdfs:comment "The subtrahend of a subtraction, the divisor of a division, the exponent of a power, the right side of a comparison."@en .
+
+## ---------------------------------------------------------------------------
+## 3. Operators
+##
+## Enumerated individuals, closed by owl:oneOf. The roster is exactly what the
+## expression compiler implements, so a tree that parses is a tree that runs.
+##
+## Two properties describe each operator so that a shape can check an
+## expression's arity and sort without a rule per operator: wf:operandSort says
+## what its terms evaluate to, wf:resultSort what it evaluates to.
+## ---------------------------------------------------------------------------
+
+## Qualified because the term namespace is flat and domain/sewer.ttl already
+## uses wf:Operator for the role an organisation bears in running a sewer.
+wf:MathematicalOperator
+    a owl:Class ;
+    rdfs:subClassOf obo:IAO_0000030 ;                      # information content entity
+    rdfs:label "Mathematical operator"@en ;
+    obo:IAO_0000115 "A mathematical operator is an information content entity that names a way of combining operands into a single value."@en .
+
+wf:hasOperator
+    a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:domain [ a owl:Class ; owl:unionOf ( wf:Expression wf:BooleanExpression ) ] ;
+    rdfs:range wf:MathematicalOperator ;
+    rdfs:label "has operator"@en ;
+    obo:IAO_0000115 "Has operator relates an expression to the operator combining its operands."@en .
+
+wf:Sort
+    a owl:Class ;
+    rdfs:subClassOf obo:IAO_0000030 ;                      # information content entity
+    rdfs:label "Sort"@en ;
+    obo:IAO_0000115 "A sort is an information content entity that names the kind of value an expression evaluates to."@en .
+
+wf:NumericSort a wf:Sort ; rdfs:label "Numeric sort"@en ;
+    obo:IAO_0000115 "Numeric sort is the sort of an expression that evaluates to a magnitude."@en .
+wf:BooleanSort a wf:Sort ; rdfs:label "Boolean sort"@en ;
+    obo:IAO_0000115 "Boolean sort is the sort of an expression that evaluates to a truth value."@en .
+
+[] a owl:AllDifferent ; owl:distinctMembers ( wf:NumericSort wf:BooleanSort ) .
+
+wf:operandSort
+    a owl:ObjectProperty ;
+    rdfs:domain wf:MathematicalOperator ;
+    rdfs:range wf:Sort ;
+    rdfs:label "operand sort"@en ;
+    obo:IAO_0000115 "Operand sort relates an operator to the sort of value its operands evaluate to."@en ;
+    rdfs:comment "Not functional: the conditional operator takes a truth value and two magnitudes, so it carries both sorts and its shape checks each position separately."@en .
+
+wf:resultSort
+    a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:domain wf:MathematicalOperator ;
+    rdfs:range wf:Sort ;
+    rdfs:label "result sort"@en ;
+    obo:IAO_0000115 "Result sort relates an operator to the sort of value it evaluates to."@en .
+
+wf:isOrdered
+    a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:domain wf:MathematicalOperator ;
+    rdfs:range xsd:boolean ;
+    rdfs:label "is ordered"@en ;
+    obo:IAO_0000115 "Is ordered states whether an operator's result depends on which of its operands comes first."@en ;
+    rdfs:comment "True means the expression must use wf:leftOperand and wf:rightOperand; false means it uses wf:operand and may take any number of terms."@en .
+
+## The roster. Ten numeric, five relational, three logical, one conditional.
+
+wf:Addition a wf:MathematicalOperator ; rdfs:label "addition"@en ; qudt:symbol "+" ;
+    wf:operandSort wf:NumericSort ; wf:resultSort wf:NumericSort ; wf:isOrdered false ;
+    obo:IAO_0000115 "Addition is the operator whose value is the sum of its operands."@en .
+
+wf:Subtraction a wf:MathematicalOperator ; rdfs:label "subtraction"@en ; qudt:symbol "-" ;
+    wf:operandSort wf:NumericSort ; wf:resultSort wf:NumericSort ; wf:isOrdered true ;
+    obo:IAO_0000115 "Subtraction is the operator whose value is its left operand less its right operand."@en .
+
+wf:Multiplication a wf:MathematicalOperator ; rdfs:label "multiplication"@en ; qudt:symbol "*" ;
+    wf:operandSort wf:NumericSort ; wf:resultSort wf:NumericSort ; wf:isOrdered false ;
+    obo:IAO_0000115 "Multiplication is the operator whose value is the product of its operands."@en .
+
+wf:Division a wf:MathematicalOperator ; rdfs:label "division"@en ; qudt:symbol "/" ;
+    wf:operandSort wf:NumericSort ; wf:resultSort wf:NumericSort ; wf:isOrdered true ;
+    obo:IAO_0000115 "Division is the operator whose value is its left operand divided by its right operand."@en .
+
+wf:Exponentiation a wf:MathematicalOperator ; rdfs:label "exponentiation"@en ; qudt:symbol "^" ;
+    wf:operandSort wf:NumericSort ; wf:resultSort wf:NumericSort ; wf:isOrdered true ;
+    obo:IAO_0000115 "Exponentiation is the operator whose value is its left operand raised to the power of its right operand."@en .
+
+wf:Exponential a wf:MathematicalOperator ; rdfs:label "exponential"@en ; qudt:symbol "exp" ;
+    wf:operandSort wf:NumericSort ; wf:resultSort wf:NumericSort ; wf:isOrdered false ;
+    obo:IAO_0000115 "Exponential is the operator whose value is e raised to the power of its one operand."@en .
+
+## The inverse of the exponential. Added for reporting: pH is minus the common
+## logarithm of the hydrogen ion activity, which is ln(S_H)/ln(10) here, and no
+## other operator yields it. A non-positive operand has no logarithm.
+wf:Logarithm a wf:MathematicalOperator ; rdfs:label "natural logarithm"@en ; qudt:symbol "ln" ;
+    wf:operandSort wf:NumericSort ; wf:resultSort wf:NumericSort ; wf:isOrdered false ;
+    obo:IAO_0000115 "Logarithm is the operator whose value is the natural logarithm of its one operand."@en .
+
+## Solar geometry. Added for surface irradiance derived from cloud cover: the
+## sun's elevation is a sine and cosine sum over latitude, declination and hour
+## angle, and no other operator yields it. The operand is an angle in radians.
+wf:Sine a wf:MathematicalOperator ; rdfs:label "sine"@en ; qudt:symbol "sin" ;
+    wf:operandSort wf:NumericSort ; wf:resultSort wf:NumericSort ; wf:isOrdered false ;
+    obo:IAO_0000115 "Sine is the operator whose value is the sine of its one operand, read in radians."@en .
+
+wf:Cosine a wf:MathematicalOperator ; rdfs:label "cosine"@en ; qudt:symbol "cos" ;
+    wf:operandSort wf:NumericSort ; wf:resultSort wf:NumericSort ; wf:isOrdered false ;
+    obo:IAO_0000115 "Cosine is the operator whose value is the cosine of its one operand, read in radians."@en .
+
+wf:Minimum a wf:MathematicalOperator ; rdfs:label "minimum"@en ; qudt:symbol "min" ;
+    wf:operandSort wf:NumericSort ; wf:resultSort wf:NumericSort ; wf:isOrdered false ;
+    obo:IAO_0000115 "Minimum is the operator whose value is the least of its operands."@en ;
+    rdfs:comment "Not smooth at the crossover. Accepted because a settling flux law needs it."@en .
+
+wf:Maximum a wf:MathematicalOperator ; rdfs:label "maximum"@en ; qudt:symbol "max" ;
+    wf:operandSort wf:NumericSort ; wf:resultSort wf:NumericSort ; wf:isOrdered false ;
+    obo:IAO_0000115 "Maximum is the operator whose value is the greatest of its operands."@en ;
+    rdfs:comment "Not smooth at the crossover. Accepted because a settling flux law needs it."@en .
+
+wf:LessThan a wf:MathematicalOperator ; rdfs:label "less than"@en ; qudt:symbol "<" ;
+    wf:operandSort wf:NumericSort ; wf:resultSort wf:BooleanSort ; wf:isOrdered true ;
+    obo:IAO_0000115 "Less than is the operator whose value is true when its left operand is smaller than its right operand."@en .
+
+wf:AtMost a wf:MathematicalOperator ; rdfs:label "at most"@en ; qudt:symbol "<=" ;
+    wf:operandSort wf:NumericSort ; wf:resultSort wf:BooleanSort ; wf:isOrdered true ;
+    obo:IAO_0000115 "At most is the operator whose value is true when its left operand does not exceed its right operand."@en .
+
+wf:EqualTo a wf:MathematicalOperator ; rdfs:label "equal to"@en ; qudt:symbol "==" ;
+    wf:operandSort wf:NumericSort ; wf:resultSort wf:BooleanSort ; wf:isOrdered true ;
+    obo:IAO_0000115 "Equal to is the operator whose value is true when its two operands have the same magnitude."@en .
+
+wf:AtLeast a wf:MathematicalOperator ; rdfs:label "at least"@en ; qudt:symbol ">=" ;
+    wf:operandSort wf:NumericSort ; wf:resultSort wf:BooleanSort ; wf:isOrdered true ;
+    obo:IAO_0000115 "At least is the operator whose value is true when its left operand is not smaller than its right operand."@en .
+
+wf:GreaterThan a wf:MathematicalOperator ; rdfs:label "greater than"@en ; qudt:symbol ">" ;
+    wf:operandSort wf:NumericSort ; wf:resultSort wf:BooleanSort ; wf:isOrdered true ;
+    obo:IAO_0000115 "Greater than is the operator whose value is true when its left operand exceeds its right operand."@en .
+
+wf:Conjunction a wf:MathematicalOperator ; rdfs:label "conjunction"@en ; qudt:symbol "and" ;
+    wf:operandSort wf:BooleanSort ; wf:resultSort wf:BooleanSort ; wf:isOrdered false ;
+    obo:IAO_0000115 "Conjunction is the operator whose value is true when every one of its operands is true."@en .
+
+wf:Disjunction a wf:MathematicalOperator ; rdfs:label "disjunction"@en ; qudt:symbol "or" ;
+    wf:operandSort wf:BooleanSort ; wf:resultSort wf:BooleanSort ; wf:isOrdered false ;
+    obo:IAO_0000115 "Disjunction is the operator whose value is true when at least one of its operands is true."@en .
+
+wf:Negation a wf:MathematicalOperator ; rdfs:label "negation"@en ; qudt:symbol "not" ;
+    wf:operandSort wf:BooleanSort ; wf:resultSort wf:BooleanSort ; wf:isOrdered false ;
+    obo:IAO_0000115 "Negation is the operator whose value is true when its one operand is false."@en .
+
+## The one operator crossing sorts, and the one that costs the solver something.
+##
+## A conditional makes the model a hybrid system: the trajectory follows one
+## branch until the condition flips and the other branch afterwards. An
+## integrator that steps across the flip without noticing returns a plausible
+## wrong answer, so the crossing has to be detected and the step halted at it.
+##
+## wf:condition must reach a relational operator, whose left and right operands
+## differ by zero exactly at the crossing. The compiler therefore derives the
+## root function from the condition's own structure, with nothing further
+## declared. shapes/expression-shapes.ttl enforces that reachability.
+##
+## What is deliberately absent is everything that stops a real on/off controller
+## chattering around its threshold — hysteresis band, minimum dwell time,
+## initial mode. Those are properties of the controller, not of the algebra, and
+## they attach to a conditional expression from the control module.
+
+wf:Conditional a wf:MathematicalOperator ; rdfs:label "conditional"@en ; qudt:symbol "if" ;
+    wf:operandSort wf:BooleanSort, wf:NumericSort ; wf:resultSort wf:NumericSort ;
+    wf:isOrdered true ;
+    obo:IAO_0000115 "Conditional is the operator whose value is its left operand when its condition holds and its right operand otherwise."@en .
+
+wf:condition
+    a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:subPropertyOf wf:hasPart ;                        # has part (transitive)
+    rdfs:domain wf:Expression ;
+    rdfs:range wf:BooleanExpression ;
+    rdfs:label "condition"@en ;
+    obo:IAO_0000115 "Condition relates a conditional expression to the boolean expression deciding which of its branches holds."@en ;
+    rdfs:comment "Not a subproperty of wf:operand: the branches are magnitudes and the condition is not, so keeping it separate is what lets a shape check the two sorts in one pass."@en .
+
+## The two operators that reach outside their own control volume.
+##
+## A model resolved into control volumes states one balance over a generic
+## volume, and a balance that reads its neighbours needs a way to say so without
+## naming an index. These take the value a symbol has in the adjacent volume,
+## previous and next read under the model's declared cell ordering. Unary and
+## dimension-preserving: the value of a symbol one volume over is a value of
+## that symbol.
+##
+## A volume at either end of the roster has no neighbour on that side, and no
+## value is defined for one. That is what balances are declared per cell region
+## for: the first region's balance never reaches for a previous volume, and
+## shapes/expression-shapes.ttl rejects one that does.
+
+wf:PreviousCell a wf:MathematicalOperator ; rdfs:label "previous cell"@en ; qudt:symbol "prev" ;
+    wf:operandSort wf:NumericSort ; wf:resultSort wf:NumericSort ; wf:isOrdered false ;
+    obo:IAO_0000115 "Previous cell is the operator whose value is the value its one operand takes in the control volume at the next lower ordinal."@en .
+
+wf:NextCell a wf:MathematicalOperator ; rdfs:label "next cell"@en ; qudt:symbol "next" ;
+    wf:operandSort wf:NumericSort ; wf:resultSort wf:NumericSort ; wf:isOrdered false ;
+    obo:IAO_0000115 "Next cell is the operator whose value is the value its one operand takes in the control volume at the next higher ordinal."@en .
+
+[] a owl:AllDifferent ; owl:distinctMembers (
+    wf:Addition wf:Subtraction wf:Multiplication wf:Division wf:Exponentiation
+    wf:Exponential wf:Logarithm wf:Sine wf:Cosine wf:Minimum wf:Maximum
+    wf:LessThan wf:AtMost wf:EqualTo wf:AtLeast wf:GreaterThan
+    wf:Conjunction wf:Disjunction wf:Negation wf:Conditional
+    wf:PreviousCell wf:NextCell ) .
+
+wf:MathematicalOperator owl:equivalentClass [ a owl:Class ; owl:oneOf (
+    wf:Addition wf:Subtraction wf:Multiplication wf:Division wf:Exponentiation
+    wf:Exponential wf:Logarithm wf:Sine wf:Cosine wf:Minimum wf:Maximum
+    wf:LessThan wf:AtMost wf:EqualTo wf:AtLeast wf:GreaterThan
+    wf:Conjunction wf:Disjunction wf:Negation wf:Conditional
+    wf:PreviousCell wf:NextCell ) ] .
+
+## ---------------------------------------------------------------------------
+## 4. What an expression defines
+##
+## The left-hand side is the subject the tree is attached to, so there is no
+## equation entity: a rate expression hangs off the thing whose rate it is, a
+## balance off the derivative it computes. One property carries all of it.
+## ---------------------------------------------------------------------------
+
+wf:definedBy
+    a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:range [ a owl:Class ; owl:unionOf ( wf:Expression wf:SymbolDeclaration qudt:QuantityValue ) ] ;
+    rdfs:label "defined by"@en ;
+    obo:IAO_0000115 "Defined by relates a quantity a model family computes to the expression, symbol or number giving its value."@en ;
+    rdfs:comment "Domain is deliberately open: a symbol declaration, a time derivative and a stoichiometric coefficient are all defined this way, and the last of those is minted in another module. Range is the same union wf:operand ranges over, so a quantity whose whole definition is one parameter needs no single-operand expression wrapped around it — the same reason a symbol is an operand rather than a leaf class."@en .
+
+## A parameter is stated by a parameter set, and a set states the numbers its
+## author had. One model family serves many kinds of unit and one plant carries
+## many substances, so a removal table published for a unit says nothing about
+## most of them: a membrane's tables give its rejection of dissolved solids and
+## are silent on nitrogen. The silence is a claim — the unit does nothing to
+## that substance — and this is where a family says what doing nothing comes to
+## in its own algebra. A share removed stands at zero, a ceiling achieved stands
+## at what arrived.
+##
+## Read only where no parameter set states the quantity at any tier, so a stated
+## number always wins and a family with no such statement is unaffected.
+
+wf:standsAtWhenUnstated
+    a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:range [ a owl:Class ; owl:unionOf ( wf:Expression wf:SymbolDeclaration qudt:QuantityValue ) ] ;
+    rdfs:label "stands at when unstated"@en ;
+    obo:IAO_0000115 "Stands at when unstated relates a parameter symbol to the expression, symbol or number its quantity takes where no parameter set states one."@en ;
+    rdfs:comment "Range is wf:definedBy's, for the same reason: a quantity standing at one other symbol needs no single-operand expression wrapped around it. Domain is left open — it is a statement about a parameter symbol, and the families declaring parameter symbols are minted in other modules."@en .
+
+## The independent variable itself, for a law that depends on the time of day or
+## year rather than only on the state: the sun's hour angle is the case. One
+## symbol for every family, since every run has the one clock; its value is the
+## simulated time since the run's start, on the graph's time base of days.
+
+wf:SimulatedTime a wf:SymbolDeclaration ; rdfs:label "t"@en ;
+    wf:hasUnit unit:DAY ;
+    obo:IAO_0000115 "Simulated time is the symbol declaration standing for the simulated time elapsed since the start of the run."@en .
+
+## A derivative is not a symbol — it is what a balance equation computes, and
+## naming it lets a balance be attached the way everything else is. Named for
+## the independent variable it is taken with respect to rather than carrying a
+## slot for one: a spatial derivative is a sibling class if a model ever needs
+## one, and until then an empty slot on every balance earns nothing.
+
+wf:TimeDerivative
+    a owl:Class ;
+    rdfs:subClassOf obo:IAO_0000030 ;                      # information content entity
+    rdfs:subClassOf [ a owl:Restriction ;
+        owl:onProperty wf:derivativeOf ; owl:cardinality "1"^^xsd:nonNegativeInteger ] ;
+    rdfs:label "Time derivative"@en ;
+    obo:IAO_0000115 "A time derivative is an information content entity that denotes the rate of change of one model symbol with respect to time."@en .
+
+wf:derivativeOf
+    a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:domain wf:TimeDerivative ;
+    rdfs:range wf:SymbolDeclaration ;
+    rdfs:label "derivative of"@en ;
+    obo:IAO_0000115 "Derivative of relates a time derivative to the symbol declaration whose rate of change it denotes."@en .
+
+## ---------------------------------------------------------------------------
+## 5. Where expressions are declared
+##
+## On the family, once. ASM1 carries its rate expressions, wf:CSTR its balance,
+## wf:Takacs1991 its flux, wf:TwoFilmTransfer its transfer term. A family whose
+## symbols stand for a generic component — the CSTR's bulk concentration, its
+## inflow concentration, its reaction rate — states its balance once over those
+## symbols, and the binding of that generic component to another family's state
+## roster is a relation between the two aspect models, not a copy of the tree.
+## ---------------------------------------------------------------------------
+
+wf:declaresExpression
+    a owl:ObjectProperty ;
+    rdfs:domain wf:ModelFamily ;
+    rdfs:range wf:Expression ;
+    rdfs:label "declares expression"@en ;
+    obo:IAO_0000115 "Declares expression relates a model family to an expression forming part of its published structure."@en .
+
+wf:declaresDerivative
+    a owl:ObjectProperty ;
+    rdfs:domain wf:ModelFamily ;
+    rdfs:range wf:TimeDerivative ;
+    rdfs:label "declares derivative"@en ;
+    obo:IAO_0000115 "Declares derivative relates a model family to a rate of change its balance equations compute."@en .
+
+wf:appliesToCellRegion
+    a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:domain [ a owl:Class ; owl:unionOf ( wf:Expression wf:TimeDerivative ) ] ;
+    rdfs:range wf:CellRegion ;
+    rdfs:label "applies to cell region"@en ;
+    obo:IAO_0000115 "Applies to cell region relates an expression to the part of a model's cell partition it holds in."@en ;
+    rdfs:comment "Absent means every control volume, so a family resolving no cells carries nothing. A family resolving cells declares one balance per region of the partition in force."@en .
+
+## ---------------------------------------------------------------------------
+## 6. Laws classify expressions
+##
+## core/model.ttl's law taxonomy names kinds of physical regularity; an
+## expression is where the content sits. A law therefore types the expression
+## rather than containing it — otherwise a rate would have two homes and they
+## could disagree.
+##
+## These axioms live here rather than in core/model.ttl because the range class
+## is introduced here, and stating them there would make the two modules import
+## each other. Same move core/model.ttl already makes for qudt:quantityValue.
+## ---------------------------------------------------------------------------
+
+## wf:appliesLawDirectly already ranges over wf:Law, so no property axiom is
+## needed here — narrowing what a law *is* retargets it on its own.
+
+wf:Law rdfs:subClassOf [ a owl:Class ;
+    owl:unionOf ( wf:Expression wf:TimeDerivative ) ] .

@@ -1,0 +1,334 @@
+@prefix obo:  <http://purl.obolibrary.org/obo/> .
+@prefix dc:   <http://purl.org/dc/terms/> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix qudt: <http://qudt.org/schema/qudt/> .
+@prefix unit: <http://qudt.org/vocab/unit/> .
+@prefix wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#> .
+
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology/domain/premise.ttl>
+    a owl:Ontology ;
+    owl:imports <https://ugentbiomath.github.io/WaterFRAME/ontology/domain/treatment.ttl> ,
+                <https://ugentbiomath.github.io/WaterFRAME/ontology/domain/flowsheet.ttl> ,
+                <https://ugentbiomath.github.io/WaterFRAME/ontology/core/units.ttl> ,
+                <https://ugentbiomath.github.io/WaterFRAME/ontology/imports/prov-core.ttl> ,
+                <https://ugentbiomath.github.io/WaterFRAME/ontology/domain/stock.ttl> ;
+    dc:title "waterFRAME: Premise module"@en ;
+    dc:creator "Jean-David Therrien" ;
+    rdfs:comment """The water-using side of a building: the premise, the household living in it, and the fixtures that draw water for a use and drain what they do not consume.
+
+A fixture is a system and not a process unit. A process unit carries out one identifiable step of a treatment or conveyance train, and a kitchen sink carries out neither — it is where water is used. Both connect through the same ports and streams, which is why domain/treatment.ttl writes its port machinery about wf:System.
+
+A fixture's kind is a class, because the kind fixes what the fixture drains and which published numbers it draws on, and both reach every fixture of that kind through the reasoner."""@en .
+
+dc:title a owl:AnnotationProperty .
+dc:creator a owl:AnnotationProperty .
+dc:source a owl:AnnotationProperty .
+skos:closeMatch a owl:AnnotationProperty .
+
+obo:IAO_0000115 a owl:AnnotationProperty ; rdfs:label "definition"@en ;
+    rdfs:isDefinedBy <http://purl.obolibrary.org/obo/iao.owl> .
+
+## ─────────────────────────────────────────────────────────────────────────
+## The fixture
+## ─────────────────────────────────────────────────────────────────────────
+
+wf:WaterUsagePoint
+    a owl:Class ;
+    rdfs:subClassOf wf:System ;
+    rdfs:label "Water usage point"@en ;
+    obo:IAO_0000115 "A water usage point is a system that draws water for a use in a building or on its grounds and drains what that use does not consume."@en ;
+    rdfs:comment "How much it asks for and when is a forcing on its demand, not a quality of the fixture: a washing machine exists whether or not it is running."@en .
+
+## A fixture is none of the three things a flowsheet's other nodes are.
+[] a owl:AllDisjointClasses ; owl:members
+   ( wf:WaterUsagePoint wf:ProcessUnit wf:Stream wf:Port ) .
+
+## ─────────────────────────────────────────────────────────────────────────
+## The kinds
+##
+## Each kind states what it drains, as a universal over its outlet ports: an
+## outlet of a shower carries greywater whoever wires it. The garden tap states
+## the opposite — that it has no outlet at all — which is how a use that returns
+## nothing is recognised, no flag being needed to declare it.
+## ─────────────────────────────────────────────────────────────────────────
+
+wf:Shower a owl:Class ; rdfs:subClassOf wf:WaterUsagePoint ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty wf:hasOutletPort ;
+        owl:allValuesFrom [ a owl:Restriction ; owl:onProperty wf:accepts ;
+            owl:hasValue wf:Greywater ] ] ;
+    rdfs:label "Shower"@en ;
+    obo:IAO_0000115 "A shower is a water usage point that delivers water over a person for washing and drains it as greywater."@en .
+
+wf:Sink a owl:Class ; rdfs:subClassOf wf:WaterUsagePoint ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty wf:hasOutletPort ;
+        owl:allValuesFrom [ a owl:Restriction ; owl:onProperty wf:accepts ;
+            owl:hasValue wf:Greywater ] ] ;
+    rdfs:label "Sink"@en ;
+    obo:IAO_0000115 "A sink is a water usage point that holds water in a basin for washing hands, food or utensils and drains it as greywater."@en .
+
+wf:Toilet a owl:Class ; rdfs:subClassOf wf:WaterUsagePoint ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty wf:hasOutletPort ;
+        owl:allValuesFrom [ a owl:Restriction ; owl:onProperty wf:accepts ;
+            owl:hasValue wf:Blackwater ] ] ;
+    rdfs:label "Toilet"@en ;
+    obo:IAO_0000115 "A toilet is a water usage point that flushes human excreta away with water and drains it as blackwater."@en .
+
+wf:WashingMachine a owl:Class ; rdfs:subClassOf wf:WaterUsagePoint ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty wf:hasOutletPort ;
+        owl:allValuesFrom [ a owl:Restriction ; owl:onProperty wf:accepts ;
+            owl:hasValue wf:Greywater ] ] ;
+    rdfs:label "Washing machine"@en ;
+    obo:IAO_0000115 "A washing machine is a water usage point that washes clothes in batches of water it draws and drains as greywater."@en .
+
+wf:Dishwasher a owl:Class ; rdfs:subClassOf wf:WaterUsagePoint ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty wf:hasOutletPort ;
+        owl:allValuesFrom [ a owl:Restriction ; owl:onProperty wf:accepts ;
+            owl:hasValue wf:Greywater ] ] ;
+    rdfs:label "Dishwasher"@en ;
+    obo:IAO_0000115 "A dishwasher is a water usage point that washes utensils in batches of water it draws and drains as greywater."@en .
+
+wf:GardenTap a owl:Class ; rdfs:subClassOf wf:WaterUsagePoint ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty wf:hasOutletPort ;
+        owl:allValuesFrom owl:Nothing ] ;
+    rdfs:label "Garden tap"@en ;
+    obo:IAO_0000115 "A garden tap is a water usage point that delivers water onto ground outside a building, where all of it infiltrates or evaporates and none of it drains."@en .
+
+[] a owl:AllDisjointClasses ; owl:members
+   ( wf:Shower wf:Sink wf:Toilet wf:WashingMachine wf:Dishwasher wf:GardenTap ) .
+
+## ─────────────────────────────────────────────────────────────────────────
+## What a fixture puts into the water
+##
+## The mirror image of the removal families in domain/treatment.ttl: a treatment
+## unit takes constituents out of a stream, a fixture puts them in.
+##
+## What a fixture drains is characterised for the constituents the literature
+## measures, and a measured drain composition already includes whatever the
+## supply brought with it, so those are stated outright rather than computed over
+## the feed. A constituent the characterisation does not name is one the fixture
+## adds nothing to, and it leaves at the concentration it arrived at.
+## ─────────────────────────────────────────────────────────────────────────
+
+wf:FixedCompositionSource a wf:ModelFamily ;
+    rdfs:label "Fixed-composition source"@en ;
+    obo:IAO_0000115 "Fixed-composition source is the model family that passes one stream through unchanged in flow and leaves each constituent it characterises at a concentration the device fixes, whatever the stream arrived carrying."@en .
+
+wf:FixedCompositionSource wf:declaresSymbol
+    wf:SRC_Q_demand, wf:SRC_Q_in, wf:SRC_C_in, wf:SRC_C_out, wf:SRC_Q_out .
+
+## The demand and what answers it are two numbers, and they differ whenever the
+## supply cannot meet the ask — a vessel at its floor, a junction whose supplies
+## are all dry. Their difference is the house running short, and it is read off
+## a trajectory rather than carried as a symbol of its own.
+wf:SRC_Q_demand a wf:ParameterSymbol ;
+    rdfs:label "Q_demand"@en ;
+    obo:IAO_0000115 "Q_demand is the parameter symbol of the fixed-composition source family standing for the volumetric flow a device asks of whatever supplies it."@en ;
+    wf:hasUnit unit:M3-PER-DAY .
+
+wf:SRC_Q_in a wf:ParameterSymbol ;
+    rdfs:label "Q_in"@en ;
+    obo:IAO_0000115 "Q_in is the parameter symbol of the fixed-composition source family standing for the volumetric flow of the stream a device is given."@en ;
+    wf:hasUnit unit:M3-PER-DAY .
+
+wf:SRC_C_in a wf:ParameterSymbol ;
+    rdfs:label "C_in"@en ;
+    obo:IAO_0000115 "C_in is the parameter symbol of the fixed-composition source family standing for the concentration of the transported component in the stream a device is given."@en ;
+    wf:hasUnit unit:GM-PER-M3 .
+
+## A parameter and not a derived symbol: the claim this family makes is that the
+## outlet composition is given rather than calculated. Given for the constituents
+## a characterisation names; for the rest the fixture adds nothing, and what it
+## drains is what it drew.
+wf:SRC_C_out a wf:ParameterSymbol ;
+    rdfs:label "C_out"@en ;
+    obo:IAO_0000115 "C_out is the parameter symbol of the fixed-composition source family standing for the concentration of the transported component in the stream a device drains."@en ;
+    wf:hasUnit unit:GM-PER-M3 ;
+    wf:standsAtWhenUnstated wf:SRC_C_in .
+
+## What is given is what is drained. Stated by naming the symbol, as
+## wf:RED_Q_out is: a definition that is one symbol needs no expression.
+wf:SRC_Q_out a wf:DerivedSymbol ;
+    rdfs:label "Q_out"@en ;
+    obo:IAO_0000115 "Q_out is the derived symbol of the fixed-composition source family standing for the volumetric flow of the stream a device drains."@en ;
+    wf:hasUnit unit:M3-PER-DAY ;
+    wf:definedBy wf:SRC_Q_in .
+
+## A fixture asks for what its people use: one demand per person, the same
+## for every household drawn from an exemplar, times how many people there are.
+## A family of its own because the mains, a tanker and a refill are sources too,
+## and their demand is asked of them by a switch or a junction, never per person.
+
+wf:PerCapitaSource a wf:ModelFamily ;
+    rdfs:label "Per-capita source"@en ;
+    obo:IAO_0000115 "Per-capita source is the model family of a fixed-composition source whose demand is a per-person demand times the number of people it serves."@en .
+
+wf:PerCapitaSource wf:declaresSymbol
+    wf:PCS_n, wf:PCS_q_demand, wf:PCS_Q_demand,
+    wf:SRC_Q_in, wf:SRC_C_in, wf:SRC_C_out, wf:SRC_Q_out .
+
+wf:PCS_n a wf:ParameterSymbol ;
+    rdfs:label "n"@en ;
+    obo:IAO_0000115 "n is the parameter symbol of the per-capita source family standing for the number of people a device serves."@en ;
+    wf:hasUnit wf:UNITLESS .
+
+wf:PCS_q_demand a wf:ParameterSymbol ;
+    rdfs:label "q_demand"@en ;
+    obo:IAO_0000115 "q_demand is the parameter symbol of the per-capita source family standing for the volumetric flow one person asks of a device."@en ;
+    wf:hasUnit unit:M3-PER-DAY .
+
+wf:PCS_Q_demand a wf:DerivedSymbol ;
+    rdfs:label "Q_demand"@en ;
+    obo:IAO_0000115 "Q_demand is the derived symbol of the per-capita source family standing for the volumetric flow a device asks of whatever supplies it: n people at q_demand each."@en ;
+    wf:hasUnit unit:M3-PER-DAY ;
+    wf:definedBy wf:pcs_demand .
+
+## Q_demand = n q_demand
+wf:pcs_demand a wf:Expression ;
+    rdfs:label "n q_demand"@en ;
+    wf:hasOperator wf:Multiplication ;
+    wf:operand wf:PCS_n, wf:PCS_q_demand .
+
+## ─────────────────────────────────────────────────────────────────────────
+## The premise and the household in it
+##
+## Two things, because the same premise with other people in it is another
+## case, and so are the same people in another premise. The premise is the
+## place: roof, vessels, treatment and fixtures. The household is the people,
+## and what they bring is how many they are.
+## ─────────────────────────────────────────────────────────────────────────
+
+wf:Premise
+    a owl:Class ;
+    rdfs:subClassOf wf:System ;
+    rdfs:label "Premise"@en ;
+    obo:IAO_0000115 "A premise is a system that is the place one household lives in: its roof, its vessels, its treatment and its fixtures."@en ;
+    skos:closeMatch obo:OMRSE_00000074 ,                   # housing unit
+                    <https://data.vlaanderen.be/ns/gebouw#Gebouweenheid> .
+
+wf:Household
+    a owl:Class ;
+    rdfs:subClassOf obo:BFO_0000027 ;                      # object aggregate
+    rdfs:label "Household"@en ;
+    obo:IAO_0000115 "A household is an object aggregate of the people who live in one premise and whose use of water drives its demand and its pollutant load."@en ;
+    skos:closeMatch obo:OMRSE_00000076 .                   # household
+
+[] a owl:AllDisjointClasses ; owl:members ( wf:Household wf:System ) .
+
+wf:occupies
+    a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:domain wf:Household ;
+    rdfs:range wf:Premise ;
+    rdfs:label "occupies"@en ;
+    obo:IAO_0000115 "Occupies relates a household to the premise it lives in."@en .
+
+## A real number and not a count: a drawn household is whole, but an archetype
+## stands for several and carries their mean.
+wf:occupants
+    a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:domain wf:Household ;
+    rdfs:range xsd:decimal ;
+    rdfs:label "occupants"@en ;
+    obo:IAO_0000115 "Occupants relates a household to how many people it is, in person-equivalents."@en .
+
+## The roof's area and runoff coefficient are the roof's, not the premise's:
+## a roof is a wf:Surface that is part of its premise (domain/place.ttl).
+
+## ─────────────────────────────────────────────────────────────────────────
+## Autonomy
+##
+## Two axes: where a premise's water comes from, and where its wastewater
+## goes. A supply from outside the premise — mains or a delivery tanker alike —
+## is a connection; infiltrating on site is not. How much a premise met on site
+## over a run is a result (self-reliance), never one of these.
+## ─────────────────────────────────────────────────────────────────────────
+
+wf:SupplyAutonomousPremise a owl:Class ; rdfs:subClassOf wf:Premise ;
+    rdfs:label "Supply-autonomous premise"@en ;
+    obo:IAO_0000115 "A supply-autonomous premise is a premise whose water comes from its own sources only."@en .
+
+wf:SupplySemiAutonomousPremise a owl:Class ; rdfs:subClassOf wf:Premise ;
+    rdfs:label "Supply-semi-autonomous premise"@en ;
+    obo:IAO_0000115 "A supply-semi-autonomous premise is a premise whose water comes from its own sources, with a supply from outside the premise as fallback."@en .
+
+wf:SupplyDependentPremise a owl:Class ; rdfs:subClassOf wf:Premise ;
+    rdfs:label "Supply-dependent premise"@en ;
+    obo:IAO_0000115 "A supply-dependent premise is a premise whose water comes from outside the premise only."@en .
+
+[] a owl:AllDisjointClasses ; owl:members
+   ( wf:SupplyAutonomousPremise wf:SupplySemiAutonomousPremise wf:SupplyDependentPremise ) .
+
+wf:WastewaterAutonomousPremise a owl:Class ; rdfs:subClassOf wf:Premise ;
+    rdfs:label "Wastewater-autonomous premise"@en ;
+    obo:IAO_0000115 "A wastewater-autonomous premise is a premise whose domestic wastewater is treated, reused or infiltrated on site."@en .
+
+wf:WastewaterSemiAutonomousPremise a owl:Class ; rdfs:subClassOf wf:Premise ;
+    rdfs:label "Wastewater-semi-autonomous premise"@en ;
+    obo:IAO_0000115 "A wastewater-semi-autonomous premise is a premise whose domestic wastewater stays on site, with the sewer as fallback."@en .
+
+wf:WastewaterDependentPremise a owl:Class ; rdfs:subClassOf wf:Premise ;
+    rdfs:label "Wastewater-dependent premise"@en ;
+    obo:IAO_0000115 "A wastewater-dependent premise is a premise whose domestic wastewater goes to the sewer only."@en .
+
+[] a owl:AllDisjointClasses ; owl:members
+   ( wf:WastewaterAutonomousPremise wf:WastewaterSemiAutonomousPremise wf:WastewaterDependentPremise ) .
+
+wf:ConventionalPremise
+    a owl:Class ;
+    owl:equivalentClass [ a owl:Class ; owl:intersectionOf
+        ( wf:SupplyDependentPremise wf:WastewaterDependentPremise ) ] ;
+    rdfs:label "Conventional premise"@en ;
+    obo:IAO_0000115 "A conventional premise is a premise dependent on both axes: mains in, sewer out, nothing of its own."@en .
+
+## ─────────────────────────────────────────────────────────────────────────
+## Exemplars and the premises derived from them
+##
+## An exemplar is an authored premise like any other; what makes it one is that
+## others are derived from it (wf:derivedFrom, domain/stock.ttl). A derived
+## premise copies its layout and equipment and differs only in its template
+## parameters. One drawn from its place's make-up is stated so a run can
+## simulate it, not because anyone built it, so it is hypothetical
+## (wf:drawnBy); one an author derived is real.
+## ─────────────────────────────────────────────────────────────────────────
+
+## wf:HypotheticalSystem itself is core/system.ttl's: a study's proposed
+## elements are hypothetical for the same reason.
+##
+## A copy's parts are derived from the exemplar's parts they copy, so an element
+## inside a derived premise is reached by its role in the exemplar (its
+## rainwater tank, its roof) and never by the name the build gave it.
+
+## The two template parameters a house exemplar declares. One each, whichever
+## exemplar declares them, so one histogram draws them for every house.
+wf:HouseholdOccupants a wf:TemplateParameter ;
+    rdfs:label "Household occupants"@en ;
+    wf:hasUnit wf:UNITLESS ;
+    obo:IAO_0000115 "Household occupants is the template parameter setting how many people the household of a derived premise is (wf:occupants)."@en .
+
+wf:RoofArea a wf:TemplateParameter ;
+    rdfs:label "Roof area"@en ;
+    wf:hasUnit unit:M2 ;
+    obo:IAO_0000115 "Roof area is the template parameter setting the plan area of a derived premise's roof, in square metres (wf:hasPlanArea)."@en .
+
+## ─────────────────────────────────────────────────────────────────────────
+## The communal tank
+##
+## A tank several premises drain their roofs to and draw on. Being communal is
+## a role the vessel bears for the premises it serves, not a kind of vessel: the
+## same tank built for one house is a house's tank.
+## ─────────────────────────────────────────────────────────────────────────
+
+wf:CommunalTankRole a owl:Class ; rdfs:subClassOf obo:BFO_0000023 ;   # role
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty obo:BFO_0000197 ;
+        owl:someValuesFrom wf:StorageVessel ] ;
+    rdfs:label "Communal tank role"@en ;
+    obo:IAO_0000115 "A communal tank role is a role that a storage vessel bears in storing the rainwater of several premises and supplying each of them."@en .
+
+wf:CommunalTankRefillRole a owl:Class ; rdfs:subClassOf obo:BFO_0000023 ;   # role
+    rdfs:label "Communal tank refill role"@en ;
+    obo:IAO_0000115 "A communal tank refill role is a role that a controller bears in switching a communal tank's refill on below a level of that tank and off above another."@en ;
+    rdfs:comment "What lets a design target reach the switch by the role it bears, as the tank is reached by its communal tank role, so one variable sizing the tank also sets the switch's levels in proportion to its capacity. The bearer is a controller (domain/control.ttl), which this module does not import, so no restriction on the bearer is stated."@en .

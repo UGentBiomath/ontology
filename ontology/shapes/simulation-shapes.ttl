@@ -1,0 +1,197 @@
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix sh:   <http://www.w3.org/ns/shacl#> .
+@prefix wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+
+## ---------------------------------------------------------------------------
+## A steady-state run carries no forcing
+## ---------------------------------------------------------------------------
+##
+## wf:DynamicRun is defined by a forcing being present, which is the direction
+## OWL-RL derives. Absence is the other direction and no OWL axiom expresses it,
+## so the check that a steady-state run really has no forcing lands here.
+
+wf:SteadyStateRunHasNoForcingShape
+    a sh:NodeShape ;
+    sh:targetClass wf:SteadyStateRun ;
+    rdfs:label "Steady-state run has no forcing shape"@en ;
+    sh:property [
+        sh:path ( wf:hasRunConfiguration wf:hasForcing ) ;
+        sh:maxCount 0 ;
+        sh:message "Steady-state run {$this} is configured with a forcing — a run driven by a time series is a dynamic run." ;
+    ] .
+
+## ---------------------------------------------------------------------------
+## A configuration names exactly one model
+## ---------------------------------------------------------------------------
+##
+## wf:configuredModel is functional, so the reasoner merges two asserted models
+## into one individual rather than complaining. What it cannot supply is the
+## lower bound: a configuration naming no model configures nothing.
+
+wf:RunConfigurationHasModelShape
+    a sh:NodeShape ;
+    sh:targetClass wf:RunConfiguration ;
+    rdfs:label "Run configuration has model shape"@en ;
+    sh:property [
+        sh:path wf:configuredModel ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:message "Run configuration {$this} does not name exactly one model." ;
+    ] .
+
+## ---------------------------------------------------------------------------
+## A configuration is bounded in simulated time
+## ---------------------------------------------------------------------------
+##
+## How far to integrate is a fact every configuration states, and it states it
+## itself: a forcing file's span is a fact about the file, and a run that covers
+## less of one than it holds, or that runs a constant one for a century, is a
+## legitimate run rather than a mis-declared one.
+##
+## Which stretch to report over is not demanded here, because only a
+## configuration reporting over a stretch has one. A stabilisation run reports
+## the state it ends at, and its horizon is what says when that is; a weather run
+## reports indices integrated over a window, and declares one.
+
+wf:RunConfigurationIsBoundedShape
+    a sh:NodeShape ;
+    sh:targetClass wf:RunConfiguration ;
+    rdfs:label "Run configuration is bounded shape"@en ;
+    sh:property [
+        sh:path wf:hasSimulatedHorizon ;
+        sh:minCount 1 ;
+        sh:message "Run configuration {$this} declares no simulated horizon." ;
+    ] ;
+    sh:property [
+        sh:path ( wf:hasSimulatedHorizon wf:hasSpan ) ;
+        sh:minCount 1 ;
+        sh:message "The simulated horizon of run configuration {$this} states no span, so how far to integrate is undeclared." ;
+    ] .
+
+## ---------------------------------------------------------------------------
+## A forcing is pinned
+## ---------------------------------------------------------------------------
+##
+## A warning, not a violation. An unhashed forcing is a run nobody can reproduce
+## byte-for-byte, which is worth saying out loud — but exploring a model against
+## a file still being edited is legitimate, and refusing it would be ceremony.
+
+wf:ForcingIsPinnedShape
+    a sh:NodeShape ;
+    sh:targetObjectsOf wf:hasForcing ;
+    rdfs:label "Forcing is pinned shape"@en ;
+    sh:property [
+        sh:path wf:contentHash ;
+        sh:minCount 1 ;
+        sh:severity sh:Warning ;
+        sh:message "Forcing {$this} carries no content hash, so a rerun cannot prove it used the same file." ;
+    ] .
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology/shapes/simulation-shapes.ttl>
+    a owl:Ontology ;
+    sh:declare [ sh:prefix "wf" ; sh:namespace "https://ugentbiomath.github.io/WaterFRAME/ontology#"^^xsd:anyURI ] ,
+               [ sh:prefix "rdfs" ; sh:namespace "http://www.w3.org/2000/01/rdf-schema#"^^xsd:anyURI ] ,
+               [ sh:prefix "owl" ; sh:namespace "http://www.w3.org/2002/07/owl#"^^xsd:anyURI ] .
+
+## A provider that states no locator and no version is a name, not a binding:
+## nothing can be reached through it and no drift in what it reaches is visible.
+
+wf:ProviderIsReachableShape
+    a sh:NodeShape ;
+    sh:targetClass wf:Provider ;
+    sh:property [
+        sh:path wf:locator ;
+        sh:minCount 1 ;
+        sh:message "A provider states the URI its implementation is reached at." ;
+    ] ;
+    sh:property [
+        sh:path wf:implementationVersion ;
+        sh:minCount 1 ;
+        sh:message "A provider states the version of the code behind its locator." ;
+    ] .
+
+wf:SolverProviderNamesSolverShape
+    a sh:NodeShape ;
+    sh:targetClass wf:SolverProvider ;
+    sh:property [
+        sh:path wf:providesSolver ;
+        sh:minCount 1 ;
+        sh:message "A solver provider states the solver it implements." ;
+    ] .
+
+wf:ModelProviderNamesModelShape
+    a sh:NodeShape ;
+    sh:targetClass wf:ModelProvider ;
+    sh:property [
+        sh:path wf:providesModel ;
+        sh:minCount 1 ;
+        sh:message "A model provider states the served model it computes." ;
+    ] .
+
+## What a service must say about itself before it can be wired in. A served
+## description failing this leaves the service out of the library with a
+## warning; a run choosing it then fails at build. Each requirement is one the
+## pipeline would otherwise have to guess: where values cross (ports, each
+## exposing at least one variable) and how often they cross.
+
+wf:ServedModelDescriptionShape
+    a sh:NodeShape ;
+    sh:targetClass wf:ServedModel ;
+    sh:property [
+        sh:path wf:hasExchangeInterval ;
+        sh:minCount 1 ;
+        sh:message "A served model states how often the run and its service trade values." ;
+    ] ;
+    sh:property [
+        sh:path wf:hasModelPort ;
+        sh:minCount 1 ;
+        sh:message "A served model states the ports its service reads and writes." ;
+    ] ;
+    sh:property [
+        sh:path ( wf:hasModelPort wf:portVariable ) ;
+        sh:minCount 1 ;
+        sh:message "A served model's ports expose at least one variable." ;
+    ] .
+
+## ---------------------------------------------------------------------------
+## A model choice picks one model for one target, and a model of it
+## ---------------------------------------------------------------------------
+##
+## The three properties are functional, so the reasoner merges two of a kind
+## rather than complaining; what it cannot supply is that one is there, that a
+## choice names a subsystem or a kind but not both, and that the model picked
+## for a subsystem is one of that subsystem's.
+
+wf:ModelChoiceShape
+    a sh:NodeShape ;
+    sh:targetClass wf:ModelChoice ;
+    rdfs:label "Model choice shape"@en ;
+    sh:property [
+        sh:path wf:chosenModel ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:message "Model choice {$this} does not pick exactly one model." ;
+    ] ;
+    sh:xone (
+        [ sh:path wf:choiceSubsystem ; sh:minCount 1 ]
+        [ sh:path wf:choiceKind ; sh:minCount 1 ]
+    ) ;
+    sh:message "Model choice {$this} names neither a subsystem nor a kind, or both." ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "Model choice {$this} picks a model that is neither a model of the subsystem it names nor a library entry it may take." ;
+        sh:prefixes <https://ugentbiomath.github.io/WaterFRAME/ontology/shapes/simulation-shapes.ttl> ;
+        sh:select """
+            SELECT $this WHERE {
+              $this wf:choiceSubsystem ?subsystem ; wf:chosenModel ?model .
+              FILTER NOT EXISTS { ?model wf:modelOf ?subsystem }
+              FILTER NOT EXISTS {
+                { ?subsystem a/rdfs:subClassOf* ?kind . ?kind rdfs:subClassOf ?r .
+                  ?r owl:onProperty/rdfs:subPropertyOf* wf:hasLibraryModel ; owl:hasValue ?model . }
+                UNION { ?subsystem ?lp ?model . ?lp rdfs:subPropertyOf* wf:hasLibraryModel }
+              }
+            }
+        """ ;
+    ] .

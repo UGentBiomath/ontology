@@ -1,0 +1,28 @@
+# cq: "Did any instrument return a reading in a unit its own capability rules out?"
+# expect: ask false
+PREFIX qudt: <http://qudt.org/schema/qudt/>
+PREFIX sosa: <http://www.w3.org/ns/sosa/>
+PREFIX wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# Three modules meeting on one number: sensing says what the instrument can
+# measure, observation says which instrument produced this reading, and the
+# value node says what unit the reading is in. If the dimensions disagree, the
+# reading did not come from that instrument, or the tag mapping is wrong — the
+# ordinary failure of a SCADA historian, where a channel gets repointed and
+# nothing downstream notices because a float is a float.
+#
+# The turbidity probe is what gives this teeth: NTU is dimensionless and every
+# other reading in the ABox is a mass concentration, so a mis-wired channel
+# between the two is a dimension clash rather than a plausible number.
+#
+# Note this checks the instrument's CAPABILITY, not the observation's
+# sosa:observedProperty — a reading is wrong in a different way if it is in the
+# right unit for what was recorded but the wrong unit for the thing that made it.
+ASK {
+  ?observation sosa:madeBySensor ?sensor ;
+               sosa:hasResult ?result .
+  ?sensor sosa:observes ?kind .
+  ?kind qudt:hasDimensionVector ?kindDimension .
+  ?result wf:hasUnit ?unit .
+  ?unit qudt:hasDimensionVector ?unitDimension .
+  FILTER (?kindDimension != ?unitDimension)
+}

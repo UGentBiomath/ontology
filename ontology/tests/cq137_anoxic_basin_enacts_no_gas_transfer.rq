@@ -1,0 +1,11 @@
+# cq: "Does an anoxic basin enact a gas-liquid transfer?"
+# expect: ask false
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# Anoxia is stated by what the vessel enacts, not by an absence, so nothing
+# forbids this outright. What must not happen is the reasoner supplying it:
+# wf:Bioreactor's own axiom is a biological conversion and no more.
+ASK {
+  ?unit a wf:AnoxicBasin ;
+        wf:enacts ?process .
+  ?process a wf:GasLiquidTransferProcess .
+}

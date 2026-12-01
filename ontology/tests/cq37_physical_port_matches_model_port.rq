@@ -1,0 +1,10 @@
+# cq: "Do a unit's physical ports correspond to the ports of its mathematical model?"
+# expect: ask true
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# World side ↔ model side. The port rename (InletPort → ModelInletPort) exists
+# so this query can name both without ambiguity.
+ASK {
+  wf:settler1 wf:hasPort ?port ; wf:isModeledBy ?model .
+  ?port wf:portModeledBy ?modelPort .
+  ?model wf:hasModelPort ?modelPort .
+}

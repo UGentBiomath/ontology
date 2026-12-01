@@ -1,0 +1,20 @@
+# cq: "Which instruments can measure a mass concentration, whatever the species?"
+# expect: rows >= 3
+PREFIX quantitykind: <http://qudt.org/vocab/quantitykind/>
+PREFIX sosa: <http://www.w3.org/ns/sosa/>
+PREFIX wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# The question that says whether minting species kinds cost anything. Nothing in
+# the ABox asserts that any of these observes a mass concentration: the probes
+# observe wf:DissolvedOxygenConcentration and wf:AmmoniumNitrogenConcentration,
+# and only wf:broaderKind connects those to quantitykind:MassConcentration.
+#
+# Answering by enumerating species is what this is meant to avoid — the point of
+# the hierarchy is that a question about the general kind does not have to be
+# rewritten every time somebody mints a new specific one.
+#
+# The turbidity probe must NOT appear: NTU is dimensionless and turbidity is not
+# a concentration, however routinely the two get traded for each other.
+SELECT ?sensor ?kind WHERE {
+  ?sensor sosa:observes ?kind .
+  ?kind wf:broaderKind+ quantitykind:MassConcentration .
+}

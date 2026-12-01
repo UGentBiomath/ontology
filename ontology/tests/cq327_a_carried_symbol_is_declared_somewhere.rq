@@ -1,0 +1,11 @@
+# cq: "Does any plant carry a symbol that nothing declares?"
+# expect: ask false
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# A component named by symbol is a symbol of some family, and one that no
+# family declares is a mistyped name rather than a component. Nothing to check
+# for a component named by substance quantity, which stands on its own.
+ASK {
+  ?model wf:tracksComponent ?component .
+  ?component a wf:SymbolDeclaration .
+  FILTER NOT EXISTS { ?declarer wf:declaresSymbol ?component }
+}

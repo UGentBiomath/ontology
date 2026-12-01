@@ -1,0 +1,15 @@
+# cq: "Which tabulated cost sets hold for a membrane bioreactor of 100 PE, and between which printed points does that size fall?"
+# expect: rows == 3
+PREFIX wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# A tabulated set applies between its first and last printed driver and not
+# outside it, so "holds at 100 PE" is the driver validity read, as for a power
+# law. The two points to interpolate between are the nearest below and above.
+SELECT ?set ?low ?high WHERE {
+  ?set a wf:CostDefaultSet ; wf:parameterSetFor wf:TabulatedCost ;
+       wf:coversKind wf:MembraneBioreactor ; wf:hasCostDriver ?d ; wf:holdsUnder ?v .
+  ?d wf:driverIndex wf:DesignOrganicLoad .
+  ?v a wf:DriverValidity ; wf:validLow ?lo ; wf:validHigh ?hi .
+  FILTER (?lo <= 100 && 100 <= ?hi)
+  { SELECT ?set (MAX(?x) AS ?low) WHERE { ?set wf:hasParameterValue ?p . ?p wf:atDriver ?x . FILTER (?x <= 100) } GROUP BY ?set }
+  { SELECT ?set (MIN(?x) AS ?high) WHERE { ?set wf:hasParameterValue ?p . ?p wf:atDriver ?x . FILTER (?x >= 100) } GROUP BY ?set }
+}

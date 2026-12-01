@@ -1,0 +1,119 @@
+@prefix obo:  <http://purl.obolibrary.org/obo/> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix quantitykind: <http://qudt.org/vocab/quantitykind/> .
+@prefix qudt: <http://qudt.org/schema/qudt/> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix sosa: <http://www.w3.org/ns/sosa/> .
+@prefix unit: <http://qudt.org/vocab/unit/> .
+@prefix wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#> .
+
+# Test ABox for bridges/sensing.ttl — a small instrument set on the aeration
+# tank whose contents instances_process.ttl already models:
+#
+#   wf:doProbe1   optical DO, 2.0 m down     → reads 1.8 mg/L
+#   wf:doProbe2   optical DO, 0.5 m down     → reads 3.2 mg/L  (same tank!)
+#   wf:nh4Probe1  electrochemical ammonium   → the existing wf:NH4Sensor_1
+#   wf:turbProbe1 optical turbidity          → reads 42 NTU
+#
+# The two DO probes are the point of the depth quality: one tank, two readings,
+# both correct, and nothing but the installation depth distinguishes them.
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology/tests/instances_sensing.ttl>
+    a owl:Ontology ;
+    rdfs:comment "Test instances for the Sensing module."@en .
+
+## ── Instruments, their principle, capability and tag data ─────────────────
+
+wf:doProbe1 a wf:OpticalSensor ;
+    rdfs:label "DO probe 1 (deep)"@en ;
+    sosa:observes wf:DissolvedOxygenConcentration ;
+    wf:assetIdentifier "AIT-1101" ;
+    wf:installationDate "2024-03-12"^^<http://www.w3.org/2001/XMLSchema#date> ;
+    wf:calibrationDueDate "2026-09-01"^^<http://www.w3.org/2001/XMLSchema#date> ;
+    wf:mountPointLabel "AT-1 north wall, handrail bracket, lower" .
+
+wf:doProbe2 a wf:OpticalSensor ;
+    rdfs:label "DO probe 2 (shallow)"@en ;
+    sosa:observes wf:DissolvedOxygenConcentration ;
+    wf:assetIdentifier "AIT-1102" ;
+    wf:installationDate "2024-03-12"^^<http://www.w3.org/2001/XMLSchema#date> ;
+    wf:calibrationDueDate "2026-09-01"^^<http://www.w3.org/2001/XMLSchema#date> ;
+    wf:mountPointLabel "AT-1 north wall, handrail bracket, upper" .
+
+# The ammonium probe already exists in instances_observation.ttl as a bare
+# sosa:Sensor. Sensing adds what kind of instrument it is and what it can read —
+# an existing individual gaining assertions, not a second one being minted.
+wf:NH4Sensor_1 a wf:ElectrochemicalSensor ;
+    rdfs:label "Ammonium probe 1"@en ;
+    sosa:observes wf:AmmoniumNitrogenConcentration ;
+    wf:assetIdentifier "AIT-1103" ;
+    wf:installationDate "2023-11-02"^^<http://www.w3.org/2001/XMLSchema#date> ;
+    wf:calibrationDueDate "2026-08-15"^^<http://www.w3.org/2001/XMLSchema#date> ;
+    wf:mountPointLabel "AT-1 east wall" .
+
+wf:turbProbe1 a wf:OpticalSensor ;
+    rdfs:label "Turbidity probe 1"@en ;
+    sosa:observes quantitykind:Turbidity ;
+    wf:assetIdentifier "AIT-1104" ;
+    wf:installationDate "2025-06-30"^^<http://www.w3.org/2001/XMLSchema#date> ;
+    wf:calibrationDueDate "2026-12-01"^^<http://www.w3.org/2001/XMLSchema#date> ;
+    wf:mountPointLabel "AT-1 outlet weir" .
+
+## ── Where they sit ────────────────────────────────────────────────────────
+##
+## Installation depth is an ordinary BFO quality of the instrument, with a QUDT
+## quantity kind and a value node. No sensing-specific machinery: this is
+## core/process.ttl and core/units.ttl doing their job.
+
+wf:doProbe1_depth a obo:BFO_0000019 ;                      # quality
+    obo:BFO_0000197 wf:doProbe1 ;                          # inheres in
+    wf:hasQuantityKind quantitykind:Depth ;
+    qudt:quantityValue wf:doProbe1_depth_val .
+wf:doProbe1_depth_val a qudt:QuantityValue ;
+    wf:numericValue 2.0 ;
+    wf:hasUnit unit:M .
+
+wf:doProbe2_depth a obo:BFO_0000019 ;
+    obo:BFO_0000197 wf:doProbe2 ;
+    wf:hasQuantityKind quantitykind:Depth ;
+    qudt:quantityValue wf:doProbe2_depth_val .
+wf:doProbe2_depth_val a qudt:QuantityValue ;
+    wf:numericValue 0.5 ;
+    wf:hasUnit unit:M .
+
+## ── What they read ────────────────────────────────────────────────────────
+##
+## Two dissolved-oxygen observations of one feature of interest, minutes apart
+## in the same tank, disagreeing by a factor of nearly two — because one probe
+## is at 2 m and the other at 0.5 m in a tank that is not ideally mixed. Neither
+## is wrong, and the ontology can say why.
+
+wf:Obs_DO_deep a sosa:Observation ;
+    sosa:hasFeatureOfInterest wf:AerationTankContents ;
+    sosa:observedProperty     wf:DissolvedOxygenConcentration ;
+    sosa:madeBySensor         wf:doProbe1 ;
+    sosa:hasResult            wf:Obs_DO_deep_result .
+wf:Obs_DO_deep_result a sosa:Result, qudt:QuantityValue ;
+    wf:numericValue 1.8 ;
+    wf:hasUnit unit:MilliGM-PER-L .
+
+wf:Obs_DO_shallow a sosa:Observation ;
+    sosa:hasFeatureOfInterest wf:AerationTankContents ;
+    sosa:observedProperty     wf:DissolvedOxygenConcentration ;
+    sosa:madeBySensor         wf:doProbe2 ;
+    sosa:hasResult            wf:Obs_DO_shallow_result .
+wf:Obs_DO_shallow_result a sosa:Result, qudt:QuantityValue ;
+    wf:numericValue 3.2 ;
+    wf:hasUnit unit:MilliGM-PER-L .
+
+# Turbidity, in NTU — a dimensionless unit, where every other reading here is a
+# mass concentration. It is what makes cq56 a real check rather than a check
+# over a set of quantities that happen to share one dimension.
+wf:Obs_turb a sosa:Observation ;
+    sosa:hasFeatureOfInterest wf:AerationTankContents ;
+    sosa:observedProperty     quantitykind:Turbidity ;
+    sosa:madeBySensor         wf:turbProbe1 ;
+    sosa:hasResult            wf:Obs_turb_result .
+wf:Obs_turb_result a sosa:Result, qudt:QuantityValue ;
+    wf:numericValue 42.0 ;
+    wf:hasUnit unit:NTU .

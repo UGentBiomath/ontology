@@ -1,0 +1,9 @@
+# cq: "Does a rationing splitter still divide by the total ask when nothing is asked?"
+# expect: ask false
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# Regression guard on cq304: the quotient stays reachable through the
+# conditional's left branch, but the branch flow must never point at it
+# directly.
+ASK {
+  wf:RAT_Q_a wf:definedBy wf:rat_proRataShare .
+}

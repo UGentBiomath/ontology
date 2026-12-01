@@ -1,0 +1,10 @@
+# cq: "Which design variables apply only under the hub layout, and which only without it?"
+# expect: rows == 2
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# A conditional variable names the option it applies under, an option the
+# layout variable of its own design offers.
+SELECT ?variable ?option WHERE {
+  wf:hubLayout_design wf:hasDesignVariable ?variable, ?layout .
+  ?variable wf:activeWhen ?option .
+  ?layout wf:hasOption ?option .
+}

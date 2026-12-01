@@ -1,0 +1,22 @@
+@prefix obo:  <http://purl.obolibrary.org/obo/> .
+@prefix qudt: <http://qudt.org/schema/qudt/> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#> .
+
+## Negative fixture for wf:SuperstructureMembershipShape.
+##
+## A switch on an element the design does not offer to switch: base, which no
+## candidate may change.
+
+wf:sm_design a wf:StudyDesign ;
+    rdfs:label "Violation fixture switch on the base"@en ;
+    wf:hasDesignVariable wf:sm_variable .
+
+wf:sm_variable a wf:CategoricalDesignVariable ;
+    wf:hasTarget wf:sm_target ;
+    wf:hasOption wf:SwitchedOn, wf:SwitchedOff .
+
+wf:sm_target a wf:SwitchTarget ;
+    wf:targetSubsystem wf:sm_element .
+
+wf:sm_element a wf:System ; rdfs:label "Violation fixture base element"@en .

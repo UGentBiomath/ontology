@@ -1,0 +1,12 @@
+# cq: "How slow is each of the plant's instruments?"
+# expect: rows == 3
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+PREFIX unit: <http://qudt.org/vocab/unit/>
+# The two probes and the blower. A response time is the instrument's, quoted
+# in the minutes a datasheet quotes it in; how many lag stages a model spends
+# reproducing it is the model's business.
+SELECT ?instrument ?minutes WHERE {
+  ?instrument wf:hasResponseTime ?quality .
+  ?quality wf:hasMagnitude ?value .
+  ?value wf:numericValue ?minutes ; wf:hasUnit unit:MIN .
+}

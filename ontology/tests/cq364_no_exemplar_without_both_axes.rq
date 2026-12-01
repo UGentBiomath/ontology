@@ -1,0 +1,17 @@
+# cq: "Is there an exemplar that does not say where its water comes from or where its wastewater goes?"
+# expect: ask false
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# A derived premise copies its exemplar's layout, and with it both axes; an
+# exemplar missing one would hand every copy the same gap.
+ASK {
+  ?premise a wf:Premise ; wf:hasPart ?part .
+  FILTER NOT EXISTS { ?premise wf:derivedFrom ?exemplar }
+  FILTER (
+    NOT EXISTS { VALUES ?s { wf:SupplyAutonomousPremise wf:SupplySemiAutonomousPremise
+                             wf:SupplyDependentPremise }
+                 ?premise a ?s }
+    || NOT EXISTS { VALUES ?w { wf:WastewaterAutonomousPremise
+                                wf:WastewaterSemiAutonomousPremise
+                                wf:WastewaterDependentPremise }
+                    ?premise a ?w } )
+}

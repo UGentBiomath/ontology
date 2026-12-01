@@ -1,0 +1,37 @@
+# cq: "Where two sets publish different defaults for one symbol, are both visible with their sources?"
+# expect: rows == 2
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+PREFIX dc: <http://purl.org/dc/terms/>
+# Nothing forbids a family carrying two default sets that disagree — a research
+# graph is honestly in that state until somebody names what separates them. What
+# it must not do is hide the disagreement, so the pair is queryable and each
+# side arrives with the source it came from.
+#
+# One symbol stands for every constituent a family carries, so two numbers of it
+# disagree only when they are numbers of the same constituent.
+#
+# Two sets are rival offers only where one consumer can reach both. A family
+# whose sets are selected by the kind of unit drawing on them holds no
+# disagreement — a shower and a toilet draw different sets of the fixed
+# composition family, and their numbers are of different waters.
+SELECT ?set ?value ?source WHERE {
+  ?set a wf:FamilyDefaultSet ; wf:parameterSetFor ?family ; wf:hasParameterValue ?node ; dc:source ?source .
+  ?node wf:forSymbol ?symbol ; wf:numericValue ?value .
+  ?otherSet a wf:FamilyDefaultSet ; wf:parameterSetFor ?family ; wf:hasParameterValue ?otherNode .
+  ?otherNode wf:forSymbol ?symbol ; wf:numericValue ?otherValue .
+  {
+    ?consumer wf:drawsDefaultsFrom ?set, ?otherSet .
+  } UNION {
+    ?consumer wf:conformsTo ?family .
+    FILTER NOT EXISTS {
+      ?drawer wf:drawsDefaultsFrom ?drawnSet .
+      ?drawnSet wf:parameterSetFor ?family .
+    }
+  }
+  FILTER (?set != ?otherSet && ?value != ?otherValue)
+  FILTER NOT EXISTS {
+    ?node wf:forConservative ?conservative .
+    ?otherNode wf:forConservative ?otherConservative .
+    FILTER (?conservative != ?otherConservative)
+  }
+}

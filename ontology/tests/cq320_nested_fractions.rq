@@ -1,0 +1,9 @@
+# cq: "Which fraction of COD is biodegradable COD a fraction of?"
+# expect: rows == 1
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# Nested fractionation: biodegradable COD is a fraction of organic COD, which
+# is itself a fraction of COD. The query reads the direct link, not the
+# transitive closure.
+SELECT ?parent WHERE {
+  wf:BiodegradableCOD wf:fractionOf ?parent .
+}

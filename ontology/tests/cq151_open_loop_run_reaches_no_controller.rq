@@ -1,0 +1,10 @@
+# cq: "Does the open-loop run configuration reach any controller?"
+# expect: ask false
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# The other half of cq150, and the pair is what makes the two BSM1 protocols
+# different graphs rather than one graph valued two ways.
+ASK {
+  wf:bsm1_dryOpenLoopConfiguration wf:configuredModel ?model .
+  { ?model wf:modelOf ?thing } UNION { ?model wf:hasSubmodel/wf:modelOf ?thing }
+  ?thing a wf:Controller .
+}

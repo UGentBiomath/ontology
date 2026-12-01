@@ -1,0 +1,10 @@
+# cq: "What does the overflow's catchment contain, nobody having named anything in it?"
+# expect: rows == 3
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# What conveys to its outlet: both surfaces, and the inlet between them and the
+# overflow. wf:conveysTo is seeded by port and stream incidence and closed by
+# transitivity.
+SELECT DISTINCT ?content WHERE {
+  wf:pl_overflowCatchment wf:hasOutlet ?outlet .
+  ?content wf:conveysTo ?outlet ; a wf:System .
+}

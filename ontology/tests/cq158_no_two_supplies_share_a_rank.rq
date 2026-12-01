@@ -1,0 +1,10 @@
+# cq: "Do two supplies of one inlet share a rank?"
+# expect: ask false
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# A tie states no order, and leaves the source a run draws first to whatever the
+# compiler happened to enumerate first.
+ASK {
+  ?a wf:supplyRank ?rank ; wf:hasTargetPort ?port .
+  ?b wf:supplyRank ?rank ; wf:hasTargetPort ?port .
+  FILTER (?a != ?b)
+}

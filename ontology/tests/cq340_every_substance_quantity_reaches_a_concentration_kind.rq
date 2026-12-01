@@ -1,0 +1,10 @@
+# cq: "Does every substance quantity reach the quantity kind a concentration of it stands under?"
+# expect: ask false
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# The kind is stated once per scale, so a fraction reaches its parent's — organic
+# COD is read at the COD concentration kind because it is stated on the COD
+# scale. A substance quantity reaching none cannot be held as a component.
+ASK {
+  ?sq a wf:SubstanceQuantity .
+  FILTER NOT EXISTS { ?sq wf:statedOnScaleOf/wf:concentrationKind ?kind }
+}

@@ -1,0 +1,25 @@
+# cq: "Is any constituent a treatment function is aimed at one that nothing measures?"
+# expect: ask false
+PREFIX owl:  <http://www.w3.org/2002/07/owl#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# The join the split between substances and parameters exists to make. A
+# treatment function names its objective as a constituent class, inside an
+# owl:someValuesFrom restriction; a parameter names the same class through
+# wf:quantifies. Neither module can answer this alone.
+#
+# A removal objective with nothing that measures it is a plant that cannot be
+# shown to meet it.
+#
+# The descent through rdfs:subClassOf is what makes a disinfection function
+# answerable: it targets wf:Pathogen, and no parameter measures pathogens in
+# general — each measures one taxon under it. rdfs:subClassOf is reflexive after
+# OWL-RL, so a constituent measured directly still matches.
+ASK {
+  ?function rdfs:subClassOf [ owl:onProperty     wf:targetsConstituent ;
+                              owl:someValuesFrom ?constituent ] .
+  FILTER NOT EXISTS {
+    ?sub  rdfs:subClassOf ?constituent .
+    ?kind wf:quantifies   ?sub .
+  }
+}

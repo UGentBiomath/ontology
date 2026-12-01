@@ -1,0 +1,10 @@
+# cq: "At which quantity kind is each substance the house tracks held?"
+# expect: rows == 4
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# Organic COD states no kind of its own and reaches the COD concentration kind
+# through the scale it is stated on, which is the hop that lets a plant tracking
+# a fraction be compiled at all.
+SELECT ?substance ?kind WHERE {
+  wf:hh_model wf:tracksComponent ?substance .
+  ?substance wf:statedOnScaleOf/wf:concentrationKind ?kind .
+}

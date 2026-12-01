@@ -1,0 +1,451 @@
+@prefix obo:  <http://purl.obolibrary.org/obo/> .
+@prefix dc:   <http://purl.org/dc/terms/> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix qudt: <http://qudt.org/schema/qudt/> .
+@prefix wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#> .
+
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology/core/evaluation.ttl>
+    a owl:Ontology ;
+    owl:imports <https://ugentbiomath.github.io/WaterFRAME/ontology/core/expression.ttl> ;
+    owl:imports <http://purl.obolibrary.org/obo/bfo.owl> ;
+    dc:title "waterFRAME: Performance index module"@en ;
+    dc:creator "Jean-David Therrien" ;
+    rdfs:comment """How a stretch of a plant's behaviour is reduced to a number.
+
+A performance index states a recipe in two halves. Its integrand is an expression over instantaneous quantities, written in the algebra of core/expression.ttl and gaining it no operator. Its statistic is a named aggregation applied to that signal over a window — a time average, an integral, a percentile — and sits outside the tree, so the expression language stays a language about instants. Where what is published is a statistic of how the signal changes rather than of the signal, a named sample transform stands between the two, and it sits outside the tree for the same reason.
+
+An index is generic. Its integrand reads the index's own symbols, and a plant supplies one binding per symbol to a variable of its own models. An effluent quality index is written once and evaluated at every plant that binds it; an aeration energy is bound once per aerated tank, which is what tells five tanks apart without the integrand knowing they exist. Where an index carries several bindings for one model, the signal it aggregates is their sum.
+
+An index states no subject. Which plant a number is about is walked from the binding to the variable to the model to the unit, never asserted, so nothing can disagree with the bindings.
+
+Nothing here is specific to simulation. The occasion an index is evaluated on supplies the window and the sampled series; that a run configuration is one such occasion is core/simulation.ttl's statement, not this module's."""@en .
+
+dc:title a owl:AnnotationProperty .
+dc:creator a owl:AnnotationProperty .
+dc:source a owl:AnnotationProperty .
+
+obo:IAO_0000115 a owl:AnnotationProperty ; rdfs:label "definition"@en ;
+    rdfs:isDefinedBy <http://purl.obolibrary.org/obo/iao.owl> .
+
+## ---------------------------------------------------------------------------
+## 1. The index
+## ---------------------------------------------------------------------------
+
+wf:PerformanceIndex
+    a owl:Class ;
+    rdfs:subClassOf obo:IAO_0000030 ;                      # information content entity
+    rdfs:label "Performance index"@en ;
+    obo:IAO_0000115 "A performance index is an information content entity that states one number about a stretch of a system's behaviour as a named statistic of an expression over instantaneous quantities."@en ;
+    rdfs:comment "Neither a symbol nor a quantity. A symbol names a quantity of a model family, and an index over a plant's inlet belongs to no model; a quantity is borne by something at an instant, and an index is a number about an interval."@en .
+
+wf:hasIntegrand
+    a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:domain wf:PerformanceIndex ;
+    rdfs:range [ a owl:Class ; owl:unionOf ( wf:Expression wf:SymbolDeclaration qudt:QuantityValue ) ] ;
+    rdfs:label "has integrand"@en ;
+    obo:IAO_0000115 "Has integrand relates a performance index to the expression whose signal its statistic aggregates."@en ;
+    rdfs:comment "The same three operands wf:operand takes, because an index whose integrand is one symbol — the average of an effluent ammonium — needs no tree around it."@en .
+
+wf:hasStatistic
+    a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:domain wf:PerformanceIndex ;
+    rdfs:range wf:AggregationStatistic ;
+    rdfs:label "has statistic"@en ;
+    obo:IAO_0000115 "Has statistic relates a performance index to the aggregation reducing its integrand's signal to one number."@en .
+
+wf:hasSampleTransform
+    a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:domain wf:PerformanceIndex ;
+    rdfs:range wf:SampleTransform ;
+    rdfs:label "has sample transform"@en ;
+    obo:IAO_0000115 "Has sample transform relates a performance index to the derivation standing between its integrand's signal and the statistic that reduces it."@en ;
+    rdfs:comment "Absent means the statistic reduces the integrand's own signal."@en .
+
+wf:hasWeight
+    a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:domain wf:PerformanceIndex ;
+    rdfs:range [ a owl:Class ; owl:unionOf ( wf:Expression wf:SymbolDeclaration qudt:QuantityValue ) ] ;
+    rdfs:label "has weight"@en ;
+    obo:IAO_0000115 "Has weight relates a performance index to the expression whose signal decides how much each instant of its integrand's signal counts."@en ;
+    rdfs:comment "Only a weighted statistic reads it. A concentration weighted by flow is the concentration of the water that passed, which is not the average of the outlet's readings."@en .
+
+## No integrand reads an index's value: a number about an interval inside an
+## algebra about instants is a category error, and it is what would let an index
+## be defined in terms of a window it does not carry.
+##
+## Arithmetic between indices over one occasion is a different thing, and one
+## index needs it. An operating cost is a weighted sum of an aeration energy, a
+## pumping energy, a sludge production, an external carbon dose and a mixing
+## energy, and the first and last of those are themselves sums over a plant's
+## aerated tanks. A tank-wise sum and a plant-wise sum cannot both be the
+## multiplicity of one integrand, so the outer sum is stated here, over the terms
+## rather than inside them. Every term is a number over the same window, and the
+## weights are the ones the cost index publishes.
+
+wf:CompositeIndex
+    a owl:Class ;
+    rdfs:subClassOf wf:PerformanceIndex ;
+    rdfs:subClassOf [ a owl:Restriction ;
+        owl:onProperty wf:hasTerm ; owl:minCardinality "2"^^xsd:nonNegativeInteger ] ;
+    rdfs:label "Composite index"@en ;
+    obo:IAO_0000115 "A composite index is a performance index whose number is a weighted sum of the numbers of other performance indices over the same occasion."@en ;
+    rdfs:comment "It states no integrand and no statistic; its terms carry those."@en .
+
+wf:hasTerm
+    a owl:ObjectProperty ;
+    rdfs:subPropertyOf wf:hasPart ;
+    rdfs:domain wf:CompositeIndex ;
+    rdfs:range wf:IndexTerm ;
+    rdfs:label "has term"@en ;
+    obo:IAO_0000115 "Has term relates a composite index to one of the weighted indices summed into it."@en .
+
+wf:IndexTerm
+    a owl:Class ;
+    rdfs:subClassOf obo:IAO_0000030 ;                      # information content entity
+    rdfs:subClassOf [ a owl:Restriction ;
+        owl:onProperty wf:termIndex ; owl:cardinality "1"^^xsd:nonNegativeInteger ] ;
+    rdfs:subClassOf [ a owl:Restriction ;
+        owl:onProperty wf:termWeight ; owl:cardinality "1"^^xsd:nonNegativeInteger ] ;
+    rdfs:label "Index term"@en ;
+    obo:IAO_0000115 "An index term is an information content entity that pairs one performance index with the weight it enters a composite index at."@en .
+
+wf:termIndex
+    a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:domain wf:IndexTerm ;
+    rdfs:range wf:PerformanceIndex ;
+    rdfs:label "term index"@en ;
+    obo:IAO_0000115 "Term index relates an index term to the performance index it weighs."@en .
+
+wf:termWeight
+    a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:domain wf:IndexTerm ;
+    rdfs:range qudt:QuantityValue ;
+    rdfs:label "term weight"@en ;
+    obo:IAO_0000115 "Term weight relates an index term to the value its index is multiplied by."@en ;
+    rdfs:comment "Dimensioned, so that a cost in kilowatt hours per day made partly of a sludge production in kilograms per day is a sum a dimensional check accepts."@en .
+
+## A ratio is the other arithmetic between indices that cannot be a weighted
+## sum. The share of a water use met from a plant's own sources is a volume
+## over a volume, and each volume is itself a sum over the places the plant
+## draws or uses water, so the quotient is taken of the two summed numbers and
+## never of the places' own quotients.
+
+wf:RatioIndex
+    a owl:Class ;
+    rdfs:subClassOf wf:PerformanceIndex ;
+    rdfs:subClassOf [ a owl:Restriction ;
+        owl:onProperty wf:numeratorIndex ; owl:cardinality "1"^^xsd:nonNegativeInteger ] ;
+    rdfs:subClassOf [ a owl:Restriction ;
+        owl:onProperty wf:denominatorIndex ; owl:cardinality "1"^^xsd:nonNegativeInteger ] ;
+    rdfs:label "Ratio index"@en ;
+    obo:IAO_0000115 "A ratio index is a performance index whose number is the number of one performance index divided by the number of another, both over the same occasion."@en ;
+    rdfs:comment "It states no integrand and no statistic; the two indices it divides carry those. Its unit is the numerator's over the denominator's."@en .
+
+wf:numeratorIndex
+    a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:domain wf:RatioIndex ;
+    rdfs:range wf:PerformanceIndex ;
+    rdfs:label "numerator index"@en ;
+    obo:IAO_0000115 "Numerator index relates a ratio index to the performance index whose number is divided."@en .
+
+wf:denominatorIndex
+    a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:domain wf:RatioIndex ;
+    rdfs:range wf:PerformanceIndex ;
+    rdfs:label "denominator index"@en ;
+    obo:IAO_0000115 "Denominator index relates a ratio index to the performance index whose number divides."@en .
+
+## ---------------------------------------------------------------------------
+## 2. The statistic
+##
+## Nine, enumerated. Each says what it does to its integrand's unit, as a power
+## of that unit and a power of time, which is what lets a dimensional check
+## carry through the aggregation instead of stopping at the tree.
+##
+## A statistic reduces a window to one number; it does not have to read every
+## sample of it to do so. A maximum reads one and a range reads two.
+##
+## What a statistic reduces is a signal, never a difference between two of its
+## samples. A number about how a signal changes is this roster applied to the
+## series a sample transform derives.
+## ---------------------------------------------------------------------------
+
+wf:AggregationStatistic
+    a owl:Class ;
+    rdfs:subClassOf obo:IAO_0000030 ;                      # information content entity
+    rdfs:label "Aggregation statistic"@en ;
+    obo:IAO_0000115 "An aggregation statistic is an information content entity that names one way of reducing a sampled signal over an interval to a single number."@en .
+
+wf:statisticValueExponent
+    a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:domain wf:AggregationStatistic ;
+    rdfs:range xsd:integer ;
+    rdfs:label "statistic value exponent"@en ;
+    obo:IAO_0000115 "Statistic value exponent is the power to which the integrand's own unit enters the unit of what the statistic returns."@en .
+
+wf:statisticTimeExponent
+    a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:domain wf:AggregationStatistic ;
+    rdfs:range xsd:integer ;
+    rdfs:label "statistic time exponent"@en ;
+    obo:IAO_0000115 "Statistic time exponent is the power to which time enters the unit of what the statistic returns."@en .
+
+wf:TimeAverage a wf:AggregationStatistic ;
+    rdfs:label "time average"@en ;
+    wf:statisticValueExponent 1 ; wf:statisticTimeExponent 0 ;
+    obo:IAO_0000115 "Time average is the aggregation statistic returning the integral of a signal over an interval divided by the length of that interval."@en .
+
+wf:WeightedTimeAverage a wf:AggregationStatistic ;
+    rdfs:label "weighted time average"@en ;
+    wf:statisticValueExponent 1 ; wf:statisticTimeExponent 0 ;
+    obo:IAO_0000115 "Weighted time average is the aggregation statistic returning the integral of a signal multiplied by a weight over an interval divided by the integral of that weight."@en ;
+    rdfs:comment "The weight's own unit cancels, so what it returns is in the integrand's unit exactly as a plain time average is."@en .
+
+wf:TimeIntegral a wf:AggregationStatistic ;
+    rdfs:label "time integral"@en ;
+    wf:statisticValueExponent 1 ; wf:statisticTimeExponent 1 ;
+    obo:IAO_0000115 "Time integral is the aggregation statistic returning the accumulation of a signal over an interval."@en .
+
+wf:WindowMaximum a wf:AggregationStatistic ;
+    rdfs:label "maximum"@en ;
+    wf:statisticValueExponent 1 ; wf:statisticTimeExponent 0 ;
+    obo:IAO_0000115 "Maximum is the aggregation statistic returning the largest value a signal takes at any sample of an interval."@en .
+
+wf:WindowMinimum a wf:AggregationStatistic ;
+    rdfs:label "minimum"@en ;
+    wf:statisticValueExponent 1 ; wf:statisticTimeExponent 0 ;
+    obo:IAO_0000115 "Minimum is the aggregation statistic returning the smallest value a signal takes at any sample of an interval."@en .
+
+wf:WindowRange a wf:AggregationStatistic ;
+    rdfs:label "range"@en ;
+    wf:statisticValueExponent 1 ; wf:statisticTimeExponent 0 ;
+    obo:IAO_0000115 "Range is the aggregation statistic returning the largest value a signal takes at any sample of an interval less the smallest it takes at any."@en ;
+    rdfs:comment "How far a handle travels across a window, which is not how hard it is worked: a signal covering the same ground in one slow sweep and in many fast ones has the same range."@en .
+
+wf:StandardDeviation a wf:AggregationStatistic ;
+    rdfs:label "standard deviation"@en ;
+    wf:statisticValueExponent 1 ; wf:statisticTimeExponent 0 ;
+    obo:IAO_0000115 "Standard deviation is the aggregation statistic returning the root mean square of a signal's departures from its own mean over an interval."@en .
+
+wf:Variance a wf:AggregationStatistic ;
+    rdfs:label "variance"@en ;
+    wf:statisticValueExponent 2 ; wf:statisticTimeExponent 0 ;
+    obo:IAO_0000115 "Variance is the aggregation statistic returning the mean square of a signal's departures from its own mean over an interval."@en .
+
+wf:Percentile95 a wf:AggregationStatistic ;
+    rdfs:label "95th percentile"@en ;
+    wf:statisticValueExponent 1 ; wf:statisticTimeExponent 0 ;
+    obo:IAO_0000115 "95th percentile is the aggregation statistic returning the value a signal stays below at ninety-five per cent of the samples of an interval."@en .
+
+## A count of events, where an event is a stretch over which a signal is not
+## zero. Two stretches closer than the index's wf:eventSeparation are one event,
+## which is how spill frequencies are reported: a spill that stops for twenty
+## minutes and starts again is one spill (Saagi et al. 2016). The count is a bare
+## number whatever the signal's unit, so its value exponent is zero. Unlike an
+## accumulated wf:UpwardRate, a window that opens on a raised signal counts the
+## event it opens on.
+wf:EventCount a wf:AggregationStatistic ;
+    rdfs:label "event count"@en ;
+    wf:statisticValueExponent 0 ; wf:statisticTimeExponent 0 ;
+    obo:IAO_0000115 "Event count is the aggregation statistic returning the number of stretches of an interval over which a signal is not zero, counting as one any two stretches separated by less than the index's event separation."@en .
+
+wf:eventSeparation
+    a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:domain wf:PerformanceIndex ;
+    rdfs:range qudt:QuantityValue ;
+    rdfs:label "event separation"@en ;
+    obo:IAO_0000115 "Event separation relates a performance index to the shortest gap between two stretches of its signal that keeps them separate events."@en ;
+    rdfs:comment "Read only by wf:EventCount. Absent means no gap joins two stretches."@en .
+
+[] a owl:AllDifferent ; owl:distinctMembers
+   ( wf:TimeAverage wf:WeightedTimeAverage wf:TimeIntegral wf:WindowMaximum
+     wf:WindowMinimum wf:WindowRange wf:StandardDeviation wf:Variance wf:Percentile95
+     wf:EventCount ) .
+
+## An aggregation is over a sampled series read under a stated rule, never over
+## a continuous trajectory: what a signal is worth between two samples decides
+## an integral by more than rounding, and the rule is wf:InterpolationRule's
+## (core/time.ttl) to say.
+
+## ---------------------------------------------------------------------------
+## 3. The sample transform
+##
+## Some published numbers are statistics of how a signal changes rather than of
+## the signal. The spread reported for a manipulated variable is the spread of
+## its sample-to-sample change; a stock's change across a window is the
+## accumulation of those changes; a count of limit violations is the number of
+## times an indicator rises.
+##
+## A transform derives one series from another and stops there. The statistic
+## roster above applies to what it derives unchanged, and the expression
+## language gains no operator and no time.
+##
+## A change belongs to the interval between two samples rather than to an
+## instant, so a series of n samples yields n - 1 changes, each carried by the
+## gap it spans. A time-weighted statistic reduces a derived series the way it
+## reduces any other.
+##
+## Four, enumerated. Each says what it does to time, the way a statistic says
+## what it does to the integrand's unit, and the two compose: a rate of change
+## accumulated over a window is back in the signal's own unit.
+## ---------------------------------------------------------------------------
+
+wf:SampleTransform
+    a owl:Class ;
+    rdfs:subClassOf obo:IAO_0000030 ;                      # information content entity
+    rdfs:label "Sample transform"@en ;
+    obo:IAO_0000115 "A sample transform is an information content entity that names one way of deriving, from a sampled signal, the series of its changes between consecutive samples."@en .
+
+wf:transformTimeExponent
+    a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:domain wf:SampleTransform ;
+    rdfs:range xsd:integer ;
+    rdfs:label "transform time exponent"@en ;
+    obo:IAO_0000115 "Transform time exponent is the power to which time enters the unit of the series a transform derives, over the unit of the signal it derives it from."@en .
+
+wf:SignedIncrement a wf:SampleTransform ;
+    rdfs:label "signed increment"@en ;
+    wf:transformTimeExponent 0 ;
+    obo:IAO_0000115 "Signed increment is the sample transform deriving the series of a signal's change from each sample to the next, negative across an interval in which the signal falls."@en .
+
+wf:AbsoluteIncrement a wf:SampleTransform ;
+    rdfs:label "absolute increment"@en ;
+    wf:transformTimeExponent 0 ;
+    obo:IAO_0000115 "Absolute increment is the sample transform deriving the series of the magnitude of a signal's change from each sample to the next."@en ;
+    rdfs:comment "How hard a handle is worked. A signal swinging once across a diurnal cycle and one hunting across the same ground every sample have similar ranges and very different increments."@en .
+
+wf:SignedRate a wf:SampleTransform ;
+    rdfs:label "signed rate"@en ;
+    wf:transformTimeExponent -1 ;
+    obo:IAO_0000115 "Signed rate is the sample transform deriving the series of a signal's change from each sample to the next divided by the time between them."@en ;
+    rdfs:comment "Accumulated across a window it returns what a stock ended at less what it started at, at any sampling; averaged across one it returns the rate a stock would have had to change at steadily to arrive where it did."@en .
+
+wf:UpwardRate a wf:SampleTransform ;
+    rdfs:label "upward rate"@en ;
+    wf:transformTimeExponent -1 ;
+    obo:IAO_0000115 "Upward rate is the sample transform deriving the series of a signal's rise from each sample to the next divided by the time between them, and zero across an interval in which the signal does not rise."@en ;
+    rdfs:comment "Accumulated over an indicator it counts the occasions on which the indicator rose. A window that opens with the indicator already raised counts no occasion for it."@en .
+
+[] a owl:AllDifferent ; owl:distinctMembers
+   ( wf:SignedIncrement wf:AbsoluteIncrement wf:SignedRate wf:UpwardRate ) .
+
+## ---------------------------------------------------------------------------
+## 4. Binding an index to a plant
+##
+## An index's symbols are formal. A binding is what makes them a plant's: one
+## symbol binding per symbol the integrand reads, naming the model variable that
+## supplies it. Several bindings of one index to one model are its several
+## occurrences there, and their integrands sum.
+## ---------------------------------------------------------------------------
+
+wf:IndexBinding
+    a owl:Class ;
+    rdfs:subClassOf obo:IAO_0000030 ;                      # information content entity
+    rdfs:label "Index binding"@en ;
+    obo:IAO_0000115 "An index binding is an information content entity that states which variables of one model supply the symbols one performance index or design index reads."@en .
+
+wf:bindsIndex
+    a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:domain wf:IndexBinding ;
+    rdfs:range [ a owl:Class ; owl:unionOf ( wf:PerformanceIndex wf:DesignIndex ) ] ;
+    rdfs:label "binds index"@en ;
+    obo:IAO_0000115 "Binds index relates an index binding to the performance index or design index whose symbols it supplies."@en .
+
+wf:bindsInModel
+    a owl:ObjectProperty ;
+    rdfs:domain wf:IndexBinding ;
+    rdfs:range wf:MathematicalModel ;
+    rdfs:label "binds in model"@en ;
+    obo:IAO_0000115 "Binds in model relates an index binding to a model whose variables it draws on."@en ;
+    rdfs:comment "The model a run configures, or a submodel of it (a unit's own model, so a binding leaves with its unit), so that a graph carrying two plants keeps their bindings apart. Several, where one plant is modelled more than one way and the variables a binding names are in each of them."@en .
+
+wf:hasSymbolBinding
+    a owl:ObjectProperty ;
+    rdfs:subPropertyOf wf:hasPart ;
+    rdfs:domain wf:IndexBinding ;
+    rdfs:range wf:SymbolBinding ;
+    rdfs:label "has symbol binding"@en ;
+    obo:IAO_0000115 "Has symbol binding relates an index binding to one of the symbol-to-variable pairs making it up."@en .
+
+wf:SymbolBinding
+    a owl:Class ;
+    rdfs:subClassOf obo:IAO_0000030 ;                      # information content entity
+    rdfs:subClassOf [ a owl:Restriction ;
+        owl:onProperty wf:bindsSymbol ; owl:cardinality "1"^^xsd:nonNegativeInteger ] ;
+    rdfs:subClassOf [ a owl:Restriction ;
+        owl:onProperty wf:boundTo ; owl:cardinality "1"^^xsd:nonNegativeInteger ] ;
+    rdfs:label "Symbol binding"@en ;
+    obo:IAO_0000115 "A symbol binding is an information content entity that pairs one symbol a performance index reads with the one thing supplying its value."@en .
+
+wf:bindsSymbol
+    a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:domain wf:SymbolBinding ;
+    rdfs:range wf:SymbolDeclaration ;
+    rdfs:label "binds symbol"@en ;
+    obo:IAO_0000115 "Binds symbol relates a symbol binding to the index's symbol it supplies."@en .
+
+wf:boundTo
+    a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:domain wf:SymbolBinding ;
+    rdfs:range [ a owl:Class ; owl:unionOf ( wf:ModelVariable qudt:QuantityValue wf:OperatingTarget wf:DesignVariable ) ] ;
+    rdfs:label "bound to"@en ;
+    obo:IAO_0000115 "Bound to relates a symbol binding to the model variable, the constant, the operating target or the design variable supplying the symbol's value."@en ;
+    rdfs:comment "A constant where the plant has no variable to offer: a works that doses no external carbon still has an external carbon term in its operating cost, and what that term is worth there is zero."@en .
+
+## Which occurrence of a variable, where the model it belongs to is generic in
+## the transported component or resolved into control volumes. Both coordinates
+## are the ones a value node already carries — wf:forComponent (core/reaction.ttl)
+## and wf:forCellOrdinal (core/model.ttl) — and both mean every one of them when
+## absent.
+
+## ---------------------------------------------------------------------------
+## 5. The number an index is worth
+## ---------------------------------------------------------------------------
+
+wf:forIndex
+    a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:subPropertyOf wf:valueOf ;
+    rdfs:domain qudt:QuantityValue ;
+    rdfs:range [ a owl:Class ; owl:unionOf ( wf:PerformanceIndex wf:DesignIndex ) ] ;
+    rdfs:label "for index"@en ;
+    obo:IAO_0000115 "For index relates a value node to the performance index or design index whose number it states."@en ;
+    rdfs:comment "The occasion the number is of is reached the way every other result is, by prov:wasGeneratedBy. That pair is the whole address, so nothing groups a run's indices into a report."@en .
+
+wf:forBinding
+    a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:subPropertyOf obo:IAO_0000136 ;                   # is about
+    rdfs:domain qudt:QuantityValue ;
+    rdfs:range wf:IndexBinding ;
+    rdfs:label "for binding"@en ;
+    obo:IAO_0000115 "For binding relates a value node to the index binding whose term alone it states: the index scored over that binding, counted as many times as its premise stands for."@en ;
+    rdfs:comment "Carried beside wf:forIndex on a contribution, so an index's total is broken down without a second scoring rule: where the statistic is linear the contributions of a run sum to its total, and grouping them by what the bound variables' models are models of, or by their families' mechanism, answers where it went. Is about, not wf:valueOf: that property is functional, and the value is already the index's."@en .
+
+## ---------------------------------------------------------------------------
+## 6. A number about a design, not about behaviour
+##
+## Some numbers a study judges a candidate by need no run: what it costs to
+## build, how much storage it adds up to. They are written in the same algebra
+## and bound the same way as a performance index, but there is no signal, no
+## window and no statistic, so the expression is the number. Because nothing is
+## simulated, a bound on one can be checked before a candidate is run at all.
+##
+## Their symbols are bound to design variables, to parameters of the models a
+## candidate is built from, or to constants such as a unit cost. A binding to a
+## design variable takes the value the candidate's design point gives it.
+## ---------------------------------------------------------------------------
+
+wf:DesignIndex
+    a owl:Class ;
+    rdfs:subClassOf obo:IAO_0000030 ;                      # information content entity
+    owl:disjointWith wf:PerformanceIndex ;
+    rdfs:label "Design index"@en ;
+    obo:IAO_0000115 "A design index is an information content entity that states one number about a candidate as an expression over the values its design gives, computed without simulating it."@en ;
+    rdfs:comment "Its expression is attached by wf:definedBy (core/expression.ttl), the property every computed quantity hangs its tree from; it has no integrand because nothing is integrated."@en .
+
+## Named here so that a symbol binding can be bound to one; core/study.ttl,
+## which imports this module, defines it.
+wf:DesignVariable a owl:Class .

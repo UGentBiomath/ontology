@@ -1,0 +1,175 @@
+## Extracts the QUDT units and quantity kinds WaterFRAME actually uses, with the
+## triples that make unit conversion computable: conversionMultiplier /
+## conversionOffset do the arithmetic, hasDimensionVector guards it (converting
+## between different dimensions is a bug, not a conversion).
+##
+## The VALUES block IS the term list — add an IRI here, re-run
+## support/build-qudt-subset.sh, and cq41 stops flagging it. Every IRI below was
+## checked against the live vocabulary; a typo yields zero triples, which cq41
+## turns into a red gate rather than a silently dropped row.
+
+PREFIX qudt:         <http://qudt.org/schema/qudt/>
+PREFIX rdfs:         <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX unit:         <http://qudt.org/vocab/unit/>
+PREFIX quantitykind: <http://qudt.org/vocab/quantitykind/>
+
+CONSTRUCT {
+    ?term a ?type ;
+        rdfs:label ?label ;
+        qudt:conversionMultiplier ?multiplier ;
+        qudt:conversionOffset ?offset ;
+        qudt:hasDimensionVector ?dimension ;
+        qudt:hasQuantityKind ?quantityKind .
+}
+WHERE {
+    VALUES ?term {
+        unit:GM-PER-M3          # g/m³ — the concentration unit ASM1 models use
+        unit:MilliGM-PER-L      # mg/L — what a sensor reports
+        unit:M3-PER-DAY         # m³/d — flow
+        unit:PER-DAY            # 1/d  — rate constants (mu_H, kLa)
+        unit:DEG_C              # temperature, the offset case
+        unit:K
+        # Lengths, for the value nodes the sewer network hangs numbers off:
+        # a conduit diameter is quoted in mm, a manhole invert in m.
+        unit:M
+        unit:MilliM
+        # m² — the surface a settler's flows are divided by to reach velocities.
+        unit:M2
+        # The acceleration a field-driven separation runs under: gravity in a
+        # settler, a much larger supplied field in a centrifuge.
+        unit:M-PER-SEC2
+        # Constituents of wf:KiloW-HR-PER-DAY (core/units.ttl). QUDT has no
+        # kWh/d, so WaterFRAME mints it — and cq46 checks the minted multiplier
+        # against the product of these two, with unit:W as the dimensional
+        # reference. Removing any of the three turns that check into a no-op.
+        unit:KiloW-HR
+        unit:PER-DAY
+        unit:W
+        # kW — the power a mixer draws, which is what the mixing energy index
+        # computes before the reporting unit above converts it.
+        unit:KiloW
+        # The SI units an energy model computes its power draw in
+        # (models/power-draw.ttl): a flow in m³/s, a stated energy per volume in
+        # J/m³, and the density of water as a density, not a concentration.
+        unit:M3-PER-SEC
+        unit:J-PER-M3
+        quantitykind:Density
+        # The pressure a membrane feed is raised to, and the kinds of it and of
+        # an energy per volume, which a pascal and a joule per cubic metre share.
+        unit:PA
+        quantitykind:Pressure
+        quantitykind:EnergyDensity
+        # RWQM1's light term: surface irradiance and its half-saturation (W/m²),
+        # the extinction coefficient (1/m), and the temperature coefficients of
+        # its rates (1/K, the same step as 1/°C).
+        unit:W-PER-M2
+        unit:PER-M
+        unit:PER-K
+        # The euro the study budget is priced in, and the kind its minted
+        # per-volume price terminates at (wf:CostPerVolume, core/units.ttl).
+        unit:CCY_EUR
+        # The currency a cost fact is published in when its source is American
+        # (domain/cost.ttl), and the year a lifetime is stated in.
+        unit:CCY_USD
+        unit:YR
+        # What an oxygen capacity is stated in (domain/cost.ttl): KLa_max times
+        # saturation times volume is grams of oxygen per day.
+        unit:GM-PER-DAY
+        # The units a published cost curve was fitted in (models/cost-gillot-1999.ttl):
+        # flow in m³/h, oxygen capacity in kg O2/h.
+        unit:M3-PER-HR
+        unit:KiloGM-PER-HR
+        quantitykind:Currency
+        quantitykind:InverseVolume
+        quantitykind:MassConcentration
+        quantitykind:VolumeFlowRate
+        quantitykind:Power
+        quantitykind:Energy
+        # The kinds WaterFRAME's own minted kinds terminate at, via
+        # wf:broaderKind (core/units.ttl). Each needs its dimension vector here
+        # or cq41 rejects every native kind that reaches it.
+        quantitykind:Length             # sewer conduit length
+        quantitykind:Diameter           # sewer conduit diameter
+        quantitykind:Volume             # storage capacity
+        quantitykind:Area               # a settler's surface area
+        quantitykind:Altitude           # what invert/rim elevations are
+        quantitykind:Distance           # positional accuracy
+        quantitykind:DimensionlessRatio # slope, and ppm (see the ppm bridge)
+        # Sensing (bridges/sensing.ttl). Every one of these was checked against
+        # the fetched vocabulary before being written here, and most of the
+        # sensing parameter list turned out to be reuse rather than minting —
+        # QUDT even has the awkward ones, pH and turbidity, with units.
+        unit:PH                         # pH, dimensionless
+        unit:NTU                        # nephelometric turbidity units
+        unit:MicroS-PER-CentiM          # conductivity, as the field quotes it
+        unit:MilliM-PER-HR              # rainfall intensity
+        quantitykind:Acidity            # what QUDT calls pH
+        quantitykind:Turbidity
+        quantitykind:ElectricConductivity
+        quantitykind:CelsiusTemperature
+        quantitykind:Depth              # a sensor's installation depth
+        quantitykind:LiquidLevel        # water level in a tank or channel
+        # QUDT has no precipitation kind, and types unit:MilliM-PER-HR as a
+        # velocity — which dimensionally it is. wf:RainfallIntensity terminates
+        # here rather than inventing a parent QUDT declined to invent.
+        quantitykind:Acceleration
+        quantitykind:LinearVelocity
+        # Density: QUDT has it, so WaterFRAME does not mint it. The subset only
+        # *referenced* it before (via unit:GM-PER-M3's quantity kinds) and never
+        # pulled its dimension vector, which is what the ppm→mg/L crossing needs
+        # to report the quantity it is missing rather than only refusing.
+        quantitykind:MassDensity
+        # What wf:VolumetricConversionRate terminates at (core/units.ttl): a
+        # process rate is a mass concentration changing over time.
+        quantitykind:MassConcentrationRateOfChange
+        # What wf:M-PER-DAY and wf:InverseTSSConcentration terminate at.
+        quantitykind:Velocity
+        # What wf:GM-PER-M2-DAY is a magnitude of: a mass crossing unit area per
+        # unit time, which is what a settling flux is.
+        quantitykind:MassFluxDensity
+        quantitykind:SpecificVolume
+        # What wf:ChargeConcentration terminates at. QUDT retired
+        # AmountOfSubstancePerUnitVolume in favour of this name.
+        quantitykind:AmountOfSubstancePerVolume
+        # Durations: a time series states its resolution and its span
+        # (core/time.ttl), and a run its reporting interval.
+        quantitykind:Time
+        unit:SEC
+        unit:MIN
+        unit:HR
+        unit:DAY
+        # kg/m³, the unit the crossing's default density value is quoted in.
+        unit:KiloGM-PER-M3
+        # g — the unit a stored mass is held in. A buffered vessel's state is
+        # extensive (domain/flowsheet.ttl): mass per component and volume, with
+        # concentration derived, so that the balance stays well posed as the
+        # vessel empties.
+        unit:GM
+        # ppm, the crossing that has to fail loudly (core/units.ttl). QUDT types
+        # it dimensionless, which is exactly the point: no multiplier takes it
+        # to mg/L, and the record of what is missing is what cq60 reads.
+        unit:PPM
+        # What a ppm-by-mass reading is a magnitude of. Narrower than
+        # quantitykind:DimensionlessRatio, which also covers slopes.
+        quantitykind:MassFraction
+        # What the charge-basis composition ratios (core/units.ttl) terminate
+        # at via wf:broaderKind — a mole-basis sibling of MassFraction.
+        quantitykind:MoleFraction
+        # Water quality (domain/qualities.ttl). Trace parameters are quoted in
+        # µg/L and ng/L, not mg/L — a limit and a reading meeting in different
+        # units is what the crossing machinery above exists for.
+        unit:MicroGM-PER-L
+        unit:NanoGM-PER-L
+        # Microbiology is counted, not weighed: colonies per volume. A count has
+        # no mass dimension, so these kinds cannot hang off MassConcentration.
+        quantitykind:NumberDensity
+        unit:NUM-PER-L
+        unit:NUM-PER-MilliL
+    }
+    ?term a ?type .
+    OPTIONAL { ?term rdfs:label ?label FILTER (lang(?label) = "en" || lang(?label) = "") }
+    OPTIONAL { ?term qudt:conversionMultiplier ?multiplier }
+    OPTIONAL { ?term qudt:conversionOffset ?offset }
+    OPTIONAL { ?term qudt:hasDimensionVector ?dimension }
+    OPTIONAL { ?term qudt:hasQuantityKind ?quantityKind }
+}

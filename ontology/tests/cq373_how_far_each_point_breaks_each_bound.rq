@@ -1,0 +1,11 @@
+# cq: "Which asked points break a bound, which bound, and by how much?"
+# expect: rows == 1
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# A violation is signed and in the bounded index's unit: zero or below holds,
+# above zero breaks. The 40 m3 tank costs 2000 EUR more than the budget.
+SELECT ?point ?criterion ?x WHERE {
+  wf:askedSweep wf:askedPoint ?point .
+  ?point wf:hasViolation ?violation .
+  ?violation wf:violationOf ?criterion ; wf:numericValue ?x .
+  FILTER (?x > 0)
+}

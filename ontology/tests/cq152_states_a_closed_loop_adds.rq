@@ -1,0 +1,17 @@
+# cq: "Which states does closing the loop add to a plant?"
+# expect: rows == 2
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# An integrator is an ODE state like any other, so a controller is not a recipe
+# applied to a plant but a model that enlarges its state vector. Nothing here is
+# typed as a state variable: the classification comes off wf:declaredAs.
+#
+# Asked of one flowsheet, because a plant carries more than one model of the
+# same loop and a state belongs to the system it is assembled into.
+SELECT ?variable WHERE {
+  VALUES ?flowsheet { wf:bsm1_closedLoop_model }
+  ?flowsheet wf:hasSubmodel ?model .
+  ?model wf:modelOf ?controller .
+  ?controller a wf:Controller .
+  ?model wf:hasModelVariable ?variable .
+  ?variable a wf:StateModelVariable .
+}

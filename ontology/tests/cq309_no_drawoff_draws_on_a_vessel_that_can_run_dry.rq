@@ -1,0 +1,16 @@
+# cq: "Does any splitter that hands each branch the flow it asked for draw on a vessel that can run dry?"
+# expect: ask false
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# A drawoff's branch flows are parameters written by the junctions below it, so
+# it returns each of them the flow that junction asked for whatever the vessel
+# had. On a vessel held at a floor the run solves and reports every fixture
+# served, which is a wrong answer no other check would catch.
+ASK {
+  ?drawoff wf:conformsTo wf:DrawoffSplitter ;
+           wf:hasModelVariable ?variable .
+  ?variable wf:writesVariable+ ?written .
+  ?vessel wf:hasModelVariable ?written ;
+          wf:conformsTo ?family .
+  ?family wf:declaresSymbol ?state .
+  ?state wf:lowerBoundedBy ?bound .
+}

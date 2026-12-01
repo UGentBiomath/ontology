@@ -1,0 +1,10 @@
+# cq: "How many ways of deriving a series of changes does the vocabulary name, and does each state what it does to time?"
+# expect: rows == 4
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# A change read as a difference leaves the signal's unit alone; a change read
+# per unit time does not. A transform that stated no exponent would leave a
+# dimensional check with nothing to compose.
+SELECT ?transform WHERE {
+  ?transform a wf:SampleTransform ;
+             wf:transformTimeExponent ?exponent .
+}

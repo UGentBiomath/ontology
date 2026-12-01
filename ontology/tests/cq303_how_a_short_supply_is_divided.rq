@@ -1,0 +1,11 @@
+# cq: "In what proportion is a supply short of what is asked of it divided between the branches?"
+# expect: rows == 3
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# Pro rata: what arrived, this branch's own ask, and the total asked. The three
+# symbols the share reads are the whole rule, and a fourth would mean the
+# division turns on something other than the asks — a rank, a priority, a
+# capacity the branches do not state.
+SELECT DISTINCT ?symbol WHERE {
+  wf:rat_proRataShare wf:hasPart ?symbol .
+  ?symbol a wf:SymbolDeclaration .
+}

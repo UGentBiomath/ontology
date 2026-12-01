@@ -1,0 +1,9 @@
+# cq: "Which conservative does the BSM1 inlet let leave the flowsheet, because ASM1 cannot carry it?"
+# expect: rows == 1
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# Phosphorus has no ASM1 state. Declared, the loss is one continuity counts;
+# undeclared, the build refuses the interface.
+SELECT ?dropped WHERE {
+  wf:bsm1_inletFractionation wf:declaresDrop ?dropped .
+  ?dropped a wf:Conservative .
+}

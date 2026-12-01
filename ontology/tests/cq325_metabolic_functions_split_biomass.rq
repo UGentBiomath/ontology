@@ -1,0 +1,9 @@
+# cq: "Which heterotrophic and autotrophic symbols does ASM1 declare?"
+# expect: rows == 2
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# The metabolic-function axis splits biomass by organism function. X_BH is
+# heterotrophic, X_BA is autotrophic — two symbols, two different functions.
+SELECT ?symbol WHERE {
+  ?symbol wf:splitBy ?function .
+  VALUES ?function { wf:Heterotrophic wf:Autotrophic }
+}

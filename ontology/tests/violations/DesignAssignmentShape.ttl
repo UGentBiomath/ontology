@@ -1,0 +1,22 @@
+@prefix obo:  <http://purl.obolibrary.org/obo/> .
+@prefix qudt: <http://qudt.org/schema/qudt/> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#> .
+
+## Negative fixture for wf:DesignAssignmentShape.
+##
+## An assignment giving a volume outside the range its variable declares.
+
+wf:da_variable a wf:ContinuousDesignVariable ;
+    wf:lowerBound wf:da_low ;
+    wf:upperBound wf:da_high .
+
+wf:da_low a qudt:QuantityValue ; wf:numericValue 1.0 ; wf:hasUnit wf:M3 .
+wf:da_high a qudt:QuantityValue ; wf:numericValue 4.0 ; wf:hasUnit wf:M3 .
+
+wf:da_assignment a wf:DesignAssignment ;
+    rdfs:label "Violation fixture value out of range"@en ;
+    wf:assignsVariable wf:da_variable ;
+    wf:assignedValue wf:da_value .
+
+wf:da_value a qudt:QuantityValue ; wf:numericValue 9.0 ; wf:hasUnit wf:M3 .

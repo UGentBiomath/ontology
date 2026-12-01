@@ -1,0 +1,10 @@
+# cq: "What is the volume of one control volume of a Takács settler?"
+# expect: rows == 1
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# The area and the layer depth are both parameters of the family; a mass held
+# in a layer is read on their product, which is a quantity the family computes
+# rather than a third parameter to state.
+SELECT ?definition WHERE {
+  wf:Takacs_V wf:definedBy ?definition .
+  ?definition wf:operand wf:Takacs_A , wf:Takacs_z .
+}

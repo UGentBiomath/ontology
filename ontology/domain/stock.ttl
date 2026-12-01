@@ -1,0 +1,410 @@
+@prefix obo:  <http://purl.obolibrary.org/obo/> .
+@prefix dc:   <http://purl.org/dc/terms/> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix qudt: <http://qudt.org/schema/qudt/> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#> .
+
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology/domain/stock.ttl>
+    a owl:Ontology ;
+    owl:imports <https://ugentbiomath.github.io/WaterFRAME/ontology/domain/place.ttl> ,
+                <https://ugentbiomath.github.io/WaterFRAME/ontology/core/simulation.ttl> ,
+                <https://ugentbiomath.github.io/WaterFRAME/ontology/core/units.ttl> ,
+                <https://ugentbiomath.github.io/WaterFRAME/ontology/imports/prov-core.ttl> ;
+    dc:title "waterFRAME: Make-up and stock module"@en ;
+    dc:creator "Jean-David Therrien" ;
+    rdfs:comment """What a place's systems are drawn from, and what it holds for a run.
+
+An exemplar is an authored system others are derived from: they copy its layout and equipment and differ only in its template parameters. A place's make-up is what its derived systems are drawn from: how many systems it has, the share of each exemplar, and a histogram for each template parameter. The make-up is authored, not drawn. The stock is what a run draws from it under a seed: the systems the place contains for that run, authored one by one or derived. Derived systems are located in the place and are part of the stock's system.
+
+An archetype is one bin of a stock: one exemplar and one bin of each template parameter's histogram. It is a representative system, and each system of the stock it stands for is binned in it.
+
+Nothing here is about one level. A premise is derived from a house exemplar, a neighbourhood could be derived from a neighbourhood exemplar, a reactor from a reactor template. Only premises in a neighbourhood are built today."""@en .
+
+dc:title a owl:AnnotationProperty .
+dc:creator a owl:AnnotationProperty .
+skos:closeMatch a owl:AnnotationProperty .
+
+obo:IAO_0000115 a owl:AnnotationProperty ; rdfs:label "definition"@en ;
+    rdfs:isDefinedBy <http://purl.obolibrary.org/obo/iao.owl> .
+
+
+## ─────────────────────────────────────────────────────────────────────────
+## Exemplars and template parameters
+##
+## What makes a system an exemplar is that others are derived from it; nothing
+## else marks it. It names the parameters a derived system may set. A derived
+## system states its value for each, so it can be read without printing it.
+## ─────────────────────────────────────────────────────────────────────────
+
+wf:derivedFrom
+    a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:subPropertyOf prov:wasDerivedFrom ;
+    rdfs:domain wf:System ;
+    rdfs:range wf:System ;
+    rdfs:label "derived from"@en ;
+    obo:IAO_0000115 "Derived from relates a system to the exemplar whose layout and equipment it copies."@en .
+
+wf:TemplateParameter
+    a owl:Class ;
+    rdfs:subClassOf obo:IAO_0000030 ;                      # information content entity
+    rdfs:label "Template parameter"@en ;
+    obo:IAO_0000115 "A template parameter is an information content entity naming a quantity that a system derived from an exemplar may set, wherever in the exemplar that quantity sits."@en ;
+    rdfs:comment "One individual may be a parameter of several exemplars: the occupants of a house's household are one parameter whether the house reuses its water or not. It states, with wf:hasUnit, the unit its template values and its histogram's bin edges are in."@en .
+
+wf:hasTemplateParameter
+    a owl:ObjectProperty ;
+    rdfs:domain wf:System ;
+    rdfs:range wf:TemplateParameter ;
+    rdfs:label "has template parameter"@en ;
+    obo:IAO_0000115 "Has template parameter relates an exemplar to a template parameter a system derived from it may set."@en .
+
+wf:hasTemplateValue
+    a owl:ObjectProperty ;
+    rdfs:domain wf:System ;
+    rdfs:range qudt:QuantityValue ;
+    rdfs:label "has template value"@en ;
+    obo:IAO_0000115 "Has template value relates a system to the value it sets one of its exemplar's template parameters to."@en ;
+    rdfs:comment "An exemplar states its own values too: a copy takes the exemplar's value for a parameter its make-up has no histogram of."@en .
+
+wf:forTemplateParameter
+    a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:domain qudt:QuantityValue ;
+    rdfs:range wf:TemplateParameter ;
+    rdfs:label "for template parameter"@en ;
+    obo:IAO_0000115 "For template parameter relates a template value to the template parameter it is a value of."@en .
+
+
+## ─────────────────────────────────────────────────────────────────────────
+## Make-up
+##
+## A share names its exemplar and the fraction of the place's derived systems
+## copied from it. A histogram is a list of bins over one template parameter,
+## each a range and a weight. A bin whose two edges are equal is one value,
+## drawn as itself; any other is drawn uniformly between its edges. Weights
+## need not sum to one: they are normalised when drawn. The bins are also the
+## archetypes' bins, so a template parameter with no histogram is not binned.
+## ─────────────────────────────────────────────────────────────────────────
+
+wf:MakeUp
+    a owl:Class ;
+    rdfs:subClassOf obo:IAO_0000030 ;                      # information content entity
+    rdfs:label "Make-up"@en ;
+    obo:IAO_0000115 "A make-up is an information content entity that states what a place's derived systems are drawn from: how many systems the place has, the share of each exemplar, and a histogram for each template parameter."@en ;
+    rdfs:comment "Authored, never drawn. The systems a seed draws from it are the stock."@en .
+
+wf:hasMakeUp
+    a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:domain wf:Place ;
+    rdfs:range wf:MakeUp ;
+    rdfs:label "has make-up"@en ;
+    obo:IAO_0000115 "Has make-up relates a place to the make-up its derived systems are drawn from."@en .
+
+wf:hasSystemCount
+    a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:domain wf:MakeUp ;
+    rdfs:range xsd:integer ;
+    rdfs:label "has system count"@en ;
+    obo:IAO_0000115 "Has system count relates a make-up to how many systems its place holds, authored and derived together."@en .
+
+wf:Share
+    a owl:Class ;
+    rdfs:subClassOf obo:IAO_0000030 ;                      # information content entity
+    rdfs:label "Share"@en ;
+    obo:IAO_0000115 "A share is an information content entity stating the fraction of a make-up's derived systems that are copied from one exemplar."@en .
+
+wf:hasShare
+    a owl:ObjectProperty ;
+    rdfs:domain wf:MakeUp ;
+    rdfs:range wf:Share ;
+    rdfs:label "has share"@en ;
+    obo:IAO_0000115 "Has share relates a make-up to the share of one of its exemplars."@en .
+
+wf:shareExemplar
+    a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:domain wf:Share ;
+    rdfs:range wf:System ;
+    rdfs:label "share exemplar"@en ;
+    obo:IAO_0000115 "Share exemplar relates a share to the exemplar it is the share of."@en .
+
+wf:shareFraction
+    a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:domain wf:Share ;
+    rdfs:range xsd:decimal ;
+    rdfs:label "share fraction"@en ;
+    obo:IAO_0000115 "Share fraction relates a share to the fraction it states, between zero and one."@en .
+
+## Close to STATO's histogram distribution, not the same: STATO's is estimated
+## from data by binning, and this one may be authored with no data behind it.
+wf:Histogram
+    a owl:Class ;
+    rdfs:subClassOf obo:IAO_0000030 ;                      # information content entity
+    rdfs:label "Histogram"@en ;
+    obo:IAO_0000115 "A histogram is an information content entity that states how a quantity is distributed as a list of bins, each a range of values with a weight."@en ;
+    skos:closeMatch obo:STATO_0000331 .                    # histogram distribution
+
+wf:hasHistogram
+    a owl:ObjectProperty ;
+    rdfs:domain wf:MakeUp ;
+    rdfs:range wf:Histogram ;
+    rdfs:label "has histogram"@en ;
+    obo:IAO_0000115 "Has histogram relates a make-up to the histogram one template parameter of one exemplar is drawn from."@en .
+
+wf:histogramExemplar
+    a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:domain wf:Histogram ;
+    rdfs:range wf:System ;
+    rdfs:label "histogram exemplar"@en ;
+    obo:IAO_0000115 "Histogram exemplar relates a make-up's histogram to the exemplar whose copies draw from it."@en ;
+    rdfs:comment "Each exemplar's template parameters have their own histograms: a reuse house and a conventional one may differ in size."@en .
+
+wf:histogramOf
+    a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:domain wf:Histogram ;
+    rdfs:range wf:TemplateParameter ;
+    rdfs:label "histogram of"@en ;
+    obo:IAO_0000115 "Histogram of relates a histogram to the template parameter whose values it distributes."@en .
+
+wf:HistogramBin
+    a owl:Class ;
+    rdfs:subClassOf obo:IAO_0000030 ;                      # information content entity
+    rdfs:label "Histogram bin"@en ;
+    obo:IAO_0000115 "A histogram bin is an information content entity stating one range of a histogram's values and the weight that range carries."@en .
+
+wf:hasBin
+    a owl:ObjectProperty ;
+    rdfs:domain wf:Histogram ;
+    rdfs:range wf:HistogramBin ;
+    rdfs:label "has bin"@en ;
+    obo:IAO_0000115 "Has bin relates a histogram to one of its bins."@en .
+
+wf:binLowerEdge
+    a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:domain wf:HistogramBin ;
+    rdfs:range xsd:decimal ;
+    rdfs:label "bin lower edge"@en ;
+    obo:IAO_0000115 "Bin lower edge relates a histogram bin to the smallest value it covers."@en .
+
+wf:binUpperEdge
+    a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:domain wf:HistogramBin ;
+    rdfs:range xsd:decimal ;
+    rdfs:label "bin upper edge"@en ;
+    obo:IAO_0000115 "Bin upper edge relates a histogram bin to the largest value it covers."@en ;
+    rdfs:comment "Equal to the lower edge for a bin that is one value. A bin always has both edges: an open top bin (six or more people) is written as its lowest value."@en .
+
+wf:binWeight
+    a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:domain wf:HistogramBin ;
+    rdfs:range xsd:decimal ;
+    rdfs:label "bin weight"@en ;
+    obo:IAO_0000115 "Bin weight relates a histogram bin to how much of the distribution falls in it, relative to the other bins."@en .
+
+## Numbers made up for a demonstration are marked, so nobody reads them as a
+## survey's.
+wf:SyntheticData
+    a owl:Class ;
+    rdfs:subClassOf obo:IAO_0000030 ;                      # information content entity
+    rdfs:label "Synthetic data"@en ;
+    obo:IAO_0000115 "Synthetic data is an information content entity whose numbers were made up to stand in for measured or surveyed ones."@en .
+
+
+## ─────────────────────────────────────────────────────────────────────────
+## Stock
+##
+## A run configuration states the stock it draws: whose systems they are, the
+## make-up they come from and the seed. The stock's place is where its system
+## is located. A candidate that changes a make-up field or the seed states a
+## stock of its own, derived from its assignment.
+## ─────────────────────────────────────────────────────────────────────────
+
+wf:Stock
+    a owl:Class ;
+    rdfs:subClassOf obo:IAO_0000030 ;                      # information content entity
+    rdfs:label "Stock"@en ;
+    obo:IAO_0000115 "A stock is an information content entity that states which systems a place contains for a run: the system they are part of, the make-up the derived ones are drawn from and the seed they are drawn under."@en ;
+    rdfs:comment "The systems themselves are stated as parts of the stock's system, each derived one with its exemplar and template values. A stock is not a head count."@en .
+
+wf:statesStock
+    a owl:ObjectProperty ;
+    rdfs:domain wf:RunConfiguration ;
+    rdfs:range wf:Stock ;
+    rdfs:label "states stock"@en ;
+    obo:IAO_0000115 "States stock relates a run configuration to a stock its run draws."@en .
+
+wf:stockOf
+    a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:domain wf:Stock ;
+    rdfs:range wf:System ;
+    rdfs:label "stock of"@en ;
+    obo:IAO_0000115 "Stock of relates a stock to the system its systems are part of."@en .
+
+wf:drawnFrom
+    a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:domain wf:Stock ;
+    rdfs:range wf:MakeUp ;
+    rdfs:label "drawn from"@en ;
+    obo:IAO_0000115 "Drawn from relates a stock to the make-up its derived systems are drawn from."@en .
+
+wf:hasSeed
+    a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:range xsd:integer ;
+    rdfs:label "has seed"@en ;
+    obo:IAO_0000115 "Has seed relates anything drawn at random, a stock or a forcing, to the seed its draw is made under."@en .
+
+wf:stockSeed
+    a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:subPropertyOf wf:hasSeed ;
+    rdfs:domain wf:Stock ;
+    rdfs:range xsd:integer ;
+    rdfs:label "stock seed"@en ;
+    obo:IAO_0000115 "Stock seed relates a stock to the seed its derived systems are drawn under."@en .
+
+## Drawn, not authored: what makes a derived system hypothetical. A system an
+## author derived from an exemplar is real and is never drawn by a stock.
+wf:drawnBy
+    a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:domain wf:System ;
+    rdfs:range wf:Stock ;
+    rdfs:label "drawn by"@en ;
+    obo:IAO_0000115 "Drawn by relates a system to the stock that drew it from its place's make-up."@en ;
+    rdfs:comment "A drawn system is hypothetical: it stands for one the place may hold, not one anyone built."@en .
+
+## How a model of a stock's system computes it: every system as itself, or one
+## representative per archetype counted as many times as its bin holds. The
+## expand step reads it off the model a run chooses and fills in its submodels.
+
+wf:PremiseGroup a owl:Class ;
+    rdfs:subClassOf wf:System ;
+    rdfs:label "Premise group"@en ;
+    obo:IAO_0000115 "A premise group is a system whose parts are the premises a stock draws for it from a place's make-up."@en ;
+    rdfs:comment "Its model says how the stock is computed (wf:hasLumping); the library offers one per lumping (library/neighbourhood.ttl)."@en .
+
+wf:Lumping a owl:Class ;
+    rdfs:subClassOf obo:IAO_0000030 ;
+    rdfs:label "Lumping"@en ;
+    obo:IAO_0000115 "A lumping is an information content entity saying how a model of a stock's system computes the stock: system by system, or by archetype."@en .
+
+wf:ExplicitLumping a wf:Lumping, owl:NamedIndividual ;
+    rdfs:label "explicit lumping"@en ;
+    obo:IAO_0000115 "Explicit lumping is the lumping that simulates every system of the stock as itself."@en .
+
+wf:ArchetypeLumping a wf:Lumping, owl:NamedIndividual ;
+    rdfs:label "archetype lumping"@en ;
+    obo:IAO_0000115 "Archetype lumping is the lumping that simulates one representative per archetype, counted as many times as its bin holds systems."@en .
+
+wf:hasLumping
+    a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:domain wf:MathematicalModel ;
+    rdfs:range wf:Lumping ;
+    rdfs:label "has lumping"@en ;
+    obo:IAO_0000115 "Has lumping relates a model of a stock's system to how it computes the stock."@en .
+
+wf:binnedIn
+    a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:domain wf:System ;
+    rdfs:range wf:System ;
+    rdfs:label "binned in"@en ;
+    obo:IAO_0000115 "Binned in relates a system of a stock to the archetype that stands for it: the representative system of its bin."@en ;
+    rdfs:comment "Only a system derived from an exemplar is binned. One with its own layout is simulated as itself."@en .
+
+## ─────────────────────────────────────────────────────────────────────────
+## Members bundled: chains and group templates
+##
+## Some equipment exists once per member of a stock, joined member to member:
+## the mixers joining every house's sewer connection, the collector of a shared
+## tank. A member chain states its node once, as a template: a real unit with
+## its model, wired with ordinary streams and signal edges. A port or variable
+## of an exemplar's part stands for the member's part derived from it; a stream
+## or a write from the node to itself joins one copy to the next. The expand
+## step copies the node once per member a model simulates, in the order of the
+## members' names, and wires the copies. A side with no start or end loses its
+## end copy: the first member feeds the second copy, or the last is fed from the
+## one before. A group template is a system stated once and copied once per
+## model of its composite, over the members that model simulates; its values may
+## be sums over the members, which the expand step writes.
+## ─────────────────────────────────────────────────────────────────────────
+
+wf:MemberChain a owl:Class ;
+    rdfs:subClassOf obo:IAO_0000030 ;
+    rdfs:label "Member chain"@en ;
+    obo:IAO_0000115 "A member chain is an information content entity stating one node, as a template, to be copied once per member of a stock that a model simulates, each copy joined to the member's part its stand-in links name and to the copies before and after it."@en ;
+    rdfs:comment "Stand-in links are ordinary streams and signal edges between the node and a part of an exemplar. A stream from the node to itself joins one copy's outlet to the next copy's inlet; a write from the node's variable X to its variable Y is the next copy's X writing this copy's Y, an ask passed up the chain."@en .
+
+wf:hasMemberChain
+    a owl:ObjectProperty ;
+    rdfs:domain wf:System ;
+    rdfs:range wf:MemberChain ;
+    rdfs:label "has member chain"@en ;
+    obo:IAO_0000115 "Has member chain relates a system to a member chain whose copies are its parts."@en .
+
+wf:chainNode
+    a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:domain wf:MemberChain ;
+    rdfs:range wf:System ;
+    rdfs:label "chain node"@en ;
+    obo:IAO_0000115 "Chain node relates a member chain to the unit it copies once per member."@en .
+
+wf:chainStart
+    a owl:ObjectProperty ;
+    rdfs:domain wf:MemberChain ;
+    rdfs:label "chain start"@en ;
+    obo:IAO_0000115 "Chain start relates a member chain to a port or variable the first copy's previous side joins: a port feeds its inlet, a variable is written by its ask."@en ;
+    rdfs:comment "With no start, the first copy is left out and the first member joins the second copy where the first copy would."@en .
+
+wf:chainEnd
+    a owl:ObjectProperty ;
+    rdfs:domain wf:MemberChain ;
+    rdfs:label "chain end"@en ;
+    obo:IAO_0000115 "Chain end relates a member chain to a port or variable the last copy's next side joins: a port is fed from its outlet, a variable writes its ask."@en ;
+    rdfs:comment "With no end, the last copy is left out and the last member joins the copy before it where the last copy would."@en .
+
+wf:hasGroupTemplate
+    a owl:ObjectProperty ;
+    rdfs:domain wf:System ;
+    rdfs:range wf:System ;
+    rdfs:label "has group template"@en ;
+    obo:IAO_0000115 "Has group template relates a composite to a system stated once and copied once per model of the composite that simulates members of its chains, the copy part of the composite and its model a submodel of that model."@en ;
+    rdfs:comment "The template is part of no model tree, so it is computed nowhere until copied. A model with no members gets no copy."@en .
+
+wf:countsOver
+    a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:domain qudt:QuantityValue ;
+    rdfs:range wf:MemberChain ;
+    rdfs:label "counts over"@en ;
+    obo:IAO_0000115 "Counts over relates a value stated over members to the member chain whose members it is summed over."@en .
+
+wf:sumOverMembers
+    a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:domain qudt:QuantityValue ;
+    rdfs:label "sum over members"@en ;
+    obo:IAO_0000115 "Sum over members relates a value to the term it is the sum of over its chain's members: each member's count times the value its part derived from the term's part gives the term's symbol, times the term's factor."@en .
+
+wf:ofPart
+    a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:range wf:System ;
+    rdfs:label "of part"@en ;
+    obo:IAO_0000115 "Of part relates a term of a sum over members to the exemplar part whose counterpart in each member it reads."@en .
+
+wf:ofSymbol
+    a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:range wf:SymbolDeclaration ;
+    rdfs:label "of symbol"@en ;
+    obo:IAO_0000115 "Of symbol relates a term of a sum over members to the symbol whose value it reads from each member part's model."@en .
+
+wf:sumFactor
+    a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:range xsd:decimal ;
+    rdfs:label "sum factor"@en ;
+    obo:IAO_0000115 "Sum factor relates a term of a sum over members to the number the sum is multiplied by; one where none is stated."@en .
+
+wf:perMember
+    a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:domain qudt:QuantityValue ;
+    rdfs:range xsd:decimal ;
+    rdfs:label "per member"@en ;
+    obo:IAO_0000115 "Per member relates a value to the amount it holds for each member of its chain: the value is that amount times the members' counts summed."@en .

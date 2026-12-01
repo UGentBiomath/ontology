@@ -1,0 +1,10 @@
+# cq: "Which switching expressions state both a hysteresis band and a minimum dwell?"
+# expect: rows == 1
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# The seam core/expression.ttl left open. The conditional is the algebra's; what
+# keeps the equipment it drives from chattering is the controller's.
+SELECT ?expression ?band ?dwell WHERE {
+  ?expression wf:hasOperator wf:Conditional ;
+              wf:hysteresisBand ?band ;
+              wf:minimumDwell ?dwell .
+}

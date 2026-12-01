@@ -1,0 +1,446 @@
+@prefix obo:  <http://purl.obolibrary.org/obo/> .
+@prefix dc:   <http://purl.org/dc/terms/> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix qudt: <http://qudt.org/schema/qudt/> .
+@prefix unit: <http://qudt.org/vocab/unit/> .
+@prefix wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#> .
+
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology/models/cost-gillot-1999.ttl>
+    a owl:Ontology ;
+    owl:imports <https://ugentbiomath.github.io/WaterFRAME/ontology/domain/cost.ttl> ,
+                <https://ugentbiomath.github.io/WaterFRAME/ontology/models/cost-forms.ttl> ,
+                <https://ugentbiomath.github.io/WaterFRAME/ontology/domain/flowsheet.ttl> ;
+    dc:title "waterFRAME: Capital costs, Gillot et al. (c. 1999) after Vermeire (1999)"@en ;
+    dc:creator "Jean-David Therrien" ;
+    rdfs:comment """Capital cost curves for a Flemish oxidation-ditch plant, read off Table 1 of Gillot et al. (c. 1999), who took them from Vermeire's (1999) Ghent University engineer's thesis.
+
+Every curve is a power law, C = a X^b, in euro of 1998, for Belgium. The source splits each item into construction (concrete, excavation, foundation) and electromechanical works (purchase and installation), so each set names its capital part. Neither part includes taxes, administration or engineering: the basis is installed, not total project.
+
+The source states a maximum error of 25 % on the total plant investment, so each a carries a plausible bracket of 0.75 a to 1.25 a; b is printed and carries none.
+
+What each curve covers follows the costing map's decision 3. The ditch construction is a stage cost over every anoxic and aerated basin, driven by their summed volume. The aeration equipment is driven by the oxygen capacity of the aerated basins. The settler's two items are per clarifier, on surface area. The items driven by the plant's flow, including the four items the paper leaves undefined (construction, infrastructure, electricity, instrumentation), cover no kind: they are the plant's auxiliaries, read off its design flow.
+
+The sludge recirculation screws are per clarifier, on the flow it is sized to return rather than the plant's. The storage tank and thickener are one item in the source; both of its sets cover the buffer tank and the thickener, construction on their summed volume and equipment on the thickener's area. Only rows ticked on the extraction sheet (working-docs/wayfinder/costing/extractions/gillot-1999.md) are written."""@en .
+
+dc:title a owl:AnnotationProperty .
+dc:creator a owl:AnnotationProperty .
+dc:source a owl:AnnotationProperty .
+dc:license a owl:AnnotationProperty .
+
+## ---------------------------------------------------------------------------
+## What every set holds under, and what drives the plant's auxiliaries
+## ---------------------------------------------------------------------------
+
+wf:gillot99_year a wf:BaseYear ;
+    rdfs:label "1998 prices"@en ;
+    wf:inYear 1998 .
+
+wf:gillot99_plant_flow a wf:CostDriver ;
+    rdfs:label "plant design flow, m3/h"@en ;
+    wf:driverIndex wf:DesignFlow ;
+    wf:hasUnit unit:M3-PER-HR .
+
+## Rows 1-3 and 12-15 share the range 250-4000 m3/h; row 11 has its own.
+wf:gillot99_range_plant_flow a wf:DriverValidity ;
+    rdfs:label "250 to 4000 m3/h"@en ;
+    wf:validLow 250.0 ; wf:validHigh 4000.0 .
+
+## ---------------------------------------------------------------------------
+## Rows 1-3. Influent pumping and screening, a plant auxiliary on the design
+## flow: construction, then the screws and the screen.
+## ---------------------------------------------------------------------------
+
+wf:gillot99_influent_civil a wf:CostDefaultSet ;
+    rdfs:label "Influent pumping + screening, construction (Gillot et al. c. 1999, Table 1 row 1)"@en ;
+    dc:source "Gillot, S., De Clercq, B., Defour, D., Simoens, F., Gernaey, K., Vanrolleghem, P.A. (c. 1999). Optimization of wastewater treatment plant design and operation using simulation and cost analysis. Unpublished manuscript (venue not printed), Table 1; cost functions from Vermeire, P. (1999), engineer's thesis, Ghent University." ;
+    dc:license "No licence stated (unpublished manuscript); coefficients cited as published facts with attribution." ;
+    wf:parameterSetFor wf:PowerLawCost ;
+    wf:hasCostComponent wf:CapexComponent ;
+    wf:hasCostBasis wf:InstalledBasis ;
+    wf:capitalPart wf:CivilPart ;
+    wf:hasCostDriver wf:gillot99_plant_flow ;
+    wf:holdsUnder <https://www.iso.org/obp/ui/#iso:code:3166:BE> , wf:gillot99_year , wf:gillot99_range_plant_flow ;
+    wf:hasParameterValue wf:gillot99_influent_civil_a , wf:gillot99_influent_civil_b .
+
+wf:gillot99_influent_civil_a a qudt:QuantityValue ;
+    wf:forSymbol wf:PLC_a ; wf:numericValue 2334.0 ; wf:hasUnit unit:CCY_EUR ;
+    wf:plausibleLow 1750.5 ; wf:plausibleHigh 2917.5 .
+wf:gillot99_influent_civil_b a qudt:QuantityValue ;
+    wf:forSymbol wf:PLC_b ; wf:numericValue 0.637 ; wf:hasUnit wf:UNITLESS .
+
+wf:gillot99_influent_screws a wf:CostDefaultSet ;
+    rdfs:label "Influent pumping + screening, electromechanical: screws (Gillot et al. c. 1999, Table 1 row 2)"@en ;
+    dc:source "Gillot, S., De Clercq, B., Defour, D., Simoens, F., Gernaey, K., Vanrolleghem, P.A. (c. 1999). Optimization of wastewater treatment plant design and operation using simulation and cost analysis. Unpublished manuscript (venue not printed), Table 1; cost functions from Vermeire, P. (1999), engineer's thesis, Ghent University." ;
+    dc:license "No licence stated (unpublished manuscript); coefficients cited as published facts with attribution." ;
+    wf:parameterSetFor wf:PowerLawCost ;
+    wf:hasCostComponent wf:CapexComponent ;
+    wf:hasCostBasis wf:InstalledBasis ;
+    wf:capitalPart wf:ElectromechanicalPart ;
+    wf:hasCostDriver wf:gillot99_plant_flow ;
+    wf:holdsUnder <https://www.iso.org/obp/ui/#iso:code:3166:BE> , wf:gillot99_year , wf:gillot99_range_plant_flow ;
+    wf:hasParameterValue wf:gillot99_influent_screws_a , wf:gillot99_influent_screws_b .
+
+wf:gillot99_influent_screws_a a qudt:QuantityValue ;
+    wf:forSymbol wf:PLC_a ; wf:numericValue 2123.0 ; wf:hasUnit unit:CCY_EUR ;
+    wf:plausibleLow 1592.25 ; wf:plausibleHigh 2653.75 .
+wf:gillot99_influent_screws_b a qudt:QuantityValue ;
+    wf:forSymbol wf:PLC_b ; wf:numericValue 0.540 ; wf:hasUnit wf:UNITLESS .
+
+wf:gillot99_influent_screen a wf:CostDefaultSet ;
+    rdfs:label "Influent pumping + screening, electromechanical: screen (Gillot et al. c. 1999, Table 1 row 3)"@en ;
+    dc:source "Gillot, S., De Clercq, B., Defour, D., Simoens, F., Gernaey, K., Vanrolleghem, P.A. (c. 1999). Optimization of wastewater treatment plant design and operation using simulation and cost analysis. Unpublished manuscript (venue not printed), Table 1; cost functions from Vermeire, P. (1999), engineer's thesis, Ghent University." ;
+    dc:license "No licence stated (unpublished manuscript); coefficients cited as published facts with attribution." ;
+    wf:parameterSetFor wf:PowerLawCost ;
+    wf:hasCostComponent wf:CapexComponent ;
+    wf:hasCostBasis wf:InstalledBasis ;
+    wf:capitalPart wf:ElectromechanicalPart ;
+    wf:hasCostDriver wf:gillot99_plant_flow ;
+    wf:holdsUnder <https://www.iso.org/obp/ui/#iso:code:3166:BE> , wf:gillot99_year , wf:gillot99_range_plant_flow ;
+    wf:hasParameterValue wf:gillot99_influent_screen_a , wf:gillot99_influent_screen_b .
+
+wf:gillot99_influent_screen_a a qudt:QuantityValue ;
+    wf:forSymbol wf:PLC_a ; wf:numericValue 3090.0 ; wf:hasUnit unit:CCY_EUR ;
+    wf:plausibleLow 2317.5 ; wf:plausibleHigh 3862.5 .
+wf:gillot99_influent_screen_b a qudt:QuantityValue ;
+    wf:forSymbol wf:PLC_b ; wf:numericValue 0.349 ; wf:hasUnit wf:UNITLESS .
+
+## ---------------------------------------------------------------------------
+## Row 4. Oxidation ditch construction: selector, aeration tank and sludge
+## recirculation, a stage cost over every anoxic and aerated basin, on their
+## summed volume.
+## ---------------------------------------------------------------------------
+
+wf:gillot99_ditch_driver_anoxic a wf:CostDriver ;
+    rdfs:label "anoxic basin design volume, m3"@en ;
+    wf:driverKind wf:AnoxicBasin ;
+    wf:driverIndex wf:DesignVolume ;
+    wf:hasUnit wf:M3 .
+
+wf:gillot99_ditch_driver_aerated a wf:CostDriver ;
+    rdfs:label "aeration basin design volume, m3"@en ;
+    wf:driverKind wf:AerationBasin ;
+    wf:driverIndex wf:DesignVolume ;
+    wf:hasUnit wf:M3 .
+
+wf:gillot99_ditch_range a wf:DriverValidity ;
+    rdfs:label "1100 to 7700 m3"@en ;
+    wf:validLow 1100.0 ; wf:validHigh 7700.0 .
+
+wf:gillot99_ditch_civil a wf:CostDefaultSet ;
+    rdfs:label "Oxidation ditch, construction: selector, aeration tank + sludge recirculation (Gillot et al. c. 1999, Table 1 row 4)"@en ;
+    dc:source "Gillot, S., De Clercq, B., Defour, D., Simoens, F., Gernaey, K., Vanrolleghem, P.A. (c. 1999). Optimization of wastewater treatment plant design and operation using simulation and cost analysis. Unpublished manuscript (venue not printed), Table 1; cost functions from Vermeire, P. (1999), engineer's thesis, Ghent University." ;
+    dc:license "No licence stated (unpublished manuscript); coefficients cited as published facts with attribution." ;
+    wf:parameterSetFor wf:PowerLawCost ;
+    wf:hasCostComponent wf:CapexComponent ;
+    wf:hasCostBasis wf:InstalledBasis ;
+    wf:capitalPart wf:CivilPart ;
+    wf:coversKind wf:AnoxicBasin , wf:AerationBasin ;
+    wf:hasCostDriver wf:gillot99_ditch_driver_anoxic , wf:gillot99_ditch_driver_aerated ;
+    wf:holdsUnder <https://www.iso.org/obp/ui/#iso:code:3166:BE> , wf:gillot99_year , wf:gillot99_ditch_range ;
+    wf:hasParameterValue wf:gillot99_ditch_civil_a , wf:gillot99_ditch_civil_b .
+
+wf:gillot99_ditch_civil_a a qudt:QuantityValue ;
+    wf:forSymbol wf:PLC_a ; wf:numericValue 10304.0 ; wf:hasUnit unit:CCY_EUR ;
+    wf:plausibleLow 7728.0 ; wf:plausibleHigh 12880.0 .
+wf:gillot99_ditch_civil_b a qudt:QuantityValue ;
+    wf:forSymbol wf:PLC_b ; wf:numericValue 0.477 ; wf:hasUnit wf:UNITLESS .
+
+## ---------------------------------------------------------------------------
+## Row 5. Oxidation ditch aeration system, on the oxygen capacity of the
+## aerated basins (KLa_max Cs V_aer), fitted in kg O2/h.
+## ---------------------------------------------------------------------------
+
+wf:gillot99_aeration_driver a wf:CostDriver ;
+    rdfs:label "aeration basin oxygen capacity, kg O2/h"@en ;
+    wf:driverKind wf:AerationBasin ;
+    wf:driverIndex wf:OxygenCapacity ;
+    wf:hasUnit unit:KiloGM-PER-HR .
+
+wf:gillot99_aeration_range a wf:DriverValidity ;
+    rdfs:label "30 to 630 kg O2/h"@en ;
+    wf:validLow 30.0 ; wf:validHigh 630.0 .
+
+wf:gillot99_aeration_em a wf:CostDefaultSet ;
+    rdfs:label "Oxidation ditch, electromechanical: aeration system (Gillot et al. c. 1999, Table 1 row 5)"@en ;
+    dc:source "Gillot, S., De Clercq, B., Defour, D., Simoens, F., Gernaey, K., Vanrolleghem, P.A. (c. 1999). Optimization of wastewater treatment plant design and operation using simulation and cost analysis. Unpublished manuscript (venue not printed), Table 1; cost functions from Vermeire, P. (1999), engineer's thesis, Ghent University." ;
+    dc:license "No licence stated (unpublished manuscript); coefficients cited as published facts with attribution." ;
+    wf:parameterSetFor wf:PowerLawCost ;
+    wf:hasCostComponent wf:CapexComponent ;
+    wf:hasCostBasis wf:InstalledBasis ;
+    wf:capitalPart wf:ElectromechanicalPart ;
+    wf:coversKind wf:AerationBasin ;
+    wf:hasCostDriver wf:gillot99_aeration_driver ;
+    wf:holdsUnder <https://www.iso.org/obp/ui/#iso:code:3166:BE> , wf:gillot99_year , wf:gillot99_aeration_range ;
+    wf:hasParameterValue wf:gillot99_aeration_em_a , wf:gillot99_aeration_em_b .
+
+wf:gillot99_aeration_em_a a qudt:QuantityValue ;
+    wf:forSymbol wf:PLC_a ; wf:numericValue 8590.0 ; wf:hasUnit unit:CCY_EUR ;
+    wf:plausibleLow 6442.5 ; wf:plausibleHigh 10737.5 .
+wf:gillot99_aeration_em_b a qudt:QuantityValue ;
+    wf:forSymbol wf:PLC_b ; wf:numericValue 0.433 ; wf:hasUnit wf:UNITLESS .
+
+## ---------------------------------------------------------------------------
+## Rows 6-7. Settler, per clarifier on its surface area: construction, then the
+## rack. BSM1's 1500 m2 lies above the fitted range; how a costing treats that
+## is the map's ticket 14, not this file's.
+## ---------------------------------------------------------------------------
+
+wf:gillot99_settler_driver a wf:CostDriver ;
+    rdfs:label "clarifier surface area, m2"@en ;
+    wf:driverKind wf:Clarifier ;
+    wf:driverIndex wf:DesignSurfaceArea ;
+    wf:hasUnit unit:M2 .
+
+wf:gillot99_settler_range a wf:DriverValidity ;
+    rdfs:label "175 to 1250 m2"@en ;
+    wf:validLow 175.0 ; wf:validHigh 1250.0 .
+
+wf:gillot99_settler_civil a wf:CostDefaultSet ;
+    rdfs:label "Settler, construction (Gillot et al. c. 1999, Table 1 row 6)"@en ;
+    dc:source "Gillot, S., De Clercq, B., Defour, D., Simoens, F., Gernaey, K., Vanrolleghem, P.A. (c. 1999). Optimization of wastewater treatment plant design and operation using simulation and cost analysis. Unpublished manuscript (venue not printed), Table 1; cost functions from Vermeire, P. (1999), engineer's thesis, Ghent University." ;
+    dc:license "No licence stated (unpublished manuscript); coefficients cited as published facts with attribution." ;
+    wf:parameterSetFor wf:PowerLawCost ;
+    wf:hasCostComponent wf:CapexComponent ;
+    wf:hasCostBasis wf:InstalledBasis ;
+    wf:capitalPart wf:CivilPart ;
+    wf:coversKind wf:Clarifier ;
+    wf:hasCostDriver wf:gillot99_settler_driver ;
+    wf:holdsUnder <https://www.iso.org/obp/ui/#iso:code:3166:BE> , wf:gillot99_year , wf:gillot99_settler_range ;
+    wf:hasParameterValue wf:gillot99_settler_civil_a , wf:gillot99_settler_civil_b .
+
+wf:gillot99_settler_civil_a a qudt:QuantityValue ;
+    wf:forSymbol wf:PLC_a ; wf:numericValue 2630.0 ; wf:hasUnit unit:CCY_EUR ;
+    wf:plausibleLow 1972.5 ; wf:plausibleHigh 3287.5 .
+wf:gillot99_settler_civil_b a qudt:QuantityValue ;
+    wf:forSymbol wf:PLC_b ; wf:numericValue 0.678 ; wf:hasUnit wf:UNITLESS .
+
+wf:gillot99_settler_rack a wf:CostDefaultSet ;
+    rdfs:label "Settler, electromechanical: rack (Gillot et al. c. 1999, Table 1 row 7)"@en ;
+    dc:source "Gillot, S., De Clercq, B., Defour, D., Simoens, F., Gernaey, K., Vanrolleghem, P.A. (c. 1999). Optimization of wastewater treatment plant design and operation using simulation and cost analysis. Unpublished manuscript (venue not printed), Table 1; cost functions from Vermeire, P. (1999), engineer's thesis, Ghent University." ;
+    dc:license "No licence stated (unpublished manuscript); coefficients cited as published facts with attribution." ;
+    wf:parameterSetFor wf:PowerLawCost ;
+    wf:hasCostComponent wf:CapexComponent ;
+    wf:hasCostBasis wf:InstalledBasis ;
+    wf:capitalPart wf:ElectromechanicalPart ;
+    wf:coversKind wf:Clarifier ;
+    wf:hasCostDriver wf:gillot99_settler_driver ;
+    wf:holdsUnder <https://www.iso.org/obp/ui/#iso:code:3166:BE> , wf:gillot99_year , wf:gillot99_settler_range ;
+    wf:hasParameterValue wf:gillot99_settler_rack_a , wf:gillot99_settler_rack_b .
+
+wf:gillot99_settler_rack_a a qudt:QuantityValue ;
+    wf:forSymbol wf:PLC_a ; wf:numericValue 6338.0 ; wf:hasUnit unit:CCY_EUR ;
+    wf:plausibleLow 4753.5 ; wf:plausibleHigh 7922.5 .
+wf:gillot99_settler_rack_b a qudt:QuantityValue ;
+    wf:forSymbol wf:PLC_b ; wf:numericValue 0.325 ; wf:hasUnit wf:UNITLESS .
+
+## ---------------------------------------------------------------------------
+## Row 8. Sludge recirculation screws, on the flow the clarifier is sized to
+## return (its design recycle flow), not the plant's flow.
+## ---------------------------------------------------------------------------
+
+wf:gillot99_recirculation_driver a wf:CostDriver ;
+    rdfs:label "clarifier design recycle flow, m3/h"@en ;
+    wf:driverKind wf:Clarifier ;
+    wf:driverIndex wf:DesignRecycleFlow ;
+    wf:hasUnit unit:M3-PER-HR .
+
+wf:gillot99_recirculation_range a wf:DriverValidity ;
+    rdfs:label "35 to 2340 m3/h"@en ;
+    wf:validLow 35.0 ; wf:validHigh 2340.0 .
+
+wf:gillot99_recirculation_screws a wf:CostDefaultSet ;
+    rdfs:label "Sludge recirculation, electromechanical: screws (Gillot et al. c. 1999, Table 1 row 8)"@en ;
+    dc:source "Gillot, S., De Clercq, B., Defour, D., Simoens, F., Gernaey, K., Vanrolleghem, P.A. (c. 1999). Optimization of wastewater treatment plant design and operation using simulation and cost analysis. Unpublished manuscript (venue not printed), Table 1; cost functions from Vermeire, P. (1999), engineer's thesis, Ghent University." ;
+    dc:license "No licence stated (unpublished manuscript); coefficients cited as published facts with attribution." ;
+    wf:parameterSetFor wf:PowerLawCost ;
+    wf:hasCostComponent wf:CapexComponent ;
+    wf:hasCostBasis wf:InstalledBasis ;
+    wf:capitalPart wf:ElectromechanicalPart ;
+    wf:coversKind wf:Clarifier ;
+    wf:hasCostDriver wf:gillot99_recirculation_driver ;
+    wf:holdsUnder <https://www.iso.org/obp/ui/#iso:code:3166:BE> , wf:gillot99_year , wf:gillot99_recirculation_range ;
+    wf:hasParameterValue wf:gillot99_recirculation_screws_a , wf:gillot99_recirculation_screws_b .
+
+wf:gillot99_recirculation_screws_a a qudt:QuantityValue ;
+    wf:forSymbol wf:PLC_a ; wf:numericValue 5038.0 ; wf:hasUnit unit:CCY_EUR ;
+    wf:plausibleLow 3778.5 ; wf:plausibleHigh 6297.5 .
+wf:gillot99_recirculation_screws_b a qudt:QuantityValue ;
+    wf:forSymbol wf:PLC_b ; wf:numericValue 0.304 ; wf:hasUnit wf:UNITLESS .
+
+## ---------------------------------------------------------------------------
+## Rows 9-10. Storage tank and thickener, one item in the source: construction
+## of the buffer tank and the thickener on their summed volume, then the sludge
+## mechanism, pumps and the rest on the thickener's surface area. Both sets
+## cover both kinds; the second is driven by the thickener alone.
+## ---------------------------------------------------------------------------
+
+wf:gillot99_sludge_driver_buffer a wf:CostDriver ;
+    rdfs:label "buffer tank design volume, m3"@en ;
+    wf:driverKind wf:BufferTank ;
+    wf:driverIndex wf:DesignVolume ;
+    wf:hasUnit wf:M3 .
+
+wf:gillot99_sludge_driver_thickener a wf:CostDriver ;
+    rdfs:label "thickener design volume, m3"@en ;
+    wf:driverKind wf:Thickener ;
+    wf:driverIndex wf:DesignVolume ;
+    wf:hasUnit wf:M3 .
+
+wf:gillot99_thickener_area_driver a wf:CostDriver ;
+    rdfs:label "thickener surface area, m2"@en ;
+    wf:driverKind wf:Thickener ;
+    wf:driverIndex wf:DesignSurfaceArea ;
+    wf:hasUnit unit:M2 .
+
+wf:gillot99_sludge_volume_range a wf:DriverValidity ;
+    rdfs:label "330 to 1860 m3"@en ;
+    wf:validLow 330.0 ; wf:validHigh 1860.0 .
+
+wf:gillot99_thickener_area_range a wf:DriverValidity ;
+    rdfs:label "8 to 30 m2"@en ;
+    wf:validLow 8.0 ; wf:validHigh 30.0 .
+
+wf:gillot99_sludge_civil a wf:CostDefaultSet ;
+    rdfs:label "Storage tank + thickener, construction: buffer tank + thickener (Gillot et al. c. 1999, Table 1 row 9)"@en ;
+    dc:source "Gillot, S., De Clercq, B., Defour, D., Simoens, F., Gernaey, K., Vanrolleghem, P.A. (c. 1999). Optimization of wastewater treatment plant design and operation using simulation and cost analysis. Unpublished manuscript (venue not printed), Table 1; cost functions from Vermeire, P. (1999), engineer's thesis, Ghent University." ;
+    dc:license "No licence stated (unpublished manuscript); coefficients cited as published facts with attribution." ;
+    wf:parameterSetFor wf:PowerLawCost ;
+    wf:hasCostComponent wf:CapexComponent ;
+    wf:hasCostBasis wf:InstalledBasis ;
+    wf:capitalPart wf:CivilPart ;
+    wf:coversKind wf:BufferTank , wf:Thickener ;
+    wf:hasCostDriver wf:gillot99_sludge_driver_buffer , wf:gillot99_sludge_driver_thickener ;
+    wf:holdsUnder <https://www.iso.org/obp/ui/#iso:code:3166:BE> , wf:gillot99_year , wf:gillot99_sludge_volume_range ;
+    wf:hasParameterValue wf:gillot99_sludge_civil_a , wf:gillot99_sludge_civil_b .
+
+wf:gillot99_sludge_civil_a a qudt:QuantityValue ;
+    wf:forSymbol wf:PLC_a ; wf:numericValue 5559.0 ; wf:hasUnit unit:CCY_EUR ;
+    wf:plausibleLow 4169.25 ; wf:plausibleHigh 6948.75 .
+wf:gillot99_sludge_civil_b a qudt:QuantityValue ;
+    wf:forSymbol wf:PLC_b ; wf:numericValue 0.473 ; wf:hasUnit wf:UNITLESS .
+
+wf:gillot99_sludge_em a wf:CostDefaultSet ;
+    rdfs:label "Storage tank + thickener, electromechanical: sludge mechanism, pumps, ... (Gillot et al. c. 1999, Table 1 row 10)"@en ;
+    dc:source "Gillot, S., De Clercq, B., Defour, D., Simoens, F., Gernaey, K., Vanrolleghem, P.A. (c. 1999). Optimization of wastewater treatment plant design and operation using simulation and cost analysis. Unpublished manuscript (venue not printed), Table 1; cost functions from Vermeire, P. (1999), engineer's thesis, Ghent University." ;
+    dc:license "No licence stated (unpublished manuscript); coefficients cited as published facts with attribution." ;
+    wf:parameterSetFor wf:PowerLawCost ;
+    wf:hasCostComponent wf:CapexComponent ;
+    wf:hasCostBasis wf:InstalledBasis ;
+    wf:capitalPart wf:ElectromechanicalPart ;
+    wf:coversKind wf:BufferTank , wf:Thickener ;
+    wf:hasCostDriver wf:gillot99_thickener_area_driver ;
+    wf:holdsUnder <https://www.iso.org/obp/ui/#iso:code:3166:BE> , wf:gillot99_year , wf:gillot99_thickener_area_range ;
+    wf:hasParameterValue wf:gillot99_sludge_em_a , wf:gillot99_sludge_em_b .
+
+wf:gillot99_sludge_em_a a qudt:QuantityValue ;
+    wf:forSymbol wf:PLC_a ; wf:numericValue 10093.0 ; wf:hasUnit unit:CCY_EUR ;
+    wf:plausibleLow 7569.75 ; wf:plausibleHigh 12616.25 .
+wf:gillot99_sludge_em_b a qudt:QuantityValue ;
+    wf:forSymbol wf:PLC_b ; wf:numericValue 0.149 ; wf:hasUnit wf:UNITLESS .
+
+## ---------------------------------------------------------------------------
+## Row 11. Effluent unit, venturi meter: a plant auxiliary on the design flow,
+## over its own fitted range.
+## ---------------------------------------------------------------------------
+
+wf:gillot99_effluent_range a wf:DriverValidity ;
+    rdfs:label "125 to 2130 m3/h"@en ;
+    wf:validLow 125.0 ; wf:validHigh 2130.0 .
+
+wf:gillot99_effluent_venturi a wf:CostDefaultSet ;
+    rdfs:label "Effluent unit, electromechanical: venturi meter (Gillot et al. c. 1999, Table 1 row 11)"@en ;
+    dc:source "Gillot, S., De Clercq, B., Defour, D., Simoens, F., Gernaey, K., Vanrolleghem, P.A. (c. 1999). Optimization of wastewater treatment plant design and operation using simulation and cost analysis. Unpublished manuscript (venue not printed), Table 1; cost functions from Vermeire, P. (1999), engineer's thesis, Ghent University." ;
+    dc:license "No licence stated (unpublished manuscript); coefficients cited as published facts with attribution." ;
+    wf:parameterSetFor wf:PowerLawCost ;
+    wf:hasCostComponent wf:CapexComponent ;
+    wf:hasCostBasis wf:InstalledBasis ;
+    wf:capitalPart wf:ElectromechanicalPart ;
+    wf:hasCostDriver wf:gillot99_plant_flow ;
+    wf:holdsUnder <https://www.iso.org/obp/ui/#iso:code:3166:BE> , wf:gillot99_year , wf:gillot99_effluent_range ;
+    wf:hasParameterValue wf:gillot99_effluent_venturi_a , wf:gillot99_effluent_venturi_b .
+
+wf:gillot99_effluent_venturi_a a qudt:QuantityValue ;
+    wf:forSymbol wf:PLC_a ; wf:numericValue 3350.0 ; wf:hasUnit unit:CCY_EUR ;
+    wf:plausibleLow 2512.5 ; wf:plausibleHigh 4187.5 .
+wf:gillot99_effluent_venturi_b a qudt:QuantityValue ;
+    wf:forSymbol wf:PLC_b ; wf:numericValue 0.363 ; wf:hasUnit wf:UNITLESS .
+
+## ---------------------------------------------------------------------------
+## Rows 12-15. Plant-level items the paper names and does not define, labelled
+## with its own words. Construction and infrastructure are civil; electricity
+## and instrumentation electromechanical (JD, 2026-11-30).
+## ---------------------------------------------------------------------------
+
+wf:gillot99_construction a wf:CostDefaultSet ;
+    rdfs:label "Construction (Gillot et al. c. 1999, Table 1 row 12; undefined in the source)"@en ;
+    dc:source "Gillot, S., De Clercq, B., Defour, D., Simoens, F., Gernaey, K., Vanrolleghem, P.A. (c. 1999). Optimization of wastewater treatment plant design and operation using simulation and cost analysis. Unpublished manuscript (venue not printed), Table 1; cost functions from Vermeire, P. (1999), engineer's thesis, Ghent University." ;
+    dc:license "No licence stated (unpublished manuscript); coefficients cited as published facts with attribution." ;
+    wf:parameterSetFor wf:PowerLawCost ;
+    wf:hasCostComponent wf:CapexComponent ;
+    wf:hasCostBasis wf:InstalledBasis ;
+    wf:capitalPart wf:CivilPart ;
+    wf:hasCostDriver wf:gillot99_plant_flow ;
+    wf:holdsUnder <https://www.iso.org/obp/ui/#iso:code:3166:BE> , wf:gillot99_year , wf:gillot99_range_plant_flow ;
+    wf:hasParameterValue wf:gillot99_construction_a , wf:gillot99_construction_b .
+
+wf:gillot99_construction_a a qudt:QuantityValue ;
+    wf:forSymbol wf:PLC_a ; wf:numericValue 6592.0 ; wf:hasUnit unit:CCY_EUR ;
+    wf:plausibleLow 4944.0 ; wf:plausibleHigh 8240.0 .
+wf:gillot99_construction_b a qudt:QuantityValue ;
+    wf:forSymbol wf:PLC_b ; wf:numericValue 0.498 ; wf:hasUnit wf:UNITLESS .
+
+wf:gillot99_infrastructure a wf:CostDefaultSet ;
+    rdfs:label "Infrastructure (Gillot et al. c. 1999, Table 1 row 13; undefined in the source)"@en ;
+    dc:source "Gillot, S., De Clercq, B., Defour, D., Simoens, F., Gernaey, K., Vanrolleghem, P.A. (c. 1999). Optimization of wastewater treatment plant design and operation using simulation and cost analysis. Unpublished manuscript (venue not printed), Table 1; cost functions from Vermeire, P. (1999), engineer's thesis, Ghent University." ;
+    dc:license "No licence stated (unpublished manuscript); coefficients cited as published facts with attribution." ;
+    wf:parameterSetFor wf:PowerLawCost ;
+    wf:hasCostComponent wf:CapexComponent ;
+    wf:hasCostBasis wf:InstalledBasis ;
+    wf:capitalPart wf:CivilPart ;
+    wf:hasCostDriver wf:gillot99_plant_flow ;
+    wf:holdsUnder <https://www.iso.org/obp/ui/#iso:code:3166:BE> , wf:gillot99_year , wf:gillot99_range_plant_flow ;
+    wf:hasParameterValue wf:gillot99_infrastructure_a , wf:gillot99_infrastructure_b .
+
+wf:gillot99_infrastructure_a a qudt:QuantityValue ;
+    wf:forSymbol wf:PLC_a ; wf:numericValue 3873.0 ; wf:hasUnit unit:CCY_EUR ;
+    wf:plausibleLow 2904.75 ; wf:plausibleHigh 4841.25 .
+wf:gillot99_infrastructure_b a qudt:QuantityValue ;
+    wf:forSymbol wf:PLC_b ; wf:numericValue 0.772 ; wf:hasUnit wf:UNITLESS .
+
+wf:gillot99_electricity a wf:CostDefaultSet ;
+    rdfs:label "Electricity (Gillot et al. c. 1999, Table 1 row 14; undefined in the source, presumably the electrical installation)"@en ;
+    dc:source "Gillot, S., De Clercq, B., Defour, D., Simoens, F., Gernaey, K., Vanrolleghem, P.A. (c. 1999). Optimization of wastewater treatment plant design and operation using simulation and cost analysis. Unpublished manuscript (venue not printed), Table 1; cost functions from Vermeire, P. (1999), engineer's thesis, Ghent University." ;
+    dc:license "No licence stated (unpublished manuscript); coefficients cited as published facts with attribution." ;
+    wf:parameterSetFor wf:PowerLawCost ;
+    wf:hasCostComponent wf:CapexComponent ;
+    wf:hasCostBasis wf:InstalledBasis ;
+    wf:capitalPart wf:ElectromechanicalPart ;
+    wf:hasCostDriver wf:gillot99_plant_flow ;
+    wf:holdsUnder <https://www.iso.org/obp/ui/#iso:code:3166:BE> , wf:gillot99_year , wf:gillot99_range_plant_flow ;
+    wf:hasParameterValue wf:gillot99_electricity_a , wf:gillot99_electricity_b .
+
+wf:gillot99_electricity_a a qudt:QuantityValue ;
+    wf:forSymbol wf:PLC_a ; wf:numericValue 16482.0 ; wf:hasUnit unit:CCY_EUR ;
+    wf:plausibleLow 12361.5 ; wf:plausibleHigh 20602.5 .
+wf:gillot99_electricity_b a qudt:QuantityValue ;
+    wf:forSymbol wf:PLC_b ; wf:numericValue 0.383 ; wf:hasUnit wf:UNITLESS .
+
+wf:gillot99_instrumentation a wf:CostDefaultSet ;
+    rdfs:label "Instrumentation (Gillot et al. c. 1999, Table 1 row 15; undefined in the source)"@en ;
+    dc:source "Gillot, S., De Clercq, B., Defour, D., Simoens, F., Gernaey, K., Vanrolleghem, P.A. (c. 1999). Optimization of wastewater treatment plant design and operation using simulation and cost analysis. Unpublished manuscript (venue not printed), Table 1; cost functions from Vermeire, P. (1999), engineer's thesis, Ghent University." ;
+    dc:license "No licence stated (unpublished manuscript); coefficients cited as published facts with attribution." ;
+    wf:parameterSetFor wf:PowerLawCost ;
+    wf:hasCostComponent wf:CapexComponent ;
+    wf:hasCostBasis wf:InstalledBasis ;
+    wf:capitalPart wf:ElectromechanicalPart ;
+    wf:hasCostDriver wf:gillot99_plant_flow ;
+    wf:holdsUnder <https://www.iso.org/obp/ui/#iso:code:3166:BE> , wf:gillot99_year , wf:gillot99_range_plant_flow ;
+    wf:hasParameterValue wf:gillot99_instrumentation_a , wf:gillot99_instrumentation_b .
+
+wf:gillot99_instrumentation_a a qudt:QuantityValue ;
+    wf:forSymbol wf:PLC_a ; wf:numericValue 2438.0 ; wf:hasUnit unit:CCY_EUR ;
+    wf:plausibleLow 1828.5 ; wf:plausibleHigh 3047.5 .
+wf:gillot99_instrumentation_b a qudt:QuantityValue ;
+    wf:forSymbol wf:PLC_b ; wf:numericValue 0.351 ; wf:hasUnit wf:UNITLESS .

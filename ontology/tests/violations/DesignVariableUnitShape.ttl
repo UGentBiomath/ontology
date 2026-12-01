@@ -1,0 +1,24 @@
+@prefix obo:  <http://purl.obolibrary.org/obo/> .
+@prefix qudt: <http://qudt.org/schema/qudt/> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#> .
+
+## Negative fixture for wf:DesignVariableUnitShape.
+##
+## A tank volume ranged in litres over a symbol declared in cubic metres. Only
+## the upper bound is wrong, so the shape has to look at each bound on its own.
+
+wf:dvu_variable a wf:ContinuousDesignVariable ;
+    rdfs:label "Violation fixture range in the wrong unit"@en ;
+    wf:hasTarget wf:dvu_target ;
+    wf:lowerBound wf:dvu_low ;
+    wf:upperBound wf:dvu_high .
+
+wf:dvu_target a wf:ParameterTarget ;
+    wf:targetSubsystem wf:dvu_tank ;
+    wf:targetSymbol wf:CSTR_V .
+
+wf:dvu_tank a wf:System ; rdfs:label "Violation fixture tank"@en .
+
+wf:dvu_low a qudt:QuantityValue ; wf:numericValue 1.0 ; wf:hasUnit wf:M3 .
+wf:dvu_high a qudt:QuantityValue ; wf:numericValue 4000.0 ; wf:hasUnit wf:UNITLESS .

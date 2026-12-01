@@ -1,0 +1,11 @@
+# cq: "Which process units make up the benchmark plant?"
+# expect: rows == 10
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# Five reactors, a settler, two mixers and two splitters. Each is reached as a
+# part of the plant and each enacts a process, and the process edge is inferred
+# from the function the unit bears rather than asserted on the unit itself.
+SELECT DISTINCT ?unit WHERE {
+  wf:bsm1 wf:hasPart ?unit .
+  ?unit a wf:ProcessUnit ;
+        wf:enacts ?process .
+}

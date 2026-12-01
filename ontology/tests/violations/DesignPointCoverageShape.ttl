@@ -1,0 +1,30 @@
+@prefix obo:  <http://purl.obolibrary.org/obo/> .
+@prefix qudt: <http://qudt.org/schema/qudt/> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#> .
+
+## Negative fixture for wf:DesignPointCoverageShape.
+##
+## A run of a two-variable study whose design point gives only one of them a
+## value.
+
+wf:dpc_study a wf:Study ;
+    wf:hasStudyDesign wf:dpc_design ;
+    obo:BFO_0000117 wf:dpc_run .
+
+wf:dpc_design a wf:StudyDesign ;
+    wf:hasDesignVariable wf:dpc_a, wf:dpc_b .
+
+wf:dpc_a a wf:CategoricalDesignVariable ; wf:hasOption wf:SwitchedOn, wf:SwitchedOff .
+wf:dpc_b a wf:CategoricalDesignVariable ; wf:hasOption wf:SwitchedOn, wf:SwitchedOff .
+
+wf:dpc_run a wf:SimulationRun ;
+    wf:hasDesignPoint wf:dpc_point .
+
+wf:dpc_point a wf:DesignPoint ;
+    rdfs:label "Violation fixture partial design point"@en ;
+    wf:hasAssignment wf:dpc_assignA .
+
+wf:dpc_assignA a wf:DesignAssignment ;
+    wf:assignsVariable wf:dpc_a ;
+    wf:assignedOption wf:SwitchedOn .

@@ -1,0 +1,16 @@
+# cq: "Is any parameter a cross-component term reads without a family declaring it and a default for it?"
+# expect: ask false
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# A fraction is declared once, on a family, so every interface converting the
+# same way reads the same number and a scenario overrides it in one place. A
+# default is what holds when no scenario does.
+ASK {
+  ?m wf:mapsFromComponent ?c ;
+     wf:definedBy/(wf:definedBy|wf:operand|wf:leftOperand|wf:rightOperand)* ?p .
+  ?p a wf:ParameterSymbol .
+  FILTER NOT EXISTS {
+    ?family a wf:ModelFamily ; wf:declaresSymbol ?p .
+    ?set a wf:FamilyDefaultSet ; wf:parameterSetFor ?family ;
+         wf:hasParameterValue/wf:forSymbol ?p .
+  }
+}

@@ -1,0 +1,10 @@
+# cq: "Which model do the legs of the noisy protocol configure?"
+# expect: rows == 5
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# All five, and it is the flowsheet with the probes and the blower in it. The
+# same plant assembled without them is the ideal closed loop, which is a
+# different model and so a different chain of runs.
+SELECT ?configuration WHERE {
+  ?configuration a wf:RunConfiguration ;
+                 wf:configuredModel wf:bsm1_closedLoopOnInstruments_model .
+}

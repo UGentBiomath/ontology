@@ -1,0 +1,19 @@
+# cq: "Is the phosphorus total of a mixer outlet computable from a component some biokinetic family carries?"
+# expect: ask false
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# The join families declare a phosphorus total and no component in the graph
+# carries phosphorus, so the total compiles to nothing. It is left out of the
+# model rather than read as zero: a water nobody assays for phosphorus is not
+# a water without phosphorus. Scoped to the components the mixer's own
+# flowsheet tracks: another family in the graph (RWQM1) carrying phosphorus
+# puts none in this plant's water.
+ASK {
+  ?mixer wf:conformsTo wf:FlowMixer .
+  wf:FlowMixer wf:declaresSymbol ?total .
+  ?total wf:aggregatesOver wf:MIX_C_out ;
+         wf:aggregatesConservative wf:TotalPhosphorus .
+  ?flowsheet wf:hasSubmodel+ ?mixer ;
+             wf:tracksComponent ?component .
+  ?component wf:hasCompositionCoefficient ?coefficient .
+  ?coefficient wf:forConservative wf:TotalPhosphorus .
+}

@@ -1,0 +1,25 @@
+# cq: "Does any minted quantity kind claim a dimension its broader kind does not have?"
+# expect: ask false
+PREFIX qudt: <http://qudt.org/schema/qudt/>
+PREFIX wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# core/units.ttl's minting rule 3 — compose, don't compute — applied to kinds
+# rather than units. A minted kind has to carry its own dimension vector (cq41
+# rejects it otherwise), and a hand-written vector is a hand-written constant:
+# exactly the thing cq46 exists to stop trusting for multipliers.
+#
+# So this re-derives it. A kind and the kind it is a special case of are
+# magnitudes of the same physical thing, so their dimension vectors must be
+# identical — an invert elevation that claimed a dimensionless vector while
+# declaring quantitykind:Altitude as its parent would be caught here and nowhere
+# else, because both halves are individually well-formed.
+#
+# Reads the ASSERTED broader kind only (wf:broaderKind is transitive, so the
+# closure would compare against every ancestor too — which is also true, but a
+# failure would then point at a kind two hops away rather than at the line that
+# is wrong).
+ASK {
+  ?kind wf:broaderKind ?broader ;
+        qudt:hasDimensionVector ?dim .
+  ?broader qudt:hasDimensionVector ?broaderDim .
+  FILTER (?dim != ?broaderDim)
+}

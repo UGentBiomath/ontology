@@ -1,0 +1,12 @@
+# cq: "Does any stoichiometric cell of ASM1 name a component the family does not declare?"
+# expect: ask false
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# The matrix and the component roster are authored separately, so a mistyped
+# component would sit in a row unnoticed: it would balance nothing, because a
+# symbol with no composition is skipped by the continuity check, and it would
+# reach no solver, because nothing declares it. This is that check.
+ASK {
+  wf:ASM1 wf:declaresProcess ?process .
+  ?process wf:hasStoichiometricCoefficient/wf:forComponent ?component .
+  FILTER NOT EXISTS { wf:ASM1 wf:declaresSymbol ?component }
+}

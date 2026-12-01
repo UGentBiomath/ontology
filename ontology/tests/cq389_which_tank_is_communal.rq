@@ -1,0 +1,9 @@
+# cq: "Which storage vessels serve several premises as a communal tank?"
+# expect: rows == 1
+PREFIX obo: <http://purl.obolibrary.org/obo/>
+PREFIX wf:  <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# Communal is a role the vessel bears, not a kind of vessel.
+SELECT ?tank WHERE {
+  ?tank a wf:StorageVessel ; obo:BFO_0000196 ?role .
+  ?role a wf:CommunalTankRole .
+}

@@ -1,0 +1,17 @@
+# cq: "Where do two fixtures' asks meet before they reach the vessel they share?"
+# expect: rows == 2
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# At the branches of the splitter that divides it. Each fixture writes its own
+# junction's demand and each junction writes its branch of the splitter, so the
+# chain of control edges ends there; what the two of them together ask of the
+# vessel is summed inside the splitter's own arithmetic and travels on as one
+# edge.
+SELECT ?fixture ?branch WHERE {
+  ?fixture wf:declaredAs wf:SRC_Q_demand ;
+           wf:writesVariable+ ?branch .
+  ?branch wf:declaredAs ?symbol .
+  ?splitter wf:hasModelVariable ?branch, ?total .
+  ?total wf:declaredAs wf:RAT_Q_ask ;
+         wf:writesVariable wf:rt_tank_Q_out .
+  FILTER (?symbol IN (wf:RAT_Q_ask_a, wf:RAT_Q_ask_b))
+}

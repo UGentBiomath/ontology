@@ -1,0 +1,13 @@
+# cq: "How many numbers does one performance index carry, and which run produced each?"
+# expect: rows == 2
+PREFIX prov: <http://www.w3.org/ns/prov#>
+PREFIX wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# An index is a definition, not a result: it is evaluated once per occasion, and
+# the occasion is on the value node rather than on the index. Six weather runs
+# of one protocol therefore leave six numbers behind and no ambiguity about
+# which is which.
+SELECT ?value ?number ?run WHERE {
+  ?value wf:forIndex wf:EffluentQualityIndex ;
+         wf:numericValue ?number ;
+         prov:wasGeneratedBy ?run .
+}

@@ -1,0 +1,10 @@
+# cq: "Does any value about to cross dimensions have two candidate inputs at once?"
+# expect: ask false
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# The two rules in shapes/units-shapes.ttl are written so the default branch
+# cannot fire where the measured branch can. A loosened FILTER NOT EXISTS in the
+# default rule shows up here and in no other gate.
+ASK {
+  ?value wf:crossingInput ?first, ?second .
+  FILTER (?first != ?second)
+}

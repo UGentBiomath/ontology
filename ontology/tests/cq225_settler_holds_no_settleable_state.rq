@@ -1,0 +1,13 @@
+# cq: "Does the settler start any component that settles at a value of its own?"
+# expect: ask false
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# The settler transports its solids as one suspension, so nothing that settles
+# has a concentration of its own in a layer to be started at. A value naming one
+# would be a state the model does not carry, and the run would either drop it in
+# silence or integrate a second copy of solids the suspension already holds.
+ASK {
+  ?set wf:parameterSetFor wf:bsm1_settler_model ; wf:hasParameterValue ?value .
+  ?value wf:forSymbol wf:Takacs_C ; wf:forComponent ?component .
+  ?component wf:hasSettleabilityCoefficient/wf:numericValue ?settleability .
+  FILTER (?settleability != 0.0)
+}

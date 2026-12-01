@@ -1,0 +1,14 @@
+# cq: "Which of the Takács family's symbols does the settling velocity read?"
+# expect: rows == 7
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# Four settling parameters, the volume's own solids, and the floor below which
+# solids are too fine to settle — which is a share of what the feed carries, so
+# it is two symbols and not one. The volume's solids are what make this a
+# velocity that varies with depth rather than one number per settler.
+#
+# Reached through the operand closure, so a term buried three levels down inside
+# an exponent counts the same as one at the top.
+SELECT DISTINCT ?symbol WHERE {
+  wf:takacs_settlingVelocity wf:hasPart ?symbol .
+  ?symbol a wf:SymbolDeclaration .
+}

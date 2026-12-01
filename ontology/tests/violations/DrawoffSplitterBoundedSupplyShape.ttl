@@ -1,0 +1,42 @@
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#> .
+
+## Negative fixture for wf:DrawoffSplitterBoundedSupplyShape.
+##
+## A drawoff splitter summing two asks onto a vessel that can run dry. Both
+## branch flows are parameters, so each junction below is handed back the flow
+## it asked for however little the vessel had: the run solves, and every fixture
+## is reported as served.
+
+wf:dbs_drawoff a wf:MathematicalModel ;
+    rdfs:label "Violation fixture drawoff splitter model"@en ;
+    wf:conformsTo wf:DrawoffSplitter ;
+    wf:hasModelPort wf:dbs_mIn, wf:dbs_mA, wf:dbs_mB ;
+    wf:hasModelVariable wf:dbs_Q_in, wf:dbs_Q_a, wf:dbs_Q_b .
+
+wf:dbs_mIn a wf:ModelInletPort ; rdfs:label "Violation fixture drawoff inlet"@en ;
+    wf:portVariable wf:dbs_Q_in .
+wf:dbs_mA a wf:ModelOutletPort ; rdfs:label "Violation fixture drawoff first branch"@en ;
+    wf:portVariable wf:dbs_Q_a .
+wf:dbs_mB a wf:ModelOutletPort ; rdfs:label "Violation fixture drawoff second branch"@en ;
+    wf:portVariable wf:dbs_Q_b .
+
+wf:dbs_Q_in a wf:ModelVariable ;
+    rdfs:label "Q_in of the violation fixture drawoff"@en ;
+    wf:declaredAs wf:DRW_Q_in ;
+    wf:writesVariable wf:dbs_tank_Q_out .
+wf:dbs_Q_a a wf:ModelVariable ;
+    rdfs:label "Q_a of the violation fixture drawoff"@en ;
+    wf:declaredAs wf:DRW_Q_a .
+wf:dbs_Q_b a wf:ModelVariable ;
+    rdfs:label "Q_b of the violation fixture drawoff"@en ;
+    wf:declaredAs wf:DRW_Q_b .
+
+wf:dbs_tank a wf:MathematicalModel ;
+    rdfs:label "Violation fixture vessel model"@en ;
+    wf:conformsTo wf:VariableVolumeTank ;
+    wf:hasModelVariable wf:dbs_tank_Q_out .
+
+wf:dbs_tank_Q_out a wf:ModelVariable ;
+    rdfs:label "Q_out of the violation fixture vessel"@en ;
+    wf:declaredAs wf:TANK_Q_out .

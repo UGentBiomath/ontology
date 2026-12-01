@@ -1,0 +1,10 @@
+# cq: "Is any state held above a bound that is itself integrated?"
+# expect: ask false
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# A bound that moves with the solution is not a bound. The range of
+# wf:lowerBoundedBy says so; this reads it back out of the entailed graph,
+# where a range violation surfaces as a type nobody asserted.
+ASK {
+  ?state wf:lowerBoundedBy ?bound .
+  ?bound a wf:StateSymbol .
+}

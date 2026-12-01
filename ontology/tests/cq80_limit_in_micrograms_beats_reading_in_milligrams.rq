@@ -1,0 +1,10 @@
+# cq: "The limit is written in µg/L and the lab reported mg/L — is the exceedance still caught?"
+# expect: rows == 1
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# 0.002 mg/L of mercury against a limit of 1 µg/L: twice the limit, and below it
+# on the bare numbers. A comparison that skipped the conversion multipliers
+# would return no row here and pass the water.
+SELECT ?limit WHERE {
+  wf:cpImportedSample wf:unmetLimit ?limit .
+  FILTER (?limit = wf:DWD_MercuryLimit)
+}

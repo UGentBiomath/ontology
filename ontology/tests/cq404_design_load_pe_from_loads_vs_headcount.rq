@@ -1,0 +1,14 @@
+# cq: "Is a design organic load stated in population equivalents, with a headcount fallback told apart from the loads method?"
+# expect: ask true
+PREFIX qudt: <http://qudt.org/schema/qudt/>
+PREFIX wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# PE is a unit of load (60 g BOD5 per day), not of people: the index is in PE
+# and the headcount fallback is a separate, named method, so a plant sized from
+# loads and one sized from headcount are never the same number by accident.
+ASK {
+  wf:DesignOrganicLoad a wf:DesignIndex ; wf:hasUnit wf:PE .
+  wf:PE qudt:conversionMultiplier ?m .
+  wf:PEFromLoads a wf:DesignLoadMethod .
+  wf:PEFromHeadcount a wf:DesignLoadMethod .
+  FILTER (?m > 6.9e-7 && ?m < 6.95e-7)
+}

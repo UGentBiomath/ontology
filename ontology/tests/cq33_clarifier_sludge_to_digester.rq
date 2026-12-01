@@ -1,0 +1,12 @@
+# cq: "Does a clarifier's sludge outlet connect to a digester inlet?"
+# expect: ask true
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# Connectivity AND medium in one question: the underflow port, the stream it
+# sources (inferred inverse), the medium it carries, and where it lands.
+ASK {
+  ?clarifier a wf:Clarifier ; wf:hasOutletPort ?out .
+  ?out wf:isSourcePortOf ?stream .
+  ?stream wf:hasMedium wf:Sludge ; wf:hasTargetPort ?in .
+  ?in wf:isInletPortOf ?digester .
+  ?digester a wf:Digester .
+}

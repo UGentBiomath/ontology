@@ -1,0 +1,20 @@
+# cq: "Which run configurations put a model containing a conditional on a solver that does not halt at a crossing?"
+# expect: rows == 1
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# The mismatch nothing else catches. A conditional makes the trajectory follow
+# one branch until the condition flips; an integrator that steps across the flip
+# without stopping at it returns a plausible wrong answer and no error. Both
+# halves are in the graph — the operator in the model's expressions, the
+# capability on the provider — so the pairing is checkable before the run.
+SELECT DISTINCT ?config ?provider WHERE {
+  ?config wf:configuredModel ?model ;
+          wf:solver ?solver .
+  ?provider wf:providesSolver ?solver ;
+            wf:detectsEvents false .
+  ?model wf:hasPart* ?sub .
+  ?sub wf:conformsTo ?family .
+  VALUES ?declares { wf:declaresExpression wf:declaresDerivative }
+  ?family ?declares ?root .
+  ?root (wf:definedBy|wf:operand|wf:condition)* ?node .
+  ?node wf:hasOperator wf:Conditional .
+}

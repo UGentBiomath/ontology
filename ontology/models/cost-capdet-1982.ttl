@@ -1,0 +1,262 @@
+@prefix obo:  <http://purl.obolibrary.org/obo/> .
+@prefix dc:   <http://purl.org/dc/terms/> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix qudt: <http://qudt.org/schema/qudt/> .
+@prefix unit: <http://qudt.org/vocab/unit/> .
+@prefix wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#> .
+
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology/models/cost-capdet-1982.ttl>
+    a owl:Ontology ;
+    owl:imports <https://ugentbiomath.github.io/WaterFRAME/ontology/domain/cost.ttl> ,
+                <https://ugentbiomath.github.io/WaterFRAME/ontology/models/cost-forms.ttl> ;
+    dc:title "waterFRAME: Capital costs, CAPDET (1982) parametric curves"@en ;
+    dc:creator "Jean-David Therrien" ;
+    rdfs:comment """The parametric capital cost curves of CAPDET (Harris, Cullinane and Sun 1982): the preliminary treatment curve of section 2.47 and the twelve "other facility" curves of Table 1.2-2, raw waste pumping among them (the costing map's ticket 16, decision 19).
+
+Every curve is a power law in the plant's flow, C = a Q^b, in US dollars of the first quarter of 1977 (the base year names the year; the quarter is in this comment), for the United States. The curves cover no kind: they are read off the plant's design flow, as plant auxiliaries are. The basis is installed: a curve gives a bare construction cost, before contractor profit, the nonconstruction percentages, land and interest during construction.
+
+Two things the 1982 report does not print are taken from the 1979 User's Guide (EPA 430/9-79-01, para. 1-4a), and are inferred, not read: the flow unit of Table 1.2-2, taken as million US gallons per day, the unit CAPDET states every plant flow in; and the validity range of every curve here, 0.3 to 500 mgd, the range the Guide says its cost and design data were assembled for. Which index escalates these curves past 1977 is open (extraction sheet reading 16) and stays a study-time choice.
+
+No plausible bracket is given: the source states no error. Only rows ticked on the extraction sheet (working-docs/wayfinder/costing/extractions/capdet-1982.md) are written; the composite unit algorithms are not (tickets 19-21)."""@en .
+
+dc:title a owl:AnnotationProperty .
+dc:creator a owl:AnnotationProperty .
+dc:source a owl:AnnotationProperty .
+dc:license a owl:AnnotationProperty .
+
+wf:capdet82_year a wf:BaseYear ;
+    rdfs:label "1977 prices (first quarter)"@en ;
+    wf:inYear 1977 .
+
+wf:capdet82_plant_flow a wf:CostDriver ;
+    rdfs:label "plant design flow, mgd"@en ;
+    wf:driverIndex wf:DesignFlow ;
+    wf:hasUnit wf:MegaGAL_US-PER-DAY .
+
+wf:capdet82_range a wf:DriverValidity ;
+    rdfs:label "0.3 to 500 mgd (User's Guide 1979, para. 1-4a; inferred)"@en ;
+    rdfs:comment "Not printed beside any curve. The User's Guide's stated scope for CAPDET cost and design data, applied to every curve here."@en ;
+    wf:validLow 0.3 ; wf:validHigh 500.0 .
+
+wf:capdet82_preliminary_treatment a wf:CostDefaultSet ;
+    rdfs:label "Preliminary treatment: screening, grit removal, comminution (CAPDET 1982, 2.47, TBCC)"@en ;
+    rdfs:comment "Validity range not printed; 0.3-500 mgd inferred from the User's Guide."@en ;
+    dc:source "Harris, R.H., Cullinane, M.J. Jr., Sun, P.T. (eds) (1982). Process Design and Cost Estimating Algorithms for the Computer Assisted Procedure for Design and Evaluation of Wastewater Treatment Systems (CAPDET). US Army Engineer Waterways Experiment Station / US EPA. DTIC ADA115314. Section 2.47, p. 2.47-19/20." ;
+    dc:license "Public domain (US government work, DTIC ADA115314)." ;
+    wf:parameterSetFor wf:PowerLawCost ;
+    wf:hasCostComponent wf:CapexComponent ;
+    wf:hasCostBasis wf:InstalledBasis ;
+    wf:hasCostDriver wf:capdet82_plant_flow ;
+    wf:holdsUnder <https://www.iso.org/obp/ui/#iso:code:3166:US> , wf:capdet82_year , wf:capdet82_range ;
+    wf:hasParameterValue wf:capdet82_preliminary_treatment_a , wf:capdet82_preliminary_treatment_b .
+
+wf:capdet82_preliminary_treatment_a a qudt:QuantityValue ;
+    wf:forSymbol wf:PLC_a ; wf:numericValue 40000.0 ; wf:hasUnit unit:CCY_USD .
+wf:capdet82_preliminary_treatment_b a qudt:QuantityValue ;
+    wf:forSymbol wf:PLC_b ; wf:numericValue 0.6233 ; wf:hasUnit wf:UNITLESS .
+
+wf:capdet82_mobilization a wf:CostDefaultSet ;
+    rdfs:label "Mobilization (CAPDET 1982, Table 1.2-2 T1)"@en ;
+    rdfs:comment "Flow unit not printed beside Table 1.2-2; mgd inferred from the User's Guide. Validity range not printed; 0.3-500 mgd inferred from the User's Guide."@en ;
+    dc:source "Harris, R.H., Cullinane, M.J. Jr., Sun, P.T. (eds) (1982). Process Design and Cost Estimating Algorithms for the Computer Assisted Procedure for Design and Evaluation of Wastewater Treatment Systems (CAPDET). US Army Engineer Waterways Experiment Station / US EPA. DTIC ADA115314. Table 1.2-2, p. 1.2-18." ;
+    dc:license "Public domain (US government work, DTIC ADA115314)." ;
+    wf:parameterSetFor wf:PowerLawCost ;
+    wf:hasCostComponent wf:CapexComponent ;
+    wf:hasCostBasis wf:InstalledBasis ;
+    wf:hasCostDriver wf:capdet82_plant_flow ;
+    wf:holdsUnder <https://www.iso.org/obp/ui/#iso:code:3166:US> , wf:capdet82_year , wf:capdet82_range ;
+    wf:hasParameterValue wf:capdet82_mobilization_a , wf:capdet82_mobilization_b .
+
+wf:capdet82_mobilization_a a qudt:QuantityValue ;
+    wf:forSymbol wf:PLC_a ; wf:numericValue 52967.0 ; wf:hasUnit unit:CCY_USD .
+wf:capdet82_mobilization_b a qudt:QuantityValue ;
+    wf:forSymbol wf:PLC_b ; wf:numericValue 0.69 ; wf:hasUnit wf:UNITLESS .
+
+wf:capdet82_special_foundations a wf:CostDefaultSet ;
+    rdfs:label "Special foundations (CAPDET 1982, Table 1.2-2 T2)"@en ;
+    rdfs:comment "Flow unit not printed beside Table 1.2-2; mgd inferred from the User's Guide. Validity range not printed; 0.3-500 mgd inferred from the User's Guide."@en ;
+    dc:source "Harris, R.H., Cullinane, M.J. Jr., Sun, P.T. (eds) (1982). Process Design and Cost Estimating Algorithms for the Computer Assisted Procedure for Design and Evaluation of Wastewater Treatment Systems (CAPDET). US Army Engineer Waterways Experiment Station / US EPA. DTIC ADA115314. Table 1.2-2, p. 1.2-18." ;
+    dc:license "Public domain (US government work, DTIC ADA115314)." ;
+    wf:parameterSetFor wf:PowerLawCost ;
+    wf:hasCostComponent wf:CapexComponent ;
+    wf:hasCostBasis wf:InstalledBasis ;
+    wf:hasCostDriver wf:capdet82_plant_flow ;
+    wf:holdsUnder <https://www.iso.org/obp/ui/#iso:code:3166:US> , wf:capdet82_year , wf:capdet82_range ;
+    wf:hasParameterValue wf:capdet82_special_foundations_a , wf:capdet82_special_foundations_b .
+
+wf:capdet82_special_foundations_a a qudt:QuantityValue ;
+    wf:forSymbol wf:PLC_a ; wf:numericValue 55129.0 ; wf:hasUnit unit:CCY_USD .
+wf:capdet82_special_foundations_b a qudt:QuantityValue ;
+    wf:forSymbol wf:PLC_b ; wf:numericValue 0.57 ; wf:hasUnit wf:UNITLESS .
+
+wf:capdet82_effluent_pumping a wf:CostDefaultSet ;
+    rdfs:label "Effluent pumping (CAPDET 1982, Table 1.2-2 T3)"@en ;
+    rdfs:comment "Flow unit not printed beside Table 1.2-2; mgd inferred from the User's Guide. Validity range not printed; 0.3-500 mgd inferred from the User's Guide."@en ;
+    dc:source "Harris, R.H., Cullinane, M.J. Jr., Sun, P.T. (eds) (1982). Process Design and Cost Estimating Algorithms for the Computer Assisted Procedure for Design and Evaluation of Wastewater Treatment Systems (CAPDET). US Army Engineer Waterways Experiment Station / US EPA. DTIC ADA115314. Table 1.2-2, p. 1.2-18." ;
+    dc:license "Public domain (US government work, DTIC ADA115314)." ;
+    wf:parameterSetFor wf:PowerLawCost ;
+    wf:hasCostComponent wf:CapexComponent ;
+    wf:hasCostBasis wf:InstalledBasis ;
+    wf:hasCostDriver wf:capdet82_plant_flow ;
+    wf:holdsUnder <https://www.iso.org/obp/ui/#iso:code:3166:US> , wf:capdet82_year , wf:capdet82_range ;
+    wf:hasParameterValue wf:capdet82_effluent_pumping_a , wf:capdet82_effluent_pumping_b .
+
+wf:capdet82_effluent_pumping_a a qudt:QuantityValue ;
+    wf:forSymbol wf:PLC_a ; wf:numericValue 55776.0 ; wf:hasUnit unit:CCY_USD .
+wf:capdet82_effluent_pumping_b a qudt:QuantityValue ;
+    wf:forSymbol wf:PLC_b ; wf:numericValue 0.61 ; wf:hasUnit wf:UNITLESS .
+
+wf:capdet82_outfall_diffuser a wf:CostDefaultSet ;
+    rdfs:label "Outfall diffuser (CAPDET 1982, Table 1.2-2 T4)"@en ;
+    rdfs:comment "Flow unit not printed beside Table 1.2-2; mgd inferred from the User's Guide. Validity range not printed; 0.3-500 mgd inferred from the User's Guide."@en ;
+    dc:source "Harris, R.H., Cullinane, M.J. Jr., Sun, P.T. (eds) (1982). Process Design and Cost Estimating Algorithms for the Computer Assisted Procedure for Design and Evaluation of Wastewater Treatment Systems (CAPDET). US Army Engineer Waterways Experiment Station / US EPA. DTIC ADA115314. Table 1.2-2, p. 1.2-18." ;
+    dc:license "Public domain (US government work, DTIC ADA115314)." ;
+    wf:parameterSetFor wf:PowerLawCost ;
+    wf:hasCostComponent wf:CapexComponent ;
+    wf:hasCostBasis wf:InstalledBasis ;
+    wf:hasCostDriver wf:capdet82_plant_flow ;
+    wf:holdsUnder <https://www.iso.org/obp/ui/#iso:code:3166:US> , wf:capdet82_year , wf:capdet82_range ;
+    wf:hasParameterValue wf:capdet82_outfall_diffuser_a , wf:capdet82_outfall_diffuser_b .
+
+wf:capdet82_outfall_diffuser_a a qudt:QuantityValue ;
+    wf:forSymbol wf:PLC_a ; wf:numericValue 29988.0 ; wf:hasUnit unit:CCY_USD .
+wf:capdet82_outfall_diffuser_b a qudt:QuantityValue ;
+    wf:forSymbol wf:PLC_b ; wf:numericValue 0.56 ; wf:hasUnit wf:UNITLESS .
+
+wf:capdet82_site_preparation a wf:CostDefaultSet ;
+    rdfs:label "Clearing, grubbing, site preparation (CAPDET 1982, Table 1.2-2 T5)"@en ;
+    rdfs:comment "Flow unit not printed beside Table 1.2-2; mgd inferred from the User's Guide. Validity range not printed; 0.3-500 mgd inferred from the User's Guide."@en ;
+    dc:source "Harris, R.H., Cullinane, M.J. Jr., Sun, P.T. (eds) (1982). Process Design and Cost Estimating Algorithms for the Computer Assisted Procedure for Design and Evaluation of Wastewater Treatment Systems (CAPDET). US Army Engineer Waterways Experiment Station / US EPA. DTIC ADA115314. Table 1.2-2, p. 1.2-18." ;
+    dc:license "Public domain (US government work, DTIC ADA115314)." ;
+    wf:parameterSetFor wf:PowerLawCost ;
+    wf:hasCostComponent wf:CapexComponent ;
+    wf:hasCostBasis wf:InstalledBasis ;
+    wf:hasCostDriver wf:capdet82_plant_flow ;
+    wf:holdsUnder <https://www.iso.org/obp/ui/#iso:code:3166:US> , wf:capdet82_year , wf:capdet82_range ;
+    wf:hasParameterValue wf:capdet82_site_preparation_a , wf:capdet82_site_preparation_b .
+
+wf:capdet82_site_preparation_a a qudt:QuantityValue ;
+    wf:forSymbol wf:PLC_a ; wf:numericValue 92734.0 ; wf:hasUnit unit:CCY_USD .
+wf:capdet82_site_preparation_b a qudt:QuantityValue ;
+    wf:forSymbol wf:PLC_b ; wf:numericValue 0.57 ; wf:hasUnit wf:UNITLESS .
+
+wf:capdet82_site_electrical a wf:CostDefaultSet ;
+    rdfs:label "Site electrical (CAPDET 1982, Table 1.2-2 T6)"@en ;
+    rdfs:comment "Flow unit not printed beside Table 1.2-2; mgd inferred from the User's Guide. Validity range not printed; 0.3-500 mgd inferred from the User's Guide."@en ;
+    dc:source "Harris, R.H., Cullinane, M.J. Jr., Sun, P.T. (eds) (1982). Process Design and Cost Estimating Algorithms for the Computer Assisted Procedure for Design and Evaluation of Wastewater Treatment Systems (CAPDET). US Army Engineer Waterways Experiment Station / US EPA. DTIC ADA115314. Table 1.2-2, p. 1.2-18." ;
+    dc:license "Public domain (US government work, DTIC ADA115314)." ;
+    wf:parameterSetFor wf:PowerLawCost ;
+    wf:hasCostComponent wf:CapexComponent ;
+    wf:hasCostBasis wf:InstalledBasis ;
+    wf:hasCostDriver wf:capdet82_plant_flow ;
+    wf:holdsUnder <https://www.iso.org/obp/ui/#iso:code:3166:US> , wf:capdet82_year , wf:capdet82_range ;
+    wf:hasParameterValue wf:capdet82_site_electrical_a , wf:capdet82_site_electrical_b .
+
+wf:capdet82_site_electrical_a a qudt:QuantityValue ;
+    wf:forSymbol wf:PLC_a ; wf:numericValue 139519.0 ; wf:hasUnit unit:CCY_USD .
+wf:capdet82_site_electrical_b a qudt:QuantityValue ;
+    wf:forSymbol wf:PLC_b ; wf:numericValue 0.73 ; wf:hasUnit wf:UNITLESS .
+
+wf:capdet82_yard_piping a wf:CostDefaultSet ;
+    rdfs:label "Yard piping (CAPDET 1982, Table 1.2-2 T7)"@en ;
+    rdfs:comment "Flow unit not printed beside Table 1.2-2; mgd inferred from the User's Guide. Validity range not printed; 0.3-500 mgd inferred from the User's Guide."@en ;
+    dc:source "Harris, R.H., Cullinane, M.J. Jr., Sun, P.T. (eds) (1982). Process Design and Cost Estimating Algorithms for the Computer Assisted Procedure for Design and Evaluation of Wastewater Treatment Systems (CAPDET). US Army Engineer Waterways Experiment Station / US EPA. DTIC ADA115314. Table 1.2-2, p. 1.2-18." ;
+    dc:license "Public domain (US government work, DTIC ADA115314)." ;
+    wf:parameterSetFor wf:PowerLawCost ;
+    wf:hasCostComponent wf:CapexComponent ;
+    wf:hasCostBasis wf:InstalledBasis ;
+    wf:hasCostDriver wf:capdet82_plant_flow ;
+    wf:holdsUnder <https://www.iso.org/obp/ui/#iso:code:3166:US> , wf:capdet82_year , wf:capdet82_range ;
+    wf:hasParameterValue wf:capdet82_yard_piping_a , wf:capdet82_yard_piping_b .
+
+wf:capdet82_yard_piping_a a qudt:QuantityValue ;
+    wf:forSymbol wf:PLC_a ; wf:numericValue 96076.0 ; wf:hasUnit unit:CCY_USD .
+wf:capdet82_yard_piping_b a qudt:QuantityValue ;
+    wf:forSymbol wf:PLC_b ; wf:numericValue 0.71 ; wf:hasUnit wf:UNITLESS .
+
+wf:capdet82_buildings a wf:CostDefaultSet ;
+    rdfs:label "Laboratory / maintenance / administration building (CAPDET 1982, Table 1.2-2 T8)"@en ;
+    rdfs:comment "Flow unit not printed beside Table 1.2-2; mgd inferred from the User's Guide. Validity range not printed; 0.3-500 mgd inferred from the User's Guide."@en ;
+    dc:source "Harris, R.H., Cullinane, M.J. Jr., Sun, P.T. (eds) (1982). Process Design and Cost Estimating Algorithms for the Computer Assisted Procedure for Design and Evaluation of Wastewater Treatment Systems (CAPDET). US Army Engineer Waterways Experiment Station / US EPA. DTIC ADA115314. Table 1.2-2, p. 1.2-18." ;
+    dc:license "Public domain (US government work, DTIC ADA115314)." ;
+    wf:parameterSetFor wf:PowerLawCost ;
+    wf:hasCostComponent wf:CapexComponent ;
+    wf:hasCostBasis wf:InstalledBasis ;
+    wf:hasCostDriver wf:capdet82_plant_flow ;
+    wf:holdsUnder <https://www.iso.org/obp/ui/#iso:code:3166:US> , wf:capdet82_year , wf:capdet82_range ;
+    wf:hasParameterValue wf:capdet82_buildings_a , wf:capdet82_buildings_b .
+
+wf:capdet82_buildings_a a qudt:QuantityValue ;
+    wf:forSymbol wf:PLC_a ; wf:numericValue 161240.0 ; wf:hasUnit unit:CCY_USD .
+wf:capdet82_buildings_b a qudt:QuantityValue ;
+    wf:forSymbol wf:PLC_b ; wf:numericValue 0.58 ; wf:hasUnit wf:UNITLESS .
+
+wf:capdet82_raw_waste_pumping a wf:CostDefaultSet ;
+    rdfs:label "Raw waste pumping (CAPDET 1982, Table 1.2-2 T9)"@en ;
+    rdfs:comment "Flow unit not printed beside Table 1.2-2; mgd inferred from the User's Guide. Validity range not printed; 0.3-500 mgd inferred from the User's Guide."@en ;
+    dc:source "Harris, R.H., Cullinane, M.J. Jr., Sun, P.T. (eds) (1982). Process Design and Cost Estimating Algorithms for the Computer Assisted Procedure for Design and Evaluation of Wastewater Treatment Systems (CAPDET). US Army Engineer Waterways Experiment Station / US EPA. DTIC ADA115314. Table 1.2-2, p. 1.2-18." ;
+    dc:license "Public domain (US government work, DTIC ADA115314)." ;
+    wf:parameterSetFor wf:PowerLawCost ;
+    wf:hasCostComponent wf:CapexComponent ;
+    wf:hasCostBasis wf:InstalledBasis ;
+    wf:hasCostDriver wf:capdet82_plant_flow ;
+    wf:holdsUnder <https://www.iso.org/obp/ui/#iso:code:3166:US> , wf:capdet82_year , wf:capdet82_range ;
+    wf:hasParameterValue wf:capdet82_raw_waste_pumping_a , wf:capdet82_raw_waste_pumping_b .
+
+wf:capdet82_raw_waste_pumping_a a qudt:QuantityValue ;
+    wf:forSymbol wf:PLC_a ; wf:numericValue 109443.0 ; wf:hasUnit unit:CCY_USD .
+wf:capdet82_raw_waste_pumping_b a qudt:QuantityValue ;
+    wf:forSymbol wf:PLC_b ; wf:numericValue 0.63 ; wf:hasUnit wf:UNITLESS .
+
+wf:capdet82_instrumentation a wf:CostDefaultSet ;
+    rdfs:label "Instrumentation and control (CAPDET 1982, Table 1.2-2 T10)"@en ;
+    rdfs:comment "Flow unit not printed beside Table 1.2-2; mgd inferred from the User's Guide. Validity range not printed; 0.3-500 mgd inferred from the User's Guide."@en ;
+    dc:source "Harris, R.H., Cullinane, M.J. Jr., Sun, P.T. (eds) (1982). Process Design and Cost Estimating Algorithms for the Computer Assisted Procedure for Design and Evaluation of Wastewater Treatment Systems (CAPDET). US Army Engineer Waterways Experiment Station / US EPA. DTIC ADA115314. Table 1.2-2, p. 1.2-18." ;
+    dc:license "Public domain (US government work, DTIC ADA115314)." ;
+    wf:parameterSetFor wf:PowerLawCost ;
+    wf:hasCostComponent wf:CapexComponent ;
+    wf:hasCostBasis wf:InstalledBasis ;
+    wf:hasCostDriver wf:capdet82_plant_flow ;
+    wf:holdsUnder <https://www.iso.org/obp/ui/#iso:code:3166:US> , wf:capdet82_year , wf:capdet82_range ;
+    wf:hasParameterValue wf:capdet82_instrumentation_a , wf:capdet82_instrumentation_b .
+
+wf:capdet82_instrumentation_a a qudt:QuantityValue ;
+    wf:forSymbol wf:PLC_a ; wf:numericValue 64997.0 ; wf:hasUnit unit:CCY_USD .
+wf:capdet82_instrumentation_b a qudt:QuantityValue ;
+    wf:forSymbol wf:PLC_b ; wf:numericValue 0.78 ; wf:hasUnit wf:UNITLESS .
+
+wf:capdet82_non_ocean_outfall a wf:CostDefaultSet ;
+    rdfs:label "Non-ocean outfall (CAPDET 1982, Table 1.2-2 T11)"@en ;
+    rdfs:comment "Flow unit not printed beside Table 1.2-2; mgd inferred from the User's Guide. Validity range not printed; 0.3-500 mgd inferred from the User's Guide."@en ;
+    dc:source "Harris, R.H., Cullinane, M.J. Jr., Sun, P.T. (eds) (1982). Process Design and Cost Estimating Algorithms for the Computer Assisted Procedure for Design and Evaluation of Wastewater Treatment Systems (CAPDET). US Army Engineer Waterways Experiment Station / US EPA. DTIC ADA115314. Table 1.2-2, p. 1.2-18." ;
+    dc:license "Public domain (US government work, DTIC ADA115314)." ;
+    wf:parameterSetFor wf:PowerLawCost ;
+    wf:hasCostComponent wf:CapexComponent ;
+    wf:hasCostBasis wf:InstalledBasis ;
+    wf:hasCostDriver wf:capdet82_plant_flow ;
+    wf:holdsUnder <https://www.iso.org/obp/ui/#iso:code:3166:US> , wf:capdet82_year , wf:capdet82_range ;
+    wf:hasParameterValue wf:capdet82_non_ocean_outfall_a , wf:capdet82_non_ocean_outfall_b .
+
+wf:capdet82_non_ocean_outfall_a a qudt:QuantityValue ;
+    wf:forSymbol wf:PLC_a ; wf:numericValue 50962.0 ; wf:hasUnit unit:CCY_USD .
+wf:capdet82_non_ocean_outfall_b a qudt:QuantityValue ;
+    wf:forSymbol wf:PLC_b ; wf:numericValue 0.77 ; wf:hasUnit wf:UNITLESS .
+
+wf:capdet82_ocean_outfall a wf:CostDefaultSet ;
+    rdfs:label "Ocean outfall (CAPDET 1982, Table 1.2-2 T12)"@en ;
+    rdfs:comment "Flow unit not printed beside Table 1.2-2; mgd inferred from the User's Guide. Validity range not printed; 0.3-500 mgd inferred from the User's Guide."@en ;
+    dc:source "Harris, R.H., Cullinane, M.J. Jr., Sun, P.T. (eds) (1982). Process Design and Cost Estimating Algorithms for the Computer Assisted Procedure for Design and Evaluation of Wastewater Treatment Systems (CAPDET). US Army Engineer Waterways Experiment Station / US EPA. DTIC ADA115314. Table 1.2-2, p. 1.2-18." ;
+    dc:license "Public domain (US government work, DTIC ADA115314)." ;
+    wf:parameterSetFor wf:PowerLawCost ;
+    wf:hasCostComponent wf:CapexComponent ;
+    wf:hasCostBasis wf:InstalledBasis ;
+    wf:hasCostDriver wf:capdet82_plant_flow ;
+    wf:holdsUnder <https://www.iso.org/obp/ui/#iso:code:3166:US> , wf:capdet82_year , wf:capdet82_range ;
+    wf:hasParameterValue wf:capdet82_ocean_outfall_a , wf:capdet82_ocean_outfall_b .
+
+wf:capdet82_ocean_outfall_a a qudt:QuantityValue ;
+    wf:forSymbol wf:PLC_a ; wf:numericValue 251468.0 ; wf:hasUnit unit:CCY_USD .
+wf:capdet82_ocean_outfall_b a qudt:QuantityValue ;
+    wf:forSymbol wf:PLC_b ; wf:numericValue 1.06 ; wf:hasUnit wf:UNITLESS .

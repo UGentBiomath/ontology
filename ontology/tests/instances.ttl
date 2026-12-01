@@ -1,0 +1,44 @@
+@prefix obo:  <http://purl.obolibrary.org/obo/> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#> .
+
+# Test ABox for the `core/system.ttl` module — the instances that make the
+# competency questions in this directory answerable. Shares the flat wf:
+# namespace with the ontology, so as more modules land their instances can be
+# appended here (or added as sibling *.ttl and merged by the runner).
+#
+# Scenario: a wastewater treatment plant, itself part of a catchment system,
+# with two object-level components, one aggregate-level subsystem, enacting a
+# treatment process and supported by a power-supply process.
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology/tests/instances.ttl>
+    a owl:Ontology ;
+    rdfs:comment "Test instances for the System module."@en .
+
+wf:Catchment
+    a wf:System ;
+    wf:hasPart wf:GhentWWTP .            # has part
+
+wf:GhentWWTP
+    a wf:System ;
+    wf:partOf wf:Catchment ;            # part of  (→ Catchment has part, transitive)
+    wf:hasPart wf:AerationTank, wf:GhentClarifier, wf:BiologicalStage ;
+    wf:enacts   wf:TreatmentProcess ;
+    wf:supports wf:PowerSupply .
+
+wf:AerationTank
+    a wf:Component ;
+    wf:partOf wf:GhentWWTP .            # part of  (→ transitively part of Catchment)
+
+wf:GhentClarifier
+    a wf:Component ;
+    wf:partOf wf:GhentWWTP .
+
+# Aggregate-level part: a System that is part of another System = a Subsystem.
+wf:BiologicalStage
+    a wf:Subsystem ;
+    wf:partOf wf:GhentWWTP .
+
+wf:TreatmentProcess a obo:BFO_0000015 .        # process
+wf:PowerSupply      a obo:BFO_0000015 .        # process

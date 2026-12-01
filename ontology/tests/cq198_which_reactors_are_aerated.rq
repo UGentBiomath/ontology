@@ -1,0 +1,12 @@
+# cq: "Which of the benchmark's reactors transfer oxygen, and which reduce nitrate?"
+# expect: rows == 5
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# Anoxia is stated through the process a vessel enacts, not as an absence, so
+# the two halves of the train are told apart by their processes rather than by
+# a flag. Three aerated and two anoxic.
+SELECT ?reactor ?process WHERE {
+  wf:bsm1 wf:hasPart ?reactor .
+  ?reactor a wf:Bioreactor ;
+           wf:enacts ?process .
+  { ?process a wf:GasLiquidTransferProcess } UNION { ?process a wf:DenitrificationProcess }
+}

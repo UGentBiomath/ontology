@@ -1,0 +1,17 @@
+# cq: "Is any state held at a bound that nothing in the algebra ever tests it against?"
+# expect: ask false
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# A bound that no expression is conditioned on is a claim about the model that
+# the model does not act on: the state would be integrated straight past it.
+# Only the family knows which of its terms a bound stops, so the family is
+# where the test has to appear.
+ASK {
+  ?state a wf:StateSymbol ;
+         wf:lowerBoundedBy ?bound .
+  FILTER NOT EXISTS {
+    ?guard a wf:BooleanExpression ;
+           wf:leftOperand ?state ;
+           wf:rightOperand ?bound .
+    ?expression wf:condition ?guard .
+  }
+}

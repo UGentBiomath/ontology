@@ -1,0 +1,2179 @@
+@prefix obo:  <http://purl.obolibrary.org/obo/> .
+@prefix dc:   <http://purl.org/dc/terms/> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix qudt: <http://qudt.org/schema/qudt/> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix unit: <http://qudt.org/vocab/unit/> .
+@prefix wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#> .
+
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology/domain/flowsheet.ttl>
+    a owl:Ontology ;
+    owl:imports <https://ugentbiomath.github.io/WaterFRAME/ontology/domain/treatment.ttl> ;
+    owl:imports <https://ugentbiomath.github.io/WaterFRAME/ontology/core/time.ttl> ;
+    owl:imports <https://ugentbiomath.github.io/WaterFRAME/ontology/core/expression.ttl> ;
+    owl:imports <https://ugentbiomath.github.io/WaterFRAME/ontology/core/units.ttl> ;
+    dc:title "waterFRAME: Flowsheet module"@en ;
+    dc:creator "Jean-David Therrien" ;
+    rdfs:comment """Where streams meet, where they divide, and where a train is fed from outside it.
+
+A join is a process unit. It bears a hydraulic function and enacts a hydraulic transport process, so it takes ports, carries streams and is modelled like any other unit — the mixing rule is its model's balance rather than a special property of a connection. That is what a merge needed: three streams landing on one inlet with nothing saying they sum is a flowsheet with a hole in it, while three streams landing on a mixer is a unit with an equation.
+
+The plant graph has no boundary. A forcing is held by a run configuration, not by the plant, and states which model inlet port it plugs into — so a run cuts the flowsheet wherever it likes and the same plant serves a whole-train run and a three-reactor one without being rewritten. Nothing here marks a unit as the first or the last."""@en .
+
+## Metadata vocabulary used in this file's own header. OWL 2 DL wants every
+## annotation property declared inside the closure that uses it, and a module
+## is its own closure when read standalone — so each declares its own.
+dc:title a owl:AnnotationProperty .
+dc:creator a owl:AnnotationProperty .
+skos:closeMatch a owl:AnnotationProperty .
+
+obo:IAO_0000115 a owl:AnnotationProperty ; rdfs:label "definition"@en ;
+    rdfs:isDefinedBy <http://purl.obolibrary.org/obo/iao.owl> .
+
+## ─────────────────────────────────────────────────────────────────────────
+## 1. The function a join bears
+##
+## wf:TreatmentFunction was the only function in the ontology, and a mixer
+## treats nothing: it targets no constituent and improves no stream. The
+## objective axis needs a second branch for the units that move water about
+## rather than clean it.
+## ─────────────────────────────────────────────────────────────────────────
+
+wf:HydraulicFunction
+    a owl:Class ;
+    rdfs:subClassOf wf:Function ;
+    rdfs:label "Hydraulic function"@en ;
+    obo:IAO_0000115 "A hydraulic function is a function borne by a process unit, whose realization is the routing of water between the units of a train without change to its composition."@en .
+
+## ─────────────────────────────────────────────────────────────────────────
+## 2. Joins
+##
+## Both are devices on the world side and say nothing about arity: a junction
+## chamber with three pipes into it is one mixer. How many streams one model
+## may take is a property of the model family, and the shapes enforce it there.
+## ─────────────────────────────────────────────────────────────────────────
+
+wf:Mixer a owl:Class ; rdfs:subClassOf wf:ProcessUnit ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty wf:hasFunction ;
+        owl:someValuesFrom wf:HydraulicFunction ] ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty wf:enacts ;
+        owl:someValuesFrom wf:HydraulicTransportProcess ] ;
+    rdfs:label "Mixer"@en ;
+    obo:IAO_0000115 "A mixer is a process unit at which two or more streams combine into one, whose composition is theirs averaged in proportion to their flows."@en .
+
+wf:Splitter a owl:Class ; rdfs:subClassOf wf:ProcessUnit ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty wf:hasFunction ;
+        owl:someValuesFrom wf:HydraulicFunction ] ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty wf:enacts ;
+        owl:someValuesFrom wf:HydraulicTransportProcess ] ;
+    rdfs:label "Splitter"@en ;
+    obo:IAO_0000115 "A splitter is a process unit at which one stream divides into two or more, each carrying the composition of the stream it came from."@en ;
+    rdfs:comment "Composition is unchanged on every branch, which is what distinguishes a splitter from a separation unit: a clarifier also has one inlet and two outlets, but it concentrates."@en .
+
+wf:StorageVessel a owl:Class ; rdfs:subClassOf wf:ProcessUnit ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty wf:hasFunction ;
+        owl:someValuesFrom wf:HydraulicFunction ] ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty wf:enacts ;
+        owl:someValuesFrom wf:HydraulicTransportProcess ] ;
+    rdfs:label "Storage vessel"@en ;
+    obo:IAO_0000115 "A storage vessel is a process unit that holds an inventory of water between the units it lies among, so that what leaves it over an interval need not equal what entered."@en ;
+    rdfs:comment "The inventory is what distinguishes it from the joins: a mixer and a splitter fix their outlet flows from their inlet flows at every instant, and a vessel accumulates the difference."@en .
+
+[] a owl:AllDisjointClasses ; owl:members ( wf:Mixer wf:Splitter wf:StorageVessel ) .
+
+wf:BufferTank a owl:Class ; rdfs:subClassOf wf:StorageVessel ;
+    rdfs:label "Buffer tank"@en ;
+    obo:IAO_0000115 "A buffer tank is a storage vessel that holds a stream between two units so that the unit downstream of it is fed at a steadier flow or load than the unit upstream delivers."@en ;
+    rdfs:comment "Water or sludge alike: what it buffers is the stream's, not the tank's. A tank that only stores, with nothing downstream to even out, is a storage vessel and no more."@en .
+
+## ─────────────────────────────────────────────────────────────────────────
+## 2b. The pump
+##
+## A pump is a component, not a unit: it takes no port and carries no stream of
+## its own, and says which stream it drives, the way a level switch says which
+## vessel it reads. What it draws is not stated here: an energy model of the
+## pump (models/power-draw.ttl) computes its power draw from the flow it reads,
+## with the head and efficiency in that model's parameter set, so a pump curve
+## can later replace the constants without the pump changing. Not an actuator:
+## an actuator is what sets a quantity it is given (domain/control.ttl), and a
+## pump may simply deliver whatever demand draws. A pump a controller sets is
+## typed both.
+## ─────────────────────────────────────────────────────────────────────────
+
+wf:Pump a owl:Class ; rdfs:subClassOf wf:Component ;
+    rdfs:label "Pump"@en ;
+    obo:IAO_0000115 "A pump is a component that drives the flow of a stream by adding head to it."@en ;
+    skos:closeMatch <https://openenergyplatform.org/ontology/oeo/OEO_00010090> ,   # pump
+                    <https://brickschema.org/schema/Brick#Pump> ,
+                    <https://saref.etsi.org/saref4bldg/Pump> .
+
+wf:drives
+    a owl:ObjectProperty ;
+    rdfs:domain wf:Pump ;
+    rdfs:range wf:Stream ;
+    rdfs:label "drives"@en ;
+    obo:IAO_0000115 "Drives relates a pump to a stream whose flow it moves."@en .
+
+## ─────────────────────────────────────────────────────────────────────────
+## 3. The supply edge
+##
+## Where a forcing plugs in. core/time.ttl says what a forcing is and
+## core/simulation.ttl hangs it off the run configuration; this is the third
+## side, and it names a model port rather than a physical one because what a
+## forcing has to supply is symbols.
+##
+## Not functional. One measured profile can drive two ports of a train fed from
+## a common header, and forcing two ports from one file should not require two
+## individuals differing in nothing.
+## ─────────────────────────────────────────────────────────────────────────
+
+wf:forcesModelPort
+    a owl:ObjectProperty ;
+    rdfs:domain wf:Forcing ;
+    rdfs:range wf:ModelInletPort ;
+    rdfs:label "forces model port"@en ;
+    obo:IAO_0000115 "Forces model port relates a forcing to the model inlet port whose variables it supplies, standing where an upstream model's outlet port would."@en ;
+    rdfs:comment "The cut, and the only statement of one. A forcing belongs to a run configuration, so which ports are a run's boundary is a fact about that run and never about the plant — the same plant is simulated whole or in part with nothing in it changed."@en .
+
+wf:forcesModelVariable
+    a owl:ObjectProperty ;
+    rdfs:domain wf:Forcing ;
+    rdfs:range wf:ModelVariable ;
+    rdfs:label "forces model variable"@en ;
+    obo:IAO_0000115 "Forces model variable relates a forcing to the model variable it supplies directly, where the supply enters a model at one variable rather than across a port."@en ;
+    rdfs:comment "For a signal no upstream unit produces: the noise on an instrument's reading, an ambient temperature. Such a variable is a model input the run does not solve for, and without a forcing it has no value."@en .
+
+
+## ---------------------------------------------------------------------------
+## The join families
+##
+## Five families, each binary: flow-weighted mixing is associative, so a
+## three-way merge is two mixers in series and the result is exact rather than
+## approximate, a preference among three supplies is two priority mixers nested
+## the same way, and pro-rata rationing over a chain of binary splitters gives
+## the n-way shares exactly. Fixed arity is what keeps the balance one tree over
+## a fixed symbol roster.
+##
+## Their symbols are generic in the transported component the way a reactor's
+## are: a mixing rule is the same arithmetic whatever is being mixed, and which
+## component a variable stands for is fixed when the join model is bound to a
+## biokinetic one.
+##
+## They live here rather than under ontology/models/ because there is no paper
+## to cite and no equation beyond arithmetic — a join family is this module's
+## vocabulary written out, not a published model somebody built.
+## ---------------------------------------------------------------------------
+
+wf:FlowMixer a wf:ModelFamily ;
+    rdfs:label "Flow mixer"@en ;
+    obo:IAO_0000115 "Flow mixer is the model family that combines two streams into one, summing their flows and averaging their compositions in proportion to those flows."@en .
+
+## The two splitters differ in what is supplied and what is computed, which is a
+## property of the symbol and therefore of the family. A pumped drawoff sets
+## every branch and leaves the inlet to follow; a split off a gravity main takes
+## the inlet from upstream and leaves one branch as the remainder.
+
+wf:FlowSplitter a wf:ModelFamily ;
+    rdfs:label "Flow splitter"@en ;
+    obo:IAO_0000115 "Flow splitter is the model family that divides one stream into two of unchanged composition, where the inlet flow and one branch flow are supplied and the other branch is their difference."@en .
+
+wf:DrawoffSplitter a wf:ModelFamily ;
+    rdfs:label "Drawoff splitter"@en ;
+    obo:IAO_0000115 "Drawoff splitter is the model family that divides one stream into two of unchanged composition, where both branch flows are supplied and the inlet flow is their sum."@en ;
+    rdfs:comment "BSM1's settler underflow is the case: the return and wastage pumps each set a flow, and what the settler must pass down is whatever those two take."@en .
+
+wf:FlowMixer wf:declaresSymbol
+    wf:MIX_Q_a, wf:MIX_Q_b, wf:MIX_C_a, wf:MIX_C_b, wf:MIX_Q_out, wf:MIX_C_out .
+
+wf:MIX_Q_a a wf:ParameterSymbol ;
+    rdfs:label "Q_a"@en ;
+    obo:IAO_0000115 "Q_a is the parameter symbol of the flow mixer family standing for the volumetric flow of the first stream entering a mixer."@en ;
+    wf:hasUnit unit:M3-PER-DAY .
+
+wf:MIX_Q_b a wf:ParameterSymbol ;
+    rdfs:label "Q_b"@en ;
+    obo:IAO_0000115 "Q_b is the parameter symbol of the flow mixer family standing for the volumetric flow of the second stream entering a mixer."@en ;
+    wf:hasUnit unit:M3-PER-DAY .
+
+wf:MIX_C_a a wf:ParameterSymbol ;
+    rdfs:label "C_a"@en ;
+    obo:IAO_0000115 "C_a is the parameter symbol of the flow mixer family standing for the concentration of the transported component in the first stream entering a mixer."@en ;
+    wf:hasUnit unit:GM-PER-M3 .
+
+wf:MIX_C_b a wf:ParameterSymbol ;
+    rdfs:label "C_b"@en ;
+    obo:IAO_0000115 "C_b is the parameter symbol of the flow mixer family standing for the concentration of the transported component in the second stream entering a mixer."@en ;
+    wf:hasUnit unit:GM-PER-M3 .
+
+wf:MIX_Q_out a wf:DerivedSymbol ;
+    rdfs:label "Q_out"@en ;
+    obo:IAO_0000115 "Q_out is the derived symbol of the flow mixer family standing for the volumetric flow of the combined stream leaving a mixer."@en ;
+    wf:hasUnit unit:M3-PER-DAY ;
+    wf:definedBy wf:mix_flowSum .
+
+wf:MIX_C_out a wf:DerivedSymbol ;
+    rdfs:label "C_out"@en ;
+    obo:IAO_0000115 "C_out is the derived symbol of the flow mixer family standing for the concentration of the transported component in the combined stream leaving a mixer."@en ;
+    wf:hasUnit unit:GM-PER-M3 ;
+    wf:definedBy wf:mix_guardedMean .
+
+## Q_out = Q_a + Q_b
+wf:mix_flowSum a wf:Expression, wf:MassBalanceLaw ;
+    rdfs:label "Q_a + Q_b"@en ;
+    wf:hasOperator wf:Addition ;
+    wf:operand wf:MIX_Q_a, wf:MIX_Q_b .
+
+## C_out = (Q_a C_a + Q_b C_b) / (Q_a + Q_b)
+##
+## The root wall of the flowsheet, and the whole reason a merge needed a unit: a
+## constant coefficient is only the degenerate case of this, holding when the
+## two flows never change relative to each other. In BSM1 one of them arrives
+## from a file and another is written by a controller.
+wf:mix_flowWeightedMean a wf:Expression, wf:MassBalanceLaw ;
+    rdfs:label "(Q_a C_a + Q_b C_b) / (Q_a + Q_b)"@en ;
+    wf:hasOperator wf:Division ;
+    wf:leftOperand wf:mix_loadSum ;
+    wf:rightOperand wf:mix_flowSumDenominator .
+
+wf:mix_loadSum a wf:Expression ;
+    rdfs:label "Q_a C_a + Q_b C_b"@en ;
+    wf:hasOperator wf:Addition ;
+    wf:operand wf:mix_loadA, wf:mix_loadB .
+
+wf:mix_loadA a wf:Expression ;
+    rdfs:label "Q_a C_a"@en ;
+    wf:hasOperator wf:Multiplication ;
+    wf:operand wf:MIX_Q_a, wf:MIX_C_a .
+
+wf:mix_loadB a wf:Expression ;
+    rdfs:label "Q_b C_b"@en ;
+    wf:hasOperator wf:Multiplication ;
+    wf:operand wf:MIX_Q_b, wf:MIX_C_b .
+
+## Written out a second time rather than pointing at wf:mix_flowSum: an operand
+## is a part, and parthood of a tree is what the dependency closure walks, so a
+## node reused in two places would make one tree a part of the other.
+wf:mix_flowSumDenominator a wf:Expression ;
+    rdfs:label "Q_a + Q_b"@en ;
+    wf:hasOperator wf:Addition ;
+    wf:operand wf:MIX_Q_a, wf:MIX_Q_b .
+
+## Guarded against both inlets carrying zero flow, which the plain quotient
+## above cannot survive: Q_a and Q_b are never negative, so their sum is zero
+## only when both are, and the guard is exact rather than a numerical
+## tolerance. The condition reads wf:MIX_Q_out rather than a third copy of
+## "Q_a + Q_b" — a symbol is a leaf and may stand as an operand in more than
+## one tree, unlike the Expression nodes above. The fallback is the first
+## inlet's own composition: with Q_out at zero nothing downstream reads C_out
+## without also multiplying it by the flow that carries it.
+wf:mix_guardedMean a wf:Expression ;
+    rdfs:label "if Q_out > 0 then (Q_a C_a + Q_b C_b) / (Q_a + Q_b) else C_a"@en ;
+    wf:hasOperator wf:Conditional ;
+    wf:condition wf:mix_flowPresent ;
+    wf:leftOperand wf:mix_flowWeightedMean ;
+    wf:rightOperand wf:MIX_C_a .
+
+wf:mix_flowPresent a wf:BooleanExpression ;
+    rdfs:label "Q_out > 0"@en ;
+    wf:hasOperator wf:GreaterThan ;
+    wf:leftOperand wf:MIX_Q_out ;
+    wf:rightOperand wf:mix_zeroFlow .
+
+wf:mix_zeroFlow a qudt:QuantityValue ;
+    rdfs:label "0 m3/d"@en ;
+    wf:numericValue 0.0 ;
+    wf:hasUnit unit:M3-PER-DAY .
+
+## ---------------------------------------------------------------------------
+## The supply-driven splitter: the inlet arrives from upstream, one branch is
+## drawn at a set flow, and the other takes what is left.
+## ---------------------------------------------------------------------------
+
+wf:FlowSplitter wf:declaresSymbol
+    wf:SPL_Q_in, wf:SPL_Q_branch, wf:SPL_Q_remainder, wf:SPL_C,
+    wf:SPL_C_branch, wf:SPL_C_remainder .
+
+wf:SPL_Q_in a wf:ParameterSymbol ;
+    rdfs:label "Q_in"@en ;
+    obo:IAO_0000115 "Q_in is the parameter symbol of the flow splitter family standing for the volumetric flow of the stream entering a splitter."@en ;
+    wf:hasUnit unit:M3-PER-DAY .
+
+wf:SPL_Q_branch a wf:ParameterSymbol ;
+    rdfs:label "Q_branch"@en ;
+    obo:IAO_0000115 "Q_branch is the parameter symbol of the flow splitter family standing for the volumetric flow drawn off into the set branch."@en ;
+    wf:hasUnit unit:M3-PER-DAY .
+
+wf:SPL_Q_remainder a wf:DerivedSymbol ;
+    rdfs:label "Q_remainder"@en ;
+    obo:IAO_0000115 "Q_remainder is the derived symbol of the flow splitter family standing for the volumetric flow left to the unset branch."@en ;
+    wf:hasUnit unit:M3-PER-DAY ;
+    wf:definedBy wf:spl_remainder .
+
+wf:SPL_C a wf:ParameterSymbol ;
+    rdfs:label "C"@en ;
+    obo:IAO_0000115 "C is the parameter symbol of the flow splitter family standing for the concentration of the transported component in the stream entering a splitter."@en ;
+    wf:hasUnit unit:GM-PER-M3 .
+
+## Both branches carry the inlet composition unchanged, which is what makes a
+## splitter a splitter rather than a separation unit. Stated with wf:definedBy
+## naming the symbol directly — a definition that is one symbol needs no
+## expression wrapped around it.
+wf:SPL_C_branch a wf:DerivedSymbol ;
+    rdfs:label "C_branch"@en ;
+    obo:IAO_0000115 "C_branch is the derived symbol of the flow splitter family standing for the concentration of the transported component in the set branch."@en ;
+    wf:hasUnit unit:GM-PER-M3 ;
+    wf:definedBy wf:SPL_C .
+
+wf:SPL_C_remainder a wf:DerivedSymbol ;
+    rdfs:label "C_remainder"@en ;
+    obo:IAO_0000115 "C_remainder is the derived symbol of the flow splitter family standing for the concentration of the transported component in the unset branch."@en ;
+    wf:hasUnit unit:GM-PER-M3 ;
+    wf:definedBy wf:SPL_C .
+
+wf:spl_remainder a wf:Expression, wf:MassBalanceLaw ;
+    rdfs:label "Q_in - Q_branch"@en ;
+    wf:hasOperator wf:Subtraction ;
+    wf:leftOperand wf:SPL_Q_in ;
+    wf:rightOperand wf:SPL_Q_branch .
+
+## ---------------------------------------------------------------------------
+## The demand-driven splitter: both branches are pumped, and the inlet is
+## whatever those pumps between them take.
+## ---------------------------------------------------------------------------
+
+wf:DrawoffSplitter wf:declaresSymbol
+    wf:DRW_Q_a, wf:DRW_Q_b, wf:DRW_Q_in, wf:DRW_C, wf:DRW_C_a, wf:DRW_C_b .
+
+wf:DRW_Q_a a wf:ParameterSymbol ;
+    rdfs:label "Q_a"@en ;
+    obo:IAO_0000115 "Q_a is the parameter symbol of the drawoff splitter family standing for the volumetric flow pumped into the first branch."@en ;
+    wf:hasUnit unit:M3-PER-DAY .
+
+wf:DRW_Q_b a wf:ParameterSymbol ;
+    rdfs:label "Q_b"@en ;
+    obo:IAO_0000115 "Q_b is the parameter symbol of the drawoff splitter family standing for the volumetric flow pumped into the second branch."@en ;
+    wf:hasUnit unit:M3-PER-DAY .
+
+wf:DRW_Q_in a wf:DerivedSymbol ;
+    rdfs:label "Q_in"@en ;
+    obo:IAO_0000115 "Q_in is the derived symbol of the drawoff splitter family standing for the volumetric flow the branches together draw from upstream."@en ;
+    wf:hasUnit unit:M3-PER-DAY ;
+    wf:definedBy wf:drw_inletSum .
+
+wf:DRW_C a wf:ParameterSymbol ;
+    rdfs:label "C"@en ;
+    obo:IAO_0000115 "C is the parameter symbol of the drawoff splitter family standing for the concentration of the transported component in the stream entering a drawoff splitter."@en ;
+    wf:hasUnit unit:GM-PER-M3 .
+
+wf:DRW_C_a a wf:DerivedSymbol ;
+    rdfs:label "C_a"@en ;
+    obo:IAO_0000115 "C_a is the derived symbol of the drawoff splitter family standing for the concentration of the transported component in the first branch."@en ;
+    wf:hasUnit unit:GM-PER-M3 ;
+    wf:definedBy wf:DRW_C .
+
+wf:DRW_C_b a wf:DerivedSymbol ;
+    rdfs:label "C_b"@en ;
+    obo:IAO_0000115 "C_b is the derived symbol of the drawoff splitter family standing for the concentration of the transported component in the second branch."@en ;
+    wf:hasUnit unit:GM-PER-M3 ;
+    wf:definedBy wf:DRW_C .
+
+wf:drw_inletSum a wf:Expression, wf:MassBalanceLaw ;
+    rdfs:label "Q_a + Q_b"@en ;
+    wf:hasOperator wf:Addition ;
+    wf:operand wf:DRW_Q_a, wf:DRW_Q_b .
+
+## ---------------------------------------------------------------------------
+## The priority mixer: the demand is given, and which supply answers it is
+## decided by preference.
+##
+## The corner of the lattice the other three joins leave empty. A flow mixer
+## takes both inlets as given and derives the outlet; the two splitters divide
+## one stream. Here the outlet flow is asked for instead: the first-preferred
+## supply is asked for the whole demand, and the second for whatever the first
+## did not give.
+##
+## What the first gave is read back rather than assumed — Q_a is a parameter fed
+## by the stream from that supply, so a vessel at its floor answers with nothing
+## and the shortfall is measured. The outlet is what arrived and not what was
+## asked for: a junction that made up the difference would be a mass balance
+## that does not close.
+## ---------------------------------------------------------------------------
+
+wf:PriorityMixer a wf:ModelFamily ;
+    rdfs:label "Priority mixer"@en ;
+    obo:IAO_0000115 "Priority mixer is the model family that combines two supplies into one stream against a given demand, asking the first-preferred supply for the whole demand and the second for whatever the first did not give."@en .
+
+wf:PriorityMixer wf:declaresSymbol
+    wf:PRI_Q_demand, wf:PRI_Q_a, wf:PRI_Q_b, wf:PRI_C_a, wf:PRI_C_b,
+    wf:PRI_Q_ask_b, wf:PRI_Q_out, wf:PRI_C_out .
+
+wf:PRI_Q_demand a wf:ParameterSymbol ;
+    rdfs:label "Q_demand"@en ;
+    obo:IAO_0000115 "Q_demand is the parameter symbol of the priority mixer family standing for the volumetric flow asked of a junction by whatever it supplies."@en ;
+    wf:hasUnit unit:M3-PER-DAY .
+
+wf:PRI_Q_a a wf:ParameterSymbol ;
+    rdfs:label "Q_a"@en ;
+    obo:IAO_0000115 "Q_a is the parameter symbol of the priority mixer family standing for the volumetric flow the first-preferred supply gives."@en ;
+    wf:hasUnit unit:M3-PER-DAY .
+
+wf:PRI_Q_b a wf:ParameterSymbol ;
+    rdfs:label "Q_b"@en ;
+    obo:IAO_0000115 "Q_b is the parameter symbol of the priority mixer family standing for the volumetric flow the second-preferred supply gives."@en ;
+    wf:hasUnit unit:M3-PER-DAY .
+
+wf:PRI_C_a a wf:ParameterSymbol ;
+    rdfs:label "C_a"@en ;
+    obo:IAO_0000115 "C_a is the parameter symbol of the priority mixer family standing for the concentration of the transported component in the stream from the first-preferred supply."@en ;
+    wf:hasUnit unit:GM-PER-M3 .
+
+wf:PRI_C_b a wf:ParameterSymbol ;
+    rdfs:label "C_b"@en ;
+    obo:IAO_0000115 "C_b is the parameter symbol of the priority mixer family standing for the concentration of the transported component in the stream from the second-preferred supply."@en ;
+    wf:hasUnit unit:GM-PER-M3 .
+
+## No Q_ask,a beside it: the first supply is asked for the whole demand, so what
+## reaches it is Q_demand itself.
+wf:PRI_Q_ask_b a wf:DerivedSymbol ;
+    rdfs:label "Q_ask,b"@en ;
+    obo:IAO_0000115 "Q_ask,b is the derived symbol of the priority mixer family standing for the volumetric flow asked of the second-preferred supply, which is the part of the demand the first did not meet."@en ;
+    wf:hasUnit unit:M3-PER-DAY ;
+    wf:definedBy wf:pri_shortfall .
+
+wf:PRI_Q_out a wf:DerivedSymbol ;
+    rdfs:label "Q_out"@en ;
+    obo:IAO_0000115 "Q_out is the derived symbol of the priority mixer family standing for the volumetric flow of the combined stream leaving a junction."@en ;
+    wf:hasUnit unit:M3-PER-DAY ;
+    wf:definedBy wf:pri_flowSum .
+
+wf:PRI_C_out a wf:DerivedSymbol ;
+    rdfs:label "C_out"@en ;
+    obo:IAO_0000115 "C_out is the derived symbol of the priority mixer family standing for the concentration of the transported component in the combined stream leaving a junction."@en ;
+    wf:hasUnit unit:GM-PER-M3 ;
+    wf:definedBy wf:pri_guardedMean .
+
+## Q_ask,b = max(Q_demand - Q_a, 0)
+##
+## The maximum is what keeps a supply that over-delivers from being asked for a
+## negative flow, which downstream would fill a vessel through its own drain.
+wf:pri_shortfall a wf:Expression ;
+    rdfs:label "max(Q_demand - Q_a, 0)"@en ;
+    wf:hasOperator wf:Maximum ;
+    wf:operand wf:pri_unmetDemand, wf:pri_zeroFlow .
+
+wf:pri_unmetDemand a wf:Expression ;
+    rdfs:label "Q_demand - Q_a"@en ;
+    wf:hasOperator wf:Subtraction ;
+    wf:leftOperand wf:PRI_Q_demand ;
+    wf:rightOperand wf:PRI_Q_a .
+
+## Q_out = Q_a + Q_b
+wf:pri_flowSum a wf:Expression, wf:MassBalanceLaw ;
+    rdfs:label "Q_a + Q_b"@en ;
+    wf:hasOperator wf:Addition ;
+    wf:operand wf:PRI_Q_a, wf:PRI_Q_b .
+
+## C_out = (Q_a C_a + Q_b C_b) / (Q_a + Q_b), guarded exactly as
+## wf:mix_guardedMean is: both flows are never negative, so their sum is zero
+## only when both are, and the test is exact rather than a tolerance. A junction
+## whose demand is zero, or both of whose supplies are dry, takes that branch.
+wf:pri_guardedMean a wf:Expression ;
+    rdfs:label "if Q_out > 0 then (Q_a C_a + Q_b C_b) / (Q_a + Q_b) else C_a"@en ;
+    wf:hasOperator wf:Conditional ;
+    wf:condition wf:pri_flowPresent ;
+    wf:leftOperand wf:pri_flowWeightedMean ;
+    wf:rightOperand wf:PRI_C_a .
+
+wf:pri_flowPresent a wf:BooleanExpression ;
+    rdfs:label "Q_out > 0"@en ;
+    wf:hasOperator wf:GreaterThan ;
+    wf:leftOperand wf:PRI_Q_out ;
+    wf:rightOperand wf:pri_zeroFlow .
+
+wf:pri_flowWeightedMean a wf:Expression, wf:MassBalanceLaw ;
+    rdfs:label "(Q_a C_a + Q_b C_b) / (Q_a + Q_b)"@en ;
+    wf:hasOperator wf:Division ;
+    wf:leftOperand wf:pri_loadSum ;
+    wf:rightOperand wf:pri_flowSumDenominator .
+
+wf:pri_loadSum a wf:Expression ;
+    rdfs:label "Q_a C_a + Q_b C_b"@en ;
+    wf:hasOperator wf:Addition ;
+    wf:operand wf:pri_loadA, wf:pri_loadB .
+
+wf:pri_loadA a wf:Expression ;
+    rdfs:label "Q_a C_a"@en ;
+    wf:hasOperator wf:Multiplication ;
+    wf:operand wf:PRI_Q_a, wf:PRI_C_a .
+
+wf:pri_loadB a wf:Expression ;
+    rdfs:label "Q_b C_b"@en ;
+    wf:hasOperator wf:Multiplication ;
+    wf:operand wf:PRI_Q_b, wf:PRI_C_b .
+
+## Written out a second time rather than pointing at wf:pri_flowSum, as the flow
+## mixer's denominator is: an operand is a part of the tree it stands in.
+wf:pri_flowSumDenominator a wf:Expression ;
+    rdfs:label "Q_a + Q_b"@en ;
+    wf:hasOperator wf:Addition ;
+    wf:operand wf:PRI_Q_a, wf:PRI_Q_b .
+
+wf:pri_zeroFlow a qudt:QuantityValue ;
+    rdfs:label "0 m3/d"@en ;
+    wf:numericValue 0.0 ;
+    wf:hasUnit unit:M3-PER-DAY .
+
+
+## ---------------------------------------------------------------------------
+## The rationing splitter: a supply short of what is asked of it, divided in
+## proportion to the asks.
+##
+## The splitter dual of the priority mixer, and the last empty corner of the
+## join lattice. A drawoff sets both branches and lets the inlet follow, which
+## is right where nothing can refuse — a settler cannot decline the return and
+## wastage pumps. A vessel can refuse: it yields what it has and what its outlet
+## works pass. What arrives is then less than the branches together asked for,
+## and the division is the question this family answers.
+##
+## Pro rata is what a plumbing manifold does — several taps open on a falling
+## main share it by conductance — and it is associative over a chain of binary
+## nodes, because each node's Q_ask is the total asked below it. Splitting an
+## inlet between two sides and splitting each side again gives every leaf
+## ask_i Q_in / sum(ask), which is the n-way answer exactly.
+## ---------------------------------------------------------------------------
+
+wf:RationingSplitter a wf:ModelFamily ;
+    rdfs:label "Rationing splitter"@en ;
+    obo:IAO_0000115 "Rationing splitter is the model family that divides one stream into two of unchanged composition in proportion to the flows asked of each branch, where the inlet flow is supplied and may be less than the branches together ask for."@en .
+
+wf:RationingSplitter wf:declaresSymbol
+    wf:RAT_Q_in, wf:RAT_Q_ask_a, wf:RAT_Q_ask_b, wf:RAT_C,
+    wf:RAT_Q_ask, wf:RAT_Q_a, wf:RAT_Q_b, wf:RAT_C_a, wf:RAT_C_b .
+
+wf:RAT_Q_in a wf:ParameterSymbol ;
+    rdfs:label "Q_in"@en ;
+    obo:IAO_0000115 "Q_in is the parameter symbol of the rationing splitter family standing for the volumetric flow the supply above it gave."@en ;
+    wf:hasUnit unit:M3-PER-DAY .
+
+wf:RAT_Q_ask_a a wf:ParameterSymbol ;
+    rdfs:label "Q_ask,a"@en ;
+    obo:IAO_0000115 "Q_ask,a is the parameter symbol of the rationing splitter family standing for the volumetric flow asked of the first branch."@en ;
+    wf:hasUnit unit:M3-PER-DAY .
+
+wf:RAT_Q_ask_b a wf:ParameterSymbol ;
+    rdfs:label "Q_ask,b"@en ;
+    obo:IAO_0000115 "Q_ask,b is the parameter symbol of the rationing splitter family standing for the volumetric flow asked of the second branch."@en ;
+    wf:hasUnit unit:M3-PER-DAY .
+
+wf:RAT_C a wf:ParameterSymbol ;
+    rdfs:label "C"@en ;
+    obo:IAO_0000115 "C is the parameter symbol of the rationing splitter family standing for the concentration of the transported component in the stream entering a rationing splitter."@en ;
+    wf:hasUnit unit:GM-PER-M3 .
+
+## Written up to the supply, as a drawoff's inlet sum is: what the branches
+## between them want is what the vessel below is asked for.
+wf:RAT_Q_ask a wf:DerivedSymbol ;
+    rdfs:label "Q_ask"@en ;
+    obo:IAO_0000115 "Q_ask is the derived symbol of the rationing splitter family standing for the volumetric flow the branches together ask for."@en ;
+    wf:hasUnit unit:M3-PER-DAY ;
+    wf:definedBy wf:rat_askSum .
+
+wf:RAT_Q_a a wf:DerivedSymbol ;
+    rdfs:label "Q_a"@en ;
+    obo:IAO_0000115 "Q_a is the derived symbol of the rationing splitter family standing for the volumetric flow the first branch is given."@en ;
+    wf:hasUnit unit:M3-PER-DAY ;
+    wf:definedBy wf:rat_guardedShare .
+
+wf:RAT_Q_b a wf:DerivedSymbol ;
+    rdfs:label "Q_b"@en ;
+    obo:IAO_0000115 "Q_b is the derived symbol of the rationing splitter family standing for the volumetric flow the second branch is given."@en ;
+    wf:hasUnit unit:M3-PER-DAY ;
+    wf:definedBy wf:rat_remainder .
+
+wf:RAT_C_a a wf:DerivedSymbol ;
+    rdfs:label "C_a"@en ;
+    obo:IAO_0000115 "C_a is the derived symbol of the rationing splitter family standing for the concentration of the transported component in the first branch."@en ;
+    wf:hasUnit unit:GM-PER-M3 ;
+    wf:definedBy wf:RAT_C .
+
+wf:RAT_C_b a wf:DerivedSymbol ;
+    rdfs:label "C_b"@en ;
+    obo:IAO_0000115 "C_b is the derived symbol of the rationing splitter family standing for the concentration of the transported component in the second branch."@en ;
+    wf:hasUnit unit:GM-PER-M3 ;
+    wf:definedBy wf:RAT_C .
+
+## Q_ask = Q_ask,a + Q_ask,b
+##
+## No balance: nothing flows at an ask, which is a control signal travelling the
+## other way from the water.
+wf:rat_askSum a wf:Expression ;
+    rdfs:label "Q_ask,a + Q_ask,b"@en ;
+    wf:hasOperator wf:Addition ;
+    wf:operand wf:RAT_Q_ask_a, wf:RAT_Q_ask_b .
+
+## Q_a = if Q_ask > 0 then Q_in Q_ask,a / Q_ask else 0
+##
+## Guarded as wf:mix_guardedMean is: an ask is never negative, so the sum is
+## zero only when both branches ask for nothing, and the test is exact rather
+## than a tolerance. No minimum is needed against the ask itself — a rationing
+## splitter is fed by the supply its own Q_ask reaches, so what arrives is never
+## more than what was asked for.
+wf:rat_guardedShare a wf:Expression ;
+    rdfs:label "if Q_ask > 0 then Q_in Q_ask,a / Q_ask else 0"@en ;
+    wf:hasOperator wf:Conditional ;
+    wf:condition wf:rat_askPresent ;
+    wf:leftOperand wf:rat_proRataShare ;
+    wf:rightOperand wf:rat_zeroFlow .
+
+wf:rat_askPresent a wf:BooleanExpression ;
+    rdfs:label "Q_ask > 0"@en ;
+    wf:hasOperator wf:GreaterThan ;
+    wf:leftOperand wf:RAT_Q_ask ;
+    wf:rightOperand wf:rat_zeroFlow .
+
+wf:rat_proRataShare a wf:Expression ;
+    rdfs:label "Q_in Q_ask,a / Q_ask"@en ;
+    wf:hasOperator wf:Division ;
+    wf:leftOperand wf:rat_askedShare ;
+    wf:rightOperand wf:RAT_Q_ask .
+
+wf:rat_askedShare a wf:Expression ;
+    rdfs:label "Q_in Q_ask,a"@en ;
+    wf:hasOperator wf:Multiplication ;
+    wf:operand wf:RAT_Q_in, wf:RAT_Q_ask_a .
+
+## Q_b = Q_in - Q_a
+##
+## The remainder form wf:FlowSplitter uses, so the two branches sum to the inlet
+## exactly rather than to within rounding. It alone carries the balance: the
+## share above divides a flow, and this is where what came in is accounted for.
+## With nothing asked Q_a is zero and Q_b is the whole inlet, which is also
+## zero, because a supply asked for nothing gives nothing.
+wf:rat_remainder a wf:Expression, wf:MassBalanceLaw ;
+    rdfs:label "Q_in - Q_a"@en ;
+    wf:hasOperator wf:Subtraction ;
+    wf:leftOperand wf:RAT_Q_in ;
+    wf:rightOperand wf:RAT_Q_a .
+
+wf:rat_zeroFlow a qudt:QuantityValue ;
+    rdfs:label "0 m3/d"@en ;
+    wf:numericValue 0.0 ;
+    wf:hasUnit unit:M3-PER-DAY .
+
+
+## ---------------------------------------------------------------------------
+## Totals at a join
+##
+## A join is generic in the transported component, so a total over it names the
+## slot it totals: what arrives on a mixer's first inlet is one water and what
+## arrives on its second is another.
+##
+## Every join family declares the whole wf:Conservative roster, and declares it
+## wherever the number is distinct. A mixer's two inlets and its outlet are
+## three different waters, so each carries the roster. A splitter's branches
+## carry the composition of its inlet unchanged, so the branches carry the
+## roster and the inlet does not — one number under three names is declared
+## once per name that something downstream reads.
+##
+## A total whose conservative no component of the bound model carries compiles
+## to nothing and is left out of that model rather than read as zero, since a
+## water nobody assays for phosphorus is not a water without phosphorus.
+## ---------------------------------------------------------------------------
+
+wf:FlowMixer wf:declaresSymbol
+    wf:MIX_X_TSS_a, wf:MIX_COD_a, wf:MIX_N_Kj_a, wf:MIX_bCOD_a,
+    wf:MIX_BOD5_a, wf:MIX_PU_a, wf:MIX_COD_e_a, wf:MIX_N_tot_a,
+    wf:MIX_P_tot_a, wf:MIX_CHG_a, wf:MIX_C_tot_a, wf:MIX_H_tot_a, wf:MIX_O_tot_a, wf:MIX_Ca_tot_a, wf:MIX_X_TSS_b, wf:MIX_COD_b,
+    wf:MIX_N_Kj_b, wf:MIX_bCOD_b, wf:MIX_BOD5_b, wf:MIX_PU_b,
+    wf:MIX_COD_e_b, wf:MIX_N_tot_b, wf:MIX_P_tot_b, wf:MIX_CHG_b, wf:MIX_C_tot_b, wf:MIX_H_tot_b, wf:MIX_O_tot_b, wf:MIX_Ca_tot_b,
+    wf:MIX_X_TSS_out, wf:MIX_COD_out, wf:MIX_N_Kj_out, wf:MIX_bCOD_out,
+    wf:MIX_BOD5_out, wf:MIX_PU_out, wf:MIX_COD_e_out, wf:MIX_N_tot_out,
+    wf:MIX_P_tot_out, wf:MIX_CHG_out, wf:MIX_C_tot_out, wf:MIX_H_tot_out, wf:MIX_O_tot_out, wf:MIX_Ca_tot_out .
+
+wf:MIX_X_TSS_a a wf:DerivedSymbol ;
+    rdfs:label "X_TSS,a"@en ;
+    obo:IAO_0000115 "X_TSS,a is the derived symbol of the flow mixer family standing for the total suspended solids of the first stream entering a mixer."@en ;
+    wf:hasUnit wf:GM-TSS-PER-M3 ;
+    wf:aggregatesConservative wf:TSS ;
+    wf:aggregatesOver wf:MIX_C_a .
+
+wf:MIX_COD_a a wf:DerivedSymbol ;
+    rdfs:label "COD_a"@en ;
+    obo:IAO_0000115 "COD_a is the derived symbol of the flow mixer family standing for the organic chemical oxygen demand of the first stream entering a mixer."@en ;
+    wf:hasUnit wf:GM-COD-PER-M3 ;
+    wf:aggregatesConservative wf:OrganicCOD ;
+    wf:aggregatesOver wf:MIX_C_a .
+
+wf:MIX_N_Kj_a a wf:DerivedSymbol ;
+    rdfs:label "N_Kj,a"@en ;
+    obo:IAO_0000115 "N_Kj,a is the derived symbol of the flow mixer family standing for the Kjeldahl nitrogen of the first stream entering a mixer."@en ;
+    wf:hasUnit wf:GM-N-PER-M3 ;
+    wf:aggregatesConservative wf:KjeldahlNitrogen ;
+    wf:aggregatesOver wf:MIX_C_a .
+
+wf:MIX_bCOD_a a wf:DerivedSymbol ;
+    rdfs:label "bCOD_a"@en ;
+    obo:IAO_0000115 "bCOD_a is the derived symbol of the flow mixer family standing for the biodegradable chemical oxygen demand of the first stream entering a mixer."@en ;
+    wf:hasUnit wf:GM-COD-PER-M3 ;
+    wf:aggregatesConservative wf:BiodegradableCOD ;
+    wf:aggregatesOver wf:MIX_C_a .
+
+wf:MIX_BOD5_a a wf:DerivedSymbol ;
+    rdfs:label "BOD5_a"@en ;
+    obo:IAO_0000115 "BOD5_a is the derived symbol of the flow mixer family standing for the five-day biochemical oxygen demand of the first stream entering a mixer."@en ;
+    wf:hasUnit wf:GM-BOD5-PER-M3 ;
+    wf:aggregatesConservative wf:BOD5 ;
+    wf:aggregatesOver wf:MIX_C_a .
+
+wf:MIX_PU_a a wf:DerivedSymbol ;
+    rdfs:label "PU_a"@en ;
+    obo:IAO_0000115 "PU_a is the derived symbol of the flow mixer family standing for the pollution units of the first stream entering a mixer."@en ;
+    wf:hasUnit wf:GM-PU-PER-M3 ;
+    wf:aggregatesConservative wf:PollutionUnit ;
+    wf:aggregatesOver wf:MIX_C_a .
+
+wf:MIX_COD_e_a a wf:DerivedSymbol ;
+    rdfs:label "COD_e,a"@en ;
+    obo:IAO_0000115 "COD_e,a is the derived symbol of the flow mixer family standing for the signed electron-equivalent chemical oxygen demand of the first stream entering a mixer."@en ;
+    wf:hasUnit wf:GM-COD-PER-M3 ;
+    wf:aggregatesConservative wf:COD ;
+    wf:aggregatesOver wf:MIX_C_a .
+
+wf:MIX_N_tot_a a wf:DerivedSymbol ;
+    rdfs:label "N_tot,a"@en ;
+    obo:IAO_0000115 "N_tot,a is the derived symbol of the flow mixer family standing for the total nitrogen of the first stream entering a mixer."@en ;
+    wf:hasUnit wf:GM-N-PER-M3 ;
+    wf:aggregatesConservative wf:TotalNitrogen ;
+    wf:aggregatesOver wf:MIX_C_a .
+
+wf:MIX_P_tot_a a wf:DerivedSymbol ;
+    rdfs:label "P_tot,a"@en ;
+    obo:IAO_0000115 "P_tot,a is the derived symbol of the flow mixer family standing for the total phosphorus of the first stream entering a mixer."@en ;
+    wf:hasUnit wf:GM-P-PER-M3 ;
+    wf:aggregatesConservative wf:TotalPhosphorus ;
+    wf:aggregatesOver wf:MIX_C_a .
+
+wf:MIX_CHG_a a wf:DerivedSymbol ;
+    rdfs:label "CHG_a"@en ;
+    obo:IAO_0000115 "CHG_a is the derived symbol of the flow mixer family standing for the ionic charge of the first stream entering a mixer."@en ;
+    wf:hasUnit wf:MOL-CHG-PER-M3 ;
+    wf:aggregatesConservative wf:Charge ;
+    wf:aggregatesOver wf:MIX_C_a .
+
+wf:MIX_C_tot_a a wf:DerivedSymbol ;
+    rdfs:label "C_tot,a"@en ;
+    obo:IAO_0000115 "C_tot,a is the derived symbol of the flow mixer family standing for the total carbon of the first stream entering a mixer."@en ;
+    wf:hasUnit wf:GM-C-PER-M3 ;
+    wf:aggregatesConservative wf:Carbon ;
+    wf:aggregatesOver wf:MIX_C_a .
+
+wf:MIX_H_tot_a a wf:DerivedSymbol ;
+    rdfs:label "H_tot,a"@en ;
+    obo:IAO_0000115 "H_tot,a is the derived symbol of the flow mixer family standing for the total hydrogen of the first stream entering a mixer."@en ;
+    wf:hasUnit wf:GM-H-PER-M3 ;
+    wf:aggregatesConservative wf:Hydrogen ;
+    wf:aggregatesOver wf:MIX_C_a .
+
+wf:MIX_O_tot_a a wf:DerivedSymbol ;
+    rdfs:label "O_tot,a"@en ;
+    obo:IAO_0000115 "O_tot,a is the derived symbol of the flow mixer family standing for the total oxygen of the first stream entering a mixer."@en ;
+    wf:hasUnit wf:GM-O-PER-M3 ;
+    wf:aggregatesConservative wf:Oxygen ;
+    wf:aggregatesOver wf:MIX_C_a .
+
+wf:MIX_Ca_tot_a a wf:DerivedSymbol ;
+    rdfs:label "Ca_tot,a"@en ;
+    obo:IAO_0000115 "Ca_tot,a is the derived symbol of the flow mixer family standing for the total calcium of the first stream entering a mixer."@en ;
+    wf:hasUnit wf:GM-CA-PER-M3 ;
+    wf:aggregatesConservative wf:Calcium ;
+    wf:aggregatesOver wf:MIX_C_a .
+
+wf:MIX_X_TSS_b a wf:DerivedSymbol ;
+    rdfs:label "X_TSS,b"@en ;
+    obo:IAO_0000115 "X_TSS,b is the derived symbol of the flow mixer family standing for the total suspended solids of the second stream entering a mixer."@en ;
+    wf:hasUnit wf:GM-TSS-PER-M3 ;
+    wf:aggregatesConservative wf:TSS ;
+    wf:aggregatesOver wf:MIX_C_b .
+
+wf:MIX_COD_b a wf:DerivedSymbol ;
+    rdfs:label "COD_b"@en ;
+    obo:IAO_0000115 "COD_b is the derived symbol of the flow mixer family standing for the organic chemical oxygen demand of the second stream entering a mixer."@en ;
+    wf:hasUnit wf:GM-COD-PER-M3 ;
+    wf:aggregatesConservative wf:OrganicCOD ;
+    wf:aggregatesOver wf:MIX_C_b .
+
+wf:MIX_N_Kj_b a wf:DerivedSymbol ;
+    rdfs:label "N_Kj,b"@en ;
+    obo:IAO_0000115 "N_Kj,b is the derived symbol of the flow mixer family standing for the Kjeldahl nitrogen of the second stream entering a mixer."@en ;
+    wf:hasUnit wf:GM-N-PER-M3 ;
+    wf:aggregatesConservative wf:KjeldahlNitrogen ;
+    wf:aggregatesOver wf:MIX_C_b .
+
+wf:MIX_bCOD_b a wf:DerivedSymbol ;
+    rdfs:label "bCOD_b"@en ;
+    obo:IAO_0000115 "bCOD_b is the derived symbol of the flow mixer family standing for the biodegradable chemical oxygen demand of the second stream entering a mixer."@en ;
+    wf:hasUnit wf:GM-COD-PER-M3 ;
+    wf:aggregatesConservative wf:BiodegradableCOD ;
+    wf:aggregatesOver wf:MIX_C_b .
+
+wf:MIX_BOD5_b a wf:DerivedSymbol ;
+    rdfs:label "BOD5_b"@en ;
+    obo:IAO_0000115 "BOD5_b is the derived symbol of the flow mixer family standing for the five-day biochemical oxygen demand of the second stream entering a mixer."@en ;
+    wf:hasUnit wf:GM-BOD5-PER-M3 ;
+    wf:aggregatesConservative wf:BOD5 ;
+    wf:aggregatesOver wf:MIX_C_b .
+
+wf:MIX_PU_b a wf:DerivedSymbol ;
+    rdfs:label "PU_b"@en ;
+    obo:IAO_0000115 "PU_b is the derived symbol of the flow mixer family standing for the pollution units of the second stream entering a mixer."@en ;
+    wf:hasUnit wf:GM-PU-PER-M3 ;
+    wf:aggregatesConservative wf:PollutionUnit ;
+    wf:aggregatesOver wf:MIX_C_b .
+
+wf:MIX_COD_e_b a wf:DerivedSymbol ;
+    rdfs:label "COD_e,b"@en ;
+    obo:IAO_0000115 "COD_e,b is the derived symbol of the flow mixer family standing for the signed electron-equivalent chemical oxygen demand of the second stream entering a mixer."@en ;
+    wf:hasUnit wf:GM-COD-PER-M3 ;
+    wf:aggregatesConservative wf:COD ;
+    wf:aggregatesOver wf:MIX_C_b .
+
+wf:MIX_N_tot_b a wf:DerivedSymbol ;
+    rdfs:label "N_tot,b"@en ;
+    obo:IAO_0000115 "N_tot,b is the derived symbol of the flow mixer family standing for the total nitrogen of the second stream entering a mixer."@en ;
+    wf:hasUnit wf:GM-N-PER-M3 ;
+    wf:aggregatesConservative wf:TotalNitrogen ;
+    wf:aggregatesOver wf:MIX_C_b .
+
+wf:MIX_P_tot_b a wf:DerivedSymbol ;
+    rdfs:label "P_tot,b"@en ;
+    obo:IAO_0000115 "P_tot,b is the derived symbol of the flow mixer family standing for the total phosphorus of the second stream entering a mixer."@en ;
+    wf:hasUnit wf:GM-P-PER-M3 ;
+    wf:aggregatesConservative wf:TotalPhosphorus ;
+    wf:aggregatesOver wf:MIX_C_b .
+
+wf:MIX_CHG_b a wf:DerivedSymbol ;
+    rdfs:label "CHG_b"@en ;
+    obo:IAO_0000115 "CHG_b is the derived symbol of the flow mixer family standing for the ionic charge of the second stream entering a mixer."@en ;
+    wf:hasUnit wf:MOL-CHG-PER-M3 ;
+    wf:aggregatesConservative wf:Charge ;
+    wf:aggregatesOver wf:MIX_C_b .
+
+wf:MIX_C_tot_b a wf:DerivedSymbol ;
+    rdfs:label "C_tot,b"@en ;
+    obo:IAO_0000115 "C_tot,b is the derived symbol of the flow mixer family standing for the total carbon of the second stream entering a mixer."@en ;
+    wf:hasUnit wf:GM-C-PER-M3 ;
+    wf:aggregatesConservative wf:Carbon ;
+    wf:aggregatesOver wf:MIX_C_b .
+
+wf:MIX_H_tot_b a wf:DerivedSymbol ;
+    rdfs:label "H_tot,b"@en ;
+    obo:IAO_0000115 "H_tot,b is the derived symbol of the flow mixer family standing for the total hydrogen of the second stream entering a mixer."@en ;
+    wf:hasUnit wf:GM-H-PER-M3 ;
+    wf:aggregatesConservative wf:Hydrogen ;
+    wf:aggregatesOver wf:MIX_C_b .
+
+wf:MIX_O_tot_b a wf:DerivedSymbol ;
+    rdfs:label "O_tot,b"@en ;
+    obo:IAO_0000115 "O_tot,b is the derived symbol of the flow mixer family standing for the total oxygen of the second stream entering a mixer."@en ;
+    wf:hasUnit wf:GM-O-PER-M3 ;
+    wf:aggregatesConservative wf:Oxygen ;
+    wf:aggregatesOver wf:MIX_C_b .
+
+wf:MIX_Ca_tot_b a wf:DerivedSymbol ;
+    rdfs:label "Ca_tot,b"@en ;
+    obo:IAO_0000115 "Ca_tot,b is the derived symbol of the flow mixer family standing for the total calcium of the second stream entering a mixer."@en ;
+    wf:hasUnit wf:GM-CA-PER-M3 ;
+    wf:aggregatesConservative wf:Calcium ;
+    wf:aggregatesOver wf:MIX_C_b .
+
+wf:MIX_X_TSS_out a wf:DerivedSymbol ;
+    rdfs:label "X_TSS,out"@en ;
+    obo:IAO_0000115 "X_TSS,out is the derived symbol of the flow mixer family standing for the total suspended solids of the combined stream leaving a mixer."@en ;
+    wf:hasUnit wf:GM-TSS-PER-M3 ;
+    wf:aggregatesConservative wf:TSS ;
+    wf:aggregatesOver wf:MIX_C_out .
+
+wf:MIX_COD_out a wf:DerivedSymbol ;
+    rdfs:label "COD_out"@en ;
+    obo:IAO_0000115 "COD_out is the derived symbol of the flow mixer family standing for the organic chemical oxygen demand of the combined stream leaving a mixer."@en ;
+    wf:hasUnit wf:GM-COD-PER-M3 ;
+    wf:aggregatesConservative wf:OrganicCOD ;
+    wf:aggregatesOver wf:MIX_C_out .
+
+wf:MIX_N_Kj_out a wf:DerivedSymbol ;
+    rdfs:label "N_Kj,out"@en ;
+    obo:IAO_0000115 "N_Kj,out is the derived symbol of the flow mixer family standing for the Kjeldahl nitrogen of the combined stream leaving a mixer."@en ;
+    wf:hasUnit wf:GM-N-PER-M3 ;
+    wf:aggregatesConservative wf:KjeldahlNitrogen ;
+    wf:aggregatesOver wf:MIX_C_out .
+
+wf:MIX_bCOD_out a wf:DerivedSymbol ;
+    rdfs:label "bCOD_out"@en ;
+    obo:IAO_0000115 "bCOD_out is the derived symbol of the flow mixer family standing for the biodegradable chemical oxygen demand of the combined stream leaving a mixer."@en ;
+    wf:hasUnit wf:GM-COD-PER-M3 ;
+    wf:aggregatesConservative wf:BiodegradableCOD ;
+    wf:aggregatesOver wf:MIX_C_out .
+
+wf:MIX_BOD5_out a wf:DerivedSymbol ;
+    rdfs:label "BOD5_out"@en ;
+    obo:IAO_0000115 "BOD5_out is the derived symbol of the flow mixer family standing for the five-day biochemical oxygen demand of the combined stream leaving a mixer."@en ;
+    wf:hasUnit wf:GM-BOD5-PER-M3 ;
+    wf:aggregatesConservative wf:BOD5 ;
+    wf:aggregatesOver wf:MIX_C_out .
+
+wf:MIX_PU_out a wf:DerivedSymbol ;
+    rdfs:label "PU_out"@en ;
+    obo:IAO_0000115 "PU_out is the derived symbol of the flow mixer family standing for the pollution units of the combined stream leaving a mixer."@en ;
+    wf:hasUnit wf:GM-PU-PER-M3 ;
+    wf:aggregatesConservative wf:PollutionUnit ;
+    wf:aggregatesOver wf:MIX_C_out .
+
+wf:MIX_COD_e_out a wf:DerivedSymbol ;
+    rdfs:label "COD_e,out"@en ;
+    obo:IAO_0000115 "COD_e,out is the derived symbol of the flow mixer family standing for the signed electron-equivalent chemical oxygen demand of the combined stream leaving a mixer."@en ;
+    wf:hasUnit wf:GM-COD-PER-M3 ;
+    wf:aggregatesConservative wf:COD ;
+    wf:aggregatesOver wf:MIX_C_out .
+
+wf:MIX_N_tot_out a wf:DerivedSymbol ;
+    rdfs:label "N_tot,out"@en ;
+    obo:IAO_0000115 "N_tot,out is the derived symbol of the flow mixer family standing for the total nitrogen of the combined stream leaving a mixer."@en ;
+    wf:hasUnit wf:GM-N-PER-M3 ;
+    wf:aggregatesConservative wf:TotalNitrogen ;
+    wf:aggregatesOver wf:MIX_C_out .
+
+wf:MIX_P_tot_out a wf:DerivedSymbol ;
+    rdfs:label "P_tot,out"@en ;
+    obo:IAO_0000115 "P_tot,out is the derived symbol of the flow mixer family standing for the total phosphorus of the combined stream leaving a mixer."@en ;
+    wf:hasUnit wf:GM-P-PER-M3 ;
+    wf:aggregatesConservative wf:TotalPhosphorus ;
+    wf:aggregatesOver wf:MIX_C_out .
+
+wf:MIX_CHG_out a wf:DerivedSymbol ;
+    rdfs:label "CHG_out"@en ;
+    obo:IAO_0000115 "CHG_out is the derived symbol of the flow mixer family standing for the ionic charge of the combined stream leaving a mixer."@en ;
+    wf:hasUnit wf:MOL-CHG-PER-M3 ;
+    wf:aggregatesConservative wf:Charge ;
+    wf:aggregatesOver wf:MIX_C_out .
+
+wf:MIX_C_tot_out a wf:DerivedSymbol ;
+    rdfs:label "C_tot,out"@en ;
+    obo:IAO_0000115 "C_tot,out is the derived symbol of the flow mixer family standing for the total carbon of the combined stream leaving a mixer."@en ;
+    wf:hasUnit wf:GM-C-PER-M3 ;
+    wf:aggregatesConservative wf:Carbon ;
+    wf:aggregatesOver wf:MIX_C_out .
+
+wf:MIX_H_tot_out a wf:DerivedSymbol ;
+    rdfs:label "H_tot,out"@en ;
+    obo:IAO_0000115 "H_tot,out is the derived symbol of the flow mixer family standing for the total hydrogen of the combined stream leaving a mixer."@en ;
+    wf:hasUnit wf:GM-H-PER-M3 ;
+    wf:aggregatesConservative wf:Hydrogen ;
+    wf:aggregatesOver wf:MIX_C_out .
+
+wf:MIX_O_tot_out a wf:DerivedSymbol ;
+    rdfs:label "O_tot,out"@en ;
+    obo:IAO_0000115 "O_tot,out is the derived symbol of the flow mixer family standing for the total oxygen of the combined stream leaving a mixer."@en ;
+    wf:hasUnit wf:GM-O-PER-M3 ;
+    wf:aggregatesConservative wf:Oxygen ;
+    wf:aggregatesOver wf:MIX_C_out .
+
+wf:MIX_Ca_tot_out a wf:DerivedSymbol ;
+    rdfs:label "Ca_tot,out"@en ;
+    obo:IAO_0000115 "Ca_tot,out is the derived symbol of the flow mixer family standing for the total calcium of the combined stream leaving a mixer."@en ;
+    wf:hasUnit wf:GM-CA-PER-M3 ;
+    wf:aggregatesConservative wf:Calcium ;
+    wf:aggregatesOver wf:MIX_C_out .
+
+wf:PriorityMixer wf:declaresSymbol
+    wf:PRI_X_TSS_a, wf:PRI_COD_a, wf:PRI_N_Kj_a, wf:PRI_bCOD_a,
+    wf:PRI_BOD5_a, wf:PRI_PU_a, wf:PRI_COD_e_a, wf:PRI_N_tot_a,
+    wf:PRI_P_tot_a, wf:PRI_CHG_a, wf:PRI_C_tot_a, wf:PRI_H_tot_a, wf:PRI_O_tot_a, wf:PRI_Ca_tot_a, wf:PRI_X_TSS_b, wf:PRI_COD_b,
+    wf:PRI_N_Kj_b, wf:PRI_bCOD_b, wf:PRI_BOD5_b, wf:PRI_PU_b,
+    wf:PRI_COD_e_b, wf:PRI_N_tot_b, wf:PRI_P_tot_b, wf:PRI_CHG_b, wf:PRI_C_tot_b, wf:PRI_H_tot_b, wf:PRI_O_tot_b, wf:PRI_Ca_tot_b,
+    wf:PRI_X_TSS_out, wf:PRI_COD_out, wf:PRI_N_Kj_out, wf:PRI_bCOD_out,
+    wf:PRI_BOD5_out, wf:PRI_PU_out, wf:PRI_COD_e_out, wf:PRI_N_tot_out,
+    wf:PRI_P_tot_out, wf:PRI_CHG_out, wf:PRI_C_tot_out, wf:PRI_H_tot_out, wf:PRI_O_tot_out, wf:PRI_Ca_tot_out .
+
+wf:PRI_X_TSS_a a wf:DerivedSymbol ;
+    rdfs:label "X_TSS,a"@en ;
+    obo:IAO_0000115 "X_TSS,a is the derived symbol of the priority mixer family standing for the total suspended solids of the stream from the first-preferred supply."@en ;
+    wf:hasUnit wf:GM-TSS-PER-M3 ;
+    wf:aggregatesConservative wf:TSS ;
+    wf:aggregatesOver wf:PRI_C_a .
+
+wf:PRI_COD_a a wf:DerivedSymbol ;
+    rdfs:label "COD_a"@en ;
+    obo:IAO_0000115 "COD_a is the derived symbol of the priority mixer family standing for the organic chemical oxygen demand of the stream from the first-preferred supply."@en ;
+    wf:hasUnit wf:GM-COD-PER-M3 ;
+    wf:aggregatesConservative wf:OrganicCOD ;
+    wf:aggregatesOver wf:PRI_C_a .
+
+wf:PRI_N_Kj_a a wf:DerivedSymbol ;
+    rdfs:label "N_Kj,a"@en ;
+    obo:IAO_0000115 "N_Kj,a is the derived symbol of the priority mixer family standing for the Kjeldahl nitrogen of the stream from the first-preferred supply."@en ;
+    wf:hasUnit wf:GM-N-PER-M3 ;
+    wf:aggregatesConservative wf:KjeldahlNitrogen ;
+    wf:aggregatesOver wf:PRI_C_a .
+
+wf:PRI_bCOD_a a wf:DerivedSymbol ;
+    rdfs:label "bCOD_a"@en ;
+    obo:IAO_0000115 "bCOD_a is the derived symbol of the priority mixer family standing for the biodegradable chemical oxygen demand of the stream from the first-preferred supply."@en ;
+    wf:hasUnit wf:GM-COD-PER-M3 ;
+    wf:aggregatesConservative wf:BiodegradableCOD ;
+    wf:aggregatesOver wf:PRI_C_a .
+
+wf:PRI_BOD5_a a wf:DerivedSymbol ;
+    rdfs:label "BOD5_a"@en ;
+    obo:IAO_0000115 "BOD5_a is the derived symbol of the priority mixer family standing for the five-day biochemical oxygen demand of the stream from the first-preferred supply."@en ;
+    wf:hasUnit wf:GM-BOD5-PER-M3 ;
+    wf:aggregatesConservative wf:BOD5 ;
+    wf:aggregatesOver wf:PRI_C_a .
+
+wf:PRI_PU_a a wf:DerivedSymbol ;
+    rdfs:label "PU_a"@en ;
+    obo:IAO_0000115 "PU_a is the derived symbol of the priority mixer family standing for the pollution units of the stream from the first-preferred supply."@en ;
+    wf:hasUnit wf:GM-PU-PER-M3 ;
+    wf:aggregatesConservative wf:PollutionUnit ;
+    wf:aggregatesOver wf:PRI_C_a .
+
+wf:PRI_COD_e_a a wf:DerivedSymbol ;
+    rdfs:label "COD_e,a"@en ;
+    obo:IAO_0000115 "COD_e,a is the derived symbol of the priority mixer family standing for the signed electron-equivalent chemical oxygen demand of the stream from the first-preferred supply."@en ;
+    wf:hasUnit wf:GM-COD-PER-M3 ;
+    wf:aggregatesConservative wf:COD ;
+    wf:aggregatesOver wf:PRI_C_a .
+
+wf:PRI_N_tot_a a wf:DerivedSymbol ;
+    rdfs:label "N_tot,a"@en ;
+    obo:IAO_0000115 "N_tot,a is the derived symbol of the priority mixer family standing for the total nitrogen of the stream from the first-preferred supply."@en ;
+    wf:hasUnit wf:GM-N-PER-M3 ;
+    wf:aggregatesConservative wf:TotalNitrogen ;
+    wf:aggregatesOver wf:PRI_C_a .
+
+wf:PRI_P_tot_a a wf:DerivedSymbol ;
+    rdfs:label "P_tot,a"@en ;
+    obo:IAO_0000115 "P_tot,a is the derived symbol of the priority mixer family standing for the total phosphorus of the stream from the first-preferred supply."@en ;
+    wf:hasUnit wf:GM-P-PER-M3 ;
+    wf:aggregatesConservative wf:TotalPhosphorus ;
+    wf:aggregatesOver wf:PRI_C_a .
+
+wf:PRI_CHG_a a wf:DerivedSymbol ;
+    rdfs:label "CHG_a"@en ;
+    obo:IAO_0000115 "CHG_a is the derived symbol of the priority mixer family standing for the ionic charge of the stream from the first-preferred supply."@en ;
+    wf:hasUnit wf:MOL-CHG-PER-M3 ;
+    wf:aggregatesConservative wf:Charge ;
+    wf:aggregatesOver wf:PRI_C_a .
+
+wf:PRI_C_tot_a a wf:DerivedSymbol ;
+    rdfs:label "C_tot,a"@en ;
+    obo:IAO_0000115 "C_tot,a is the derived symbol of the priority mixer family standing for the total carbon of the stream from the first-preferred supply."@en ;
+    wf:hasUnit wf:GM-C-PER-M3 ;
+    wf:aggregatesConservative wf:Carbon ;
+    wf:aggregatesOver wf:PRI_C_a .
+
+wf:PRI_H_tot_a a wf:DerivedSymbol ;
+    rdfs:label "H_tot,a"@en ;
+    obo:IAO_0000115 "H_tot,a is the derived symbol of the priority mixer family standing for the total hydrogen of the stream from the first-preferred supply."@en ;
+    wf:hasUnit wf:GM-H-PER-M3 ;
+    wf:aggregatesConservative wf:Hydrogen ;
+    wf:aggregatesOver wf:PRI_C_a .
+
+wf:PRI_O_tot_a a wf:DerivedSymbol ;
+    rdfs:label "O_tot,a"@en ;
+    obo:IAO_0000115 "O_tot,a is the derived symbol of the priority mixer family standing for the total oxygen of the stream from the first-preferred supply."@en ;
+    wf:hasUnit wf:GM-O-PER-M3 ;
+    wf:aggregatesConservative wf:Oxygen ;
+    wf:aggregatesOver wf:PRI_C_a .
+
+wf:PRI_Ca_tot_a a wf:DerivedSymbol ;
+    rdfs:label "Ca_tot,a"@en ;
+    obo:IAO_0000115 "Ca_tot,a is the derived symbol of the priority mixer family standing for the total calcium of the stream from the first-preferred supply."@en ;
+    wf:hasUnit wf:GM-CA-PER-M3 ;
+    wf:aggregatesConservative wf:Calcium ;
+    wf:aggregatesOver wf:PRI_C_a .
+
+wf:PRI_X_TSS_b a wf:DerivedSymbol ;
+    rdfs:label "X_TSS,b"@en ;
+    obo:IAO_0000115 "X_TSS,b is the derived symbol of the priority mixer family standing for the total suspended solids of the stream from the second-preferred supply."@en ;
+    wf:hasUnit wf:GM-TSS-PER-M3 ;
+    wf:aggregatesConservative wf:TSS ;
+    wf:aggregatesOver wf:PRI_C_b .
+
+wf:PRI_COD_b a wf:DerivedSymbol ;
+    rdfs:label "COD_b"@en ;
+    obo:IAO_0000115 "COD_b is the derived symbol of the priority mixer family standing for the organic chemical oxygen demand of the stream from the second-preferred supply."@en ;
+    wf:hasUnit wf:GM-COD-PER-M3 ;
+    wf:aggregatesConservative wf:OrganicCOD ;
+    wf:aggregatesOver wf:PRI_C_b .
+
+wf:PRI_N_Kj_b a wf:DerivedSymbol ;
+    rdfs:label "N_Kj,b"@en ;
+    obo:IAO_0000115 "N_Kj,b is the derived symbol of the priority mixer family standing for the Kjeldahl nitrogen of the stream from the second-preferred supply."@en ;
+    wf:hasUnit wf:GM-N-PER-M3 ;
+    wf:aggregatesConservative wf:KjeldahlNitrogen ;
+    wf:aggregatesOver wf:PRI_C_b .
+
+wf:PRI_bCOD_b a wf:DerivedSymbol ;
+    rdfs:label "bCOD_b"@en ;
+    obo:IAO_0000115 "bCOD_b is the derived symbol of the priority mixer family standing for the biodegradable chemical oxygen demand of the stream from the second-preferred supply."@en ;
+    wf:hasUnit wf:GM-COD-PER-M3 ;
+    wf:aggregatesConservative wf:BiodegradableCOD ;
+    wf:aggregatesOver wf:PRI_C_b .
+
+wf:PRI_BOD5_b a wf:DerivedSymbol ;
+    rdfs:label "BOD5_b"@en ;
+    obo:IAO_0000115 "BOD5_b is the derived symbol of the priority mixer family standing for the five-day biochemical oxygen demand of the stream from the second-preferred supply."@en ;
+    wf:hasUnit wf:GM-BOD5-PER-M3 ;
+    wf:aggregatesConservative wf:BOD5 ;
+    wf:aggregatesOver wf:PRI_C_b .
+
+wf:PRI_PU_b a wf:DerivedSymbol ;
+    rdfs:label "PU_b"@en ;
+    obo:IAO_0000115 "PU_b is the derived symbol of the priority mixer family standing for the pollution units of the stream from the second-preferred supply."@en ;
+    wf:hasUnit wf:GM-PU-PER-M3 ;
+    wf:aggregatesConservative wf:PollutionUnit ;
+    wf:aggregatesOver wf:PRI_C_b .
+
+wf:PRI_COD_e_b a wf:DerivedSymbol ;
+    rdfs:label "COD_e,b"@en ;
+    obo:IAO_0000115 "COD_e,b is the derived symbol of the priority mixer family standing for the signed electron-equivalent chemical oxygen demand of the stream from the second-preferred supply."@en ;
+    wf:hasUnit wf:GM-COD-PER-M3 ;
+    wf:aggregatesConservative wf:COD ;
+    wf:aggregatesOver wf:PRI_C_b .
+
+wf:PRI_N_tot_b a wf:DerivedSymbol ;
+    rdfs:label "N_tot,b"@en ;
+    obo:IAO_0000115 "N_tot,b is the derived symbol of the priority mixer family standing for the total nitrogen of the stream from the second-preferred supply."@en ;
+    wf:hasUnit wf:GM-N-PER-M3 ;
+    wf:aggregatesConservative wf:TotalNitrogen ;
+    wf:aggregatesOver wf:PRI_C_b .
+
+wf:PRI_P_tot_b a wf:DerivedSymbol ;
+    rdfs:label "P_tot,b"@en ;
+    obo:IAO_0000115 "P_tot,b is the derived symbol of the priority mixer family standing for the total phosphorus of the stream from the second-preferred supply."@en ;
+    wf:hasUnit wf:GM-P-PER-M3 ;
+    wf:aggregatesConservative wf:TotalPhosphorus ;
+    wf:aggregatesOver wf:PRI_C_b .
+
+wf:PRI_CHG_b a wf:DerivedSymbol ;
+    rdfs:label "CHG_b"@en ;
+    obo:IAO_0000115 "CHG_b is the derived symbol of the priority mixer family standing for the ionic charge of the stream from the second-preferred supply."@en ;
+    wf:hasUnit wf:MOL-CHG-PER-M3 ;
+    wf:aggregatesConservative wf:Charge ;
+    wf:aggregatesOver wf:PRI_C_b .
+
+wf:PRI_C_tot_b a wf:DerivedSymbol ;
+    rdfs:label "C_tot,b"@en ;
+    obo:IAO_0000115 "C_tot,b is the derived symbol of the priority mixer family standing for the total carbon of the stream from the second-preferred supply."@en ;
+    wf:hasUnit wf:GM-C-PER-M3 ;
+    wf:aggregatesConservative wf:Carbon ;
+    wf:aggregatesOver wf:PRI_C_b .
+
+wf:PRI_H_tot_b a wf:DerivedSymbol ;
+    rdfs:label "H_tot,b"@en ;
+    obo:IAO_0000115 "H_tot,b is the derived symbol of the priority mixer family standing for the total hydrogen of the stream from the second-preferred supply."@en ;
+    wf:hasUnit wf:GM-H-PER-M3 ;
+    wf:aggregatesConservative wf:Hydrogen ;
+    wf:aggregatesOver wf:PRI_C_b .
+
+wf:PRI_O_tot_b a wf:DerivedSymbol ;
+    rdfs:label "O_tot,b"@en ;
+    obo:IAO_0000115 "O_tot,b is the derived symbol of the priority mixer family standing for the total oxygen of the stream from the second-preferred supply."@en ;
+    wf:hasUnit wf:GM-O-PER-M3 ;
+    wf:aggregatesConservative wf:Oxygen ;
+    wf:aggregatesOver wf:PRI_C_b .
+
+wf:PRI_Ca_tot_b a wf:DerivedSymbol ;
+    rdfs:label "Ca_tot,b"@en ;
+    obo:IAO_0000115 "Ca_tot,b is the derived symbol of the priority mixer family standing for the total calcium of the stream from the second-preferred supply."@en ;
+    wf:hasUnit wf:GM-CA-PER-M3 ;
+    wf:aggregatesConservative wf:Calcium ;
+    wf:aggregatesOver wf:PRI_C_b .
+
+wf:PRI_X_TSS_out a wf:DerivedSymbol ;
+    rdfs:label "X_TSS,out"@en ;
+    obo:IAO_0000115 "X_TSS,out is the derived symbol of the priority mixer family standing for the total suspended solids of the combined stream leaving a junction."@en ;
+    wf:hasUnit wf:GM-TSS-PER-M3 ;
+    wf:aggregatesConservative wf:TSS ;
+    wf:aggregatesOver wf:PRI_C_out .
+
+wf:PRI_COD_out a wf:DerivedSymbol ;
+    rdfs:label "COD_out"@en ;
+    obo:IAO_0000115 "COD_out is the derived symbol of the priority mixer family standing for the organic chemical oxygen demand of the combined stream leaving a junction."@en ;
+    wf:hasUnit wf:GM-COD-PER-M3 ;
+    wf:aggregatesConservative wf:OrganicCOD ;
+    wf:aggregatesOver wf:PRI_C_out .
+
+wf:PRI_N_Kj_out a wf:DerivedSymbol ;
+    rdfs:label "N_Kj,out"@en ;
+    obo:IAO_0000115 "N_Kj,out is the derived symbol of the priority mixer family standing for the Kjeldahl nitrogen of the combined stream leaving a junction."@en ;
+    wf:hasUnit wf:GM-N-PER-M3 ;
+    wf:aggregatesConservative wf:KjeldahlNitrogen ;
+    wf:aggregatesOver wf:PRI_C_out .
+
+wf:PRI_bCOD_out a wf:DerivedSymbol ;
+    rdfs:label "bCOD_out"@en ;
+    obo:IAO_0000115 "bCOD_out is the derived symbol of the priority mixer family standing for the biodegradable chemical oxygen demand of the combined stream leaving a junction."@en ;
+    wf:hasUnit wf:GM-COD-PER-M3 ;
+    wf:aggregatesConservative wf:BiodegradableCOD ;
+    wf:aggregatesOver wf:PRI_C_out .
+
+wf:PRI_BOD5_out a wf:DerivedSymbol ;
+    rdfs:label "BOD5_out"@en ;
+    obo:IAO_0000115 "BOD5_out is the derived symbol of the priority mixer family standing for the five-day biochemical oxygen demand of the combined stream leaving a junction."@en ;
+    wf:hasUnit wf:GM-BOD5-PER-M3 ;
+    wf:aggregatesConservative wf:BOD5 ;
+    wf:aggregatesOver wf:PRI_C_out .
+
+wf:PRI_PU_out a wf:DerivedSymbol ;
+    rdfs:label "PU_out"@en ;
+    obo:IAO_0000115 "PU_out is the derived symbol of the priority mixer family standing for the pollution units of the combined stream leaving a junction."@en ;
+    wf:hasUnit wf:GM-PU-PER-M3 ;
+    wf:aggregatesConservative wf:PollutionUnit ;
+    wf:aggregatesOver wf:PRI_C_out .
+
+wf:PRI_COD_e_out a wf:DerivedSymbol ;
+    rdfs:label "COD_e,out"@en ;
+    obo:IAO_0000115 "COD_e,out is the derived symbol of the priority mixer family standing for the signed electron-equivalent chemical oxygen demand of the combined stream leaving a junction."@en ;
+    wf:hasUnit wf:GM-COD-PER-M3 ;
+    wf:aggregatesConservative wf:COD ;
+    wf:aggregatesOver wf:PRI_C_out .
+
+wf:PRI_N_tot_out a wf:DerivedSymbol ;
+    rdfs:label "N_tot,out"@en ;
+    obo:IAO_0000115 "N_tot,out is the derived symbol of the priority mixer family standing for the total nitrogen of the combined stream leaving a junction."@en ;
+    wf:hasUnit wf:GM-N-PER-M3 ;
+    wf:aggregatesConservative wf:TotalNitrogen ;
+    wf:aggregatesOver wf:PRI_C_out .
+
+wf:PRI_P_tot_out a wf:DerivedSymbol ;
+    rdfs:label "P_tot,out"@en ;
+    obo:IAO_0000115 "P_tot,out is the derived symbol of the priority mixer family standing for the total phosphorus of the combined stream leaving a junction."@en ;
+    wf:hasUnit wf:GM-P-PER-M3 ;
+    wf:aggregatesConservative wf:TotalPhosphorus ;
+    wf:aggregatesOver wf:PRI_C_out .
+
+wf:PRI_CHG_out a wf:DerivedSymbol ;
+    rdfs:label "CHG_out"@en ;
+    obo:IAO_0000115 "CHG_out is the derived symbol of the priority mixer family standing for the ionic charge of the combined stream leaving a junction."@en ;
+    wf:hasUnit wf:MOL-CHG-PER-M3 ;
+    wf:aggregatesConservative wf:Charge ;
+    wf:aggregatesOver wf:PRI_C_out .
+
+wf:PRI_C_tot_out a wf:DerivedSymbol ;
+    rdfs:label "C_tot,out"@en ;
+    obo:IAO_0000115 "C_tot,out is the derived symbol of the priority mixer family standing for the total carbon of the combined stream leaving a junction."@en ;
+    wf:hasUnit wf:GM-C-PER-M3 ;
+    wf:aggregatesConservative wf:Carbon ;
+    wf:aggregatesOver wf:PRI_C_out .
+
+wf:PRI_H_tot_out a wf:DerivedSymbol ;
+    rdfs:label "H_tot,out"@en ;
+    obo:IAO_0000115 "H_tot,out is the derived symbol of the priority mixer family standing for the total hydrogen of the combined stream leaving a junction."@en ;
+    wf:hasUnit wf:GM-H-PER-M3 ;
+    wf:aggregatesConservative wf:Hydrogen ;
+    wf:aggregatesOver wf:PRI_C_out .
+
+wf:PRI_O_tot_out a wf:DerivedSymbol ;
+    rdfs:label "O_tot,out"@en ;
+    obo:IAO_0000115 "O_tot,out is the derived symbol of the priority mixer family standing for the total oxygen of the combined stream leaving a junction."@en ;
+    wf:hasUnit wf:GM-O-PER-M3 ;
+    wf:aggregatesConservative wf:Oxygen ;
+    wf:aggregatesOver wf:PRI_C_out .
+
+wf:PRI_Ca_tot_out a wf:DerivedSymbol ;
+    rdfs:label "Ca_tot,out"@en ;
+    obo:IAO_0000115 "Ca_tot,out is the derived symbol of the priority mixer family standing for the total calcium of the combined stream leaving a junction."@en ;
+    wf:hasUnit wf:GM-CA-PER-M3 ;
+    wf:aggregatesConservative wf:Calcium ;
+    wf:aggregatesOver wf:PRI_C_out .
+
+wf:FlowSplitter wf:declaresSymbol
+    wf:SPL_X_TSS_branch, wf:SPL_COD_branch, wf:SPL_N_Kj_branch, wf:SPL_bCOD_branch,
+    wf:SPL_BOD5_branch, wf:SPL_PU_branch, wf:SPL_COD_e_branch, wf:SPL_N_tot_branch,
+    wf:SPL_P_tot_branch, wf:SPL_CHG_branch, wf:SPL_C_tot_branch, wf:SPL_H_tot_branch, wf:SPL_O_tot_branch, wf:SPL_Ca_tot_branch, wf:SPL_X_TSS_remainder, wf:SPL_COD_remainder,
+    wf:SPL_N_Kj_remainder, wf:SPL_bCOD_remainder, wf:SPL_BOD5_remainder, wf:SPL_PU_remainder,
+    wf:SPL_COD_e_remainder, wf:SPL_N_tot_remainder, wf:SPL_P_tot_remainder, wf:SPL_CHG_remainder, wf:SPL_C_tot_remainder, wf:SPL_H_tot_remainder, wf:SPL_O_tot_remainder, wf:SPL_Ca_tot_remainder .
+
+wf:SPL_X_TSS_branch a wf:DerivedSymbol ;
+    rdfs:label "X_TSS,branch"@en ;
+    obo:IAO_0000115 "X_TSS,branch is the derived symbol of the flow splitter family standing for the total suspended solids of the set branch."@en ;
+    wf:hasUnit wf:GM-TSS-PER-M3 ;
+    wf:aggregatesConservative wf:TSS ;
+    wf:aggregatesOver wf:SPL_C_branch .
+
+wf:SPL_COD_branch a wf:DerivedSymbol ;
+    rdfs:label "COD_branch"@en ;
+    obo:IAO_0000115 "COD_branch is the derived symbol of the flow splitter family standing for the organic chemical oxygen demand of the set branch."@en ;
+    wf:hasUnit wf:GM-COD-PER-M3 ;
+    wf:aggregatesConservative wf:OrganicCOD ;
+    wf:aggregatesOver wf:SPL_C_branch .
+
+wf:SPL_N_Kj_branch a wf:DerivedSymbol ;
+    rdfs:label "N_Kj,branch"@en ;
+    obo:IAO_0000115 "N_Kj,branch is the derived symbol of the flow splitter family standing for the Kjeldahl nitrogen of the set branch."@en ;
+    wf:hasUnit wf:GM-N-PER-M3 ;
+    wf:aggregatesConservative wf:KjeldahlNitrogen ;
+    wf:aggregatesOver wf:SPL_C_branch .
+
+wf:SPL_bCOD_branch a wf:DerivedSymbol ;
+    rdfs:label "bCOD_branch"@en ;
+    obo:IAO_0000115 "bCOD_branch is the derived symbol of the flow splitter family standing for the biodegradable chemical oxygen demand of the set branch."@en ;
+    wf:hasUnit wf:GM-COD-PER-M3 ;
+    wf:aggregatesConservative wf:BiodegradableCOD ;
+    wf:aggregatesOver wf:SPL_C_branch .
+
+wf:SPL_BOD5_branch a wf:DerivedSymbol ;
+    rdfs:label "BOD5_branch"@en ;
+    obo:IAO_0000115 "BOD5_branch is the derived symbol of the flow splitter family standing for the five-day biochemical oxygen demand of the set branch."@en ;
+    wf:hasUnit wf:GM-BOD5-PER-M3 ;
+    wf:aggregatesConservative wf:BOD5 ;
+    wf:aggregatesOver wf:SPL_C_branch .
+
+wf:SPL_PU_branch a wf:DerivedSymbol ;
+    rdfs:label "PU_branch"@en ;
+    obo:IAO_0000115 "PU_branch is the derived symbol of the flow splitter family standing for the pollution units of the set branch."@en ;
+    wf:hasUnit wf:GM-PU-PER-M3 ;
+    wf:aggregatesConservative wf:PollutionUnit ;
+    wf:aggregatesOver wf:SPL_C_branch .
+
+wf:SPL_COD_e_branch a wf:DerivedSymbol ;
+    rdfs:label "COD_e,branch"@en ;
+    obo:IAO_0000115 "COD_e,branch is the derived symbol of the flow splitter family standing for the signed electron-equivalent chemical oxygen demand of the set branch."@en ;
+    wf:hasUnit wf:GM-COD-PER-M3 ;
+    wf:aggregatesConservative wf:COD ;
+    wf:aggregatesOver wf:SPL_C_branch .
+
+wf:SPL_N_tot_branch a wf:DerivedSymbol ;
+    rdfs:label "N_tot,branch"@en ;
+    obo:IAO_0000115 "N_tot,branch is the derived symbol of the flow splitter family standing for the total nitrogen of the set branch."@en ;
+    wf:hasUnit wf:GM-N-PER-M3 ;
+    wf:aggregatesConservative wf:TotalNitrogen ;
+    wf:aggregatesOver wf:SPL_C_branch .
+
+wf:SPL_P_tot_branch a wf:DerivedSymbol ;
+    rdfs:label "P_tot,branch"@en ;
+    obo:IAO_0000115 "P_tot,branch is the derived symbol of the flow splitter family standing for the total phosphorus of the set branch."@en ;
+    wf:hasUnit wf:GM-P-PER-M3 ;
+    wf:aggregatesConservative wf:TotalPhosphorus ;
+    wf:aggregatesOver wf:SPL_C_branch .
+
+wf:SPL_CHG_branch a wf:DerivedSymbol ;
+    rdfs:label "CHG_branch"@en ;
+    obo:IAO_0000115 "CHG_branch is the derived symbol of the flow splitter family standing for the ionic charge of the set branch."@en ;
+    wf:hasUnit wf:MOL-CHG-PER-M3 ;
+    wf:aggregatesConservative wf:Charge ;
+    wf:aggregatesOver wf:SPL_C_branch .
+
+wf:SPL_C_tot_branch a wf:DerivedSymbol ;
+    rdfs:label "C_tot,branch"@en ;
+    obo:IAO_0000115 "C_tot,branch is the derived symbol of the flow splitter family standing for the total carbon of the set branch."@en ;
+    wf:hasUnit wf:GM-C-PER-M3 ;
+    wf:aggregatesConservative wf:Carbon ;
+    wf:aggregatesOver wf:SPL_C_branch .
+
+wf:SPL_H_tot_branch a wf:DerivedSymbol ;
+    rdfs:label "H_tot,branch"@en ;
+    obo:IAO_0000115 "H_tot,branch is the derived symbol of the flow splitter family standing for the total hydrogen of the set branch."@en ;
+    wf:hasUnit wf:GM-H-PER-M3 ;
+    wf:aggregatesConservative wf:Hydrogen ;
+    wf:aggregatesOver wf:SPL_C_branch .
+
+wf:SPL_O_tot_branch a wf:DerivedSymbol ;
+    rdfs:label "O_tot,branch"@en ;
+    obo:IAO_0000115 "O_tot,branch is the derived symbol of the flow splitter family standing for the total oxygen of the set branch."@en ;
+    wf:hasUnit wf:GM-O-PER-M3 ;
+    wf:aggregatesConservative wf:Oxygen ;
+    wf:aggregatesOver wf:SPL_C_branch .
+
+wf:SPL_Ca_tot_branch a wf:DerivedSymbol ;
+    rdfs:label "Ca_tot,branch"@en ;
+    obo:IAO_0000115 "Ca_tot,branch is the derived symbol of the flow splitter family standing for the total calcium of the set branch."@en ;
+    wf:hasUnit wf:GM-CA-PER-M3 ;
+    wf:aggregatesConservative wf:Calcium ;
+    wf:aggregatesOver wf:SPL_C_branch .
+
+wf:SPL_X_TSS_remainder a wf:DerivedSymbol ;
+    rdfs:label "X_TSS,remainder"@en ;
+    obo:IAO_0000115 "X_TSS,remainder is the derived symbol of the flow splitter family standing for the total suspended solids of the unset branch."@en ;
+    wf:hasUnit wf:GM-TSS-PER-M3 ;
+    wf:aggregatesConservative wf:TSS ;
+    wf:aggregatesOver wf:SPL_C_remainder .
+
+wf:SPL_COD_remainder a wf:DerivedSymbol ;
+    rdfs:label "COD_remainder"@en ;
+    obo:IAO_0000115 "COD_remainder is the derived symbol of the flow splitter family standing for the organic chemical oxygen demand of the unset branch."@en ;
+    wf:hasUnit wf:GM-COD-PER-M3 ;
+    wf:aggregatesConservative wf:OrganicCOD ;
+    wf:aggregatesOver wf:SPL_C_remainder .
+
+wf:SPL_N_Kj_remainder a wf:DerivedSymbol ;
+    rdfs:label "N_Kj,remainder"@en ;
+    obo:IAO_0000115 "N_Kj,remainder is the derived symbol of the flow splitter family standing for the Kjeldahl nitrogen of the unset branch."@en ;
+    wf:hasUnit wf:GM-N-PER-M3 ;
+    wf:aggregatesConservative wf:KjeldahlNitrogen ;
+    wf:aggregatesOver wf:SPL_C_remainder .
+
+wf:SPL_bCOD_remainder a wf:DerivedSymbol ;
+    rdfs:label "bCOD_remainder"@en ;
+    obo:IAO_0000115 "bCOD_remainder is the derived symbol of the flow splitter family standing for the biodegradable chemical oxygen demand of the unset branch."@en ;
+    wf:hasUnit wf:GM-COD-PER-M3 ;
+    wf:aggregatesConservative wf:BiodegradableCOD ;
+    wf:aggregatesOver wf:SPL_C_remainder .
+
+wf:SPL_BOD5_remainder a wf:DerivedSymbol ;
+    rdfs:label "BOD5_remainder"@en ;
+    obo:IAO_0000115 "BOD5_remainder is the derived symbol of the flow splitter family standing for the five-day biochemical oxygen demand of the unset branch."@en ;
+    wf:hasUnit wf:GM-BOD5-PER-M3 ;
+    wf:aggregatesConservative wf:BOD5 ;
+    wf:aggregatesOver wf:SPL_C_remainder .
+
+wf:SPL_PU_remainder a wf:DerivedSymbol ;
+    rdfs:label "PU_remainder"@en ;
+    obo:IAO_0000115 "PU_remainder is the derived symbol of the flow splitter family standing for the pollution units of the unset branch."@en ;
+    wf:hasUnit wf:GM-PU-PER-M3 ;
+    wf:aggregatesConservative wf:PollutionUnit ;
+    wf:aggregatesOver wf:SPL_C_remainder .
+
+wf:SPL_COD_e_remainder a wf:DerivedSymbol ;
+    rdfs:label "COD_e,remainder"@en ;
+    obo:IAO_0000115 "COD_e,remainder is the derived symbol of the flow splitter family standing for the signed electron-equivalent chemical oxygen demand of the unset branch."@en ;
+    wf:hasUnit wf:GM-COD-PER-M3 ;
+    wf:aggregatesConservative wf:COD ;
+    wf:aggregatesOver wf:SPL_C_remainder .
+
+wf:SPL_N_tot_remainder a wf:DerivedSymbol ;
+    rdfs:label "N_tot,remainder"@en ;
+    obo:IAO_0000115 "N_tot,remainder is the derived symbol of the flow splitter family standing for the total nitrogen of the unset branch."@en ;
+    wf:hasUnit wf:GM-N-PER-M3 ;
+    wf:aggregatesConservative wf:TotalNitrogen ;
+    wf:aggregatesOver wf:SPL_C_remainder .
+
+wf:SPL_P_tot_remainder a wf:DerivedSymbol ;
+    rdfs:label "P_tot,remainder"@en ;
+    obo:IAO_0000115 "P_tot,remainder is the derived symbol of the flow splitter family standing for the total phosphorus of the unset branch."@en ;
+    wf:hasUnit wf:GM-P-PER-M3 ;
+    wf:aggregatesConservative wf:TotalPhosphorus ;
+    wf:aggregatesOver wf:SPL_C_remainder .
+
+wf:SPL_CHG_remainder a wf:DerivedSymbol ;
+    rdfs:label "CHG_remainder"@en ;
+    obo:IAO_0000115 "CHG_remainder is the derived symbol of the flow splitter family standing for the ionic charge of the unset branch."@en ;
+    wf:hasUnit wf:MOL-CHG-PER-M3 ;
+    wf:aggregatesConservative wf:Charge ;
+    wf:aggregatesOver wf:SPL_C_remainder .
+
+wf:SPL_C_tot_remainder a wf:DerivedSymbol ;
+    rdfs:label "C_tot,remainder"@en ;
+    obo:IAO_0000115 "C_tot,remainder is the derived symbol of the flow splitter family standing for the total carbon of the unset branch."@en ;
+    wf:hasUnit wf:GM-C-PER-M3 ;
+    wf:aggregatesConservative wf:Carbon ;
+    wf:aggregatesOver wf:SPL_C_remainder .
+
+wf:SPL_H_tot_remainder a wf:DerivedSymbol ;
+    rdfs:label "H_tot,remainder"@en ;
+    obo:IAO_0000115 "H_tot,remainder is the derived symbol of the flow splitter family standing for the total hydrogen of the unset branch."@en ;
+    wf:hasUnit wf:GM-H-PER-M3 ;
+    wf:aggregatesConservative wf:Hydrogen ;
+    wf:aggregatesOver wf:SPL_C_remainder .
+
+wf:SPL_O_tot_remainder a wf:DerivedSymbol ;
+    rdfs:label "O_tot,remainder"@en ;
+    obo:IAO_0000115 "O_tot,remainder is the derived symbol of the flow splitter family standing for the total oxygen of the unset branch."@en ;
+    wf:hasUnit wf:GM-O-PER-M3 ;
+    wf:aggregatesConservative wf:Oxygen ;
+    wf:aggregatesOver wf:SPL_C_remainder .
+
+wf:SPL_Ca_tot_remainder a wf:DerivedSymbol ;
+    rdfs:label "Ca_tot,remainder"@en ;
+    obo:IAO_0000115 "Ca_tot,remainder is the derived symbol of the flow splitter family standing for the total calcium of the unset branch."@en ;
+    wf:hasUnit wf:GM-CA-PER-M3 ;
+    wf:aggregatesConservative wf:Calcium ;
+    wf:aggregatesOver wf:SPL_C_remainder .
+
+wf:DrawoffSplitter wf:declaresSymbol
+    wf:DRW_X_TSS_a, wf:DRW_COD_a, wf:DRW_N_Kj_a, wf:DRW_bCOD_a,
+    wf:DRW_BOD5_a, wf:DRW_PU_a, wf:DRW_COD_e_a, wf:DRW_N_tot_a,
+    wf:DRW_P_tot_a, wf:DRW_CHG_a, wf:DRW_C_tot_a, wf:DRW_H_tot_a, wf:DRW_O_tot_a, wf:DRW_Ca_tot_a, wf:DRW_X_TSS_b, wf:DRW_COD_b,
+    wf:DRW_N_Kj_b, wf:DRW_bCOD_b, wf:DRW_BOD5_b, wf:DRW_PU_b,
+    wf:DRW_COD_e_b, wf:DRW_N_tot_b, wf:DRW_P_tot_b, wf:DRW_CHG_b, wf:DRW_C_tot_b, wf:DRW_H_tot_b, wf:DRW_O_tot_b, wf:DRW_Ca_tot_b .
+
+wf:DRW_X_TSS_a a wf:DerivedSymbol ;
+    rdfs:label "X_TSS,a"@en ;
+    obo:IAO_0000115 "X_TSS,a is the derived symbol of the drawoff splitter family standing for the total suspended solids of the first branch."@en ;
+    wf:hasUnit wf:GM-TSS-PER-M3 ;
+    wf:aggregatesConservative wf:TSS ;
+    wf:aggregatesOver wf:DRW_C_a .
+
+wf:DRW_COD_a a wf:DerivedSymbol ;
+    rdfs:label "COD_a"@en ;
+    obo:IAO_0000115 "COD_a is the derived symbol of the drawoff splitter family standing for the organic chemical oxygen demand of the first branch."@en ;
+    wf:hasUnit wf:GM-COD-PER-M3 ;
+    wf:aggregatesConservative wf:OrganicCOD ;
+    wf:aggregatesOver wf:DRW_C_a .
+
+wf:DRW_N_Kj_a a wf:DerivedSymbol ;
+    rdfs:label "N_Kj,a"@en ;
+    obo:IAO_0000115 "N_Kj,a is the derived symbol of the drawoff splitter family standing for the Kjeldahl nitrogen of the first branch."@en ;
+    wf:hasUnit wf:GM-N-PER-M3 ;
+    wf:aggregatesConservative wf:KjeldahlNitrogen ;
+    wf:aggregatesOver wf:DRW_C_a .
+
+wf:DRW_bCOD_a a wf:DerivedSymbol ;
+    rdfs:label "bCOD_a"@en ;
+    obo:IAO_0000115 "bCOD_a is the derived symbol of the drawoff splitter family standing for the biodegradable chemical oxygen demand of the first branch."@en ;
+    wf:hasUnit wf:GM-COD-PER-M3 ;
+    wf:aggregatesConservative wf:BiodegradableCOD ;
+    wf:aggregatesOver wf:DRW_C_a .
+
+wf:DRW_BOD5_a a wf:DerivedSymbol ;
+    rdfs:label "BOD5_a"@en ;
+    obo:IAO_0000115 "BOD5_a is the derived symbol of the drawoff splitter family standing for the five-day biochemical oxygen demand of the first branch."@en ;
+    wf:hasUnit wf:GM-BOD5-PER-M3 ;
+    wf:aggregatesConservative wf:BOD5 ;
+    wf:aggregatesOver wf:DRW_C_a .
+
+wf:DRW_PU_a a wf:DerivedSymbol ;
+    rdfs:label "PU_a"@en ;
+    obo:IAO_0000115 "PU_a is the derived symbol of the drawoff splitter family standing for the pollution units of the first branch."@en ;
+    wf:hasUnit wf:GM-PU-PER-M3 ;
+    wf:aggregatesConservative wf:PollutionUnit ;
+    wf:aggregatesOver wf:DRW_C_a .
+
+wf:DRW_COD_e_a a wf:DerivedSymbol ;
+    rdfs:label "COD_e,a"@en ;
+    obo:IAO_0000115 "COD_e,a is the derived symbol of the drawoff splitter family standing for the signed electron-equivalent chemical oxygen demand of the first branch."@en ;
+    wf:hasUnit wf:GM-COD-PER-M3 ;
+    wf:aggregatesConservative wf:COD ;
+    wf:aggregatesOver wf:DRW_C_a .
+
+wf:DRW_N_tot_a a wf:DerivedSymbol ;
+    rdfs:label "N_tot,a"@en ;
+    obo:IAO_0000115 "N_tot,a is the derived symbol of the drawoff splitter family standing for the total nitrogen of the first branch."@en ;
+    wf:hasUnit wf:GM-N-PER-M3 ;
+    wf:aggregatesConservative wf:TotalNitrogen ;
+    wf:aggregatesOver wf:DRW_C_a .
+
+wf:DRW_P_tot_a a wf:DerivedSymbol ;
+    rdfs:label "P_tot,a"@en ;
+    obo:IAO_0000115 "P_tot,a is the derived symbol of the drawoff splitter family standing for the total phosphorus of the first branch."@en ;
+    wf:hasUnit wf:GM-P-PER-M3 ;
+    wf:aggregatesConservative wf:TotalPhosphorus ;
+    wf:aggregatesOver wf:DRW_C_a .
+
+wf:DRW_CHG_a a wf:DerivedSymbol ;
+    rdfs:label "CHG_a"@en ;
+    obo:IAO_0000115 "CHG_a is the derived symbol of the drawoff splitter family standing for the ionic charge of the first branch."@en ;
+    wf:hasUnit wf:MOL-CHG-PER-M3 ;
+    wf:aggregatesConservative wf:Charge ;
+    wf:aggregatesOver wf:DRW_C_a .
+
+wf:DRW_C_tot_a a wf:DerivedSymbol ;
+    rdfs:label "C_tot,a"@en ;
+    obo:IAO_0000115 "C_tot,a is the derived symbol of the drawoff splitter family standing for the total carbon of the first branch."@en ;
+    wf:hasUnit wf:GM-C-PER-M3 ;
+    wf:aggregatesConservative wf:Carbon ;
+    wf:aggregatesOver wf:DRW_C_a .
+
+wf:DRW_H_tot_a a wf:DerivedSymbol ;
+    rdfs:label "H_tot,a"@en ;
+    obo:IAO_0000115 "H_tot,a is the derived symbol of the drawoff splitter family standing for the total hydrogen of the first branch."@en ;
+    wf:hasUnit wf:GM-H-PER-M3 ;
+    wf:aggregatesConservative wf:Hydrogen ;
+    wf:aggregatesOver wf:DRW_C_a .
+
+wf:DRW_O_tot_a a wf:DerivedSymbol ;
+    rdfs:label "O_tot,a"@en ;
+    obo:IAO_0000115 "O_tot,a is the derived symbol of the drawoff splitter family standing for the total oxygen of the first branch."@en ;
+    wf:hasUnit wf:GM-O-PER-M3 ;
+    wf:aggregatesConservative wf:Oxygen ;
+    wf:aggregatesOver wf:DRW_C_a .
+
+wf:DRW_Ca_tot_a a wf:DerivedSymbol ;
+    rdfs:label "Ca_tot,a"@en ;
+    obo:IAO_0000115 "Ca_tot,a is the derived symbol of the drawoff splitter family standing for the total calcium of the first branch."@en ;
+    wf:hasUnit wf:GM-CA-PER-M3 ;
+    wf:aggregatesConservative wf:Calcium ;
+    wf:aggregatesOver wf:DRW_C_a .
+
+wf:DRW_X_TSS_b a wf:DerivedSymbol ;
+    rdfs:label "X_TSS,b"@en ;
+    obo:IAO_0000115 "X_TSS,b is the derived symbol of the drawoff splitter family standing for the total suspended solids of the second branch."@en ;
+    wf:hasUnit wf:GM-TSS-PER-M3 ;
+    wf:aggregatesConservative wf:TSS ;
+    wf:aggregatesOver wf:DRW_C_b .
+
+wf:DRW_COD_b a wf:DerivedSymbol ;
+    rdfs:label "COD_b"@en ;
+    obo:IAO_0000115 "COD_b is the derived symbol of the drawoff splitter family standing for the organic chemical oxygen demand of the second branch."@en ;
+    wf:hasUnit wf:GM-COD-PER-M3 ;
+    wf:aggregatesConservative wf:OrganicCOD ;
+    wf:aggregatesOver wf:DRW_C_b .
+
+wf:DRW_N_Kj_b a wf:DerivedSymbol ;
+    rdfs:label "N_Kj,b"@en ;
+    obo:IAO_0000115 "N_Kj,b is the derived symbol of the drawoff splitter family standing for the Kjeldahl nitrogen of the second branch."@en ;
+    wf:hasUnit wf:GM-N-PER-M3 ;
+    wf:aggregatesConservative wf:KjeldahlNitrogen ;
+    wf:aggregatesOver wf:DRW_C_b .
+
+wf:DRW_bCOD_b a wf:DerivedSymbol ;
+    rdfs:label "bCOD_b"@en ;
+    obo:IAO_0000115 "bCOD_b is the derived symbol of the drawoff splitter family standing for the biodegradable chemical oxygen demand of the second branch."@en ;
+    wf:hasUnit wf:GM-COD-PER-M3 ;
+    wf:aggregatesConservative wf:BiodegradableCOD ;
+    wf:aggregatesOver wf:DRW_C_b .
+
+wf:DRW_BOD5_b a wf:DerivedSymbol ;
+    rdfs:label "BOD5_b"@en ;
+    obo:IAO_0000115 "BOD5_b is the derived symbol of the drawoff splitter family standing for the five-day biochemical oxygen demand of the second branch."@en ;
+    wf:hasUnit wf:GM-BOD5-PER-M3 ;
+    wf:aggregatesConservative wf:BOD5 ;
+    wf:aggregatesOver wf:DRW_C_b .
+
+wf:DRW_PU_b a wf:DerivedSymbol ;
+    rdfs:label "PU_b"@en ;
+    obo:IAO_0000115 "PU_b is the derived symbol of the drawoff splitter family standing for the pollution units of the second branch."@en ;
+    wf:hasUnit wf:GM-PU-PER-M3 ;
+    wf:aggregatesConservative wf:PollutionUnit ;
+    wf:aggregatesOver wf:DRW_C_b .
+
+wf:DRW_COD_e_b a wf:DerivedSymbol ;
+    rdfs:label "COD_e,b"@en ;
+    obo:IAO_0000115 "COD_e,b is the derived symbol of the drawoff splitter family standing for the signed electron-equivalent chemical oxygen demand of the second branch."@en ;
+    wf:hasUnit wf:GM-COD-PER-M3 ;
+    wf:aggregatesConservative wf:COD ;
+    wf:aggregatesOver wf:DRW_C_b .
+
+wf:DRW_N_tot_b a wf:DerivedSymbol ;
+    rdfs:label "N_tot,b"@en ;
+    obo:IAO_0000115 "N_tot,b is the derived symbol of the drawoff splitter family standing for the total nitrogen of the second branch."@en ;
+    wf:hasUnit wf:GM-N-PER-M3 ;
+    wf:aggregatesConservative wf:TotalNitrogen ;
+    wf:aggregatesOver wf:DRW_C_b .
+
+wf:DRW_P_tot_b a wf:DerivedSymbol ;
+    rdfs:label "P_tot,b"@en ;
+    obo:IAO_0000115 "P_tot,b is the derived symbol of the drawoff splitter family standing for the total phosphorus of the second branch."@en ;
+    wf:hasUnit wf:GM-P-PER-M3 ;
+    wf:aggregatesConservative wf:TotalPhosphorus ;
+    wf:aggregatesOver wf:DRW_C_b .
+
+wf:DRW_CHG_b a wf:DerivedSymbol ;
+    rdfs:label "CHG_b"@en ;
+    obo:IAO_0000115 "CHG_b is the derived symbol of the drawoff splitter family standing for the ionic charge of the second branch."@en ;
+    wf:hasUnit wf:MOL-CHG-PER-M3 ;
+    wf:aggregatesConservative wf:Charge ;
+    wf:aggregatesOver wf:DRW_C_b .
+
+wf:DRW_C_tot_b a wf:DerivedSymbol ;
+    rdfs:label "C_tot,b"@en ;
+    obo:IAO_0000115 "C_tot,b is the derived symbol of the drawoff splitter family standing for the total carbon of the second branch."@en ;
+    wf:hasUnit wf:GM-C-PER-M3 ;
+    wf:aggregatesConservative wf:Carbon ;
+    wf:aggregatesOver wf:DRW_C_b .
+
+wf:DRW_H_tot_b a wf:DerivedSymbol ;
+    rdfs:label "H_tot,b"@en ;
+    obo:IAO_0000115 "H_tot,b is the derived symbol of the drawoff splitter family standing for the total hydrogen of the second branch."@en ;
+    wf:hasUnit wf:GM-H-PER-M3 ;
+    wf:aggregatesConservative wf:Hydrogen ;
+    wf:aggregatesOver wf:DRW_C_b .
+
+wf:DRW_O_tot_b a wf:DerivedSymbol ;
+    rdfs:label "O_tot,b"@en ;
+    obo:IAO_0000115 "O_tot,b is the derived symbol of the drawoff splitter family standing for the total oxygen of the second branch."@en ;
+    wf:hasUnit wf:GM-O-PER-M3 ;
+    wf:aggregatesConservative wf:Oxygen ;
+    wf:aggregatesOver wf:DRW_C_b .
+
+wf:DRW_Ca_tot_b a wf:DerivedSymbol ;
+    rdfs:label "Ca_tot,b"@en ;
+    obo:IAO_0000115 "Ca_tot,b is the derived symbol of the drawoff splitter family standing for the total calcium of the second branch."@en ;
+    wf:hasUnit wf:GM-CA-PER-M3 ;
+    wf:aggregatesConservative wf:Calcium ;
+    wf:aggregatesOver wf:DRW_C_b .
+
+wf:RationingSplitter wf:declaresSymbol
+    wf:RAT_X_TSS_a, wf:RAT_COD_a, wf:RAT_N_Kj_a, wf:RAT_bCOD_a,
+    wf:RAT_BOD5_a, wf:RAT_PU_a, wf:RAT_COD_e_a, wf:RAT_N_tot_a,
+    wf:RAT_P_tot_a, wf:RAT_CHG_a, wf:RAT_C_tot_a, wf:RAT_H_tot_a, wf:RAT_O_tot_a, wf:RAT_Ca_tot_a, wf:RAT_X_TSS_b, wf:RAT_COD_b,
+    wf:RAT_N_Kj_b, wf:RAT_bCOD_b, wf:RAT_BOD5_b, wf:RAT_PU_b,
+    wf:RAT_COD_e_b, wf:RAT_N_tot_b, wf:RAT_P_tot_b, wf:RAT_CHG_b, wf:RAT_C_tot_b, wf:RAT_H_tot_b, wf:RAT_O_tot_b, wf:RAT_Ca_tot_b .
+
+wf:RAT_X_TSS_a a wf:DerivedSymbol ;
+    rdfs:label "X_TSS,a"@en ;
+    obo:IAO_0000115 "X_TSS,a is the derived symbol of the rationing splitter family standing for the total suspended solids of the first branch."@en ;
+    wf:hasUnit wf:GM-TSS-PER-M3 ;
+    wf:aggregatesConservative wf:TSS ;
+    wf:aggregatesOver wf:RAT_C_a .
+
+wf:RAT_COD_a a wf:DerivedSymbol ;
+    rdfs:label "COD_a"@en ;
+    obo:IAO_0000115 "COD_a is the derived symbol of the rationing splitter family standing for the organic chemical oxygen demand of the first branch."@en ;
+    wf:hasUnit wf:GM-COD-PER-M3 ;
+    wf:aggregatesConservative wf:OrganicCOD ;
+    wf:aggregatesOver wf:RAT_C_a .
+
+wf:RAT_N_Kj_a a wf:DerivedSymbol ;
+    rdfs:label "N_Kj,a"@en ;
+    obo:IAO_0000115 "N_Kj,a is the derived symbol of the rationing splitter family standing for the Kjeldahl nitrogen of the first branch."@en ;
+    wf:hasUnit wf:GM-N-PER-M3 ;
+    wf:aggregatesConservative wf:KjeldahlNitrogen ;
+    wf:aggregatesOver wf:RAT_C_a .
+
+wf:RAT_bCOD_a a wf:DerivedSymbol ;
+    rdfs:label "bCOD_a"@en ;
+    obo:IAO_0000115 "bCOD_a is the derived symbol of the rationing splitter family standing for the biodegradable chemical oxygen demand of the first branch."@en ;
+    wf:hasUnit wf:GM-COD-PER-M3 ;
+    wf:aggregatesConservative wf:BiodegradableCOD ;
+    wf:aggregatesOver wf:RAT_C_a .
+
+wf:RAT_BOD5_a a wf:DerivedSymbol ;
+    rdfs:label "BOD5_a"@en ;
+    obo:IAO_0000115 "BOD5_a is the derived symbol of the rationing splitter family standing for the five-day biochemical oxygen demand of the first branch."@en ;
+    wf:hasUnit wf:GM-BOD5-PER-M3 ;
+    wf:aggregatesConservative wf:BOD5 ;
+    wf:aggregatesOver wf:RAT_C_a .
+
+wf:RAT_PU_a a wf:DerivedSymbol ;
+    rdfs:label "PU_a"@en ;
+    obo:IAO_0000115 "PU_a is the derived symbol of the rationing splitter family standing for the pollution units of the first branch."@en ;
+    wf:hasUnit wf:GM-PU-PER-M3 ;
+    wf:aggregatesConservative wf:PollutionUnit ;
+    wf:aggregatesOver wf:RAT_C_a .
+
+wf:RAT_COD_e_a a wf:DerivedSymbol ;
+    rdfs:label "COD_e,a"@en ;
+    obo:IAO_0000115 "COD_e,a is the derived symbol of the rationing splitter family standing for the signed electron-equivalent chemical oxygen demand of the first branch."@en ;
+    wf:hasUnit wf:GM-COD-PER-M3 ;
+    wf:aggregatesConservative wf:COD ;
+    wf:aggregatesOver wf:RAT_C_a .
+
+wf:RAT_N_tot_a a wf:DerivedSymbol ;
+    rdfs:label "N_tot,a"@en ;
+    obo:IAO_0000115 "N_tot,a is the derived symbol of the rationing splitter family standing for the total nitrogen of the first branch."@en ;
+    wf:hasUnit wf:GM-N-PER-M3 ;
+    wf:aggregatesConservative wf:TotalNitrogen ;
+    wf:aggregatesOver wf:RAT_C_a .
+
+wf:RAT_P_tot_a a wf:DerivedSymbol ;
+    rdfs:label "P_tot,a"@en ;
+    obo:IAO_0000115 "P_tot,a is the derived symbol of the rationing splitter family standing for the total phosphorus of the first branch."@en ;
+    wf:hasUnit wf:GM-P-PER-M3 ;
+    wf:aggregatesConservative wf:TotalPhosphorus ;
+    wf:aggregatesOver wf:RAT_C_a .
+
+wf:RAT_CHG_a a wf:DerivedSymbol ;
+    rdfs:label "CHG_a"@en ;
+    obo:IAO_0000115 "CHG_a is the derived symbol of the rationing splitter family standing for the ionic charge of the first branch."@en ;
+    wf:hasUnit wf:MOL-CHG-PER-M3 ;
+    wf:aggregatesConservative wf:Charge ;
+    wf:aggregatesOver wf:RAT_C_a .
+
+wf:RAT_C_tot_a a wf:DerivedSymbol ;
+    rdfs:label "C_tot,a"@en ;
+    obo:IAO_0000115 "C_tot,a is the derived symbol of the rationing splitter family standing for the total carbon of the first branch."@en ;
+    wf:hasUnit wf:GM-C-PER-M3 ;
+    wf:aggregatesConservative wf:Carbon ;
+    wf:aggregatesOver wf:RAT_C_a .
+
+wf:RAT_H_tot_a a wf:DerivedSymbol ;
+    rdfs:label "H_tot,a"@en ;
+    obo:IAO_0000115 "H_tot,a is the derived symbol of the rationing splitter family standing for the total hydrogen of the first branch."@en ;
+    wf:hasUnit wf:GM-H-PER-M3 ;
+    wf:aggregatesConservative wf:Hydrogen ;
+    wf:aggregatesOver wf:RAT_C_a .
+
+wf:RAT_O_tot_a a wf:DerivedSymbol ;
+    rdfs:label "O_tot,a"@en ;
+    obo:IAO_0000115 "O_tot,a is the derived symbol of the rationing splitter family standing for the total oxygen of the first branch."@en ;
+    wf:hasUnit wf:GM-O-PER-M3 ;
+    wf:aggregatesConservative wf:Oxygen ;
+    wf:aggregatesOver wf:RAT_C_a .
+
+wf:RAT_Ca_tot_a a wf:DerivedSymbol ;
+    rdfs:label "Ca_tot,a"@en ;
+    obo:IAO_0000115 "Ca_tot,a is the derived symbol of the rationing splitter family standing for the total calcium of the first branch."@en ;
+    wf:hasUnit wf:GM-CA-PER-M3 ;
+    wf:aggregatesConservative wf:Calcium ;
+    wf:aggregatesOver wf:RAT_C_a .
+
+wf:RAT_X_TSS_b a wf:DerivedSymbol ;
+    rdfs:label "X_TSS,b"@en ;
+    obo:IAO_0000115 "X_TSS,b is the derived symbol of the rationing splitter family standing for the total suspended solids of the second branch."@en ;
+    wf:hasUnit wf:GM-TSS-PER-M3 ;
+    wf:aggregatesConservative wf:TSS ;
+    wf:aggregatesOver wf:RAT_C_b .
+
+wf:RAT_COD_b a wf:DerivedSymbol ;
+    rdfs:label "COD_b"@en ;
+    obo:IAO_0000115 "COD_b is the derived symbol of the rationing splitter family standing for the organic chemical oxygen demand of the second branch."@en ;
+    wf:hasUnit wf:GM-COD-PER-M3 ;
+    wf:aggregatesConservative wf:OrganicCOD ;
+    wf:aggregatesOver wf:RAT_C_b .
+
+wf:RAT_N_Kj_b a wf:DerivedSymbol ;
+    rdfs:label "N_Kj,b"@en ;
+    obo:IAO_0000115 "N_Kj,b is the derived symbol of the rationing splitter family standing for the Kjeldahl nitrogen of the second branch."@en ;
+    wf:hasUnit wf:GM-N-PER-M3 ;
+    wf:aggregatesConservative wf:KjeldahlNitrogen ;
+    wf:aggregatesOver wf:RAT_C_b .
+
+wf:RAT_bCOD_b a wf:DerivedSymbol ;
+    rdfs:label "bCOD_b"@en ;
+    obo:IAO_0000115 "bCOD_b is the derived symbol of the rationing splitter family standing for the biodegradable chemical oxygen demand of the second branch."@en ;
+    wf:hasUnit wf:GM-COD-PER-M3 ;
+    wf:aggregatesConservative wf:BiodegradableCOD ;
+    wf:aggregatesOver wf:RAT_C_b .
+
+wf:RAT_BOD5_b a wf:DerivedSymbol ;
+    rdfs:label "BOD5_b"@en ;
+    obo:IAO_0000115 "BOD5_b is the derived symbol of the rationing splitter family standing for the five-day biochemical oxygen demand of the second branch."@en ;
+    wf:hasUnit wf:GM-BOD5-PER-M3 ;
+    wf:aggregatesConservative wf:BOD5 ;
+    wf:aggregatesOver wf:RAT_C_b .
+
+wf:RAT_PU_b a wf:DerivedSymbol ;
+    rdfs:label "PU_b"@en ;
+    obo:IAO_0000115 "PU_b is the derived symbol of the rationing splitter family standing for the pollution units of the second branch."@en ;
+    wf:hasUnit wf:GM-PU-PER-M3 ;
+    wf:aggregatesConservative wf:PollutionUnit ;
+    wf:aggregatesOver wf:RAT_C_b .
+
+wf:RAT_COD_e_b a wf:DerivedSymbol ;
+    rdfs:label "COD_e,b"@en ;
+    obo:IAO_0000115 "COD_e,b is the derived symbol of the rationing splitter family standing for the signed electron-equivalent chemical oxygen demand of the second branch."@en ;
+    wf:hasUnit wf:GM-COD-PER-M3 ;
+    wf:aggregatesConservative wf:COD ;
+    wf:aggregatesOver wf:RAT_C_b .
+
+wf:RAT_N_tot_b a wf:DerivedSymbol ;
+    rdfs:label "N_tot,b"@en ;
+    obo:IAO_0000115 "N_tot,b is the derived symbol of the rationing splitter family standing for the total nitrogen of the second branch."@en ;
+    wf:hasUnit wf:GM-N-PER-M3 ;
+    wf:aggregatesConservative wf:TotalNitrogen ;
+    wf:aggregatesOver wf:RAT_C_b .
+
+wf:RAT_P_tot_b a wf:DerivedSymbol ;
+    rdfs:label "P_tot,b"@en ;
+    obo:IAO_0000115 "P_tot,b is the derived symbol of the rationing splitter family standing for the total phosphorus of the second branch."@en ;
+    wf:hasUnit wf:GM-P-PER-M3 ;
+    wf:aggregatesConservative wf:TotalPhosphorus ;
+    wf:aggregatesOver wf:RAT_C_b .
+
+wf:RAT_CHG_b a wf:DerivedSymbol ;
+    rdfs:label "CHG_b"@en ;
+    obo:IAO_0000115 "CHG_b is the derived symbol of the rationing splitter family standing for the ionic charge of the second branch."@en ;
+    wf:hasUnit wf:MOL-CHG-PER-M3 ;
+    wf:aggregatesConservative wf:Charge ;
+    wf:aggregatesOver wf:RAT_C_b .
+
+wf:RAT_C_tot_b a wf:DerivedSymbol ;
+    rdfs:label "C_tot,b"@en ;
+    obo:IAO_0000115 "C_tot,b is the derived symbol of the rationing splitter family standing for the total carbon of the second branch."@en ;
+    wf:hasUnit wf:GM-C-PER-M3 ;
+    wf:aggregatesConservative wf:Carbon ;
+    wf:aggregatesOver wf:RAT_C_b .
+
+wf:RAT_H_tot_b a wf:DerivedSymbol ;
+    rdfs:label "H_tot,b"@en ;
+    obo:IAO_0000115 "H_tot,b is the derived symbol of the rationing splitter family standing for the total hydrogen of the second branch."@en ;
+    wf:hasUnit wf:GM-H-PER-M3 ;
+    wf:aggregatesConservative wf:Hydrogen ;
+    wf:aggregatesOver wf:RAT_C_b .
+
+wf:RAT_O_tot_b a wf:DerivedSymbol ;
+    rdfs:label "O_tot,b"@en ;
+    obo:IAO_0000115 "O_tot,b is the derived symbol of the rationing splitter family standing for the total oxygen of the second branch."@en ;
+    wf:hasUnit wf:GM-O-PER-M3 ;
+    wf:aggregatesConservative wf:Oxygen ;
+    wf:aggregatesOver wf:RAT_C_b .
+
+wf:RAT_Ca_tot_b a wf:DerivedSymbol ;
+    rdfs:label "Ca_tot,b"@en ;
+    obo:IAO_0000115 "Ca_tot,b is the derived symbol of the rationing splitter family standing for the total calcium of the second branch."@en ;
+    wf:hasUnit wf:GM-CA-PER-M3 ;
+    wf:aggregatesConservative wf:Calcium ;
+    wf:aggregatesOver wf:RAT_C_b .
+
+## ---------------------------------------------------------------------------
+## The bound a state is held at
+##
+## A physical bound on a state, as wf:Minimum and wf:Maximum over parameter
+## symbols are a physical bound on a controller output (domain/control.ttl).
+## The value is an ordinary parameter symbol, valued through the three tiers
+## like any other; what this states is that the state is held at it rather than
+## integrated past it. A model that declares one asks its solver to detect the
+## crossing — an integrator that steps over it returns a plausible wrong answer
+## rather than an error.
+## ---------------------------------------------------------------------------
+
+wf:lowerBoundedBy
+    a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:domain wf:StateSymbol ;
+    rdfs:range wf:ParameterSymbol ;
+    rdfs:label "lower bounded by"@en ;
+    obo:IAO_0000115 "Lower bounded by relates a state symbol to the parameter symbol whose value it may not fall below."@en .
+
+## ---------------------------------------------------------------------------
+## The variable-volume tank
+##
+## The CSTR with its volume promoted from a parameter to a state. What a vessel
+## holds of a component is its concentration, as it is everywhere else in the
+## language, and the dilution a rising and falling volume causes falls out of
+## the two balances taken together. The quotient that divides by the stored
+## volume is guarded where it is written, as the mixer's flow-weighted mean is.
+##
+## Generic in the transported component, like the joins and the CSTR: one
+## balance carries whatever the vessel holds, and the roster of components the
+## plant tracks says how many of it a vessel gets.
+##
+## Two outlets. The draw is supplied by whatever pulls on the vessel; the
+## overflow is the vessel's own, and is what a weir does when the water reaches
+## the top. So the upper edge needs no bound: it is a pipe, and the water that
+## crosses it is accounted for. The lower edge is a bound, because nothing
+## physical happens when a vessel runs dry except that the draw stops.
+## ---------------------------------------------------------------------------
+
+wf:VariableVolumeTank a wf:ModelFamily ;
+    rdfs:label "Variable-volume tank"@en ;
+    obo:IAO_0000115 "Variable-volume tank is the model family that treats a unit as one completely mixed control volume whose stored volume rises and falls with the difference between what enters it and what leaves it."@en .
+
+wf:VariableVolumeTank wf:declaresSymbol
+    wf:TANK_Q_in, wf:TANK_C_in, wf:TANK_Q_out, wf:TANK_A,
+    wf:TANK_V_min, wf:TANK_V_max, wf:TANK_Q_max, wf:TANK_V_band,
+    wf:TANK_V, wf:TANK_C, wf:TANK_h, wf:TANK_Q_draw, wf:TANK_Q_over .
+
+wf:TANK_Q_in a wf:ParameterSymbol ;
+    rdfs:label "Q_in"@en ;
+    obo:IAO_0000115 "Q_in is the parameter symbol of the variable-volume tank family standing for the volumetric flow entering a vessel."@en ;
+    wf:hasUnit unit:M3-PER-DAY .
+
+wf:TANK_C_in a wf:ParameterSymbol ;
+    rdfs:label "C_in"@en ;
+    obo:IAO_0000115 "C_in is the parameter symbol of the variable-volume tank family standing for the concentration of the transported component in the stream entering a vessel."@en ;
+    wf:hasUnit unit:GM-PER-M3 .
+
+wf:TANK_Q_out a wf:ParameterSymbol ;
+    rdfs:label "Q_out"@en ;
+    obo:IAO_0000115 "Q_out is the parameter symbol of the variable-volume tank family standing for the volumetric flow asked of a vessel by whatever draws on it."@en ;
+    wf:hasUnit unit:M3-PER-DAY .
+
+wf:TANK_A a wf:ParameterSymbol ;
+    rdfs:label "A"@en ;
+    obo:IAO_0000115 "A is the parameter symbol of the variable-volume tank family standing for the area of a vessel's liquid surface in plan."@en ;
+    wf:hasUnit unit:M2 .
+
+wf:TANK_V_min a wf:ParameterSymbol ;
+    rdfs:label "V_min"@en ;
+    obo:IAO_0000115 "V_min is the parameter symbol of the variable-volume tank family standing for the volume below which a vessel cannot be drawn down."@en ;
+    wf:hasUnit wf:M3 .
+
+wf:TANK_V_max a wf:ParameterSymbol ;
+    rdfs:label "V_max"@en ;
+    obo:IAO_0000115 "V_max is the parameter symbol of the variable-volume tank family standing for the volume at which a vessel begins to overflow."@en ;
+    wf:hasUnit wf:M3 .
+
+wf:TANK_Q_max a wf:ParameterSymbol ;
+    rdfs:label "Q_max"@en ;
+    obo:IAO_0000115 "Q_max is the parameter symbol of the variable-volume tank family standing for the greatest volumetric flow a vessel's outlet works can pass."@en ;
+    wf:hasUnit unit:M3-PER-DAY .
+
+wf:TANK_V_band a wf:ParameterSymbol ;
+    rdfs:label "V_band"@en ;
+    obo:IAO_0000115 "V_band is the parameter symbol of the variable-volume tank family standing for the margin by which a vessel's volume must cross its floor or ceiling back before the draw or overflow branch in force changes again."@en ;
+    wf:hasUnit wf:M3 .
+
+wf:TANK_V a wf:StateSymbol ;
+    rdfs:label "V"@en ;
+    obo:IAO_0000115 "V is the state symbol of the variable-volume tank family standing for the volume of water a vessel holds."@en ;
+    wf:hasUnit wf:M3 ;
+    wf:lowerBoundedBy wf:TANK_V_min .
+
+wf:TANK_C a wf:StateSymbol ;
+    rdfs:label "C"@en ;
+    obo:IAO_0000115 "C is the state symbol of the variable-volume tank family standing for the concentration of the transported component in a vessel's contents, which is also that of the stream drawn from it."@en ;
+    wf:hasUnit unit:GM-PER-M3 .
+
+wf:TANK_h a wf:DerivedSymbol ;
+    rdfs:label "h"@en ;
+    obo:IAO_0000115 "h is the derived symbol of the variable-volume tank family standing for the depth of water a vessel holds."@en ;
+    wf:hasUnit unit:M ;
+    wf:definedBy wf:tank_level .
+
+wf:TANK_Q_draw a wf:DerivedSymbol ;
+    rdfs:label "Q_draw"@en ;
+    obo:IAO_0000115 "Q_draw is the derived symbol of the variable-volume tank family standing for the volumetric flow a vessel actually yields to whatever draws on it."@en ;
+    wf:hasUnit unit:M3-PER-DAY ;
+    wf:definedBy wf:tank_drawRule .
+
+wf:TANK_Q_over a wf:DerivedSymbol ;
+    rdfs:label "Q_over"@en ;
+    obo:IAO_0000115 "Q_over is the derived symbol of the variable-volume tank family standing for the volumetric flow leaving a vessel over its weir."@en ;
+    wf:hasUnit unit:M3-PER-DAY ;
+    wf:definedBy wf:tank_overflowRule .
+
+## Q_draw = if V <= V_min then 0 else min(Q_out, Q_max)
+##
+## What wf:lowerBoundedBy states, written as arithmetic, over what the outlet
+## works can pass. Only the family knows which of its terms a bound stops, so
+## the family is where the stopping is said: a vessel at its floor yields
+## nothing, and both balances read the draw through this symbol rather than
+## through the flow asked of it. Between the two edges a vessel yields what it
+## is asked for or the cap, whichever is less, so a vessel may fall short of a
+## demand while it still holds water. A hysteresis band latches the conditional
+## so a vessel that drains to its floor does not chatter the solver. The floor
+## is the condition, not its negation, because a latched condition takes hold
+## the instant it is met and lets go only once violated by the band: the draw
+## stops at V_min exactly, and resumes only once the volume has risen back
+## above V_min by the band.
+wf:tank_drawRule a wf:Expression ;
+    rdfs:label "if V <= V_min then 0 else min(Q_out, Q_max)"@en ;
+    wf:hasOperator wf:Conditional ;
+    wf:condition wf:tank_atFloor ;
+    wf:leftOperand wf:tank_zeroFlow ;
+    wf:rightOperand wf:tank_cappedDraw ;
+    wf:hysteresisBand wf:TANK_V_band ;
+    wf:initiallyHolds false .
+
+wf:tank_cappedDraw a wf:Expression ;
+    rdfs:label "min(Q_out, Q_max)"@en ;
+    wf:hasOperator wf:Minimum ;
+    wf:operand wf:TANK_Q_out, wf:TANK_Q_max .
+
+wf:tank_atFloor a wf:BooleanExpression ;
+    rdfs:label "V <= V_min"@en ;
+    wf:hasOperator wf:AtMost ;
+    wf:leftOperand wf:TANK_V ;
+    wf:rightOperand wf:TANK_V_min .
+
+## V > 0, the guard the component balance divides under
+##
+## Exact rather than a tolerance, as wf:mix_guardedMean's is: V is never
+## negative.
+wf:tank_holdsWater a wf:BooleanExpression ;
+    rdfs:label "V > 0"@en ;
+    wf:hasOperator wf:GreaterThan ;
+    wf:leftOperand wf:TANK_V ;
+    wf:rightOperand wf:tank_zeroVolume .
+
+wf:tank_zeroVolume a qudt:QuantityValue ;
+    rdfs:label "0 m3"@en ;
+    wf:numericValue 0.0 ;
+    wf:hasUnit wf:M3 .
+
+## h = V / A
+wf:tank_level a wf:Expression ;
+    rdfs:label "V / A"@en ;
+    wf:hasOperator wf:Division ;
+    wf:leftOperand wf:TANK_V ;
+    wf:rightOperand wf:TANK_A .
+
+## Q_over = if V >= V_max then max(Q_in - Q_draw, 0) else 0
+##
+## The maximum is what keeps a full vessel from spilling while it drains: the
+## condition still holds at the instant the draw exceeds the feed, and the
+## excess is negative there. Latched as the draw is: the weir takes hold the
+## instant the vessel is full and lets go once the volume has fallen below V_max
+## by the band. Unlatched, the step from filling to standing full is a kink the
+## solver has to find by shrinking its step, and at tight tolerances it does
+## not get past it.
+wf:tank_overflowRule a wf:Expression, wf:MassBalanceLaw ;
+    rdfs:label "if V >= V_max then max(Q_in - Q_draw, 0) else 0"@en ;
+    wf:hasOperator wf:Conditional ;
+    wf:condition wf:tank_vesselFull ;
+    wf:leftOperand wf:tank_excessInflow ;
+    wf:rightOperand wf:tank_zeroFlow ;
+    wf:hysteresisBand wf:TANK_V_band ;
+    wf:initiallyHolds false .
+
+wf:tank_vesselFull a wf:BooleanExpression ;
+    rdfs:label "V >= V_max"@en ;
+    wf:hasOperator wf:AtLeast ;
+    wf:leftOperand wf:TANK_V ;
+    wf:rightOperand wf:TANK_V_max .
+
+wf:tank_excessInflow a wf:Expression ;
+    rdfs:label "max(Q_in - Q_draw, 0)"@en ;
+    wf:hasOperator wf:Maximum ;
+    wf:operand wf:tank_netInflow, wf:tank_zeroFlow .
+
+wf:tank_netInflow a wf:Expression ;
+    rdfs:label "Q_in - Q_draw"@en ;
+    wf:hasOperator wf:Subtraction ;
+    wf:leftOperand wf:TANK_Q_in ;
+    wf:rightOperand wf:TANK_Q_draw .
+
+wf:tank_zeroFlow a qudt:QuantityValue ;
+    rdfs:label "0 m3/d"@en ;
+    wf:numericValue 0.0 ;
+    wf:hasUnit unit:M3-PER-DAY .
+
+## ---------------------------------------------------------------------------
+## The two balances
+##
+##   dV/dt = Q_in - (Q_draw + Q_over)
+##   dC/dt = Q_in (C_in - C) / V
+##
+## Only the volume balance names what leaves. Both outlets carry the vessel's
+## own concentration, so what they remove is already in proportion to what is
+## stored and cancels out of the component balance: what a vessel holds of a
+## component moves only as water of a different concentration arrives.
+## ---------------------------------------------------------------------------
+
+wf:VariableVolumeTank wf:declaresDerivative wf:tank_volumeBalance, wf:tank_massBalance .
+
+wf:tank_volumeBalance a wf:TimeDerivative, wf:MassBalanceLaw ;
+    rdfs:label "dV/dt over a vessel that fills and empties"@en ;
+    wf:derivativeOf wf:TANK_V ;
+    wf:definedBy wf:tank_volumeBalanceRHS .
+
+wf:tank_volumeBalanceRHS a wf:Expression ;
+    rdfs:label "Q_in - (Q_draw + Q_over)"@en ;
+    wf:hasOperator wf:Subtraction ;
+    wf:leftOperand wf:TANK_Q_in ;
+    wf:rightOperand wf:tank_volumetricOutflow .
+
+wf:tank_volumetricOutflow a wf:Expression ;
+    rdfs:label "Q_draw + Q_over"@en ;
+    wf:hasOperator wf:Addition ;
+    wf:operand wf:TANK_Q_draw, wf:TANK_Q_over .
+
+wf:tank_massBalance a wf:TimeDerivative, wf:MassBalanceLaw ;
+    rdfs:label "dC/dt over a vessel that fills and empties"@en ;
+    wf:derivativeOf wf:TANK_C ;
+    wf:definedBy wf:tank_massBalanceRHS .
+
+wf:tank_massBalanceRHS a wf:Expression ;
+    rdfs:label "if V > 0 then Q_in (C_in - C) / V else 0"@en ;
+    wf:hasOperator wf:Conditional ;
+    wf:condition wf:tank_holdsWater ;
+    wf:leftOperand wf:tank_dilutionQuotient ;
+    wf:rightOperand wf:tank_zeroConversionRate .
+
+wf:tank_dilutionQuotient a wf:Expression ;
+    rdfs:label "Q_in (C_in - C) / V"@en ;
+    wf:hasOperator wf:Division ;
+    wf:leftOperand wf:tank_inletExcessLoad ;
+    wf:rightOperand wf:TANK_V .
+
+wf:tank_inletExcessLoad a wf:Expression ;
+    rdfs:label "Q_in (C_in - C)"@en ;
+    wf:hasOperator wf:Multiplication ;
+    wf:operand wf:TANK_Q_in, wf:tank_inletExcess .
+
+wf:tank_inletExcess a wf:Expression ;
+    rdfs:label "C_in - C"@en ;
+    wf:hasOperator wf:Subtraction ;
+    wf:leftOperand wf:TANK_C_in ;
+    wf:rightOperand wf:TANK_C .
+
+wf:tank_zeroConversionRate a qudt:QuantityValue ;
+    rdfs:label "0 g/m3/d"@en ;
+    wf:numericValue 0.0 ;
+    wf:hasUnit wf:GM-PER-M3-DAY .

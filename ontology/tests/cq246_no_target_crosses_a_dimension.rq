@@ -1,0 +1,18 @@
+# cq: "Is any operating target stated in a unit of a different dimension from the quality it is set for?"
+# expect: ask false
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+PREFIX obo: <http://purl.obolibrary.org/obo/>
+PREFIX qudt: <http://qudt.org/schema/qudt/>
+# A target in seconds on a concentration would pass every other check there is.
+# Broadening puts more than one quantity kind on a quality, so disagreement is
+# none of them matching, not the narrowest one failing to.
+ASK {
+  ?target a wf:OperatingTarget ;
+          wf:hasMagnitude/wf:hasUnit ?unit ;
+          obo:IAO_0000136 ?quality .
+  ?unit qudt:hasDimensionVector ?dimension .
+  FILTER NOT EXISTS {
+    ?quality wf:hasQuantityKind ?kind .
+    ?kind qudt:hasDimensionVector ?dimension .
+  }
+}

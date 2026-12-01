@@ -1,0 +1,74 @@
+@prefix obo:  <http://purl.obolibrary.org/obo/> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix sh:   <http://www.w3.org/ns/shacl#> .
+@prefix sosa: <http://www.w3.org/ns/sosa/> .
+@prefix wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+
+## Derivation, not validation. This file holds the one inference in WaterFRAME
+## that OWL cannot express — everything else that derives triples is an axiom in
+## the ontology, where it belongs, and everything else in shapes/ rejects bad
+## data. A sh:rule doing inference is a deliberate exception, and the reason it
+## is one is written out below.
+##
+## Runs in support/audit.py's derive pass: OWL-RL first, then rules, then shape
+## validation, then the competency questions — so the rule sees materialized
+## inverses and subproperties, and the CQs see what the rule derived.
+
+## ---------------------------------------------------------------------------
+## wf:constrains — which modelled quantity a reading informs
+## ---------------------------------------------------------------------------
+##
+## Two branches have to meet:
+##
+##     observation ─ sosa:observedProperty ──────────► a quantity kind
+##     observation ─ sosa:hasFeatureOfInterest ─► feature ─ bears ─► a quantity
+##
+## and the answer is the quantity whose kind is the kind that was measured. An
+## OWL property chain is a path, and a path cannot rejoin: it can walk to the
+## feature's qualities or to the measured kind, never both, and there is no
+## composition of the two that expresses "and they agree" — walking the
+## feature alone would let an ammonium reading constrain every quality the
+## tank had, its temperature and turbidity included.
+##
+## Kept as one derived triple rather than as a join every consumer writes out,
+## because the CQs that use it should stay one hop — that was the good thing
+## about the property chain and it survives the move.
+
+wf:ObservationConstrainsShape
+    a sh:NodeShape ;
+    sh:targetClass sosa:Observation ;
+    rdfs:label "Observation constrains shape"@en ;
+    rdfs:comment "Derives wf:constrains: an observation constrains a quantity when that quantity is borne by the observation's feature of interest AND is a magnitude of the kind the observation measured. Both conjuncts are load-bearing — dropping either one is a distinct failure, and cq13 and cq58 pin them separately."@en ;
+    sh:rule [
+        a sh:SPARQLRule ;
+        sh:prefixes wf: ;
+        sh:construct """
+            CONSTRUCT { $this wf:constrains ?quantity }
+            WHERE {
+              $this sosa:observedProperty     ?measured ;
+                    sosa:hasFeatureOfInterest ?feature .
+              ?quantity obo:BFO_0000197 ?feature ;
+                        wf:hasQuantityKind ?measured .
+            }
+        """ ;
+    ] .
+
+## obo:BFO_0000197 (inheres in) rather than the inverse of wf:hasStateVariable,
+## so the rule covers every way a quality gets attached to its bearer — the
+## model's wf:hasStateVariable, and the direct inherence that domain/sewer.ttl
+## and bridges/sensing.ttl use. OWL-RL has already materialized the first into
+## the second by the time this runs, via wf:isStateVariableOf ⊑ BFO_0000197.
+##
+## NOT covered: rates. A flow observation should reach the process profile of a
+## process its feature of interest participates in — a second branch, through
+## wf:profileOf and BFO participation rather than through inherence. It is not
+## written because no competency question asks it yet and no test ABox contains
+## a flow observation; writing it now would mean a second untested rule whose
+## first exercise is production data.
+
+wf: a owl:Ontology ;
+    sh:declare [ sh:prefix "wf" ;   sh:namespace "https://ugentbiomath.github.io/WaterFRAME/ontology#"^^xsd:anyURI ] ;
+    sh:declare [ sh:prefix "obo" ;  sh:namespace "http://purl.obolibrary.org/obo/"^^xsd:anyURI ] ;
+    sh:declare [ sh:prefix "sosa" ; sh:namespace "http://www.w3.org/ns/sosa/"^^xsd:anyURI ] .

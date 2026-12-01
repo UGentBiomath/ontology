@@ -1,0 +1,16 @@
+# cq: "From which design point, and for which variable, did each value a run was configured with come?"
+# expect: rows == 3
+PREFIX prov: <http://www.w3.org/ns/prov#>
+PREFIX wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# The point is recorded on the run; the value in the run's parameter set says
+# which of the point's assignments it was built from. One per sweep run.
+SELECT ?run ?point ?variable ?x WHERE {
+  ?run wf:hasDesignPoint ?point ;
+       wf:hasRunConfiguration ?config .
+  ?config wf:configuredParameterSet ?set .
+  ?set wf:hasParameterValue ?value .
+  ?value prov:wasDerivedFrom ?assignment ;
+         wf:numericValue ?x .
+  ?point wf:hasAssignment ?assignment .
+  ?assignment wf:assignsVariable ?variable .
+}

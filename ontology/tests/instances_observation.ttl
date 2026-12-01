@@ -1,0 +1,72 @@
+@prefix obo:  <http://purl.obolibrary.org/obo/> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix quantitykind: <http://qudt.org/vocab/quantitykind/> .
+@prefix qudt: <http://qudt.org/schema/qudt/> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix sosa: <http://www.w3.org/ns/sosa/> .
+@prefix unit: <http://qudt.org/vocab/unit/> .
+@prefix wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#> .
+
+# Test ABox for bridges/observation.ttl — makes the observation + bridge CQs
+# answerable. A sensor observes ammonium in the aeration tank contents (the same
+# material entity that bears wf:S_NH_aer in instances_process.ttl), so the
+# property chain wf:constrains should join the observation to that state variable
+# — and NOT to wf:S_NH_clar, which the clarifier bears.
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology/tests/instances_observation.ttl>
+    a owl:Ontology ;
+    rdfs:comment "Test instances for the Observation bridge."@en .
+
+wf:AmmoniumNitrogenConcentration a sosa:ObservableProperty .
+wf:NH4Sensor_1           a sosa:Sensor .
+
+# The aeration tank contents are the feature of interest (already a BFO material
+# entity in instances_process.ttl; also a SOSA feature of interest here).
+wf:AerationTankContents a sosa:FeatureOfInterest .
+
+wf:Obs_NH_aer
+    a sosa:Observation ;
+    sosa:hasFeatureOfInterest wf:AerationTankContents ;
+    sosa:observedProperty     wf:AmmoniumNitrogenConcentration ;
+    sosa:madeBySensor         wf:NH4Sensor_1 ;
+    sosa:hasResult            wf:Obs_NH_aer_result .
+
+# The reading. Both a SOSA result and a QUDT quantity value: the first is the
+# role it plays in this observation, the second is what it is made of. Asserted
+# per individual rather than by subclassing qudt:QuantityValue under sosa:Result
+# — the sewer conduit diameters in instances_sewer.ttl are quantity values that
+# no observation ever produced.
+#
+# In mg/L, while the ASM1 variable it informs (wf:tank1_S_NH) is in g/m³. Same
+# quality, two units, and cq40 already knows how to cross between them: that is
+# the reason the unit rides on this node instead of on wf:S_NH_aer.
+wf:Obs_NH_aer_result
+    a sosa:Result, qudt:QuantityValue ;
+    wf:numericValue 2.4 ;
+    wf:hasUnit unit:MilliGM-PER-L .
+
+# ── What the tank's qualities are magnitudes of ────────────────────────────
+#
+# The kinds live here rather than in instances_process.ttl because they are what
+# the bridge needs: wf:constrains joins "what was measured" to "what the feature
+# of interest has", and neither side means anything until both name a kind.
+#
+# wf:S_NH_clar gets the SAME kind as wf:S_NH_aer, deliberately. cq13 asks that
+# an ammonium observation of the aeration tank not reach the clarifier's
+# ammonium, and a bridge that got that right only because the two kinds differed
+# would not be testing the bearer at all.
+wf:S_NH_aer  wf:hasQuantityKind wf:AmmoniumNitrogenConcentration .
+wf:S_NH_clar wf:hasQuantityKind wf:AmmoniumNitrogenConcentration .
+
+# The aeration tank's other qualities, and the reason wf:constrains cannot be a
+# property chain. Both are borne by the same water as the ammonium, so a bridge
+# that reads only the bearer says an ammonium observation constrains the tank's
+# temperature. It is the defect this ABox exists to keep caught (cq58).
+wf:T_aer a obo:BFO_0000019 ;                               # quality
+    wf:hasQuantityKind quantitykind:CelsiusTemperature .
+wf:DO_aer a obo:BFO_0000019 ;
+    wf:hasQuantityKind wf:DissolvedOxygenConcentration .
+wf:Turb_aer a obo:BFO_0000019 ;
+    wf:hasQuantityKind quantitykind:Turbidity .
+
+wf:AerationTankContents wf:hasStateVariable wf:T_aer, wf:DO_aer, wf:Turb_aer .

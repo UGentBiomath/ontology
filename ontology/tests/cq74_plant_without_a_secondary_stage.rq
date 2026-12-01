@@ -1,0 +1,21 @@
+# cq: "Is there a plant none of whose units is at a secondary stage?"
+# expect: rows == 1
+PREFIX obo: <http://purl.obolibrary.org/obo/>
+PREFIX wf:  <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# The question a permit asks. Plant 2 is screen, grit and a primary clarifier,
+# so nothing in it can meet a secondary-treatment standard — and saying so takes
+# a negation over the plant's parts, not a property of any one unit.
+#
+# The parthood is asserted the other way round, unit → plant; the inverse comes
+# from the reasoner. The FILTER names the plant expected, so a second plant
+# silently losing its secondary stage fails the gate rather than passing as an
+# extra row.
+SELECT DISTINCT ?plant WHERE {
+  ?plant wf:hasPart ?unit .
+  ?unit a wf:ProcessUnit .
+  FILTER NOT EXISTS {
+    ?plant wf:hasPart ?other .
+    ?other wf:hasStage [ a wf:SecondaryTreatmentStage ] .
+  }
+  FILTER (?plant = wf:tp_plant2)
+}

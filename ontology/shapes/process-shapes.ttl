@@ -1,0 +1,82 @@
+@prefix obo:  <http://purl.obolibrary.org/obo/> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix qudt: <http://qudt.org/schema/qudt/> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix sh:   <http://www.w3.org/ns/shacl#> .
+@prefix wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+
+## Constraints on the process module: what an operating target has to state, and
+## what its magnitude has to agree with.
+
+## ---------------------------------------------------------------------------
+## Operating target well-formedness
+## ---------------------------------------------------------------------------
+
+wf:OperatingTargetIsWellFormedShape
+    a sh:NodeShape ;
+    sh:targetClass wf:OperatingTarget ;
+    rdfs:label "Operating target is well formed shape"@en ;
+    sh:property [
+        sh:path wf:hasMagnitude ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:message "An operating target states exactly one magnitude." ;
+    ] ;
+    sh:property [
+        sh:path obo:IAO_0000136 ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:class obo:BFO_0000019 ;
+        sh:message "An operating target is about exactly one quality." ;
+    ] .
+
+## ---------------------------------------------------------------------------
+## Target unit / quality dimension agreement
+## ---------------------------------------------------------------------------
+##
+## A target's magnitude and the quality it is set for have to be the same kind of
+## thing: a concentration target on a concentration, a temperature target on a
+## temperature. The magnitude states a dimension vector through its unit, and
+## agreement is one of the quality's quantity kinds stating the same one. Telling
+## two quantities apart within one dimension is the substance exponents' job, in
+## the dimensional pass, not a shape's.
+
+wf:OperatingTargetDimensionAgreementShape
+    a sh:NodeShape ;
+    sh:targetClass wf:OperatingTarget ;
+    rdfs:label "Operating target dimension agreement shape"@en ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:severity sh:Violation ;
+        sh:message "Operating target {$this} states a magnitude whose unit is of a different dimension from the quality it is about." ;
+        sh:prefixes <https://ugentbiomath.github.io/WaterFRAME/ontology/shapes/process-shapes.ttl> ;
+        sh:select """
+            SELECT $this WHERE {
+              $this wf:hasMagnitude/wf:hasUnit ?unit ;
+                    obo:IAO_0000136 ?quality .
+              ?unit qudt:hasDimensionVector ?dv .
+              FILTER NOT EXISTS {
+                ?quality wf:hasQuantityKind ?kind .
+                ?kind qudt:hasDimensionVector ?dv .
+              }
+            }
+        """ ;
+    ] .
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology/shapes/process-shapes.ttl>
+    a owl:Ontology ;
+    rdfs:label "WaterFRAME process shapes"@en ;
+    rdfs:comment "SHACL constraints on the process module."@en ;
+    sh:declare [
+        sh:prefix "wf" ;
+        sh:namespace "https://ugentbiomath.github.io/WaterFRAME/ontology#"^^xsd:anyURI ;
+    ] ;
+    sh:declare [
+        sh:prefix "obo" ;
+        sh:namespace "http://purl.obolibrary.org/obo/"^^xsd:anyURI ;
+    ] ;
+    sh:declare [
+        sh:prefix "qudt" ;
+        sh:namespace "http://qudt.org/schema/qudt/"^^xsd:anyURI ;
+    ] .

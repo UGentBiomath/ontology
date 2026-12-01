@@ -1,0 +1,20 @@
+# cq: "Does an observation constrain a quantity of a kind nobody measured?"
+# expect: ask false
+PREFIX sosa: <http://www.w3.org/ns/sosa/>
+PREFIX wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# Reading only the observed feature's bearer, without also checking the
+# measured kind, would let an ammonium reading "constrain" the tank's
+# temperature and turbidity as well. cq13 checks the other axis — that an
+# ammonium observation of the aeration tank must not reach the clarifier's
+# ammonium; this one holds the bearer fixed and varies the kind instead.
+#
+# Written over the general shape rather than naming wf:T_aer, so it keeps
+# working as the ABox grows. A quantity is fair game only if what was measured
+# is one of the kinds it is a magnitude of; wf:hasQuantityKind is multi-valued
+# through wf:broaderKind, which is what makes the NOT EXISTS the right test
+# rather than an equality.
+ASK {
+  ?observation wf:constrains ?quantity ;
+               sosa:observedProperty ?measured .
+  FILTER NOT EXISTS { ?quantity wf:hasQuantityKind ?measured }
+}

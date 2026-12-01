@@ -1,0 +1,586 @@
+@prefix obo:  <http://purl.obolibrary.org/obo/> .
+@prefix dc:   <http://purl.org/dc/terms/> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix unit: <http://qudt.org/vocab/unit/> .
+@prefix wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#> .
+
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology/models/instrument-dynamics.ttl>
+    a owl:Ontology ;
+    owl:imports <https://ugentbiomath.github.io/WaterFRAME/ontology/core/expression.ttl> ;
+    dc:title "waterFRAME: Instrument dynamics"@en ;
+    dc:creator "Jean-David Therrien" ;
+    rdfs:comment """Three instrument families: two probes and one blower.
+
+All three are a chain of identical first-order lags followed by a clamp, and differ in the length of the chain, in the unit of what passes through it, and in whether a scatter term is present. The chain length is a modelling choice — an instrument has no integer number of internal stages — while the response time, the range and the scatter are qualities of the device, which a model of it reads through wf:representsQuantity rather than restating.
+
+The two probes are Rieger et al.'s sensor classification. The actuator carries no source: a blower delivers less than it is asked for, and later than it is asked, but that lag is nobody's published model."""@en .
+
+dc:title a owl:AnnotationProperty .
+dc:creator a owl:AnnotationProperty .
+dc:date a owl:AnnotationProperty .
+dc:source a owl:AnnotationProperty .
+
+obo:IAO_0000115 a owl:AnnotationProperty ; rdfs:label "definition"@en ;
+    rdfs:isDefinedBy <http://purl.obolibrary.org/obo/iao.owl> .
+
+## The instruments. A probe is slow, it scatters and it reads over a bounded
+## interval; a blower is slow and delivers no more than it can. All three
+## families are a chain of identical first-order lags followed by a clamp, and
+## differ in the length of the chain and in the unit of what passes through it.
+## The chain length is a modelling choice — an instrument has no integer number
+## of internal stages — while the response time, the range and the scatter are
+## qualities of the device, which a model of it reads through
+## wf:representsQuantity rather than restating.
+
+wf:DissolvedOxygenSensorDynamics a wf:ModelFamily ;
+    rdfs:label "Dissolved oxygen sensor dynamics"@en ;
+    obo:IAO_0000115 "Dissolved oxygen sensor dynamics is the model family that passes an oxygen concentration through two identical first-order lags, adds a scatter proportional to a supplied unit-variance signal, and holds the result between the probe's range limits."@en ;
+    dc:creator "Rieger, Alex, Winkler, Boehler, Thomann & Siegrist" ;
+    dc:date "2003" ;
+    dc:source "Progress in sensor technology — progress in process control? Water Science and Technology 47(2), 103–112." .
+
+wf:NitrateSensorDynamics a wf:ModelFamily ;
+    rdfs:label "Nitrate sensor dynamics"@en ;
+    obo:IAO_0000115 "Nitrate sensor dynamics is the model family that passes a nitrate-nitrogen concentration through eight identical first-order lags, adds a scatter proportional to a supplied unit-variance signal, and holds the result between the probe's range limits."@en ;
+    rdfs:comment "Eight stages rather than the oxygen probe's two: a longer chain of the same total response time delays the signal before it moves, which is how an analyser with a sampling cycle differs from a probe in the water."@en ;
+    dc:creator "Rieger, Alex, Winkler, Boehler, Thomann & Siegrist" ;
+    dc:date "2003" ;
+    dc:source "Progress in sensor technology — progress in process control? Water Science and Technology 47(2), 103–112." .
+
+wf:TransferCoefficientActuatorDynamics a wf:ModelFamily ;
+    rdfs:label "Transfer coefficient actuator dynamics"@en ;
+    obo:IAO_0000115 "Transfer coefficient actuator dynamics is the model family that passes a demanded oxygen transfer coefficient through two identical first-order lags and holds the result between the limits the aeration equipment can deliver."@en ;
+    rdfs:comment "No scatter term: a blower delivers less than it is asked for, and later than it is asked, but it does not deliver a random amount."@en .
+
+
+## Three families rather than one parameterised by order: a family fixes the
+## units of its symbols and the length of its state vector, and these differ in
+## both.
+
+## -------------------------------------------------------------------------
+## DissolvedOxygenSensorDynamics
+## -------------------------------------------------------------------------
+
+wf:DissolvedOxygenSensorDynamics wf:declaresSymbol
+    wf:DOS_u, wf:DOS_T90, wf:DOS_c, wf:DOS_tau,
+    wf:DOS_x1, wf:DOS_x2, wf:DOS_w, wf:DOS_sigma,
+    wf:DOS_y_raw, wf:DOS_y_min, wf:DOS_y_max, wf:DOS_y ;
+  wf:declaresExpression wf:dos_stageTime, wf:dos_reading, wf:dos_output ;
+  wf:declaresDerivative
+    wf:dos_rate1, wf:dos_rate2 .
+
+wf:DOS_u a wf:ParameterSymbol ;
+    rdfs:label "u"@en ;
+    obo:IAO_0000115 "u is the parameter symbol of the dissolved oxygen sensor dynamics family standing for the oxygen concentration the probe sits in."@en ;
+    wf:hasUnit wf:GM-COD-PER-M3 .
+
+wf:DOS_T90 a wf:ParameterSymbol ;
+    rdfs:label "T_90"@en ;
+    obo:IAO_0000115 "T90 is the parameter symbol of the dissolved oxygen sensor dynamics family standing for the time the output takes to cover ninety percent of a step at the input."@en ;
+    wf:hasUnit unit:DAY .
+
+wf:DOS_c a wf:ParameterSymbol ;
+    rdfs:label "c"@en ;
+    obo:IAO_0000115 "c is the parameter symbol of the dissolved oxygen sensor dynamics family standing for the number of stage time constants in one ninety-percent response time."@en ;
+    wf:hasUnit wf:UNITLESS .
+
+wf:DOS_tau a wf:DerivedSymbol ;
+    rdfs:label "tau"@en ;
+    obo:IAO_0000115 "tau is the derived symbol of the dissolved oxygen sensor dynamics family standing for the time constant of one stage of the chain."@en ;
+    wf:hasUnit unit:DAY ;
+    wf:definedBy wf:dos_stageTime .
+
+wf:DOS_x1 a wf:StateSymbol ;
+    rdfs:label "x_1"@en ;
+    obo:IAO_0000115 "x1 is the state symbol of the dissolved oxygen sensor dynamics family standing for what stage 1 of the chain holds."@en ;
+    wf:hasUnit wf:GM-COD-PER-M3 .
+
+wf:DOS_x2 a wf:StateSymbol ;
+    rdfs:label "x_2"@en ;
+    obo:IAO_0000115 "x2 is the state symbol of the dissolved oxygen sensor dynamics family standing for what stage 2 of the chain holds."@en ;
+    wf:hasUnit wf:GM-COD-PER-M3 .
+
+wf:DOS_w a wf:ParameterSymbol ;
+    rdfs:label "w"@en ;
+    obo:IAO_0000115 "w is the parameter symbol of the dissolved oxygen sensor dynamics family standing for the zero-mean unit-variance signal the instrument's scatter is drawn from."@en ;
+    wf:hasUnit wf:UNITLESS .
+
+wf:DOS_sigma a wf:ParameterSymbol ;
+    rdfs:label "sigma"@en ;
+    obo:IAO_0000115 "sigma is the parameter symbol of the dissolved oxygen sensor dynamics family standing for the standard deviation of the instrument's reading about what it is reading."@en ;
+    wf:hasUnit wf:GM-COD-PER-M3 .
+
+wf:DOS_y_raw a wf:DerivedSymbol ;
+    rdfs:label "y_raw"@en ;
+    obo:IAO_0000115 "y_raw is the derived symbol of the dissolved oxygen sensor dynamics family standing for the reading before it is held to what the instrument can report."@en ;
+    wf:hasUnit wf:GM-COD-PER-M3 ;
+    wf:definedBy wf:dos_reading .
+
+wf:DOS_y_min a wf:ParameterSymbol ;
+    rdfs:label "y_min"@en ;
+    obo:IAO_0000115 "y_min is the parameter symbol of the dissolved oxygen sensor dynamics family standing for the smallest value the instrument can report."@en ;
+    wf:hasUnit wf:GM-COD-PER-M3 .
+
+wf:DOS_y_max a wf:ParameterSymbol ;
+    rdfs:label "y_max"@en ;
+    obo:IAO_0000115 "y_max is the parameter symbol of the dissolved oxygen sensor dynamics family standing for the largest value the instrument can report."@en ;
+    wf:hasUnit wf:GM-COD-PER-M3 .
+
+wf:DOS_y a wf:DerivedSymbol ;
+    rdfs:label "y"@en ;
+    obo:IAO_0000115 "y is the derived symbol of the dissolved oxygen sensor dynamics family standing for what the instrument reports."@en ;
+    wf:hasUnit wf:GM-COD-PER-M3 ;
+    wf:definedBy wf:dos_output .
+
+## tau = T90 / c
+wf:dos_stageTime a wf:Expression ;
+    rdfs:label "T90 / c"@en ;
+    wf:hasOperator wf:Division ;
+    wf:leftOperand wf:DOS_T90 ;
+    wf:rightOperand wf:DOS_c .
+
+## y_raw = x2 + sigma w
+wf:dos_scatter a wf:Expression ;
+    rdfs:label "sigma w"@en ;
+    wf:hasOperator wf:Multiplication ;
+    wf:operand wf:DOS_sigma, wf:DOS_w .
+
+wf:dos_reading a wf:Expression ;
+    rdfs:label "x2 + sigma w"@en ;
+    wf:hasOperator wf:Addition ;
+    wf:operand wf:DOS_x2, wf:dos_scatter .
+
+## y = min(max(raw, y_min), y_max)
+wf:dos_lowerClamped a wf:Expression ;
+    rdfs:label "max(y_raw, y_min)"@en ;
+    wf:hasOperator wf:Maximum ;
+    wf:operand wf:DOS_y_raw, wf:DOS_y_min .
+
+wf:dos_output a wf:Expression ;
+    rdfs:label "min(max(y_raw, y_min), y_max)"@en ;
+    wf:hasOperator wf:Minimum ;
+    wf:operand wf:dos_lowerClamped, wf:DOS_y_max .
+
+## Each stage follows the one before it with the same time constant.
+wf:dos_rate1 a wf:TimeDerivative ;
+    rdfs:label "dx1/dt"@en ;
+    wf:derivativeOf wf:DOS_x1 ;
+    wf:definedBy wf:dos_gap1 .
+
+wf:dos_gap1 a wf:Expression ;
+    rdfs:label "(u - x1) / tau"@en ;
+    wf:hasOperator wf:Division ;
+    wf:leftOperand wf:dos_lead1 ;
+    wf:rightOperand wf:DOS_tau .
+
+wf:dos_lead1 a wf:Expression ;
+    rdfs:label "u - x1"@en ;
+    wf:hasOperator wf:Subtraction ;
+    wf:leftOperand wf:DOS_u ;
+    wf:rightOperand wf:DOS_x1 .
+
+wf:dos_rate2 a wf:TimeDerivative ;
+    rdfs:label "dx2/dt"@en ;
+    wf:derivativeOf wf:DOS_x2 ;
+    wf:definedBy wf:dos_gap2 .
+
+wf:dos_gap2 a wf:Expression ;
+    rdfs:label "(x1 - x2) / tau"@en ;
+    wf:hasOperator wf:Division ;
+    wf:leftOperand wf:dos_lead2 ;
+    wf:rightOperand wf:DOS_tau .
+
+wf:dos_lead2 a wf:Expression ;
+    rdfs:label "x1 - x2"@en ;
+    wf:hasOperator wf:Subtraction ;
+    wf:leftOperand wf:DOS_x1 ;
+    wf:rightOperand wf:DOS_x2 .
+
+## -------------------------------------------------------------------------
+## NitrateSensorDynamics
+## -------------------------------------------------------------------------
+
+wf:NitrateSensorDynamics wf:declaresSymbol
+    wf:NOS_u, wf:NOS_T90, wf:NOS_c, wf:NOS_tau,
+    wf:NOS_x1, wf:NOS_x2, wf:NOS_x3, wf:NOS_x4,
+    wf:NOS_x5, wf:NOS_x6, wf:NOS_x7, wf:NOS_x8,
+    wf:NOS_w, wf:NOS_sigma, wf:NOS_y_raw, wf:NOS_y_min,
+    wf:NOS_y_max, wf:NOS_y ;
+  wf:declaresExpression wf:nos_stageTime, wf:nos_reading, wf:nos_output ;
+  wf:declaresDerivative
+    wf:nos_rate1, wf:nos_rate2, wf:nos_rate3, wf:nos_rate4,
+    wf:nos_rate5, wf:nos_rate6, wf:nos_rate7, wf:nos_rate8 .
+
+wf:NOS_u a wf:ParameterSymbol ;
+    rdfs:label "u"@en ;
+    obo:IAO_0000115 "u is the parameter symbol of the nitrate sensor dynamics family standing for the nitrate nitrogen concentration the probe sits in."@en ;
+    wf:hasUnit wf:GM-N-PER-M3 .
+
+wf:NOS_T90 a wf:ParameterSymbol ;
+    rdfs:label "T_90"@en ;
+    obo:IAO_0000115 "T90 is the parameter symbol of the nitrate sensor dynamics family standing for the time the output takes to cover ninety percent of a step at the input."@en ;
+    wf:hasUnit unit:DAY .
+
+wf:NOS_c a wf:ParameterSymbol ;
+    rdfs:label "c"@en ;
+    obo:IAO_0000115 "c is the parameter symbol of the nitrate sensor dynamics family standing for the number of stage time constants in one ninety-percent response time."@en ;
+    wf:hasUnit wf:UNITLESS .
+
+wf:NOS_tau a wf:DerivedSymbol ;
+    rdfs:label "tau"@en ;
+    obo:IAO_0000115 "tau is the derived symbol of the nitrate sensor dynamics family standing for the time constant of one stage of the chain."@en ;
+    wf:hasUnit unit:DAY ;
+    wf:definedBy wf:nos_stageTime .
+
+wf:NOS_x1 a wf:StateSymbol ;
+    rdfs:label "x_1"@en ;
+    obo:IAO_0000115 "x1 is the state symbol of the nitrate sensor dynamics family standing for what stage 1 of the chain holds."@en ;
+    wf:hasUnit wf:GM-N-PER-M3 .
+
+wf:NOS_x2 a wf:StateSymbol ;
+    rdfs:label "x_2"@en ;
+    obo:IAO_0000115 "x2 is the state symbol of the nitrate sensor dynamics family standing for what stage 2 of the chain holds."@en ;
+    wf:hasUnit wf:GM-N-PER-M3 .
+
+wf:NOS_x3 a wf:StateSymbol ;
+    rdfs:label "x_3"@en ;
+    obo:IAO_0000115 "x3 is the state symbol of the nitrate sensor dynamics family standing for what stage 3 of the chain holds."@en ;
+    wf:hasUnit wf:GM-N-PER-M3 .
+
+wf:NOS_x4 a wf:StateSymbol ;
+    rdfs:label "x_4"@en ;
+    obo:IAO_0000115 "x4 is the state symbol of the nitrate sensor dynamics family standing for what stage 4 of the chain holds."@en ;
+    wf:hasUnit wf:GM-N-PER-M3 .
+
+wf:NOS_x5 a wf:StateSymbol ;
+    rdfs:label "x_5"@en ;
+    obo:IAO_0000115 "x5 is the state symbol of the nitrate sensor dynamics family standing for what stage 5 of the chain holds."@en ;
+    wf:hasUnit wf:GM-N-PER-M3 .
+
+wf:NOS_x6 a wf:StateSymbol ;
+    rdfs:label "x_6"@en ;
+    obo:IAO_0000115 "x6 is the state symbol of the nitrate sensor dynamics family standing for what stage 6 of the chain holds."@en ;
+    wf:hasUnit wf:GM-N-PER-M3 .
+
+wf:NOS_x7 a wf:StateSymbol ;
+    rdfs:label "x_7"@en ;
+    obo:IAO_0000115 "x7 is the state symbol of the nitrate sensor dynamics family standing for what stage 7 of the chain holds."@en ;
+    wf:hasUnit wf:GM-N-PER-M3 .
+
+wf:NOS_x8 a wf:StateSymbol ;
+    rdfs:label "x_8"@en ;
+    obo:IAO_0000115 "x8 is the state symbol of the nitrate sensor dynamics family standing for what stage 8 of the chain holds."@en ;
+    wf:hasUnit wf:GM-N-PER-M3 .
+
+wf:NOS_w a wf:ParameterSymbol ;
+    rdfs:label "w"@en ;
+    obo:IAO_0000115 "w is the parameter symbol of the nitrate sensor dynamics family standing for the zero-mean unit-variance signal the instrument's scatter is drawn from."@en ;
+    wf:hasUnit wf:UNITLESS .
+
+wf:NOS_sigma a wf:ParameterSymbol ;
+    rdfs:label "sigma"@en ;
+    obo:IAO_0000115 "sigma is the parameter symbol of the nitrate sensor dynamics family standing for the standard deviation of the instrument's reading about what it is reading."@en ;
+    wf:hasUnit wf:GM-N-PER-M3 .
+
+wf:NOS_y_raw a wf:DerivedSymbol ;
+    rdfs:label "y_raw"@en ;
+    obo:IAO_0000115 "y_raw is the derived symbol of the nitrate sensor dynamics family standing for the reading before it is held to what the instrument can report."@en ;
+    wf:hasUnit wf:GM-N-PER-M3 ;
+    wf:definedBy wf:nos_reading .
+
+wf:NOS_y_min a wf:ParameterSymbol ;
+    rdfs:label "y_min"@en ;
+    obo:IAO_0000115 "y_min is the parameter symbol of the nitrate sensor dynamics family standing for the smallest value the instrument can report."@en ;
+    wf:hasUnit wf:GM-N-PER-M3 .
+
+wf:NOS_y_max a wf:ParameterSymbol ;
+    rdfs:label "y_max"@en ;
+    obo:IAO_0000115 "y_max is the parameter symbol of the nitrate sensor dynamics family standing for the largest value the instrument can report."@en ;
+    wf:hasUnit wf:GM-N-PER-M3 .
+
+wf:NOS_y a wf:DerivedSymbol ;
+    rdfs:label "y"@en ;
+    obo:IAO_0000115 "y is the derived symbol of the nitrate sensor dynamics family standing for what the instrument reports."@en ;
+    wf:hasUnit wf:GM-N-PER-M3 ;
+    wf:definedBy wf:nos_output .
+
+## tau = T90 / c
+wf:nos_stageTime a wf:Expression ;
+    rdfs:label "T90 / c"@en ;
+    wf:hasOperator wf:Division ;
+    wf:leftOperand wf:NOS_T90 ;
+    wf:rightOperand wf:NOS_c .
+
+## y_raw = x8 + sigma w
+wf:nos_scatter a wf:Expression ;
+    rdfs:label "sigma w"@en ;
+    wf:hasOperator wf:Multiplication ;
+    wf:operand wf:NOS_sigma, wf:NOS_w .
+
+wf:nos_reading a wf:Expression ;
+    rdfs:label "x8 + sigma w"@en ;
+    wf:hasOperator wf:Addition ;
+    wf:operand wf:NOS_x8, wf:nos_scatter .
+
+## y = min(max(raw, y_min), y_max)
+wf:nos_lowerClamped a wf:Expression ;
+    rdfs:label "max(y_raw, y_min)"@en ;
+    wf:hasOperator wf:Maximum ;
+    wf:operand wf:NOS_y_raw, wf:NOS_y_min .
+
+wf:nos_output a wf:Expression ;
+    rdfs:label "min(max(y_raw, y_min), y_max)"@en ;
+    wf:hasOperator wf:Minimum ;
+    wf:operand wf:nos_lowerClamped, wf:NOS_y_max .
+
+## Each stage follows the one before it with the same time constant.
+wf:nos_rate1 a wf:TimeDerivative ;
+    rdfs:label "dx1/dt"@en ;
+    wf:derivativeOf wf:NOS_x1 ;
+    wf:definedBy wf:nos_gap1 .
+
+wf:nos_gap1 a wf:Expression ;
+    rdfs:label "(u - x1) / tau"@en ;
+    wf:hasOperator wf:Division ;
+    wf:leftOperand wf:nos_lead1 ;
+    wf:rightOperand wf:NOS_tau .
+
+wf:nos_lead1 a wf:Expression ;
+    rdfs:label "u - x1"@en ;
+    wf:hasOperator wf:Subtraction ;
+    wf:leftOperand wf:NOS_u ;
+    wf:rightOperand wf:NOS_x1 .
+
+wf:nos_rate2 a wf:TimeDerivative ;
+    rdfs:label "dx2/dt"@en ;
+    wf:derivativeOf wf:NOS_x2 ;
+    wf:definedBy wf:nos_gap2 .
+
+wf:nos_gap2 a wf:Expression ;
+    rdfs:label "(x1 - x2) / tau"@en ;
+    wf:hasOperator wf:Division ;
+    wf:leftOperand wf:nos_lead2 ;
+    wf:rightOperand wf:NOS_tau .
+
+wf:nos_lead2 a wf:Expression ;
+    rdfs:label "x1 - x2"@en ;
+    wf:hasOperator wf:Subtraction ;
+    wf:leftOperand wf:NOS_x1 ;
+    wf:rightOperand wf:NOS_x2 .
+
+wf:nos_rate3 a wf:TimeDerivative ;
+    rdfs:label "dx3/dt"@en ;
+    wf:derivativeOf wf:NOS_x3 ;
+    wf:definedBy wf:nos_gap3 .
+
+wf:nos_gap3 a wf:Expression ;
+    rdfs:label "(x2 - x3) / tau"@en ;
+    wf:hasOperator wf:Division ;
+    wf:leftOperand wf:nos_lead3 ;
+    wf:rightOperand wf:NOS_tau .
+
+wf:nos_lead3 a wf:Expression ;
+    rdfs:label "x2 - x3"@en ;
+    wf:hasOperator wf:Subtraction ;
+    wf:leftOperand wf:NOS_x2 ;
+    wf:rightOperand wf:NOS_x3 .
+
+wf:nos_rate4 a wf:TimeDerivative ;
+    rdfs:label "dx4/dt"@en ;
+    wf:derivativeOf wf:NOS_x4 ;
+    wf:definedBy wf:nos_gap4 .
+
+wf:nos_gap4 a wf:Expression ;
+    rdfs:label "(x3 - x4) / tau"@en ;
+    wf:hasOperator wf:Division ;
+    wf:leftOperand wf:nos_lead4 ;
+    wf:rightOperand wf:NOS_tau .
+
+wf:nos_lead4 a wf:Expression ;
+    rdfs:label "x3 - x4"@en ;
+    wf:hasOperator wf:Subtraction ;
+    wf:leftOperand wf:NOS_x3 ;
+    wf:rightOperand wf:NOS_x4 .
+
+wf:nos_rate5 a wf:TimeDerivative ;
+    rdfs:label "dx5/dt"@en ;
+    wf:derivativeOf wf:NOS_x5 ;
+    wf:definedBy wf:nos_gap5 .
+
+wf:nos_gap5 a wf:Expression ;
+    rdfs:label "(x4 - x5) / tau"@en ;
+    wf:hasOperator wf:Division ;
+    wf:leftOperand wf:nos_lead5 ;
+    wf:rightOperand wf:NOS_tau .
+
+wf:nos_lead5 a wf:Expression ;
+    rdfs:label "x4 - x5"@en ;
+    wf:hasOperator wf:Subtraction ;
+    wf:leftOperand wf:NOS_x4 ;
+    wf:rightOperand wf:NOS_x5 .
+
+wf:nos_rate6 a wf:TimeDerivative ;
+    rdfs:label "dx6/dt"@en ;
+    wf:derivativeOf wf:NOS_x6 ;
+    wf:definedBy wf:nos_gap6 .
+
+wf:nos_gap6 a wf:Expression ;
+    rdfs:label "(x5 - x6) / tau"@en ;
+    wf:hasOperator wf:Division ;
+    wf:leftOperand wf:nos_lead6 ;
+    wf:rightOperand wf:NOS_tau .
+
+wf:nos_lead6 a wf:Expression ;
+    rdfs:label "x5 - x6"@en ;
+    wf:hasOperator wf:Subtraction ;
+    wf:leftOperand wf:NOS_x5 ;
+    wf:rightOperand wf:NOS_x6 .
+
+wf:nos_rate7 a wf:TimeDerivative ;
+    rdfs:label "dx7/dt"@en ;
+    wf:derivativeOf wf:NOS_x7 ;
+    wf:definedBy wf:nos_gap7 .
+
+wf:nos_gap7 a wf:Expression ;
+    rdfs:label "(x6 - x7) / tau"@en ;
+    wf:hasOperator wf:Division ;
+    wf:leftOperand wf:nos_lead7 ;
+    wf:rightOperand wf:NOS_tau .
+
+wf:nos_lead7 a wf:Expression ;
+    rdfs:label "x6 - x7"@en ;
+    wf:hasOperator wf:Subtraction ;
+    wf:leftOperand wf:NOS_x6 ;
+    wf:rightOperand wf:NOS_x7 .
+
+wf:nos_rate8 a wf:TimeDerivative ;
+    rdfs:label "dx8/dt"@en ;
+    wf:derivativeOf wf:NOS_x8 ;
+    wf:definedBy wf:nos_gap8 .
+
+wf:nos_gap8 a wf:Expression ;
+    rdfs:label "(x7 - x8) / tau"@en ;
+    wf:hasOperator wf:Division ;
+    wf:leftOperand wf:nos_lead8 ;
+    wf:rightOperand wf:NOS_tau .
+
+wf:nos_lead8 a wf:Expression ;
+    rdfs:label "x7 - x8"@en ;
+    wf:hasOperator wf:Subtraction ;
+    wf:leftOperand wf:NOS_x7 ;
+    wf:rightOperand wf:NOS_x8 .
+
+## -------------------------------------------------------------------------
+## TransferCoefficientActuatorDynamics
+## -------------------------------------------------------------------------
+
+wf:TransferCoefficientActuatorDynamics wf:declaresSymbol
+    wf:TCA_u, wf:TCA_T90, wf:TCA_c, wf:TCA_tau,
+    wf:TCA_x1, wf:TCA_x2, wf:TCA_y_min, wf:TCA_y_max,
+    wf:TCA_y ;
+  wf:declaresExpression wf:tca_stageTime, wf:tca_output ;
+  wf:declaresDerivative
+    wf:tca_rate1, wf:tca_rate2 .
+
+wf:TCA_u a wf:ParameterSymbol ;
+    rdfs:label "u"@en ;
+    obo:IAO_0000115 "u is the parameter symbol of the transfer coefficient actuator dynamics family standing for the transfer coefficient the equipment is asked for."@en ;
+    wf:hasUnit unit:PER-DAY .
+
+wf:TCA_T90 a wf:ParameterSymbol ;
+    rdfs:label "T_90"@en ;
+    obo:IAO_0000115 "T90 is the parameter symbol of the transfer coefficient actuator dynamics family standing for the time the output takes to cover ninety percent of a step at the input."@en ;
+    wf:hasUnit unit:DAY .
+
+wf:TCA_c a wf:ParameterSymbol ;
+    rdfs:label "c"@en ;
+    obo:IAO_0000115 "c is the parameter symbol of the transfer coefficient actuator dynamics family standing for the number of stage time constants in one ninety-percent response time."@en ;
+    wf:hasUnit wf:UNITLESS .
+
+wf:TCA_tau a wf:DerivedSymbol ;
+    rdfs:label "tau"@en ;
+    obo:IAO_0000115 "tau is the derived symbol of the transfer coefficient actuator dynamics family standing for the time constant of one stage of the chain."@en ;
+    wf:hasUnit unit:DAY ;
+    wf:definedBy wf:tca_stageTime .
+
+wf:TCA_x1 a wf:StateSymbol ;
+    rdfs:label "x_1"@en ;
+    obo:IAO_0000115 "x1 is the state symbol of the transfer coefficient actuator dynamics family standing for what stage 1 of the chain holds."@en ;
+    wf:hasUnit unit:PER-DAY .
+
+wf:TCA_x2 a wf:StateSymbol ;
+    rdfs:label "x_2"@en ;
+    obo:IAO_0000115 "x2 is the state symbol of the transfer coefficient actuator dynamics family standing for what stage 2 of the chain holds."@en ;
+    wf:hasUnit unit:PER-DAY .
+
+wf:TCA_y_min a wf:ParameterSymbol ;
+    rdfs:label "y_min"@en ;
+    obo:IAO_0000115 "y_min is the parameter symbol of the transfer coefficient actuator dynamics family standing for the smallest value the instrument can deliver."@en ;
+    wf:hasUnit unit:PER-DAY .
+
+wf:TCA_y_max a wf:ParameterSymbol ;
+    rdfs:label "y_max"@en ;
+    obo:IAO_0000115 "y_max is the parameter symbol of the transfer coefficient actuator dynamics family standing for the largest value the instrument can deliver."@en ;
+    wf:hasUnit unit:PER-DAY .
+
+wf:TCA_y a wf:DerivedSymbol ;
+    rdfs:label "y"@en ;
+    obo:IAO_0000115 "y is the derived symbol of the transfer coefficient actuator dynamics family standing for what the instrument delivers."@en ;
+    wf:hasUnit unit:PER-DAY ;
+    wf:definedBy wf:tca_output .
+
+## tau = T90 / c
+wf:tca_stageTime a wf:Expression ;
+    rdfs:label "T90 / c"@en ;
+    wf:hasOperator wf:Division ;
+    wf:leftOperand wf:TCA_T90 ;
+    wf:rightOperand wf:TCA_c .
+
+## y = min(max(x2, y_min), y_max)
+wf:tca_lowerClamped a wf:Expression ;
+    rdfs:label "max(x2, y_min)"@en ;
+    wf:hasOperator wf:Maximum ;
+    wf:operand wf:TCA_x2, wf:TCA_y_min .
+
+wf:tca_output a wf:Expression ;
+    rdfs:label "min(max(x2, y_min), y_max)"@en ;
+    wf:hasOperator wf:Minimum ;
+    wf:operand wf:tca_lowerClamped, wf:TCA_y_max .
+
+## Each stage follows the one before it with the same time constant.
+wf:tca_rate1 a wf:TimeDerivative ;
+    rdfs:label "dx1/dt"@en ;
+    wf:derivativeOf wf:TCA_x1 ;
+    wf:definedBy wf:tca_gap1 .
+
+wf:tca_gap1 a wf:Expression ;
+    rdfs:label "(u - x1) / tau"@en ;
+    wf:hasOperator wf:Division ;
+    wf:leftOperand wf:tca_lead1 ;
+    wf:rightOperand wf:TCA_tau .
+
+wf:tca_lead1 a wf:Expression ;
+    rdfs:label "u - x1"@en ;
+    wf:hasOperator wf:Subtraction ;
+    wf:leftOperand wf:TCA_u ;
+    wf:rightOperand wf:TCA_x1 .
+
+wf:tca_rate2 a wf:TimeDerivative ;
+    rdfs:label "dx2/dt"@en ;
+    wf:derivativeOf wf:TCA_x2 ;
+    wf:definedBy wf:tca_gap2 .
+
+wf:tca_gap2 a wf:Expression ;
+    rdfs:label "(x1 - x2) / tau"@en ;
+    wf:hasOperator wf:Division ;
+    wf:leftOperand wf:tca_lead2 ;
+    wf:rightOperand wf:TCA_tau .
+
+wf:tca_lead2 a wf:Expression ;
+    rdfs:label "x1 - x2"@en ;
+    wf:hasOperator wf:Subtraction ;
+    wf:leftOperand wf:TCA_x1 ;
+    wf:rightOperand wf:TCA_x2 .
+

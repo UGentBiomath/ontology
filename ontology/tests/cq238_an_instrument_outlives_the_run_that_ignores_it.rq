@@ -1,0 +1,14 @@
+# cq: "Does a plant that runs on ideal instruments still say what its instruments are?"
+# expect: rows == 3
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# Yes. The probes and the blower state their response times whether or not a
+# run models them, because a response time is a fact about the device and the
+# ideal closed loop is a choice about the run. None of the three is assembled
+# into that flowsheet.
+SELECT ?instrument WHERE {
+  ?instrument wf:hasResponseTime ?quality .
+  FILTER NOT EXISTS {
+    wf:bsm1_closedLoop_model wf:hasSubmodel ?model .
+    ?model wf:modelOf ?instrument .
+  }
+}

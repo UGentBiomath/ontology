@@ -1,0 +1,18 @@
+# cq: "Which published model family fixes the unit and composition of S_S in the aeration tank, and via which symbol?"
+# expect: rows == 1
+PREFIX unit: <http://qudt.org/vocab/unit/>
+PREFIX wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# The round trip that makes a family an individual worth having. Nothing about
+# wf:tank1_S_S says "g/m³" or "1 g COD per g COD" — it says which symbol it is
+# an occurrence of, and the family's declaration says the rest. Five reactors
+# running ASM1 therefore cannot disagree about what S_S is.
+#
+# The FILTERs assert the answer. A row count alone would pass on a symbol
+# declared by the wrong family or carrying the wrong unit.
+SELECT ?family ?symbol ?symbolUnit WHERE {
+  wf:tank1_S_S wf:declaredAs ?symbol .
+  ?symbol wf:hasUnit ?symbolUnit .
+  ?family a wf:ModelFamily ; wf:declaresSymbol ?symbol .
+  wf:tank1_asm1 wf:hasModelVariable wf:tank1_S_S ; wf:conformsTo ?family .
+  FILTER (?family = wf:ASM1 && ?symbolUnit = wf:GM-COD-PER-M3)
+}

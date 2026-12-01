@@ -1,0 +1,11 @@
+# cq: "Does any variable mapping name the component it reads and not the one it feeds, or the reverse?"
+# expect: ask false
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# Both or neither. Neither means the term holds component for component; a
+# term naming only one side has no meaning the compiler could give it.
+ASK {
+  ?m a wf:VariableMapping .
+  { ?m wf:mapsFromComponent ?c . FILTER NOT EXISTS { ?m wf:mapsToComponent ?d } }
+  UNION
+  { ?m wf:mapsToComponent ?c . FILTER NOT EXISTS { ?m wf:mapsFromComponent ?d } }
+}

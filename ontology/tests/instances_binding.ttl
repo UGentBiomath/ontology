@@ -1,0 +1,139 @@
+@prefix obo:  <http://purl.obolibrary.org/obo/> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix qudt: <http://qudt.org/schema/qudt/> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix unit: <http://qudt.org/vocab/unit/> .
+@prefix wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+
+# The supply side of the binding: which solvers an implementation actually
+# offers, where each is reached and what it can do. A registry generates this
+# from the code it exposes; the copy here is authored, so the queries checking
+# demand against supply can be written and proved before there is a registry to
+# generate from.
+#
+# The demand side is every wf:solver a run configuration names. A solver named
+# with no provider behind it is a finding, not a shape violation: a plant graph
+# is legitimately authored before any implementation is in hand, and only a
+# query run over both sides can tell the two situations apart.
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology/tests/instances_binding.ttl>
+    a owl:Ontology ;
+    rdfs:comment "Test instances for the solver binding."@en .
+
+## ---------------------------------------------------------------------------
+## What is provided
+## ---------------------------------------------------------------------------
+
+wf:cvodeProvider a wf:SolverProvider ;
+    rdfs:label "CVODE via SUNDIALS"@en ;
+    wf:providesSolver wf:cvode ;
+    wf:locator "python:waterframe.solvers.cvode"^^xsd:anyURI ;
+    wf:implementationVersion "6.7.0" ;
+    wf:detectsEvents true .
+
+wf:lsodaProvider a wf:SolverProvider ;
+    rdfs:label "LSODA via SciPy"@en ;
+    wf:providesSolver wf:lsoda ;
+    wf:locator "python:waterframe.solvers.lsoda"^^xsd:anyURI ;
+    wf:implementationVersion "1.18.1" ;
+    wf:detectsEvents true .
+
+wf:bdfProvider a wf:SolverProvider ;
+    rdfs:label "BDF via SciPy"@en ;
+    wf:providesSolver wf:bdf ;
+    wf:locator "python:waterframe.solvers.bdf"^^xsd:anyURI ;
+    wf:implementationVersion "1.18.1" ;
+    wf:detectsEvents true .
+
+wf:rk4Provider a wf:SolverProvider ;
+    rdfs:label "Fixed-step Runge-Kutta 4"@en ;
+    wf:providesSolver wf:rk4 ;
+    wf:locator "python:waterframe.solvers.rk4"^^xsd:anyURI ;
+    wf:implementationVersion "0.4.1" ;
+    wf:detectsEvents false .
+
+## Named by a configuration below and provided by nobody.
+wf:dassl a wf:Solver ; rdfs:label "DASSL"@en .
+
+## ---------------------------------------------------------------------------
+## Configurations the checks run against
+##
+## One naming a solver nothing provides. One pairing a switching model with a
+## provider that does not halt at a crossing — an integrator that steps over the
+## flip returns a plausible wrong answer rather than an error, so nothing else
+## catches it. One pairing the same provider with a model containing no
+## conditional, which is legal and must stay legal.
+## ---------------------------------------------------------------------------
+
+## The three share one horizon: what they probe is the solver, and how far each
+## runs is the same fortnight.
+wf:binding_horizon a obo:BFO_0000202 ;                     # temporal interval
+    rdfs:label "Binding fixture horizon"@en ;
+    wf:hasSpan wf:binding_horizon_span .
+
+wf:binding_horizon_span a qudt:QuantityValue ;
+    wf:numericValue 14 ; wf:hasUnit unit:DAY .
+
+wf:unprovided_config a wf:RunConfiguration ;
+    rdfs:label "Configuration naming an unprovided solver"@en ;
+    wf:configuredModel wf:plant1_model ;
+    wf:hasSimulatedHorizon wf:binding_horizon ;
+    wf:solver wf:dassl .
+
+wf:switching_config a wf:RunConfiguration ;
+    rdfs:label "Switching model on a fixed-step solver"@en ;
+    wf:configuredModel wf:plant1_model ;
+    wf:hasSimulatedHorizon wf:binding_horizon ;
+    wf:solver wf:rk4 .
+
+wf:digester_config a wf:RunConfiguration ;
+    rdfs:label "Digester alone on a fixed-step solver"@en ;
+    wf:configuredModel wf:digester1_model ;
+    wf:hasSimulatedHorizon wf:binding_horizon ;
+    wf:solver wf:rk4 .
+
+## ---------------------------------------------------------------------------
+## What a run records
+##
+## The configuration names the method, which is stable enough to compare runs
+## years apart. The run records the provider it was resolved to, which is the
+## thing that moves.
+## ---------------------------------------------------------------------------
+
+wf:plant1_steady_run prov:used wf:cvodeProvider .
+
+## ---------------------------------------------------------------------------
+## A served model and its provider
+##
+## The rainwater-tank stub of the urban network demo, as its service describes
+## itself: two ports, one reported variable, a one-hour exchange. The provider
+## comes from the deployment roster, not from the description, and reaches the
+## same wf:locator and wf:implementationVersion a solver provider does.
+## ---------------------------------------------------------------------------
+
+wf:rainTankAgent a wf:ServedModel ;
+    rdfs:label "Rainwater tank stub"@en ;
+    wf:hasModelPort wf:rainTankAgent_in, wf:rainTankAgent_out ;
+    wf:hasModelVariable wf:rainTankAgent_Q_in, wf:rainTankAgent_Q_out, wf:rainTankAgent_V ;
+    wf:hasExchangeInterval wf:rainTankAgent_exchange ;
+    wf:reportsVariable wf:rainTankAgent_V .
+
+wf:rainTankAgent_in a wf:ModelInletPort ; rdfs:label "Rainwater tank stub roof runoff"@en ;
+    wf:portVariable wf:rainTankAgent_Q_in .
+wf:rainTankAgent_out a wf:ModelOutletPort ; rdfs:label "Rainwater tank stub supply to house"@en ;
+    wf:portVariable wf:rainTankAgent_Q_out .
+
+wf:rainTankAgent_Q_in a wf:ModelVariable ; rdfs:label "Q_in of the rainwater tank stub"@en .
+wf:rainTankAgent_Q_out a wf:ModelVariable ; rdfs:label "Q_out of the rainwater tank stub"@en .
+wf:rainTankAgent_V a wf:ModelVariable ; rdfs:label "V of the rainwater tank stub"@en .
+
+wf:rainTankAgent_exchange a qudt:QuantityValue ;
+    wf:numericValue 1 ; wf:hasUnit unit:HR .
+
+wf:rainTankProvider a wf:ModelProvider ;
+    rdfs:label "Rainwater tank stub on localhost"@en ;
+    wf:providesModel wf:rainTankAgent ;
+    wf:locator "http://localhost:8301"^^xsd:anyURI ;
+    wf:implementationVersion "tank-stub 0.1" .

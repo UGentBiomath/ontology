@@ -1,0 +1,9 @@
+# cq: "Which of the urban demo's superstructure elements are proposed rather than built, and so off in the as-built candidate?"
+# expect: rows == 2
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# Built and proposed elements share one graph, so which is which is stated:
+# the sharing pipe and the shared tank.
+SELECT ?element WHERE {
+  wf:urbanDemo_design wf:hasSuperstructureElement ?element .
+  ?element a wf:HypotheticalSystem .
+}

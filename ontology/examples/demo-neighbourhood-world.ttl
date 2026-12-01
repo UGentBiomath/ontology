@@ -1,0 +1,1071 @@
+@prefix dc1: <http://purl.org/dc/terms/> .
+@prefix obo: <http://purl.obolibrary.org/obo/> .
+@prefix quantitykind: <http://qudt.org/vocab/quantitykind/> .
+@prefix qudt: <http://qudt.org/schema/qudt/> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix sosa: <http://www.w3.org/ns/sosa/> .
+@prefix unit: <http://qudt.org/vocab/unit/> .
+@prefix wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/config> a wf:RunConfiguration ;
+    rdfs:label "Neighbourhood configuration"@en ;
+    wf:absoluteTolerance 1e-08 ;
+    wf:configuredModel <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/model> ;
+    wf:hasForcing <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/place/rain> ;
+    wf:hasOutputStep <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/outputStep> ;
+    wf:hasSimulatedHorizon <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/horizon> ;
+    wf:relativeTolerance 1e-06 ;
+    wf:solver wf:bdf ;
+    wf:statesModelChoice <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/config/lumping> ;
+    wf:statesStock <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/stock> .
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/houseSewers/join_cv> a wf:Stream ;
+    rdfs:label "House sewer connection to the neighbourhood sewer"@en ;
+    wf:hasMedium wf:CombinedWastewater ;
+    wf:hasSourcePort wf:cv_sewer_out ;
+    wf:hasTargetPort <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/houseSewers/join_a> .
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/houseSewers/join_hh> a wf:Stream ;
+    rdfs:label "House sewer connection to the neighbourhood sewer"@en ;
+    wf:hasMedium wf:CombinedWastewater ;
+    wf:hasSourcePort wf:hh_sewer_out ;
+    wf:hasTargetPort <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/houseSewers/join_a> .
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/houseSewers/join_link> a wf:Stream ;
+    rdfs:label "Neighbourhood sewer link"@en ;
+    wf:hasMedium wf:CombinedWastewater ;
+    wf:hasSourcePort <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/houseSewers/join_out> ;
+    wf:hasTargetPort <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/houseSewers/join_b> .
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/col_link> a wf:Stream ;
+    rdfs:label "Collector link"@en ;
+    wf:hasMedium wf:Rainwater ;
+    wf:hasSourcePort <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/col_out> ;
+    wf:hasTargetPort <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/col_b> .
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/col_roof> a wf:Stream ;
+    rdfs:label "Member roof runoff to the collector"@en ;
+    wf:hasMedium wf:Rainwater ;
+    wf:hasSourcePort wf:hh_roof_out ;
+    wf:hasTargetPort <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/col_a> .
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/energy_pump> a wf:IndexBinding ;
+    rdfs:label "Energy use of the communal tank booster pump"@en ;
+    wf:bindsInModel <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/model> ;
+    wf:bindsIndex wf:EnergyUse ;
+    wf:hasSymbolBinding [ wf:bindsSymbol wf:pi_P ;
+            wf:boundTo <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/pump_P> ] .
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/outsideVolume_refill> a wf:IndexBinding ;
+    rdfs:label "Outside water volume from the communal tank refill"@en ;
+    wf:bindsInModel <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/refill_model> ;
+    wf:bindsIndex wf:OutsideWaterVolume ;
+    wf:hasSymbolBinding [ wf:bindsSymbol wf:pi_Q ;
+            wf:boundTo <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/refill_Q_out> ] .
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/outside_refill> a wf:IndexBinding ;
+    rdfs:label "Outside water from the communal tank refill"@en ;
+    wf:bindsInModel <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/refill_model> ;
+    wf:bindsIndex wf:OutsideWater ;
+    wf:hasSymbolBinding [ wf:bindsSymbol wf:pi_Q ;
+            wf:boundTo <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/refill_Q_out> ] .
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/pump_parameters> a wf:InstanceParameterSet ;
+    rdfs:label "Communal tank booster pump energy parameters"@en ;
+    dc1:source "origin/dev-thanos src/tests/distribution_network/distribution_network_gent_10hh.json (pump.efficiency 0.7, maximum_head_m 8.9) and src/results/distribution_network/technical/distribution_network_technical_results.json (source_design_flow_m3_s 1.2543e-4 for 10 households)" ;
+    wf:hasParameterValue <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/pump_Hv>,
+        <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/pump_etav> ;
+    wf:parameterSetFor <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/pump_model> .
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/rat_link> a wf:Stream ;
+    rdfs:label "Distribution link"@en ;
+    wf:hasMedium wf:Rainwater ;
+    wf:hasSourcePort <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/rat_b> ;
+    wf:hasTargetPort <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/rat_in> .
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/rat_member> a wf:Stream ;
+    rdfs:label "Communal rainwater to the member"@en ;
+    wf:hasMedium wf:Rainwater ;
+    wf:hasSourcePort <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/rat_a> ;
+    wf:hasTargetPort wf:hh_rw1_in .
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/refill_parameters> a wf:InstanceParameterSet ;
+    rdfs:label "Communal tank refill parameters"@en ;
+    wf:hasParameterValue <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/refill_Cout_OrganicCOD>,
+        <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/refill_Cout_TSS>,
+        <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/refill_Cout_TotalNitrogen>,
+        <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/refill_Cout_TotalPhosphorus> ;
+    wf:parameterSetFor <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/refill_model> .
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/swRefill_parameters> a wf:InstanceParameterSet ;
+    rdfs:label "Communal tank refill switch parameters"@en ;
+    dc1:source "origin/dev-thanos src/tests/site_config_gent_100hh_shared_rw_ro_30day_base.json (refill_if_below_fraction 0.08, target_fraction 0.75)" ;
+    wf:hasParameterValue <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/swRefill_Qhi>,
+        <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/swRefill_Qlo>,
+        <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/swRefill_Vband>,
+        <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/swRefill_Von> ;
+    wf:parameterSetFor <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/swRefill_model> .
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/tank_initialState> a wf:RunParameterSet ;
+    rdfs:label "Communal rainwater tank initial state"@en ;
+    dc1:source "origin/dev-thanos src/agents/household_model/utils/run_gent_monthly_100hh_shared_rw_ro.py (RW_SHARED capacity = sum of the previous separate RW tanks, same initial private tank conditions)" ;
+    wf:hasParameterValue <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/tank_C0>,
+        <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/tank_V0> ;
+    wf:parameterSetFor <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/tank_model> .
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/tank_parameters> a wf:InstanceParameterSet ;
+    rdfs:label "Communal rainwater tank parameters"@en ;
+    dc1:source "origin/dev-thanos src/agents/household_model/utils/run_gent_monthly_100hh_shared_rw_ro.py (RW_SHARED capacity = sum of the previous separate RW tanks, same initial private tank conditions)" ;
+    wf:hasParameterValue <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/tank_A>,
+        <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/tank_Vband>,
+        <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/tank_Vmax>,
+        <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/tank_Vmin> ;
+    wf:parameterSetFor <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/tank_model> .
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/tank_rated> a wf:InstanceParameterSet ;
+    rdfs:label "Communal tank booster rated flow"@en ;
+    dc1:source "origin/dev-thanos src/tests/distribution_network/distribution_network_gent_10hh.json (pump.efficiency 0.7, maximum_head_m 8.9) and src/results/distribution_network/technical/distribution_network_technical_results.json (source_design_flow_m3_s 1.2543e-4 for 10 households)" ;
+    wf:hasParameterValue <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/tank_Qmax> ;
+    wf:parameterSetFor <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/tank_model> .
+
+wf:hh_rw1_Q_ask wf:writesVariable <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/rat_Q_ask_a> .
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/config/lumping> a wf:ModelChoice ;
+    wf:choiceSubsystem wf:demo_nb ;
+    wf:chosenModel wf:explicitNeighbourhood_model .
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/horizon> a obo:BFO_0000202 ;
+    wf:hasSpan <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/horizon_span> .
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/horizon_span> a qudt:QuantityValue ;
+    wf:hasUnit unit:DAY ;
+    wf:numericValue 2 .
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/houseSewers> a wf:MemberChain ;
+    rdfs:label "House sewers of the neighbourhood"@en ;
+    wf:chainEnd <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/out> ;
+    wf:chainNode <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/houseSewers/join> ;
+    wf:chainStart <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/tank_weir> .
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/houseSewers/join_function> a wf:HydraulicFunction ;
+    rdfs:label "Joining function of the neighbourhood sewer node"@en ;
+    obo:BFO_0000054 <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/houseSewers/join_process> .
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/houseSewers/join_model> a wf:MathematicalModel ;
+    rdfs:label "Neighbourhood sewer node model"@en ;
+    wf:appliesLawDirectly wf:mix_flowSum,
+        wf:mix_flowWeightedMean ;
+    wf:conformsTo wf:FlowMixer ;
+    wf:hasModelPort <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/houseSewers/join_mA>,
+        <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/houseSewers/join_mB>,
+        <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/houseSewers/join_mOut> ;
+    wf:hasModelVariable <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/houseSewers/join_C_a>,
+        <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/houseSewers/join_C_b>,
+        <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/houseSewers/join_C_out>,
+        <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/houseSewers/join_Q_a>,
+        <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/houseSewers/join_Q_b>,
+        <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/houseSewers/join_Q_out> ;
+    wf:modelOf <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/houseSewers/join> ;
+    wf:modelOfProcess <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/houseSewers/join_process> .
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/col_function> a wf:HydraulicFunction ;
+    rdfs:label "Joining function of the communal tank collector node"@en ;
+    obo:BFO_0000054 <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/col_process> .
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/col_model> a wf:MathematicalModel ;
+    rdfs:label "Communal tank collector node model"@en ;
+    wf:appliesLawDirectly wf:mix_flowSum,
+        wf:mix_flowWeightedMean ;
+    wf:conformsTo wf:FlowMixer ;
+    wf:hasModelPort <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/col_mA>,
+        <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/col_mB>,
+        <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/col_mOut> ;
+    wf:hasModelVariable <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/col_C_a>,
+        <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/col_C_b>,
+        <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/col_C_out>,
+        <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/col_Q_a>,
+        <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/col_Q_b>,
+        <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/col_Q_out> ;
+    wf:modelOf <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/col> ;
+    wf:modelOfProcess <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/col_process> .
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/pump_H> a wf:ModelVariable ;
+    rdfs:label "H of communal tank booster pump energy"@en ;
+    wf:declaredAs wf:PE_H .
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/pump_Hv> a qudt:QuantityValue ;
+    rdfs:label "H = 8.9 m"@en ;
+    wf:forSymbol wf:PE_H ;
+    wf:hasUnit unit:M ;
+    wf:numericValue 8.9 .
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/pump_Q> a wf:ModelVariable ;
+    rdfs:label "Q of communal tank booster pump energy"@en ;
+    wf:declaredAs wf:PE_Q ;
+    wf:readsVariable <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/tank_Q_draw> .
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/pump_eta> a wf:ModelVariable ;
+    rdfs:label "eta of communal tank booster pump energy"@en ;
+    wf:declaredAs wf:PE_eta .
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/pump_etav> a qudt:QuantityValue ;
+    rdfs:label "eta = 0.7"@en ;
+    wf:forSymbol wf:PE_eta ;
+    wf:hasUnit wf:UNITLESS ;
+    wf:numericValue 0.7 .
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/pump_g> a wf:ModelVariable ;
+    rdfs:label "g of communal tank booster pump energy"@en ;
+    wf:declaredAs wf:PE_g .
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/pump_power> a wf:PowerDraw ;
+    rdfs:label "Power the communal tank booster pump draws"@en ;
+    wf:profileOf <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/pump_running> .
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/pump_rho> a wf:ModelVariable ;
+    rdfs:label "rho of communal tank booster pump energy"@en ;
+    wf:declaredAs wf:PE_rho .
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/pump_running> a wf:HydraulicTransportProcess ;
+    rdfs:label "Pumping by the communal tank booster pump"@en ;
+    obo:BFO_0000057 <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/pump> .
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/rat_Q_ask> a wf:ModelVariable ;
+    rdfs:label "Q_ask of communal tank distribution node"@en ;
+    wf:declaredAs wf:RAT_Q_ask ;
+    wf:writesVariable <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/rat_Q_ask_b> .
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/rat_function> a wf:HydraulicFunction ;
+    rdfs:label "Dividing function of the communal tank distribution node"@en ;
+    obo:BFO_0000054 <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/rat_process> .
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/rat_model> a wf:MathematicalModel ;
+    rdfs:label "Communal tank distribution node model"@en ;
+    wf:appliesLawDirectly wf:rat_remainder ;
+    wf:conformsTo wf:RationingSplitter ;
+    wf:hasModelPort <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/rat_mA>,
+        <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/rat_mB>,
+        <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/rat_mIn> ;
+    wf:hasModelVariable <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/rat_C>,
+        <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/rat_C_a>,
+        <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/rat_C_b>,
+        <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/rat_Q_a>,
+        <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/rat_Q_ask>,
+        <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/rat_Q_ask_a>,
+        <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/rat_Q_ask_b>,
+        <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/rat_Q_b>,
+        <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/rat_Q_in> ;
+    wf:modelOf <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/rat> ;
+    wf:modelOfProcess <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/rat_process> .
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/refill_C_in> a wf:ModelVariable ;
+    rdfs:label "C_in of communal tank refill"@en ;
+    wf:declaredAs wf:SRC_C_in .
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/refill_Cout_OrganicCOD> a qudt:QuantityValue ;
+    rdfs:label "C_out(OrganicCOD) = 0 g/m3"@en ;
+    wf:forConservative wf:OrganicCOD ;
+    wf:forSymbol wf:SRC_C_out ;
+    wf:hasUnit unit:GM-PER-M3 ;
+    wf:numericValue 0.0 .
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/refill_Cout_TSS> a qudt:QuantityValue ;
+    rdfs:label "C_out(TSS) = 0 g/m3"@en ;
+    wf:forConservative wf:TSS ;
+    wf:forSymbol wf:SRC_C_out ;
+    wf:hasUnit unit:GM-PER-M3 ;
+    wf:numericValue 0.0 .
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/refill_Cout_TotalNitrogen> a qudt:QuantityValue ;
+    rdfs:label "C_out(TotalNitrogen) = 0 g/m3"@en ;
+    wf:forConservative wf:TotalNitrogen ;
+    wf:forSymbol wf:SRC_C_out ;
+    wf:hasUnit unit:GM-PER-M3 ;
+    wf:numericValue 0.0 .
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/refill_Cout_TotalPhosphorus> a qudt:QuantityValue ;
+    rdfs:label "C_out(TotalPhosphorus) = 0 g/m3"@en ;
+    wf:forConservative wf:TotalPhosphorus ;
+    wf:forSymbol wf:SRC_C_out ;
+    wf:hasUnit unit:GM-PER-M3 ;
+    wf:numericValue 0.0 .
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/refill_Q_demand> a wf:ModelVariable ;
+    rdfs:label "Q_demand of communal tank refill"@en ;
+    wf:declaredAs wf:SRC_Q_demand .
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/refill_function> a wf:HydraulicFunction ;
+    rdfs:label "Conveying function of the communal tank refill"@en ;
+    obo:BFO_0000054 <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/refill_process> .
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/swRefill_Q> a wf:ModelVariable ;
+    rdfs:label "Q of communal tank refill switch"@en ;
+    wf:declaredAs wf:LSF_Q ;
+    wf:writesVariable <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/refill_Q_in> .
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/swRefill_Q_hi> a wf:ModelVariable ;
+    rdfs:label "Q_hi of communal tank refill switch"@en ;
+    wf:declaredAs wf:LSF_Q_hi .
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/swRefill_Q_lo> a wf:ModelVariable ;
+    rdfs:label "Q_lo of communal tank refill switch"@en ;
+    wf:declaredAs wf:LSF_Q_lo .
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/swRefill_Qhi> a qudt:QuantityValue ;
+    rdfs:label "Q_hi = 0 m3/d"@en ;
+    wf:forSymbol wf:LSF_Q_hi ;
+    wf:hasUnit unit:M3-PER-DAY ;
+    wf:numericValue 0.0 .
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/swRefill_Qlo> a qudt:QuantityValue ;
+    rdfs:label "Q_lo, the members' summed"@en ;
+    wf:countsOver <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/collector> ;
+    wf:forSymbol wf:LSF_Q_lo ;
+    wf:hasUnit unit:M3-PER-DAY ;
+    wf:sumOverMembers [ wf:ofPart wf:hh_swrwRefill ;
+            wf:ofSymbol wf:LSF_Q_lo ] .
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/swRefill_V> a wf:ModelVariable ;
+    rdfs:label "V of communal tank refill switch"@en ;
+    wf:declaredAs wf:LSF_V ;
+    wf:readsVariable <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/tank_V> .
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/swRefill_V_band> a wf:ModelVariable ;
+    rdfs:label "V_band of communal tank refill switch"@en ;
+    wf:declaredAs wf:LSF_V_band .
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/swRefill_V_on> a wf:ModelVariable ;
+    rdfs:label "V_on of communal tank refill switch"@en ;
+    wf:declaredAs wf:LSF_V_on .
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/swRefill_Vband> a qudt:QuantityValue ;
+    rdfs:label "V_band, a share of the capacity"@en ;
+    wf:countsOver <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/collector> ;
+    wf:forSymbol wf:LSF_V_band ;
+    wf:hasUnit wf:M3 ;
+    wf:sumOverMembers [ wf:ofPart wf:hh_rwt ;
+            wf:ofSymbol wf:TANK_V_max ;
+            wf:sumFactor 0.67 ] .
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/swRefill_Von> a qudt:QuantityValue ;
+    rdfs:label "V_on, a share of the capacity"@en ;
+    wf:countsOver <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/collector> ;
+    wf:forSymbol wf:LSF_V_on ;
+    wf:hasUnit wf:M3 ;
+    wf:sumOverMembers [ wf:ofPart wf:hh_rwt ;
+            wf:ofSymbol wf:TANK_V_max ;
+            wf:sumFactor 0.08 ] .
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/swRefill_function> a wf:ControlFunction ;
+    rdfs:label "Control function of the communal tank refill switch"@en ;
+    obo:BFO_0000054 <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/swRefill_process> .
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/swRefill_process> a wf:HydraulicTransportProcess ;
+    rdfs:label "Regulation by the communal tank refill switch"@en .
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/swRefill_role> a wf:CommunalTankRefillRole ;
+    rdfs:label "Communal tank refill role of the hub refill switch"@en .
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/tank_C0> a qudt:QuantityValue ;
+    rdfs:label "C(0) = 0 g/m3"@en ;
+    wf:forSymbol wf:TANK_C ;
+    wf:hasUnit unit:GM-PER-M3 ;
+    wf:numericValue 0.0 .
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/tank_Q_max> a wf:ModelVariable ;
+    rdfs:label "Q_max of communal rainwater tank"@en ;
+    wf:declaredAs wf:TANK_Q_max .
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/tank_Qmax> a qudt:QuantityValue ;
+    rdfs:label "Q_max, the booster's rated flow, per member"@en ;
+    wf:countsOver <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/distribution> ;
+    wf:forSymbol wf:TANK_Q_max ;
+    wf:hasUnit unit:M3-PER-DAY ;
+    wf:perMember 1.08375 .
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/tank_V0> a qudt:QuantityValue ;
+    rdfs:label "V(0), the members' summed"@en ;
+    wf:countsOver <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/collector> ;
+    wf:forSymbol wf:TANK_V ;
+    wf:hasUnit wf:M3 ;
+    wf:sumOverMembers [ wf:ofPart wf:hh_rwt ;
+            wf:ofSymbol wf:TANK_V ] .
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/tank_V_band> a wf:ModelVariable ;
+    rdfs:label "V_band of communal rainwater tank"@en ;
+    wf:declaredAs wf:TANK_V_band .
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/tank_V_max> a wf:ModelVariable ;
+    rdfs:label "V_max of communal rainwater tank"@en ;
+    wf:declaredAs wf:TANK_V_max .
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/tank_V_min> a wf:ModelVariable ;
+    rdfs:label "V_min of communal rainwater tank"@en ;
+    wf:declaredAs wf:TANK_V_min .
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/tank_Vband> a qudt:QuantityValue ;
+    rdfs:label "V_band, the members' summed"@en ;
+    wf:countsOver <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/collector> ;
+    wf:forSymbol wf:TANK_V_band ;
+    wf:hasUnit wf:M3 ;
+    wf:sumOverMembers [ wf:ofPart wf:hh_rwt ;
+            wf:ofSymbol wf:TANK_V_band ] .
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/tank_Vmax> a qudt:QuantityValue ;
+    rdfs:label "V_max, the members' summed"@en ;
+    wf:countsOver <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/collector> ;
+    wf:forSymbol wf:TANK_V_max ;
+    wf:hasUnit wf:M3 ;
+    wf:sumOverMembers [ wf:ofPart wf:hh_rwt ;
+            wf:ofSymbol wf:TANK_V_max ] .
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/tank_Vmin> a qudt:QuantityValue ;
+    rdfs:label "V_min, the members' summed"@en ;
+    wf:countsOver <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/collector> ;
+    wf:forSymbol wf:TANK_V_min ;
+    wf:hasUnit wf:M3 ;
+    wf:sumOverMembers [ wf:ofPart wf:hh_rwt ;
+            wf:ofSymbol wf:TANK_V_min ] .
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/tank_area> a obo:BFO_0000019 ;
+    rdfs:label "Surface area of the communal rainwater tank"@en ;
+    wf:hasMagnitude <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/tank_area_val> ;
+    wf:hasQuantityKind quantitykind:Area .
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/tank_area_val> a qudt:QuantityValue ;
+    rdfs:label "Surface area of the communal rainwater tank, the members' summed"@en ;
+    wf:countsOver <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/collector> ;
+    wf:hasUnit unit:M2 ;
+    wf:sumOverMembers [ wf:ofPart wf:hh_rwt ;
+            wf:ofSymbol wf:TANK_A ] .
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/tank_capacity> a obo:BFO_0000019 ;
+    rdfs:label "Capacity of the communal rainwater tank"@en ;
+    wf:hasMagnitude <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/tank_capacity_val> ;
+    wf:hasQuantityKind quantitykind:Volume .
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/tank_capacity_val> a qudt:QuantityValue ;
+    rdfs:label "Capacity of the communal rainwater tank, the members' summed"@en ;
+    wf:countsOver <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/collector> ;
+    wf:hasUnit wf:M3 ;
+    wf:sumOverMembers [ wf:ofPart wf:hh_rwt ;
+            wf:ofSymbol wf:TANK_V_max ] .
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/tank_function> a wf:HydraulicFunction ;
+    rdfs:label "Buffering function of the communal tank"@en ;
+    obo:BFO_0000054 <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/tank_process> .
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/tank_h> a wf:ModelVariable ;
+    rdfs:label "h of communal rainwater tank"@en ;
+    wf:declaredAs wf:TANK_h .
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/tank_role> a wf:CommunalTankRole ;
+    rdfs:label "Communal tank role of the hub tank"@en .
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/outputStep> a qudt:QuantityValue ;
+    wf:hasUnit unit:MIN ;
+    wf:numericValue 15 .
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/place/makeUp> a wf:MakeUp,
+        wf:SyntheticData ;
+    wf:hasHistogram <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/place/makeUp/histogram/0>,
+        <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/place/makeUp/histogram/1>,
+        <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/place/makeUp/histogram/2>,
+        <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/place/makeUp/histogram/3> ;
+    wf:hasShare <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/place/makeUp/share/0>,
+        <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/place/makeUp/share/1> ;
+    wf:hasSystemCount 20 .
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/place/makeUp/histogram/0> a wf:Histogram ;
+    wf:hasBin <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/place/makeUp/histogram/0/bin/0>,
+        <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/place/makeUp/histogram/0/bin/1>,
+        <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/place/makeUp/histogram/0/bin/2>,
+        <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/place/makeUp/histogram/0/bin/3>,
+        <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/place/makeUp/histogram/0/bin/4>,
+        <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/place/makeUp/histogram/0/bin/5> ;
+    wf:histogramExemplar wf:cv_premise ;
+    wf:histogramOf wf:HouseholdOccupants .
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/place/makeUp/histogram/0/bin/0> a wf:HistogramBin ;
+    wf:binLowerEdge 1.0 ;
+    wf:binUpperEdge 1.0 ;
+    wf:binWeight 0.3 .
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/place/makeUp/histogram/0/bin/1> a wf:HistogramBin ;
+    wf:binLowerEdge 2.0 ;
+    wf:binUpperEdge 2.0 ;
+    wf:binWeight 0.33 .
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/place/makeUp/histogram/0/bin/2> a wf:HistogramBin ;
+    wf:binLowerEdge 3.0 ;
+    wf:binUpperEdge 3.0 ;
+    wf:binWeight 0.15 .
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/place/makeUp/histogram/0/bin/3> a wf:HistogramBin ;
+    wf:binLowerEdge 4.0 ;
+    wf:binUpperEdge 4.0 ;
+    wf:binWeight 0.14 .
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/place/makeUp/histogram/0/bin/4> a wf:HistogramBin ;
+    wf:binLowerEdge 5.0 ;
+    wf:binUpperEdge 5.0 ;
+    wf:binWeight 0.06 .
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/place/makeUp/histogram/0/bin/5> a wf:HistogramBin ;
+    wf:binLowerEdge 6.0 ;
+    wf:binUpperEdge 6.0 ;
+    wf:binWeight 0.02 .
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/place/makeUp/histogram/1> a wf:Histogram ;
+    wf:hasBin <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/place/makeUp/histogram/1/bin/0>,
+        <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/place/makeUp/histogram/1/bin/1>,
+        <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/place/makeUp/histogram/1/bin/2> ;
+    wf:histogramExemplar wf:cv_premise ;
+    wf:histogramOf wf:RoofArea .
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/place/makeUp/histogram/1/bin/0> a wf:HistogramBin ;
+    wf:binLowerEdge 10.0 ;
+    wf:binUpperEdge 20.0 ;
+    wf:binWeight 0.3 .
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/place/makeUp/histogram/1/bin/1> a wf:HistogramBin ;
+    wf:binLowerEdge 20.0 ;
+    wf:binUpperEdge 40.0 ;
+    wf:binWeight 0.5 .
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/place/makeUp/histogram/1/bin/2> a wf:HistogramBin ;
+    wf:binLowerEdge 40.0 ;
+    wf:binUpperEdge 80.0 ;
+    wf:binWeight 0.2 .
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/place/makeUp/histogram/2> a wf:Histogram ;
+    wf:hasBin <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/place/makeUp/histogram/2/bin/0>,
+        <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/place/makeUp/histogram/2/bin/1>,
+        <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/place/makeUp/histogram/2/bin/2>,
+        <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/place/makeUp/histogram/2/bin/3>,
+        <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/place/makeUp/histogram/2/bin/4>,
+        <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/place/makeUp/histogram/2/bin/5> ;
+    wf:histogramExemplar wf:hh_premise ;
+    wf:histogramOf wf:HouseholdOccupants .
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/place/makeUp/histogram/2/bin/0> a wf:HistogramBin ;
+    wf:binLowerEdge 1.0 ;
+    wf:binUpperEdge 1.0 ;
+    wf:binWeight 0.3 .
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/place/makeUp/histogram/2/bin/1> a wf:HistogramBin ;
+    wf:binLowerEdge 2.0 ;
+    wf:binUpperEdge 2.0 ;
+    wf:binWeight 0.33 .
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/place/makeUp/histogram/2/bin/2> a wf:HistogramBin ;
+    wf:binLowerEdge 3.0 ;
+    wf:binUpperEdge 3.0 ;
+    wf:binWeight 0.15 .
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/place/makeUp/histogram/2/bin/3> a wf:HistogramBin ;
+    wf:binLowerEdge 4.0 ;
+    wf:binUpperEdge 4.0 ;
+    wf:binWeight 0.14 .
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/place/makeUp/histogram/2/bin/4> a wf:HistogramBin ;
+    wf:binLowerEdge 5.0 ;
+    wf:binUpperEdge 5.0 ;
+    wf:binWeight 0.06 .
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/place/makeUp/histogram/2/bin/5> a wf:HistogramBin ;
+    wf:binLowerEdge 6.0 ;
+    wf:binUpperEdge 6.0 ;
+    wf:binWeight 0.02 .
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/place/makeUp/histogram/3> a wf:Histogram ;
+    wf:hasBin <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/place/makeUp/histogram/3/bin/0>,
+        <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/place/makeUp/histogram/3/bin/1>,
+        <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/place/makeUp/histogram/3/bin/2> ;
+    wf:histogramExemplar wf:hh_premise ;
+    wf:histogramOf wf:RoofArea .
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/place/makeUp/histogram/3/bin/0> a wf:HistogramBin ;
+    wf:binLowerEdge 10.0 ;
+    wf:binUpperEdge 20.0 ;
+    wf:binWeight 0.3 .
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/place/makeUp/histogram/3/bin/1> a wf:HistogramBin ;
+    wf:binLowerEdge 20.0 ;
+    wf:binUpperEdge 40.0 ;
+    wf:binWeight 0.5 .
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/place/makeUp/histogram/3/bin/2> a wf:HistogramBin ;
+    wf:binLowerEdge 40.0 ;
+    wf:binUpperEdge 80.0 ;
+    wf:binWeight 0.2 .
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/place/makeUp/share/0> a wf:Share ;
+    wf:shareExemplar wf:cv_premise ;
+    wf:shareFraction 0.5 .
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/place/makeUp/share/1> a wf:Share ;
+    wf:shareExemplar wf:hh_premise ;
+    wf:shareFraction 0.5 .
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/place/rain> a wf:WeatherForcing ;
+    rdfs:label "Rain over the neighbourhood"@en ;
+    sosa:hasUltimateFeatureOfInterest <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/place> ;
+    wf:contentHash "sha256:25f75e525af1774fc15fa7d0d7cd591e6689769d28e3edfc333db81904fbc972" ;
+    wf:hasColumn <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/place/rainColumn> ;
+    wf:hasInterpolationRule wf:ZeroOrderHold ;
+    wf:hasWeatherKind wf:RainIntensity ;
+    wf:samplesLocation "file:///ontology/examples/household-rainfall.csv"^^xsd:anyURI .
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/place/rainColumn> a wf:SeriesColumn ;
+    rdfs:label "Rain intensity column"@en ;
+    wf:columnHeader "i_rain" ;
+    wf:columnTarget wf:RUN_i ;
+    wf:hasUnit wf:M-PER-DAY .
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/stock> a wf:Stock ;
+    wf:stockOf wf:demo_nb ;
+    wf:stockSeed 20261027 .
+
+wf:demo_nb a wf:PremiseGroup ;
+    rdfs:label "Neighbourhood"@en ;
+    obo:BFO_0000171 <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/place> ;
+    wf:hasGroupTemplate <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub> ;
+    wf:hasMemberChain <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/houseSewers> ;
+    wf:hasOutletPort <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/out> ;
+    wf:hasPart wf:hh_premise .
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/houseSewers/join> a wf:Mixer ;
+    rdfs:label "Neighbourhood sewer node"@en ;
+    wf:hasFunction <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/houseSewers/join_function> ;
+    wf:hasInletPort <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/houseSewers/join_a>,
+        <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/houseSewers/join_b> ;
+    wf:hasOutletPort <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/houseSewers/join_out> ;
+    wf:isModeledBy <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/houseSewers/join_model> .
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/houseSewers/join_C_a> a wf:ModelVariable ;
+    rdfs:label "C_a of neighbourhood sewer node"@en ;
+    wf:declaredAs wf:MIX_C_a .
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/houseSewers/join_C_b> a wf:ModelVariable ;
+    rdfs:label "C_b of neighbourhood sewer node"@en ;
+    wf:declaredAs wf:MIX_C_b .
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/houseSewers/join_C_out> a wf:ModelVariable ;
+    rdfs:label "C_out of neighbourhood sewer node"@en ;
+    wf:declaredAs wf:MIX_C_out .
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/houseSewers/join_Q_a> a wf:ModelVariable ;
+    rdfs:label "Q_a of neighbourhood sewer node"@en ;
+    wf:declaredAs wf:MIX_Q_a .
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/houseSewers/join_Q_b> a wf:ModelVariable ;
+    rdfs:label "Q_b of neighbourhood sewer node"@en ;
+    wf:declaredAs wf:MIX_Q_b .
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/houseSewers/join_Q_out> a wf:ModelVariable ;
+    rdfs:label "Q_out of neighbourhood sewer node"@en ;
+    wf:declaredAs wf:MIX_Q_out .
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/houseSewers/join_b> a wf:InletPort ;
+    rdfs:label "Neighbourhood sewer node onward inlet"@en ;
+    wf:accepts wf:CombinedWastewater ;
+    wf:portModeledBy <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/houseSewers/join_mB> .
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/houseSewers/join_mA> a wf:ModelInletPort ;
+    rdfs:label "Neighbourhood sewer node model house inlet"@en ;
+    wf:portVariable <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/houseSewers/join_C_a>,
+        <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/houseSewers/join_Q_a> .
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/houseSewers/join_mB> a wf:ModelInletPort ;
+    rdfs:label "Neighbourhood sewer node model onward inlet"@en ;
+    wf:portVariable <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/houseSewers/join_C_b>,
+        <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/houseSewers/join_Q_b> .
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/houseSewers/join_mOut> a wf:ModelOutletPort ;
+    rdfs:label "Neighbourhood sewer node model outlet"@en ;
+    wf:portVariable <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/houseSewers/join_C_out>,
+        <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/houseSewers/join_Q_out> .
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/houseSewers/join_out> a wf:OutletPort ;
+    rdfs:label "Neighbourhood sewer node outlet"@en ;
+    wf:accepts wf:CombinedWastewater ;
+    wf:portModeledBy <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/houseSewers/join_mOut> .
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/houseSewers/join_process> a wf:HydraulicTransportProcess ;
+    rdfs:label "Merging of a house's sewage at the neighbourhood sewer node"@en .
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/col> a wf:Mixer ;
+    rdfs:label "Communal tank collector node"@en ;
+    wf:hasFunction <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/col_function> ;
+    wf:hasInletPort <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/col_a>,
+        <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/col_b> ;
+    wf:hasOutletPort <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/col_out> ;
+    wf:isModeledBy <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/col_model> .
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/col_C_a> a wf:ModelVariable ;
+    rdfs:label "C_a of communal tank collector node"@en ;
+    wf:declaredAs wf:MIX_C_a .
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/col_C_b> a wf:ModelVariable ;
+    rdfs:label "C_b of communal tank collector node"@en ;
+    wf:declaredAs wf:MIX_C_b .
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/col_C_out> a wf:ModelVariable ;
+    rdfs:label "C_out of communal tank collector node"@en ;
+    wf:declaredAs wf:MIX_C_out .
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/col_Q_a> a wf:ModelVariable ;
+    rdfs:label "Q_a of communal tank collector node"@en ;
+    wf:declaredAs wf:MIX_Q_a .
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/col_Q_b> a wf:ModelVariable ;
+    rdfs:label "Q_b of communal tank collector node"@en ;
+    wf:declaredAs wf:MIX_Q_b .
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/col_Q_out> a wf:ModelVariable ;
+    rdfs:label "Q_out of communal tank collector node"@en ;
+    wf:declaredAs wf:MIX_Q_out .
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/col_a> a wf:InletPort ;
+    rdfs:label "Communal tank collector node member inlet"@en ;
+    wf:accepts wf:Rainwater ;
+    wf:portModeledBy <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/col_mA> .
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/col_b> a wf:InletPort ;
+    rdfs:label "Communal tank collector node onward inlet"@en ;
+    wf:accepts wf:Rainwater ;
+    wf:portModeledBy <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/col_mB> .
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/col_mA> a wf:ModelInletPort ;
+    rdfs:label "Communal tank collector node model member inlet"@en ;
+    wf:portVariable <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/col_C_a>,
+        <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/col_Q_a> .
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/col_mB> a wf:ModelInletPort ;
+    rdfs:label "Communal tank collector node model onward inlet"@en ;
+    wf:portVariable <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/col_C_b>,
+        <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/col_Q_b> .
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/col_mOut> a wf:ModelOutletPort ;
+    rdfs:label "Communal tank collector node model outlet"@en ;
+    wf:portVariable <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/col_C_out>,
+        <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/col_Q_out> .
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/col_out> a wf:OutletPort ;
+    rdfs:label "Communal tank collector node outlet"@en ;
+    wf:accepts wf:Rainwater ;
+    wf:portModeledBy <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/col_mOut> .
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/col_process> a wf:HydraulicTransportProcess ;
+    rdfs:label "Merging of a roof at the communal tank collector node"@en .
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/distribution> a wf:MemberChain ;
+    rdfs:label "Communal tank distribution"@en ;
+    wf:chainNode <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/rat> ;
+    wf:chainStart <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/tank_Q_out>,
+        <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/tank_draw> .
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/model> a wf:MathematicalModel ;
+    rdfs:label "Communal rainwater hub model"@en ;
+    wf:hasSubmodel <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/pump_model>,
+        <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/refill_model>,
+        <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/swRefill_model>,
+        <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/tank_model> ;
+    wf:modelOf <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub> ;
+    wf:tracksComponent wf:OrganicCOD,
+        wf:TSS,
+        wf:TotalNitrogen,
+        wf:TotalPhosphorus .
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/pump> a wf:Pump ;
+    rdfs:label "Communal tank booster pump"@en ;
+    wf:drives <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/distribution/start> ;
+    wf:partOf <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub> .
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/pump_P> a wf:ModelVariable ;
+    rdfs:label "P of communal tank booster pump energy"@en ;
+    wf:declaredAs wf:PE_P ;
+    wf:representsQuantity <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/pump_power> .
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/pump_model> a wf:MathematicalModel ;
+    rdfs:label "Communal tank booster pump energy model"@en ;
+    wf:conformsTo wf:PumpEnergy ;
+    wf:hasModelVariable <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/pump_H>,
+        <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/pump_P>,
+        <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/pump_Q>,
+        <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/pump_eta>,
+        <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/pump_g>,
+        <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/pump_rho> ;
+    wf:modelOf <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/pump> .
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/rat> a wf:Splitter ;
+    rdfs:label "Communal tank distribution node"@en ;
+    wf:hasFunction <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/rat_function> ;
+    wf:hasInletPort <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/rat_in> ;
+    wf:hasOutletPort <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/rat_a>,
+        <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/rat_b> ;
+    wf:isModeledBy <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/rat_model> .
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/rat_C> a wf:ModelVariable ;
+    rdfs:label "C of communal tank distribution node"@en ;
+    wf:declaredAs wf:RAT_C .
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/rat_C_a> a wf:ModelVariable ;
+    rdfs:label "C_a of communal tank distribution node"@en ;
+    wf:declaredAs wf:RAT_C_a .
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/rat_C_b> a wf:ModelVariable ;
+    rdfs:label "C_b of communal tank distribution node"@en ;
+    wf:declaredAs wf:RAT_C_b .
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/rat_Q_a> a wf:ModelVariable ;
+    rdfs:label "Q_a of communal tank distribution node"@en ;
+    wf:declaredAs wf:RAT_Q_a .
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/rat_Q_ask_a> a wf:ModelVariable ;
+    rdfs:label "Q_ask_a of communal tank distribution node"@en ;
+    wf:declaredAs wf:RAT_Q_ask_a .
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/rat_Q_ask_b> a wf:ModelVariable ;
+    rdfs:label "Q_ask_b of communal tank distribution node"@en ;
+    wf:declaredAs wf:RAT_Q_ask_b .
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/rat_Q_b> a wf:ModelVariable ;
+    rdfs:label "Q_b of communal tank distribution node"@en ;
+    wf:declaredAs wf:RAT_Q_b .
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/rat_Q_in> a wf:ModelVariable ;
+    rdfs:label "Q_in of communal tank distribution node"@en ;
+    wf:declaredAs wf:RAT_Q_in .
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/rat_a> a wf:OutletPort ;
+    rdfs:label "Communal tank distribution node branch to the member"@en ;
+    wf:accepts wf:Rainwater ;
+    wf:portModeledBy <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/rat_mA> .
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/rat_b> a wf:OutletPort ;
+    rdfs:label "Communal tank distribution node branch onward"@en ;
+    wf:accepts wf:Rainwater ;
+    wf:portModeledBy <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/rat_mB> .
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/rat_in> a wf:InletPort ;
+    rdfs:label "Communal tank distribution node inlet"@en ;
+    wf:accepts wf:Rainwater ;
+    wf:portModeledBy <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/rat_mIn> .
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/rat_mA> a wf:ModelOutletPort ;
+    rdfs:label "Communal tank distribution node model branch a"@en ;
+    wf:portVariable <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/rat_C_a>,
+        <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/rat_Q_a> .
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/rat_mB> a wf:ModelOutletPort ;
+    rdfs:label "Communal tank distribution node model branch b"@en ;
+    wf:portVariable <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/rat_C_b>,
+        <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/rat_Q_b> .
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/rat_mIn> a wf:ModelInletPort ;
+    rdfs:label "Communal tank distribution node model inlet"@en ;
+    wf:portVariable <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/rat_C>,
+        <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/rat_Q_in> .
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/rat_process> a wf:HydraulicTransportProcess ;
+    rdfs:label "Division of the draw at the communal tank distribution node"@en .
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/refill> a wf:ProcessUnit ;
+    rdfs:label "Communal tank refill"@en ;
+    wf:hasFunction <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/refill_function> ;
+    wf:hasOutletPort <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/refill_out> ;
+    wf:isModeledBy <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/refill_model> .
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/refill_C_out> a wf:ModelVariable ;
+    rdfs:label "C_out of communal tank refill"@en ;
+    wf:declaredAs wf:SRC_C_out .
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/refill_Q_in> a wf:ModelVariable ;
+    rdfs:label "Q_in of communal tank refill"@en ;
+    wf:declaredAs wf:SRC_Q_in .
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/refill_mOut> a wf:ModelOutletPort ;
+    rdfs:label "Communal tank refill model outlet"@en ;
+    wf:portVariable <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/refill_C_out>,
+        <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/refill_Q_out> .
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/refill_out> a wf:OutletPort ;
+    rdfs:label "Communal tank refill outlet"@en ;
+    wf:accepts wf:Rainwater ;
+    wf:portModeledBy <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/refill_mOut> .
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/refill_process> a wf:HydraulicTransportProcess ;
+    rdfs:label "Delivery of mains water to the communal tank"@en .
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/swRefill> a wf:Controller ;
+    rdfs:label "Communal tank refill switch"@en ;
+    obo:BFO_0000196 <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/swRefill_role> ;
+    wf:hasFunction <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/swRefill_function> ;
+    wf:partOf <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/tank> .
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/swRefill_model> a wf:MathematicalModel ;
+    rdfs:label "Communal tank refill switch model"@en ;
+    wf:appliesLawDirectly wf:lsf_switchRule ;
+    wf:conformsTo wf:LevelSwitchedFlow ;
+    wf:hasModelVariable <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/swRefill_Q>,
+        <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/swRefill_Q_hi>,
+        <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/swRefill_Q_lo>,
+        <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/swRefill_V>,
+        <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/swRefill_V_band>,
+        <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/swRefill_V_on> ;
+    wf:modelOf <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/swRefill> .
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/tank_A> a qudt:QuantityValue,
+        wf:ModelVariable ;
+    rdfs:label "A of communal rainwater tank"@en,
+        "A, the members' summed"@en ;
+    wf:countsOver <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/collector> ;
+    wf:declaredAs wf:TANK_A ;
+    wf:forSymbol wf:TANK_A ;
+    wf:hasUnit unit:M2 ;
+    wf:sumOverMembers [ wf:ofPart wf:hh_rwt ;
+            wf:ofSymbol wf:TANK_A ] .
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/tank_C_in> a wf:ModelVariable ;
+    rdfs:label "C_in of communal rainwater tank"@en ;
+    wf:declaredAs wf:TANK_C_in .
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/tank_Q_in> a wf:ModelVariable ;
+    rdfs:label "Q_in of communal rainwater tank"@en ;
+    wf:declaredAs wf:TANK_Q_in .
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/tank_Q_out> a wf:ModelVariable ;
+    rdfs:label "Q_out of communal rainwater tank"@en ;
+    wf:declaredAs wf:TANK_Q_out .
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/tank_Q_over> a wf:ModelVariable ;
+    rdfs:label "Q_over of communal rainwater tank"@en ;
+    wf:declaredAs wf:TANK_Q_over .
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/tank_V> a wf:ModelVariable ;
+    rdfs:label "V of communal rainwater tank"@en ;
+    wf:declaredAs wf:TANK_V .
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/tank_draw> a wf:OutletPort ;
+    rdfs:label "Communal rainwater tank draw"@en ;
+    wf:accepts wf:Rainwater ;
+    wf:portModeledBy <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/tank_mDraw> .
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/tank_in> a wf:InletPort ;
+    rdfs:label "Communal rainwater tank inlet"@en ;
+    wf:accepts wf:Rainwater ;
+    wf:portModeledBy <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/tank_mIn> .
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/tank_mDraw> a wf:ModelOutletPort ;
+    rdfs:label "Communal tank model draw"@en ;
+    wf:portVariable <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/tank_C>,
+        <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/tank_Q_draw> .
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/tank_mIn> a wf:ModelInletPort ;
+    rdfs:label "Communal tank model inlet"@en ;
+    wf:portVariable <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/tank_C_in>,
+        <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/tank_Q_in> .
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/tank_mWeir> a wf:ModelOutletPort ;
+    rdfs:label "Communal tank model weir"@en ;
+    wf:portVariable <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/tank_C>,
+        <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/tank_Q_over> .
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/tank_process> a wf:HydraulicTransportProcess ;
+    rdfs:label "Holding of water in the communal tank"@en .
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/tank_weir> a wf:OutletPort ;
+    rdfs:label "Communal rainwater tank overflow weir"@en ;
+    wf:accepts wf:Rainwater ;
+    wf:portModeledBy <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/tank_mWeir> .
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/out> a wf:OutletPort ;
+    rdfs:label "Neighbourhood sewer outlet"@en ;
+    wf:accepts wf:CombinedWastewater .
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/place> a wf:Neighbourhood ;
+    rdfs:label "Neighbourhood place"@en ;
+    wf:hasMakeUp <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/place/makeUp> .
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/houseSewers/join_a> a wf:InletPort ;
+    rdfs:label "Neighbourhood sewer node house inlet"@en ;
+    wf:accepts wf:CombinedWastewater ;
+    wf:portModeledBy <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/houseSewers/join_mA> .
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub> a wf:HypotheticalSystem ;
+    rdfs:label "Communal rainwater hub"@en ;
+    wf:hasMemberChain <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/collector>,
+        <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/distribution> ;
+    wf:hasPart <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/refill>,
+        <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/swRefill>,
+        <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/tank> ;
+    wf:isModeledBy <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/model> .
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/tank> a wf:StorageVessel ;
+    rdfs:label "Communal rainwater tank"@en ;
+    obo:BFO_0000196 <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/tank_role> ;
+    wf:hasFunction <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/tank_function> ;
+    wf:hasInletPort <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/tank_in> ;
+    wf:hasOutletPort <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/tank_draw>,
+        <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/tank_weir> ;
+    wf:hasSurfaceArea <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/tank_area> ;
+    wf:hasWorkingVolume <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/tank_capacity> ;
+    wf:isModeledBy <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/tank_model> .
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/tank_C> a wf:ModelVariable ;
+    rdfs:label "C of communal rainwater tank"@en ;
+    wf:declaredAs wf:TANK_C .
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/tank_Q_draw> a wf:ModelVariable ;
+    rdfs:label "Q_draw of communal rainwater tank"@en ;
+    wf:declaredAs wf:TANK_Q_draw .
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/refill_Q_out> a wf:ModelVariable ;
+    rdfs:label "Q_out of communal tank refill"@en ;
+    wf:declaredAs wf:SRC_Q_out .
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/refill_model> a wf:MathematicalModel ;
+    rdfs:label "Communal tank refill model"@en ;
+    wf:conformsTo wf:FixedCompositionSource ;
+    wf:hasModelPort <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/refill_mOut> ;
+    wf:hasModelVariable <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/refill_C_in>,
+        <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/refill_C_out>,
+        <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/refill_Q_demand>,
+        <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/refill_Q_in>,
+        <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/refill_Q_out> ;
+    wf:modelOf <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/refill> ;
+    wf:modelOfProcess <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/refill_process> .
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/tank_model> a wf:MathematicalModel ;
+    rdfs:label "Communal rainwater tank model"@en ;
+    wf:appliesLawDirectly wf:tank_massBalance,
+        wf:tank_volumeBalance ;
+    wf:conformsTo wf:VariableVolumeTank ;
+    wf:hasModelPort <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/tank_mDraw>,
+        <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/tank_mIn>,
+        <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/tank_mWeir> ;
+    wf:hasModelVariable <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/tank_A>,
+        <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/tank_C>,
+        <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/tank_C_in>,
+        <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/tank_Q_draw>,
+        <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/tank_Q_in>,
+        <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/tank_Q_max>,
+        <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/tank_Q_out>,
+        <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/tank_Q_over>,
+        <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/tank_V>,
+        <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/tank_V_band>,
+        <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/tank_V_max>,
+        <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/tank_V_min>,
+        <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/tank_h> ;
+    wf:modelOf <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/tank> ;
+    wf:modelOfProcess <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/tank_process> .
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/collector> a wf:MemberChain ;
+    rdfs:label "Communal tank collector"@en ;
+    wf:chainEnd <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/tank_in> ;
+    wf:chainNode <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/col> ;
+    wf:chainStart <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/refill_out> .
+

@@ -1,0 +1,14 @@
+# cq: "Is any agent also a process — a thing that happens rather than a thing that acts?"
+# expect: ask false
+PREFIX prov: <http://www.w3.org/ns/prov#>
+PREFIX wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# Cross-namespace leakage check. audit.py merges every module and ABox into one
+# graph, so a careless alignment in bridges/provenance.ttl — say making
+# prov:Agent a superclass of prov:Activity to "cover software agents" — would
+# quietly type observations as agents and answer cq44 with nonsense.
+#
+# BFO forbids it (an agent is an independent continuant, a process an occurrent,
+# and the two are disjoint), and validate.sh would catch a class-level clash.
+# This catches the individual-level one, which OWL-RL will happily materialize
+# without complaint.
+ASK { ?x a prov:Agent ; a prov:Activity . }

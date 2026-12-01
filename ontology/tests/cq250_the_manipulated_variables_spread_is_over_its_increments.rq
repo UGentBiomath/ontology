@@ -1,0 +1,16 @@
+# cq: "Is every published spread of a manipulated variable taken over its increments rather than over the variable?"
+# expect: ask true
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# The benchmark measures how hard a controller works, not how far its handle
+# travels: what it publishes is the spread of the sample-to-sample change. A
+# variable swinging over a diurnal cycle has a large spread and small
+# increments, so an index that dropped the transform would answer a different
+# question under the same name.
+ASK {
+  wf:ManipulatedVariableIncrementStandardDeviation_perDay
+      wf:hasStatistic wf:StandardDeviation ;
+      wf:hasSampleTransform wf:AbsoluteIncrement .
+  wf:ManipulatedVariableIncrementStandardDeviation_flow
+      wf:hasStatistic wf:StandardDeviation ;
+      wf:hasSampleTransform wf:AbsoluteIncrement .
+}

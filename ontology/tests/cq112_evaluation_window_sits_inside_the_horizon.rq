@@ -1,0 +1,12 @@
+# cq: "Does a configuration's evaluation window fall inside the horizon that same configuration declares?"
+# expect: rows >= 1
+PREFIX obo: <http://purl.obolibrary.org/obo/>
+PREFIX wf:  <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# Ties the two interval properties together through BFO rather than by
+# convention: reporting over a stretch the run never integrated is the error
+# this makes visible.
+SELECT ?config ?window ?horizon WHERE {
+  ?config wf:hasEvaluationWindow ?window ;
+          wf:hasSimulatedHorizon ?horizon .
+  ?window obo:BFO_0000139 ?horizon .
+}

@@ -1,0 +1,14 @@
+# cq: "Which coefficients would a run change by overriding i_XB?"
+# expect: rows >= 4
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# The drift question. A coefficient either names the parameter outright or
+# reaches it inside an expression, and wf:operand rides BFO has-part, so the
+# second case is materialized rather than walked.
+# Both the composition matrix and the stoichiometric matrix answer here, which
+# is the point: overriding i_XB moves the nitrogen content of biomass and the
+# ammonium uptake of every growth row together.
+SELECT DISTINCT ?coefficient WHERE {
+  { ?coefficient wf:definedBy wf:ASM1_i_XB }
+  UNION
+  { ?coefficient wf:definedBy/wf:hasPart wf:ASM1_i_XB }
+}

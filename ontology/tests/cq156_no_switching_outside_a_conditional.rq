@@ -1,0 +1,9 @@
+# cq: "Is a hysteresis band, dwell or initial branch stated on anything but a conditional?"
+# expect: ask false
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# An expression with no branches has nothing for them to govern, and the
+# compiler drops them without a word.
+ASK {
+  { ?e wf:hysteresisBand ?b } UNION { ?e wf:minimumDwell ?d } UNION { ?e wf:initiallyHolds ?i }
+  FILTER NOT EXISTS { ?e wf:hasOperator wf:Conditional }
+}

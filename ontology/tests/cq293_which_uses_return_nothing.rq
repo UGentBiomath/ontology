@@ -1,0 +1,11 @@
+# cq: "Which water uses return nothing to the drains?"
+# expect: rows == 3
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# Consumption is read off the topology rather than declared: a fixture consumes
+# what it draws when there is no port for anything to leave by. A flag saying so
+# would be a second, silently divergent statement of the same fact. The two
+# exemplars' gardens are two of the three.
+SELECT ?fixture WHERE {
+  ?fixture a wf:WaterUsagePoint .
+  FILTER NOT EXISTS { ?fixture wf:hasOutletPort ?port }
+}

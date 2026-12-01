@@ -1,0 +1,11 @@
+# cq: "Is any process rate a quantity the model solves for?"
+# expect: ask false
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# Negative control on the four-way split. A rate is computed from the state, not
+# integrated alongside it; a rate that classified as a state symbol would put an
+# extra equation into every reactor. The four symbol kinds are disjoint, so this
+# is the reasoner's answer and not the ABox's.
+ASK {
+  ?process wf:hasRateSymbol ?rate .
+  ?rate a wf:StateSymbol .
+}

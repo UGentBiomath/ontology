@@ -1,0 +1,9 @@
+# cq: "How many volumes does the BSM1 plant hold solids in?"
+# expect: rows == 15
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# Five reactors and the settler's ten layers. The index is generic in the
+# volume; how many there are is the plant's answer, and what the statistic
+# reads is the sum over all of them.
+SELECT ?binding WHERE {
+  ?binding wf:bindsIndex wf:SolidsInventoryChange .
+}

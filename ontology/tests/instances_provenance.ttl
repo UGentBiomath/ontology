@@ -1,0 +1,35 @@
+@prefix foaf: <http://xmlns.com/foaf/0.1/> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix sosa: <http://www.w3.org/ns/sosa/> .
+@prefix wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#> .
+
+# Test ABox for bridges/provenance.ttl. Extends the observation scenario in
+# instances_observation.ttl with the question "who is behind this number?" — an
+# operator and their laboratory, associated with the ammonium observation of the
+# aeration tank contents.
+#
+# Nothing here links the operator to a state variable directly. That path is
+# entirely inferred: prov:wasAssociatedWith to the observation, then
+# wf:constrains — itself a property chain over hasFeatureOfInterest and
+# hasStateVariable — from the observation to wf:S_NH_aer. cq44 walks it.
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology/tests/instances_provenance.ttl>
+    a owl:Ontology ;
+    rdfs:comment "Test instances for the Provenance bridge."@en .
+
+wf:operator_vandenberghe a foaf:Person ;
+    rdfs:label "Plant operator"@en .
+
+wf:biomath_lab a foaf:Organization ;
+    rdfs:label "BIOMATH laboratory"@en .
+
+# The observation itself is declared in instances_observation.ttl; this only
+# adds who was responsible for it and what it produced.
+wf:Obs_NH_aer
+    prov:wasAssociatedWith wf:operator_vandenberghe, wf:biomath_lab, wf:NH4Sensor_1 .
+
+wf:Obs_NH_aer_result a sosa:Result ;
+    rdfs:label "Ammonium reading from the aeration tank"@en ;
+    wf:resultOfObservation wf:Obs_NH_aer .

@@ -1,0 +1,10 @@
+# cq: "Does any symbol quantify two different substance quantities?"
+# expect: ask false
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# wf:quantifiesConservative is functional: one substance quantity per symbol,
+# the one it IS. The composition coefficients may touch many, but the identity
+# is singular.
+ASK {
+  ?symbol wf:quantifiesConservative ?a, ?b .
+  FILTER( ?a != ?b )
+}

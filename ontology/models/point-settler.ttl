@@ -1,0 +1,129 @@
+@prefix obo:  <http://purl.obolibrary.org/obo/> .
+@prefix dc:   <http://purl.org/dc/terms/> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix qudt: <http://qudt.org/schema/qudt/> .
+@prefix unit: <http://qudt.org/vocab/unit/> .
+@prefix wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#> .
+
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology/models/point-settler.ttl>
+    a owl:Ontology ;
+    owl:imports <https://ugentbiomath.github.io/WaterFRAME/ontology/core/expression.ttl> ;
+    dc:title "waterFRAME: Point settler"@en ;
+    dc:creator "Jean-David Therrien" ;
+    rdfs:comment """An entering stream divided into a thickened underflow and a clarified overflow in fixed proportion, holding no inventory.
+
+Every symbol but the split fraction and the underflow draw is derived, so the family is a chain of algebraic definitions rather than a state vector: the overflow concentration is three steps from the inputs.
+
+A settler resolved over depth, with an inventory and a settling flux, is models/takacs1991.ttl."""@en .
+
+dc:title a owl:AnnotationProperty .
+dc:creator a owl:AnnotationProperty .
+dc:date a owl:AnnotationProperty .
+dc:source a owl:AnnotationProperty .
+
+obo:IAO_0000115 a owl:AnnotationProperty ; rdfs:label "definition"@en ;
+    rdfs:isDefinedBy <http://purl.obolibrary.org/obo/iao.owl> .
+
+## ---------------------------------------------------------------------------
+## The point-settler family
+##
+## Separation without depth: the unit holds no inventory, and both its outlets
+## are algebraic functions of what enters. A fraction f of the entering load
+## leaves in the underflow and the rest leaves over the weir.
+##
+## The one family here with no state symbol, which is what makes the order
+## symbols are computed in matter. C_e is three steps from the inputs: it reads
+## Q_e, which reads Q_in and Q_u.
+## ---------------------------------------------------------------------------
+
+wf:PointSettler a wf:ModelFamily ;
+    rdfs:label "Point settler"@en ;
+    obo:IAO_0000115 "Point settler is the model family that divides an entering stream into a thickened underflow and a clarified overflow in fixed proportion, holding no inventory."@en ;
+    wf:declaresSymbol wf:PS_Q_in, wf:PS_C_in, wf:PS_f, wf:PS_Q_u,
+                      wf:PS_Q_e, wf:PS_C_u, wf:PS_C_e ;
+    wf:declaresExpression wf:ps_overflowFlow, wf:ps_underflowConcentration,
+                          wf:ps_overflowConcentration .
+
+wf:PS_Q_in a wf:ParameterSymbol ;
+    rdfs:label "Q_in"@en ;
+    obo:IAO_0000115 "Q_in is the parameter symbol of the point settler family standing for the volumetric flow of the stream entering a settler."@en ;
+    wf:hasUnit unit:M3-PER-DAY .
+
+wf:PS_C_in a wf:ParameterSymbol ;
+    rdfs:label "C_in"@en ;
+    obo:IAO_0000115 "C_in is the parameter symbol of the point settler family standing for the concentration of the transported component in the stream entering a settler."@en ;
+    wf:hasUnit unit:GM-PER-M3 .
+
+wf:PS_f a wf:ParameterSymbol ;
+    rdfs:label "f"@en ;
+    obo:IAO_0000115 "f is the parameter symbol of the point settler family standing for the fraction of the entering load of the transported component that leaves in the underflow."@en ;
+    wf:hasUnit wf:UNITLESS .
+
+wf:PS_Q_u a wf:ParameterSymbol ;
+    rdfs:label "Q_u"@en ;
+    obo:IAO_0000115 "Q_u is the parameter symbol of the point settler family standing for the volumetric flow drawn from the bottom of a settler."@en ;
+    wf:hasUnit unit:M3-PER-DAY .
+
+wf:PS_Q_e a wf:DerivedSymbol ;
+    rdfs:label "Q_e"@en ;
+    obo:IAO_0000115 "Q_e is the derived symbol of the point settler family standing for the volumetric flow leaving over the weir of a settler."@en ;
+    wf:hasUnit unit:M3-PER-DAY ;
+    wf:definedBy wf:ps_overflowFlow .
+
+wf:PS_C_u a wf:DerivedSymbol ;
+    rdfs:label "C_u"@en ;
+    obo:IAO_0000115 "C_u is the derived symbol of the point settler family standing for the concentration of the transported component in the underflow."@en ;
+    wf:hasUnit unit:GM-PER-M3 ;
+    wf:definedBy wf:ps_underflowConcentration .
+
+wf:PS_C_e a wf:DerivedSymbol ;
+    rdfs:label "C_e"@en ;
+    obo:IAO_0000115 "C_e is the derived symbol of the point settler family standing for the concentration of the transported component in the overflow."@en ;
+    wf:hasUnit unit:GM-PER-M3 ;
+    wf:definedBy wf:ps_overflowConcentration .
+
+## Q_e = Q_in - Q_u
+wf:ps_overflowFlow a wf:Expression, wf:MassBalanceLaw ;
+    rdfs:label "Q_in - Q_u"@en ;
+    wf:hasOperator wf:Subtraction ;
+    wf:leftOperand wf:PS_Q_in ;
+    wf:rightOperand wf:PS_Q_u .
+
+## C_u = f Q_in C_in / Q_u
+wf:ps_underflowConcentration a wf:Expression, wf:MassBalanceLaw ;
+    rdfs:label "f Q_in C_in / Q_u"@en ;
+    wf:hasOperator wf:Division ;
+    wf:leftOperand wf:ps_capturedLoad ;
+    wf:rightOperand wf:PS_Q_u .
+
+wf:ps_capturedLoad a wf:Expression ;
+    rdfs:label "f Q_in C_in"@en ;
+    wf:hasOperator wf:Multiplication ;
+    wf:operand wf:PS_f, wf:PS_Q_in, wf:PS_C_in .
+
+## C_e = (1 - f) Q_in C_in / Q_e
+##
+## The denominator is the symbol Q_e, not a second copy of its definition: a
+## symbol is a leaf, so naming one is a reference rather than a nesting, and the
+## dependency it creates is exactly what the ordering step exists to resolve.
+wf:ps_overflowConcentration a wf:Expression, wf:MassBalanceLaw ;
+    rdfs:label "(1 - f) Q_in C_in / Q_e"@en ;
+    wf:hasOperator wf:Division ;
+    wf:leftOperand wf:ps_escapingLoad ;
+    wf:rightOperand wf:PS_Q_e .
+
+wf:ps_escapingLoad a wf:Expression ;
+    rdfs:label "(1 - f) Q_in C_in"@en ;
+    wf:hasOperator wf:Multiplication ;
+    wf:operand wf:ps_passingFraction, wf:PS_Q_in, wf:PS_C_in .
+
+wf:ps_passingFraction a wf:Expression ;
+    rdfs:label "1 - f"@en ;
+    wf:hasOperator wf:Subtraction ;
+    wf:leftOperand wf:ps_one ;
+    wf:rightOperand wf:PS_f .
+
+wf:ps_one a qudt:QuantityValue ;
+    rdfs:label "1"@en ; wf:numericValue 1.0 ; wf:hasUnit wf:UNITLESS .

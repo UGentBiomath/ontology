@@ -1,0 +1,19 @@
+# cq: "Which kinds of fixture are the mixed greywater numbers published for?"
+# expect: rows == 4
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+PREFIX owl: <http://www.w3.org/2002/07/owl#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+# One set serves four kinds, because greywater is characterised by the bucket it
+# is collected in and not by the fixture that produced it. The sharing is stated
+# once per kind rather than copied into each fixture of one.
+#
+# Distinct because restrictions naming one value on one property entail each
+# other, so every kind reaches every one of the four that state this set, and
+# the empty class is filtered out because it is a subclass of everything.
+SELECT DISTINCT ?kind WHERE {
+  ?kind rdfs:subClassOf wf:WaterUsagePoint ;
+        rdfs:subClassOf ?restriction .
+  ?restriction owl:onProperty wf:drawsDefaultsFrom ;
+               owl:hasValue wf:greywater_mixed_defaults .
+  FILTER (?kind != owl:Nothing)
+}

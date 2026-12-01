@@ -1,0 +1,1092 @@
+@prefix obo:  <http://purl.obolibrary.org/obo/> .
+@prefix dc:   <http://purl.org/dc/terms/> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix qudt: <http://qudt.org/schema/qudt/> .
+@prefix unit: <http://qudt.org/vocab/unit/> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#> .
+
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology/domain/performance.ttl>
+    a owl:Ontology ;
+    owl:imports <https://ugentbiomath.github.io/WaterFRAME/ontology/core/evaluation.ttl> ;
+    owl:imports <https://ugentbiomath.github.io/WaterFRAME/ontology/core/units.ttl> ;
+    dc:title "waterFRAME: wastewater performance indices"@en ;
+    dc:creator "Jean-David Therrien" ;
+    dc:source <https://doi.org/10.2166/9781780401171> ;
+    rdfs:comment """The numbers a wastewater treatment plant is judged by, as published definitions.
+
+Each is a statistic of an expression over quantities a plant supplies. None names a plant, a stream or a point in a flowsheet: an average concentration is an average of whatever concentration a binding hands it, and the same effluent quality index read at an inlet is an influent quality index. Where a number the literature reports is one recipe evaluated at two places, it appears here twice, sharing its integrand.
+
+The weights are the benchmark's own. A pollution unit weight is a substance conversion, so a weight quoted per gram of COD cannot be applied to a gram of nitrogen without the dimensional check saying so.
+
+What a water must meet is domain/compliance.ttl's question and not this module's; a limit written on an index reaches it from there."""@en .
+
+dc:title a owl:AnnotationProperty .
+dc:creator a owl:AnnotationProperty .
+dc:source a owl:AnnotationProperty .
+skos:prefLabel a owl:AnnotationProperty .
+skos:definition a owl:AnnotationProperty .
+skos:closeMatch a owl:AnnotationProperty .
+skos:relatedMatch a owl:AnnotationProperty .
+skos:Concept a owl:Class .
+skos:ConceptScheme a owl:Class .
+skos:inScheme a owl:ObjectProperty .
+
+obo:IAO_0000115 a owl:AnnotationProperty ; rdfs:label "definition"@en ;
+    rdfs:isDefinedBy <http://purl.obolibrary.org/obo/iao.owl> .
+
+## ---------------------------------------------------------------------------
+## 1. The symbols the indices below are written over
+##
+## Formal names with a unit each, shared wherever two indices read the same
+## quantity. A plant binds them to variables of its own models; nothing here
+## says which.
+## ---------------------------------------------------------------------------
+wf:pi_Q a wf:SymbolDeclaration ;
+    rdfs:label "Q"@en ;
+    wf:hasUnit unit:M3-PER-DAY ;
+    obo:IAO_0000115 "Q is the symbol declaration of a performance index standing for the volumetric flow the index is read on."@en .
+wf:pi_C_S_I a wf:SymbolDeclaration ;
+    rdfs:label "C_S_I"@en ;
+    wf:hasUnit wf:GM-COD-PER-M3 ;
+    obo:IAO_0000115 "C_S_I is the symbol declaration of a performance index standing for the concentration of soluble inert organic matter."@en .
+wf:pi_C_S_S a wf:SymbolDeclaration ;
+    rdfs:label "C_S_S"@en ;
+    wf:hasUnit wf:GM-COD-PER-M3 ;
+    obo:IAO_0000115 "C_S_S is the symbol declaration of a performance index standing for the concentration of readily biodegradable substrate."@en .
+wf:pi_C_X_I a wf:SymbolDeclaration ;
+    rdfs:label "C_X_I"@en ;
+    wf:hasUnit wf:GM-COD-PER-M3 ;
+    obo:IAO_0000115 "C_X_I is the symbol declaration of a performance index standing for the concentration of particulate inert organic matter."@en .
+wf:pi_C_X_S a wf:SymbolDeclaration ;
+    rdfs:label "C_X_S"@en ;
+    wf:hasUnit wf:GM-COD-PER-M3 ;
+    obo:IAO_0000115 "C_X_S is the symbol declaration of a performance index standing for the concentration of slowly biodegradable substrate."@en .
+wf:pi_C_X_BH a wf:SymbolDeclaration ;
+    rdfs:label "C_X_BH"@en ;
+    wf:hasUnit wf:GM-COD-PER-M3 ;
+    obo:IAO_0000115 "C_X_BH is the symbol declaration of a performance index standing for the concentration of heterotrophic biomass."@en .
+wf:pi_C_X_BA a wf:SymbolDeclaration ;
+    rdfs:label "C_X_BA"@en ;
+    wf:hasUnit wf:GM-COD-PER-M3 ;
+    obo:IAO_0000115 "C_X_BA is the symbol declaration of a performance index standing for the concentration of autotrophic biomass."@en .
+wf:pi_C_X_P a wf:SymbolDeclaration ;
+    rdfs:label "C_X_P"@en ;
+    wf:hasUnit wf:GM-COD-PER-M3 ;
+    obo:IAO_0000115 "C_X_P is the symbol declaration of a performance index standing for the concentration of inert particulate products of decay."@en .
+wf:pi_C_S_O a wf:SymbolDeclaration ;
+    rdfs:label "C_S_O"@en ;
+    wf:hasUnit wf:GM-COD-PER-M3 ;
+    obo:IAO_0000115 "C_S_O is the symbol declaration of a performance index standing for the concentration of dissolved oxygen."@en .
+wf:pi_C_S_NO a wf:SymbolDeclaration ;
+    rdfs:label "C_S_NO"@en ;
+    wf:hasUnit wf:GM-N-PER-M3 ;
+    obo:IAO_0000115 "C_S_NO is the symbol declaration of a performance index standing for the concentration of nitrate and nitrite nitrogen."@en .
+wf:pi_C_S_NH a wf:SymbolDeclaration ;
+    rdfs:label "C_S_NH"@en ;
+    wf:hasUnit wf:GM-N-PER-M3 ;
+    obo:IAO_0000115 "C_S_NH is the symbol declaration of a performance index standing for the concentration of ammonium and ammonia nitrogen."@en .
+wf:pi_C_S_ND a wf:SymbolDeclaration ;
+    rdfs:label "C_S_ND"@en ;
+    wf:hasUnit wf:GM-N-PER-M3 ;
+    obo:IAO_0000115 "C_S_ND is the symbol declaration of a performance index standing for the concentration of soluble biodegradable organic nitrogen."@en .
+wf:pi_C_X_ND a wf:SymbolDeclaration ;
+    rdfs:label "C_X_ND"@en ;
+    wf:hasUnit wf:GM-N-PER-M3 ;
+    obo:IAO_0000115 "C_X_ND is the symbol declaration of a performance index standing for the concentration of particulate biodegradable organic nitrogen."@en .
+wf:pi_C_S_ALK a wf:SymbolDeclaration ;
+    rdfs:label "C_S_ALK"@en ;
+    wf:hasUnit wf:MOL-CHG-PER-M3 ;
+    obo:IAO_0000115 "C_S_ALK is the symbol declaration of a performance index standing for the concentration of alkalinity."@en .
+wf:pi_C_TSS a wf:SymbolDeclaration ;
+    rdfs:label "C_TSS"@en ;
+    wf:hasUnit wf:GM-TSS-PER-M3 ;
+    obo:IAO_0000115 "C_TSS is the symbol declaration of a performance index standing for the concentration of total suspended solids."@en .
+wf:pi_C_COD a wf:SymbolDeclaration ;
+    rdfs:label "C_COD"@en ;
+    wf:hasUnit wf:GM-COD-PER-M3 ;
+    obo:IAO_0000115 "C_COD is the symbol declaration of a performance index standing for the concentration of organic chemical oxygen demand."@en .
+wf:pi_C_N_Kj a wf:SymbolDeclaration ;
+    rdfs:label "C_N_Kj"@en ;
+    wf:hasUnit wf:GM-N-PER-M3 ;
+    obo:IAO_0000115 "C_N_Kj is the symbol declaration of a performance index standing for the concentration of Kjeldahl nitrogen."@en .
+wf:pi_C_N_tot a wf:SymbolDeclaration ;
+    rdfs:label "C_N_tot"@en ;
+    wf:hasUnit wf:GM-N-PER-M3 ;
+    obo:IAO_0000115 "C_N_tot is the symbol declaration of a performance index standing for the concentration of total nitrogen."@en .
+wf:pi_C_bCOD a wf:SymbolDeclaration ;
+    rdfs:label "C_bCOD"@en ;
+    wf:hasUnit wf:GM-COD-PER-M3 ;
+    obo:IAO_0000115 "C_bCOD is the symbol declaration of a performance index standing for the concentration of biodegradable chemical oxygen demand."@en .
+wf:pi_f_BOD5 a wf:SymbolDeclaration ;
+    rdfs:label "f_BOD5"@en ;
+    wf:hasUnit wf:GM-BOD5-PER-GM-COD ;
+    obo:IAO_0000115 "f_BOD5 is the symbol declaration of a performance index standing for the five-day biochemical oxygen demand a unit of biodegradable chemical oxygen demand exerts."@en .
+wf:pi_V a wf:SymbolDeclaration ;
+    rdfs:label "V"@en ;
+    wf:hasUnit wf:M3 ;
+    obo:IAO_0000115 "V is the symbol declaration of a performance index standing for the volume of a control volume the index is read on."@en .
+wf:pi_kLa a wf:SymbolDeclaration ;
+    rdfs:label "kLa"@en ;
+    wf:hasUnit unit:PER-DAY ;
+    obo:IAO_0000115 "kLa is the symbol declaration of a performance index standing for the oxygen transfer coefficient of a control volume the index is read on."@en .
+wf:pi_Q_internal a wf:SymbolDeclaration ;
+    rdfs:label "Q_internal"@en ;
+    wf:hasUnit unit:M3-PER-DAY ;
+    obo:IAO_0000115 "Q_internal is the symbol declaration of a performance index standing for the flow pumped around an internal recycle."@en .
+wf:pi_Q_return a wf:SymbolDeclaration ;
+    rdfs:label "Q_return"@en ;
+    wf:hasUnit unit:M3-PER-DAY ;
+    obo:IAO_0000115 "Q_return is the symbol declaration of a performance index standing for the flow pumped back as return sludge."@en .
+wf:pi_Q_wastage a wf:SymbolDeclaration ;
+    rdfs:label "Q_wastage"@en ;
+    wf:hasUnit unit:M3-PER-DAY ;
+    obo:IAO_0000115 "Q_wastage is the symbol declaration of a performance index standing for the flow pumped out as waste sludge."@en .
+wf:pi_q_carbon a wf:SymbolDeclaration ;
+    rdfs:label "q_carbon"@en ;
+    wf:hasUnit unit:M3-PER-DAY ;
+    obo:IAO_0000115 "q_carbon is the symbol declaration of a performance index standing for the flow of an external carbon source dosed into a plant."@en .
+wf:pi_COD_carbon a wf:SymbolDeclaration ;
+    rdfs:label "COD_carbon"@en ;
+    wf:hasUnit wf:GM-COD-PER-M3 ;
+    obo:IAO_0000115 "COD_carbon is the symbol declaration of a performance index standing for the chemical oxygen demand concentration of an external carbon source."@en .
+wf:pi_y_COD a wf:SymbolDeclaration ;
+    rdfs:label "y_COD"@en ;
+    wf:hasUnit wf:GM-COD-PER-M3 ;
+    obo:IAO_0000115 "y_COD is the symbol declaration of a performance index standing for the quantity a target is set for, on the COD scale."@en .
+wf:pi_y_sp_COD a wf:SymbolDeclaration ;
+    rdfs:label "y_sp_COD"@en ;
+    wf:hasUnit wf:GM-COD-PER-M3 ;
+    obo:IAO_0000115 "y_sp_COD is the symbol declaration of a performance index standing for the magnitude an operating target states, on the COD scale."@en .
+wf:pi_y_N a wf:SymbolDeclaration ;
+    rdfs:label "y_N"@en ;
+    wf:hasUnit wf:GM-N-PER-M3 ;
+    obo:IAO_0000115 "y_N is the symbol declaration of a performance index standing for the quantity a target is set for, on the nitrogen scale."@en .
+wf:pi_y_sp_N a wf:SymbolDeclaration ;
+    rdfs:label "y_sp_N"@en ;
+    wf:hasUnit wf:GM-N-PER-M3 ;
+    obo:IAO_0000115 "y_sp_N is the symbol declaration of a performance index standing for the magnitude an operating target states, on the nitrogen scale."@en .
+wf:pi_u_perDay a wf:SymbolDeclaration ;
+    rdfs:label "u_perDay"@en ;
+    wf:hasUnit unit:PER-DAY ;
+    obo:IAO_0000115 "u_perDay is the symbol declaration of a performance index standing for a manipulated variable measured as a first-order rate."@en .
+wf:pi_u_flow a wf:SymbolDeclaration ;
+    rdfs:label "u_flow"@en ;
+    wf:hasUnit unit:M3-PER-DAY ;
+    obo:IAO_0000115 "u_flow is the symbol declaration of a performance index standing for a manipulated variable measured as a volumetric flow."@en .
+## ---------------------------------------------------------------------------
+## 2. Published constants
+## ---------------------------------------------------------------------------
+
+## What one gram of each substance counts for on the pollution unit scale.
+wf:qi_B_TSS a qudt:QuantityValue ; rdfs:label "B_TSS = 2 g PU/g SS"@en ;
+    wf:numericValue 2.0 ; wf:hasUnit wf:GM-PU-PER-GM-TSS .
+wf:qi_B_COD a qudt:QuantityValue ; rdfs:label "B_COD = 1 g PU/g COD"@en ;
+    wf:numericValue 1.0 ; wf:hasUnit wf:GM-PU-PER-GM-COD .
+wf:qi_B_NKj a qudt:QuantityValue ; rdfs:label "B_NKj = 30 g PU/g N"@en ;
+    wf:numericValue 30.0 ; wf:hasUnit wf:GM-PU-PER-GM-N .
+wf:qi_B_NO a qudt:QuantityValue ; rdfs:label "B_NO = 10 g PU/g N"@en ;
+    wf:numericValue 10.0 ; wf:hasUnit wf:GM-PU-PER-GM-N .
+wf:qi_B_BOD5 a qudt:QuantityValue ; rdfs:label "B_BOD5 = 2 g PU/g BOD5"@en ;
+    wf:numericValue 2.0 ; wf:hasUnit wf:GM-PU-PER-GM-BOD5 .
+
+## What a cubic metre costs to aerate, to pump and to keep mixed. The aeration
+## factor is the saturation concentration of oxygen divided by 1.8 kg O2 per
+## kilowatt hour.
+wf:oci_aerationFactor a qudt:QuantityValue ; rdfs:label "aeration factor = 0.0044444 kW⋅h/m3"@en ;
+    wf:numericValue 0.0044444 ; wf:hasUnit wf:KiloW-HR-PER-M3 .
+wf:oci_internalPumpingFactor a qudt:QuantityValue ; rdfs:label "internal recycle pumping = 0.004 kW⋅h/m3"@en ;
+    wf:numericValue 0.004 ; wf:hasUnit wf:KiloW-HR-PER-M3 .
+wf:oci_returnPumpingFactor a qudt:QuantityValue ; rdfs:label "return sludge pumping = 0.008 kW⋅h/m3"@en ;
+    wf:numericValue 0.008 ; wf:hasUnit wf:KiloW-HR-PER-M3 .
+wf:oci_wastagePumpingFactor a qudt:QuantityValue ; rdfs:label "wastage pumping = 0.05 kW⋅h/m3"@en ;
+    wf:numericValue 0.05 ; wf:hasUnit wf:KiloW-HR-PER-M3 .
+wf:oci_mixingPower a qudt:QuantityValue ; rdfs:label "mixing power = 0.005 kW/m3"@en ;
+    wf:numericValue 0.005 ; wf:hasUnit wf:KiloW-PER-M3 .
+wf:oci_mixingThreshold a qudt:QuantityValue ; rdfs:label "mixing threshold = 20 /d"@en ;
+    wf:numericValue 20.0 ; wf:hasUnit unit:PER-DAY ;
+    obo:IAO_0000115 "Mixing threshold is the transfer coefficient below which a compartment is taken to be stirred rather than aerated."@en .
+wf:oci_noMixingEnergy a qudt:QuantityValue ; rdfs:label "0 kW"@en ;
+    wf:numericValue 0.0 ; wf:hasUnit unit:KiloW ;
+    rdfs:comment "In kilowatts, the unit the other branch of the mixing demand computes in, so the two agree on scale as well as on dimension."@en .
+
+## What the operating cost index weighs its terms at.
+wf:oci_energyWeight a qudt:QuantityValue ; rdfs:label "1"@en ;
+    wf:numericValue 1.0 ; wf:hasUnit wf:UNITLESS .
+wf:oci_sludgeWeight a qudt:QuantityValue ; rdfs:label "5 kW⋅h/kg SS"@en ;
+    wf:numericValue 5.0 ; wf:hasUnit wf:KiloW-HR-PER-KiloGM-TSS .
+wf:oci_carbonWeight a qudt:QuantityValue ; rdfs:label "3 kW⋅h/kg COD"@en ;
+    wf:numericValue 3.0 ; wf:hasUnit wf:KiloW-HR-PER-KiloGM-COD .
+
+wf:pi_one a qudt:QuantityValue ; rdfs:label "1"@en ;
+    wf:numericValue 1.0 ; wf:hasUnit wf:UNITLESS .
+
+wf:pi_minusOne a qudt:QuantityValue ; rdfs:label "-1"@en ;
+    wf:numericValue -1.0 ; wf:hasUnit wf:UNITLESS .
+
+## ---------------------------------------------------------------------------
+## 3. Mean and percentile concentrations
+##
+## One index per quantity, each the plainest case there is: an integrand that is
+## a single symbol, and a statistic over it.
+##
+## The mean concentrations are weighted by the flow that carries them: a mean
+## effluent concentration is a property of the water discharged over the window,
+## not of the outlet's reading, so an hour at twice the flow counts twice. The
+## mean flow itself, and every load and energy below, are plain time averages.
+## ---------------------------------------------------------------------------
+
+wf:MeanFlow a wf:PerformanceIndex ;
+    rdfs:label "Mean flow"@en ;
+    obo:IAO_0000115 "Mean flow is the performance index whose value is the time average of a volumetric flow over an evaluation window."@en ;
+    wf:declaresSymbol wf:pi_Q ;
+    wf:hasIntegrand wf:pi_Q ;
+    wf:hasStatistic wf:TimeAverage ;
+    wf:hasUnit unit:M3-PER-DAY .
+wf:MeanConcentration_S_I a wf:PerformanceIndex ;
+    rdfs:label "Mean S_I concentration"@en ;
+    obo:IAO_0000115 "Mean S_I concentration is the performance index whose value is the flow-weighted average of the concentration of soluble inert organic matter over an evaluation window."@en ;
+    wf:declaresSymbol wf:pi_C_S_I, wf:pi_Q ;
+    wf:hasIntegrand wf:pi_C_S_I ;
+    wf:hasWeight wf:pi_Q ;
+    wf:hasStatistic wf:WeightedTimeAverage ;
+    wf:hasUnit wf:GM-COD-PER-M3 .
+wf:MeanConcentration_S_S a wf:PerformanceIndex ;
+    rdfs:label "Mean S_S concentration"@en ;
+    obo:IAO_0000115 "Mean S_S concentration is the performance index whose value is the flow-weighted average of the concentration of readily biodegradable substrate over an evaluation window."@en ;
+    wf:declaresSymbol wf:pi_C_S_S, wf:pi_Q ;
+    wf:hasIntegrand wf:pi_C_S_S ;
+    wf:hasWeight wf:pi_Q ;
+    wf:hasStatistic wf:WeightedTimeAverage ;
+    wf:hasUnit wf:GM-COD-PER-M3 .
+wf:MeanConcentration_X_I a wf:PerformanceIndex ;
+    rdfs:label "Mean X_I concentration"@en ;
+    obo:IAO_0000115 "Mean X_I concentration is the performance index whose value is the flow-weighted average of the concentration of particulate inert organic matter over an evaluation window."@en ;
+    wf:declaresSymbol wf:pi_C_X_I, wf:pi_Q ;
+    wf:hasIntegrand wf:pi_C_X_I ;
+    wf:hasWeight wf:pi_Q ;
+    wf:hasStatistic wf:WeightedTimeAverage ;
+    wf:hasUnit wf:GM-COD-PER-M3 .
+wf:MeanConcentration_X_S a wf:PerformanceIndex ;
+    rdfs:label "Mean X_S concentration"@en ;
+    obo:IAO_0000115 "Mean X_S concentration is the performance index whose value is the flow-weighted average of the concentration of slowly biodegradable substrate over an evaluation window."@en ;
+    wf:declaresSymbol wf:pi_C_X_S, wf:pi_Q ;
+    wf:hasIntegrand wf:pi_C_X_S ;
+    wf:hasWeight wf:pi_Q ;
+    wf:hasStatistic wf:WeightedTimeAverage ;
+    wf:hasUnit wf:GM-COD-PER-M3 .
+wf:MeanConcentration_X_BH a wf:PerformanceIndex ;
+    rdfs:label "Mean X_BH concentration"@en ;
+    obo:IAO_0000115 "Mean X_BH concentration is the performance index whose value is the flow-weighted average of the concentration of heterotrophic biomass over an evaluation window."@en ;
+    wf:declaresSymbol wf:pi_C_X_BH, wf:pi_Q ;
+    wf:hasIntegrand wf:pi_C_X_BH ;
+    wf:hasWeight wf:pi_Q ;
+    wf:hasStatistic wf:WeightedTimeAverage ;
+    wf:hasUnit wf:GM-COD-PER-M3 .
+wf:MeanConcentration_X_BA a wf:PerformanceIndex ;
+    rdfs:label "Mean X_BA concentration"@en ;
+    obo:IAO_0000115 "Mean X_BA concentration is the performance index whose value is the flow-weighted average of the concentration of autotrophic biomass over an evaluation window."@en ;
+    wf:declaresSymbol wf:pi_C_X_BA, wf:pi_Q ;
+    wf:hasIntegrand wf:pi_C_X_BA ;
+    wf:hasWeight wf:pi_Q ;
+    wf:hasStatistic wf:WeightedTimeAverage ;
+    wf:hasUnit wf:GM-COD-PER-M3 .
+wf:MeanConcentration_X_P a wf:PerformanceIndex ;
+    rdfs:label "Mean X_P concentration"@en ;
+    obo:IAO_0000115 "Mean X_P concentration is the performance index whose value is the flow-weighted average of the concentration of inert particulate products of decay over an evaluation window."@en ;
+    wf:declaresSymbol wf:pi_C_X_P, wf:pi_Q ;
+    wf:hasIntegrand wf:pi_C_X_P ;
+    wf:hasWeight wf:pi_Q ;
+    wf:hasStatistic wf:WeightedTimeAverage ;
+    wf:hasUnit wf:GM-COD-PER-M3 .
+wf:MeanConcentration_S_O a wf:PerformanceIndex ;
+    rdfs:label "Mean S_O concentration"@en ;
+    obo:IAO_0000115 "Mean S_O concentration is the performance index whose value is the flow-weighted average of the concentration of dissolved oxygen over an evaluation window."@en ;
+    wf:declaresSymbol wf:pi_C_S_O, wf:pi_Q ;
+    wf:hasIntegrand wf:pi_C_S_O ;
+    wf:hasWeight wf:pi_Q ;
+    wf:hasStatistic wf:WeightedTimeAverage ;
+    wf:hasUnit wf:GM-COD-PER-M3 .
+wf:MeanConcentration_S_NO a wf:PerformanceIndex ;
+    rdfs:label "Mean S_NO concentration"@en ;
+    obo:IAO_0000115 "Mean S_NO concentration is the performance index whose value is the flow-weighted average of the concentration of nitrate and nitrite nitrogen over an evaluation window."@en ;
+    wf:declaresSymbol wf:pi_C_S_NO, wf:pi_Q ;
+    wf:hasIntegrand wf:pi_C_S_NO ;
+    wf:hasWeight wf:pi_Q ;
+    wf:hasStatistic wf:WeightedTimeAverage ;
+    wf:hasUnit wf:GM-N-PER-M3 .
+wf:MeanConcentration_S_NH a wf:PerformanceIndex ;
+    rdfs:label "Mean S_NH concentration"@en ;
+    obo:IAO_0000115 "Mean S_NH concentration is the performance index whose value is the flow-weighted average of the concentration of ammonium and ammonia nitrogen over an evaluation window."@en ;
+    wf:declaresSymbol wf:pi_C_S_NH, wf:pi_Q ;
+    wf:hasIntegrand wf:pi_C_S_NH ;
+    wf:hasWeight wf:pi_Q ;
+    wf:hasStatistic wf:WeightedTimeAverage ;
+    wf:hasUnit wf:GM-N-PER-M3 .
+wf:MeanConcentration_S_ND a wf:PerformanceIndex ;
+    rdfs:label "Mean S_ND concentration"@en ;
+    obo:IAO_0000115 "Mean S_ND concentration is the performance index whose value is the flow-weighted average of the concentration of soluble biodegradable organic nitrogen over an evaluation window."@en ;
+    wf:declaresSymbol wf:pi_C_S_ND, wf:pi_Q ;
+    wf:hasIntegrand wf:pi_C_S_ND ;
+    wf:hasWeight wf:pi_Q ;
+    wf:hasStatistic wf:WeightedTimeAverage ;
+    wf:hasUnit wf:GM-N-PER-M3 .
+wf:MeanConcentration_X_ND a wf:PerformanceIndex ;
+    rdfs:label "Mean X_ND concentration"@en ;
+    obo:IAO_0000115 "Mean X_ND concentration is the performance index whose value is the flow-weighted average of the concentration of particulate biodegradable organic nitrogen over an evaluation window."@en ;
+    wf:declaresSymbol wf:pi_C_X_ND, wf:pi_Q ;
+    wf:hasIntegrand wf:pi_C_X_ND ;
+    wf:hasWeight wf:pi_Q ;
+    wf:hasStatistic wf:WeightedTimeAverage ;
+    wf:hasUnit wf:GM-N-PER-M3 .
+wf:MeanConcentration_S_ALK a wf:PerformanceIndex ;
+    rdfs:label "Mean S_ALK concentration"@en ;
+    obo:IAO_0000115 "Mean S_ALK concentration is the performance index whose value is the flow-weighted average of the concentration of alkalinity over an evaluation window."@en ;
+    wf:declaresSymbol wf:pi_C_S_ALK, wf:pi_Q ;
+    wf:hasIntegrand wf:pi_C_S_ALK ;
+    wf:hasWeight wf:pi_Q ;
+    wf:hasStatistic wf:WeightedTimeAverage ;
+    wf:hasUnit wf:MOL-CHG-PER-M3 .
+wf:MeanConcentration_TSS a wf:PerformanceIndex ;
+    rdfs:label "Mean TSS concentration"@en ;
+    obo:IAO_0000115 "Mean TSS concentration is the performance index whose value is the flow-weighted average of the concentration of total suspended solids over an evaluation window."@en ;
+    wf:declaresSymbol wf:pi_C_TSS, wf:pi_Q ;
+    wf:hasIntegrand wf:pi_C_TSS ;
+    wf:hasWeight wf:pi_Q ;
+    wf:hasStatistic wf:WeightedTimeAverage ;
+    wf:hasUnit wf:GM-TSS-PER-M3 .
+wf:MeanConcentration_COD a wf:PerformanceIndex ;
+    rdfs:label "Mean COD concentration"@en ;
+    obo:IAO_0000115 "Mean COD concentration is the performance index whose value is the flow-weighted average of the concentration of organic chemical oxygen demand over an evaluation window."@en ;
+    wf:declaresSymbol wf:pi_C_COD, wf:pi_Q ;
+    wf:hasIntegrand wf:pi_C_COD ;
+    wf:hasWeight wf:pi_Q ;
+    wf:hasStatistic wf:WeightedTimeAverage ;
+    wf:hasUnit wf:GM-COD-PER-M3 .
+wf:MeanConcentration_N_Kj a wf:PerformanceIndex ;
+    rdfs:label "Mean N_Kj concentration"@en ;
+    obo:IAO_0000115 "Mean N_Kj concentration is the performance index whose value is the flow-weighted average of the concentration of Kjeldahl nitrogen over an evaluation window."@en ;
+    wf:declaresSymbol wf:pi_C_N_Kj, wf:pi_Q ;
+    wf:hasIntegrand wf:pi_C_N_Kj ;
+    wf:hasWeight wf:pi_Q ;
+    wf:hasStatistic wf:WeightedTimeAverage ;
+    wf:hasUnit wf:GM-N-PER-M3 .
+wf:MeanConcentration_N_tot a wf:PerformanceIndex ;
+    rdfs:label "Mean N_tot concentration"@en ;
+    obo:IAO_0000115 "Mean N_tot concentration is the performance index whose value is the flow-weighted average of the concentration of total nitrogen over an evaluation window."@en ;
+    wf:declaresSymbol wf:pi_C_N_tot, wf:pi_Q ;
+    wf:hasIntegrand wf:pi_C_N_tot ;
+    wf:hasWeight wf:pi_Q ;
+    wf:hasStatistic wf:WeightedTimeAverage ;
+    wf:hasUnit wf:GM-N-PER-M3 .
+## The one mean concentration that is not a symbol on its own: five-day oxygen
+## demand is a fixed fraction of a water's biodegradable COD, and which fraction
+## is a property of the water rather than of the index.
+wf:bod5Concentration a wf:Expression ;
+    rdfs:label "f_BOD5 * C_bCOD"@en ;
+    wf:hasOperator wf:Multiplication ;
+    wf:operand wf:pi_f_BOD5, wf:pi_C_bCOD .
+
+wf:MeanConcentration_BOD5 a wf:PerformanceIndex ;
+    rdfs:label "Mean BOD5 concentration"@en ;
+    obo:IAO_0000115 "Mean BOD5 concentration is the performance index whose value is the flow-weighted average of the five-day biochemical oxygen demand of a water over an evaluation window."@en ;
+    wf:declaresSymbol wf:pi_f_BOD5, wf:pi_C_bCOD, wf:pi_Q ;
+    wf:hasIntegrand wf:bod5Concentration ;
+    wf:hasWeight wf:pi_Q ;
+    wf:hasStatistic wf:WeightedTimeAverage ;
+    wf:hasUnit wf:GM-BOD5-PER-M3 .
+
+wf:Percentile95Concentration_S_NH a wf:PerformanceIndex ;
+    rdfs:label "95th percentile S_NH concentration"@en ;
+    obo:IAO_0000115 "95th percentile S_NH concentration is the performance index whose value is the concentration of ammonium and ammonia nitrogen that a water stays below at ninety-five per cent of the samples of an evaluation window."@en ;
+    wf:declaresSymbol wf:pi_C_S_NH ;
+    wf:hasIntegrand wf:pi_C_S_NH ;
+    wf:hasStatistic wf:Percentile95 ;
+    wf:hasUnit wf:GM-N-PER-M3 .
+wf:Percentile95Concentration_N_tot a wf:PerformanceIndex ;
+    rdfs:label "95th percentile N_tot concentration"@en ;
+    obo:IAO_0000115 "95th percentile N_tot concentration is the performance index whose value is the concentration of total nitrogen that a water stays below at ninety-five per cent of the samples of an evaluation window."@en ;
+    wf:declaresSymbol wf:pi_C_N_tot ;
+    wf:hasIntegrand wf:pi_C_N_tot ;
+    wf:hasStatistic wf:Percentile95 ;
+    wf:hasUnit wf:GM-N-PER-M3 .
+wf:Percentile95Concentration_TSS a wf:PerformanceIndex ;
+    rdfs:label "95th percentile TSS concentration"@en ;
+    obo:IAO_0000115 "95th percentile TSS concentration is the performance index whose value is the concentration of total suspended solids that a water stays below at ninety-five per cent of the samples of an evaluation window."@en ;
+    wf:declaresSymbol wf:pi_C_TSS ;
+    wf:hasIntegrand wf:pi_C_TSS ;
+    wf:hasStatistic wf:Percentile95 ;
+    wf:hasUnit wf:GM-TSS-PER-M3 .
+## ---------------------------------------------------------------------------
+## 4. Quality indices
+##
+## A pollution load: five concentrations weighed onto one scale and carried by a
+## flow. The influent and effluent indices are the same recipe, and share the
+## expression that states it; which water each is about is the binding's answer.
+## ---------------------------------------------------------------------------
+
+wf:qi_tssTerm a wf:Expression ; rdfs:label "B_TSS * C_TSS"@en ;
+    wf:hasOperator wf:Multiplication ; wf:operand wf:qi_B_TSS, wf:pi_C_TSS .
+wf:qi_codTerm a wf:Expression ; rdfs:label "B_COD * C_COD"@en ;
+    wf:hasOperator wf:Multiplication ; wf:operand wf:qi_B_COD, wf:pi_C_COD .
+wf:qi_nkjTerm a wf:Expression ; rdfs:label "B_NKj * C_NKj"@en ;
+    wf:hasOperator wf:Multiplication ; wf:operand wf:qi_B_NKj, wf:pi_C_N_Kj .
+wf:qi_noTerm a wf:Expression ; rdfs:label "B_NO * C_SNO"@en ;
+    wf:hasOperator wf:Multiplication ; wf:operand wf:qi_B_NO, wf:pi_C_S_NO .
+wf:qi_bod5Term a wf:Expression ; rdfs:label "B_BOD5 * C_BOD5"@en ;
+    wf:hasOperator wf:Multiplication ; wf:operand wf:qi_B_BOD5, wf:bod5Concentration .
+
+wf:qi_pollutionUnits a wf:Expression ;
+    rdfs:label "weighted pollution unit concentration"@en ;
+    wf:hasOperator wf:Addition ;
+    wf:operand wf:qi_tssTerm, wf:qi_codTerm, wf:qi_nkjTerm, wf:qi_noTerm, wf:qi_bod5Term .
+
+wf:qi_pollutionLoad a wf:Expression ;
+    rdfs:label "pollution unit load"@en ;
+    wf:hasOperator wf:Multiplication ;
+    wf:operand wf:qi_pollutionUnits, wf:pi_Q .
+
+wf:EffluentQualityIndex a wf:PerformanceIndex ;
+    rdfs:label "Effluent quality index"@en ;
+    obo:IAO_0000115 "Effluent quality index is the performance index whose value is the time average of the pollution unit load a plant discharges over an evaluation window."@en ;
+    wf:declaresSymbol wf:pi_C_TSS, wf:pi_C_COD, wf:pi_C_N_Kj, wf:pi_C_S_NO,
+                      wf:pi_f_BOD5, wf:pi_C_bCOD, wf:pi_Q ;
+    wf:hasIntegrand wf:qi_pollutionLoad ;
+    wf:hasStatistic wf:TimeAverage ;
+    wf:hasUnit wf:KiloGM-PU-PER-DAY .
+
+wf:InfluentQualityIndex a wf:PerformanceIndex ;
+    rdfs:label "Influent quality index"@en ;
+    obo:IAO_0000115 "Influent quality index is the performance index whose value is the time average of the pollution unit load a plant receives over an evaluation window."@en ;
+    wf:declaresSymbol wf:pi_C_TSS, wf:pi_C_COD, wf:pi_C_N_Kj, wf:pi_C_S_NO,
+                      wf:pi_f_BOD5, wf:pi_C_bCOD, wf:pi_Q ;
+    wf:hasIntegrand wf:qi_pollutionLoad ;
+    wf:hasStatistic wf:TimeAverage ;
+    wf:hasUnit wf:KiloGM-PU-PER-DAY .
+
+## ---------------------------------------------------------------------------
+## 5. Sludge and energy
+##
+## Several of these are read once per vessel rather than once per plant. The
+## index says so by nothing: a plant binds it as many times as it has vessels,
+## and what the statistic aggregates is the sum of those bindings.
+## ---------------------------------------------------------------------------
+
+## An energy index reads a power draw (core/process.ttl), averaged over the
+## window, so it is in kilowatt hours per day, a power. What the energy goes
+## into is its mechanism. A benchmark's index whose integrand is its own
+## scoring rule carries the tag itself; an index read off energy models takes
+## it from the family of each model it is bound to, so one index bound at a
+## pump, a membrane skid and a bioreactor reports a total, and the same
+## bindings grouped by family report how much went to each mechanism.
+wf:EnergyIndex
+    a owl:Class ;
+    rdfs:subClassOf wf:PerformanceIndex ;
+    rdfs:label "Energy index"@en ;
+    obo:IAO_0000115 "An energy index is a performance index whose value is the time average of a power draw over an evaluation window."@en ;
+    skos:relatedMatch <https://openenergyplatform.org/ontology/oeo/OEO_00240019> .   # energy consumption value: an amount, where this is a rate
+
+wf:EnergyMechanism a skos:ConceptScheme ;
+    rdfs:label "Energy mechanism"@en ;
+    obo:IAO_0000115 "Energy mechanism is the concept scheme sorting the energy a water system spends by what the energy does to the water."@en ;
+    rdfs:comment "Individuals rather than classes, following wf:StreamKind. A way of stating the energy, such as a published kilowatt hours per cubic metre, is not a mechanism."@en .
+wf:HydraulicWork a skos:Concept ; skos:inScheme wf:EnergyMechanism ;
+    skos:prefLabel "Hydraulic work"@en ;
+    skos:definition "Energy spent raising a water's head or pressure: lifting, boosting, pressurising a membrane feed."@en ;
+    skos:relatedMatch <https://openenergyplatform.org/ontology/oeo/OEO_00020045> .   # potential energy
+wf:Aeration a skos:Concept ; skos:inScheme wf:EnergyMechanism ;
+    skos:prefLabel "Aeration"@en ;
+    skos:definition "Energy spent moving gas into a liquid: blowers, membrane scour air."@en .
+wf:Mixing a skos:Concept ; skos:inScheme wf:EnergyMechanism ;
+    skos:prefLabel "Mixing"@en ;
+    skos:definition "Energy spent keeping a volume stirred without aerating it."@en .
+
+wf:hasMechanism
+    a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:domain [ a owl:Class ; owl:unionOf ( wf:ModelFamily wf:EnergyIndex ) ] ;
+    rdfs:range skos:Concept ;
+    rdfs:label "has mechanism"@en ;
+    obo:IAO_0000115 "Has mechanism relates a model family whose models compute a power draw, or an energy index, to the energy mechanism its energy goes into."@en ;
+    rdfs:comment "On the family, not on a model or a binding: the mechanism follows from the formula, and one family is one formula. A model needing another mechanism is a model of another family. What a run spent on one mechanism is read off the contributions of the bindings to models of its families (wf:forBinding)."@en .
+
+## The power drawn, summed over every energy model the index is bound to and
+## averaged over the window. The formula is the model's (models/power-draw.ttl):
+## a claim about how a pump or a bioreactor behaves belongs in a model, and a
+## binding only points at the variable that model computes.
+wf:pi_P a wf:SymbolDeclaration ;
+    rdfs:label "P"@en ;
+    wf:hasUnit unit:W ;
+    obo:IAO_0000115 "P is the symbol declaration of a performance index standing for the power drawn by the component whose energy model the index is read on."@en .
+
+wf:EnergyUse a wf:PerformanceIndex, wf:EnergyIndex ;   # both stated: dimcheck reads stated types
+    rdfs:label "Energy use"@en ;
+    obo:IAO_0000115 "Energy use is the energy index whose value is the time average, over an evaluation window, of the summed power draws of the energy models it is bound to."@en ;
+    wf:declaresSymbol wf:pi_P ;
+    wf:hasIntegrand wf:pi_P ;
+    wf:hasStatistic wf:TimeAverage ;
+    wf:hasUnit wf:KiloW-HR-PER-DAY .
+
+wf:pi_solidsLoad a wf:Expression ;
+    rdfs:label "C_TSS * Q"@en ;
+    wf:hasOperator wf:Multiplication ;
+    wf:operand wf:pi_C_TSS, wf:pi_Q .
+
+wf:pi_solidsHeld a wf:Expression ;
+    rdfs:label "C_TSS * V"@en ;
+    wf:hasOperator wf:Multiplication ;
+    wf:operand wf:pi_C_TSS, wf:pi_V .
+
+wf:WastedSolidsRate a wf:PerformanceIndex ;
+    rdfs:label "Wasted solids rate"@en ;
+    obo:IAO_0000115 "Wasted solids rate is the performance index whose value is the time average of the solids a plant draws off for disposal over an evaluation window."@en ;
+    wf:declaresSymbol wf:pi_C_TSS, wf:pi_Q ;
+    wf:hasIntegrand wf:pi_solidsLoad ;
+    wf:hasStatistic wf:TimeAverage ;
+    wf:hasUnit wf:KiloGM-TSS-PER-DAY .
+
+wf:WastedSolidsMass a wf:PerformanceIndex ;
+    rdfs:label "Wasted solids mass"@en ;
+    obo:IAO_0000115 "Wasted solids mass is the performance index whose value is the mass of solids a plant draws off for disposal over the whole of an evaluation window."@en ;
+    wf:declaresSymbol wf:pi_C_TSS, wf:pi_Q ;
+    wf:hasIntegrand wf:pi_solidsLoad ;
+    wf:hasStatistic wf:TimeIntegral ;
+    wf:hasUnit wf:KiloGM-TSS .
+
+wf:SolidsInventoryChange a wf:PerformanceIndex ;
+    rdfs:label "Solids inventory change"@en ;
+    obo:IAO_0000115 "Solids inventory change is the performance index whose value is the mass of solids a plant holds at the end of an evaluation window less the mass it held at the start."@en ;
+    wf:declaresSymbol wf:pi_C_TSS, wf:pi_V ;
+    wf:hasIntegrand wf:pi_solidsHeld ;
+    wf:hasSampleTransform wf:SignedRate ;
+    wf:hasStatistic wf:TimeIntegral ;
+    wf:hasUnit wf:KiloGM-TSS ;
+    rdfs:comment "Bound once per volume the plant holds solids in, so what the statistic reads is the sum over the whole inventory."@en .
+
+wf:SolidsInventoryChangeRate a wf:PerformanceIndex ;
+    rdfs:label "Solids inventory change rate"@en ;
+    obo:IAO_0000115 "Solids inventory change rate is the performance index whose value is the change in the mass of solids a plant holds across an evaluation window divided by the length of that window."@en ;
+    wf:declaresSymbol wf:pi_C_TSS, wf:pi_V ;
+    wf:hasIntegrand wf:pi_solidsHeld ;
+    wf:hasSampleTransform wf:SignedRate ;
+    wf:hasStatistic wf:TimeAverage ;
+    wf:hasUnit wf:KiloGM-TSS-PER-DAY .
+
+## Solids leave a plant by two routes, and a plant that ends a window holding
+## less than it started has produced that difference too. A production is
+## therefore a balance over the window, not an average across it: the wasted
+## load and the change in the stock, in the same unit.
+
+wf:SludgeProductionForDisposal a wf:CompositeIndex ;
+    rdfs:label "Sludge production for disposal"@en ;
+    obo:IAO_0000115 "Sludge production for disposal is the composite index whose value is the rate at which a plant wastes solids plus the rate at which its own solids inventory falls over an evaluation window."@en ;
+    wf:hasTerm
+        [ a wf:IndexTerm ; wf:termIndex wf:WastedSolidsRate ; wf:termWeight wf:pi_one ] ,
+        [ a wf:IndexTerm ; wf:termIndex wf:SolidsInventoryChangeRate ; wf:termWeight wf:pi_one ] ;
+    wf:hasUnit wf:KiloGM-TSS-PER-DAY .
+
+wf:SolidsDisposedOf a wf:CompositeIndex ;
+    rdfs:label "Solids disposed of"@en ;
+    obo:IAO_0000115 "Solids disposed of is the composite index whose value is the mass of solids a plant wastes over the whole of an evaluation window plus the change in the mass it holds across that window."@en ;
+    wf:hasTerm
+        [ a wf:IndexTerm ; wf:termIndex wf:WastedSolidsMass ; wf:termWeight wf:pi_one ] ,
+        [ a wf:IndexTerm ; wf:termIndex wf:SolidsInventoryChange ; wf:termWeight wf:pi_one ] ;
+    wf:hasUnit wf:KiloGM-TSS .
+
+wf:SludgeProductionInEffluent a wf:PerformanceIndex ;
+    rdfs:label "Sludge production in the effluent"@en ;
+    obo:IAO_0000115 "Sludge production in the effluent is the performance index whose value is the time average of the solids a plant discharges over an evaluation window."@en ;
+    wf:declaresSymbol wf:pi_C_TSS, wf:pi_Q ;
+    wf:hasIntegrand wf:pi_solidsLoad ;
+    wf:hasStatistic wf:TimeAverage ;
+    wf:hasUnit wf:KiloGM-TSS-PER-DAY .
+
+wf:SludgeProductionTotal a wf:CompositeIndex ;
+    rdfs:label "Total sludge production"@en ;
+    obo:IAO_0000115 "Total sludge production is the composite index whose value is a plant's sludge production for disposal plus the solids it loses over its weir."@en ;
+    wf:hasTerm
+        [ a wf:IndexTerm ; wf:termIndex wf:SludgeProductionForDisposal ; wf:termWeight wf:pi_one ] ,
+        [ a wf:IndexTerm ; wf:termIndex wf:SludgeProductionInEffluent ; wf:termWeight wf:pi_one ] ;
+    wf:hasUnit wf:KiloGM-TSS-PER-DAY .
+
+wf:pi_aerationDemand a wf:Expression ;
+    rdfs:label "aeration factor * V * kLa"@en ;
+    wf:hasOperator wf:Multiplication ;
+    wf:operand wf:oci_aerationFactor, wf:pi_V, wf:pi_kLa .
+
+wf:AerationEnergy a wf:PerformanceIndex, wf:EnergyIndex ; wf:hasMechanism wf:Aeration ;
+    rdfs:label "Aeration energy"@en ;
+    obo:IAO_0000115 "Aeration energy is the performance index whose value is the time average of the power a plant's blowers draw over an evaluation window."@en ;
+    wf:declaresSymbol wf:pi_V, wf:pi_kLa ;
+    wf:hasIntegrand wf:pi_aerationDemand ;
+    wf:hasStatistic wf:TimeAverage ;
+    wf:hasUnit wf:KiloW-HR-PER-DAY .
+
+wf:pi_internalPumping a wf:Expression ; rdfs:label "internal recycle pumping"@en ;
+    wf:hasOperator wf:Multiplication ; wf:operand wf:oci_internalPumpingFactor, wf:pi_Q_internal .
+wf:pi_returnPumping a wf:Expression ; rdfs:label "return sludge pumping"@en ;
+    wf:hasOperator wf:Multiplication ; wf:operand wf:oci_returnPumpingFactor, wf:pi_Q_return .
+wf:pi_wastagePumping a wf:Expression ; rdfs:label "wastage pumping"@en ;
+    wf:hasOperator wf:Multiplication ; wf:operand wf:oci_wastagePumpingFactor, wf:pi_Q_wastage .
+
+wf:pi_pumpingDemand a wf:Expression ;
+    rdfs:label "pumping demand"@en ;
+    wf:hasOperator wf:Addition ;
+    wf:operand wf:pi_internalPumping, wf:pi_returnPumping, wf:pi_wastagePumping .
+
+wf:PumpingEnergy a wf:PerformanceIndex, wf:EnergyIndex ; wf:hasMechanism wf:HydraulicWork ;
+    rdfs:label "Pumping energy"@en ;
+    obo:IAO_0000115 "Pumping energy is the performance index whose value is the time average of the power a plant's recycle, return and wastage pumps draw over an evaluation window."@en ;
+    wf:declaresSymbol wf:pi_Q_internal, wf:pi_Q_return, wf:pi_Q_wastage ;
+    wf:hasIntegrand wf:pi_pumpingDemand ;
+    wf:hasStatistic wf:TimeAverage ;
+    wf:hasUnit wf:KiloW-HR-PER-DAY .
+
+## A compartment is stirred or it is aerated, and the two are told apart by
+## whether its transfer coefficient reaches the threshold below.
+wf:pi_isStirred a wf:BooleanExpression ;
+    rdfs:label "kLa < mixing threshold"@en ;
+    wf:hasOperator wf:LessThan ;
+    wf:leftOperand wf:pi_kLa ;
+    wf:rightOperand wf:oci_mixingThreshold .
+
+wf:pi_stirringDemand a wf:Expression ;
+    rdfs:label "mixing power * V"@en ;
+    wf:hasOperator wf:Multiplication ;
+    wf:operand wf:oci_mixingPower, wf:pi_V .
+
+wf:pi_mixingDemand a wf:Expression ;
+    rdfs:label "mixing demand where stirred"@en ;
+    wf:hasOperator wf:Conditional ;
+    wf:condition wf:pi_isStirred ;
+    wf:leftOperand wf:pi_stirringDemand ;
+    wf:rightOperand wf:oci_noMixingEnergy .
+
+wf:MixingEnergy a wf:PerformanceIndex, wf:EnergyIndex ; wf:hasMechanism wf:Mixing ;
+    rdfs:label "Mixing energy"@en ;
+    obo:IAO_0000115 "Mixing energy is the performance index whose value is the time average of the power a plant's mixers draw over an evaluation window."@en ;
+    wf:declaresSymbol wf:pi_V, wf:pi_kLa ;
+    wf:hasIntegrand wf:pi_mixingDemand ;
+    wf:hasStatistic wf:TimeAverage ;
+    wf:hasUnit wf:KiloW-HR-PER-DAY .
+
+wf:pi_carbonLoad a wf:Expression ;
+    rdfs:label "q_carbon * COD_carbon"@en ;
+    wf:hasOperator wf:Multiplication ;
+    wf:operand wf:pi_q_carbon, wf:pi_COD_carbon .
+
+wf:ExternalCarbonAddition a wf:PerformanceIndex ;
+    rdfs:label "External carbon addition"@en ;
+    obo:IAO_0000115 "External carbon addition is the performance index whose value is the time average of the chemical oxygen demand a plant doses as an external carbon source over an evaluation window."@en ;
+    wf:declaresSymbol wf:pi_q_carbon, wf:pi_COD_carbon ;
+    wf:hasIntegrand wf:pi_carbonLoad ;
+    wf:hasStatistic wf:TimeAverage ;
+    wf:hasUnit wf:KiloGM-COD-PER-DAY .
+
+## ---------------------------------------------------------------------------
+## 6. The operating cost
+## ---------------------------------------------------------------------------
+
+wf:OperationalCostIndex a wf:CompositeIndex ;
+    rdfs:label "Operational cost index"@en ;
+    obo:IAO_0000115 "Operational cost index is the composite index whose value is a plant's aeration, pumping and mixing energy plus its sludge production and external carbon dose, each at the weight the benchmark publishes."@en ;
+    rdfs:comment "Written in kilowatt hours per day with weights that carry a unit, where the published index is a bare number. A weighted sum that typechecks is worth more than a printed unit of one."@en ;
+    wf:hasTerm
+        [ a wf:IndexTerm ; wf:termIndex wf:AerationEnergy ; wf:termWeight wf:oci_energyWeight ] ,
+        [ a wf:IndexTerm ; wf:termIndex wf:PumpingEnergy ; wf:termWeight wf:oci_energyWeight ] ,
+        [ a wf:IndexTerm ; wf:termIndex wf:MixingEnergy ; wf:termWeight wf:oci_energyWeight ] ,
+        [ a wf:IndexTerm ; wf:termIndex wf:SludgeProductionForDisposal ; wf:termWeight wf:oci_sludgeWeight ] ,
+        [ a wf:IndexTerm ; wf:termIndex wf:ExternalCarbonAddition ; wf:termWeight wf:oci_carbonWeight ] ;
+    wf:hasUnit wf:KiloW-HR-PER-DAY .
+
+## ---------------------------------------------------------------------------
+## 7. How closely a target is held, and how hard a handle is worked
+##
+## The tracking error is the difference between what an operating target states
+## and the quantity it is set for. A controller's own error is against what its
+## instrument reads instead; where the two differ, these indices score the
+## target against the quantity itself.
+## ---------------------------------------------------------------------------
+
+wf:pi_trackingError_COD a wf:Expression ;
+    rdfs:label "y_sp - y on the COD scale"@en ;
+    wf:hasOperator wf:Subtraction ;
+    wf:leftOperand wf:pi_y_sp_COD ; wf:rightOperand wf:pi_y_COD .
+wf:pi_absoluteError_COD a wf:Expression ;
+    rdfs:label "|y_sp - y| on the COD scale"@en ;
+    wf:hasOperator wf:Maximum ;
+    wf:operand wf:pi_trackingError_COD, wf:pi_negatedError_COD .
+wf:pi_negatedError_COD a wf:Expression ; rdfs:label "y - y_sp on the COD scale"@en ;
+    wf:hasOperator wf:Multiplication ; wf:operand wf:pi_minusOne, wf:pi_trackingError_COD .
+
+wf:pi_trackingError_N a wf:Expression ;
+    rdfs:label "y_sp - y on the nitrogen scale"@en ;
+    wf:hasOperator wf:Subtraction ;
+    wf:leftOperand wf:pi_y_sp_N ; wf:rightOperand wf:pi_y_N .
+wf:pi_absoluteError_N a wf:Expression ;
+    rdfs:label "|y_sp - y| on the nitrogen scale"@en ;
+    wf:hasOperator wf:Maximum ;
+    wf:operand wf:pi_trackingError_N, wf:pi_negatedError_N .
+wf:pi_negatedError_N a wf:Expression ; rdfs:label "y - y_sp on the nitrogen scale"@en ;
+    wf:hasOperator wf:Multiplication ; wf:operand wf:pi_minusOne, wf:pi_trackingError_N .
+
+wf:MeanError_COD a wf:PerformanceIndex ;
+    rdfs:label "Mean tracking error on the COD scale"@en ;
+    obo:IAO_0000115 "Mean tracking error on the COD scale is the performance index whose value is the time average of the signed difference between a target's stated magnitude and the quantity it is set for, over an evaluation window."@en ;
+    wf:declaresSymbol wf:pi_y_COD, wf:pi_y_sp_COD ;
+    wf:hasIntegrand wf:pi_trackingError_COD ;
+    wf:hasStatistic wf:TimeAverage ;
+    wf:hasUnit wf:GM-COD-PER-M3 .
+
+wf:MeanAbsoluteError_COD a wf:PerformanceIndex ;
+    rdfs:label "Mean absolute tracking error on the COD scale"@en ;
+    obo:IAO_0000115 "Mean absolute tracking error on the COD scale is the performance index whose value is the time average of the magnitude of the difference between a target's stated magnitude and the quantity it is set for, over an evaluation window."@en ;
+    wf:declaresSymbol wf:pi_y_COD, wf:pi_y_sp_COD ;
+    wf:hasIntegrand wf:pi_absoluteError_COD ;
+    wf:hasStatistic wf:TimeAverage ;
+    wf:hasUnit wf:GM-COD-PER-M3 .
+
+wf:IntegralAbsoluteError_COD a wf:PerformanceIndex ;
+    rdfs:label "Integral absolute tracking error on the COD scale"@en ;
+    obo:IAO_0000115 "Integral absolute tracking error on the COD scale is the performance index whose value is the magnitude of the difference between a target's stated magnitude and the quantity it is set for, accumulated over the whole of an evaluation window."@en ;
+    wf:declaresSymbol wf:pi_y_COD, wf:pi_y_sp_COD ;
+    wf:hasIntegrand wf:pi_absoluteError_COD ;
+    wf:hasStatistic wf:TimeIntegral ;
+    wf:hasUnit wf:GM-COD-DAY-PER-M3 .
+
+wf:MaximumError_COD a wf:PerformanceIndex ;
+    rdfs:label "Maximum tracking error on the COD scale"@en ;
+    obo:IAO_0000115 "Maximum tracking error on the COD scale is the performance index whose value is the largest magnitude the difference between a target's stated magnitude and the quantity it is set for reaches at any sample of an evaluation window."@en ;
+    wf:declaresSymbol wf:pi_y_COD, wf:pi_y_sp_COD ;
+    wf:hasIntegrand wf:pi_absoluteError_COD ;
+    wf:hasStatistic wf:WindowMaximum ;
+    wf:hasUnit wf:GM-COD-PER-M3 .
+
+wf:ErrorStandardDeviation_COD a wf:PerformanceIndex ;
+    rdfs:label "Tracking error standard deviation on the COD scale"@en ;
+    obo:IAO_0000115 "Tracking error standard deviation on the COD scale is the performance index whose value is the spread, about its own mean over an evaluation window, of the difference between a target's stated magnitude and the quantity it is set for."@en ;
+    wf:declaresSymbol wf:pi_y_COD, wf:pi_y_sp_COD ;
+    wf:hasIntegrand wf:pi_trackingError_COD ;
+    wf:hasStatistic wf:StandardDeviation ;
+    wf:hasUnit wf:GM-COD-PER-M3 .
+
+wf:MeanError_N a wf:PerformanceIndex ;
+    rdfs:label "Mean tracking error on the nitrogen scale"@en ;
+    obo:IAO_0000115 "Mean tracking error on the nitrogen scale is the performance index whose value is the time average of the signed difference between a target's stated magnitude and the quantity it is set for, over an evaluation window."@en ;
+    wf:declaresSymbol wf:pi_y_N, wf:pi_y_sp_N ;
+    wf:hasIntegrand wf:pi_trackingError_N ;
+    wf:hasStatistic wf:TimeAverage ;
+    wf:hasUnit wf:GM-N-PER-M3 .
+
+wf:MeanAbsoluteError_N a wf:PerformanceIndex ;
+    rdfs:label "Mean absolute tracking error on the nitrogen scale"@en ;
+    obo:IAO_0000115 "Mean absolute tracking error on the nitrogen scale is the performance index whose value is the time average of the magnitude of the difference between a target's stated magnitude and the quantity it is set for, over an evaluation window."@en ;
+    wf:declaresSymbol wf:pi_y_N, wf:pi_y_sp_N ;
+    wf:hasIntegrand wf:pi_absoluteError_N ;
+    wf:hasStatistic wf:TimeAverage ;
+    wf:hasUnit wf:GM-N-PER-M3 .
+
+wf:IntegralAbsoluteError_N a wf:PerformanceIndex ;
+    rdfs:label "Integral absolute tracking error on the nitrogen scale"@en ;
+    obo:IAO_0000115 "Integral absolute tracking error on the nitrogen scale is the performance index whose value is the magnitude of the difference between a target's stated magnitude and the quantity it is set for, accumulated over the whole of an evaluation window."@en ;
+    wf:declaresSymbol wf:pi_y_N, wf:pi_y_sp_N ;
+    wf:hasIntegrand wf:pi_absoluteError_N ;
+    wf:hasStatistic wf:TimeIntegral ;
+    wf:hasUnit wf:GM-N-DAY-PER-M3 .
+
+wf:MaximumError_N a wf:PerformanceIndex ;
+    rdfs:label "Maximum tracking error on the nitrogen scale"@en ;
+    obo:IAO_0000115 "Maximum tracking error on the nitrogen scale is the performance index whose value is the largest magnitude the difference between a target's stated magnitude and the quantity it is set for reaches at any sample of an evaluation window."@en ;
+    wf:declaresSymbol wf:pi_y_N, wf:pi_y_sp_N ;
+    wf:hasIntegrand wf:pi_absoluteError_N ;
+    wf:hasStatistic wf:WindowMaximum ;
+    wf:hasUnit wf:GM-N-PER-M3 .
+
+wf:ErrorStandardDeviation_N a wf:PerformanceIndex ;
+    rdfs:label "Tracking error standard deviation on the nitrogen scale"@en ;
+    obo:IAO_0000115 "Tracking error standard deviation on the nitrogen scale is the performance index whose value is the spread, about its own mean over an evaluation window, of the difference between a target's stated magnitude and the quantity it is set for."@en ;
+    wf:declaresSymbol wf:pi_y_N, wf:pi_y_sp_N ;
+    wf:hasIntegrand wf:pi_trackingError_N ;
+    wf:hasStatistic wf:StandardDeviation ;
+    wf:hasUnit wf:GM-N-PER-M3 .
+
+wf:MeanManipulatedVariable_perDay a wf:PerformanceIndex ;
+    rdfs:label "Mean manipulated variable, a first-order rate"@en ;
+    obo:IAO_0000115 "Mean manipulated variable is the performance index whose value is the time average of a first-order rate a controller sets over an evaluation window."@en ;
+    wf:declaresSymbol wf:pi_u_perDay ;
+    wf:hasIntegrand wf:pi_u_perDay ;
+    wf:hasStatistic wf:TimeAverage ;
+    wf:hasUnit unit:PER-DAY .
+
+wf:ManipulatedVariableIncrementStandardDeviation_perDay a wf:PerformanceIndex ;
+    rdfs:label "Manipulated variable increment standard deviation, a first-order rate"@en ;
+    obo:IAO_0000115 "Manipulated variable increment standard deviation is the performance index whose value is the spread, about its own mean over an evaluation window, of the magnitude of the change a controller makes to a first-order rate from each sample to the next."@en ;
+    wf:declaresSymbol wf:pi_u_perDay ;
+    wf:hasIntegrand wf:pi_u_perDay ;
+    wf:hasSampleTransform wf:AbsoluteIncrement ;
+    wf:hasStatistic wf:StandardDeviation ;
+    wf:hasUnit unit:PER-DAY ;
+    rdfs:comment "How hard the controller works, not how far the handle travels. The spread of the variable itself is wf:ManipulatedVariableRange_perDay's business, and over a diurnal cycle the two differ by a factor of several."@en .
+
+wf:ManipulatedVariableLargestRise_perDay a wf:PerformanceIndex ;
+    rdfs:label "Manipulated variable largest rise, a first-order rate"@en ;
+    obo:IAO_0000115 "Manipulated variable largest rise is the performance index whose value is the largest increase a controller makes to a first-order rate from one sample to the next of an evaluation window."@en ;
+    wf:declaresSymbol wf:pi_u_perDay ;
+    wf:hasIntegrand wf:pi_u_perDay ;
+    wf:hasSampleTransform wf:SignedIncrement ;
+    wf:hasStatistic wf:WindowMaximum ;
+    wf:hasUnit unit:PER-DAY .
+
+wf:ManipulatedVariableRange_perDay a wf:PerformanceIndex ;
+    rdfs:label "Manipulated variable range, a first-order rate"@en ;
+    obo:IAO_0000115 "Manipulated variable range is the performance index whose value is the largest first-order rate a controller sets over an evaluation window less the smallest it sets."@en ;
+    wf:declaresSymbol wf:pi_u_perDay ;
+    wf:hasIntegrand wf:pi_u_perDay ;
+    wf:hasStatistic wf:WindowRange ;
+    wf:hasUnit unit:PER-DAY .
+
+wf:MeanManipulatedVariable_flow a wf:PerformanceIndex ;
+    rdfs:label "Mean manipulated variable, a volumetric flow"@en ;
+    obo:IAO_0000115 "Mean manipulated variable is the performance index whose value is the time average of a volumetric flow a controller sets over an evaluation window."@en ;
+    wf:declaresSymbol wf:pi_u_flow ;
+    wf:hasIntegrand wf:pi_u_flow ;
+    wf:hasStatistic wf:TimeAverage ;
+    wf:hasUnit unit:M3-PER-DAY .
+
+wf:ManipulatedVariableIncrementStandardDeviation_flow a wf:PerformanceIndex ;
+    rdfs:label "Manipulated variable increment standard deviation, a volumetric flow"@en ;
+    obo:IAO_0000115 "Manipulated variable increment standard deviation is the performance index whose value is the spread, about its own mean over an evaluation window, of the magnitude of the change a controller makes to a volumetric flow from each sample to the next."@en ;
+    wf:declaresSymbol wf:pi_u_flow ;
+    wf:hasIntegrand wf:pi_u_flow ;
+    wf:hasSampleTransform wf:AbsoluteIncrement ;
+    wf:hasStatistic wf:StandardDeviation ;
+    wf:hasUnit unit:M3-PER-DAY .
+
+wf:ManipulatedVariableLargestRise_flow a wf:PerformanceIndex ;
+    rdfs:label "Manipulated variable largest rise, a volumetric flow"@en ;
+    obo:IAO_0000115 "Manipulated variable largest rise is the performance index whose value is the largest increase a controller makes to a volumetric flow from one sample to the next of an evaluation window."@en ;
+    wf:declaresSymbol wf:pi_u_flow ;
+    wf:hasIntegrand wf:pi_u_flow ;
+    wf:hasSampleTransform wf:SignedIncrement ;
+    wf:hasStatistic wf:WindowMaximum ;
+    wf:hasUnit unit:M3-PER-DAY .
+
+wf:ManipulatedVariableRange_flow a wf:PerformanceIndex ;
+    rdfs:label "Manipulated variable range, a volumetric flow"@en ;
+    obo:IAO_0000115 "Manipulated variable range is the performance index whose value is the largest volumetric flow a controller sets over an evaluation window less the smallest it sets."@en ;
+    wf:declaresSymbol wf:pi_u_flow ;
+    wf:hasIntegrand wf:pi_u_flow ;
+    wf:hasStatistic wf:WindowRange ;
+    wf:hasUnit unit:M3-PER-DAY .
+
+
+## ---------------------------------------------------------------------------
+## 8. Overflow spills
+##
+## The spill criteria of the BSM-UWS benchmark (Saagi et al. 2016, §5), read on
+## the flow a storm overflow discharges: how often it spills, for how long, how
+## much water and how much COD. A spill is the flow above a tolerance, so that
+## a solver's residue on a dry weir is not an event; the plant states the
+## tolerance in its binding. Two spills less than an hour apart are one event,
+## as the benchmark counts them; the duration is the time spent spilling.
+## ---------------------------------------------------------------------------
+
+wf:pi_Q_tolerance a wf:SymbolDeclaration ;
+    rdfs:label "Q_tolerance"@en ;
+    wf:hasUnit unit:M3-PER-DAY ;
+    obo:IAO_0000115 "Q_tolerance is the symbol declaration of a performance index standing for the flow below which a discharge is taken as none."@en .
+
+wf:pi_zero a qudt:QuantityValue ; rdfs:label "0"@en ;
+    wf:numericValue 0.0 ; wf:hasUnit wf:UNITLESS .
+
+wf:pi_oneHour a qudt:QuantityValue ; rdfs:label "1 h"@en ;
+    wf:numericValue 1.0 ; wf:hasUnit unit:HR .
+
+wf:pi_overTolerance a wf:BooleanExpression ;
+    rdfs:label "Q > Q_tolerance"@en ;
+    wf:hasOperator wf:GreaterThan ;
+    wf:leftOperand wf:pi_Q ;
+    wf:rightOperand wf:pi_Q_tolerance .
+
+wf:pi_spilling a wf:Expression ;
+    rdfs:label "if Q > Q_tolerance then 1 else 0"@en ;
+    wf:hasOperator wf:Conditional ;
+    wf:condition wf:pi_overTolerance ;
+    wf:leftOperand wf:pi_one ;
+    wf:rightOperand wf:pi_zero .
+
+wf:pi_codLoad a wf:Expression ;
+    rdfs:label "C_COD * Q"@en ;
+    wf:hasOperator wf:Multiplication ;
+    wf:operand wf:pi_C_COD, wf:pi_Q .
+
+wf:OverflowEventCount a wf:PerformanceIndex ;
+    rdfs:label "Overflow event count"@en ;
+    obo:IAO_0000115 "Overflow event count is the performance index whose value is the number of spill events a storm overflow has over an evaluation window, two spills less than an hour apart counting as one."@en ;
+    dc:source "Saagi et al. (2016), Environ. Model. Softw. 78:16-30, §5 (N_ovf)." ;
+    wf:declaresSymbol wf:pi_Q, wf:pi_Q_tolerance ;
+    wf:hasIntegrand wf:pi_spilling ;
+    wf:hasStatistic wf:EventCount ;
+    wf:eventSeparation wf:pi_oneHour ;
+    wf:hasUnit wf:UNITLESS .
+
+wf:OverflowDuration a wf:PerformanceIndex ;
+    rdfs:label "Overflow duration"@en ;
+    obo:IAO_0000115 "Overflow duration is the performance index whose value is the time a storm overflow spends spilling over an evaluation window."@en ;
+    dc:source "Saagi et al. (2016), Environ. Model. Softw. 78:16-30, §5 (T_ovf)." ;
+    wf:declaresSymbol wf:pi_Q, wf:pi_Q_tolerance ;
+    wf:hasIntegrand wf:pi_spilling ;
+    wf:hasStatistic wf:TimeIntegral ;
+    wf:hasUnit unit:HR .
+
+wf:OverflowVolume a wf:PerformanceIndex ;
+    rdfs:label "Overflow volume"@en ;
+    obo:IAO_0000115 "Overflow volume is the performance index whose value is the volume of water a storm overflow spills over an evaluation window."@en ;
+    dc:source "Saagi et al. (2016), Environ. Model. Softw. 78:16-30, §5 (V_ovf)." ;
+    wf:declaresSymbol wf:pi_Q ;
+    wf:hasIntegrand wf:pi_Q ;
+    wf:hasStatistic wf:TimeIntegral ;
+    wf:hasUnit wf:M3 .
+
+wf:OverflowCODLoad a wf:PerformanceIndex ;
+    rdfs:label "Overflow COD load"@en ;
+    obo:IAO_0000115 "Overflow COD load is the performance index whose value is the mass of organic COD a storm overflow spills over an evaluation window."@en ;
+    dc:source "Saagi et al. (2016), Environ. Model. Softw. 78:16-30, §5 (X_ovf)." ;
+    wf:declaresSymbol wf:pi_C_COD, wf:pi_Q ;
+    wf:hasIntegrand wf:pi_codLoad ;
+    wf:hasStatistic wf:TimeIntegral ;
+    wf:hasUnit wf:KiloGM-COD .
+
+## ---------------------------------------------------------------------------
+## 9. River water quality
+##
+## What a discharge does to the river it reaches, read on a segment's water:
+## the lowest dissolved oxygen, the time spent below an oxygen threshold, the
+## highest ammonium and free ammonia, and how far pH travels. The threshold is
+## the river's to state, in its binding, as the overflow tolerance is.
+## ---------------------------------------------------------------------------
+
+wf:pi_C_S_NH4 a wf:SymbolDeclaration ;
+    rdfs:label "C_S_NH4"@en ;
+    wf:hasUnit wf:GM-N-PER-M3 ;
+    obo:IAO_0000115 "C_S_NH4 is the symbol declaration of a performance index standing for the concentration of ammonium nitrogen."@en .
+wf:pi_C_S_NH3 a wf:SymbolDeclaration ;
+    rdfs:label "C_S_NH3"@en ;
+    wf:hasUnit wf:GM-N-PER-M3 ;
+    obo:IAO_0000115 "C_S_NH3 is the symbol declaration of a performance index standing for the concentration of free ammonia nitrogen."@en .
+wf:pi_pH a wf:SymbolDeclaration ;
+    rdfs:label "pH"@en ;
+    wf:hasUnit wf:UNITLESS ;
+    obo:IAO_0000115 "pH is the symbol declaration of a performance index standing for the pH of a water."@en .
+wf:pi_C_S_O_threshold a wf:SymbolDeclaration ;
+    rdfs:label "C_S_O_threshold"@en ;
+    wf:hasUnit wf:GM-COD-PER-M3 ;
+    obo:IAO_0000115 "C_S_O_threshold is the symbol declaration of a performance index standing for the dissolved oxygen concentration below which a water counts as short of oxygen."@en .
+
+wf:pi_belowOxygenThreshold a wf:BooleanExpression ;
+    rdfs:label "C_S_O < C_S_O_threshold"@en ;
+    wf:hasOperator wf:LessThan ;
+    wf:leftOperand wf:pi_C_S_O ;
+    wf:rightOperand wf:pi_C_S_O_threshold .
+
+wf:pi_shortOfOxygen a wf:Expression ;
+    rdfs:label "if C_S_O < C_S_O_threshold then 1 else 0"@en ;
+    wf:hasOperator wf:Conditional ;
+    wf:condition wf:pi_belowOxygenThreshold ;
+    wf:leftOperand wf:pi_one ;
+    wf:rightOperand wf:pi_zero .
+
+wf:RiverMinimumOxygen a wf:PerformanceIndex ;
+    rdfs:label "River minimum dissolved oxygen"@en ;
+    obo:IAO_0000115 "River minimum dissolved oxygen is the performance index whose value is the lowest dissolved oxygen concentration a river water has over an evaluation window."@en ;
+    wf:declaresSymbol wf:pi_C_S_O ;
+    wf:hasIntegrand wf:pi_C_S_O ;
+    wf:hasStatistic wf:WindowMinimum ;
+    wf:hasUnit wf:GM-COD-PER-M3 .
+
+wf:RiverLowOxygenDuration a wf:PerformanceIndex ;
+    rdfs:label "River low oxygen duration"@en ;
+    obo:IAO_0000115 "River low oxygen duration is the performance index whose value is the time a river water spends below a dissolved oxygen threshold over an evaluation window."@en ;
+    wf:declaresSymbol wf:pi_C_S_O, wf:pi_C_S_O_threshold ;
+    wf:hasIntegrand wf:pi_shortOfOxygen ;
+    wf:hasStatistic wf:TimeIntegral ;
+    wf:hasUnit unit:HR .
+
+wf:RiverPeakAmmonium a wf:PerformanceIndex ;
+    rdfs:label "River peak ammonium"@en ;
+    obo:IAO_0000115 "River peak ammonium is the performance index whose value is the highest ammonium concentration a river water has over an evaluation window."@en ;
+    wf:declaresSymbol wf:pi_C_S_NH4 ;
+    wf:hasIntegrand wf:pi_C_S_NH4 ;
+    wf:hasStatistic wf:WindowMaximum ;
+    wf:hasUnit wf:GM-N-PER-M3 .
+
+wf:RiverPeakAmmonia a wf:PerformanceIndex ;
+    rdfs:label "River peak free ammonia"@en ;
+    obo:IAO_0000115 "River peak free ammonia is the performance index whose value is the highest free ammonia concentration a river water has over an evaluation window."@en ;
+    wf:declaresSymbol wf:pi_C_S_NH3 ;
+    wf:hasIntegrand wf:pi_C_S_NH3 ;
+    wf:hasStatistic wf:WindowMaximum ;
+    wf:hasUnit wf:GM-N-PER-M3 .
+
+wf:RiverPHRange a wf:PerformanceIndex ;
+    rdfs:label "River pH range"@en ;
+    obo:IAO_0000115 "River pH range is the performance index whose value is the highest pH a river water has over an evaluation window less the lowest."@en ;
+    wf:declaresSymbol wf:pi_pH ;
+    wf:hasIntegrand wf:pi_pH ;
+    wf:hasStatistic wf:WindowRange ;
+    wf:hasUnit wf:UNITLESS .
+
+## ---------------------------------------------------------------------------
+## 10. Where a network's water comes from
+##
+## A household's water use is what its fixtures ask for, every end use and the
+## garden included. Outside water is what it takes from beyond its own site: the
+## mains, the delivery tanker, and the mains a shared tank is topped up with. A
+## plant states which of its units those are by binding the indices below, so a
+## house that reuses water and one that does not are scored by one recipe. What
+## a network supplies itself is its use less what came from outside, and its
+## self-reliance is that as a share of its use. Both are summed over every
+## binding, counted as many times as the premise it is read at stands for,
+## before the share is taken.
+## ---------------------------------------------------------------------------
+
+wf:WaterUse a wf:PerformanceIndex ;
+    rdfs:label "Water use"@en ;
+    obo:IAO_0000115 "Water use is the performance index whose value is the time average, over an evaluation window, of the summed volumetric flows the fixtures it is bound to ask for."@en ;
+    wf:declaresSymbol wf:pi_Q ;
+    wf:hasIntegrand wf:pi_Q ;
+    wf:hasStatistic wf:TimeAverage ;
+    wf:hasUnit unit:M3-PER-DAY .
+
+wf:OutsideWater a wf:PerformanceIndex ;
+    rdfs:label "Outside water"@en ;
+    obo:IAO_0000115 "Outside water is the performance index whose value is the time average, over an evaluation window, of the summed volumetric flows the sources it is bound to bring in from beyond the network's own site."@en ;
+    wf:declaresSymbol wf:pi_Q ;
+    wf:hasIntegrand wf:pi_Q ;
+    wf:hasStatistic wf:TimeAverage ;
+    wf:hasUnit unit:M3-PER-DAY .
+
+wf:OwnSupply a wf:CompositeIndex ;
+    rdfs:label "Own supply"@en ;
+    obo:IAO_0000115 "Own supply is the composite index whose value is the water a network uses less the water it takes from outside, over an evaluation window."@en ;
+    wf:hasTerm
+        [ a wf:IndexTerm ; wf:termIndex wf:WaterUse ; wf:termWeight wf:pi_one ] ,
+        [ a wf:IndexTerm ; wf:termIndex wf:OutsideWater ; wf:termWeight wf:pi_minusOne ] ;
+    wf:hasUnit unit:M3-PER-DAY .
+
+wf:SelfReliance a wf:RatioIndex ;
+    rdfs:label "Self-reliance"@en ;
+    obo:IAO_0000115 "Self-reliance is the ratio index whose value is the share of the water a network uses that it supplies itself, its own supply over its use."@en ;
+    wf:numeratorIndex wf:OwnSupply ;
+    wf:denominatorIndex wf:WaterUse ;
+    wf:hasUnit wf:UNITLESS .
+
+wf:OutsideWaterVolume a wf:PerformanceIndex ;
+    rdfs:label "Outside water volume"@en ;
+    obo:IAO_0000115 "Outside water volume is the performance index whose value is the volume of water, over the whole of an evaluation window, drawn from outside the network: mains and tanker."@en ;
+    wf:declaresSymbol wf:pi_Q ;
+    wf:hasIntegrand wf:pi_Q ;
+    wf:hasStatistic wf:TimeIntegral ;
+    wf:hasUnit wf:M3 ;
+    rdfs:comment "Bound to the same sources as outside water, as a volume instead of a rate."@en .

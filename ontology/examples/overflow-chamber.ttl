@@ -1,0 +1,268 @@
+@prefix obo:  <http://purl.obolibrary.org/obo/> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix qudt: <http://qudt.org/schema/qudt/> .
+@prefix unit: <http://qudt.org/vocab/unit/> .
+@prefix wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#> .
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology/examples/overflow-chamber.ttl>
+    a owl:Ontology ;
+    owl:imports <https://ugentbiomath.github.io/WaterFRAME/ontology/models/overflow-chamber.ttl> ;
+    owl:imports <https://ugentbiomath.github.io/WaterFRAME/ontology/domain/sewer.ttl> ;
+    owl:imports <https://ugentbiomath.github.io/WaterFRAME/ontology/domain/performance.ttl> ;
+    rdfs:comment "One storm overflow between a combined sewer and the plant, spilling to a river through three storms."@en .
+
+## A storm overflow, part full from earlier rain, through three bursts of storm
+## flow and then dry weather.
+##
+## The first two bursts are half an hour apart, short enough for the chamber to
+## spill again within the hour, so the two spills are one event; the third
+## comes hours later and is another. Dry weather is a third of the throttle, so
+## afterwards the chamber empties and passes it on. Each burst arrives while
+## the chamber is still draining: a run whose states sit still steps over a
+## held forcing's jumps (tests/test_overflow.py records that gap). Both outlets end in terminals: the
+## draw at the plant's inlet, which stands for the plant, and the spill in the
+## river, where the spill criteria are read.
+##
+## One component, organic COD, is carried, which is all the criteria read.
+
+## ---------------------------------------------------------------------------
+## 1. The plant
+## ---------------------------------------------------------------------------
+
+wf:ovf a wf:System ;
+    rdfs:label "Storm overflow between a sewer and a river"@en ;
+    wf:hasPart wf:ovf_chamber, wf:ovf_plantInlet, wf:ovf_river ;
+    wf:isModeledBy wf:ovf_model .
+
+wf:ovf_chamber a wf:StormOverflow ;
+    rdfs:label "Storm overflow"@en ;
+    wf:hasInletPort wf:ovf_chamber_in ;
+    wf:hasOutletPort wf:ovf_chamber_draw, wf:ovf_chamber_weir ;
+    wf:isModeledBy wf:ovf_chamber_model .
+
+wf:ovf_chamber_in a wf:InletPort ; rdfs:label "Storm overflow inlet"@en ;
+    wf:portModeledBy wf:ovf_chamber_mIn .
+wf:ovf_chamber_draw a wf:OutletPort ; rdfs:label "Storm overflow throttle, to the plant"@en ;
+    wf:portModeledBy wf:ovf_chamber_mDraw .
+wf:ovf_chamber_weir a wf:OutletPort ; rdfs:label "Storm overflow weir, to the river"@en ;
+    wf:portModeledBy wf:ovf_chamber_mWeir .
+
+wf:ovf_plantInlet a wf:System ;
+    rdfs:label "Plant inlet"@en ;
+    wf:hasInletPort wf:ovf_plantInlet_in ;
+    wf:isModeledBy wf:ovf_plantInlet_model .
+wf:ovf_plantInlet_in a wf:InletPort ; rdfs:label "Plant inlet"@en ;
+    wf:portModeledBy wf:ovf_plantInlet_mIn .
+
+wf:ovf_river a wf:River ;
+    rdfs:label "River"@en ;
+    obo:BFO_0000196 wf:ovf_river_receiving ;              # bearer of
+    wf:hasInletPort wf:ovf_river_in ;
+    wf:isModeledBy wf:ovf_river_model .
+wf:ovf_river_receiving a wf:ReceivingWaterRole ;
+    rdfs:label "The river's role as receiving water"@en .
+wf:ovf_river_in a wf:InletPort ; rdfs:label "Spill into the river"@en ;
+    wf:portModeledBy wf:ovf_river_mIn .
+
+wf:ovf_throttled a wf:Stream ;
+    rdfs:label "Throttled flow to the plant"@en ;
+    wf:hasSourcePort wf:ovf_chamber_draw ;
+    wf:hasTargetPort wf:ovf_plantInlet_in .
+wf:ovf_spill a wf:Stream ;
+    rdfs:label "Spill to the river"@en ;
+    wf:hasSourcePort wf:ovf_chamber_weir ;
+    wf:hasTargetPort wf:ovf_river_in .
+
+## ---------------------------------------------------------------------------
+## 2. The models
+## ---------------------------------------------------------------------------
+
+wf:ovf_model a wf:MathematicalModel ;
+    rdfs:label "Storm overflow flowsheet model"@en ;
+    wf:tracksComponent wf:OrganicCOD ;
+    wf:hasSubmodel wf:ovf_chamber_model, wf:ovf_plantInlet_model, wf:ovf_river_model .
+
+wf:ovf_chamber_model a wf:MathematicalModel ;
+    rdfs:label "Overflow chamber model"@en ;
+    wf:conformsTo wf:OverflowChamber ;
+    wf:modelOf wf:ovf_chamber ;
+    wf:appliesLawDirectly wf:chamber_volumeBalance, wf:tank_massBalance ;
+    wf:hasModelPort wf:ovf_chamber_mIn, wf:ovf_chamber_mDraw, wf:ovf_chamber_mWeir ;
+    wf:hasModelVariable wf:ovf_chamber_Q_in, wf:ovf_chamber_C_in,
+                        wf:ovf_chamber_V, wf:ovf_chamber_C,
+                        wf:ovf_chamber_Q_draw, wf:ovf_chamber_Q_over .
+
+wf:ovf_chamber_mIn a wf:ModelInletPort ; rdfs:label "Overflow chamber model inlet"@en ;
+    wf:portVariable wf:ovf_chamber_Q_in, wf:ovf_chamber_C_in .
+wf:ovf_chamber_mDraw a wf:ModelOutletPort ; rdfs:label "Overflow chamber model throttle"@en ;
+    wf:portVariable wf:ovf_chamber_Q_draw, wf:ovf_chamber_C .
+wf:ovf_chamber_mWeir a wf:ModelOutletPort ; rdfs:label "Overflow chamber model weir"@en ;
+    wf:portVariable wf:ovf_chamber_Q_over, wf:ovf_chamber_C .
+
+wf:ovf_chamber_Q_in a wf:ModelVariable ; rdfs:label "Q_in of the overflow chamber"@en ;
+    wf:declaredAs wf:TANK_Q_in .
+wf:ovf_chamber_C_in a wf:ModelVariable ; rdfs:label "C_in of the overflow chamber"@en ;
+    wf:declaredAs wf:TANK_C_in .
+wf:ovf_chamber_V a wf:ModelVariable ; rdfs:label "V of the overflow chamber"@en ;
+    wf:declaredAs wf:TANK_V .
+wf:ovf_chamber_C a wf:ModelVariable ; rdfs:label "C of the overflow chamber"@en ;
+    wf:declaredAs wf:TANK_C .
+wf:ovf_chamber_Q_draw a wf:ModelVariable ; rdfs:label "Q_draw of the overflow chamber"@en ;
+    wf:declaredAs wf:CHAMBER_Q_draw .
+wf:ovf_chamber_Q_over a wf:ModelVariable ; rdfs:label "Q_over of the overflow chamber"@en ;
+    wf:declaredAs wf:CHAMBER_Q_over .
+
+wf:ovf_plantInlet_model a wf:MathematicalModel ;
+    rdfs:label "Plant inlet model"@en ;
+    wf:conformsTo wf:Terminal ;
+    wf:modelOf wf:ovf_plantInlet ;
+    wf:hasModelPort wf:ovf_plantInlet_mIn ;
+    wf:hasModelVariable wf:ovf_plantInlet_Q_in, wf:ovf_plantInlet_C_in .
+wf:ovf_plantInlet_mIn a wf:ModelInletPort ; rdfs:label "Plant inlet model inlet"@en ;
+    wf:portVariable wf:ovf_plantInlet_Q_in, wf:ovf_plantInlet_C_in .
+wf:ovf_plantInlet_Q_in a wf:ModelVariable ; rdfs:label "Q_in of the plant inlet"@en ;
+    wf:declaredAs wf:TERMINAL_Q_in .
+wf:ovf_plantInlet_C_in a wf:ModelVariable ; rdfs:label "C_in of the plant inlet"@en ;
+    wf:declaredAs wf:TERMINAL_C_in .
+
+wf:ovf_river_model a wf:MathematicalModel ;
+    rdfs:label "River model, a terminal"@en ;
+    wf:conformsTo wf:Terminal ;
+    wf:modelOf wf:ovf_river ;
+    wf:hasModelPort wf:ovf_river_mIn ;
+    wf:hasModelVariable wf:ovf_river_Q_in, wf:ovf_river_C_in .
+wf:ovf_river_mIn a wf:ModelInletPort ; rdfs:label "River model inlet"@en ;
+    wf:portVariable wf:ovf_river_Q_in, wf:ovf_river_C_in .
+wf:ovf_river_Q_in a wf:ModelVariable ; rdfs:label "Q_in of the river"@en ;
+    wf:declaredAs wf:TERMINAL_Q_in .
+wf:ovf_river_C_in a wf:ModelVariable ; rdfs:label "C_in of the river"@en ;
+    wf:declaredAs wf:TERMINAL_C_in .
+
+## ---------------------------------------------------------------------------
+## 3. The values
+##
+## Only the drained area is the instance's: 150 ha, BSM1's catchment, so the
+## chamber holds 9000 m3. The throttle, storage depth, floor and band are the
+## family's defaults.
+## ---------------------------------------------------------------------------
+
+wf:ovf_chamber_parameters a wf:InstanceParameterSet ;
+    rdfs:label "Overflow chamber parameters"@en ;
+    wf:parameterSetFor wf:ovf_chamber_model ;
+    wf:hasParameterValue wf:ovf_A_imp_value .
+
+wf:ovf_A_imp_value a qudt:QuantityValue ;
+    rdfs:label "A_imp = 150 ha"@en ;
+    wf:forSymbol wf:CHAMBER_A_imp ; wf:numericValue 1500000.0 ; wf:hasUnit unit:M2 .
+
+## ---------------------------------------------------------------------------
+## 4. The spill criteria, read in the river
+## ---------------------------------------------------------------------------
+
+wf:ovf_tolerance a qudt:QuantityValue ;
+    rdfs:label "1 m3/d"@en ;
+    wf:numericValue 1.0 ; wf:hasUnit unit:M3-PER-DAY .
+
+wf:ovf_spillEvents a wf:IndexBinding ;
+    rdfs:label "Spill events into the river"@en ;
+    wf:bindsIndex wf:OverflowEventCount ;
+    wf:bindsInModel wf:ovf_model ;
+    wf:hasSymbolBinding [ wf:bindsSymbol wf:pi_Q ; wf:boundTo wf:ovf_river_Q_in ] ,
+                        [ wf:bindsSymbol wf:pi_Q_tolerance ; wf:boundTo wf:ovf_tolerance ] .
+
+wf:ovf_spillDuration a wf:IndexBinding ;
+    rdfs:label "Spill duration into the river"@en ;
+    wf:bindsIndex wf:OverflowDuration ;
+    wf:bindsInModel wf:ovf_model ;
+    wf:hasSymbolBinding [ wf:bindsSymbol wf:pi_Q ; wf:boundTo wf:ovf_river_Q_in ] ,
+                        [ wf:bindsSymbol wf:pi_Q_tolerance ; wf:boundTo wf:ovf_tolerance ] .
+
+wf:ovf_spillVolume a wf:IndexBinding ;
+    rdfs:label "Spill volume into the river"@en ;
+    wf:bindsIndex wf:OverflowVolume ;
+    wf:bindsInModel wf:ovf_model ;
+    wf:hasSymbolBinding [ wf:bindsSymbol wf:pi_Q ; wf:boundTo wf:ovf_river_Q_in ] .
+
+wf:ovf_spillCODLoad a wf:IndexBinding ;
+    rdfs:label "Spilled COD into the river"@en ;
+    wf:bindsIndex wf:OverflowCODLoad ;
+    wf:bindsInModel wf:ovf_model ;
+    wf:hasSymbolBinding [ wf:bindsSymbol wf:pi_Q ; wf:boundTo wf:ovf_river_Q_in ] ,
+                        [ wf:bindsSymbol wf:pi_C_COD ; wf:boundTo wf:ovf_river_C_in ;
+                          wf:forComponent wf:OrganicCOD ] .
+
+## ---------------------------------------------------------------------------
+## 5. The run
+## ---------------------------------------------------------------------------
+
+wf:ovf_inflowForcing a wf:Forcing ;
+    rdfs:label "Combined sewage reaching the overflow"@en ;
+    wf:hasInterpolationRule wf:ZeroOrderHold ;
+    wf:samplesLocation "file:///ontology/examples/overflow-chamber-inflow.csv"^^xsd:anyURI ;
+    wf:contentHash "sha256:a57ae5a062b98130bb2f91a3028a12539b4a860b9e04495ef73a4d3f6fed7034" ;
+    wf:forcesModelPort wf:ovf_chamber_mIn ;
+    wf:hasColumn wf:ovf_inflowColumn, wf:ovf_codColumn .
+
+wf:ovf_inflowColumn a wf:SeriesColumn ;
+    rdfs:label "Inflow column"@en ;
+    wf:columnHeader "Q" ;
+    wf:columnTarget wf:TANK_Q_in ;
+    wf:hasUnit unit:M3-PER-DAY .
+
+wf:ovf_codColumn a wf:SeriesColumn ;
+    rdfs:label "Organic COD column"@en ;
+    wf:columnHeader "COD" ;
+    wf:columnTarget wf:OrganicCOD ;
+    wf:hasUnit wf:GM-COD-PER-M3 .
+
+wf:ovf_horizon a obo:BFO_0000202 ;
+    rdfs:label "Storm overflow horizon"@en ;
+    wf:hasSpan wf:ovf_horizon_span .
+wf:ovf_horizon_span a qudt:QuantityValue ;
+    rdfs:label "1.5 days"@en ;
+    wf:numericValue 1.5 ; wf:hasUnit unit:DAY .
+
+wf:ovf_window a obo:BFO_0000202 ;
+    rdfs:label "Storm overflow evaluation window"@en ;
+    obo:BFO_0000139 wf:ovf_horizon ;                       # temporal part of
+    wf:startOffset wf:ovf_window_start ;
+    wf:endOffset wf:ovf_window_end .
+wf:ovf_window_start a qudt:QuantityValue ;
+    rdfs:label "Day 0"@en ; wf:numericValue 0 ; wf:hasUnit unit:DAY .
+wf:ovf_window_end a qudt:QuantityValue ;
+    rdfs:label "Day 1.5"@en ; wf:numericValue 1.5 ; wf:hasUnit unit:DAY .
+
+wf:ovf_outputStep a qudt:QuantityValue ;
+    rdfs:label "5 minutes"@en ;
+    wf:numericValue 5 ; wf:hasUnit unit:MIN .
+
+wf:ovf_config a wf:RunConfiguration ;
+    rdfs:label "Storm overflow configuration"@en ;
+    wf:configuredModel wf:ovf_model ;
+    wf:configuredParameterSet wf:ovf_initialState ;
+    wf:hasForcing wf:ovf_inflowForcing ;
+    wf:hasSimulatedHorizon wf:ovf_horizon ;
+    wf:hasEvaluationWindow wf:ovf_window ;
+    wf:hasOutputStep wf:ovf_outputStep ;
+    wf:hasOutputInterpolation wf:ZeroOrderHold ;
+    wf:reportsIndex wf:OverflowEventCount, wf:OverflowDuration,
+                    wf:OverflowVolume, wf:OverflowCODLoad ;
+    wf:solver wf:lsoda ;
+    wf:relativeTolerance 1e-8 ;
+    wf:absoluteTolerance 1e-6 .
+
+## Part full, from rain before the run.
+wf:ovf_initialState a wf:RunParameterSet ;
+    rdfs:label "Overflow chamber initial state"@en ;
+    wf:parameterSetFor wf:ovf_chamber_model ;
+    wf:hasParameterValue wf:ovf_V0, wf:ovf_C0 .
+
+wf:ovf_V0 a qudt:QuantityValue ;
+    rdfs:label "V(0) = 8000 m3"@en ;
+    wf:forSymbol wf:TANK_V ; wf:numericValue 8000.0 ; wf:hasUnit wf:M3 .
+wf:ovf_C0 a qudt:QuantityValue ;
+    rdfs:label "C(0) = 400 g COD/m3"@en ;
+    wf:forSymbol wf:TANK_C ; wf:forComponent wf:OrganicCOD ;
+    wf:numericValue 400.0 ; wf:hasUnit wf:GM-COD-PER-M3 .

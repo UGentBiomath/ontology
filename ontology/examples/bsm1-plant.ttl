@@ -1,0 +1,1479 @@
+@prefix obo:  <http://purl.obolibrary.org/obo/> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix qudt: <http://qudt.org/schema/qudt/> .
+@prefix unit: <http://qudt.org/vocab/unit/> .
+@prefix quantitykind: <http://qudt.org/vocab/quantitykind/> .
+@prefix sosa: <http://www.w3.org/ns/sosa/> .
+@prefix wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#> .
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology/examples/bsm1-plant.ttl>
+    a owl:Ontology ;
+    owl:imports <https://ugentbiomath.github.io/WaterFRAME/ontology/domain/control.ttl> ;
+    owl:imports <https://ugentbiomath.github.io/WaterFRAME/ontology/models/asm1.ttl> ;
+    owl:imports <https://ugentbiomath.github.io/WaterFRAME/ontology/models/cstr.ttl> ;
+    owl:imports <https://ugentbiomath.github.io/WaterFRAME/ontology/models/instrument-dynamics.ttl> ;
+    owl:imports <https://ugentbiomath.github.io/WaterFRAME/ontology/models/pi-controller.ttl> ;
+    owl:imports <https://ugentbiomath.github.io/WaterFRAME/ontology/models/takacs1991.ttl> ;
+    owl:imports <https://ugentbiomath.github.io/WaterFRAME/ontology/models/two-film.ttl> ;
+    rdfs:comment "Benchmark Simulation Model no. 1: the plant, its models and its parameters. The protocol that runs it — the influent files, the horizons, the evaluation window and the eight run configurations — is examples/bsm1-benchmark.ttl, so that the plant can be simulated without it."@en .
+
+## BSM1 is a fixed activated-sludge plant with a fixed influent and a fixed
+## protocol, published so that control strategies can be compared on identical
+## ground. Five reactors in series — two anoxic, three aerated — feed a
+## ten-layer secondary settler; the settler underflow returns to the head of
+## the train and a second, internal recycle carries nitrate from the last
+## reactor back to the first.
+##
+##  influent ─▶ RAS mixer ─▶ recycle mixer ─▶ r1 ─▶ r2 ─▶ r3 ─▶ r4 ─▶ r5 ─▶ splitter ─▶ settler ─▶ effluent
+##                  ▲              ▲                                          │              │
+##                  │              └────────── internal recycle ──────────────┘              ▼
+##                  │                                                                    underflow
+##                  └──────────────── return activated sludge ◀── splitter ◀──────────────────┘
+##                                                                   │
+##                                                                   └──▶ wastage
+##
+## Two operating modes share the plant. Open loop holds the internal recycle
+## flow and every transfer coefficient constant; closed loop puts the dissolved
+## oxygen of reactor 5 and the nitrate of reactor 2 under PI control, which
+## makes the transfer coefficient of reactor 5 and the internal recycle flow
+## the two handles. The difference is entirely in which models a configuration
+## names and which values it supplies — the plant below is the same for both.
+##
+## The numbers are the benchmark's own, from data/bsm1/parameters.json.
+##
+## The families this plant is built to are modules: ASM1, the CSTR, two-film
+## transfer, Takács, both PI controllers and the three instrument families under
+## ontology/models/, the three joins in domain/flowsheet.ttl. Nothing about the
+## plant is stated twice — a tank's volume and parameters are here, the equations
+## they are read into are there.
+
+## ---------------------------------------------------------------------------
+## 1. The plant
+## ---------------------------------------------------------------------------
+
+wf:bsm1 a wf:System ;
+    rdfs:label "Benchmark Simulation Model no. 1 plant"@en ;
+    wf:hasFunction wf:bsm1_nutrientRemoval ;
+    wf:hasPart wf:bsm1_rasMixer, wf:bsm1_intMixer,
+               wf:bsm1_r1, wf:bsm1_r2, wf:bsm1_r3, wf:bsm1_r4, wf:bsm1_r5,
+               wf:bsm1_r5Splitter, wf:bsm1_settler, wf:bsm1_underflowSplitter ;
+    wf:isModeledBy wf:bsm1_openLoop_model, wf:bsm1_closedLoop_model .
+
+wf:bsm1_nutrientRemoval a wf:NutrientRemovalFunction ;
+    rdfs:label "Nitrogen removal of the BSM1 plant"@en .
+
+## The five reactors. Each is one completely mixed volume; the series is the
+## five of them wired end to end, not one vessel resolved into five.
+wf:bsm1_r1 a wf:AnoxicBasin ;
+    rdfs:label "BSM1 reactor 1"@en ;
+    wf:hasFunction wf:bsm1_r1_organicsRemoval, wf:bsm1_r1_nutrientRemoval ;
+    wf:hasPart wf:bsm1_r1_contents ;
+    wf:hasInletPort wf:bsm1_r1_in ;
+    wf:hasOutletPort wf:bsm1_r1_out ;
+    wf:hasWorkingVolume wf:bsm1_r1_volume ;
+    wf:isModeledBy wf:bsm1_r1_model .
+
+wf:bsm1_r2 a wf:AnoxicBasin ;
+    rdfs:label "BSM1 reactor 2"@en ;
+    wf:hasFunction wf:bsm1_r2_organicsRemoval, wf:bsm1_r2_nutrientRemoval ;
+    wf:hasPart wf:bsm1_r2_contents ;
+    wf:hasInletPort wf:bsm1_r2_in ;
+    wf:hasOutletPort wf:bsm1_r2_out ;
+    wf:hasWorkingVolume wf:bsm1_r2_volume ;
+    wf:isModeledBy wf:bsm1_r2_model .
+
+wf:bsm1_r3 a wf:AerationBasin ;
+    rdfs:label "BSM1 reactor 3"@en ;
+    wf:hasFunction wf:bsm1_r3_organicsRemoval ;
+    wf:hasPart wf:bsm1_r3_contents ;
+    wf:hasInletPort wf:bsm1_r3_in ;
+    wf:hasOutletPort wf:bsm1_r3_out ;
+    wf:hasWorkingVolume wf:bsm1_r3_volume ;
+    wf:isModeledBy wf:bsm1_r3_model .
+
+wf:bsm1_r4 a wf:AerationBasin ;
+    rdfs:label "BSM1 reactor 4"@en ;
+    wf:hasFunction wf:bsm1_r4_organicsRemoval ;
+    wf:hasPart wf:bsm1_r4_contents ;
+    wf:hasInletPort wf:bsm1_r4_in ;
+    wf:hasOutletPort wf:bsm1_r4_out ;
+    wf:hasWorkingVolume wf:bsm1_r4_volume ;
+    wf:isModeledBy wf:bsm1_r4_model .
+
+wf:bsm1_r5 a wf:AerationBasin ;
+    rdfs:label "BSM1 reactor 5"@en ;
+    wf:hasFunction wf:bsm1_r5_organicsRemoval ;
+    wf:hasPart wf:bsm1_r5_contents ;
+    wf:hasInletPort wf:bsm1_r5_in ;
+    wf:hasOutletPort wf:bsm1_r5_out ;
+    wf:hasWorkingVolume wf:bsm1_r5_volume ;
+    wf:isModeledBy wf:bsm1_r5_model .
+
+wf:bsm1_settler a wf:Clarifier ;
+    rdfs:label "BSM1 secondary settler"@en ;
+    wf:hasFunction wf:bsm1_settler_solidsRemoval ;
+    wf:hasPart wf:bsm1_settler_contents ;
+    wf:hasInletPort wf:bsm1_settler_in ;
+    wf:hasOutletPort wf:bsm1_settler_outOverflow, wf:bsm1_settler_outUnderflow ;
+    wf:hasSurfaceArea wf:bsm1_settler_area ;
+    wf:isModeledBy wf:bsm1_settler_model .
+
+## The three-way merge, as two mixers. Flow-weighted mixing is associative, so
+## combining the influent with the return sludge and then combining that with
+## the internal recycle gives the same composition as one three-way rule would.
+wf:bsm1_rasMixer a wf:Mixer ;
+    rdfs:label "BSM1 influent/return-sludge mixer"@en ;
+    wf:hasFunction wf:bsm1_rasMixer_routing ;
+    wf:hasInletPort wf:bsm1_rasMixer_inInfluent, wf:bsm1_rasMixer_inRas ;
+    wf:hasOutletPort wf:bsm1_rasMixer_out ;
+    wf:isModeledBy wf:bsm1_rasMixer_model .
+
+wf:bsm1_intMixer a wf:Mixer ;
+    rdfs:label "BSM1 internal-recycle mixer"@en ;
+    wf:hasFunction wf:bsm1_intMixer_routing ;
+    wf:hasInletPort wf:bsm1_intMixer_inCombined, wf:bsm1_intMixer_inRecycle ;
+    wf:hasOutletPort wf:bsm1_intMixer_out ;
+    wf:isModeledBy wf:bsm1_intMixer_model .
+
+wf:bsm1_r5Splitter a wf:Splitter ;
+    rdfs:label "BSM1 reactor 5 outflow splitter"@en ;
+    wf:hasFunction wf:bsm1_r5Splitter_routing ;
+    wf:hasInletPort wf:bsm1_r5Splitter_in ;
+    wf:hasOutletPort wf:bsm1_r5Splitter_outRecycle, wf:bsm1_r5Splitter_outSettler ;
+    wf:isModeledBy wf:bsm1_r5Splitter_model .
+
+wf:bsm1_underflowSplitter a wf:Splitter ;
+    rdfs:label "BSM1 settler underflow splitter"@en ;
+    wf:hasFunction wf:bsm1_underflowSplitter_routing ;
+    wf:hasInletPort wf:bsm1_underflowSplitter_in ;
+    wf:hasOutletPort wf:bsm1_underflowSplitter_outReturn, wf:bsm1_underflowSplitter_outWastage ;
+    wf:isModeledBy wf:bsm1_underflowSplitter_model .
+
+wf:bsm1_oxygenController a wf:Controller ;
+    rdfs:label "Reactor 5 dissolved-oxygen controller"@en ;
+    wf:hasFunction wf:bsm1_oxygenControlFunction ;
+    wf:partOf wf:bsm1_r5 ;
+    wf:readsSensor wf:bsm1_r5_oxygenProbe ;
+    wf:drivesActuator wf:bsm1_r5_blower .
+
+wf:bsm1_nitrateController a wf:Controller ;
+    rdfs:label "Reactor 2 nitrate controller"@en ;
+    wf:hasFunction wf:bsm1_nitrateControlFunction ;
+    wf:partOf wf:bsm1_r5Splitter ;
+    wf:readsSensor wf:bsm1_r2_nitrateProbe ;
+    wf:drivesActuator wf:bsm1_recyclePump .
+
+## Functions and the processes that realize them. wf:enacts is a property chain
+## over the two, so the unit-to-process edge is inferred.
+##
+## An aerated basin's organics-removal function is realized in two processes:
+## the conversion, and the oxygen transfer that keeps it aerobic.
+wf:bsm1_r1_organicsRemoval a wf:OrganicsRemovalFunction ;
+    rdfs:label "Organics removal of reactor 1"@en ;
+    obo:BFO_0000054 wf:bsm1_r1_conversion .
+wf:bsm1_r1_nutrientRemoval a wf:NutrientRemovalFunction ;
+    rdfs:label "Nitrogen removal of reactor 1"@en ;
+    obo:BFO_0000054 wf:bsm1_r1_denitrification .
+wf:bsm1_r2_organicsRemoval a wf:OrganicsRemovalFunction ;
+    rdfs:label "Organics removal of reactor 2"@en ;
+    obo:BFO_0000054 wf:bsm1_r2_conversion .
+wf:bsm1_r2_nutrientRemoval a wf:NutrientRemovalFunction ;
+    rdfs:label "Nitrogen removal of reactor 2"@en ;
+    obo:BFO_0000054 wf:bsm1_r2_denitrification .
+wf:bsm1_r3_organicsRemoval a wf:OrganicsRemovalFunction ;
+    rdfs:label "Organics removal of reactor 3"@en ;
+    obo:BFO_0000054 wf:bsm1_r3_conversion, wf:bsm1_r3_transfer .
+wf:bsm1_r4_organicsRemoval a wf:OrganicsRemovalFunction ;
+    rdfs:label "Organics removal of reactor 4"@en ;
+    obo:BFO_0000054 wf:bsm1_r4_conversion, wf:bsm1_r4_transfer .
+wf:bsm1_r5_organicsRemoval a wf:OrganicsRemovalFunction ;
+    rdfs:label "Organics removal of reactor 5"@en ;
+    obo:BFO_0000054 wf:bsm1_r5_conversion, wf:bsm1_r5_transfer .
+wf:bsm1_settler_solidsRemoval a wf:SolidsRemovalFunction ;
+    rdfs:label "Solids removal of the secondary settler"@en ;
+    obo:BFO_0000054 wf:bsm1_settler_settling .
+wf:bsm1_rasMixer_routing a wf:HydraulicFunction ;
+    rdfs:label "Routing function of the influent/return-sludge mixer"@en ;
+    obo:BFO_0000054 wf:bsm1_rasMixer_mixing .
+wf:bsm1_intMixer_routing a wf:HydraulicFunction ;
+    rdfs:label "Routing function of the internal-recycle mixer"@en ;
+    obo:BFO_0000054 wf:bsm1_intMixer_mixing .
+wf:bsm1_r5Splitter_routing a wf:HydraulicFunction ;
+    rdfs:label "Routing function of the reactor 5 splitter"@en ;
+    obo:BFO_0000054 wf:bsm1_r5Splitter_dividing .
+wf:bsm1_underflowSplitter_routing a wf:HydraulicFunction ;
+    rdfs:label "Routing function of the underflow splitter"@en ;
+    obo:BFO_0000054 wf:bsm1_underflowSplitter_dividing .
+wf:bsm1_oxygenControlFunction a wf:ControlFunction ;
+    rdfs:label "Dissolved-oxygen control function of reactor 5"@en ;
+    obo:BFO_0000054 wf:bsm1_oxygenController_regulating .
+wf:bsm1_nitrateControlFunction a wf:ControlFunction ;
+    rdfs:label "Nitrate control function of the internal recycle"@en ;
+    obo:BFO_0000054 wf:bsm1_nitrateController_regulating .
+
+wf:bsm1_r1_conversion a wf:BiologicalConversionProcess ;
+    rdfs:label "Biological conversion in reactor 1"@en .
+wf:bsm1_r1_mixing a wf:HydraulicTransportProcess ;
+    rdfs:label "Mixing and throughflow in reactor 1"@en ;
+    obo:BFO_0000057 wf:bsm1_r1_contents .
+wf:bsm1_r1_denitrification a wf:DenitrificationProcess ;
+    rdfs:label "Denitrification in reactor 1"@en .
+wf:bsm1_r1_contents a obo:BFO_0000040 ;
+    rdfs:label "Contents of reactor 1"@en .
+
+wf:bsm1_r2_conversion a wf:BiologicalConversionProcess ;
+    rdfs:label "Biological conversion in reactor 2"@en .
+wf:bsm1_r2_mixing a wf:HydraulicTransportProcess ;
+    rdfs:label "Mixing and throughflow in reactor 2"@en ;
+    obo:BFO_0000057 wf:bsm1_r2_contents .
+wf:bsm1_r2_denitrification a wf:DenitrificationProcess ;
+    rdfs:label "Denitrification in reactor 2"@en .
+wf:bsm1_r2_contents a obo:BFO_0000040 ;
+    rdfs:label "Contents of reactor 2"@en ;
+    wf:hasStateVariable wf:bsm1_r2_nitrateNitrogen .
+
+wf:bsm1_r3_conversion a wf:BiologicalConversionProcess ;
+    rdfs:label "Biological conversion in reactor 3"@en .
+wf:bsm1_r3_mixing a wf:HydraulicTransportProcess ;
+    rdfs:label "Mixing and throughflow in reactor 3"@en ;
+    obo:BFO_0000057 wf:bsm1_r3_contents .
+wf:bsm1_r3_transfer a wf:GasLiquidTransferProcess ;
+    rdfs:label "Oxygen transfer in reactor 3"@en .
+wf:bsm1_r3_contents a obo:BFO_0000040 ;
+    rdfs:label "Contents of reactor 3"@en .
+
+wf:bsm1_r4_conversion a wf:BiologicalConversionProcess ;
+    rdfs:label "Biological conversion in reactor 4"@en .
+wf:bsm1_r4_mixing a wf:HydraulicTransportProcess ;
+    rdfs:label "Mixing and throughflow in reactor 4"@en ;
+    obo:BFO_0000057 wf:bsm1_r4_contents .
+wf:bsm1_r4_transfer a wf:GasLiquidTransferProcess ;
+    rdfs:label "Oxygen transfer in reactor 4"@en .
+wf:bsm1_r4_contents a obo:BFO_0000040 ;
+    rdfs:label "Contents of reactor 4"@en .
+
+wf:bsm1_r5_conversion a wf:BiologicalConversionProcess ;
+    rdfs:label "Biological conversion in reactor 5"@en .
+wf:bsm1_r5_mixing a wf:HydraulicTransportProcess ;
+    rdfs:label "Mixing and throughflow in reactor 5"@en ;
+    obo:BFO_0000057 wf:bsm1_r5_contents .
+wf:bsm1_r5_transfer a wf:GasLiquidTransferProcess ;
+    rdfs:label "Oxygen transfer in reactor 5"@en .
+wf:bsm1_r5_contents a obo:BFO_0000040 ;
+    rdfs:label "Contents of reactor 5"@en ;
+    wf:hasStateVariable wf:bsm1_r5_dissolvedOxygen .
+
+wf:bsm1_settler_settling a wf:SedimentationProcess ;
+    rdfs:label "Settling in the secondary settler"@en .
+wf:bsm1_settler_contents a obo:BFO_0000040 ;
+    rdfs:label "Contents of the secondary settler"@en .
+wf:bsm1_rasMixer_mixing a wf:HydraulicTransportProcess ;
+    rdfs:label "Combining of influent and return sludge"@en .
+wf:bsm1_intMixer_mixing a wf:HydraulicTransportProcess ;
+    rdfs:label "Combining of the anoxic feed and the internal recycle"@en .
+wf:bsm1_r5Splitter_dividing a wf:HydraulicTransportProcess ;
+    rdfs:label "Division of the reactor 5 outflow"@en .
+wf:bsm1_underflowSplitter_dividing a wf:HydraulicTransportProcess ;
+    rdfs:label "Division of the settler underflow"@en .
+wf:bsm1_oxygenController_regulating a wf:HydraulicTransportProcess ;
+    rdfs:label "Regulation of the reactor 5 air supply"@en .
+wf:bsm1_nitrateController_regulating a wf:HydraulicTransportProcess ;
+    rdfs:label "Regulation of the internal recycle flow"@en .
+
+## The instruments and the equipment. A sensor observes a quantity kind and an
+## actuator sets one, and each is part of the unit it acts in. Nothing states
+## which unit a controller acts on: the hop through the actuator is the only
+## path there is.
+##
+## What a blower sets is an air flow, not a transfer coefficient. The transfer
+## coefficient is the model's parameter for it, and the two are joined by the
+## controller's output variable rather than by an identity between them.
+wf:bsm1_r5_oxygenProbe a wf:OpticalSensor ;
+    rdfs:label "Reactor 5 dissolved-oxygen probe"@en ;
+    sosa:observes wf:DissolvedOxygenConcentration ;
+    wf:hasFunction wf:bsm1_r5_oxygenMeasurement ;
+    wf:hasResponseTime wf:bsm1_r5_oxygenProbe_responseTime ;
+    wf:hasLowerRangeLimit wf:bsm1_r5_oxygenProbe_lowerLimit ;
+    wf:hasUpperRangeLimit wf:bsm1_r5_oxygenProbe_upperLimit ;
+    wf:hasMeasurementPrecision wf:bsm1_r5_oxygenProbe_precision ;
+    wf:partOf wf:bsm1_r5 .
+
+wf:bsm1_r5_blower a wf:Actuator ;
+    rdfs:label "Reactor 5 blower"@en ;
+    wf:sets quantitykind:VolumeFlowRate ;
+    wf:hasFunction wf:bsm1_r5_aerationActuation ;
+    wf:hasResponseTime wf:bsm1_r5_blower_responseTime ;
+    wf:hasLowerSettingLimit wf:bsm1_r5_blower_lowerLimit ;
+    wf:hasUpperSettingLimit wf:bsm1_r5_blower_upperLimit ;
+    wf:partOf wf:bsm1_r5 .
+
+wf:bsm1_r2_nitrateProbe a wf:OpticalSensor ;
+    rdfs:label "Reactor 2 nitrate probe"@en ;
+    sosa:observes wf:NitrateNitrogenConcentration ;
+    wf:hasFunction wf:bsm1_r2_nitrateMeasurement ;
+    wf:hasResponseTime wf:bsm1_r2_nitrateProbe_responseTime ;
+    wf:hasLowerRangeLimit wf:bsm1_r2_nitrateProbe_lowerLimit ;
+    wf:hasUpperRangeLimit wf:bsm1_r2_nitrateProbe_upperLimit ;
+    wf:hasMeasurementPrecision wf:bsm1_r2_nitrateProbe_precision ;
+    wf:partOf wf:bsm1_r2 .
+
+wf:bsm1_recyclePump a wf:Actuator ;
+    rdfs:label "Internal recycle pump"@en ;
+    wf:sets quantitykind:VolumeFlowRate ;
+    wf:hasFunction wf:bsm1_recyclePump_actuation ;
+    wf:hasLowerSettingLimit wf:bsm1_recyclePump_lowerLimit ;
+    wf:hasUpperSettingLimit wf:bsm1_recyclePump_upperLimit ;
+    wf:partOf wf:bsm1_r5Splitter .
+
+## ---------------------------------------------------------------------------
+## What the plant is, before anyone models it
+##
+## Standing qualities of the units and of the instruments: a volume, an area, a
+## response time, the interval a probe can report over, the scatter on what it
+## reports, and what the equipment can deliver. Each is true of the thing in the
+## yard, and a model parameter with one of them as its physical counterpart
+## reaches it through wf:representsQuantity rather than restating its number.
+## ---------------------------------------------------------------------------
+wf:bsm1_r1_volume a obo:BFO_0000019 ;
+    rdfs:label "Working volume of reactor 1"@en ;
+    obo:IAO_0000115 "Working volume of reactor 1 is the quality that is the volume of mixed liquor the reactor holds in normal operation."@en ;
+    wf:hasQuantityKind quantitykind:Volume ;
+    wf:hasMagnitude [ a qudt:QuantityValue ; wf:numericValue 1000.0 ; wf:hasUnit wf:M3 ] .
+wf:bsm1_r2_volume a obo:BFO_0000019 ;
+    rdfs:label "Working volume of reactor 2"@en ;
+    obo:IAO_0000115 "Working volume of reactor 2 is the quality that is the volume of mixed liquor the reactor holds in normal operation."@en ;
+    wf:hasQuantityKind quantitykind:Volume ;
+    wf:hasMagnitude [ a qudt:QuantityValue ; wf:numericValue 1000.0 ; wf:hasUnit wf:M3 ] .
+wf:bsm1_r3_volume a obo:BFO_0000019 ;
+    rdfs:label "Working volume of reactor 3"@en ;
+    obo:IAO_0000115 "Working volume of reactor 3 is the quality that is the volume of mixed liquor the reactor holds in normal operation."@en ;
+    wf:hasQuantityKind quantitykind:Volume ;
+    wf:hasMagnitude [ a qudt:QuantityValue ; wf:numericValue 1333.0 ; wf:hasUnit wf:M3 ] .
+wf:bsm1_r4_volume a obo:BFO_0000019 ;
+    rdfs:label "Working volume of reactor 4"@en ;
+    obo:IAO_0000115 "Working volume of reactor 4 is the quality that is the volume of mixed liquor the reactor holds in normal operation."@en ;
+    wf:hasQuantityKind quantitykind:Volume ;
+    wf:hasMagnitude [ a qudt:QuantityValue ; wf:numericValue 1333.0 ; wf:hasUnit wf:M3 ] .
+wf:bsm1_r5_volume a obo:BFO_0000019 ;
+    rdfs:label "Working volume of reactor 5"@en ;
+    obo:IAO_0000115 "Working volume of reactor 5 is the quality that is the volume of mixed liquor the reactor holds in normal operation."@en ;
+    wf:hasQuantityKind quantitykind:Volume ;
+    wf:hasMagnitude [ a qudt:QuantityValue ; wf:numericValue 1333.0 ; wf:hasUnit wf:M3 ] .
+wf:bsm1_settler_area a obo:BFO_0000019 ;
+    rdfs:label "Surface area of the secondary settler"@en ;
+    obo:IAO_0000115 "Surface area of the secondary settler is the quality that is the area of the settler's liquid surface in plan."@en ;
+    wf:hasQuantityKind quantitykind:Area ;
+    wf:hasMagnitude [ a qudt:QuantityValue ; wf:numericValue 1500.0 ; wf:hasUnit unit:M2 ] .
+
+wf:bsm1_settler_A a wf:ModelVariable ; rdfs:label "A (settler)"@en ;
+    wf:declaredAs wf:Takacs_A ;
+    wf:representsQuantity wf:bsm1_settler_area .
+
+## What the plant is operated to hold. These two qualities carry no number: an
+## oxygen concentration and a nitrate concentration vary with the hour, and what
+## is fixed about each is the target set for it. A controller and a performance
+## index reach the same target — the controller through the variable it declares
+## y_sp against, the index through the symbol it scores the plant on.
+wf:bsm1_r5_dissolvedOxygen a obo:BFO_0000019 ;
+    rdfs:label "Dissolved oxygen of reactor 5"@en ;
+    obo:IAO_0000115 "Dissolved oxygen of reactor 5 is the quality that is the concentration of dissolved oxygen in the reactor's contents."@en ;
+    wf:hasQuantityKind wf:DissolvedOxygenConcentration .
+
+wf:bsm1_r2_nitrateNitrogen a obo:BFO_0000019 ;
+    rdfs:label "Nitrate nitrogen of reactor 2"@en ;
+    obo:IAO_0000115 "Nitrate nitrogen of reactor 2 is the quality that is the concentration of nitrate and nitrite nitrogen in the reactor's contents."@en ;
+    wf:hasQuantityKind wf:NitrateNitrogenConcentration .
+
+wf:bsm1_o2_target a wf:OperatingTarget ;
+    rdfs:label "Reactor 5 dissolved oxygen target"@en ;
+    obo:IAO_0000115 "Reactor 5 dissolved oxygen target is the operating target that states the dissolved oxygen concentration reactor 5 is held at under closed-loop operation."@en ;
+    obo:IAO_0000136 wf:bsm1_r5_dissolvedOxygen ;
+    wf:hasMagnitude [ a qudt:QuantityValue ; wf:numericValue 2.0 ; wf:hasUnit wf:GM-COD-PER-M3 ] .
+
+wf:bsm1_no_target a wf:OperatingTarget ;
+    rdfs:label "Reactor 2 nitrate nitrogen target"@en ;
+    obo:IAO_0000115 "Reactor 2 nitrate nitrogen target is the operating target that states the nitrate nitrogen concentration reactor 2 is held at under closed-loop operation."@en ;
+    obo:IAO_0000136 wf:bsm1_r2_nitrateNitrogen ;
+    wf:hasMagnitude [ a qudt:QuantityValue ; wf:numericValue 1.0 ; wf:hasUnit wf:GM-N-PER-M3 ] .
+
+## The two probes. A response time is quoted as the time to cover ninety percent
+## of a step; the scatter is quoted by the benchmark as a fraction of the range,
+## and is stated here as the concentration that fraction comes to.
+wf:bsm1_r5_oxygenProbe_responseTime a obo:BFO_0000019 ;
+    rdfs:label "Response time of the reactor 5 oxygen probe"@en ;
+    obo:IAO_0000115 "Response time of the reactor 5 oxygen probe is the quality that is the time the probe's reading takes to cover ninety percent of a step in the oxygen concentration around it."@en ;
+    wf:hasQuantityKind quantitykind:Time ;
+    wf:hasMagnitude [ a qudt:QuantityValue ; wf:numericValue 1.0 ; wf:hasUnit unit:MIN ] .
+
+wf:bsm1_r5_oxygenProbe_lowerLimit a obo:BFO_0000019 ;
+    rdfs:label "Lower range limit of the reactor 5 oxygen probe"@en ;
+    obo:IAO_0000115 "Lower range limit of the reactor 5 oxygen probe is the quality that is the smallest oxygen concentration the probe can report."@en ;
+    wf:hasQuantityKind wf:DissolvedOxygenConcentration ;
+    wf:hasMagnitude [ a qudt:QuantityValue ; wf:numericValue 0.0 ; wf:hasUnit wf:GM-COD-PER-M3 ] .
+
+wf:bsm1_r5_oxygenProbe_upperLimit a obo:BFO_0000019 ;
+    rdfs:label "Upper range limit of the reactor 5 oxygen probe"@en ;
+    obo:IAO_0000115 "Upper range limit of the reactor 5 oxygen probe is the quality that is the largest oxygen concentration the probe can report."@en ;
+    wf:hasQuantityKind wf:DissolvedOxygenConcentration ;
+    wf:hasMagnitude [ a qudt:QuantityValue ; wf:numericValue 10.0 ; wf:hasUnit wf:GM-COD-PER-M3 ] .
+
+wf:bsm1_r5_oxygenProbe_precision a obo:BFO_0000019 ;
+    rdfs:label "Precision of the reactor 5 oxygen probe"@en ;
+    obo:IAO_0000115 "Precision of the reactor 5 oxygen probe is the quality that is the standard deviation of the probe's reading about the oxygen concentration it is reading."@en ;
+    wf:hasQuantityKind wf:DissolvedOxygenConcentration ;
+    wf:hasMagnitude [ a qudt:QuantityValue ; wf:numericValue 0.25 ; wf:hasUnit wf:GM-COD-PER-M3 ] .
+
+wf:bsm1_r2_nitrateProbe_responseTime a obo:BFO_0000019 ;
+    rdfs:label "Response time of the reactor 2 nitrate probe"@en ;
+    obo:IAO_0000115 "Response time of the reactor 2 nitrate probe is the quality that is the time the probe's reading takes to cover ninety percent of a step in the nitrate nitrogen concentration around it."@en ;
+    wf:hasQuantityKind quantitykind:Time ;
+    wf:hasMagnitude [ a qudt:QuantityValue ; wf:numericValue 10.0 ; wf:hasUnit unit:MIN ] .
+
+wf:bsm1_r2_nitrateProbe_lowerLimit a obo:BFO_0000019 ;
+    rdfs:label "Lower range limit of the reactor 2 nitrate probe"@en ;
+    obo:IAO_0000115 "Lower range limit of the reactor 2 nitrate probe is the quality that is the smallest nitrate nitrogen concentration the probe can report."@en ;
+    wf:hasQuantityKind wf:NitrateNitrogenConcentration ;
+    wf:hasMagnitude [ a qudt:QuantityValue ; wf:numericValue 0.0 ; wf:hasUnit wf:GM-N-PER-M3 ] .
+
+wf:bsm1_r2_nitrateProbe_upperLimit a obo:BFO_0000019 ;
+    rdfs:label "Upper range limit of the reactor 2 nitrate probe"@en ;
+    obo:IAO_0000115 "Upper range limit of the reactor 2 nitrate probe is the quality that is the largest nitrate nitrogen concentration the probe can report."@en ;
+    wf:hasQuantityKind wf:NitrateNitrogenConcentration ;
+    wf:hasMagnitude [ a qudt:QuantityValue ; wf:numericValue 20.0 ; wf:hasUnit wf:GM-N-PER-M3 ] .
+
+wf:bsm1_r2_nitrateProbe_precision a obo:BFO_0000019 ;
+    rdfs:label "Precision of the reactor 2 nitrate probe"@en ;
+    obo:IAO_0000115 "Precision of the reactor 2 nitrate probe is the quality that is the standard deviation of the probe's reading about the nitrate nitrogen concentration it is reading."@en ;
+    wf:hasQuantityKind wf:NitrateNitrogenConcentration ;
+    wf:hasMagnitude [ a qudt:QuantityValue ; wf:numericValue 0.5 ; wf:hasUnit wf:GM-N-PER-M3 ] .
+
+## The two handles. The benchmark quotes what the blower can do as the transfer
+## coefficient it reaches in reactor 5 rather than as an air flow, which is the
+## form the aeration model needs and the form it is stated in here.
+wf:bsm1_r5_blower_responseTime a obo:BFO_0000019 ;
+    rdfs:label "Response time of the reactor 5 blower"@en ;
+    obo:IAO_0000115 "Response time of the reactor 5 blower is the quality that is the time the delivered transfer coefficient takes to cover ninety percent of a step in what the blower is asked for."@en ;
+    wf:hasQuantityKind quantitykind:Time ;
+    wf:hasMagnitude [ a qudt:QuantityValue ; wf:numericValue 4.0 ; wf:hasUnit unit:MIN ] .
+
+wf:bsm1_r5_blower_lowerLimit a obo:BFO_0000019 ;
+    rdfs:label "Lower setting limit of the reactor 5 blower"@en ;
+    obo:IAO_0000115 "Lower setting limit of the reactor 5 blower is the quality that is the smallest oxygen transfer coefficient the blower can deliver in reactor 5."@en ;
+    wf:hasMagnitude [ a qudt:QuantityValue ; wf:numericValue 0.0 ; wf:hasUnit unit:PER-DAY ] .
+
+wf:bsm1_r5_blower_upperLimit a obo:BFO_0000019 ;
+    rdfs:label "Upper setting limit of the reactor 5 blower"@en ;
+    obo:IAO_0000115 "Upper setting limit of the reactor 5 blower is the quality that is the largest oxygen transfer coefficient the blower can deliver in reactor 5."@en ;
+    wf:hasMagnitude [ a qudt:QuantityValue ; wf:numericValue 360.0 ; wf:hasUnit unit:PER-DAY ] .
+
+wf:bsm1_recyclePump_lowerLimit a obo:BFO_0000019 ;
+    rdfs:label "Lower setting limit of the internal recycle pump"@en ;
+    obo:IAO_0000115 "Lower setting limit of the internal recycle pump is the quality that is the smallest flow the pump can deliver."@en ;
+    wf:hasQuantityKind quantitykind:VolumeFlowRate ;
+    wf:hasMagnitude [ a qudt:QuantityValue ; wf:numericValue 0.0 ; wf:hasUnit unit:M3-PER-DAY ] .
+
+wf:bsm1_recyclePump_upperLimit a obo:BFO_0000019 ;
+    rdfs:label "Upper setting limit of the internal recycle pump"@en ;
+    obo:IAO_0000115 "Upper setting limit of the internal recycle pump is the quality that is the largest flow the pump can deliver."@en ;
+    wf:hasQuantityKind quantitykind:VolumeFlowRate ;
+    wf:hasMagnitude [ a qudt:QuantityValue ; wf:numericValue 92230.0 ; wf:hasUnit unit:M3-PER-DAY ] .
+
+wf:bsm1_r5_oxygenMeasurement a wf:MeasurementFunction ;
+    rdfs:label "Oxygen measurement in reactor 5"@en .
+wf:bsm1_r2_nitrateMeasurement a wf:MeasurementFunction ;
+    rdfs:label "Nitrate measurement in reactor 2"@en .
+wf:bsm1_r5_aerationActuation a wf:ActuationFunction ;
+    rdfs:label "Aeration actuation in reactor 5"@en .
+wf:bsm1_recyclePump_actuation a wf:ActuationFunction ;
+    rdfs:label "Internal recycle actuation"@en .
+
+## Ports. The influent point, the weir and the wastage branch carry no stream:
+## each is where the flowsheet ends, and where a run cuts it is the run
+## configuration's business.
+wf:bsm1_r1_in a wf:InletPort ; rdfs:label "Inlet of reactor 1"@en ;
+    wf:accepts wf:MixedLiquor ; wf:portModeledBy wf:bsm1_r1_mIn .
+wf:bsm1_r1_out a wf:OutletPort ; rdfs:label "Outlet of reactor 1"@en ;
+    wf:accepts wf:MixedLiquor ; wf:portModeledBy wf:bsm1_r1_mOut .
+wf:bsm1_r2_in a wf:InletPort ; rdfs:label "Inlet of reactor 2"@en ;
+    wf:accepts wf:MixedLiquor ; wf:portModeledBy wf:bsm1_r2_mIn .
+wf:bsm1_r2_out a wf:OutletPort ; rdfs:label "Outlet of reactor 2"@en ;
+    wf:accepts wf:MixedLiquor ; wf:portModeledBy wf:bsm1_r2_mOut .
+wf:bsm1_r3_in a wf:InletPort ; rdfs:label "Inlet of reactor 3"@en ;
+    wf:accepts wf:MixedLiquor ; wf:portModeledBy wf:bsm1_r3_mIn .
+wf:bsm1_r3_out a wf:OutletPort ; rdfs:label "Outlet of reactor 3"@en ;
+    wf:accepts wf:MixedLiquor ; wf:portModeledBy wf:bsm1_r3_mOut .
+wf:bsm1_r4_in a wf:InletPort ; rdfs:label "Inlet of reactor 4"@en ;
+    wf:accepts wf:MixedLiquor ; wf:portModeledBy wf:bsm1_r4_mIn .
+wf:bsm1_r4_out a wf:OutletPort ; rdfs:label "Outlet of reactor 4"@en ;
+    wf:accepts wf:MixedLiquor ; wf:portModeledBy wf:bsm1_r4_mOut .
+wf:bsm1_r5_in a wf:InletPort ; rdfs:label "Inlet of reactor 5"@en ;
+    wf:accepts wf:MixedLiquor ; wf:portModeledBy wf:bsm1_r5_mIn .
+wf:bsm1_r5_out a wf:OutletPort ; rdfs:label "Outlet of reactor 5"@en ;
+    wf:accepts wf:MixedLiquor ; wf:portModeledBy wf:bsm1_r5_mOut .
+wf:bsm1_settler_in a wf:InletPort ; rdfs:label "Inlet of the secondary settler"@en ;
+    wf:accepts wf:MixedLiquor ; wf:portModeledBy wf:bsm1_settler_mIn .
+wf:bsm1_settler_outOverflow a wf:OutletPort ; rdfs:label "Weir outlet of the secondary settler"@en ;
+    wf:accepts wf:Effluent ; wf:portModeledBy wf:bsm1_settler_mOutOverflow .
+wf:bsm1_settler_outUnderflow a wf:OutletPort ; rdfs:label "Underflow outlet of the secondary settler"@en ;
+    wf:accepts wf:Sludge ; wf:portModeledBy wf:bsm1_settler_mOutUnderflow .
+wf:bsm1_rasMixer_inInfluent a wf:InletPort ; rdfs:label "Influent inlet of the RAS mixer"@en ;
+    wf:accepts wf:Influent ; wf:portModeledBy wf:bsm1_rasMixer_mInA .
+wf:bsm1_rasMixer_inRas a wf:InletPort ; rdfs:label "Return-sludge inlet of the RAS mixer"@en ;
+    wf:accepts wf:Sludge ; wf:portModeledBy wf:bsm1_rasMixer_mInB .
+wf:bsm1_rasMixer_out a wf:OutletPort ; rdfs:label "Outlet of the RAS mixer"@en ;
+    wf:accepts wf:MixedLiquor ; wf:portModeledBy wf:bsm1_rasMixer_mOut .
+wf:bsm1_intMixer_inCombined a wf:InletPort ; rdfs:label "Combined-feed inlet of the recycle mixer"@en ;
+    wf:accepts wf:MixedLiquor ; wf:portModeledBy wf:bsm1_intMixer_mInA .
+wf:bsm1_intMixer_inRecycle a wf:InletPort ; rdfs:label "Internal-recycle inlet of the recycle mixer"@en ;
+    wf:accepts wf:MixedLiquor ; wf:portModeledBy wf:bsm1_intMixer_mInB .
+wf:bsm1_intMixer_out a wf:OutletPort ; rdfs:label "Outlet of the recycle mixer"@en ;
+    wf:accepts wf:MixedLiquor ; wf:portModeledBy wf:bsm1_intMixer_mOut .
+wf:bsm1_r5Splitter_in a wf:InletPort ; rdfs:label "Inlet of the reactor 5 splitter"@en ;
+    wf:accepts wf:MixedLiquor ; wf:portModeledBy wf:bsm1_r5Splitter_mIn .
+wf:bsm1_r5Splitter_outRecycle a wf:OutletPort ; rdfs:label "Internal-recycle outlet of the reactor 5 splitter"@en ;
+    wf:accepts wf:MixedLiquor ; wf:portModeledBy wf:bsm1_r5Splitter_mOutRecycle .
+wf:bsm1_r5Splitter_outSettler a wf:OutletPort ; rdfs:label "Settler-feed outlet of the reactor 5 splitter"@en ;
+    wf:accepts wf:MixedLiquor ; wf:portModeledBy wf:bsm1_r5Splitter_mOutSettler .
+wf:bsm1_underflowSplitter_in a wf:InletPort ; rdfs:label "Inlet of the underflow splitter"@en ;
+    wf:accepts wf:Sludge ; wf:portModeledBy wf:bsm1_underflowSplitter_mIn .
+wf:bsm1_underflowSplitter_outReturn a wf:OutletPort ; rdfs:label "Return outlet of the underflow splitter"@en ;
+    wf:accepts wf:Sludge ; wf:portModeledBy wf:bsm1_underflowSplitter_mOutReturn .
+wf:bsm1_underflowSplitter_outWastage a wf:OutletPort ; rdfs:label "Wastage outlet of the underflow splitter"@en ;
+    wf:accepts wf:Sludge ; wf:portModeledBy wf:bsm1_underflowSplitter_mOutWastage .
+
+## Streams. Two of them close a loop over units: the return activated sludge and
+## the internal recycle.
+wf:bsm1_combinedFeedStream a wf:Stream ;
+    rdfs:label "BSM1 combined influent and return sludge"@en ;
+    wf:hasMedium wf:MixedLiquor ;
+    wf:hasSourcePort wf:bsm1_rasMixer_out ;
+    wf:hasTargetPort wf:bsm1_intMixer_inCombined .
+
+wf:bsm1_reactorFeedStream a wf:Stream ;
+    rdfs:label "BSM1 reactor 1 feed"@en ;
+    wf:hasMedium wf:MixedLiquor ;
+    wf:hasSourcePort wf:bsm1_intMixer_out ;
+    wf:hasTargetPort wf:bsm1_r1_in .
+
+wf:bsm1_r1ToR2Stream a wf:Stream ;
+    rdfs:label "BSM1 reactor 1 outflow"@en ;
+    wf:hasMedium wf:MixedLiquor ;
+    wf:hasSourcePort wf:bsm1_r1_out ;
+    wf:hasTargetPort wf:bsm1_r2_in .
+
+wf:bsm1_r2ToR3Stream a wf:Stream ;
+    rdfs:label "BSM1 reactor 2 outflow"@en ;
+    wf:hasMedium wf:MixedLiquor ;
+    wf:hasSourcePort wf:bsm1_r2_out ;
+    wf:hasTargetPort wf:bsm1_r3_in .
+
+wf:bsm1_r3ToR4Stream a wf:Stream ;
+    rdfs:label "BSM1 reactor 3 outflow"@en ;
+    wf:hasMedium wf:MixedLiquor ;
+    wf:hasSourcePort wf:bsm1_r3_out ;
+    wf:hasTargetPort wf:bsm1_r4_in .
+
+wf:bsm1_r4ToR5Stream a wf:Stream ;
+    rdfs:label "BSM1 reactor 4 outflow"@en ;
+    wf:hasMedium wf:MixedLiquor ;
+    wf:hasSourcePort wf:bsm1_r4_out ;
+    wf:hasTargetPort wf:bsm1_r5_in .
+
+wf:bsm1_r5ToSplitterStream a wf:Stream ;
+    rdfs:label "BSM1 reactor 5 outflow"@en ;
+    wf:hasMedium wf:MixedLiquor ;
+    wf:hasSourcePort wf:bsm1_r5_out ;
+    wf:hasTargetPort wf:bsm1_r5Splitter_in .
+
+wf:bsm1_settlerFeedStream a wf:Stream ;
+    rdfs:label "BSM1 settler feed"@en ;
+    wf:hasMedium wf:MixedLiquor ;
+    wf:hasSourcePort wf:bsm1_r5Splitter_outSettler ;
+    wf:hasTargetPort wf:bsm1_settler_in .
+
+wf:bsm1_underflowStream a wf:Stream ;
+    rdfs:label "BSM1 settler underflow"@en ;
+    wf:hasMedium wf:Sludge ;
+    wf:hasSourcePort wf:bsm1_settler_outUnderflow ;
+    wf:hasTargetPort wf:bsm1_underflowSplitter_in .
+
+wf:bsm1_internalRecycleStream a wf:Stream ;
+    rdfs:label "BSM1 internal nitrate recycle"@en ;
+    wf:hasMedium wf:MixedLiquor ;
+    wf:hasSourcePort wf:bsm1_r5Splitter_outRecycle ;
+    wf:hasTargetPort wf:bsm1_intMixer_inRecycle .
+
+wf:bsm1_returnSludgeStream a wf:Stream ;
+    rdfs:label "BSM1 return activated sludge"@en ;
+    wf:hasMedium wf:Sludge ;
+    wf:hasSourcePort wf:bsm1_underflowSplitter_outReturn ;
+    wf:hasTargetPort wf:bsm1_rasMixer_inRas .
+
+## ---------------------------------------------------------------------------
+## 2. The models
+##
+## One unit model per unit, each carrying the aspect models that say what it
+## does: every reactor behaves hydraulically as a stirred tank and hosts ASM1,
+## and the three aerated ones transfer oxygen across the interface as well.
+##
+## A model variable is minted only where something points at one — a port that
+## exposes it, a controller that reads or writes it, or a performance index
+## bound to it. Everything else a family declares is reached through the family,
+## and a value for it names the symbol rather than a variable.
+##
+## Three flowsheet models over the same units. Closing the loop adds the two
+## controllers; closing it on the instruments puts the probes and the blower
+## between them and the plant, which is two more models rather than a setting
+## on the same one, because a controller model reads one variable.
+## ---------------------------------------------------------------------------
+
+## Every flowsheet model over these units carries the same thirteen components:
+## ASM1 resolves organic COD and total nitrogen more finely than either has a
+## name for, so the finer thing is named by the symbol declaring it and the
+## symbol is the component.
+
+wf:bsm1_openLoop_model a wf:MathematicalModel ;
+    rdfs:label "BSM1 plant under constant handles"@en ;
+    wf:tracksComponent
+        wf:ASM1_S_I, wf:ASM1_S_S, wf:ASM1_X_I, wf:ASM1_X_S, wf:ASM1_X_BH,
+        wf:ASM1_X_BA, wf:ASM1_X_P, wf:ASM1_S_O, wf:ASM1_S_NO, wf:ASM1_S_NH,
+        wf:ASM1_S_ND, wf:ASM1_X_ND, wf:ASM1_S_ALK ;
+    wf:hasSubmodel wf:bsm1_rasMixer_model, wf:bsm1_intMixer_model,
+                   wf:bsm1_r1_model, wf:bsm1_r2_model, wf:bsm1_r3_model,
+                   wf:bsm1_r4_model, wf:bsm1_r5_model,
+                   wf:bsm1_r5Splitter_model, wf:bsm1_settler_model,
+                   wf:bsm1_underflowSplitter_model .
+
+wf:bsm1_closedLoop_model a wf:MathematicalModel ;
+    rdfs:label "BSM1 plant under closed-loop control"@en ;
+    wf:tracksComponent
+        wf:ASM1_S_I, wf:ASM1_S_S, wf:ASM1_X_I, wf:ASM1_X_S, wf:ASM1_X_BH,
+        wf:ASM1_X_BA, wf:ASM1_X_P, wf:ASM1_S_O, wf:ASM1_S_NO, wf:ASM1_S_NH,
+        wf:ASM1_S_ND, wf:ASM1_X_ND, wf:ASM1_S_ALK ;
+    wf:hasSubmodel wf:bsm1_rasMixer_model, wf:bsm1_intMixer_model,
+                   wf:bsm1_r1_model, wf:bsm1_r2_model, wf:bsm1_r3_model,
+                   wf:bsm1_r4_model, wf:bsm1_r5_model,
+                   wf:bsm1_r5Splitter_model, wf:bsm1_settler_model,
+                   wf:bsm1_underflowSplitter_model,
+                   wf:bsm1_oxygenController_model, wf:bsm1_nitrateController_model .
+
+wf:bsm1_closedLoopOnInstruments_model a wf:MathematicalModel ;
+    rdfs:label "BSM1 plant under closed-loop control on its instruments"@en ;
+    wf:tracksComponent
+        wf:ASM1_S_I, wf:ASM1_S_S, wf:ASM1_X_I, wf:ASM1_X_S, wf:ASM1_X_BH,
+        wf:ASM1_X_BA, wf:ASM1_X_P, wf:ASM1_S_O, wf:ASM1_S_NO, wf:ASM1_S_NH,
+        wf:ASM1_S_ND, wf:ASM1_X_ND, wf:ASM1_S_ALK ;
+    wf:hasSubmodel wf:bsm1_rasMixer_model, wf:bsm1_intMixer_model,
+                   wf:bsm1_r1_model, wf:bsm1_r2_model, wf:bsm1_r3_model,
+                   wf:bsm1_r4_model, wf:bsm1_r5_model,
+                   wf:bsm1_r5Splitter_model, wf:bsm1_settler_model,
+                   wf:bsm1_underflowSplitter_model,
+                   wf:bsm1_r5_oxygenProbe_model, wf:bsm1_r2_nitrateProbe_model,
+                   wf:bsm1_r5_blower_model,
+                   wf:bsm1_oxygenControllerNoisy_model, wf:bsm1_nitrateControllerNoisy_model .
+
+wf:bsm1_r1_model a wf:MathematicalModel ;
+    rdfs:label "Reactor 1 unit model"@en ;
+    wf:modelOf wf:bsm1_r1 ;
+    wf:hasAspectModel wf:bsm1_r1_hydraulics, wf:bsm1_r1_biokinetics ;
+    wf:hasModelPort wf:bsm1_r1_mIn, wf:bsm1_r1_mOut .
+
+wf:bsm1_r1_mIn a wf:ModelInletPort ; rdfs:label "Reactor 1 model inlet"@en ;
+    wf:portVariable wf:bsm1_r1_Q, wf:bsm1_r1_C_in .
+wf:bsm1_r1_mOut a wf:ModelOutletPort ; rdfs:label "Reactor 1 model outlet"@en ;
+    wf:portVariable wf:bsm1_r1_Q, wf:bsm1_r1_C .
+
+wf:bsm1_r1_hydraulics a wf:MathematicalModel ;
+    rdfs:label "CSTR hydraulics of reactor 1"@en ;
+    wf:conformsTo wf:CSTR ;
+    wf:modelOfProcess wf:bsm1_r1_mixing ;
+    wf:appliesLawDirectly wf:cstr_massBalance ;
+    wf:hasModelVariable wf:bsm1_r1_Q, wf:bsm1_r1_C, wf:bsm1_r1_C_in, wf:bsm1_r1_V .
+
+wf:bsm1_r1_biokinetics a wf:MathematicalModel ;
+    rdfs:label "ASM1 in reactor 1"@en ;
+    wf:conformsTo wf:ASM1 ;
+    wf:modelOfProcess wf:bsm1_r1_conversion ;
+    wf:appliesLawDirectly wf:monod_heterotrophicGrowth ;
+    wf:hasModelVariable wf:bsm1_r1_X_TSS .
+
+wf:bsm1_r1_X_TSS a wf:ModelVariable ; rdfs:label "X_TSS (reactor 1)"@en ;
+    wf:declaredAs wf:ASM1_X_TSS .
+
+wf:bsm1_r1_Q a wf:ModelVariable ; rdfs:label "Q (reactor 1)"@en ;
+    wf:declaredAs wf:CSTR_Q .
+wf:bsm1_r1_C a wf:ModelVariable ; rdfs:label "C (reactor 1)"@en ;
+    wf:declaredAs wf:CSTR_C .
+wf:bsm1_r1_C_in a wf:ModelVariable ; rdfs:label "C_in (reactor 1)"@en ;
+    wf:declaredAs wf:CSTR_C_in .
+wf:bsm1_r1_V a wf:ModelVariable ; rdfs:label "V (reactor 1)"@en ;
+    wf:declaredAs wf:CSTR_V ;
+    wf:representsQuantity wf:bsm1_r1_volume .
+
+wf:bsm1_r2_model a wf:MathematicalModel ;
+    rdfs:label "Reactor 2 unit model"@en ;
+    wf:modelOf wf:bsm1_r2 ;
+    wf:hasAspectModel wf:bsm1_r2_hydraulics, wf:bsm1_r2_biokinetics ;
+    wf:hasModelPort wf:bsm1_r2_mIn, wf:bsm1_r2_mOut .
+
+wf:bsm1_r2_mIn a wf:ModelInletPort ; rdfs:label "Reactor 2 model inlet"@en ;
+    wf:portVariable wf:bsm1_r2_Q, wf:bsm1_r2_C_in .
+wf:bsm1_r2_mOut a wf:ModelOutletPort ; rdfs:label "Reactor 2 model outlet"@en ;
+    wf:portVariable wf:bsm1_r2_Q, wf:bsm1_r2_C .
+
+wf:bsm1_r2_hydraulics a wf:MathematicalModel ;
+    rdfs:label "CSTR hydraulics of reactor 2"@en ;
+    wf:conformsTo wf:CSTR ;
+    wf:modelOfProcess wf:bsm1_r2_mixing ;
+    wf:appliesLawDirectly wf:cstr_massBalance ;
+    wf:hasModelVariable wf:bsm1_r2_Q, wf:bsm1_r2_C, wf:bsm1_r2_C_in, wf:bsm1_r2_V .
+
+wf:bsm1_r2_biokinetics a wf:MathematicalModel ;
+    rdfs:label "ASM1 in reactor 2"@en ;
+    wf:conformsTo wf:ASM1 ;
+    wf:modelOfProcess wf:bsm1_r2_conversion ;
+    wf:appliesLawDirectly wf:monod_heterotrophicGrowth ;
+    wf:hasModelVariable wf:bsm1_r2_X_TSS, wf:bsm1_r2_S_NO .
+
+wf:bsm1_r2_X_TSS a wf:ModelVariable ; rdfs:label "X_TSS (reactor 2)"@en ;
+    wf:declaredAs wf:ASM1_X_TSS .
+
+wf:bsm1_r2_Q a wf:ModelVariable ; rdfs:label "Q (reactor 2)"@en ;
+    wf:declaredAs wf:CSTR_Q .
+wf:bsm1_r2_C a wf:ModelVariable ; rdfs:label "C (reactor 2)"@en ;
+    wf:declaredAs wf:CSTR_C .
+wf:bsm1_r2_C_in a wf:ModelVariable ; rdfs:label "C_in (reactor 2)"@en ;
+    wf:declaredAs wf:CSTR_C_in .
+wf:bsm1_r2_V a wf:ModelVariable ; rdfs:label "V (reactor 2)"@en ;
+    wf:declaredAs wf:CSTR_V ;
+    wf:representsQuantity wf:bsm1_r2_volume .
+
+wf:bsm1_r3_model a wf:MathematicalModel ;
+    rdfs:label "Reactor 3 unit model"@en ;
+    wf:modelOf wf:bsm1_r3 ;
+    wf:hasAspectModel wf:bsm1_r3_hydraulics, wf:bsm1_r3_biokinetics, wf:bsm1_r3_aeration ;
+    wf:hasModelPort wf:bsm1_r3_mIn, wf:bsm1_r3_mOut .
+
+wf:bsm1_r3_mIn a wf:ModelInletPort ; rdfs:label "Reactor 3 model inlet"@en ;
+    wf:portVariable wf:bsm1_r3_Q, wf:bsm1_r3_C_in .
+wf:bsm1_r3_mOut a wf:ModelOutletPort ; rdfs:label "Reactor 3 model outlet"@en ;
+    wf:portVariable wf:bsm1_r3_Q, wf:bsm1_r3_C .
+
+wf:bsm1_r3_hydraulics a wf:MathematicalModel ;
+    rdfs:label "CSTR hydraulics of reactor 3"@en ;
+    wf:conformsTo wf:CSTR ;
+    wf:modelOfProcess wf:bsm1_r3_mixing ;
+    wf:appliesLawDirectly wf:cstr_massBalance ;
+    wf:hasModelVariable wf:bsm1_r3_Q, wf:bsm1_r3_C, wf:bsm1_r3_C_in, wf:bsm1_r3_V .
+
+wf:bsm1_r3_biokinetics a wf:MathematicalModel ;
+    rdfs:label "ASM1 in reactor 3"@en ;
+    wf:conformsTo wf:ASM1 ;
+    wf:modelOfProcess wf:bsm1_r3_conversion ;
+    wf:appliesLawDirectly wf:monod_heterotrophicGrowth ;
+    wf:hasModelVariable wf:bsm1_r3_X_TSS .
+
+wf:bsm1_r3_X_TSS a wf:ModelVariable ; rdfs:label "X_TSS (reactor 3)"@en ;
+    wf:declaredAs wf:ASM1_X_TSS .
+
+wf:bsm1_r3_Q a wf:ModelVariable ; rdfs:label "Q (reactor 3)"@en ;
+    wf:declaredAs wf:CSTR_Q .
+wf:bsm1_r3_C a wf:ModelVariable ; rdfs:label "C (reactor 3)"@en ;
+    wf:declaredAs wf:CSTR_C .
+wf:bsm1_r3_C_in a wf:ModelVariable ; rdfs:label "C_in (reactor 3)"@en ;
+    wf:declaredAs wf:CSTR_C_in .
+wf:bsm1_r3_V a wf:ModelVariable ; rdfs:label "V (reactor 3)"@en ;
+    wf:declaredAs wf:CSTR_V ;
+    wf:representsQuantity wf:bsm1_r3_volume .
+
+wf:bsm1_r3_aeration a wf:MathematicalModel ;
+    rdfs:label "Two-film oxygen transfer in reactor 3"@en ;
+    wf:conformsTo wf:TwoFilmTransfer ;
+    wf:modelOfProcess wf:bsm1_r3_transfer ;
+    wf:appliesLawDirectly wf:twoFilm_transferRate ;
+    wf:hasModelVariable wf:bsm1_r3_kLa .
+
+wf:bsm1_r3_kLa a wf:ModelVariable ; rdfs:label "kLa (reactor 3)"@en ;
+    wf:declaredAs wf:TFT_kLa .
+
+wf:bsm1_r4_model a wf:MathematicalModel ;
+    rdfs:label "Reactor 4 unit model"@en ;
+    wf:modelOf wf:bsm1_r4 ;
+    wf:hasAspectModel wf:bsm1_r4_hydraulics, wf:bsm1_r4_biokinetics, wf:bsm1_r4_aeration ;
+    wf:hasModelPort wf:bsm1_r4_mIn, wf:bsm1_r4_mOut .
+
+wf:bsm1_r4_mIn a wf:ModelInletPort ; rdfs:label "Reactor 4 model inlet"@en ;
+    wf:portVariable wf:bsm1_r4_Q, wf:bsm1_r4_C_in .
+wf:bsm1_r4_mOut a wf:ModelOutletPort ; rdfs:label "Reactor 4 model outlet"@en ;
+    wf:portVariable wf:bsm1_r4_Q, wf:bsm1_r4_C .
+
+wf:bsm1_r4_hydraulics a wf:MathematicalModel ;
+    rdfs:label "CSTR hydraulics of reactor 4"@en ;
+    wf:conformsTo wf:CSTR ;
+    wf:modelOfProcess wf:bsm1_r4_mixing ;
+    wf:appliesLawDirectly wf:cstr_massBalance ;
+    wf:hasModelVariable wf:bsm1_r4_Q, wf:bsm1_r4_C, wf:bsm1_r4_C_in, wf:bsm1_r4_V .
+
+wf:bsm1_r4_biokinetics a wf:MathematicalModel ;
+    rdfs:label "ASM1 in reactor 4"@en ;
+    wf:conformsTo wf:ASM1 ;
+    wf:modelOfProcess wf:bsm1_r4_conversion ;
+    wf:appliesLawDirectly wf:monod_heterotrophicGrowth ;
+    wf:hasModelVariable wf:bsm1_r4_X_TSS .
+
+wf:bsm1_r4_X_TSS a wf:ModelVariable ; rdfs:label "X_TSS (reactor 4)"@en ;
+    wf:declaredAs wf:ASM1_X_TSS .
+
+wf:bsm1_r4_Q a wf:ModelVariable ; rdfs:label "Q (reactor 4)"@en ;
+    wf:declaredAs wf:CSTR_Q .
+wf:bsm1_r4_C a wf:ModelVariable ; rdfs:label "C (reactor 4)"@en ;
+    wf:declaredAs wf:CSTR_C .
+wf:bsm1_r4_C_in a wf:ModelVariable ; rdfs:label "C_in (reactor 4)"@en ;
+    wf:declaredAs wf:CSTR_C_in .
+wf:bsm1_r4_V a wf:ModelVariable ; rdfs:label "V (reactor 4)"@en ;
+    wf:declaredAs wf:CSTR_V ;
+    wf:representsQuantity wf:bsm1_r4_volume .
+
+wf:bsm1_r4_aeration a wf:MathematicalModel ;
+    rdfs:label "Two-film oxygen transfer in reactor 4"@en ;
+    wf:conformsTo wf:TwoFilmTransfer ;
+    wf:modelOfProcess wf:bsm1_r4_transfer ;
+    wf:appliesLawDirectly wf:twoFilm_transferRate ;
+    wf:hasModelVariable wf:bsm1_r4_kLa .
+
+wf:bsm1_r4_kLa a wf:ModelVariable ; rdfs:label "kLa (reactor 4)"@en ;
+    wf:declaredAs wf:TFT_kLa .
+
+wf:bsm1_r5_model a wf:MathematicalModel ;
+    rdfs:label "Reactor 5 unit model"@en ;
+    wf:modelOf wf:bsm1_r5 ;
+    wf:hasAspectModel wf:bsm1_r5_hydraulics, wf:bsm1_r5_biokinetics, wf:bsm1_r5_aeration ;
+    wf:hasModelPort wf:bsm1_r5_mIn, wf:bsm1_r5_mOut .
+
+wf:bsm1_r5_mIn a wf:ModelInletPort ; rdfs:label "Reactor 5 model inlet"@en ;
+    wf:portVariable wf:bsm1_r5_Q, wf:bsm1_r5_C_in .
+wf:bsm1_r5_mOut a wf:ModelOutletPort ; rdfs:label "Reactor 5 model outlet"@en ;
+    wf:portVariable wf:bsm1_r5_Q, wf:bsm1_r5_C .
+
+wf:bsm1_r5_hydraulics a wf:MathematicalModel ;
+    rdfs:label "CSTR hydraulics of reactor 5"@en ;
+    wf:conformsTo wf:CSTR ;
+    wf:modelOfProcess wf:bsm1_r5_mixing ;
+    wf:appliesLawDirectly wf:cstr_massBalance ;
+    wf:hasModelVariable wf:bsm1_r5_Q, wf:bsm1_r5_C, wf:bsm1_r5_C_in, wf:bsm1_r5_V .
+
+wf:bsm1_r5_biokinetics a wf:MathematicalModel ;
+    rdfs:label "ASM1 in reactor 5"@en ;
+    wf:conformsTo wf:ASM1 ;
+    wf:modelOfProcess wf:bsm1_r5_conversion ;
+    wf:appliesLawDirectly wf:monod_heterotrophicGrowth ;
+    wf:hasModelVariable wf:bsm1_r5_X_TSS, wf:bsm1_r5_S_O .
+
+wf:bsm1_r5_X_TSS a wf:ModelVariable ; rdfs:label "X_TSS (reactor 5)"@en ;
+    wf:declaredAs wf:ASM1_X_TSS .
+
+wf:bsm1_r5_Q a wf:ModelVariable ; rdfs:label "Q (reactor 5)"@en ;
+    wf:declaredAs wf:CSTR_Q .
+wf:bsm1_r5_C a wf:ModelVariable ; rdfs:label "C (reactor 5)"@en ;
+    wf:declaredAs wf:CSTR_C .
+wf:bsm1_r5_C_in a wf:ModelVariable ; rdfs:label "C_in (reactor 5)"@en ;
+    wf:declaredAs wf:CSTR_C_in .
+wf:bsm1_r5_V a wf:ModelVariable ; rdfs:label "V (reactor 5)"@en ;
+    wf:declaredAs wf:CSTR_V ;
+    wf:representsQuantity wf:bsm1_r5_volume .
+
+wf:bsm1_r5_aeration a wf:MathematicalModel ;
+    rdfs:label "Two-film oxygen transfer in reactor 5"@en ;
+    wf:conformsTo wf:TwoFilmTransfer ;
+    wf:modelOfProcess wf:bsm1_r5_transfer ;
+    wf:appliesLawDirectly wf:twoFilm_transferRate ;
+    wf:hasModelVariable wf:bsm1_r5_kLa .
+
+wf:bsm1_r2_S_NO a wf:ModelVariable ; rdfs:label "S_NO (reactor 2)"@en ;
+    wf:declaredAs wf:ASM1_S_NO ;
+    wf:representsQuantity wf:bsm1_r2_nitrateNitrogen .
+wf:bsm1_r5_S_O a wf:ModelVariable ; rdfs:label "S_O (reactor 5)"@en ;
+    wf:declaredAs wf:ASM1_S_O ;
+    wf:representsQuantity wf:bsm1_r5_dissolvedOxygen .
+wf:bsm1_r5_kLa a wf:ModelVariable ; rdfs:label "kLa (reactor 5)"@en ;
+    wf:declaredAs wf:TFT_kLa .
+
+## The settler. Ten layers, numbered from the surface down, with the feed
+## entering the fifth. It carries two states per layer — the suspension in
+## total, and each dissolved component on its own — and its outlets report what
+## a stream drawn from a layer is made of. A settler has an outlet at each end
+## of its axis, so neither can rely on the convention that an outlet exposes the
+## last volume: each names the layer it draws from.
+wf:bsm1_settler_model a wf:MathematicalModel ;
+    rdfs:label "Takács settler model, 10 layers"@en ;
+    wf:conformsTo wf:Takacs1991 ;
+    wf:modelOf wf:bsm1_settler ;
+    wf:modelOfProcess wf:bsm1_settler_settling ;
+    wf:appliesLawDirectly wf:takacs_solidsFlux ;
+    wf:cellCount 10 ;
+    wf:hasCellOrdering wf:DepthDownwardOrdering ;
+    wf:feedCellOrdinal 5 ;
+    wf:hasModelPort wf:bsm1_settler_mIn, wf:bsm1_settler_mOutOverflow,
+                    wf:bsm1_settler_mOutUnderflow ;
+    wf:hasModelVariable wf:bsm1_settler_A, wf:bsm1_settler_Qf, wf:bsm1_settler_Cf, wf:bsm1_settler_C,
+                        wf:bsm1_settler_C_out, wf:bsm1_settler_Qe, wf:bsm1_settler_Qu,
+                        wf:bsm1_settler_V,
+                        wf:bsm1_settler_X_TSS, wf:bsm1_settler_COD,
+                        wf:bsm1_settler_N_Kj, wf:bsm1_settler_N_tot,
+                        wf:bsm1_settler_bCOD .
+
+wf:bsm1_settler_mIn a wf:ModelInletPort ; rdfs:label "Settler model inlet"@en ;
+    wf:portVariable wf:bsm1_settler_Qf, wf:bsm1_settler_Cf .
+wf:bsm1_settler_mOutOverflow a wf:ModelOutletPort ; rdfs:label "Weir model outlet"@en ;
+    wf:drawsFromCellRegion wf:FirstCell ;
+    wf:portVariable wf:bsm1_settler_Qe, wf:bsm1_settler_C_out .
+wf:bsm1_settler_mOutUnderflow a wf:ModelOutletPort ; rdfs:label "Underflow model outlet"@en ;
+    wf:drawsFromCellRegion wf:LastCell ;
+    wf:portVariable wf:bsm1_settler_Qu, wf:bsm1_settler_C_out .
+
+wf:bsm1_settler_Qf a wf:ModelVariable ; rdfs:label "Q_f of the settler"@en ;
+    wf:declaredAs wf:Takacs_Q_f .
+wf:bsm1_settler_Cf a wf:ModelVariable ; rdfs:label "C_f of the settler"@en ;
+    wf:declaredAs wf:Takacs_C_f .
+wf:bsm1_settler_C a wf:ModelVariable ; rdfs:label "C of the settler"@en ;
+    wf:declaredAs wf:Takacs_C .
+wf:bsm1_settler_C_out a wf:ModelVariable ; rdfs:label "C_out of the settler"@en ;
+    wf:declaredAs wf:Takacs_C_out .
+wf:bsm1_settler_Qe a wf:ModelVariable ; rdfs:label "Q_e of the settler"@en ;
+    wf:declaredAs wf:Takacs_Q_e .
+wf:bsm1_settler_Qu a wf:ModelVariable ; rdfs:label "Q_u of the settler"@en ;
+    wf:declaredAs wf:Takacs_Q_u .
+
+## What a laboratory would report on a sample drawn from a layer. Each is a
+## total over what a stream out of that layer carries, so which layer is a
+## coordinate on whatever reads it rather than five more variables.
+wf:bsm1_settler_V a wf:ModelVariable ; rdfs:label "V of one settler layer"@en ;
+    wf:declaredAs wf:Takacs_V .
+
+wf:bsm1_settler_X_TSS a wf:ModelVariable ; rdfs:label "X_TSS of the settler"@en ;
+    wf:declaredAs wf:Takacs_X_TSS .
+wf:bsm1_settler_COD a wf:ModelVariable ; rdfs:label "COD of the settler"@en ;
+    wf:declaredAs wf:Takacs_COD .
+wf:bsm1_settler_N_Kj a wf:ModelVariable ; rdfs:label "N_Kj of the settler"@en ;
+    wf:declaredAs wf:Takacs_N_Kj .
+wf:bsm1_settler_N_tot a wf:ModelVariable ; rdfs:label "N_tot of the settler"@en ;
+    wf:declaredAs wf:Takacs_N_tot .
+wf:bsm1_settler_bCOD a wf:ModelVariable ; rdfs:label "bCOD of the settler"@en ;
+    wf:declaredAs wf:Takacs_bCOD .
+
+## The joins. Each conforms to one of the three join families and exposes its
+## symbols at the ports that carry them. Which branch a flow belongs to is
+## stated by nothing but the port the variable hangs on — there is no slot
+## index anywhere.
+##
+## Reactor 5's split is supply-driven: the total comes from upstream, the
+## pumped internal recycle is set, and the settler feed is the remainder. The
+## underflow split is demand-driven: the return and wastage pumps each set a
+## flow, and what the settler passes down is their sum.
+wf:bsm1_rasMixer_model a wf:MathematicalModel ;
+    rdfs:label "RAS mixer model"@en ;
+    wf:conformsTo wf:FlowMixer ;
+    wf:modelOf wf:bsm1_rasMixer ;
+    wf:modelOfProcess wf:bsm1_rasMixer_mixing ;
+    wf:appliesLawDirectly wf:mix_flowWeightedMean ;
+    wf:hasModelPort wf:bsm1_rasMixer_mInA, wf:bsm1_rasMixer_mInB, wf:bsm1_rasMixer_mOut ;
+    wf:hasModelVariable wf:bsm1_rasMixer_Qa, wf:bsm1_rasMixer_Ca,
+                        wf:bsm1_rasMixer_Qb, wf:bsm1_rasMixer_Cb,
+                        wf:bsm1_rasMixer_Qout, wf:bsm1_rasMixer_Cout,
+                        wf:bsm1_rasMixer_X_TSS_a, wf:bsm1_rasMixer_COD_a,
+                        wf:bsm1_rasMixer_N_Kj_a, wf:bsm1_rasMixer_bCOD_a .
+
+wf:bsm1_rasMixer_mInA a wf:ModelInletPort ; rdfs:label "Influent-side model inlet"@en ;
+    wf:portVariable wf:bsm1_rasMixer_Qa, wf:bsm1_rasMixer_Ca .
+wf:bsm1_rasMixer_mInB a wf:ModelInletPort ; rdfs:label "Return-sludge-side model inlet"@en ;
+    wf:portVariable wf:bsm1_rasMixer_Qb, wf:bsm1_rasMixer_Cb .
+wf:bsm1_rasMixer_mOut a wf:ModelOutletPort ; rdfs:label "Combined model outlet"@en ;
+    wf:portVariable wf:bsm1_rasMixer_Qout, wf:bsm1_rasMixer_Cout .
+
+wf:bsm1_rasMixer_Qa a wf:ModelVariable ; rdfs:label "Q_a of the RAS mixer"@en ;
+    wf:declaredAs wf:MIX_Q_a .
+wf:bsm1_rasMixer_Ca a wf:ModelVariable ; rdfs:label "C_a of the RAS mixer"@en ;
+    wf:declaredAs wf:MIX_C_a .
+wf:bsm1_rasMixer_Qb a wf:ModelVariable ; rdfs:label "Q_b of the RAS mixer"@en ;
+    wf:declaredAs wf:MIX_Q_b .
+wf:bsm1_rasMixer_Cb a wf:ModelVariable ; rdfs:label "C_b of the RAS mixer"@en ;
+    wf:declaredAs wf:MIX_C_b .
+wf:bsm1_rasMixer_Qout a wf:ModelVariable ; rdfs:label "Q_out of the RAS mixer"@en ;
+    wf:declaredAs wf:MIX_Q_out .
+wf:bsm1_rasMixer_Cout a wf:ModelVariable ; rdfs:label "C_out of the RAS mixer"@en ;
+    wf:declaredAs wf:MIX_C_out .
+
+## The influent side of the merge is the plant's raw water, so the totals a
+## quality index reads at the inlet are totals over this mixer's first stream.
+wf:bsm1_rasMixer_X_TSS_a a wf:ModelVariable ; rdfs:label "X_TSS of the influent"@en ;
+    wf:declaredAs wf:MIX_X_TSS_a .
+wf:bsm1_rasMixer_COD_a a wf:ModelVariable ; rdfs:label "COD of the influent"@en ;
+    wf:declaredAs wf:MIX_COD_a .
+wf:bsm1_rasMixer_N_Kj_a a wf:ModelVariable ; rdfs:label "N_Kj of the influent"@en ;
+    wf:declaredAs wf:MIX_N_Kj_a .
+wf:bsm1_rasMixer_bCOD_a a wf:ModelVariable ; rdfs:label "bCOD of the influent"@en ;
+    wf:declaredAs wf:MIX_bCOD_a .
+
+wf:bsm1_intMixer_model a wf:MathematicalModel ;
+    rdfs:label "Internal-recycle mixer model"@en ;
+    wf:conformsTo wf:FlowMixer ;
+    wf:modelOf wf:bsm1_intMixer ;
+    wf:modelOfProcess wf:bsm1_intMixer_mixing ;
+    wf:appliesLawDirectly wf:mix_flowWeightedMean ;
+    wf:hasModelPort wf:bsm1_intMixer_mInA, wf:bsm1_intMixer_mInB, wf:bsm1_intMixer_mOut ;
+    wf:hasModelVariable wf:bsm1_intMixer_Qa, wf:bsm1_intMixer_Ca,
+                        wf:bsm1_intMixer_Qb, wf:bsm1_intMixer_Cb,
+                        wf:bsm1_intMixer_Qout, wf:bsm1_intMixer_Cout .
+
+wf:bsm1_intMixer_mInA a wf:ModelInletPort ; rdfs:label "Combined-feed model inlet"@en ;
+    wf:portVariable wf:bsm1_intMixer_Qa, wf:bsm1_intMixer_Ca .
+wf:bsm1_intMixer_mInB a wf:ModelInletPort ; rdfs:label "Recycle-side model inlet"@en ;
+    wf:portVariable wf:bsm1_intMixer_Qb, wf:bsm1_intMixer_Cb .
+wf:bsm1_intMixer_mOut a wf:ModelOutletPort ; rdfs:label "Reactor 1 feed model outlet"@en ;
+    wf:portVariable wf:bsm1_intMixer_Qout, wf:bsm1_intMixer_Cout .
+
+wf:bsm1_intMixer_Qa a wf:ModelVariable ; wf:declaredAs wf:MIX_Q_a ; rdfs:label "Q_a of the recycle mixer"@en .
+wf:bsm1_intMixer_Ca a wf:ModelVariable ; wf:declaredAs wf:MIX_C_a ; rdfs:label "C_a of the recycle mixer"@en .
+wf:bsm1_intMixer_Qb a wf:ModelVariable ; wf:declaredAs wf:MIX_Q_b ; rdfs:label "Q_b of the recycle mixer"@en .
+wf:bsm1_intMixer_Cb a wf:ModelVariable ; wf:declaredAs wf:MIX_C_b ; rdfs:label "C_b of the recycle mixer"@en .
+wf:bsm1_intMixer_Qout a wf:ModelVariable ; wf:declaredAs wf:MIX_Q_out ; rdfs:label "Q_out of the recycle mixer"@en .
+wf:bsm1_intMixer_Cout a wf:ModelVariable ; wf:declaredAs wf:MIX_C_out ; rdfs:label "C_out of the recycle mixer"@en .
+
+## Reactor 5's split is supply-driven: the total comes from upstream, the pumped
+## internal recycle is set, and the settler feed is the remainder.
+wf:bsm1_r5Splitter_model a wf:MathematicalModel ;
+    rdfs:label "Reactor 5 splitter model"@en ;
+    wf:conformsTo wf:FlowSplitter ;
+    wf:modelOf wf:bsm1_r5Splitter ;
+    wf:modelOfProcess wf:bsm1_r5Splitter_dividing ;
+    wf:appliesLawDirectly wf:spl_remainder ;
+    wf:hasModelPort wf:bsm1_r5Splitter_mIn, wf:bsm1_r5Splitter_mOutRecycle, wf:bsm1_r5Splitter_mOutSettler ;
+    wf:hasModelVariable wf:bsm1_r5Splitter_Qin, wf:bsm1_r5Splitter_C,
+                        wf:bsm1_r5Splitter_Qrecycle, wf:bsm1_r5Splitter_Crecycle,
+                        wf:bsm1_r5Splitter_Qsettler, wf:bsm1_r5Splitter_Csettler .
+
+wf:bsm1_r5Splitter_mIn a wf:ModelInletPort ; rdfs:label "Reactor 5 outflow model inlet"@en ;
+    wf:portVariable wf:bsm1_r5Splitter_Qin, wf:bsm1_r5Splitter_C .
+wf:bsm1_r5Splitter_mOutRecycle a wf:ModelOutletPort ; rdfs:label "Internal-recycle model outlet"@en ;
+    wf:portVariable wf:bsm1_r5Splitter_Qrecycle, wf:bsm1_r5Splitter_Crecycle .
+wf:bsm1_r5Splitter_mOutSettler a wf:ModelOutletPort ; rdfs:label "Settler-feed model outlet"@en ;
+    wf:portVariable wf:bsm1_r5Splitter_Qsettler, wf:bsm1_r5Splitter_Csettler .
+
+wf:bsm1_r5Splitter_Qin a wf:ModelVariable ; wf:declaredAs wf:SPL_Q_in ; rdfs:label "Q_in of the reactor 5 splitter"@en .
+wf:bsm1_r5Splitter_C a wf:ModelVariable ; wf:declaredAs wf:SPL_C ; rdfs:label "C of the reactor 5 splitter"@en .
+wf:bsm1_r5Splitter_Qrecycle a wf:ModelVariable ; wf:declaredAs wf:SPL_Q_branch ; rdfs:label "Q_int"@en .
+wf:bsm1_r5Splitter_Crecycle a wf:ModelVariable ; wf:declaredAs wf:SPL_C_branch ; rdfs:label "C of the internal recycle"@en .
+wf:bsm1_r5Splitter_Qsettler a wf:ModelVariable ; wf:declaredAs wf:SPL_Q_remainder ; rdfs:label "Q to the settler"@en .
+wf:bsm1_r5Splitter_Csettler a wf:ModelVariable ; wf:declaredAs wf:SPL_C_remainder ; rdfs:label "C of the settler feed"@en .
+
+## The underflow split is demand-driven: the return and wastage pumps each set a
+## flow, and what the settler passes down is their sum.
+wf:bsm1_underflowSplitter_model a wf:MathematicalModel ;
+    rdfs:label "Settler underflow splitter model"@en ;
+    wf:conformsTo wf:DrawoffSplitter ;
+    wf:modelOf wf:bsm1_underflowSplitter ;
+    wf:modelOfProcess wf:bsm1_underflowSplitter_dividing ;
+    wf:appliesLawDirectly wf:drw_inletSum ;
+    wf:hasModelPort wf:bsm1_underflowSplitter_mIn, wf:bsm1_underflowSplitter_mOutReturn, wf:bsm1_underflowSplitter_mOutWastage ;
+    wf:hasModelVariable wf:bsm1_underflowSplitter_Qin, wf:bsm1_underflowSplitter_C,
+                        wf:bsm1_underflowSplitter_Qreturn, wf:bsm1_underflowSplitter_Creturn,
+                        wf:bsm1_underflowSplitter_Qwastage, wf:bsm1_underflowSplitter_Cwastage,
+                        wf:bsm1_underflowSplitter_X_TSS_b .
+
+wf:bsm1_underflowSplitter_mIn a wf:ModelInletPort ; rdfs:label "Underflow model inlet"@en ;
+    wf:portVariable wf:bsm1_underflowSplitter_Qin, wf:bsm1_underflowSplitter_C .
+wf:bsm1_underflowSplitter_mOutReturn a wf:ModelOutletPort ; rdfs:label "Return model outlet"@en ;
+    wf:portVariable wf:bsm1_underflowSplitter_Qreturn, wf:bsm1_underflowSplitter_Creturn .
+wf:bsm1_underflowSplitter_mOutWastage a wf:ModelOutletPort ; rdfs:label "Wastage model outlet"@en ;
+    wf:portVariable wf:bsm1_underflowSplitter_Qwastage, wf:bsm1_underflowSplitter_Cwastage .
+
+wf:bsm1_underflowSplitter_Qin a wf:ModelVariable ; wf:declaredAs wf:DRW_Q_in ; rdfs:label "Q_u"@en .
+wf:bsm1_underflowSplitter_C a wf:ModelVariable ; wf:declaredAs wf:DRW_C ; rdfs:label "C of the underflow"@en .
+wf:bsm1_underflowSplitter_Qreturn a wf:ModelVariable ; wf:declaredAs wf:DRW_Q_a ; rdfs:label "Q_r"@en .
+wf:bsm1_underflowSplitter_Creturn a wf:ModelVariable ; wf:declaredAs wf:DRW_C_a ; rdfs:label "C of the return sludge"@en .
+wf:bsm1_underflowSplitter_Qwastage a wf:ModelVariable ; wf:declaredAs wf:DRW_Q_b ; rdfs:label "Q_w"@en .
+wf:bsm1_underflowSplitter_Cwastage a wf:ModelVariable ; wf:declaredAs wf:DRW_C_b ; rdfs:label "C of the wastage"@en .
+wf:bsm1_underflowSplitter_X_TSS_b a wf:ModelVariable ; wf:declaredAs wf:DRW_X_TSS_b ; rdfs:label "X_TSS of the wastage"@en .
+
+## The controllers. The oxygen loop reads a state variable of reactor 5's
+## biokinetic model and writes the transfer coefficient of that reactor's
+## aeration model; the nitrate loop reads a state variable of reactor 2's
+## biokinetic model and writes the branch flow of reactor 5's splitter, three
+## units away. Neither target is exposed at a port, and neither model gained
+## one.
+wf:bsm1_oxygenController_model a wf:MathematicalModel ;
+    rdfs:label "Reactor 5 dissolved-oxygen controller model"@en ;
+    wf:conformsTo wf:DissolvedOxygenPIController ;
+    wf:modelOf wf:bsm1_oxygenController ;
+    wf:appliesLawDirectly wf:dopi_saturated ;
+    wf:hasModelVariable wf:bsm1_o2_y, wf:bsm1_o2_sp, wf:bsm1_o2_e, wf:bsm1_o2_K,
+                        wf:bsm1_o2_eref, wf:bsm1_o2_Ti, wf:bsm1_o2_Tt, wf:bsm1_o2_I,
+                        wf:bsm1_o2_uraw, wf:bsm1_o2_umin, wf:bsm1_o2_umax, wf:bsm1_o2_u .
+
+wf:bsm1_o2_y a wf:ModelVariable ; rdfs:label "y of the oxygen controller"@en ;
+    wf:declaredAs wf:DOPI_y ;
+    wf:readsVariable wf:bsm1_r5_S_O .
+wf:bsm1_o2_sp a wf:ModelVariable ; wf:declaredAs wf:DOPI_sp ; rdfs:label "y_sp of the oxygen controller"@en ;
+    wf:representsQuantity wf:bsm1_o2_target .
+wf:bsm1_o2_e a wf:ModelVariable ; wf:declaredAs wf:DOPI_e ; rdfs:label "e of the oxygen controller"@en .
+wf:bsm1_o2_K a wf:ModelVariable ; wf:declaredAs wf:DOPI_K ; rdfs:label "K of the oxygen controller"@en .
+wf:bsm1_o2_eref a wf:ModelVariable ; wf:declaredAs wf:DOPI_e_ref ; rdfs:label "e_ref of the oxygen controller"@en .
+wf:bsm1_o2_Ti a wf:ModelVariable ; wf:declaredAs wf:DOPI_Ti ; rdfs:label "T_i of the oxygen controller"@en .
+wf:bsm1_o2_Tt a wf:ModelVariable ; wf:declaredAs wf:DOPI_Tt ; rdfs:label "T_t of the oxygen controller"@en .
+wf:bsm1_o2_I a wf:ModelVariable ; wf:declaredAs wf:DOPI_I ; rdfs:label "I of the oxygen controller"@en .
+wf:bsm1_o2_uraw a wf:ModelVariable ; wf:declaredAs wf:DOPI_u_raw ; rdfs:label "u_raw of the oxygen controller"@en .
+wf:bsm1_o2_umin a wf:ModelVariable ; wf:declaredAs wf:DOPI_u_min ;
+    rdfs:label "u_min of the oxygen controller"@en ;
+    wf:representsQuantity wf:bsm1_r5_blower_lowerLimit .
+wf:bsm1_o2_umax a wf:ModelVariable ; wf:declaredAs wf:DOPI_u_max ;
+    rdfs:label "u_max of the oxygen controller"@en ;
+    wf:representsQuantity wf:bsm1_r5_blower_upperLimit .
+wf:bsm1_o2_u a wf:ModelVariable ; rdfs:label "u of the oxygen controller"@en ;
+    wf:declaredAs wf:DOPI_u ;
+    wf:writesVariable wf:bsm1_r5_kLa .
+
+wf:bsm1_nitrateController_model a wf:MathematicalModel ;
+    rdfs:label "Reactor 2 nitrate controller model"@en ;
+    wf:conformsTo wf:NitratePIController ;
+    wf:modelOf wf:bsm1_nitrateController ;
+    wf:appliesLawDirectly wf:nopi_saturated ;
+    wf:hasModelVariable wf:bsm1_no_y, wf:bsm1_no_sp, wf:bsm1_no_e, wf:bsm1_no_K,
+                        wf:bsm1_no_eref, wf:bsm1_no_Ti, wf:bsm1_no_Tt, wf:bsm1_no_I,
+                        wf:bsm1_no_uraw, wf:bsm1_no_umin, wf:bsm1_no_umax, wf:bsm1_no_u .
+
+wf:bsm1_no_y a wf:ModelVariable ; rdfs:label "y of the nitrate controller"@en ;
+    wf:declaredAs wf:NOPI_y ;
+    wf:readsVariable wf:bsm1_r2_S_NO .
+wf:bsm1_no_sp a wf:ModelVariable ; wf:declaredAs wf:NOPI_sp ; rdfs:label "y_sp of the nitrate controller"@en ;
+    wf:representsQuantity wf:bsm1_no_target .
+wf:bsm1_no_e a wf:ModelVariable ; wf:declaredAs wf:NOPI_e ; rdfs:label "e of the nitrate controller"@en .
+wf:bsm1_no_K a wf:ModelVariable ; wf:declaredAs wf:NOPI_K ; rdfs:label "K of the nitrate controller"@en .
+wf:bsm1_no_eref a wf:ModelVariable ; wf:declaredAs wf:NOPI_e_ref ; rdfs:label "e_ref of the nitrate controller"@en .
+wf:bsm1_no_Ti a wf:ModelVariable ; wf:declaredAs wf:NOPI_Ti ; rdfs:label "T_i of the nitrate controller"@en .
+wf:bsm1_no_Tt a wf:ModelVariable ; wf:declaredAs wf:NOPI_Tt ; rdfs:label "T_t of the nitrate controller"@en .
+wf:bsm1_no_I a wf:ModelVariable ; wf:declaredAs wf:NOPI_I ; rdfs:label "I of the nitrate controller"@en .
+wf:bsm1_no_uraw a wf:ModelVariable ; wf:declaredAs wf:NOPI_u_raw ; rdfs:label "u_raw of the nitrate controller"@en .
+wf:bsm1_no_umin a wf:ModelVariable ; wf:declaredAs wf:NOPI_u_min ;
+    rdfs:label "u_min of the nitrate controller"@en ;
+    wf:representsQuantity wf:bsm1_recyclePump_lowerLimit .
+wf:bsm1_no_umax a wf:ModelVariable ; wf:declaredAs wf:NOPI_u_max ;
+    rdfs:label "u_max of the nitrate controller"@en ;
+    wf:representsQuantity wf:bsm1_recyclePump_upperLimit .
+wf:bsm1_no_u a wf:ModelVariable ; rdfs:label "u of the nitrate controller"@en ;
+    wf:declaredAs wf:NOPI_u ;
+    wf:writesVariable wf:bsm1_r5Splitter_Qrecycle .
+
+## ---------------------------------------------------------------------------
+## The instruments, modelled
+##
+## Each conforms to a lag-chain family and reads its own response time, range
+## and scatter off the device it is a model of. Only the stage constant is a
+## number of the model's own, and it follows from the length of the chain.
+##
+## Nothing here is in the ideal closed loop: there, the controller reads the
+## reactor and writes the handle, which is what an ideal instrument comes to.
+## The instruments stay declared either way — a plant does not lose its probes
+## when a run chooses to believe them.
+## ---------------------------------------------------------------------------
+
+wf:bsm1_r5_oxygenProbe_model a wf:MathematicalModel ;
+    rdfs:label "Reactor 5 oxygen probe model"@en ;
+    wf:conformsTo wf:DissolvedOxygenSensorDynamics ;
+    wf:modelOf wf:bsm1_r5_oxygenProbe ;
+    wf:appliesLawDirectly wf:dos_output ;
+    wf:hasModelVariable wf:bsm1_do_u, wf:bsm1_do_T90, wf:bsm1_do_c, wf:bsm1_do_w,
+                        wf:bsm1_do_sigma, wf:bsm1_do_ymin, wf:bsm1_do_ymax, wf:bsm1_do_y .
+
+wf:bsm1_do_u a wf:ModelVariable ; rdfs:label "u of the oxygen probe"@en ;
+    wf:declaredAs wf:DOS_u ;
+    wf:readsVariable wf:bsm1_r5_S_O .
+wf:bsm1_do_T90 a wf:ModelVariable ; rdfs:label "T_90 of the oxygen probe"@en ;
+    wf:declaredAs wf:DOS_T90 ;
+    wf:representsQuantity wf:bsm1_r5_oxygenProbe_responseTime .
+wf:bsm1_do_c a wf:ModelVariable ; wf:declaredAs wf:DOS_c ; rdfs:label "c of the oxygen probe"@en .
+wf:bsm1_do_w a wf:ModelVariable ; wf:declaredAs wf:DOS_w ; rdfs:label "w of the oxygen probe"@en .
+wf:bsm1_do_sigma a wf:ModelVariable ; rdfs:label "sigma of the oxygen probe"@en ;
+    wf:declaredAs wf:DOS_sigma ;
+    wf:representsQuantity wf:bsm1_r5_oxygenProbe_precision .
+wf:bsm1_do_ymin a wf:ModelVariable ; rdfs:label "y_min of the oxygen probe"@en ;
+    wf:declaredAs wf:DOS_y_min ;
+    wf:representsQuantity wf:bsm1_r5_oxygenProbe_lowerLimit .
+wf:bsm1_do_ymax a wf:ModelVariable ; rdfs:label "y_max of the oxygen probe"@en ;
+    wf:declaredAs wf:DOS_y_max ;
+    wf:representsQuantity wf:bsm1_r5_oxygenProbe_upperLimit .
+wf:bsm1_do_y a wf:ModelVariable ; wf:declaredAs wf:DOS_y ; rdfs:label "y of the oxygen probe"@en .
+
+wf:bsm1_r2_nitrateProbe_model a wf:MathematicalModel ;
+    rdfs:label "Reactor 2 nitrate probe model"@en ;
+    wf:conformsTo wf:NitrateSensorDynamics ;
+    wf:modelOf wf:bsm1_r2_nitrateProbe ;
+    wf:appliesLawDirectly wf:nos_output ;
+    wf:hasModelVariable wf:bsm1_nos_u, wf:bsm1_nos_T90, wf:bsm1_nos_c, wf:bsm1_nos_w,
+                        wf:bsm1_nos_sigma, wf:bsm1_nos_ymin, wf:bsm1_nos_ymax, wf:bsm1_nos_y .
+
+wf:bsm1_nos_u a wf:ModelVariable ; rdfs:label "u of the nitrate probe"@en ;
+    wf:declaredAs wf:NOS_u ;
+    wf:readsVariable wf:bsm1_r2_S_NO .
+wf:bsm1_nos_T90 a wf:ModelVariable ; rdfs:label "T_90 of the nitrate probe"@en ;
+    wf:declaredAs wf:NOS_T90 ;
+    wf:representsQuantity wf:bsm1_r2_nitrateProbe_responseTime .
+wf:bsm1_nos_c a wf:ModelVariable ; wf:declaredAs wf:NOS_c ; rdfs:label "c of the nitrate probe"@en .
+wf:bsm1_nos_w a wf:ModelVariable ; wf:declaredAs wf:NOS_w ; rdfs:label "w of the nitrate probe"@en .
+wf:bsm1_nos_sigma a wf:ModelVariable ; rdfs:label "sigma of the nitrate probe"@en ;
+    wf:declaredAs wf:NOS_sigma ;
+    wf:representsQuantity wf:bsm1_r2_nitrateProbe_precision .
+wf:bsm1_nos_ymin a wf:ModelVariable ; rdfs:label "y_min of the nitrate probe"@en ;
+    wf:declaredAs wf:NOS_y_min ;
+    wf:representsQuantity wf:bsm1_r2_nitrateProbe_lowerLimit .
+wf:bsm1_nos_ymax a wf:ModelVariable ; rdfs:label "y_max of the nitrate probe"@en ;
+    wf:declaredAs wf:NOS_y_max ;
+    wf:representsQuantity wf:bsm1_r2_nitrateProbe_upperLimit .
+wf:bsm1_nos_y a wf:ModelVariable ; wf:declaredAs wf:NOS_y ; rdfs:label "y of the nitrate probe"@en .
+
+wf:bsm1_r5_blower_model a wf:MathematicalModel ;
+    rdfs:label "Reactor 5 blower model"@en ;
+    wf:conformsTo wf:TransferCoefficientActuatorDynamics ;
+    wf:modelOf wf:bsm1_r5_blower ;
+    wf:appliesLawDirectly wf:tca_output ;
+    wf:hasModelVariable wf:bsm1_tca_u, wf:bsm1_tca_T90, wf:bsm1_tca_c,
+                        wf:bsm1_tca_ymin, wf:bsm1_tca_ymax, wf:bsm1_tca_y .
+
+wf:bsm1_tca_u a wf:ModelVariable ; wf:declaredAs wf:TCA_u ; rdfs:label "u of the blower"@en .
+wf:bsm1_tca_T90 a wf:ModelVariable ; rdfs:label "T_90 of the blower"@en ;
+    wf:declaredAs wf:TCA_T90 ;
+    wf:representsQuantity wf:bsm1_r5_blower_responseTime .
+wf:bsm1_tca_c a wf:ModelVariable ; wf:declaredAs wf:TCA_c ; rdfs:label "c of the blower"@en .
+wf:bsm1_tca_ymin a wf:ModelVariable ; rdfs:label "y_min of the blower"@en ;
+    wf:declaredAs wf:TCA_y_min ;
+    wf:representsQuantity wf:bsm1_r5_blower_lowerLimit .
+wf:bsm1_tca_ymax a wf:ModelVariable ; rdfs:label "y_max of the blower"@en ;
+    wf:declaredAs wf:TCA_y_max ;
+    wf:representsQuantity wf:bsm1_r5_blower_upperLimit .
+wf:bsm1_tca_y a wf:ModelVariable ; rdfs:label "y of the blower"@en ;
+    wf:declaredAs wf:TCA_y ;
+    wf:writesVariable wf:bsm1_r5_kLa .
+
+## The stage constant. Two lags reach ninety percent of a step in 3.8897 stage
+## time constants, eight in 11.7709: the number follows from the length of the
+## chain and from nothing about the instrument.
+wf:bsm1_oxygenProbe_parameters a wf:InstanceParameterSet ;
+    rdfs:label "Oxygen probe chain constant"@en ;
+    wf:parameterSetFor wf:bsm1_r5_oxygenProbe_model ;
+    wf:hasParameterValue wf:bsm1_do_c_value .
+wf:bsm1_do_c_value a qudt:QuantityValue ; rdfs:label "c = 3.8897"@en ;
+    wf:forSymbol wf:DOS_c ; wf:numericValue 3.8897 ; wf:hasUnit wf:UNITLESS .
+
+wf:bsm1_nitrateProbe_parameters a wf:InstanceParameterSet ;
+    rdfs:label "Nitrate probe chain constant"@en ;
+    wf:parameterSetFor wf:bsm1_r2_nitrateProbe_model ;
+    wf:hasParameterValue wf:bsm1_nos_c_value .
+wf:bsm1_nos_c_value a qudt:QuantityValue ; rdfs:label "c = 11.7709"@en ;
+    wf:forSymbol wf:NOS_c ; wf:numericValue 11.7709 ; wf:hasUnit wf:UNITLESS .
+
+wf:bsm1_blower_parameters a wf:InstanceParameterSet ;
+    rdfs:label "Blower chain constant"@en ;
+    wf:parameterSetFor wf:bsm1_r5_blower_model ;
+    wf:hasParameterValue wf:bsm1_tca_c_value .
+wf:bsm1_tca_c_value a qudt:QuantityValue ; rdfs:label "c = 3.8897"@en ;
+    wf:forSymbol wf:TCA_c ; wf:numericValue 3.8897 ; wf:hasUnit wf:UNITLESS .
+
+## The two controllers again, reading their probes rather than their reactors
+## and, for oxygen, asking the blower rather than setting the handle. A
+## controller model reads one variable, so a loop closed on an instrument and
+## the same loop closed on the truth are two models, not one model twice.
+wf:bsm1_oxygenControllerNoisy_model a wf:MathematicalModel ;
+    rdfs:label "Reactor 5 dissolved-oxygen controller model, on the probe"@en ;
+    wf:conformsTo wf:DissolvedOxygenPIController ;
+    wf:modelOf wf:bsm1_oxygenController ;
+    wf:appliesLawDirectly wf:dopi_saturated ;
+    wf:hasModelVariable wf:bsm1_o2n_y, wf:bsm1_o2n_sp, wf:bsm1_o2n_e, wf:bsm1_o2n_K,
+                        wf:bsm1_o2n_eref, wf:bsm1_o2n_Ti, wf:bsm1_o2n_Tt, wf:bsm1_o2n_I,
+                        wf:bsm1_o2n_uraw, wf:bsm1_o2n_umin, wf:bsm1_o2n_umax, wf:bsm1_o2n_u .
+
+wf:bsm1_o2n_y a wf:ModelVariable ; rdfs:label "y of the oxygen controller on the probe"@en ;
+    wf:declaredAs wf:DOPI_y ;
+    wf:readsVariable wf:bsm1_do_y .
+wf:bsm1_o2n_sp a wf:ModelVariable ; wf:declaredAs wf:DOPI_sp ; rdfs:label "y_sp of the oxygen controller on the probe"@en ;
+    wf:representsQuantity wf:bsm1_o2_target .
+wf:bsm1_o2n_e a wf:ModelVariable ; wf:declaredAs wf:DOPI_e ; rdfs:label "e of the oxygen controller on the probe"@en .
+wf:bsm1_o2n_K a wf:ModelVariable ; wf:declaredAs wf:DOPI_K ; rdfs:label "K of the oxygen controller on the probe"@en .
+wf:bsm1_o2n_eref a wf:ModelVariable ; wf:declaredAs wf:DOPI_e_ref ; rdfs:label "e_ref of the oxygen controller on the probe"@en .
+wf:bsm1_o2n_Ti a wf:ModelVariable ; wf:declaredAs wf:DOPI_Ti ; rdfs:label "T_i of the oxygen controller on the probe"@en .
+wf:bsm1_o2n_Tt a wf:ModelVariable ; wf:declaredAs wf:DOPI_Tt ; rdfs:label "T_t of the oxygen controller on the probe"@en .
+wf:bsm1_o2n_I a wf:ModelVariable ; wf:declaredAs wf:DOPI_I ; rdfs:label "I of the oxygen controller on the probe"@en .
+wf:bsm1_o2n_uraw a wf:ModelVariable ; wf:declaredAs wf:DOPI_u_raw ; rdfs:label "u_raw of the oxygen controller on the probe"@en .
+wf:bsm1_o2n_umin a wf:ModelVariable ; rdfs:label "u_min of the oxygen controller on the probe"@en ;
+    wf:declaredAs wf:DOPI_u_min ;
+    wf:representsQuantity wf:bsm1_r5_blower_lowerLimit .
+wf:bsm1_o2n_umax a wf:ModelVariable ; rdfs:label "u_max of the oxygen controller on the probe"@en ;
+    wf:declaredAs wf:DOPI_u_max ;
+    wf:representsQuantity wf:bsm1_r5_blower_upperLimit .
+wf:bsm1_o2n_u a wf:ModelVariable ; rdfs:label "u of the oxygen controller on the probe"@en ;
+    wf:declaredAs wf:DOPI_u ;
+    wf:writesVariable wf:bsm1_tca_u .
+
+wf:bsm1_nitrateControllerNoisy_model a wf:MathematicalModel ;
+    rdfs:label "Reactor 2 nitrate controller model, on the probe"@en ;
+    wf:conformsTo wf:NitratePIController ;
+    wf:modelOf wf:bsm1_nitrateController ;
+    wf:appliesLawDirectly wf:nopi_saturated ;
+    wf:hasModelVariable wf:bsm1_non_y, wf:bsm1_non_sp, wf:bsm1_non_e, wf:bsm1_non_K,
+                        wf:bsm1_non_eref, wf:bsm1_non_Ti, wf:bsm1_non_Tt, wf:bsm1_non_I,
+                        wf:bsm1_non_uraw, wf:bsm1_non_umin, wf:bsm1_non_umax, wf:bsm1_non_u .
+
+wf:bsm1_non_y a wf:ModelVariable ; rdfs:label "y of the nitrate controller on the probe"@en ;
+    wf:declaredAs wf:NOPI_y ;
+    wf:readsVariable wf:bsm1_nos_y .
+wf:bsm1_non_sp a wf:ModelVariable ; wf:declaredAs wf:NOPI_sp ; rdfs:label "y_sp of the nitrate controller on the probe"@en ;
+    wf:representsQuantity wf:bsm1_no_target .
+wf:bsm1_non_e a wf:ModelVariable ; wf:declaredAs wf:NOPI_e ; rdfs:label "e of the nitrate controller on the probe"@en .
+wf:bsm1_non_K a wf:ModelVariable ; wf:declaredAs wf:NOPI_K ; rdfs:label "K of the nitrate controller on the probe"@en .
+wf:bsm1_non_eref a wf:ModelVariable ; wf:declaredAs wf:NOPI_e_ref ; rdfs:label "e_ref of the nitrate controller on the probe"@en .
+wf:bsm1_non_Ti a wf:ModelVariable ; wf:declaredAs wf:NOPI_Ti ; rdfs:label "T_i of the nitrate controller on the probe"@en .
+wf:bsm1_non_Tt a wf:ModelVariable ; wf:declaredAs wf:NOPI_Tt ; rdfs:label "T_t of the nitrate controller on the probe"@en .
+wf:bsm1_non_I a wf:ModelVariable ; wf:declaredAs wf:NOPI_I ; rdfs:label "I of the nitrate controller on the probe"@en .
+wf:bsm1_non_uraw a wf:ModelVariable ; wf:declaredAs wf:NOPI_u_raw ; rdfs:label "u_raw of the nitrate controller on the probe"@en .
+wf:bsm1_non_umin a wf:ModelVariable ; rdfs:label "u_min of the nitrate controller on the probe"@en ;
+    wf:declaredAs wf:NOPI_u_min ;
+    wf:representsQuantity wf:bsm1_recyclePump_lowerLimit .
+wf:bsm1_non_umax a wf:ModelVariable ; rdfs:label "u_max of the nitrate controller on the probe"@en ;
+    wf:declaredAs wf:NOPI_u_max ;
+    wf:representsQuantity wf:bsm1_recyclePump_upperLimit .
+wf:bsm1_non_u a wf:ModelVariable ; rdfs:label "u of the nitrate controller on the probe"@en ;
+    wf:declaredAs wf:NOPI_u ;
+    wf:writesVariable wf:bsm1_r5Splitter_Qrecycle .
+
+## ---------------------------------------------------------------------------
+## 3. The values
+##
+## Instance tier, because these are properties of this installation and not of
+## the families it reuses. ASM1's own coefficients are the published defaults
+## and sit at the family tier, in ontology/models/asm1.ttl; BSM1
+## changes none of them.
+##
+## Two numbers are missing here on purpose: the transfer coefficient of reactor
+## 5 and the internal recycle flow. Those are the two handles, and what they
+## are worth is a property of the run, not of the plant.
+## ---------------------------------------------------------------------------
+
+wf:bsm1_r3_aeration_parameters a wf:InstanceParameterSet ;
+    rdfs:label "Reactor 3 oxygen transfer parameters"@en ;
+    wf:parameterSetFor wf:bsm1_r3_aeration ;
+    wf:hasParameterValue wf:bsm1_r3_Csat_value, wf:bsm1_r3_kLa_value .
+
+wf:bsm1_r3_Csat_value a qudt:QuantityValue ;
+    rdfs:label "S_O,sat = 8 g/m3"@en ;
+    wf:forSymbol wf:TFT_C_sat ; wf:numericValue 8.0 ; wf:hasUnit unit:GM-PER-M3 .
+
+wf:bsm1_r3_kLa_value a qudt:QuantityValue ;
+    rdfs:label "kLa = 240 /d"@en ;
+    wf:forSymbol wf:TFT_kLa ; wf:numericValue 240.0 ; wf:hasUnit unit:PER-DAY .
+
+wf:bsm1_r4_aeration_parameters a wf:InstanceParameterSet ;
+    rdfs:label "Reactor 4 oxygen transfer parameters"@en ;
+    wf:parameterSetFor wf:bsm1_r4_aeration ;
+    wf:hasParameterValue wf:bsm1_r4_Csat_value, wf:bsm1_r4_kLa_value .
+
+wf:bsm1_r4_Csat_value a qudt:QuantityValue ;
+    rdfs:label "S_O,sat = 8 g/m3"@en ;
+    wf:forSymbol wf:TFT_C_sat ; wf:numericValue 8.0 ; wf:hasUnit unit:GM-PER-M3 .
+
+wf:bsm1_r4_kLa_value a qudt:QuantityValue ;
+    rdfs:label "kLa = 240 /d"@en ;
+    wf:forSymbol wf:TFT_kLa ; wf:numericValue 240.0 ; wf:hasUnit unit:PER-DAY .
+
+wf:bsm1_r5_aeration_parameters a wf:InstanceParameterSet ;
+    rdfs:label "Reactor 5 oxygen transfer parameters"@en ;
+    wf:parameterSetFor wf:bsm1_r5_aeration ;
+    wf:hasParameterValue wf:bsm1_r5_Csat_value .
+
+wf:bsm1_r5_Csat_value a qudt:QuantityValue ;
+    rdfs:label "S_O,sat = 8 g/m3"@en ;
+    wf:forSymbol wf:TFT_C_sat ; wf:numericValue 8.0 ; wf:hasUnit unit:GM-PER-M3 .
+
+## The settler's own geometry and the four coefficients of the double
+## exponential. The layer height is the total depth divided by the ten layers,
+## and the threshold concentration is where the second exponential takes over
+## from the first.
+wf:bsm1_settler_parameters a wf:InstanceParameterSet ;
+    rdfs:label "Secondary settler parameters"@en ;
+    wf:parameterSetFor wf:bsm1_settler_model ;
+    wf:hasParameterValue wf:bsm1_settler_z_value,
+                         wf:bsm1_settler_v0_value, wf:bsm1_settler_v0prime_value,
+                         wf:bsm1_settler_rh_value, wf:bsm1_settler_rp_value,
+                         wf:bsm1_settler_fns_value, wf:bsm1_settler_Xt_value .
+wf:bsm1_settler_z_value a qudt:QuantityValue ;
+    rdfs:label "z = 0.4 m"@en ;
+    wf:forSymbol wf:Takacs_z ; wf:numericValue 0.4 ; wf:hasUnit unit:M .
+wf:bsm1_settler_v0_value a qudt:QuantityValue ;
+    rdfs:label "v0 = 474 m/d"@en ;
+    wf:forSymbol wf:Takacs_v0 ; wf:numericValue 474.0 ; wf:hasUnit wf:M-PER-DAY .
+wf:bsm1_settler_v0prime_value a qudt:QuantityValue ;
+    rdfs:label "v0' = 250 m/d"@en ;
+    wf:forSymbol wf:Takacs_v0_prime ; wf:numericValue 250.0 ; wf:hasUnit wf:M-PER-DAY .
+wf:bsm1_settler_rh_value a qudt:QuantityValue ;
+    rdfs:label "r_h = 0.000576 m3/g"@en ;
+    wf:forSymbol wf:Takacs_r_h ; wf:numericValue 0.000576 ; wf:hasUnit wf:M3-PER-GM-TSS .
+wf:bsm1_settler_rp_value a qudt:QuantityValue ;
+    rdfs:label "r_p = 0.00286 m3/g"@en ;
+    wf:forSymbol wf:Takacs_r_p ; wf:numericValue 0.00286 ; wf:hasUnit wf:M3-PER-GM-TSS .
+wf:bsm1_settler_fns_value a qudt:QuantityValue ;
+    rdfs:label "f_ns = 0.00228"@en ;
+    wf:forSymbol wf:Takacs_f_ns ; wf:numericValue 0.00228 ; wf:hasUnit wf:UNITLESS .
+wf:bsm1_settler_Xt_value a qudt:QuantityValue ;
+    rdfs:label "X_t = 3000 g/m3"@en ;
+    wf:forSymbol wf:Takacs_X_t ; wf:numericValue 3000.0 ; wf:hasUnit wf:GM-TSS-PER-M3 .
+
+## The two pumped draw-offs of the underflow. Both hold in either mode: the
+## benchmark leaves the return sludge flow and the wastage flow constant.
+wf:bsm1_underflowSplitter_parameters a wf:InstanceParameterSet ;
+    rdfs:label "Settler underflow splitter parameters"@en ;
+    wf:parameterSetFor wf:bsm1_underflowSplitter_model ;
+    wf:hasParameterValue wf:bsm1_Q_r_value, wf:bsm1_Q_w_value .
+
+wf:bsm1_Q_r_value a qudt:QuantityValue ;
+    rdfs:label "Q_r = 18446 m3/d"@en ;
+    wf:forSymbol wf:DRW_Q_a ;
+    wf:numericValue 18446.0 ;
+    wf:hasUnit unit:M3-PER-DAY .
+
+wf:bsm1_Q_w_value a qudt:QuantityValue ;
+    rdfs:label "Q_w = 385 m3/d"@en ;
+    wf:forSymbol wf:DRW_Q_b ;
+    wf:numericValue 385.0 ;
+    wf:hasUnit unit:M3-PER-DAY .
+
+## The controllers' tuning. The oxygen loop's upper bound is 360 /d, which is
+## what the reference implementation used and what the published results were
+## produced with; the specification text gives 240.
+wf:bsm1_oxygenController_parameters a wf:InstanceParameterSet ;
+    rdfs:label "Reactor 5 oxygen controller tuning"@en ;
+    wf:parameterSetFor wf:bsm1_oxygenController_model, wf:bsm1_oxygenControllerNoisy_model ;
+    wf:hasParameterValue wf:bsm1_o2_K_value, wf:bsm1_o2_eref_value,
+                         wf:bsm1_o2_Ti_value, wf:bsm1_o2_Tt_value .
+
+wf:bsm1_o2_K_value a qudt:QuantityValue ; rdfs:label "K = 25 /d"@en ;
+    wf:forSymbol wf:DOPI_K ; wf:numericValue 25.0 ; wf:hasUnit unit:PER-DAY .
+wf:bsm1_o2_eref_value a qudt:QuantityValue ; rdfs:label "e_ref = 1 g/m3"@en ;
+    wf:forSymbol wf:DOPI_e_ref ; wf:numericValue 1.0 ; wf:hasUnit wf:GM-COD-PER-M3 .
+wf:bsm1_o2_Ti_value a qudt:QuantityValue ; rdfs:label "T_i = 0.002 d"@en ;
+    wf:forSymbol wf:DOPI_Ti ; wf:numericValue 0.002 ; wf:hasUnit unit:DAY .
+wf:bsm1_o2_Tt_value a qudt:QuantityValue ; rdfs:label "T_t = 0.001 d"@en ;
+    wf:forSymbol wf:DOPI_Tt ; wf:numericValue 0.001 ; wf:hasUnit unit:DAY .
+
+wf:bsm1_nitrateController_parameters a wf:InstanceParameterSet ;
+    rdfs:label "Reactor 2 nitrate controller tuning"@en ;
+    wf:parameterSetFor wf:bsm1_nitrateController_model, wf:bsm1_nitrateControllerNoisy_model ;
+    wf:hasParameterValue wf:bsm1_no_K_value, wf:bsm1_no_eref_value,
+                         wf:bsm1_no_Ti_value, wf:bsm1_no_Tt_value .
+
+wf:bsm1_no_K_value a qudt:QuantityValue ; rdfs:label "K = 10000 m3/d"@en ;
+    wf:forSymbol wf:NOPI_K ; wf:numericValue 10000.0 ; wf:hasUnit unit:M3-PER-DAY .
+wf:bsm1_no_eref_value a qudt:QuantityValue ; rdfs:label "e_ref = 1 g N/m3"@en ;
+    wf:forSymbol wf:NOPI_e_ref ; wf:numericValue 1.0 ; wf:hasUnit wf:GM-N-PER-M3 .
+wf:bsm1_no_Ti_value a qudt:QuantityValue ; rdfs:label "T_i = 0.025 d"@en ;
+    wf:forSymbol wf:NOPI_Ti ; wf:numericValue 0.025 ; wf:hasUnit unit:DAY .
+wf:bsm1_no_Tt_value a qudt:QuantityValue ; rdfs:label "T_t = 0.015 d"@en ;
+    wf:forSymbol wf:NOPI_Tt ; wf:numericValue 0.015 ; wf:hasUnit unit:DAY .

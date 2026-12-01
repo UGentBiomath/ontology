@@ -1,0 +1,13 @@
+# cq: "Which elements does each sharing layout the urban demo offers switch on?"
+# expect: rows == 2
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# A choice among bundles names no element itself: the option picked is the
+# layout built, and the elements of the others stay off.
+SELECT ?layout ?element WHERE {
+  wf:urbanDemo_design wf:hasDesignVariable ?variable .
+  ?variable wf:hasTarget ?target ;
+            wf:hasOption ?layout .
+  ?target a wf:SwitchTarget .
+  FILTER NOT EXISTS { ?target wf:targetSubsystem ?any }
+  ?layout wf:bundlesElement ?element .
+}

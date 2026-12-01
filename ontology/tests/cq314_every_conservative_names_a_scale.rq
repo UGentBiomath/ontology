@@ -1,0 +1,10 @@
+# cq: "Is there a substance quantity that names no scale its amounts are stated on?"
+# expect: ask false
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# The relation is total, so a substance quantity naming no scale is unfinished
+# rather than one that measures itself. The walk runs over wf:SubstanceQuantity,
+# so conservatives and fractions both reach it.
+ASK {
+  ?sq a wf:SubstanceQuantity .
+  FILTER NOT EXISTS { ?sq wf:statedOnScaleOf ?scale }
+}

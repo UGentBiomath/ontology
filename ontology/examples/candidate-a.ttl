@@ -1,0 +1,144 @@
+@prefix obo:  <http://purl.obolibrary.org/obo/> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology/examples/candidate-a.ttl>
+    a owl:Ontology ;
+    owl:imports <https://ugentbiomath.github.io/WaterFRAME/ontology/core/study.ttl> ;
+    owl:imports <https://ugentbiomath.github.io/WaterFRAME/ontology/domain/treatment.ttl> ;
+    owl:imports <https://ugentbiomath.github.io/WaterFRAME/ontology/models/cstr.ttl> ;
+    rdfs:comment "A two-stage aerated train, one arm of a stage-count design study."@en .
+
+## Candidate A: two aerated stages in series
+##
+## The two-stage arm of a design study on how many aerated stages an
+## activated-sludge train should have. Its sibling is examples/candidate-b.ttl,
+## which adds a third; the two are never loaded together.
+##
+## A candidate world. Every individual carries the wf:cand_a_ prefix, and nothing
+## here is marked hypothetical: the train below is asserted as flatly as any built
+## plant. What makes it a candidate is that its document is loaded only when it
+## is the one under consideration, and never alongside a sibling.
+
+wf:cand_a a wf:System ;
+    rdfs:label "Two-stage candidate train"@en ;
+    wf:hasFunction wf:cand_a_organicsRemoval ;
+    wf:hasPart wf:cand_a_r1, wf:cand_a_r2 ;
+    wf:isModeledBy wf:cand_a_model .
+
+wf:cand_a_organicsRemoval a wf:OrganicsRemovalFunction ;
+    rdfs:label "Organics removal of two-stage candidate train"@en .
+
+wf:cand_a_r1 a wf:AerationBasin ;
+    rdfs:label "First aerated stage"@en ;
+    wf:hasFunction wf:cand_a_r1_organicsRemoval ;
+    wf:hasInletPort wf:cand_a_r1_in ;
+    wf:hasOutletPort wf:cand_a_r1_out .
+
+wf:cand_a_r1_organicsRemoval a wf:OrganicsRemovalFunction ;
+    rdfs:label "Organics removal of first aerated stage"@en ;
+    obo:BFO_0000054 wf:cand_a_r1_conversion .
+
+wf:cand_a_r1_conversion a wf:BiologicalConversionProcess ;
+    rdfs:label "Biological conversion in first aerated stage"@en ;
+    obo:BFO_0000057 wf:cand_a_r1_contents .
+
+wf:cand_a_r1_contents a obo:BFO_0000040 ; rdfs:label "Contents of first aerated stage"@en .
+
+wf:cand_a_r1_in a wf:InletPort ; rdfs:label "Inlet of first aerated stage"@en ;
+    wf:accepts wf:MixedLiquor ;
+    wf:portModeledBy wf:cand_a_r1_mIn .
+wf:cand_a_r1_out a wf:OutletPort ; rdfs:label "Outlet of first aerated stage"@en ;
+    wf:accepts wf:MixedLiquor ;
+    wf:portModeledBy wf:cand_a_r1_mOut .
+
+wf:cand_a_r1_model a wf:MathematicalModel ;
+    rdfs:label "First aerated stage model"@en ;
+    wf:conformsTo wf:CSTR ;
+    wf:modelOf wf:cand_a_r1 ;
+    wf:modelOfProcess wf:cand_a_r1_conversion ;
+    wf:appliesLawDirectly wf:cstr_massBalance ;
+    wf:hasModelPort wf:cand_a_r1_mIn, wf:cand_a_r1_mOut ;
+    wf:hasModelVariable wf:cand_a_r1_Q, wf:cand_a_r1_C, wf:cand_a_r1_C_in, wf:cand_a_r1_V, wf:cand_a_r1_r .
+
+wf:cand_a_r1_mIn a wf:ModelInletPort ; rdfs:label "First aerated stage model inlet"@en ;
+    wf:portVariable wf:cand_a_r1_Q, wf:cand_a_r1_C_in .
+wf:cand_a_r1_mOut a wf:ModelOutletPort ; rdfs:label "First aerated stage model outlet"@en ;
+    wf:portVariable wf:cand_a_r1_Q, wf:cand_a_r1_C .
+
+wf:cand_a_r1_Q a wf:ModelVariable ; rdfs:label "Q of first aerated stage"@en ;
+    wf:declaredAs wf:CSTR_Q .
+wf:cand_a_r1_C a wf:ModelVariable ; rdfs:label "C of first aerated stage"@en ;
+    wf:declaredAs wf:CSTR_C .
+wf:cand_a_r1_C_in a wf:ModelVariable ; rdfs:label "C_in of first aerated stage"@en ;
+    wf:declaredAs wf:CSTR_C_in .
+wf:cand_a_r1_V a wf:ModelVariable ; rdfs:label "V of first aerated stage"@en ;
+    wf:declaredAs wf:CSTR_V .
+wf:cand_a_r1_r a wf:ModelVariable ; rdfs:label "r of first aerated stage"@en ;
+    wf:declaredAs wf:CSTR_r .
+
+wf:cand_a_r2 a wf:AerationBasin ;
+    rdfs:label "Second aerated stage"@en ;
+    wf:hasFunction wf:cand_a_r2_organicsRemoval ;
+    wf:hasInletPort wf:cand_a_r2_in ;
+    wf:hasOutletPort wf:cand_a_r2_out .
+
+wf:cand_a_r2_organicsRemoval a wf:OrganicsRemovalFunction ;
+    rdfs:label "Organics removal of second aerated stage"@en ;
+    obo:BFO_0000054 wf:cand_a_r2_conversion .
+
+wf:cand_a_r2_conversion a wf:BiologicalConversionProcess ;
+    rdfs:label "Biological conversion in second aerated stage"@en ;
+    obo:BFO_0000057 wf:cand_a_r2_contents .
+
+wf:cand_a_r2_contents a obo:BFO_0000040 ; rdfs:label "Contents of second aerated stage"@en .
+
+wf:cand_a_r2_in a wf:InletPort ; rdfs:label "Inlet of second aerated stage"@en ;
+    wf:accepts wf:MixedLiquor ;
+    wf:portModeledBy wf:cand_a_r2_mIn .
+wf:cand_a_r2_out a wf:OutletPort ; rdfs:label "Outlet of second aerated stage"@en ;
+    wf:accepts wf:MixedLiquor ;
+    wf:portModeledBy wf:cand_a_r2_mOut .
+
+wf:cand_a_r2_model a wf:MathematicalModel ;
+    rdfs:label "Second aerated stage model"@en ;
+    wf:conformsTo wf:CSTR ;
+    wf:modelOf wf:cand_a_r2 ;
+    wf:modelOfProcess wf:cand_a_r2_conversion ;
+    wf:appliesLawDirectly wf:cstr_massBalance ;
+    wf:hasModelPort wf:cand_a_r2_mIn, wf:cand_a_r2_mOut ;
+    wf:hasModelVariable wf:cand_a_r2_Q, wf:cand_a_r2_C, wf:cand_a_r2_C_in, wf:cand_a_r2_V, wf:cand_a_r2_r .
+
+wf:cand_a_r2_mIn a wf:ModelInletPort ; rdfs:label "Second aerated stage model inlet"@en ;
+    wf:portVariable wf:cand_a_r2_Q, wf:cand_a_r2_C_in .
+wf:cand_a_r2_mOut a wf:ModelOutletPort ; rdfs:label "Second aerated stage model outlet"@en ;
+    wf:portVariable wf:cand_a_r2_Q, wf:cand_a_r2_C .
+
+wf:cand_a_r2_Q a wf:ModelVariable ; rdfs:label "Q of second aerated stage"@en ;
+    wf:declaredAs wf:CSTR_Q .
+wf:cand_a_r2_C a wf:ModelVariable ; rdfs:label "C of second aerated stage"@en ;
+    wf:declaredAs wf:CSTR_C .
+wf:cand_a_r2_C_in a wf:ModelVariable ; rdfs:label "C_in of second aerated stage"@en ;
+    wf:declaredAs wf:CSTR_C_in .
+wf:cand_a_r2_V a wf:ModelVariable ; rdfs:label "V of second aerated stage"@en ;
+    wf:declaredAs wf:CSTR_V .
+wf:cand_a_r2_r a wf:ModelVariable ; rdfs:label "r of second aerated stage"@en ;
+    wf:declaredAs wf:CSTR_r .
+
+## The train.
+wf:cand_a_r1Tor2 a wf:Stream ;
+    rdfs:label "Flow from stage 1 to stage 2"@en ;
+    wf:hasMedium wf:MixedLiquor ;
+    wf:hasSourcePort wf:cand_a_r1_out ;
+    wf:hasTargetPort wf:cand_a_r2_in .
+
+## The flowsheet model, and where it came from.
+wf:cand_a_model a wf:MathematicalModel ;
+    rdfs:label "Two-stage candidate flowsheet model"@en ;
+    wf:hasSubmodel wf:cand_a_r1_model, wf:cand_a_r2_model ;
+    wf:derivedFromCandidate wf:mini_model ;
+    wf:changeSummary "The minimal plant's settler, recycle and controller are dropped and its two reactors are made one aerated train, leaving the stage count as the only thing to vary." ;
+    prov:wasAttributedTo wf:waterframe_runner .

@@ -1,0 +1,10 @@
+# cq: "Which model parameters take their bound from what the equipment can do?"
+# expect: rows == 10
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# A blower delivers no more than it can, and a pump no more than it can. The
+# controller's anti-windup and the blower model's own clamp both read that
+# bound rather than each owning a constant that happens to equal it.
+SELECT ?variable ?limit WHERE {
+  { ?actuator wf:hasUpperSettingLimit ?limit } UNION { ?actuator wf:hasLowerSettingLimit ?limit }
+  ?variable wf:representsQuantity ?limit .
+}

@@ -1,0 +1,16 @@
+# cq: "Which balances read a control volume the region they hold in does not have?"
+# expect: rows == 0
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# The first control volume has nothing at a lower ordinal and the last has
+# nothing at a higher, so a balance holding there and reaching for one is
+# authored against a volume that does not exist. This is the whole reason a
+# balance is declared per region rather than once for every volume.
+SELECT DISTINCT ?balance ?region WHERE {
+  VALUES ( ?region ?operator ) {
+    ( wf:FirstCell wf:PreviousCell )
+    ( wf:LastCell  wf:NextCell )
+  }
+  ?balance wf:appliesToCellRegion ?region .
+  ?balance wf:definedBy/wf:operand* ?node .
+  ?node wf:hasOperator ?operator .
+}

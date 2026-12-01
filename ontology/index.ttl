@@ -1,0 +1,143 @@
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix dc: <http://purl.org/dc/terms/> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#> .
+
+# The metadata vocabularies every module annotates with. Declared once here, at
+# the root of the closure, because OWL 2 DL requires an annotation property to
+# be typed before it is used — without these `robot validate-profile --profile
+# DL` reports the whole closure out of profile on nothing but dc:title triples.
+dc:title a owl:AnnotationProperty .
+dc:creator a owl:AnnotationProperty .
+dc:version a owl:AnnotationProperty .
+dc:source a owl:AnnotationProperty .
+skos:closeMatch a owl:AnnotationProperty .
+skos:definition a owl:AnnotationProperty .
+
+# Root ontology. Clean IRI is the citeable identifier; the document is served
+# at .../ontology/index.ttl (GitHub Pages has no content negotiation, so the
+# clean IRI needs a redirect to resolve — tracked in Phase 0).
+<https://ugentbiomath.github.io/WaterFRAME/ontology>
+    a owl:Ontology ;
+    dc:title "waterFRAME: a Modular Water Reuse Ontology"@en ;
+    dc:creator "Therrien, J.D."@en ;
+    dc:creator "Daneshgar, S."@en ;
+    dc:creator "Latinis, A."@en ;
+    dc:creator "Torfs, E."@en ;
+    dc:version "3b"@en ;
+    rdfs:label "waterFRAME"@en ;
+    rdfs:comment "A modular ontology for water reuse systems."@en ;
+    rdfs:seeAlso <https://github.com/UGentBiomath/WaterFRAME> ;
+
+    # Import core modules (currently available). Import targets are the
+    # resolvable .ttl document URLs; all terms share the flat wf: namespace.
+    # observation.ttl transitively imports process.ttl + SOSA-core.
+    # domain/sewer.ttl transitively imports core/system.ttl. The SewerNet
+    # crosswalk (bridges/sewernet.ttl) is intentionally NOT imported here — it is
+    # a standalone, optional data-exchange bridge (no DOLCE on the core path).
+    # core/model.ttl transitively imports system.ttl + process.ttl.
+    # core/time.ttl transitively imports core/model.ttl (hence system.ttl,
+    # process.ttl, units.ttl) plus bridges/provenance.ttl (hence observation.ttl
+    # and SOSA), for the sensor-seam chain a sensor series' derivation walks.
+    # domain/treatment.ttl transitively imports system.ttl + process.ttl.
+    # core/units.ttl is standalone: WaterFRAME's own QUDT-compatible units, for
+    # the gaps QUDT leaves. It imports nothing — QUDT's schema is not OWL 2 DL.
+    # bridges/provenance.ttl transitively imports observation.ttl (hence SOSA)
+    # plus the two vendored MIREOT extracts imports/prov-core.ttl and
+    # imports/foaf-core.ttl — extracts rather than the published PROV-O and FOAF,
+    # both of which are out of the OWL 2 DL profile. See LICENSES.md.
+    # domain/compliance.ttl transitively imports domain/qualities.ttl (hence the
+    # treatment and sensing modules) plus core/units.ttl: the limits are written
+    # against the quantity kinds of the first and the value nodes of the second.
+    # bridges/sensing.ttl transitively imports observation.ttl: the parameter
+    # list, instrument capability and tag data, kept out of observation.ttl so
+    # that module stays a SOSA↔BFO alignment and nothing else.
+    # core/expression.ttl transitively imports core/model.ttl plus BFO directly,
+    # since it hangs an expression off BFO's information content entity and rides
+    # BFO parthood for the operand closure.
+    # core/reaction.ttl transitively imports core/expression.ttl (hence model.ttl)
+    # plus BFO directly, since a process declaration and a stoichiometric cell
+    # are both information content entities in its own axioms.
+    # domain/flowsheet.ttl transitively imports domain/treatment.ttl (hence
+    # system.ttl and process.ttl) plus core/time.ttl (hence model.ttl): the join
+    # devices are written against the first and the supply edge against both.
+    # core/simulation.ttl transitively imports core/time.ttl (hence model.ttl and
+    # the provenance chain) plus BFO directly, since it types a run as a process
+    # in its own axioms.
+    # core/study.ttl transitively imports core/simulation.ttl and
+    # core/evaluation.ttl plus BFO directly, since it types a study as a process
+    # in its own axioms. The candidate flowsheets it exists for are deliberately
+    # NOT imported here: they share the flat wf: namespace and are loaded one
+    # world per invocation by the gates.
+    # core/evaluation.ttl transitively imports core/expression.ttl (hence model.ttl)
+    # plus BFO directly, since a performance index and its bindings are information
+    # content entities in its own axioms.
+    # domain/performance.ttl transitively imports core/evaluation.ttl: the published
+    # indices are written in that module's vocabulary and in core/units.ttl's units.
+    # domain/control.ttl transitively imports domain/flowsheet.ttl (hence
+    # treatment.ttl and time.ttl), core/expression.ttl for the conditional its
+    # switching properties hang on, bridges/sensing.ttl for the instrument half
+    # actuation mirrors, and BFO directly, since it aligns sosa:Actuator to a
+    # material entity in its own axioms.
+    # domain/place.ttl transitively imports domain/treatment.ttl and
+    # core/time.ttl: a surface drains through a port, and a weather forcing is a
+    # forcing. models/surface-runoff.ttl imports it for the surface kinds its
+    # default sets hang on. The places crosswalk (bridges/places.ttl) is, like
+    # SewerNet's, NOT imported: annotation only, to experimental vocabularies.
+    # domain/stock.ttl transitively imports domain/place.ttl and
+    # core/simulation.ttl: a make-up is a place's, and a stock is a run
+    # configuration's. domain/premise.ttl imports it for its template parameters.
+    # domain/premise.ttl transitively imports domain/treatment.ttl (hence
+    # system.ttl and process.ttl) plus core/units.ttl: the fixtures are written
+    # against the port machinery of the first and their family's symbols carry
+    # units from the second.
+    # domain/cost.ttl transitively imports core/evaluation.ttl, core/model.ttl,
+    # domain/treatment.ttl and domain/place.ttl: a cost set is a family default
+    # set, its driver a design index, and a region a place. models/cost-forms.ttl
+    # imports it for the families that give a cost its form; the numbers arrive
+    # in models/cost-<source>.ttl, one per source.
+    owl:imports <https://ugentbiomath.github.io/WaterFRAME/ontology/core/system.ttl> ,
+                <https://ugentbiomath.github.io/WaterFRAME/ontology/core/units.ttl> ,
+                <https://ugentbiomath.github.io/WaterFRAME/ontology/core/process.ttl> ,
+                <https://ugentbiomath.github.io/WaterFRAME/ontology/core/model.ttl> ,
+                <https://ugentbiomath.github.io/WaterFRAME/ontology/core/expression.ttl> ,
+                <https://ugentbiomath.github.io/WaterFRAME/ontology/core/reaction.ttl> ,
+                <https://ugentbiomath.github.io/WaterFRAME/ontology/core/time.ttl> ,
+                <https://ugentbiomath.github.io/WaterFRAME/ontology/core/evaluation.ttl> ,
+                <https://ugentbiomath.github.io/WaterFRAME/ontology/core/simulation.ttl> ,
+                <https://ugentbiomath.github.io/WaterFRAME/ontology/core/study.ttl> ,
+                <https://ugentbiomath.github.io/WaterFRAME/ontology/bridges/observation.ttl> ,
+                <https://ugentbiomath.github.io/WaterFRAME/ontology/bridges/provenance.ttl> ,
+                <https://ugentbiomath.github.io/WaterFRAME/ontology/bridges/sensing.ttl> ,
+                <https://ugentbiomath.github.io/WaterFRAME/ontology/domain/sewer.ttl> ,
+                <https://ugentbiomath.github.io/WaterFRAME/ontology/domain/treatment.ttl> ,
+                <https://ugentbiomath.github.io/WaterFRAME/ontology/domain/qualities.ttl> ,
+                <https://ugentbiomath.github.io/WaterFRAME/ontology/domain/compliance.ttl> ,
+                <https://ugentbiomath.github.io/WaterFRAME/ontology/domain/flowsheet.ttl> ,
+                <https://ugentbiomath.github.io/WaterFRAME/ontology/domain/control.ttl> ,
+                <https://ugentbiomath.github.io/WaterFRAME/ontology/domain/performance.ttl> ,
+                <https://ugentbiomath.github.io/WaterFRAME/ontology/domain/premise.ttl> ,
+                <https://ugentbiomath.github.io/WaterFRAME/ontology/domain/cost.ttl> ,
+                <https://ugentbiomath.github.io/WaterFRAME/ontology/domain/place.ttl> ,
+                <https://ugentbiomath.github.io/WaterFRAME/ontology/domain/stock.ttl> ,
+                <https://ugentbiomath.github.io/WaterFRAME/ontology/models/surface-runoff.ttl> ,
+                <https://ugentbiomath.github.io/WaterFRAME/ontology/models/asm1.ttl> ,
+                <https://ugentbiomath.github.io/WaterFRAME/ontology/models/cstr.ttl> ,
+                <https://ugentbiomath.github.io/WaterFRAME/ontology/models/instrument-dynamics.ttl> ,
+                <https://ugentbiomath.github.io/WaterFRAME/ontology/models/level-switch.ttl> ,
+                <https://ugentbiomath.github.io/WaterFRAME/ontology/models/pi-controller.ttl> ,
+                <https://ugentbiomath.github.io/WaterFRAME/ontology/models/power-draw.ttl> ,
+                <https://ugentbiomath.github.io/WaterFRAME/ontology/models/point-settler.ttl> ,
+                <https://ugentbiomath.github.io/WaterFRAME/ontology/models/fixture-defaults.ttl> ,
+                <https://ugentbiomath.github.io/WaterFRAME/ontology/models/household-to-asm1.ttl> ,
+                <https://ugentbiomath.github.io/WaterFRAME/ontology/models/overflow-chamber.ttl> ,
+                <https://ugentbiomath.github.io/WaterFRAME/ontology/models/removal-defaults.ttl> ,
+                <https://ugentbiomath.github.io/WaterFRAME/ontology/models/cost-forms.ttl> ,
+                <https://ugentbiomath.github.io/WaterFRAME/ontology/models/cost-gillot-1999.ttl> ,
+                <https://ugentbiomath.github.io/WaterFRAME/ontology/models/cost-capdet-1982.ttl> ,
+                <https://ugentbiomath.github.io/WaterFRAME/ontology/models/cost-household-network.ttl> ,
+                <https://ugentbiomath.github.io/WaterFRAME/ontology/models/rwqm1.ttl> ,
+                <https://ugentbiomath.github.io/WaterFRAME/ontology/models/takacs1991.ttl> ,
+                <https://ugentbiomath.github.io/WaterFRAME/ontology/models/tanks-in-series.ttl> ,
+                <https://ugentbiomath.github.io/WaterFRAME/ontology/models/two-film.ttl> .

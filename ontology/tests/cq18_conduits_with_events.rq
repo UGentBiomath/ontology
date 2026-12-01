@@ -1,0 +1,9 @@
+# cq: "Which conduits bear a recorded defect or were inspected?"
+# expect: rows >= 2
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+SELECT DISTINCT ?conduit WHERE {
+  ?conduit a wf:Conduit .
+  { ?conduit wf:hasDefect ?defect }
+  UNION
+  { ?insp a wf:Inspection ; wf:targets ?conduit }
+}

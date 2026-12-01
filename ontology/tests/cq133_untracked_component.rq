@@ -1,0 +1,13 @@
+# cq: "Does ASM1 account for a substance in its balances that it never carries as a state?"
+# expect: ask true
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# Dinitrogen. It appears in a stoichiometric row and carries a composition, so
+# the COD balance over anoxic growth closes on the published 2.86 — but no state
+# is integrated for it and no run supplies it.
+ASK {
+  wf:ASM1 wf:declaresSymbol ?symbol .
+  ?symbol a wf:UntrackedSymbol ;
+          wf:hasCompositionCoefficient ?composition .
+  ?cell wf:forComponent ?symbol .
+  ?process wf:hasStoichiometricCoefficient ?cell .
+}

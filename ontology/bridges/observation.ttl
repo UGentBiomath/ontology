@@ -1,0 +1,90 @@
+@prefix obo:  <http://purl.obolibrary.org/obo/> .
+@prefix dc:   <http://purl.org/dc/terms/> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix sosa: <http://www.w3.org/ns/sosa/> .
+@prefix wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#> .
+
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology/bridges/observation.ttl>
+    a owl:Ontology ;
+    owl:imports <https://ugentbiomath.github.io/WaterFRAME/ontology/core/process.ttl> ;
+    owl:imports <http://www.w3.org/ns/sosa/> ;
+    dc:title "waterFRAME: Observation bridge (SOSA ↔ BFO ↔ model)"@en ;
+    dc:creator "Jean-David Therrien" ;
+    rdfs:comment "Reuses SOSA-core for sensor observations, aligns each SOSA term to its BFO category, and bridges observation to model: an Observation of a FeatureOfInterest constrains the StateVariables that feature bears."@en .
+
+## Metadata vocabulary used in this file's own header. OWL 2 DL wants every
+## annotation property declared inside the closure that uses it, and a module
+## is its own closure when read standalone — so each declares its own.
+dc:title a owl:AnnotationProperty .
+dc:creator a owl:AnnotationProperty .
+
+## SOSA-core terms, stub-declared with their BFO alignment.
+
+sosa:Observation a owl:Class ;
+    rdfs:subClassOf obo:BFO_0000015 ;                      # process
+    rdfs:label "Observation"@en ;
+    rdfs:isDefinedBy sosa: .
+
+sosa:Sensor a owl:Class ;
+    rdfs:subClassOf obo:BFO_0000040 ;                      # material entity
+    rdfs:label "Sensor"@en ;
+    rdfs:isDefinedBy sosa: .
+
+## sosa:ObservableProperty gets no BFO parent (unalignable as it spans several branches of the BFO tree). 
+
+sosa:ObservableProperty a owl:Class ;
+    rdfs:label "ObservableProperty"@en ;
+    rdfs:isDefinedBy sosa: .
+
+sosa:FeatureOfInterest a owl:Class ;
+    rdfs:subClassOf obo:BFO_0000040 ;                      # material entity
+    rdfs:label "FeatureOfInterest"@en ;
+    rdfs:isDefinedBy sosa: .
+
+sosa:Result a owl:Class ;
+    rdfs:subClassOf obo:IAO_0000030 ;                      # information content entity
+    rdfs:label "Result"@en ;
+    rdfs:isDefinedBy sosa: .
+
+obo:IAO_0000030 a owl:Class ;
+    rdfs:label "information content entity"@en ;
+    rdfs:isDefinedBy <http://purl.obolibrary.org/obo/iao.owl> .
+
+sosa:hasFeatureOfInterest a owl:ObjectProperty ;
+    rdfs:domain sosa:Observation ;
+    rdfs:range sosa:FeatureOfInterest ;
+    rdfs:label "has feature of interest"@en ;
+    rdfs:isDefinedBy sosa: .
+
+sosa:observedProperty a owl:ObjectProperty ;
+    rdfs:domain sosa:Observation ;
+    rdfs:range sosa:ObservableProperty ;
+    rdfs:label "observed property"@en ;
+    rdfs:isDefinedBy sosa: .
+
+sosa:madeBySensor a owl:ObjectProperty ;
+    rdfs:domain sosa:Observation ;
+    rdfs:range sosa:Sensor ;
+    rdfs:label "made by sensor"@en ;
+    rdfs:isDefinedBy sosa: .
+
+sosa:hasResult a owl:ObjectProperty ;
+    rdfs:domain sosa:Observation ;
+    rdfs:range sosa:Result ;
+    rdfs:label "has result"@en ;
+    rdfs:isDefinedBy sosa: .
+
+## Bridge: observation → the modelled quantity it constrains.
+
+## Derived, not asserted — by a SHACL rule in shapes/observation-shapes.ttl,
+## not by an OWL property chain. The join is "what was measured" meeting "what
+## the feature of interest has".
+wf:constrains
+    a owl:ObjectProperty ;
+    rdfs:domain sosa:Observation ;
+    rdfs:range wf:MeasurableQuantity ;
+    rdfs:label "constrains"@en ;
+    rdfs:comment "Relates an observation to a quantity it informs: the quantity is borne by the observation's feature of interest AND is a magnitude of the kind the observation measured."@en .

@@ -1,0 +1,10 @@
+# cq: "Which process unit is the effluent quality index of, when nothing says so?"
+# expect: rows >= 1
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# The walk that replaces a stated subject: a binding names a variable, the
+# variable belongs to a model, and the model is of a unit of the plant.
+SELECT DISTINCT ?unit WHERE {
+  ?binding wf:bindsIndex wf:EffluentQualityIndex ;
+           wf:hasSymbolBinding/wf:boundTo ?variable .
+  ?model wf:hasModelVariable ?variable ; wf:modelOf ?unit .
+}

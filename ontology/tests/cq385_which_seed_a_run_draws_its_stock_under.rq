@@ -1,0 +1,15 @@
+# cq: "Which seed does a run configuration draw each stock under, and from which place's make-up?"
+# expect: rows == 1
+PREFIX obo: <http://purl.obolibrary.org/obo/>
+PREFIX wf:  <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# The seed is the run's, not the place's: the make-up is authored once and each
+# run states the draw it takes from it.
+SELECT ?config ?system ?seed ?place WHERE {
+  ?config a wf:RunConfiguration ;
+          wf:statesStock ?stock .
+  ?stock wf:stockOf ?system ;
+         wf:stockSeed ?seed ;
+         wf:drawnFrom ?makeUp .
+  ?system obo:BFO_0000171 ?place .
+  ?place wf:hasMakeUp ?makeUp .
+}

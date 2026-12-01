@@ -1,0 +1,1005 @@
+@prefix obo:  <http://purl.obolibrary.org/obo/> .
+@prefix dc:   <http://purl.org/dc/terms/> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix qudt: <http://qudt.org/schema/qudt/> .
+@prefix unit: <http://qudt.org/vocab/unit/> .
+@prefix wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#> .
+
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology/domain/treatment.ttl>
+    a owl:Ontology ;
+    owl:imports <https://ugentbiomath.github.io/WaterFRAME/ontology/core/system.ttl> ;
+    owl:imports <https://ugentbiomath.github.io/WaterFRAME/ontology/core/process.ttl> ;
+    owl:imports <https://ugentbiomath.github.io/WaterFRAME/ontology/core/expression.ttl> ;
+    dc:title "waterFRAME: Treatment module"@en ;
+    dc:creator "Jean-David Therrien" ;
+    rdfs:comment """The world side of a treatment train: the physical devices, what they are for, what they do to a stream, where they connect, and what flows between them. core/model.ttl says what a unit's model looks like; this module says what the unit *is*.
+
+Four orthogonal axes, deliberately not collapsed into one hierarchy:
+  objective  — wf:TreatmentFunction, the job (solids removal, disinfection…). This is the interchangeability axis: units bearing the same function are swap candidates.
+  mechanism  — the process kinds of core/process.ttl (separation, mass transfer, conversion, hydraulic transport), the effect on the stream.
+  device     — a flat set of named classes under wf:ProcessUnit, each axiomatized with the function it bears and the process it enacts.
+  stage      — wf:TreatmentStage, where in the train a unit sits (preliminary, primary, secondary, tertiary, sludge line). A role and not a device kind: the same clarifier is primary in one plant and secondary in another, so it is borne rather than instantiated.
+Groupings such as "every solids-removal unit" are then reasoner output, not a branch someone had to choose. A single-inheritance carve would have had to pick one axis and lose the other two.
+
+Drinking-water and wastewater units live in one module: the devices are largely the same and the differences are which trains they appear in, carried as the lightweight wf:applicability tag rather than as two parallel taxonomies. Sources: Metcalf & Eddy 5th ed. (wastewater) and Crittenden, MWH's Water Treatment (drinking water), distilled in docs/design notes/treatment_processes_{ww,dw}.yaml."""@en .
+
+## Metadata vocabulary used in this file's own header. OWL 2 DL wants every
+## annotation property declared inside the closure that uses it, and a module
+## is its own closure when read standalone — so each declares its own.
+dc:title a owl:AnnotationProperty .
+dc:creator a owl:AnnotationProperty .
+dc:source a owl:AnnotationProperty .
+skos:closeMatch a owl:AnnotationProperty .
+
+## ─────────────────────────────────────────────────────────────────────────
+## Reused IAO terms (IAO is not vendored or imported)
+## ─────────────────────────────────────────────────────────────────────────
+
+obo:IAO_0000115 a owl:AnnotationProperty ; rdfs:label "definition"@en ;
+    rdfs:isDefinedBy <http://purl.obolibrary.org/obo/iao.owl> .
+obo:IAO_0000030 a owl:Class ; rdfs:label "information content entity"@en ;
+    rdfs:isDefinedBy <http://purl.obolibrary.org/obo/iao.owl> .
+
+## Tag for which kind of plant a device shows up in. An annotation, not a class
+## axiom: "usually seen in drinking-water trains" is editorial guidance about
+## practice, and asserting it logically would make a membrane in a water-reuse
+## train a contradiction rather than an unusual choice.
+wf:applicability a owl:AnnotationProperty ;
+    rdfs:label "applicability"@en ;
+    rdfs:comment "Which treatment context a device is conventionally used in — \"wastewater\", \"drinking water\", or both (two triples). Editorial, not logical."@en .
+
+## ─────────────────────────────────────────────────────────────────────────
+## Axis 1 — Objectives (BFO function). What a unit is FOR.
+## ─────────────────────────────────────────────────────────────────────────
+
+wf:TreatmentFunction
+    a owl:Class ;
+    rdfs:subClassOf wf:Function ;
+    rdfs:label "Treatment function"@en ;
+    obo:IAO_0000115 "A treatment function is a function borne by a process unit, whose realization is the improvement of a water stream with respect to one treatment objective."@en ;
+    rdfs:comment "The swap axis. A clarifier, a dissolved-air flotation cell and a granular-media filter share wf:SolidsRemovalFunction while enacting different processes, which is precisely the question a design scenario asks: what else could stand here?"@en .
+
+wf:SolidsRemovalFunction a owl:Class ; rdfs:subClassOf wf:TreatmentFunction ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty obo:BFO_0000054 ;
+        owl:someValuesFrom wf:SeparationProcess ] ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty wf:targetsConstituent ;
+        owl:someValuesFrom wf:SuspendedSolids ] ;
+    rdfs:label "Solids removal function"@en ;
+    obo:IAO_0000115 "A solids removal function is a treatment function realized in reducing the suspended and settleable solids of a stream."@en .
+
+wf:OrganicsRemovalFunction a owl:Class ; rdfs:subClassOf wf:TreatmentFunction ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty wf:targetsConstituent ;
+        owl:someValuesFrom obo:ENVO_01000155 ] ;
+    rdfs:label "Organics removal function"@en ;
+    obo:IAO_0000115 "An organics removal function is a treatment function realized in reducing the organic matter of a stream, whether by oxidizing it or by transferring it to another phase."@en ;
+    rdfs:comment "No realized-in axiom: biological oxidation is a conversion, adsorption onto carbon is a mass transfer, and both are honest realizations of this objective. Asserting one would be a claim the domain does not support."@en .
+
+wf:NutrientRemovalFunction a owl:Class ; rdfs:subClassOf wf:TreatmentFunction ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty wf:targetsConstituent ;
+        owl:someValuesFrom obo:CHEBI_28938 ] ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty wf:targetsConstituent ;
+        owl:someValuesFrom obo:CHEBI_17632 ] ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty wf:targetsConstituent ;
+        owl:someValuesFrom obo:CHEBI_26020 ] ;
+    rdfs:label "Nutrient removal function"@en ;
+    obo:IAO_0000115 "A nutrient removal function is a treatment function realized in reducing the nitrogen and/or phosphorus of a stream."@en .
+
+wf:DisinfectionFunction a owl:Class ; rdfs:subClassOf wf:TreatmentFunction ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty obo:BFO_0000054 ;
+        owl:someValuesFrom wf:ConversionProcess ] ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty wf:targetsConstituent ;
+        owl:someValuesFrom wf:Pathogen ] ;
+    rdfs:label "Disinfection function"@en ;
+    obo:IAO_0000115 "A disinfection function is a treatment function realized in inactivating the pathogens of a stream."@en ;
+    rdfs:comment "Inactivation is a conversion, not a separation: the pathogen is altered in place rather than removed to another stream. That is what distinguishes disinfection from the membrane that merely rejects it."@en .
+
+wf:SofteningFunction a owl:Class ; rdfs:subClassOf wf:TreatmentFunction ;
+    rdfs:label "Softening function"@en ;
+    obo:IAO_0000115 "A softening function is a treatment function realized in reducing the hardness-causing divalent cations of a stream."@en .
+
+wf:StabilizationFunction a owl:Class ; rdfs:subClassOf wf:TreatmentFunction ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty obo:BFO_0000054 ;
+        owl:someValuesFrom wf:BiologicalConversionProcess ] ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty wf:targetsConstituent ;
+        owl:someValuesFrom obo:ENVO_01000155 ] ;
+    rdfs:label "Stabilization function"@en ;
+    obo:IAO_0000115 "A stabilization function is a treatment function realized in reducing the biodegradable organic content of a sludge so that it no longer putrefies."@en .
+
+wf:targetsConstituent
+    a owl:ObjectProperty ;
+    rdfs:domain wf:TreatmentFunction ;
+    rdfs:range wf:Constituent ;
+    rdfs:label "targets constituent"@en ;
+    rdfs:comment "Relates a treatment function to a constituent whose reduction (or inactivation) is the objective. Deliberately not wf:consumes: consumption is something a *process* does to a participant, while this is what a function is aimed at, asserted once on the class rather than per realization. Note the name — sewer's wf:targets is a different relation (event → element)."@en .
+
+## ─────────────────────────────────────────────────────────────────────────
+## Axis 3 — Devices. A flat set: every grouping worth having is derivable
+## from the function borne or the process enacted.
+## ─────────────────────────────────────────────────────────────────────────
+
+wf:Clarifier a owl:Class ; rdfs:subClassOf wf:ProcessUnit ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty wf:hasFunction ;
+        owl:someValuesFrom wf:SolidsRemovalFunction ] ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty wf:enacts ;
+        owl:someValuesFrom wf:SedimentationProcess ] ;
+    wf:applicability "wastewater", "drinking water" ;
+    rdfs:label "Clarifier"@en ;
+    obo:IAO_0000115 "A clarifier is a process unit that separates settleable solids from a water stream by gravity in a quiescent basin, discharging a clarified overflow and a thickened underflow."@en .
+
+wf:DAFUnit a owl:Class ; rdfs:subClassOf wf:ProcessUnit ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty wf:hasFunction ;
+        owl:someValuesFrom wf:SolidsRemovalFunction ] ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty wf:enacts ;
+        owl:someValuesFrom wf:FlotationProcess ] ;
+    wf:applicability "wastewater", "drinking water" ;
+    rdfs:label "Dissolved-air flotation unit"@en ;
+    obo:IAO_0000115 "A dissolved-air flotation unit is a process unit that separates solids from a water stream by attaching fine air bubbles to them so that they rise and are skimmed off."@en .
+
+wf:GranularMediaFilter a owl:Class ; rdfs:subClassOf wf:ProcessUnit ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty wf:hasFunction ;
+        owl:someValuesFrom wf:SolidsRemovalFunction ] ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty wf:enacts ;
+        owl:someValuesFrom wf:SeparationProcess ] ;
+    wf:applicability "wastewater", "drinking water" ;
+    rdfs:label "Granular media filter"@en ;
+    obo:IAO_0000115 "A granular media filter is a process unit that removes particles from a water stream by passing it through a bed of sand, anthracite or comparable granular medium, and that is periodically backwashed."@en .
+
+## Two membrane devices named in their own right rather than left to
+## wf:MembraneModule. A published removal is a removal for a kind of unit, and
+## membrane modules span microfiltration to reverse osmosis over removals that
+## differ by orders of magnitude, so the kind a table hangs off has to be as
+## fine as the numbers are.
+
+wf:ReverseOsmosisUnit a owl:Class ; rdfs:subClassOf wf:MembraneModule ;
+    wf:applicability "wastewater", "drinking water" ;
+    rdfs:label "Reverse osmosis unit"@en ;
+    obo:IAO_0000115 "A reverse osmosis unit is a membrane module that separates a feed stream into a permeate and a concentrate across a dense membrane rejecting dissolved salts, driven by a pressure exceeding the feed's osmotic pressure."@en .
+
+wf:MembraneBioreactor a owl:Class ; rdfs:subClassOf wf:Bioreactor ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty wf:hasFunction ;
+        owl:someValuesFrom wf:SolidsRemovalFunction ] ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty wf:enacts ;
+        owl:someValuesFrom wf:SeparationProcess ] ;
+    wf:applicability "wastewater" ;
+    rdfs:label "Membrane bioreactor"@en ;
+    obo:IAO_0000115 "A membrane bioreactor is a bioreactor that retains its biomass by filtering the mixed liquor through a membrane rather than by settling it."@en .
+
+wf:MembraneModule a owl:Class ; rdfs:subClassOf wf:ProcessUnit ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty wf:hasFunction ;
+        owl:someValuesFrom wf:SolidsRemovalFunction ] ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty wf:enacts ;
+        owl:someValuesFrom wf:SeparationProcess ] ;
+    wf:applicability "wastewater", "drinking water" ;
+    rdfs:label "Membrane module"@en ;
+    obo:IAO_0000115 "A membrane module is a process unit that separates a feed stream into a permeate and a retentate across a semi-permeable barrier under a pressure or concentration gradient."@en .
+
+wf:Adsorber a owl:Class ; rdfs:subClassOf wf:ProcessUnit ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty wf:hasFunction ;
+        owl:someValuesFrom wf:OrganicsRemovalFunction ] ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty wf:enacts ;
+        owl:someValuesFrom wf:MassTransferProcess ] ;
+    wf:applicability "wastewater", "drinking water" ;
+    rdfs:label "Adsorber"@en ;
+    obo:IAO_0000115 "An adsorber is a process unit that transfers dissolved constituents from a water stream onto the surface of a solid sorbent such as activated carbon."@en .
+
+wf:IonExchangeColumn a owl:Class ; rdfs:subClassOf wf:ProcessUnit ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty wf:hasFunction ;
+        owl:someValuesFrom wf:SofteningFunction ] ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty wf:enacts ;
+        owl:someValuesFrom wf:MassTransferProcess ] ;
+    wf:applicability "drinking water" ;
+    rdfs:label "Ion exchange column"@en ;
+    obo:IAO_0000115 "An ion exchange column is a process unit that exchanges ions between a water stream and a resin bed, and that is periodically regenerated."@en .
+
+wf:Digester a owl:Class ; rdfs:subClassOf wf:ProcessUnit ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty wf:hasFunction ;
+        owl:someValuesFrom wf:StabilizationFunction ] ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty wf:enacts ;
+        owl:someValuesFrom wf:BiologicalConversionProcess ] ;
+    wf:applicability "wastewater" ;
+    rdfs:label "Digester"@en ;
+    obo:IAO_0000115 "A digester is a process unit that stabilizes sludge by microbial degradation of its biodegradable organic content, anaerobically producing biogas or aerobically consuming oxygen."@en .
+
+## The bioreactor branch. Every device below holds a suspended microbial
+## culture; they differ by what else happens in the same vessel, which is the
+## mechanism axis and not a second function. An unqualified wf:Bioreactor is a
+## vessel whose electron acceptor nobody has stated.
+
+wf:Bioreactor a owl:Class ; rdfs:subClassOf wf:ProcessUnit ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty wf:hasFunction ;
+        owl:someValuesFrom wf:OrganicsRemovalFunction ] ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty wf:enacts ;
+        owl:someValuesFrom wf:BiologicalConversionProcess ] ;
+    wf:applicability "wastewater" ;
+    rdfs:label "Bioreactor"@en ;
+    obo:IAO_0000115 "A bioreactor is a process unit that holds a suspended microbial culture in contact with a water stream so that its organic matter and nutrients are converted."@en .
+
+wf:AerationBasin a owl:Class ; rdfs:subClassOf wf:Bioreactor ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty wf:enacts ;
+        owl:someValuesFrom wf:GasLiquidTransferProcess ] ;
+    wf:applicability "wastewater" ;
+    rdfs:label "Aeration basin"@en ;
+    obo:IAO_0000115 "An aeration basin is a bioreactor to which oxygen is supplied, so that the conversions it hosts proceed aerobically."@en ;
+    rdfs:comment "The biology and the oxygen transfer are separate processes happening in the same vessel, and a unit model needs a submodel for each. This is the class-level counterpart of the SHACL rule that an aerated unit's model must carry an interphase transfer law."@en .
+
+## Primitive rather than defined: a vessel is not to be reclassified as anoxic
+## by a reasoner on the strength of one enacts axiom.
+wf:AnoxicBasin a owl:Class ; rdfs:subClassOf wf:Bioreactor ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty wf:hasFunction ;
+        owl:someValuesFrom wf:NutrientRemovalFunction ] ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty wf:enacts ;
+        owl:someValuesFrom wf:DenitrificationProcess ] ;
+    wf:applicability "wastewater" ;
+    rdfs:label "Anoxic basin"@en ;
+    obo:IAO_0000115 "An anoxic basin is a bioreactor in which nitrate rather than oxygen is the terminal electron acceptor, so that the nitrogen it receives is reduced to dinitrogen."@en ;
+    rdfs:comment "Anoxia is stated through the process the vessel enacts, not as an absence: what makes the tank anoxic is that denitrification happens in it, and the vessel itself is built no differently from an aerated one running without its blowers."@en .
+
+## A tank supplied with oxygen is not one whose electron acceptor is nitrate.
+## The two are alternatives, so a vessel typed as both is a modelling error and
+## not a plant with an unusual operating mode.
+[] a owl:AllDisjointClasses ; owl:members ( wf:AerationBasin wf:AnoxicBasin ) .
+
+wf:ContactBasin a owl:Class ; rdfs:subClassOf wf:ProcessUnit ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty wf:hasFunction ;
+        owl:someValuesFrom wf:DisinfectionFunction ] ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty wf:enacts ;
+        owl:someValuesFrom wf:ConversionProcess ] ;
+    wf:applicability "wastewater", "drinking water" ;
+    rdfs:label "Contact basin"@en ;
+    obo:IAO_0000115 "A contact basin is a process unit that holds a water stream in contact with a dosed disinfectant for a design detention time so that pathogens are inactivated."@en .
+
+wf:StrippingTower a owl:Class ; rdfs:subClassOf wf:ProcessUnit ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty wf:hasFunction ;
+        owl:someValuesFrom wf:OrganicsRemovalFunction ] ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty wf:enacts ;
+        owl:someValuesFrom wf:GasLiquidTransferProcess ] ;
+    wf:applicability "drinking water" ;
+    rdfs:label "Stripping tower"@en ;
+    obo:IAO_0000115 "A stripping tower is a process unit that transfers volatile constituents out of a water stream into a counter-current air stream over a packed bed."@en .
+
+wf:UVReactor a owl:Class ; rdfs:subClassOf wf:ProcessUnit ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty wf:hasFunction ;
+        owl:someValuesFrom wf:DisinfectionFunction ] ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty wf:enacts ;
+        owl:someValuesFrom wf:ConversionProcess ] ;
+    wf:applicability "wastewater", "drinking water" ;
+    rdfs:label "UV reactor"@en ;
+    obo:IAO_0000115 "A UV reactor is a process unit that inactivates pathogens in a water stream by exposing it to ultraviolet irradiation at a design dose."@en .
+
+wf:Screen a owl:Class ; rdfs:subClassOf wf:ProcessUnit ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty wf:hasFunction ;
+        owl:someValuesFrom wf:SolidsRemovalFunction ] ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty wf:enacts ;
+        owl:someValuesFrom wf:SeparationProcess ] ;
+    wf:applicability "wastewater", "drinking water" ;
+    rdfs:label "Screen"@en ;
+    obo:IAO_0000115 "A screen is a process unit that retains the solids of a water stream too large to pass a bar rack or perforated surface, and that is raked or otherwise cleared of them."@en .
+
+wf:GritChamber a owl:Class ; rdfs:subClassOf wf:ProcessUnit ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty wf:hasFunction ;
+        owl:someValuesFrom wf:SolidsRemovalFunction ] ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty wf:enacts ;
+        owl:someValuesFrom wf:SedimentationProcess ] ;
+    wf:applicability "wastewater" ;
+    rdfs:label "Grit chamber"@en ;
+    obo:IAO_0000115 "A grit chamber is a process unit that settles out the dense inorganic particles of a wastewater stream — sand, gravel, eggshell — at a controlled velocity that keeps the lighter organic solids in suspension."@en .
+
+wf:Thickener a owl:Class ; rdfs:subClassOf wf:ProcessUnit ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty wf:hasFunction ;
+        owl:someValuesFrom wf:SolidsRemovalFunction ] ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty wf:enacts ;
+        owl:someValuesFrom wf:SeparationProcess ] ;
+    wf:applicability "wastewater" ;
+    rdfs:label "Thickener"@en ;
+    obo:IAO_0000115 "A thickener is a process unit that concentrates a sludge by separating part of its water, discharging a thicker sludge and a liquor returned to the water line."@en ;
+    rdfs:comment "Enacts a separation without saying which: a gravity thickener settles, a flotation thickener floats, a belt or drum thickener filters. Not a clarifier, whose feed is a water stream to be clarified; a thickener's feed is already a sludge."@en .
+
+## ─────────────────────────────────────────────────────────────────────────
+## The field a separation runs under
+##
+## A unit enacting a field-driven separation exploits a body force, and how hard
+## that force pushes is what separates a settler from a centrifuge doing the
+## same job. It is a quality of what the unit holds rather than of the unit, and
+## it is a world-side number: no model is obliged to read it, and a settling
+## velocity fitted to a basin has already absorbed gravity into a constant.
+## ─────────────────────────────────────────────────────────────────────────
+
+wf:SeparationDrivingAcceleration a owl:Class ;
+    rdfs:subClassOf obo:BFO_0000019 ;                      # quality
+    rdfs:label "Separation driving acceleration"@en ;
+    obo:IAO_0000115 "A separation driving acceleration is a quality of the contents of a process unit that states the magnitude of the body force per unit mass driving a field-driven separation through them."@en ;
+    rdfs:comment "An acceleration and not a force, so one number holds for the whole vessel however many components are suspended in it; which way each component travels under it is a property of that component. Gravity in a settler or a flotation cell, a supplied field some thousands of times larger in a centrifuge."@en .
+
+## ─────────────────────────────────────────────────────────────────────────
+## Axis 4 — Stages. Where in a train a unit sits. Roles, borne by the unit:
+## a stage is held relative to one plant's sequence and is lost when the same
+## device is rebuilt into another, which is what a BFO role is for.
+## ─────────────────────────────────────────────────────────────────────────
+
+wf:TreatmentStage
+    a owl:Class ;
+    rdfs:subClassOf obo:BFO_0000023 ;                      # role
+    rdfs:label "Treatment stage"@en ;
+    obo:IAO_0000115 "A treatment stage is a role borne by a process unit in virtue of the position it occupies in the sequence of a treatment train."@en .
+
+wf:PreliminaryTreatmentStage a owl:Class ; rdfs:subClassOf wf:TreatmentStage ;
+    rdfs:label "Preliminary treatment stage"@en ;
+    obo:IAO_0000115 "A preliminary treatment stage is a treatment stage held by a unit that removes the gross solids, rags and grit which would damage or foul the units downstream of it."@en .
+
+wf:PrimaryTreatmentStage a owl:Class ; rdfs:subClassOf wf:TreatmentStage ;
+    rdfs:label "Primary treatment stage"@en ;
+    obo:IAO_0000115 "A primary treatment stage is a treatment stage held by a unit that removes settleable and floatable material from a raw stream by physical means, ahead of any biological step."@en .
+
+wf:SecondaryTreatmentStage a owl:Class ; rdfs:subClassOf wf:TreatmentStage ;
+    dc:source <http://data.europa.eu/eli/dir/1991/271/oj> ;
+    rdfs:label "Secondary treatment stage"@en ;
+    obo:IAO_0000115 "A secondary treatment stage is a treatment stage held by a unit that removes dissolved and colloidal organic matter biologically, together with the secondary separation of the biomass this produces."@en ;
+    rdfs:comment "\"Secondary treatment\" is defined in the Urban Waste Water Treatment Directive as an effluent performance standard, not as a position in a pipe: the source names the standard a plant claiming it must meet."@en .
+
+wf:TertiaryTreatmentStage a owl:Class ; rdfs:subClassOf wf:TreatmentStage ;
+    rdfs:label "Tertiary treatment stage"@en ;
+    obo:IAO_0000115 "A tertiary treatment stage is a treatment stage held by a unit that polishes a secondary effluent — removing residual solids, nutrients, micropollutants or pathogens — beyond what the secondary stage achieves."@en .
+
+wf:SludgeLineStage a owl:Class ; rdfs:subClassOf wf:TreatmentStage ;
+    rdfs:label "Sludge line stage"@en ;
+    obo:IAO_0000115 "A sludge line stage is a treatment stage held by a unit that treats the solids drawn off the water line rather than the water itself."@en .
+
+[] a owl:AllDisjointClasses ; owl:members
+   ( wf:PreliminaryTreatmentStage wf:PrimaryTreatmentStage wf:SecondaryTreatmentStage
+     wf:TertiaryTreatmentStage wf:SludgeLineStage ) .
+
+wf:hasStage a owl:ObjectProperty ;
+    rdfs:subPropertyOf obo:BFO_0000196 ;                   # bearer of
+    rdfs:domain wf:ProcessUnit ;
+    rdfs:range wf:TreatmentStage ;
+    rdfs:label "has stage"@en ;
+    rdfs:comment "Relates a process unit to the stage role it holds in the train it is part of. Not functional: a unit may hold one stage in each of two trains it is shared between."@en .
+
+## ─────────────────────────────────────────────────────────────────────────
+## Standing qualities of a unit — what it is, in metres and cubic metres,
+## before anyone models it. A model parameter that has one of these as its
+## physical counterpart points at it (wf:representsQuantity) rather than
+## restating its number.
+## ─────────────────────────────────────────────────────────────────────────
+
+wf:hasWorkingVolume a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:subPropertyOf obo:BFO_0000196 ;                   # bearer of
+    rdfs:domain wf:ProcessUnit ;
+    rdfs:range obo:BFO_0000019 ;                           # quality
+    rdfs:label "has working volume"@en ;
+    obo:IAO_0000115 "Has working volume relates a process unit to the quality that is the volume of liquid it holds in normal operation."@en .
+
+wf:hasSurfaceArea a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:subPropertyOf obo:BFO_0000196 ;                   # bearer of
+    rdfs:domain wf:ProcessUnit ;
+    rdfs:range obo:BFO_0000019 ;                           # quality
+    rdfs:label "has surface area"@en ;
+    obo:IAO_0000115 "Has surface area relates a process unit to the quality that is the area of its liquid surface in plan."@en .
+
+## ─────────────────────────────────────────────────────────────────────────
+## Ports — where a system connects. Fiat parts of the vessel: the nozzle has no
+## bona fide boundary of its own, it is the piece of the tank wall we agree to
+## call the inlet. A treatment unit and a shower connect the same way, so these
+## are written about wf:System rather than about wf:ProcessUnit.
+## ─────────────────────────────────────────────────────────────────────────
+
+wf:Port
+    a owl:Class ;
+    rdfs:subClassOf obo:BFO_0000024 ;                      # fiat object part
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty wf:partOf ;
+        owl:someValuesFrom wf:System ] ;
+    rdfs:label "Port"@en ;
+    obo:IAO_0000115 "A port is a fiat object part of a system at which a stream enters or leaves it."@en ;
+    rdfs:comment "The physical connection. Its model-side counterpart is wf:ModelPort (core/model.ttl); wf:portModeledBy links the two, and the correspondence is not one-to-one — a lumped unit model may expose one port for two physical nozzles."@en .
+
+wf:InletPort a owl:Class ; rdfs:subClassOf wf:Port ;
+    owl:disjointWith wf:OutletPort ;
+    rdfs:label "Inlet port"@en ;
+    obo:IAO_0000115 "An inlet port is a port at which a stream enters a system."@en .
+
+wf:OutletPort a owl:Class ; rdfs:subClassOf wf:Port ;
+    rdfs:label "Outlet port"@en ;
+    obo:IAO_0000115 "An outlet port is a port at which a stream leaves a system."@en .
+
+## Who sets the flow at an outlet. Roof runoff, wastewater and effluent leave
+## whether or not anything takes them, so their water must go somewhere; mains
+## and a tank's draw-off give only what is drawn, and may stand idle. Which of
+## the two an outlet is follows from its model where the model says; these two
+## classes are what an author states where it does not.
+
+wf:PushOutletPort a owl:Class ; rdfs:subClassOf wf:OutletPort ;
+    owl:disjointWith wf:PullOutletPort ;
+    rdfs:label "Push outlet port"@en ;
+    obo:IAO_0000115 "A push outlet port is an outlet port whose flow is set by the system it belongs to."@en .
+
+wf:PullOutletPort a owl:Class ; rdfs:subClassOf wf:OutletPort ;
+    rdfs:label "Pull outlet port"@en ;
+    obo:IAO_0000115 "A pull outlet port is an outlet port whose flow is set by whatever draws from it."@en .
+
+## The system↔port properties are subproperties of wf:hasPart/wf:partOf AND, in the flow
+## direction, of wf:conveysTo (core/system.ttl). That second membership is the
+## whole trick: it seeds the transitive closure, so system → outlet → stream →
+## inlet → system chains into "everything downstream", across module boundaries
+## and out into the sewer. Non-simple as a result — no cardinality on these.
+
+wf:hasPort a owl:ObjectProperty ;
+    rdfs:subPropertyOf wf:hasPart ;                   # has part
+    owl:inverseOf wf:isPortOf ;
+    rdfs:domain wf:System ; rdfs:range wf:Port ;
+    rdfs:label "has port"@en ;
+    rdfs:comment "Relates a system to one of its ports."@en .
+wf:isPortOf a owl:ObjectProperty ;
+    rdfs:subPropertyOf wf:partOf ;                   # part of
+    rdfs:domain wf:Port ; rdfs:range wf:System ;
+    rdfs:label "is port of"@en .
+
+wf:hasInletPort a owl:ObjectProperty ;
+    rdfs:subPropertyOf wf:hasPort ;
+    owl:inverseOf wf:isInletPortOf ;
+    rdfs:domain wf:System ; rdfs:range wf:InletPort ;
+    rdfs:label "has inlet port"@en .
+wf:isInletPortOf a owl:ObjectProperty ;
+    rdfs:subPropertyOf wf:isPortOf, wf:conveysTo ;         # flow enters the system here
+    rdfs:domain wf:InletPort ; rdfs:range wf:System ;
+    rdfs:label "is inlet port of"@en .
+
+wf:hasOutletPort a owl:ObjectProperty ;
+    rdfs:subPropertyOf wf:hasPort, wf:conveysTo ;          # flow leaves the system here
+    owl:inverseOf wf:isOutletPortOf ;
+    rdfs:domain wf:System ; rdfs:range wf:OutletPort ;
+    rdfs:label "has outlet port"@en .
+wf:isOutletPortOf a owl:ObjectProperty ;
+    rdfs:subPropertyOf wf:isPortOf ;
+    rdfs:domain wf:OutletPort ; rdfs:range wf:System ;
+    rdfs:label "is outlet port of"@en .
+
+wf:accepts a owl:ObjectProperty ;
+    rdfs:domain [ a owl:Class ; owl:unionOf ( wf:Port wf:ModelPort ) ] ;
+    rdfs:range wf:StreamKind ;
+    rdfs:label "accepts"@en ;
+    rdfs:comment "Relates a port to a stream kind it may carry. A digester inlet accepts sludge and not backwash water; a SHACL shape uses this to catch a wiring that would feed it the wrong medium. A library entry's model port states it too: the entry fits a unit whose streams at that port carry a medium it accepts (core/simulation.ttl, the model library)."@en .
+
+## ─────────────────────────────────────────────────────────────────────────
+## Streams — what actually flows between two units. First-class, because a
+## stream carries a medium, bears state variables and is the thing a model
+## interface converts; a bare unit→unit edge could hold none of that.
+## ─────────────────────────────────────────────────────────────────────────
+
+wf:Stream
+    a owl:Class ;
+    rdfs:subClassOf obo:BFO_0000040 ;                      # material entity
+    rdfs:label "Stream"@en ;
+    obo:IAO_0000115 "A stream is a material entity — a portion of matter in motion — that leaves one system at an outlet port and enters another at an inlet port."@en ;
+    rdfs:comment "Bears wf:MeasurableQuantity qualities like any other material entity, and its flow rate is a process profile of the flowing rather than a quality of the water (core/process.ttl) — which is what lets a flowsheet's connection carry a composition and a flow rate rather than being a bare arrow."@en .
+
+wf:StreamKind
+    a owl:Class ;
+    rdfs:subClassOf obo:IAO_0000030 ;                      # information content entity
+    rdfs:label "Stream kind"@en ;
+    obo:IAO_0000115 "A stream kind is a classification of what a stream carries, used to check that a connection is physically sensible."@en ;
+    rdfs:comment "Individuals rather than classes, following wf:Conservative in core/model.ttl: a medium tag is something ports and streams both point at, and enumerating them as individuals costs less than a class each plus a disjointness axiom. Alignment to ENVO is by skos:closeMatch — the ENVO term denotes the matter, this denotes the label we sort connections by."@en .
+
+wf:Influent     a wf:StreamKind ; rdfs:label "Influent"@en ;
+    obo:IAO_0000115 "Influent is the stream kind of raw water arriving at a treatment train."@en .
+wf:Effluent     a wf:StreamKind ; rdfs:label "Effluent"@en ;
+    obo:IAO_0000115 "Effluent is the stream kind of treated water leaving a treatment train or unit."@en .
+wf:Sludge       a wf:StreamKind ; rdfs:label "Sludge"@en ;
+    skos:closeMatch obo:ENVO_00002044 ;                    # sludge
+    obo:IAO_0000115 "Sludge is the stream kind of the concentrated solids stream drawn from a separation unit."@en .
+wf:Biogas       a wf:StreamKind ; rdfs:label "Biogas"@en ;
+    skos:closeMatch obo:ENVO_01000556 ;                    # biogas
+    obo:IAO_0000115 "Biogas is the stream kind of the gas mixture produced by anaerobic digestion."@en .
+wf:ChemicalDose a wf:StreamKind ; rdfs:label "Chemical dose"@en ;
+    obo:IAO_0000115 "Chemical dose is the stream kind of a reagent stream added to a unit — coagulant, disinfectant, acid, base."@en .
+wf:Backwash     a wf:StreamKind ; rdfs:label "Backwash"@en ;
+    obo:IAO_0000115 "Backwash is the stream kind of the reverse-flow water used to clean a filter bed, and of the spent water it returns."@en .
+wf:Air          a wf:StreamKind ; rdfs:label "Air"@en ;
+    obo:IAO_0000115 "Air is the stream kind of the gas supplied to an aerated unit or drawn through a stripping tower."@en .
+wf:RiverWater   a wf:StreamKind ; rdfs:label "River water"@en ;
+    obo:IAO_0000115 "River water is the stream kind of the water a river carries from one stretch of it to the next."@en .
+wf:MixedLiquor  a wf:StreamKind ; rdfs:label "Mixed liquor"@en ;
+    obo:IAO_0000115 "Mixed liquor is the stream kind of the suspension of water and microbial floc circulating inside a biological treatment train, before its solids have been separated."@en ;
+    rdfs:comment "Distinct from sludge, which is drawn from a separation unit and concentrated. The internal streams of an activated sludge train and its nitrate recycle carry this."@en .
+
+## The reuse waters. A stream kind says what the water is and where it came
+## from; wf:WaterUsePurpose in domain/compliance.ttl carries the other axis,
+## what a water is judged fit for. One reclaimed water is fit for irrigation
+## and unfit for drinking at the same time, so the two cannot be one set.
+
+wf:PotableWater a wf:StreamKind ; rdfs:label "Potable water"@en ;
+    skos:closeMatch obo:ENVO_00003064 ;                    # drinking water
+    obo:IAO_0000115 "Potable water is the stream kind of water delivered fit for human consumption."@en .
+wf:ReclaimedWater a wf:StreamKind ; rdfs:label "Reclaimed water"@en ;
+    obo:IAO_0000115 "Reclaimed water is the stream kind of water recovered from a wastewater treatment train and sent on to a use rather than to discharge."@en ;
+    rdfs:comment "Distinct from effluent, which says only that the water left a train. The same water is effluent at the outlet and reclaimed water on the way to the use it was recovered for."@en .
+wf:Greywater a wf:StreamKind ; rdfs:label "Greywater"@en ;
+    obo:IAO_0000115 "Greywater is the stream kind of used water drained from washing fixtures — shower, bath, basin, laundry, kitchen sink — carrying no toilet waste."@en ;
+    rdfs:comment "Kitchen drainage counts as greywater here; some reuse guidance separates it as dark greywater on its grease and food-solids load."@en .
+wf:Blackwater a wf:StreamKind ; rdfs:label "Blackwater"@en ;
+    skos:closeMatch obo:ENVO_00002018 ;                    # sewage
+    obo:IAO_0000115 "Blackwater is the stream kind of used water drained from a toilet, carrying faeces and urine."@en .
+wf:Rainwater a wf:StreamKind ; rdfs:label "Rainwater"@en ;
+    skos:closeMatch obo:ENVO_01000600 ;                    # rainwater
+    obo:IAO_0000115 "Rainwater is the stream kind of precipitation collected from a roof or other catchment before it has been put to any use."@en .
+
+## What a house sewer outlet drains: its drains and its roof run joined in one
+## pipe. Punned on the sewer-water class of domain/sewer.ttl, as reclaimed water is.
+wf:CombinedWastewater a wf:StreamKind ; rdfs:label "Combined wastewater"@en ;
+    obo:IAO_0000115 "Combined wastewater is the stream kind of used water and stormwater carried together in one sewer."@en .
+
+[] a owl:AllDifferent ; owl:distinctMembers
+   ( wf:Influent wf:Effluent wf:Sludge wf:Biogas wf:ChemicalDose wf:Backwash wf:Air
+     wf:MixedLiquor wf:PotableWater wf:ReclaimedWater wf:Greywater wf:Blackwater
+     wf:Rainwater wf:CombinedWastewater wf:RiverWater ) .
+
+wf:hasMedium a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:domain wf:Stream ; rdfs:range wf:StreamKind ;
+    rdfs:label "has medium"@en ;
+    rdfs:comment "Relates a stream to what it carries. Functional: a stream that is both sludge and backwash is two streams."@en .
+
+## Stream incidence, again doubling as flow-topology seed.
+wf:hasSourcePort a owl:ObjectProperty ;
+    owl:inverseOf wf:isSourcePortOf ;
+    rdfs:domain wf:Stream ; rdfs:range wf:OutletPort ;
+    rdfs:label "has source port"@en ;
+    rdfs:comment "Relates a stream to the outlet port it comes from."@en .
+wf:isSourcePortOf a owl:ObjectProperty ;
+    rdfs:subPropertyOf wf:conveysTo ;                      # port → stream, with the flow
+    rdfs:domain wf:OutletPort ; rdfs:range wf:Stream ;
+    rdfs:label "is source port of"@en .
+
+wf:hasTargetPort a owl:ObjectProperty ;
+    rdfs:subPropertyOf wf:conveysTo ;                      # stream → port, with the flow
+    owl:inverseOf wf:isTargetPortOf ;
+    rdfs:domain wf:Stream ; rdfs:range wf:InletPort ;
+    rdfs:label "has target port"@en ;
+    rdfs:comment "Relates a stream to the inlet port it feeds."@en .
+wf:isTargetPortOf a owl:ObjectProperty ;
+    rdfs:domain wf:InletPort ; rdfs:range wf:Stream ;
+    rdfs:label "is target port of"@en .
+
+## Multiplicity: how many identical copies a stream or a premise stands for. An
+## archetype is one premise counted as many times as its bin holds: the premise
+## states that count, and so do the streams crossing its boundary. Flow rates
+## cross multiplied, concentrations and levels as they are; the build reads which
+## by the quantity kind. Whatever an index reads at the premise counts that many
+## times, because the premise owns the model it is read on. Absent is one.
+wf:multiplicity a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:domain [ a owl:Class ; owl:unionOf ( wf:Stream wf:HypotheticalSystem ) ] ;
+    rdfs:range xsd:positiveInteger ;
+    rdfs:label "multiplicity"@en ;
+    obo:IAO_0000115 "Multiplicity states how many identical copies a stream or a hypothetical system stands for, one when it is not stated."@en ;
+    rdfs:comment "A hypothetical system rather than any system: a premise standing for others is a representative drawn from a population, never one that is built."@en .
+
+## ─────────────────────────────────────────────────────────────────────────
+## Constituents — what treatment is aimed at. Minimal by design: the OBO term
+## IS the class (no wf: duplicate to keep in sync), stub-declared here and
+## re-parented under wf:Constituent. ENVO and ChEBI are BFO-aligned, so this
+## costs one triple each instead of a nine-figure import closure.
+## ─────────────────────────────────────────────────────────────────────────
+
+wf:Constituent
+    a owl:Class ;
+    rdfs:subClassOf obo:BFO_0000040 ;                      # material entity
+    rdfs:label "Constituent"@en ;
+    obo:IAO_0000115 "A constituent is a material entity present in a water stream whose amount treatment is designed to change."@en .
+
+obo:CHEBI_28938 a owl:Class ; rdfs:subClassOf wf:Constituent ; rdfs:label "ammonium"@en ;
+    rdfs:isDefinedBy <http://purl.obolibrary.org/obo/chebi.owl> .
+obo:CHEBI_17632 a owl:Class ; rdfs:subClassOf wf:Constituent ; rdfs:label "nitrate"@en ;
+    rdfs:isDefinedBy <http://purl.obolibrary.org/obo/chebi.owl> .
+obo:CHEBI_26020 a owl:Class ; rdfs:subClassOf wf:Constituent ; rdfs:label "phosphate"@en ;
+    rdfs:isDefinedBy <http://purl.obolibrary.org/obo/chebi.owl> .
+obo:CHEBI_17997 a owl:Class ; rdfs:subClassOf wf:Constituent ; rdfs:label "dinitrogen"@en ;
+    rdfs:isDefinedBy <http://purl.obolibrary.org/obo/chebi.owl> .
+obo:CHEBI_48219 a owl:Class ; rdfs:subClassOf wf:Constituent ; rdfs:label "disinfectant"@en ;
+    rdfs:isDefinedBy <http://purl.obolibrary.org/obo/chebi.owl> .
+obo:ENVO_01000155 a owl:Class ; rdfs:subClassOf wf:Constituent ; rdfs:label "organic material"@en ;
+    rdfs:isDefinedBy <http://purl.obolibrary.org/obo/envo.owl> .
+obo:ENVO_01000436 a owl:Class ; rdfs:subClassOf wf:Constituent ; rdfs:label "waterborne particulate matter"@en ;
+    rdfs:isDefinedBy <http://purl.obolibrary.org/obo/envo.owl> .
+
+## The three gaps ENVO/ChEBI do not fill. Each is an operational category —
+## defined by the measurement that produces it — which is why no chemistry
+## ontology has it.
+wf:SuspendedSolids a owl:Class ; rdfs:subClassOf obo:ENVO_01000436 ;
+    rdfs:label "Suspended solids"@en ;
+    obo:IAO_0000115 "Suspended solids are waterborne particulate matter retained by a standard filter and reported as a mass concentration — an operational category, defined by the gravimetric method rather than by composition."@en .
+wf:Coagulant a owl:Class ; rdfs:subClassOf wf:Constituent ;
+    rdfs:label "Coagulant"@en ;
+    obo:IAO_0000115 "A coagulant is a constituent dosed into a stream to destabilize its colloidal particles so that they aggregate — an aluminium or iron salt, or an organic polymer."@en .
+wf:Pathogen a owl:Class ; rdfs:subClassOf wf:Constituent ;
+    rdfs:label "Pathogen"@en ;
+    obo:IAO_0000115 "A pathogen is a constituent that is a disease-causing organism or virus present in a water stream."@en ;
+    rdfs:comment "A role in the strict sense — the same organism is a pathogen only relative to a host — but treatment counts and removes it as material, and every log-removal credit is written about the material. Kept a Constituent so it can be targeted like one."@en .
+
+## ─────────────────────────────────────────────────────────────────────────
+## Disjointness guards
+## ─────────────────────────────────────────────────────────────────────────
+
+## A stream flows through a unit; it is not a part of one, and not a unit.
+[] a owl:AllDisjointClasses ; owl:members ( wf:Stream wf:Port wf:ProcessUnit ) .
+
+## ─────────────────────────────────────────────────────────────────────────
+## Fractional performance
+##
+## What a unit does to a stream, stated as the fraction of what arrives that
+## does not leave with the treated water. Two families, because two things are
+## meant by that fraction and only one of them balances.
+##
+## A separator sends the missing fraction out of a second port, so what arrives
+## and what leaves can be added up and compared. Its fractions are fractions of
+## mass. A reducer has one outlet and the missing fraction leaves the water
+## altogether — oxidized, sorbed onto a medium, stripped into air, or, for an
+## organism, no longer viable. Its fractions are fractions of concentration,
+## which is what a measured inlet and outlet give directly.
+##
+## Neither family conserves anything a mass balance could check across a
+## reducer, and the reducer's expressions are not balance laws for that reason.
+## ─────────────────────────────────────────────────────────────────────────
+
+## A removal is a removal of something, and two rosters name what. A
+## conservative (core/model.ttl) is what a mass balance runs on and what a
+## laboratory reports for a water's bulk fractions — oxygen demand, nitrogen,
+## phosphorus, suspended solids — and a removal keyed to one of those reaches
+## the balance directly. A water quality parameter (domain/qualities.ttl) names
+## everything else a published table is written against: dissolved solids,
+## nitrate, an organism count. An organism is inactivated rather than moved, so
+## a disinfection credit is a credit against the count a plate reports and
+## against no conserved quantity.
+
+wf:forParameter
+    a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:domain qudt:QuantityValue ;
+    rdfs:range qudt:QuantityKind ;
+    rdfs:label "for parameter"@en ;
+    obo:IAO_0000115 "For parameter relates a quantity value to the water quality parameter whose reduction it states."@en .
+
+## How a published credit is written. A membrane's solids capture is a fraction
+## and its virus credit is a log, and the two are the same claim on different
+## scales, so the scale rides on the number rather than on the family holding it.
+
+wf:RemovalScale
+    a owl:Class ;
+    rdfs:subClassOf obo:IAO_0000030 ;                      # information content entity
+    rdfs:label "Removal scale"@en ;
+    obo:IAO_0000115 "A removal scale is an information content entity that fixes how the magnitude of a stated removal is to be read."@en .
+
+wf:FractionOfInfluent a wf:RemovalScale ;
+    rdfs:label "Fraction of influent"@en ;
+    obo:IAO_0000115 "Fraction of influent is the removal scale on which a magnitude is the share of what arrives that does not leave with the treated water, running from zero to one."@en .
+
+wf:Log10Reduction a wf:RemovalScale ;
+    rdfs:label "Log10 reduction"@en ;
+    obo:IAO_0000115 "Log10 reduction is the removal scale on which a magnitude is the base-ten logarithm of the ratio of what arrives to what leaves, so that three is a reduction to one thousandth."@en .
+
+wf:statedOnScale
+    a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:domain qudt:QuantityValue ;
+    rdfs:range wf:RemovalScale ;
+    rdfs:label "stated on scale"@en ;
+    obo:IAO_0000115 "Stated on scale relates a quantity value stating a removal to the scale its magnitude is to be read on."@en .
+
+## Which published numbers a unit is entitled to. Asserted on the kind rather
+## than on the unit — no clarifier is one that a typical clarifier's capture is
+## true of — and read off a unit by the reasoner, so a subkind inherits its
+## parent's numbers with nothing written for it. A kind and a subkind of it do
+## not both publish for one symbol: both sets would reach the unit and nothing
+## ranks the specific above the general. cq329 holds that line.
+
+wf:drawsDefaultsFrom
+    a owl:ObjectProperty ;
+    rdfs:domain wf:System ;
+    rdfs:range wf:FamilyDefaultSet ;
+    rdfs:label "draws defaults from"@en ;
+    obo:IAO_0000115 "Draws defaults from relates a system to a family default set published for systems of its kind."@en .
+
+## ─────────────────────────────────────────────────────────────────────────
+## The separator: a feed divided into a treated stream and a reject
+## ─────────────────────────────────────────────────────────────────────────
+
+wf:FractionalSeparator a wf:ModelFamily ;
+    rdfs:label "Fractional separator"@en ;
+    obo:IAO_0000115 "Fractional separator is the model family that divides one stream into a product and a reject, where a recovery fixes the share of the flow leaving as product and a removal fixes the share of each constituent's mass diverted to the reject."@en .
+
+wf:FractionalSeparator wf:declaresSymbol
+    wf:SEP_Q_in, wf:SEP_C_in, wf:SEP_r, wf:SEP_f,
+    wf:SEP_Q_product, wf:SEP_Q_reject, wf:SEP_C_product, wf:SEP_C_reject .
+
+wf:SEP_Q_in a wf:ParameterSymbol ;
+    rdfs:label "Q_in"@en ;
+    obo:IAO_0000115 "Q_in is the parameter symbol of the fractional separator family standing for the volumetric flow of the stream entering a separator."@en ;
+    wf:hasUnit unit:M3-PER-DAY .
+
+wf:SEP_C_in a wf:ParameterSymbol ;
+    rdfs:label "C_in"@en ;
+    obo:IAO_0000115 "C_in is the parameter symbol of the fractional separator family standing for the concentration of the transported component in the stream entering a separator."@en ;
+    wf:hasUnit unit:GM-PER-M3 .
+
+wf:SEP_r a wf:ParameterSymbol ;
+    rdfs:label "r"@en ;
+    obo:IAO_0000115 "r is the parameter symbol of the fractional separator family standing for the share of the entering flow that leaves as product."@en ;
+    wf:hasUnit wf:UNITLESS .
+
+## A separator divides the flow, so a constituent it does nothing to still has
+## to go somewhere: it goes where the water goes, which puts the share of its
+## mass in the reject at the share of the flow in the reject. Zero would send
+## all of it to the product and concentrate it there, which is a separation.
+wf:SEP_f a wf:ParameterSymbol ;
+    rdfs:label "f"@en ;
+    obo:IAO_0000115 "f is the parameter symbol of the fractional separator family standing for the share of the transported component's entering mass that leaves in the reject."@en ;
+    wf:hasUnit wf:UNITLESS ;
+    wf:standsAtWhenUnstated wf:sep_flowFollowingShare .
+
+## 1 - r, the share of the entering flow leaving in the reject.
+wf:sep_flowFollowingShare a wf:Expression ;
+    rdfs:label "1 - r"@en ;
+    wf:hasOperator wf:Subtraction ;
+    wf:leftOperand wf:sep_unity ;
+    wf:rightOperand wf:SEP_r .
+
+wf:sep_unity a qudt:QuantityValue ;
+    rdfs:label "1"@en ;
+    wf:numericValue 1.0 ;
+    wf:hasUnit wf:UNITLESS .
+
+wf:SEP_Q_product a wf:DerivedSymbol ;
+    rdfs:label "Q_product"@en ;
+    obo:IAO_0000115 "Q_product is the derived symbol of the fractional separator family standing for the volumetric flow of the treated stream leaving a separator."@en ;
+    wf:hasUnit unit:M3-PER-DAY ;
+    wf:definedBy wf:sep_productFlow .
+
+wf:SEP_Q_reject a wf:DerivedSymbol ;
+    rdfs:label "Q_reject"@en ;
+    obo:IAO_0000115 "Q_reject is the derived symbol of the fractional separator family standing for the volumetric flow of the reject stream leaving a separator."@en ;
+    wf:hasUnit unit:M3-PER-DAY ;
+    wf:definedBy wf:sep_rejectFlow .
+
+wf:SEP_C_product a wf:DerivedSymbol ;
+    rdfs:label "C_product"@en ;
+    obo:IAO_0000115 "C_product is the derived symbol of the fractional separator family standing for the concentration of the transported component in the treated stream."@en ;
+    wf:hasUnit unit:GM-PER-M3 ;
+    wf:definedBy wf:sep_guardedProductConcentration .
+
+wf:SEP_C_reject a wf:DerivedSymbol ;
+    rdfs:label "C_reject"@en ;
+    obo:IAO_0000115 "C_reject is the derived symbol of the fractional separator family standing for the concentration of the transported component in the reject stream."@en ;
+    wf:hasUnit unit:GM-PER-M3 ;
+    wf:definedBy wf:sep_guardedRejectConcentration .
+
+## Q_product = r Q_in
+wf:sep_productFlow a wf:Expression, wf:MassBalanceLaw ;
+    rdfs:label "r Q_in"@en ;
+    wf:hasOperator wf:Multiplication ;
+    wf:operand wf:SEP_r, wf:SEP_Q_in .
+
+## Q_reject = Q_in - Q_product
+wf:sep_rejectFlow a wf:Expression, wf:MassBalanceLaw ;
+    rdfs:label "Q_in - Q_product"@en ;
+    wf:hasOperator wf:Subtraction ;
+    wf:leftOperand wf:SEP_Q_in ;
+    wf:rightOperand wf:SEP_Q_product .
+
+## C_product = (1 - f) Q_in C_in / Q_product, and C_reject = f Q_in C_in /
+## Q_reject. Both are the diverted or retained share of the entering load over
+## the flow that carries it away, which is what makes the removal a removal of
+## mass: a recovery below one concentrates whatever the membrane did not reject.
+##
+## Each is guarded against its own outlet running dry, exactly as a mixer's
+## composition is. A recovery of one leaves no reject and a recovery of zero
+## leaves no product; both are legitimate settings and neither may divide.
+## The fallback is the feed's own composition, which nothing downstream reads
+## without also multiplying it by the flow that is not there.
+
+wf:sep_guardedProductConcentration a wf:Expression ;
+    rdfs:label "if Q_product > 0 then (1 - f) Q_in C_in / Q_product else C_in"@en ;
+    wf:hasOperator wf:Conditional ;
+    wf:condition wf:sep_productFlowPresent ;
+    wf:leftOperand wf:sep_productConcentration ;
+    wf:rightOperand wf:SEP_C_in .
+
+wf:sep_productFlowPresent a wf:BooleanExpression ;
+    rdfs:label "Q_product > 0"@en ;
+    wf:hasOperator wf:GreaterThan ;
+    wf:leftOperand wf:SEP_Q_product ;
+    wf:rightOperand wf:sep_zeroFlow .
+
+wf:sep_productConcentration a wf:Expression ;
+    rdfs:label "(1 - f) Q_in C_in / Q_product"@en ;
+    wf:hasOperator wf:Division ;
+    wf:leftOperand wf:sep_productLoad ;
+    wf:rightOperand wf:SEP_Q_product .
+
+wf:sep_productLoad a wf:Expression ;
+    rdfs:label "(1 - f) Q_in C_in"@en ;
+    wf:hasOperator wf:Multiplication ;
+    wf:operand wf:sep_passingShare, wf:sep_inletLoad .
+
+wf:sep_passingShare a wf:Expression ;
+    rdfs:label "1 - f"@en ;
+    wf:hasOperator wf:Subtraction ;
+    wf:leftOperand wf:sep_unity ;
+    wf:rightOperand wf:SEP_f .
+
+wf:sep_inletLoad a wf:Expression ;
+    rdfs:label "Q_in C_in"@en ;
+    wf:hasOperator wf:Multiplication ;
+    wf:operand wf:SEP_Q_in, wf:SEP_C_in .
+
+wf:sep_guardedRejectConcentration a wf:Expression ;
+    rdfs:label "if Q_reject > 0 then f Q_in C_in / Q_reject else C_in"@en ;
+    wf:hasOperator wf:Conditional ;
+    wf:condition wf:sep_rejectFlowPresent ;
+    wf:leftOperand wf:sep_rejectConcentration ;
+    wf:rightOperand wf:SEP_C_in .
+
+wf:sep_rejectFlowPresent a wf:BooleanExpression ;
+    rdfs:label "Q_reject > 0"@en ;
+    wf:hasOperator wf:GreaterThan ;
+    wf:leftOperand wf:SEP_Q_reject ;
+    wf:rightOperand wf:sep_zeroRejectFlow .
+
+wf:sep_rejectConcentration a wf:Expression ;
+    rdfs:label "f Q_in C_in / Q_reject"@en ;
+    wf:hasOperator wf:Division ;
+    wf:leftOperand wf:sep_rejectLoad ;
+    wf:rightOperand wf:SEP_Q_reject .
+
+## The entering load written a second time rather than pointed at: an operand is
+## a part of the tree it appears in, so one node standing in two trees would
+## make one a part of the other.
+wf:sep_rejectLoad a wf:Expression ;
+    rdfs:label "f Q_in C_in"@en ;
+    wf:hasOperator wf:Multiplication ;
+    wf:operand wf:SEP_f, wf:sep_inletLoadAgain .
+
+wf:sep_inletLoadAgain a wf:Expression ;
+    rdfs:label "Q_in C_in"@en ;
+    wf:hasOperator wf:Multiplication ;
+    wf:operand wf:SEP_Q_in, wf:SEP_C_in .
+
+wf:sep_unity a qudt:QuantityValue ;
+    rdfs:label "1"@en ;
+    wf:numericValue 1.0 ;
+    wf:hasUnit wf:UNITLESS .
+
+wf:sep_zeroFlow a qudt:QuantityValue ;
+    rdfs:label "0 m3/d"@en ;
+    wf:numericValue 0.0 ;
+    wf:hasUnit unit:M3-PER-DAY .
+
+wf:sep_zeroRejectFlow a qudt:QuantityValue ;
+    rdfs:label "0 m3/d"@en ;
+    wf:numericValue 0.0 ;
+    wf:hasUnit unit:M3-PER-DAY .
+
+## ─────────────────────────────────────────────────────────────────────────
+## The reducer: a feed that leaves carrying less than it arrived with
+## ─────────────────────────────────────────────────────────────────────────
+
+wf:FractionalReducer a wf:ModelFamily ;
+    rdfs:label "Fractional reducer"@en ;
+    obo:IAO_0000115 "Fractional reducer is the model family that passes one stream through unchanged in flow and reduced in composition, where a removal fixes the share of each constituent's concentration that does not leave with it."@en ;
+    rdfs:comment "Where the removed material goes is a property of the unit and not of this model: an adsorber holds it, a stripping tower releases it, a reactor converts it, and the water side of all three is one arithmetic."@en .
+
+wf:FractionalReducer wf:declaresSymbol
+    wf:RED_Q_in, wf:RED_C_in, wf:RED_f, wf:RED_Q_out, wf:RED_C_out .
+
+wf:RED_Q_in a wf:ParameterSymbol ;
+    rdfs:label "Q_in"@en ;
+    obo:IAO_0000115 "Q_in is the parameter symbol of the fractional reducer family standing for the volumetric flow of the stream entering a reducer."@en ;
+    wf:hasUnit unit:M3-PER-DAY .
+
+wf:RED_C_in a wf:ParameterSymbol ;
+    rdfs:label "C_in"@en ;
+    obo:IAO_0000115 "C_in is the parameter symbol of the fractional reducer family standing for the concentration of the transported component in the stream entering a reducer."@en ;
+    wf:hasUnit unit:GM-PER-M3 .
+
+## The flow leaves as it arrived, so a constituent the unit does nothing to
+## leaves at the concentration it came in at: none of it is held back.
+wf:RED_f a wf:ParameterSymbol ;
+    rdfs:label "f"@en ;
+    obo:IAO_0000115 "f is the parameter symbol of the fractional reducer family standing for the share of the transported component's entering concentration that does not leave with the treated stream."@en ;
+    wf:hasUnit wf:UNITLESS ;
+    wf:standsAtWhenUnstated wf:red_zeroShare .
+
+wf:red_zeroShare a qudt:QuantityValue ;
+    rdfs:label "0"@en ;
+    wf:numericValue 0.0 ;
+    wf:hasUnit wf:UNITLESS .
+
+## The flow leaves as it arrived, stated by naming the symbol directly: a
+## definition that is one symbol needs no expression wrapped around it.
+wf:RED_Q_out a wf:DerivedSymbol ;
+    rdfs:label "Q_out"@en ;
+    obo:IAO_0000115 "Q_out is the derived symbol of the fractional reducer family standing for the volumetric flow of the treated stream leaving a reducer."@en ;
+    wf:hasUnit unit:M3-PER-DAY ;
+    wf:definedBy wf:RED_Q_in .
+
+wf:RED_C_out a wf:DerivedSymbol ;
+    rdfs:label "C_out"@en ;
+    obo:IAO_0000115 "C_out is the derived symbol of the fractional reducer family standing for the concentration of the transported component in the treated stream."@en ;
+    wf:hasUnit unit:GM-PER-M3 ;
+    wf:definedBy wf:red_outletConcentration .
+
+## C_out = (1 - f) C_in. No guard: nothing is divided, and a concentration of
+## zero entering leaves as zero.
+wf:red_outletConcentration a wf:Expression ;
+    rdfs:label "(1 - f) C_in"@en ;
+    wf:hasOperator wf:Multiplication ;
+    wf:operand wf:red_passingShare, wf:RED_C_in .
+
+wf:red_passingShare a wf:Expression ;
+    rdfs:label "1 - f"@en ;
+    wf:hasOperator wf:Subtraction ;
+    wf:leftOperand wf:red_unity ;
+    wf:rightOperand wf:RED_f .
+
+wf:red_unity a qudt:QuantityValue ;
+    rdfs:label "1"@en ;
+    wf:numericValue 1.0 ;
+    wf:hasUnit wf:UNITLESS .
+
+## ─────────────────────────────────────────────────────────────────────────
+## The capped reducer: a feed that leaves at what the unit can achieve
+## ─────────────────────────────────────────────────────────────────────────
+##
+## Some units are published as an effluent quality rather than as a removal.
+## A membrane bioreactor's tables give the water it produces — five grams of
+## BOD per cubic metre — because that number is what the unit reaches across a
+## wide band of feeds, while the fraction it corresponds to moves with every one
+## of them.
+##
+## The outlet is the lesser of the feed and the ceiling rather than the ceiling
+## itself, so a feed already cleaner than the unit can achieve is not made
+## dirtier by passing through it.
+
+wf:CappedReducer a wf:ModelFamily ;
+    rdfs:label "Capped reducer"@en ;
+    obo:IAO_0000115 "Capped reducer is the model family that passes one stream through unchanged in flow and leaves each constituent at the lesser of its entering concentration and a ceiling the unit achieves."@en .
+
+wf:CappedReducer wf:declaresSymbol
+    wf:CAP_Q_in, wf:CAP_C_in, wf:CAP_C_cap, wf:CAP_Q_out, wf:CAP_C_out .
+
+wf:CAP_Q_in a wf:ParameterSymbol ;
+    rdfs:label "Q_in"@en ;
+    obo:IAO_0000115 "Q_in is the parameter symbol of the capped reducer family standing for the volumetric flow of the stream entering a capped reducer."@en ;
+    wf:hasUnit unit:M3-PER-DAY .
+
+wf:CAP_C_in a wf:ParameterSymbol ;
+    rdfs:label "C_in"@en ;
+    obo:IAO_0000115 "C_in is the parameter symbol of the capped reducer family standing for the concentration of the transported component in the stream entering a capped reducer."@en ;
+    wf:hasUnit unit:GM-PER-M3 .
+
+## A constituent the unit does nothing to has no ceiling, and the outlet being
+## the lesser of the two makes what arrived serve as one: min(C_in, C_in) is
+## C_in. Stated by naming the symbol, which spares the family an infinity it
+## would have no way to write.
+wf:CAP_C_cap a wf:ParameterSymbol ;
+    rdfs:label "C_cap"@en ;
+    obo:IAO_0000115 "C_cap is the parameter symbol of the capped reducer family standing for the concentration of the transported component the unit achieves in the stream it produces."@en ;
+    wf:hasUnit unit:GM-PER-M3 ;
+    wf:standsAtWhenUnstated wf:CAP_C_in .
+
+wf:CAP_Q_out a wf:DerivedSymbol ;
+    rdfs:label "Q_out"@en ;
+    obo:IAO_0000115 "Q_out is the derived symbol of the capped reducer family standing for the volumetric flow of the treated stream leaving a capped reducer."@en ;
+    wf:hasUnit unit:M3-PER-DAY ;
+    wf:definedBy wf:CAP_Q_in .
+
+wf:CAP_C_out a wf:DerivedSymbol ;
+    rdfs:label "C_out"@en ;
+    obo:IAO_0000115 "C_out is the derived symbol of the capped reducer family standing for the concentration of the transported component in the treated stream."@en ;
+    wf:hasUnit unit:GM-PER-M3 ;
+    wf:definedBy wf:cap_outletConcentration .
+
+## C_out = min(C_in, C_cap)
+wf:cap_outletConcentration a wf:Expression ;
+    rdfs:label "min(C_in, C_cap)"@en ;
+    wf:hasOperator wf:Minimum ;
+    wf:operand wf:CAP_C_in, wf:CAP_C_cap .

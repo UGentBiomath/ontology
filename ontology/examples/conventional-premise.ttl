@@ -1,0 +1,1939 @@
+@prefix obo:  <http://purl.obolibrary.org/obo/> .
+@prefix dc:   <http://purl.org/dc/terms/> .
+@prefix sosa: <http://www.w3.org/ns/sosa/> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix qudt: <http://qudt.org/schema/qudt/> .
+@prefix unit: <http://qudt.org/vocab/unit/> .
+@prefix quantitykind: <http://qudt.org/vocab/quantitykind/> .
+@prefix wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#> .
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology/examples/conventional-premise.ttl>
+    a owl:Ontology ;
+    owl:imports <https://ugentbiomath.github.io/WaterFRAME/ontology/core/simulation.ttl> ;
+    owl:imports <https://ugentbiomath.github.io/WaterFRAME/ontology/domain/control.ttl> ;
+    owl:imports <https://ugentbiomath.github.io/WaterFRAME/ontology/domain/premise.ttl> ;
+    owl:imports <https://ugentbiomath.github.io/WaterFRAME/ontology/domain/place.ttl> ;
+    owl:imports <https://ugentbiomath.github.io/WaterFRAME/ontology/models/surface-runoff.ttl> ;
+    owl:imports <https://ugentbiomath.github.io/WaterFRAME/ontology/models/fixture-defaults.ttl> ;
+    rdfs:comment "A four-person premise on mains and sewer: the same eight fixtures as the reuse house, and nothing of its own."@en .
+
+## Printed by scripts/gen_household.py (emit_conventional); edit the tables
+## there, not this file.
+
+## ---------------------------------------------------------------------------
+## 1. The plant
+## ---------------------------------------------------------------------------
+
+wf:cv_premise a wf:Premise, wf:SupplyDependentPremise, wf:WastewaterDependentPremise ;
+    rdfs:label "Conventional premise"@en ;
+    wf:hasTemplateParameter wf:HouseholdOccupants, wf:RoofArea ;
+    wf:hasTemplateValue wf:cv_occupants_tv, wf:cv_roof_area_tv ;
+    obo:BFO_0000171 wf:cv_place ;
+    wf:hasPart wf:cv_bsink,
+               wf:cv_clean,
+               wf:cv_dish,
+               wf:cv_garden,
+               wf:cv_ksink,
+               wf:cv_mains,
+               wf:cv_mn1,
+               wf:cv_mn2,
+               wf:cv_mn3,
+               wf:cv_mn4,
+               wf:cv_mn5,
+               wf:cv_mn6,
+               wf:cv_mn7,
+               wf:cv_roof,
+               wf:cv_sewer,
+               wf:cv_shower,
+               wf:cv_sw1,
+               wf:cv_sw2,
+               wf:cv_sw3,
+               wf:cv_sw4,
+               wf:cv_sw5,
+               wf:cv_sw6,
+               wf:cv_toilet,
+               wf:cv_washer ;
+    wf:isModeledBy wf:cv_model .
+
+wf:cv_household a wf:Household ;
+    rdfs:label "Household of the conventional premise"@en ;
+    wf:occupies wf:cv_premise ;
+    wf:occupants 4.0 .
+
+wf:cv_place a wf:Neighbourhood ;
+    rdfs:label "Neighbourhood of the conventional premise"@en .
+
+wf:cv_occupants_tv a qudt:QuantityValue ;
+    wf:forTemplateParameter wf:HouseholdOccupants ;
+    wf:numericValue 4.0 ; wf:hasUnit wf:UNITLESS .
+wf:cv_roof_area_tv a qudt:QuantityValue ;
+    wf:forTemplateParameter wf:RoofArea ;
+    wf:numericValue 20.0 ; wf:hasUnit unit:M2 .
+
+wf:cv_roof_area a obo:BFO_0000019 ;
+    rdfs:label "Roof area of the conventional premise"@en ;
+    wf:hasQuantityKind quantitykind:Area ;
+    wf:hasMagnitude wf:cv_roof_area_val .
+wf:cv_roof_area_val a qudt:QuantityValue ;
+    rdfs:label "20.0 M2"@en ;
+    wf:forTemplateParameter wf:RoofArea ;
+    wf:numericValue 20.0 ; wf:hasUnit unit:M2 .
+
+wf:cv_roof_runoff a obo:BFO_0000019 ;
+    rdfs:label "Runoff coefficient of the conventional premise"@en ;
+    wf:hasQuantityKind quantitykind:DimensionlessRatio ;
+    wf:hasMagnitude wf:cv_roof_runoff_val .
+wf:cv_roof_runoff_val a qudt:QuantityValue ;
+    rdfs:label "0.81 UNITLESS"@en ;
+    wf:numericValue 0.81 ; wf:hasUnit wf:UNITLESS .
+
+wf:cv_mains a wf:ProcessUnit ;
+    rdfs:label "Mains connection"@en ;
+    wf:hasFunction wf:cv_mains_function ;
+    wf:hasOutletPort wf:cv_mains_out ;
+    wf:isModeledBy wf:cv_mains_model .
+
+wf:cv_mains_function a wf:HydraulicFunction ;
+    rdfs:label "Conveying function of the mains connection"@en ;
+    obo:BFO_0000054 wf:cv_mains_process .
+wf:cv_mains_process a wf:HydraulicTransportProcess ;
+    rdfs:label "Supply of potable water from the mains"@en .
+
+wf:cv_mains_out a wf:OutletPort ; rdfs:label "Mains connection outlet"@en ;
+    wf:accepts wf:PotableWater ;
+    wf:portModeledBy wf:cv_mains_mOut .
+
+wf:cv_roof a wf:Roof ;
+    rdfs:label "Roof"@en ;
+    wf:hasFunction wf:cv_roof_function ;
+    wf:hasPlanArea wf:cv_roof_area ;
+    wf:hasRunoffCoefficient wf:cv_roof_runoff ;
+    wf:hasOutletPort wf:cv_roof_out ;
+    wf:isModeledBy wf:cv_roof_model .
+
+wf:cv_roof_function a wf:HydraulicFunction ;
+    rdfs:label "Draining function of the roof"@en ;
+    obo:BFO_0000054 wf:cv_roof_process .
+wf:cv_roof_process a wf:HydraulicTransportProcess ;
+    rdfs:label "Runoff of rain from the roof"@en .
+
+wf:cv_roof_out a wf:OutletPort ; rdfs:label "Roof downpipe"@en ;
+    wf:accepts wf:Rainwater ;
+    wf:portModeledBy wf:cv_roof_mOut .
+
+wf:cv_shower a wf:Shower ;
+    rdfs:label "Bath and shower"@en ;
+    wf:hasInletPort wf:cv_shower_in ;
+    wf:hasOutletPort wf:cv_shower_drain ;
+    wf:isModeledBy wf:cv_shower_model .
+
+wf:cv_shower_in a wf:InletPort ; rdfs:label "Bath and shower supply inlet"@en ;
+    wf:portModeledBy wf:cv_shower_mIn .
+wf:cv_shower_drain a wf:OutletPort ; rdfs:label "Bath and shower drain"@en ;
+    wf:accepts wf:Greywater ;
+    wf:portModeledBy wf:cv_shower_mDrain .
+
+wf:cv_bsink a wf:Sink ;
+    rdfs:label "Bathroom sink"@en ;
+    wf:hasInletPort wf:cv_bsink_in ;
+    wf:hasOutletPort wf:cv_bsink_drain ;
+    wf:isModeledBy wf:cv_bsink_model .
+
+wf:cv_bsink_in a wf:InletPort ; rdfs:label "Bathroom sink supply inlet"@en ;
+    wf:portModeledBy wf:cv_bsink_mIn .
+wf:cv_bsink_drain a wf:OutletPort ; rdfs:label "Bathroom sink drain"@en ;
+    wf:accepts wf:Greywater ;
+    wf:portModeledBy wf:cv_bsink_mDrain .
+
+wf:cv_washer a wf:WashingMachine ;
+    rdfs:label "Washing machine"@en ;
+    wf:hasInletPort wf:cv_washer_in ;
+    wf:hasOutletPort wf:cv_washer_drain ;
+    wf:isModeledBy wf:cv_washer_model .
+
+wf:cv_washer_in a wf:InletPort ; rdfs:label "Washing machine supply inlet"@en ;
+    wf:portModeledBy wf:cv_washer_mIn .
+wf:cv_washer_drain a wf:OutletPort ; rdfs:label "Washing machine drain"@en ;
+    wf:accepts wf:Greywater ;
+    wf:portModeledBy wf:cv_washer_mDrain .
+
+wf:cv_dish a wf:Dishwasher ;
+    rdfs:label "Dishwasher"@en ;
+    wf:hasInletPort wf:cv_dish_in ;
+    wf:hasOutletPort wf:cv_dish_drain ;
+    wf:isModeledBy wf:cv_dish_model .
+
+wf:cv_dish_in a wf:InletPort ; rdfs:label "Dishwasher supply inlet"@en ;
+    wf:portModeledBy wf:cv_dish_mIn .
+wf:cv_dish_drain a wf:OutletPort ; rdfs:label "Dishwasher drain"@en ;
+    wf:accepts wf:Greywater ;
+    wf:portModeledBy wf:cv_dish_mDrain .
+
+wf:cv_ksink a wf:Sink ;
+    rdfs:label "Kitchen sink"@en ;
+    wf:hasInletPort wf:cv_ksink_in ;
+    wf:hasOutletPort wf:cv_ksink_drain ;
+    wf:isModeledBy wf:cv_ksink_model .
+
+wf:cv_ksink_in a wf:InletPort ; rdfs:label "Kitchen sink supply inlet"@en ;
+    wf:portModeledBy wf:cv_ksink_mIn .
+wf:cv_ksink_drain a wf:OutletPort ; rdfs:label "Kitchen sink drain"@en ;
+    wf:accepts wf:Greywater ;
+    wf:portModeledBy wf:cv_ksink_mDrain .
+
+wf:cv_toilet a wf:Toilet ;
+    rdfs:label "Toilet"@en ;
+    wf:hasInletPort wf:cv_toilet_in ;
+    wf:hasOutletPort wf:cv_toilet_drain ;
+    wf:isModeledBy wf:cv_toilet_model .
+
+wf:cv_toilet_in a wf:InletPort ; rdfs:label "Toilet supply inlet"@en ;
+    wf:portModeledBy wf:cv_toilet_mIn .
+wf:cv_toilet_drain a wf:OutletPort ; rdfs:label "Toilet drain"@en ;
+    wf:accepts wf:Blackwater ;
+    wf:portModeledBy wf:cv_toilet_mDrain .
+
+wf:cv_clean a wf:Sink ;
+    rdfs:label "Utility sink"@en ;
+    wf:hasInletPort wf:cv_clean_in ;
+    wf:hasOutletPort wf:cv_clean_drain ;
+    wf:isModeledBy wf:cv_clean_model .
+
+wf:cv_clean_in a wf:InletPort ; rdfs:label "Utility sink supply inlet"@en ;
+    wf:portModeledBy wf:cv_clean_mIn .
+wf:cv_clean_drain a wf:OutletPort ; rdfs:label "Utility sink drain"@en ;
+    wf:accepts wf:Greywater ;
+    wf:portModeledBy wf:cv_clean_mDrain .
+
+wf:cv_garden a wf:GardenTap ;
+    rdfs:label "Garden tap"@en ;
+    wf:hasInletPort wf:cv_garden_in ;
+    wf:isModeledBy wf:cv_garden_model .
+
+wf:cv_garden_in a wf:InletPort ; rdfs:label "Garden tap supply inlet"@en ;
+    wf:portModeledBy wf:cv_garden_mIn .
+
+wf:cv_mn1 a wf:Splitter ;
+    rdfs:label "Mains distribution node 1"@en ;
+    wf:hasFunction wf:cv_mn1_function ;
+    wf:hasInletPort wf:cv_mn1_in ;
+    wf:hasOutletPort wf:cv_mn1_a, wf:cv_mn1_b ;
+    wf:isModeledBy wf:cv_mn1_model .
+
+wf:cv_mn1_function a wf:HydraulicFunction ;
+    rdfs:label "Dividing function of mains distribution node 1"@en ;
+    obo:BFO_0000054 wf:cv_mn1_process .
+wf:cv_mn1_process a wf:HydraulicTransportProcess ;
+    rdfs:label "Division of the draw at mains distribution node 1"@en .
+
+wf:cv_mn1_in a wf:InletPort ; rdfs:label "Mains distribution node 1 inlet"@en ;
+    wf:accepts wf:PotableWater ;
+    wf:portModeledBy wf:cv_mn1_mIn .
+wf:cv_mn1_a a wf:OutletPort ; rdfs:label "Mains distribution node 1 branch to the bath and shower"@en ;
+    wf:accepts wf:PotableWater ;
+    wf:portModeledBy wf:cv_mn1_mA .
+wf:cv_mn1_b a wf:OutletPort ; rdfs:label "Mains distribution node 1 branch to the next node"@en ;
+    wf:accepts wf:PotableWater ;
+    wf:portModeledBy wf:cv_mn1_mB .
+
+wf:cv_mn2 a wf:Splitter ;
+    rdfs:label "Mains distribution node 2"@en ;
+    wf:hasFunction wf:cv_mn2_function ;
+    wf:hasInletPort wf:cv_mn2_in ;
+    wf:hasOutletPort wf:cv_mn2_a, wf:cv_mn2_b ;
+    wf:isModeledBy wf:cv_mn2_model .
+
+wf:cv_mn2_function a wf:HydraulicFunction ;
+    rdfs:label "Dividing function of mains distribution node 2"@en ;
+    obo:BFO_0000054 wf:cv_mn2_process .
+wf:cv_mn2_process a wf:HydraulicTransportProcess ;
+    rdfs:label "Division of the draw at mains distribution node 2"@en .
+
+wf:cv_mn2_in a wf:InletPort ; rdfs:label "Mains distribution node 2 inlet"@en ;
+    wf:accepts wf:PotableWater ;
+    wf:portModeledBy wf:cv_mn2_mIn .
+wf:cv_mn2_a a wf:OutletPort ; rdfs:label "Mains distribution node 2 branch to the bathroom sink"@en ;
+    wf:accepts wf:PotableWater ;
+    wf:portModeledBy wf:cv_mn2_mA .
+wf:cv_mn2_b a wf:OutletPort ; rdfs:label "Mains distribution node 2 branch to the next node"@en ;
+    wf:accepts wf:PotableWater ;
+    wf:portModeledBy wf:cv_mn2_mB .
+
+wf:cv_mn3 a wf:Splitter ;
+    rdfs:label "Mains distribution node 3"@en ;
+    wf:hasFunction wf:cv_mn3_function ;
+    wf:hasInletPort wf:cv_mn3_in ;
+    wf:hasOutletPort wf:cv_mn3_a, wf:cv_mn3_b ;
+    wf:isModeledBy wf:cv_mn3_model .
+
+wf:cv_mn3_function a wf:HydraulicFunction ;
+    rdfs:label "Dividing function of mains distribution node 3"@en ;
+    obo:BFO_0000054 wf:cv_mn3_process .
+wf:cv_mn3_process a wf:HydraulicTransportProcess ;
+    rdfs:label "Division of the draw at mains distribution node 3"@en .
+
+wf:cv_mn3_in a wf:InletPort ; rdfs:label "Mains distribution node 3 inlet"@en ;
+    wf:accepts wf:PotableWater ;
+    wf:portModeledBy wf:cv_mn3_mIn .
+wf:cv_mn3_a a wf:OutletPort ; rdfs:label "Mains distribution node 3 branch to the washing machine"@en ;
+    wf:accepts wf:PotableWater ;
+    wf:portModeledBy wf:cv_mn3_mA .
+wf:cv_mn3_b a wf:OutletPort ; rdfs:label "Mains distribution node 3 branch to the next node"@en ;
+    wf:accepts wf:PotableWater ;
+    wf:portModeledBy wf:cv_mn3_mB .
+
+wf:cv_mn4 a wf:Splitter ;
+    rdfs:label "Mains distribution node 4"@en ;
+    wf:hasFunction wf:cv_mn4_function ;
+    wf:hasInletPort wf:cv_mn4_in ;
+    wf:hasOutletPort wf:cv_mn4_a, wf:cv_mn4_b ;
+    wf:isModeledBy wf:cv_mn4_model .
+
+wf:cv_mn4_function a wf:HydraulicFunction ;
+    rdfs:label "Dividing function of mains distribution node 4"@en ;
+    obo:BFO_0000054 wf:cv_mn4_process .
+wf:cv_mn4_process a wf:HydraulicTransportProcess ;
+    rdfs:label "Division of the draw at mains distribution node 4"@en .
+
+wf:cv_mn4_in a wf:InletPort ; rdfs:label "Mains distribution node 4 inlet"@en ;
+    wf:accepts wf:PotableWater ;
+    wf:portModeledBy wf:cv_mn4_mIn .
+wf:cv_mn4_a a wf:OutletPort ; rdfs:label "Mains distribution node 4 branch to the dishwasher"@en ;
+    wf:accepts wf:PotableWater ;
+    wf:portModeledBy wf:cv_mn4_mA .
+wf:cv_mn4_b a wf:OutletPort ; rdfs:label "Mains distribution node 4 branch to the next node"@en ;
+    wf:accepts wf:PotableWater ;
+    wf:portModeledBy wf:cv_mn4_mB .
+
+wf:cv_mn5 a wf:Splitter ;
+    rdfs:label "Mains distribution node 5"@en ;
+    wf:hasFunction wf:cv_mn5_function ;
+    wf:hasInletPort wf:cv_mn5_in ;
+    wf:hasOutletPort wf:cv_mn5_a, wf:cv_mn5_b ;
+    wf:isModeledBy wf:cv_mn5_model .
+
+wf:cv_mn5_function a wf:HydraulicFunction ;
+    rdfs:label "Dividing function of mains distribution node 5"@en ;
+    obo:BFO_0000054 wf:cv_mn5_process .
+wf:cv_mn5_process a wf:HydraulicTransportProcess ;
+    rdfs:label "Division of the draw at mains distribution node 5"@en .
+
+wf:cv_mn5_in a wf:InletPort ; rdfs:label "Mains distribution node 5 inlet"@en ;
+    wf:accepts wf:PotableWater ;
+    wf:portModeledBy wf:cv_mn5_mIn .
+wf:cv_mn5_a a wf:OutletPort ; rdfs:label "Mains distribution node 5 branch to the kitchen sink"@en ;
+    wf:accepts wf:PotableWater ;
+    wf:portModeledBy wf:cv_mn5_mA .
+wf:cv_mn5_b a wf:OutletPort ; rdfs:label "Mains distribution node 5 branch to the next node"@en ;
+    wf:accepts wf:PotableWater ;
+    wf:portModeledBy wf:cv_mn5_mB .
+
+wf:cv_mn6 a wf:Splitter ;
+    rdfs:label "Mains distribution node 6"@en ;
+    wf:hasFunction wf:cv_mn6_function ;
+    wf:hasInletPort wf:cv_mn6_in ;
+    wf:hasOutletPort wf:cv_mn6_a, wf:cv_mn6_b ;
+    wf:isModeledBy wf:cv_mn6_model .
+
+wf:cv_mn6_function a wf:HydraulicFunction ;
+    rdfs:label "Dividing function of mains distribution node 6"@en ;
+    obo:BFO_0000054 wf:cv_mn6_process .
+wf:cv_mn6_process a wf:HydraulicTransportProcess ;
+    rdfs:label "Division of the draw at mains distribution node 6"@en .
+
+wf:cv_mn6_in a wf:InletPort ; rdfs:label "Mains distribution node 6 inlet"@en ;
+    wf:accepts wf:PotableWater ;
+    wf:portModeledBy wf:cv_mn6_mIn .
+wf:cv_mn6_a a wf:OutletPort ; rdfs:label "Mains distribution node 6 branch to the toilet"@en ;
+    wf:accepts wf:PotableWater ;
+    wf:portModeledBy wf:cv_mn6_mA .
+wf:cv_mn6_b a wf:OutletPort ; rdfs:label "Mains distribution node 6 branch to the next node"@en ;
+    wf:accepts wf:PotableWater ;
+    wf:portModeledBy wf:cv_mn6_mB .
+
+wf:cv_mn7 a wf:Splitter ;
+    rdfs:label "Mains distribution node 7"@en ;
+    wf:hasFunction wf:cv_mn7_function ;
+    wf:hasInletPort wf:cv_mn7_in ;
+    wf:hasOutletPort wf:cv_mn7_a, wf:cv_mn7_b ;
+    wf:isModeledBy wf:cv_mn7_model .
+
+wf:cv_mn7_function a wf:HydraulicFunction ;
+    rdfs:label "Dividing function of mains distribution node 7"@en ;
+    obo:BFO_0000054 wf:cv_mn7_process .
+wf:cv_mn7_process a wf:HydraulicTransportProcess ;
+    rdfs:label "Division of the draw at mains distribution node 7"@en .
+
+wf:cv_mn7_in a wf:InletPort ; rdfs:label "Mains distribution node 7 inlet"@en ;
+    wf:accepts wf:PotableWater ;
+    wf:portModeledBy wf:cv_mn7_mIn .
+wf:cv_mn7_a a wf:OutletPort ; rdfs:label "Mains distribution node 7 branch to the utility sink"@en ;
+    wf:accepts wf:PotableWater ;
+    wf:portModeledBy wf:cv_mn7_mA .
+wf:cv_mn7_b a wf:OutletPort ; rdfs:label "Mains distribution node 7 branch to the garden tap"@en ;
+    wf:accepts wf:PotableWater ;
+    wf:portModeledBy wf:cv_mn7_mB .
+
+wf:cv_sw1 a wf:Mixer ;
+    rdfs:label "Drain collection node 1"@en ;
+    wf:hasFunction wf:cv_sw1_function ;
+    wf:hasInletPort wf:cv_sw1_a, wf:cv_sw1_b ;
+    wf:hasOutletPort wf:cv_sw1_out ;
+    wf:isModeledBy wf:cv_sw1_model .
+
+wf:cv_sw1_function a wf:HydraulicFunction ;
+    rdfs:label "Joining function of the drain collection node 1"@en ;
+    obo:BFO_0000054 wf:cv_sw1_process .
+wf:cv_sw1_process a wf:HydraulicTransportProcess ;
+    rdfs:label "Merging of the drains at the drain collection node 1"@en .
+
+wf:cv_sw1_a a wf:InletPort ; rdfs:label "Drain collection node 1 first inlet"@en ;
+    wf:portModeledBy wf:cv_sw1_mA .
+wf:cv_sw1_b a wf:InletPort ; rdfs:label "Drain collection node 1 second inlet"@en ;
+    wf:portModeledBy wf:cv_sw1_mB .
+wf:cv_sw1_out a wf:OutletPort ; rdfs:label "Drain collection node 1 outlet"@en ;
+    wf:portModeledBy wf:cv_sw1_mOut .
+
+wf:cv_sw2 a wf:Mixer ;
+    rdfs:label "Drain collection node 2"@en ;
+    wf:hasFunction wf:cv_sw2_function ;
+    wf:hasInletPort wf:cv_sw2_a, wf:cv_sw2_b ;
+    wf:hasOutletPort wf:cv_sw2_out ;
+    wf:isModeledBy wf:cv_sw2_model .
+
+wf:cv_sw2_function a wf:HydraulicFunction ;
+    rdfs:label "Joining function of the drain collection node 2"@en ;
+    obo:BFO_0000054 wf:cv_sw2_process .
+wf:cv_sw2_process a wf:HydraulicTransportProcess ;
+    rdfs:label "Merging of the drains at the drain collection node 2"@en .
+
+wf:cv_sw2_a a wf:InletPort ; rdfs:label "Drain collection node 2 first inlet"@en ;
+    wf:portModeledBy wf:cv_sw2_mA .
+wf:cv_sw2_b a wf:InletPort ; rdfs:label "Drain collection node 2 second inlet"@en ;
+    wf:portModeledBy wf:cv_sw2_mB .
+wf:cv_sw2_out a wf:OutletPort ; rdfs:label "Drain collection node 2 outlet"@en ;
+    wf:portModeledBy wf:cv_sw2_mOut .
+
+wf:cv_sw3 a wf:Mixer ;
+    rdfs:label "Drain collection node 3"@en ;
+    wf:hasFunction wf:cv_sw3_function ;
+    wf:hasInletPort wf:cv_sw3_a, wf:cv_sw3_b ;
+    wf:hasOutletPort wf:cv_sw3_out ;
+    wf:isModeledBy wf:cv_sw3_model .
+
+wf:cv_sw3_function a wf:HydraulicFunction ;
+    rdfs:label "Joining function of the drain collection node 3"@en ;
+    obo:BFO_0000054 wf:cv_sw3_process .
+wf:cv_sw3_process a wf:HydraulicTransportProcess ;
+    rdfs:label "Merging of the drains at the drain collection node 3"@en .
+
+wf:cv_sw3_a a wf:InletPort ; rdfs:label "Drain collection node 3 first inlet"@en ;
+    wf:portModeledBy wf:cv_sw3_mA .
+wf:cv_sw3_b a wf:InletPort ; rdfs:label "Drain collection node 3 second inlet"@en ;
+    wf:portModeledBy wf:cv_sw3_mB .
+wf:cv_sw3_out a wf:OutletPort ; rdfs:label "Drain collection node 3 outlet"@en ;
+    wf:portModeledBy wf:cv_sw3_mOut .
+
+wf:cv_sw4 a wf:Mixer ;
+    rdfs:label "Drain collection node 4"@en ;
+    wf:hasFunction wf:cv_sw4_function ;
+    wf:hasInletPort wf:cv_sw4_a, wf:cv_sw4_b ;
+    wf:hasOutletPort wf:cv_sw4_out ;
+    wf:isModeledBy wf:cv_sw4_model .
+
+wf:cv_sw4_function a wf:HydraulicFunction ;
+    rdfs:label "Joining function of the drain collection node 4"@en ;
+    obo:BFO_0000054 wf:cv_sw4_process .
+wf:cv_sw4_process a wf:HydraulicTransportProcess ;
+    rdfs:label "Merging of the drains at the drain collection node 4"@en .
+
+wf:cv_sw4_a a wf:InletPort ; rdfs:label "Drain collection node 4 first inlet"@en ;
+    wf:portModeledBy wf:cv_sw4_mA .
+wf:cv_sw4_b a wf:InletPort ; rdfs:label "Drain collection node 4 second inlet"@en ;
+    wf:portModeledBy wf:cv_sw4_mB .
+wf:cv_sw4_out a wf:OutletPort ; rdfs:label "Drain collection node 4 outlet"@en ;
+    wf:portModeledBy wf:cv_sw4_mOut .
+
+wf:cv_sw5 a wf:Mixer ;
+    rdfs:label "Drain collection node 5"@en ;
+    wf:hasFunction wf:cv_sw5_function ;
+    wf:hasInletPort wf:cv_sw5_a, wf:cv_sw5_b ;
+    wf:hasOutletPort wf:cv_sw5_out ;
+    wf:isModeledBy wf:cv_sw5_model .
+
+wf:cv_sw5_function a wf:HydraulicFunction ;
+    rdfs:label "Joining function of the drain collection node 5"@en ;
+    obo:BFO_0000054 wf:cv_sw5_process .
+wf:cv_sw5_process a wf:HydraulicTransportProcess ;
+    rdfs:label "Merging of the drains at the drain collection node 5"@en .
+
+wf:cv_sw5_a a wf:InletPort ; rdfs:label "Drain collection node 5 first inlet"@en ;
+    wf:portModeledBy wf:cv_sw5_mA .
+wf:cv_sw5_b a wf:InletPort ; rdfs:label "Drain collection node 5 second inlet"@en ;
+    wf:portModeledBy wf:cv_sw5_mB .
+wf:cv_sw5_out a wf:OutletPort ; rdfs:label "Drain collection node 5 outlet"@en ;
+    wf:portModeledBy wf:cv_sw5_mOut .
+
+wf:cv_sw6 a wf:Mixer ;
+    rdfs:label "Wastewater connection"@en ;
+    wf:hasFunction wf:cv_sw6_function ;
+    wf:hasInletPort wf:cv_sw6_a, wf:cv_sw6_b ;
+    wf:hasOutletPort wf:cv_sw6_out ;
+    wf:isModeledBy wf:cv_sw6_model .
+
+wf:cv_sw6_function a wf:HydraulicFunction ;
+    rdfs:label "Joining function of the wastewater connection"@en ;
+    obo:BFO_0000054 wf:cv_sw6_process .
+wf:cv_sw6_process a wf:HydraulicTransportProcess ;
+    rdfs:label "Merging of the drains at the wastewater connection"@en .
+
+wf:cv_sw6_a a wf:InletPort ; rdfs:label "Wastewater connection first inlet"@en ;
+    wf:portModeledBy wf:cv_sw6_mA .
+wf:cv_sw6_b a wf:InletPort ; rdfs:label "Wastewater connection second inlet"@en ;
+    wf:portModeledBy wf:cv_sw6_mB .
+wf:cv_sw6_out a wf:OutletPort ; rdfs:label "Wastewater connection outlet"@en ;
+    wf:portModeledBy wf:cv_sw6_mOut .
+
+## ---------------------------------------------------------------------------
+## 2. The streams
+## ---------------------------------------------------------------------------
+
+wf:cv_mains_draw a wf:Stream ;
+    rdfs:label "Mains draw"@en ;
+    wf:hasMedium wf:PotableWater ;
+    wf:hasSourcePort wf:cv_mains_out ;
+    wf:hasTargetPort wf:cv_mn1_in .
+
+wf:cv_mn_feed1 a wf:Stream ;
+    rdfs:label "Mains feed to the bath and shower"@en ;
+    wf:hasMedium wf:PotableWater ;
+    wf:hasSourcePort wf:cv_mn1_a ;
+    wf:hasTargetPort wf:cv_shower_in .
+
+wf:cv_mn_link1 a wf:Stream ;
+    rdfs:label "Mains distribution link 1"@en ;
+    wf:hasMedium wf:PotableWater ;
+    wf:hasSourcePort wf:cv_mn1_b ;
+    wf:hasTargetPort wf:cv_mn2_in .
+
+wf:cv_mn_feed2 a wf:Stream ;
+    rdfs:label "Mains feed to the bathroom sink"@en ;
+    wf:hasMedium wf:PotableWater ;
+    wf:hasSourcePort wf:cv_mn2_a ;
+    wf:hasTargetPort wf:cv_bsink_in .
+
+wf:cv_mn_link2 a wf:Stream ;
+    rdfs:label "Mains distribution link 2"@en ;
+    wf:hasMedium wf:PotableWater ;
+    wf:hasSourcePort wf:cv_mn2_b ;
+    wf:hasTargetPort wf:cv_mn3_in .
+
+wf:cv_mn_feed3 a wf:Stream ;
+    rdfs:label "Mains feed to the washing machine"@en ;
+    wf:hasMedium wf:PotableWater ;
+    wf:hasSourcePort wf:cv_mn3_a ;
+    wf:hasTargetPort wf:cv_washer_in .
+
+wf:cv_mn_link3 a wf:Stream ;
+    rdfs:label "Mains distribution link 3"@en ;
+    wf:hasMedium wf:PotableWater ;
+    wf:hasSourcePort wf:cv_mn3_b ;
+    wf:hasTargetPort wf:cv_mn4_in .
+
+wf:cv_mn_feed4 a wf:Stream ;
+    rdfs:label "Mains feed to the dishwasher"@en ;
+    wf:hasMedium wf:PotableWater ;
+    wf:hasSourcePort wf:cv_mn4_a ;
+    wf:hasTargetPort wf:cv_dish_in .
+
+wf:cv_mn_link4 a wf:Stream ;
+    rdfs:label "Mains distribution link 4"@en ;
+    wf:hasMedium wf:PotableWater ;
+    wf:hasSourcePort wf:cv_mn4_b ;
+    wf:hasTargetPort wf:cv_mn5_in .
+
+wf:cv_mn_feed5 a wf:Stream ;
+    rdfs:label "Mains feed to the kitchen sink"@en ;
+    wf:hasMedium wf:PotableWater ;
+    wf:hasSourcePort wf:cv_mn5_a ;
+    wf:hasTargetPort wf:cv_ksink_in .
+
+wf:cv_mn_link5 a wf:Stream ;
+    rdfs:label "Mains distribution link 5"@en ;
+    wf:hasMedium wf:PotableWater ;
+    wf:hasSourcePort wf:cv_mn5_b ;
+    wf:hasTargetPort wf:cv_mn6_in .
+
+wf:cv_mn_feed6 a wf:Stream ;
+    rdfs:label "Mains feed to the toilet"@en ;
+    wf:hasMedium wf:PotableWater ;
+    wf:hasSourcePort wf:cv_mn6_a ;
+    wf:hasTargetPort wf:cv_toilet_in .
+
+wf:cv_mn_link6 a wf:Stream ;
+    rdfs:label "Mains distribution link 6"@en ;
+    wf:hasMedium wf:PotableWater ;
+    wf:hasSourcePort wf:cv_mn6_b ;
+    wf:hasTargetPort wf:cv_mn7_in .
+
+wf:cv_mn_feed7 a wf:Stream ;
+    rdfs:label "Mains feed to the utility sink"@en ;
+    wf:hasMedium wf:PotableWater ;
+    wf:hasSourcePort wf:cv_mn7_a ;
+    wf:hasTargetPort wf:cv_clean_in .
+
+wf:cv_mn_feed8 a wf:Stream ;
+    rdfs:label "Mains feed to the garden tap"@en ;
+    wf:hasMedium wf:PotableWater ;
+    wf:hasSourcePort wf:cv_mn7_b ;
+    wf:hasTargetPort wf:cv_garden_in .
+
+wf:cv_dr_in1 a wf:Stream ;
+    rdfs:label "Bath and shower drain"@en ;
+    wf:hasMedium wf:Greywater ;
+    wf:hasSourcePort wf:cv_shower_drain ;
+    wf:hasTargetPort wf:cv_sw1_a .
+
+wf:cv_dr_in2 a wf:Stream ;
+    rdfs:label "Bathroom sink drain"@en ;
+    wf:hasMedium wf:Greywater ;
+    wf:hasSourcePort wf:cv_bsink_drain ;
+    wf:hasTargetPort wf:cv_sw1_b .
+
+wf:cv_dr_link1 a wf:Stream ;
+    rdfs:label "Drain collection link 1"@en ;
+    wf:hasSourcePort wf:cv_sw1_out ;
+    wf:hasTargetPort wf:cv_sw2_a .
+
+wf:cv_dr_in3 a wf:Stream ;
+    rdfs:label "Washing machine drain"@en ;
+    wf:hasMedium wf:Greywater ;
+    wf:hasSourcePort wf:cv_washer_drain ;
+    wf:hasTargetPort wf:cv_sw2_b .
+
+wf:cv_dr_link2 a wf:Stream ;
+    rdfs:label "Drain collection link 2"@en ;
+    wf:hasSourcePort wf:cv_sw2_out ;
+    wf:hasTargetPort wf:cv_sw3_a .
+
+wf:cv_dr_in4 a wf:Stream ;
+    rdfs:label "Dishwasher drain"@en ;
+    wf:hasMedium wf:Greywater ;
+    wf:hasSourcePort wf:cv_dish_drain ;
+    wf:hasTargetPort wf:cv_sw3_b .
+
+wf:cv_dr_link3 a wf:Stream ;
+    rdfs:label "Drain collection link 3"@en ;
+    wf:hasSourcePort wf:cv_sw3_out ;
+    wf:hasTargetPort wf:cv_sw4_a .
+
+wf:cv_dr_in5 a wf:Stream ;
+    rdfs:label "Kitchen sink drain"@en ;
+    wf:hasMedium wf:Greywater ;
+    wf:hasSourcePort wf:cv_ksink_drain ;
+    wf:hasTargetPort wf:cv_sw4_b .
+
+wf:cv_dr_link4 a wf:Stream ;
+    rdfs:label "Drain collection link 4"@en ;
+    wf:hasSourcePort wf:cv_sw4_out ;
+    wf:hasTargetPort wf:cv_sw5_a .
+
+wf:cv_dr_in6 a wf:Stream ;
+    rdfs:label "Toilet drain"@en ;
+    wf:hasMedium wf:Blackwater ;
+    wf:hasSourcePort wf:cv_toilet_drain ;
+    wf:hasTargetPort wf:cv_sw5_b .
+
+wf:cv_dr_link5 a wf:Stream ;
+    rdfs:label "Drain collection link 5"@en ;
+    wf:hasSourcePort wf:cv_sw5_out ;
+    wf:hasTargetPort wf:cv_sw6_a .
+
+wf:cv_dr_in7 a wf:Stream ;
+    rdfs:label "Utility sink drain"@en ;
+    wf:hasMedium wf:Greywater ;
+    wf:hasSourcePort wf:cv_clean_drain ;
+    wf:hasTargetPort wf:cv_sw6_b .
+
+## The drains and the roof's downpipe join in the house's one sewer connection.
+
+wf:cv_sewer a wf:Mixer ;
+    rdfs:label "House sewer connection"@en ;
+    wf:hasFunction wf:cv_sewer_function ;
+    wf:hasInletPort wf:cv_sewer_a, wf:cv_sewer_b ;
+    wf:hasOutletPort wf:cv_sewer_out ;
+    wf:isModeledBy wf:cv_sewer_model .
+
+wf:cv_sewer_function a wf:HydraulicFunction ;
+    rdfs:label "Joining function of the house sewer connection"@en ;
+    obo:BFO_0000054 wf:cv_sewer_process .
+wf:cv_sewer_process a wf:HydraulicTransportProcess ;
+    rdfs:label "Merging of what leaves the premise at the house sewer connection"@en .
+
+wf:cv_sewer_a a wf:InletPort ; rdfs:label "House sewer connection first inlet"@en ;
+    wf:portModeledBy wf:cv_sewer_mA .
+wf:cv_sewer_b a wf:InletPort ; rdfs:label "House sewer connection second inlet"@en ;
+    wf:accepts wf:Rainwater ;
+    wf:portModeledBy wf:cv_sewer_mB .
+wf:cv_sewer_out a wf:OutletPort ; rdfs:label "House sewer connection outlet"@en ;
+    wf:accepts wf:CombinedWastewater ;
+    wf:portModeledBy wf:cv_sewer_mOut .
+
+wf:cv_hs_in1 a wf:Stream ;
+    rdfs:label "Wastewater to the house sewer connection"@en ;
+    wf:hasSourcePort wf:cv_sw6_out ;
+    wf:hasTargetPort wf:cv_sewer_a .
+
+wf:cv_hs_in2 a wf:Stream ;
+    rdfs:label "Roof downpipe to the house sewer connection"@en ;
+    wf:hasMedium wf:Rainwater ;
+    wf:hasSourcePort wf:cv_roof_out ;
+    wf:hasTargetPort wf:cv_sewer_b .
+
+wf:cv_sewer_model a wf:MathematicalModel ;
+    rdfs:label "House sewer connection model"@en ;
+    wf:conformsTo wf:FlowMixer ;
+    wf:modelOf wf:cv_sewer ;
+    wf:modelOfProcess wf:cv_sewer_process ;
+    wf:appliesLawDirectly wf:mix_flowSum, wf:mix_flowWeightedMean ;
+    wf:hasModelPort wf:cv_sewer_mA, wf:cv_sewer_mB, wf:cv_sewer_mOut ;
+    wf:hasModelVariable wf:cv_sewer_Q_a,
+                        wf:cv_sewer_Q_b,
+                        wf:cv_sewer_C_a,
+                        wf:cv_sewer_C_b,
+                        wf:cv_sewer_Q_out,
+                        wf:cv_sewer_C_out .
+
+wf:cv_sewer_mA a wf:ModelInletPort ; rdfs:label "House sewer connection model first inlet"@en ;
+    wf:portVariable wf:cv_sewer_Q_a, wf:cv_sewer_C_a .
+wf:cv_sewer_mB a wf:ModelInletPort ; rdfs:label "House sewer connection model second inlet"@en ;
+    wf:portVariable wf:cv_sewer_Q_b, wf:cv_sewer_C_b .
+wf:cv_sewer_mOut a wf:ModelOutletPort ; rdfs:label "House sewer connection model outlet"@en ;
+    wf:portVariable wf:cv_sewer_Q_out, wf:cv_sewer_C_out .
+
+wf:cv_sewer_Q_a a wf:ModelVariable ; rdfs:label "Q_a of house sewer connection"@en ;
+    wf:declaredAs wf:MIX_Q_a .
+wf:cv_sewer_Q_b a wf:ModelVariable ; rdfs:label "Q_b of house sewer connection"@en ;
+    wf:declaredAs wf:MIX_Q_b .
+wf:cv_sewer_C_a a wf:ModelVariable ; rdfs:label "C_a of house sewer connection"@en ;
+    wf:declaredAs wf:MIX_C_a .
+wf:cv_sewer_C_b a wf:ModelVariable ; rdfs:label "C_b of house sewer connection"@en ;
+    wf:declaredAs wf:MIX_C_b .
+wf:cv_sewer_Q_out a wf:ModelVariable ; rdfs:label "Q_out of house sewer connection"@en ;
+    wf:declaredAs wf:MIX_Q_out .
+wf:cv_sewer_C_out a wf:ModelVariable ; rdfs:label "C_out of house sewer connection"@en ;
+    wf:declaredAs wf:MIX_C_out .
+
+## ---------------------------------------------------------------------------
+## 3. The models
+## ---------------------------------------------------------------------------
+
+wf:cv_model a wf:MathematicalModel ;
+    rdfs:label "Conventional premise flowsheet model"@en ;
+    wf:tracksComponent wf:OrganicCOD, wf:TotalNitrogen,
+                       wf:TotalPhosphorus, wf:TSS ;
+    wf:hasSubmodel wf:cv_bsink_model,
+                   wf:cv_clean_model,
+                   wf:cv_dish_model,
+                   wf:cv_garden_model,
+                   wf:cv_ksink_model,
+                   wf:cv_mains_model,
+                   wf:cv_mn1_model,
+                   wf:cv_mn2_model,
+                   wf:cv_mn3_model,
+                   wf:cv_mn4_model,
+                   wf:cv_mn5_model,
+                   wf:cv_mn6_model,
+                   wf:cv_mn7_model,
+                   wf:cv_roof_model,
+                   wf:cv_sewer_model,
+                   wf:cv_shower_model,
+                   wf:cv_sw1_model,
+                   wf:cv_sw2_model,
+                   wf:cv_sw3_model,
+                   wf:cv_sw4_model,
+                   wf:cv_sw5_model,
+                   wf:cv_sw6_model,
+                   wf:cv_toilet_model,
+                   wf:cv_washer_model .
+
+wf:cv_mains_model a wf:MathematicalModel ;
+    rdfs:label "Mains connection model"@en ;
+    wf:conformsTo wf:FixedCompositionSource ;
+    wf:modelOf wf:cv_mains ;
+    wf:modelOfProcess wf:cv_mains_process ;
+    wf:hasModelPort wf:cv_mains_mOut ;
+    wf:hasModelVariable wf:cv_mains_Q_demand,
+                        wf:cv_mains_Q_in,
+                        wf:cv_mains_C_in,
+                        wf:cv_mains_C_out,
+                        wf:cv_mains_Q_out .
+
+wf:cv_mains_mOut a wf:ModelOutletPort ; rdfs:label "Mains connection model outlet"@en ;
+    wf:portVariable wf:cv_mains_Q_out, wf:cv_mains_C_out .
+
+wf:cv_mains_Q_demand a wf:ModelVariable ; rdfs:label "Q_demand of mains connection"@en ;
+    wf:declaredAs wf:SRC_Q_demand .
+wf:cv_mains_Q_in a wf:ModelVariable ; rdfs:label "Q_in of mains connection"@en ;
+    wf:declaredAs wf:SRC_Q_in .
+wf:cv_mains_C_in a wf:ModelVariable ; rdfs:label "C_in of mains connection"@en ;
+    wf:declaredAs wf:SRC_C_in .
+wf:cv_mains_C_out a wf:ModelVariable ; rdfs:label "C_out of mains connection"@en ;
+    wf:declaredAs wf:SRC_C_out .
+wf:cv_mains_Q_out a wf:ModelVariable ; rdfs:label "Q_out of mains connection"@en ;
+    wf:declaredAs wf:SRC_Q_out .
+
+wf:cv_roof_model a wf:MathematicalModel ;
+    rdfs:label "Roof model"@en ;
+    wf:conformsTo wf:SurfaceRunoff ;
+    wf:modelOf wf:cv_roof ;
+    wf:modelOfProcess wf:cv_roof_process ;
+    wf:hasModelPort wf:cv_roof_mOut ;
+    wf:hasModelVariable wf:cv_roof_i,
+                        wf:cv_roof_A,
+                        wf:cv_roof_phi,
+                        wf:cv_roof_C_out,
+                        wf:cv_roof_Q_out .
+
+wf:cv_roof_mOut a wf:ModelOutletPort ; rdfs:label "Roof model outlet"@en ;
+    wf:portVariable wf:cv_roof_Q_out, wf:cv_roof_C_out .
+
+wf:cv_roof_i a wf:ModelVariable ; rdfs:label "i of roof"@en ;
+    wf:declaredAs wf:RUN_i .
+wf:cv_roof_A a wf:ModelVariable ; rdfs:label "A of roof"@en ;
+    wf:declaredAs wf:RUN_A ;
+    wf:representsQuantity wf:cv_roof_area .
+wf:cv_roof_phi a wf:ModelVariable ; rdfs:label "phi of roof"@en ;
+    wf:declaredAs wf:RUN_phi ;
+    wf:representsQuantity wf:cv_roof_runoff .
+wf:cv_roof_C_out a wf:ModelVariable ; rdfs:label "C_out of roof"@en ;
+    wf:declaredAs wf:RUN_C_out .
+wf:cv_roof_Q_out a wf:ModelVariable ; rdfs:label "Q_out of roof"@en ;
+    wf:declaredAs wf:RUN_Q_out .
+
+wf:cv_mn1_model a wf:MathematicalModel ;
+    rdfs:label "Mains distribution node 1 model"@en ;
+    wf:conformsTo wf:RationingSplitter ;
+    wf:modelOf wf:cv_mn1 ;
+    wf:modelOfProcess wf:cv_mn1_process ;
+    wf:appliesLawDirectly wf:rat_remainder ;
+    wf:hasModelPort wf:cv_mn1_mIn, wf:cv_mn1_mA, wf:cv_mn1_mB ;
+    wf:hasModelVariable wf:cv_mn1_Q_in,
+                        wf:cv_mn1_C,
+                        wf:cv_mn1_Q_ask_a,
+                        wf:cv_mn1_Q_ask_b,
+                        wf:cv_mn1_Q_ask,
+                        wf:cv_mn1_Q_a,
+                        wf:cv_mn1_Q_b,
+                        wf:cv_mn1_C_a,
+                        wf:cv_mn1_C_b .
+
+wf:cv_mn1_mIn a wf:ModelInletPort ; rdfs:label "Node 1 model inlet"@en ;
+    wf:portVariable wf:cv_mn1_Q_in, wf:cv_mn1_C .
+wf:cv_mn1_mA a wf:ModelOutletPort ; rdfs:label "Node 1 model branch a"@en ;
+    wf:portVariable wf:cv_mn1_Q_a, wf:cv_mn1_C_a .
+wf:cv_mn1_mB a wf:ModelOutletPort ; rdfs:label "Node 1 model branch b"@en ;
+    wf:portVariable wf:cv_mn1_Q_b, wf:cv_mn1_C_b .
+
+wf:cv_mn1_Q_in a wf:ModelVariable ; rdfs:label "Q_in of mains distribution node 1"@en ;
+    wf:declaredAs wf:RAT_Q_in .
+wf:cv_mn1_C a wf:ModelVariable ; rdfs:label "C of mains distribution node 1"@en ;
+    wf:declaredAs wf:RAT_C .
+wf:cv_mn1_Q_ask_a a wf:ModelVariable ; rdfs:label "Q_ask_a of mains distribution node 1"@en ;
+    wf:declaredAs wf:RAT_Q_ask_a .
+wf:cv_mn1_Q_ask_b a wf:ModelVariable ; rdfs:label "Q_ask_b of mains distribution node 1"@en ;
+    wf:declaredAs wf:RAT_Q_ask_b .
+wf:cv_mn1_Q_ask a wf:ModelVariable ; rdfs:label "Q_ask of mains distribution node 1"@en ;
+    wf:declaredAs wf:RAT_Q_ask ;
+    wf:writesVariable wf:cv_mains_Q_in .
+wf:cv_mn1_Q_a a wf:ModelVariable ; rdfs:label "Q_a of mains distribution node 1"@en ;
+    wf:declaredAs wf:RAT_Q_a .
+wf:cv_mn1_Q_b a wf:ModelVariable ; rdfs:label "Q_b of mains distribution node 1"@en ;
+    wf:declaredAs wf:RAT_Q_b .
+wf:cv_mn1_C_a a wf:ModelVariable ; rdfs:label "C_a of mains distribution node 1"@en ;
+    wf:declaredAs wf:RAT_C_a .
+wf:cv_mn1_C_b a wf:ModelVariable ; rdfs:label "C_b of mains distribution node 1"@en ;
+    wf:declaredAs wf:RAT_C_b .
+
+wf:cv_mn2_model a wf:MathematicalModel ;
+    rdfs:label "Mains distribution node 2 model"@en ;
+    wf:conformsTo wf:RationingSplitter ;
+    wf:modelOf wf:cv_mn2 ;
+    wf:modelOfProcess wf:cv_mn2_process ;
+    wf:appliesLawDirectly wf:rat_remainder ;
+    wf:hasModelPort wf:cv_mn2_mIn, wf:cv_mn2_mA, wf:cv_mn2_mB ;
+    wf:hasModelVariable wf:cv_mn2_Q_in,
+                        wf:cv_mn2_C,
+                        wf:cv_mn2_Q_ask_a,
+                        wf:cv_mn2_Q_ask_b,
+                        wf:cv_mn2_Q_ask,
+                        wf:cv_mn2_Q_a,
+                        wf:cv_mn2_Q_b,
+                        wf:cv_mn2_C_a,
+                        wf:cv_mn2_C_b .
+
+wf:cv_mn2_mIn a wf:ModelInletPort ; rdfs:label "Node 2 model inlet"@en ;
+    wf:portVariable wf:cv_mn2_Q_in, wf:cv_mn2_C .
+wf:cv_mn2_mA a wf:ModelOutletPort ; rdfs:label "Node 2 model branch a"@en ;
+    wf:portVariable wf:cv_mn2_Q_a, wf:cv_mn2_C_a .
+wf:cv_mn2_mB a wf:ModelOutletPort ; rdfs:label "Node 2 model branch b"@en ;
+    wf:portVariable wf:cv_mn2_Q_b, wf:cv_mn2_C_b .
+
+wf:cv_mn2_Q_in a wf:ModelVariable ; rdfs:label "Q_in of mains distribution node 2"@en ;
+    wf:declaredAs wf:RAT_Q_in .
+wf:cv_mn2_C a wf:ModelVariable ; rdfs:label "C of mains distribution node 2"@en ;
+    wf:declaredAs wf:RAT_C .
+wf:cv_mn2_Q_ask_a a wf:ModelVariable ; rdfs:label "Q_ask_a of mains distribution node 2"@en ;
+    wf:declaredAs wf:RAT_Q_ask_a .
+wf:cv_mn2_Q_ask_b a wf:ModelVariable ; rdfs:label "Q_ask_b of mains distribution node 2"@en ;
+    wf:declaredAs wf:RAT_Q_ask_b .
+wf:cv_mn2_Q_ask a wf:ModelVariable ; rdfs:label "Q_ask of mains distribution node 2"@en ;
+    wf:declaredAs wf:RAT_Q_ask ;
+    wf:writesVariable wf:cv_mn1_Q_ask_b .
+wf:cv_mn2_Q_a a wf:ModelVariable ; rdfs:label "Q_a of mains distribution node 2"@en ;
+    wf:declaredAs wf:RAT_Q_a .
+wf:cv_mn2_Q_b a wf:ModelVariable ; rdfs:label "Q_b of mains distribution node 2"@en ;
+    wf:declaredAs wf:RAT_Q_b .
+wf:cv_mn2_C_a a wf:ModelVariable ; rdfs:label "C_a of mains distribution node 2"@en ;
+    wf:declaredAs wf:RAT_C_a .
+wf:cv_mn2_C_b a wf:ModelVariable ; rdfs:label "C_b of mains distribution node 2"@en ;
+    wf:declaredAs wf:RAT_C_b .
+
+wf:cv_mn3_model a wf:MathematicalModel ;
+    rdfs:label "Mains distribution node 3 model"@en ;
+    wf:conformsTo wf:RationingSplitter ;
+    wf:modelOf wf:cv_mn3 ;
+    wf:modelOfProcess wf:cv_mn3_process ;
+    wf:appliesLawDirectly wf:rat_remainder ;
+    wf:hasModelPort wf:cv_mn3_mIn, wf:cv_mn3_mA, wf:cv_mn3_mB ;
+    wf:hasModelVariable wf:cv_mn3_Q_in,
+                        wf:cv_mn3_C,
+                        wf:cv_mn3_Q_ask_a,
+                        wf:cv_mn3_Q_ask_b,
+                        wf:cv_mn3_Q_ask,
+                        wf:cv_mn3_Q_a,
+                        wf:cv_mn3_Q_b,
+                        wf:cv_mn3_C_a,
+                        wf:cv_mn3_C_b .
+
+wf:cv_mn3_mIn a wf:ModelInletPort ; rdfs:label "Node 3 model inlet"@en ;
+    wf:portVariable wf:cv_mn3_Q_in, wf:cv_mn3_C .
+wf:cv_mn3_mA a wf:ModelOutletPort ; rdfs:label "Node 3 model branch a"@en ;
+    wf:portVariable wf:cv_mn3_Q_a, wf:cv_mn3_C_a .
+wf:cv_mn3_mB a wf:ModelOutletPort ; rdfs:label "Node 3 model branch b"@en ;
+    wf:portVariable wf:cv_mn3_Q_b, wf:cv_mn3_C_b .
+
+wf:cv_mn3_Q_in a wf:ModelVariable ; rdfs:label "Q_in of mains distribution node 3"@en ;
+    wf:declaredAs wf:RAT_Q_in .
+wf:cv_mn3_C a wf:ModelVariable ; rdfs:label "C of mains distribution node 3"@en ;
+    wf:declaredAs wf:RAT_C .
+wf:cv_mn3_Q_ask_a a wf:ModelVariable ; rdfs:label "Q_ask_a of mains distribution node 3"@en ;
+    wf:declaredAs wf:RAT_Q_ask_a .
+wf:cv_mn3_Q_ask_b a wf:ModelVariable ; rdfs:label "Q_ask_b of mains distribution node 3"@en ;
+    wf:declaredAs wf:RAT_Q_ask_b .
+wf:cv_mn3_Q_ask a wf:ModelVariable ; rdfs:label "Q_ask of mains distribution node 3"@en ;
+    wf:declaredAs wf:RAT_Q_ask ;
+    wf:writesVariable wf:cv_mn2_Q_ask_b .
+wf:cv_mn3_Q_a a wf:ModelVariable ; rdfs:label "Q_a of mains distribution node 3"@en ;
+    wf:declaredAs wf:RAT_Q_a .
+wf:cv_mn3_Q_b a wf:ModelVariable ; rdfs:label "Q_b of mains distribution node 3"@en ;
+    wf:declaredAs wf:RAT_Q_b .
+wf:cv_mn3_C_a a wf:ModelVariable ; rdfs:label "C_a of mains distribution node 3"@en ;
+    wf:declaredAs wf:RAT_C_a .
+wf:cv_mn3_C_b a wf:ModelVariable ; rdfs:label "C_b of mains distribution node 3"@en ;
+    wf:declaredAs wf:RAT_C_b .
+
+wf:cv_mn4_model a wf:MathematicalModel ;
+    rdfs:label "Mains distribution node 4 model"@en ;
+    wf:conformsTo wf:RationingSplitter ;
+    wf:modelOf wf:cv_mn4 ;
+    wf:modelOfProcess wf:cv_mn4_process ;
+    wf:appliesLawDirectly wf:rat_remainder ;
+    wf:hasModelPort wf:cv_mn4_mIn, wf:cv_mn4_mA, wf:cv_mn4_mB ;
+    wf:hasModelVariable wf:cv_mn4_Q_in,
+                        wf:cv_mn4_C,
+                        wf:cv_mn4_Q_ask_a,
+                        wf:cv_mn4_Q_ask_b,
+                        wf:cv_mn4_Q_ask,
+                        wf:cv_mn4_Q_a,
+                        wf:cv_mn4_Q_b,
+                        wf:cv_mn4_C_a,
+                        wf:cv_mn4_C_b .
+
+wf:cv_mn4_mIn a wf:ModelInletPort ; rdfs:label "Node 4 model inlet"@en ;
+    wf:portVariable wf:cv_mn4_Q_in, wf:cv_mn4_C .
+wf:cv_mn4_mA a wf:ModelOutletPort ; rdfs:label "Node 4 model branch a"@en ;
+    wf:portVariable wf:cv_mn4_Q_a, wf:cv_mn4_C_a .
+wf:cv_mn4_mB a wf:ModelOutletPort ; rdfs:label "Node 4 model branch b"@en ;
+    wf:portVariable wf:cv_mn4_Q_b, wf:cv_mn4_C_b .
+
+wf:cv_mn4_Q_in a wf:ModelVariable ; rdfs:label "Q_in of mains distribution node 4"@en ;
+    wf:declaredAs wf:RAT_Q_in .
+wf:cv_mn4_C a wf:ModelVariable ; rdfs:label "C of mains distribution node 4"@en ;
+    wf:declaredAs wf:RAT_C .
+wf:cv_mn4_Q_ask_a a wf:ModelVariable ; rdfs:label "Q_ask_a of mains distribution node 4"@en ;
+    wf:declaredAs wf:RAT_Q_ask_a .
+wf:cv_mn4_Q_ask_b a wf:ModelVariable ; rdfs:label "Q_ask_b of mains distribution node 4"@en ;
+    wf:declaredAs wf:RAT_Q_ask_b .
+wf:cv_mn4_Q_ask a wf:ModelVariable ; rdfs:label "Q_ask of mains distribution node 4"@en ;
+    wf:declaredAs wf:RAT_Q_ask ;
+    wf:writesVariable wf:cv_mn3_Q_ask_b .
+wf:cv_mn4_Q_a a wf:ModelVariable ; rdfs:label "Q_a of mains distribution node 4"@en ;
+    wf:declaredAs wf:RAT_Q_a .
+wf:cv_mn4_Q_b a wf:ModelVariable ; rdfs:label "Q_b of mains distribution node 4"@en ;
+    wf:declaredAs wf:RAT_Q_b .
+wf:cv_mn4_C_a a wf:ModelVariable ; rdfs:label "C_a of mains distribution node 4"@en ;
+    wf:declaredAs wf:RAT_C_a .
+wf:cv_mn4_C_b a wf:ModelVariable ; rdfs:label "C_b of mains distribution node 4"@en ;
+    wf:declaredAs wf:RAT_C_b .
+
+wf:cv_mn5_model a wf:MathematicalModel ;
+    rdfs:label "Mains distribution node 5 model"@en ;
+    wf:conformsTo wf:RationingSplitter ;
+    wf:modelOf wf:cv_mn5 ;
+    wf:modelOfProcess wf:cv_mn5_process ;
+    wf:appliesLawDirectly wf:rat_remainder ;
+    wf:hasModelPort wf:cv_mn5_mIn, wf:cv_mn5_mA, wf:cv_mn5_mB ;
+    wf:hasModelVariable wf:cv_mn5_Q_in,
+                        wf:cv_mn5_C,
+                        wf:cv_mn5_Q_ask_a,
+                        wf:cv_mn5_Q_ask_b,
+                        wf:cv_mn5_Q_ask,
+                        wf:cv_mn5_Q_a,
+                        wf:cv_mn5_Q_b,
+                        wf:cv_mn5_C_a,
+                        wf:cv_mn5_C_b .
+
+wf:cv_mn5_mIn a wf:ModelInletPort ; rdfs:label "Node 5 model inlet"@en ;
+    wf:portVariable wf:cv_mn5_Q_in, wf:cv_mn5_C .
+wf:cv_mn5_mA a wf:ModelOutletPort ; rdfs:label "Node 5 model branch a"@en ;
+    wf:portVariable wf:cv_mn5_Q_a, wf:cv_mn5_C_a .
+wf:cv_mn5_mB a wf:ModelOutletPort ; rdfs:label "Node 5 model branch b"@en ;
+    wf:portVariable wf:cv_mn5_Q_b, wf:cv_mn5_C_b .
+
+wf:cv_mn5_Q_in a wf:ModelVariable ; rdfs:label "Q_in of mains distribution node 5"@en ;
+    wf:declaredAs wf:RAT_Q_in .
+wf:cv_mn5_C a wf:ModelVariable ; rdfs:label "C of mains distribution node 5"@en ;
+    wf:declaredAs wf:RAT_C .
+wf:cv_mn5_Q_ask_a a wf:ModelVariable ; rdfs:label "Q_ask_a of mains distribution node 5"@en ;
+    wf:declaredAs wf:RAT_Q_ask_a .
+wf:cv_mn5_Q_ask_b a wf:ModelVariable ; rdfs:label "Q_ask_b of mains distribution node 5"@en ;
+    wf:declaredAs wf:RAT_Q_ask_b .
+wf:cv_mn5_Q_ask a wf:ModelVariable ; rdfs:label "Q_ask of mains distribution node 5"@en ;
+    wf:declaredAs wf:RAT_Q_ask ;
+    wf:writesVariable wf:cv_mn4_Q_ask_b .
+wf:cv_mn5_Q_a a wf:ModelVariable ; rdfs:label "Q_a of mains distribution node 5"@en ;
+    wf:declaredAs wf:RAT_Q_a .
+wf:cv_mn5_Q_b a wf:ModelVariable ; rdfs:label "Q_b of mains distribution node 5"@en ;
+    wf:declaredAs wf:RAT_Q_b .
+wf:cv_mn5_C_a a wf:ModelVariable ; rdfs:label "C_a of mains distribution node 5"@en ;
+    wf:declaredAs wf:RAT_C_a .
+wf:cv_mn5_C_b a wf:ModelVariable ; rdfs:label "C_b of mains distribution node 5"@en ;
+    wf:declaredAs wf:RAT_C_b .
+
+wf:cv_mn6_model a wf:MathematicalModel ;
+    rdfs:label "Mains distribution node 6 model"@en ;
+    wf:conformsTo wf:RationingSplitter ;
+    wf:modelOf wf:cv_mn6 ;
+    wf:modelOfProcess wf:cv_mn6_process ;
+    wf:appliesLawDirectly wf:rat_remainder ;
+    wf:hasModelPort wf:cv_mn6_mIn, wf:cv_mn6_mA, wf:cv_mn6_mB ;
+    wf:hasModelVariable wf:cv_mn6_Q_in,
+                        wf:cv_mn6_C,
+                        wf:cv_mn6_Q_ask_a,
+                        wf:cv_mn6_Q_ask_b,
+                        wf:cv_mn6_Q_ask,
+                        wf:cv_mn6_Q_a,
+                        wf:cv_mn6_Q_b,
+                        wf:cv_mn6_C_a,
+                        wf:cv_mn6_C_b .
+
+wf:cv_mn6_mIn a wf:ModelInletPort ; rdfs:label "Node 6 model inlet"@en ;
+    wf:portVariable wf:cv_mn6_Q_in, wf:cv_mn6_C .
+wf:cv_mn6_mA a wf:ModelOutletPort ; rdfs:label "Node 6 model branch a"@en ;
+    wf:portVariable wf:cv_mn6_Q_a, wf:cv_mn6_C_a .
+wf:cv_mn6_mB a wf:ModelOutletPort ; rdfs:label "Node 6 model branch b"@en ;
+    wf:portVariable wf:cv_mn6_Q_b, wf:cv_mn6_C_b .
+
+wf:cv_mn6_Q_in a wf:ModelVariable ; rdfs:label "Q_in of mains distribution node 6"@en ;
+    wf:declaredAs wf:RAT_Q_in .
+wf:cv_mn6_C a wf:ModelVariable ; rdfs:label "C of mains distribution node 6"@en ;
+    wf:declaredAs wf:RAT_C .
+wf:cv_mn6_Q_ask_a a wf:ModelVariable ; rdfs:label "Q_ask_a of mains distribution node 6"@en ;
+    wf:declaredAs wf:RAT_Q_ask_a .
+wf:cv_mn6_Q_ask_b a wf:ModelVariable ; rdfs:label "Q_ask_b of mains distribution node 6"@en ;
+    wf:declaredAs wf:RAT_Q_ask_b .
+wf:cv_mn6_Q_ask a wf:ModelVariable ; rdfs:label "Q_ask of mains distribution node 6"@en ;
+    wf:declaredAs wf:RAT_Q_ask ;
+    wf:writesVariable wf:cv_mn5_Q_ask_b .
+wf:cv_mn6_Q_a a wf:ModelVariable ; rdfs:label "Q_a of mains distribution node 6"@en ;
+    wf:declaredAs wf:RAT_Q_a .
+wf:cv_mn6_Q_b a wf:ModelVariable ; rdfs:label "Q_b of mains distribution node 6"@en ;
+    wf:declaredAs wf:RAT_Q_b .
+wf:cv_mn6_C_a a wf:ModelVariable ; rdfs:label "C_a of mains distribution node 6"@en ;
+    wf:declaredAs wf:RAT_C_a .
+wf:cv_mn6_C_b a wf:ModelVariable ; rdfs:label "C_b of mains distribution node 6"@en ;
+    wf:declaredAs wf:RAT_C_b .
+
+wf:cv_mn7_model a wf:MathematicalModel ;
+    rdfs:label "Mains distribution node 7 model"@en ;
+    wf:conformsTo wf:RationingSplitter ;
+    wf:modelOf wf:cv_mn7 ;
+    wf:modelOfProcess wf:cv_mn7_process ;
+    wf:appliesLawDirectly wf:rat_remainder ;
+    wf:hasModelPort wf:cv_mn7_mIn, wf:cv_mn7_mA, wf:cv_mn7_mB ;
+    wf:hasModelVariable wf:cv_mn7_Q_in,
+                        wf:cv_mn7_C,
+                        wf:cv_mn7_Q_ask_a,
+                        wf:cv_mn7_Q_ask_b,
+                        wf:cv_mn7_Q_ask,
+                        wf:cv_mn7_Q_a,
+                        wf:cv_mn7_Q_b,
+                        wf:cv_mn7_C_a,
+                        wf:cv_mn7_C_b .
+
+wf:cv_mn7_mIn a wf:ModelInletPort ; rdfs:label "Node 7 model inlet"@en ;
+    wf:portVariable wf:cv_mn7_Q_in, wf:cv_mn7_C .
+wf:cv_mn7_mA a wf:ModelOutletPort ; rdfs:label "Node 7 model branch a"@en ;
+    wf:portVariable wf:cv_mn7_Q_a, wf:cv_mn7_C_a .
+wf:cv_mn7_mB a wf:ModelOutletPort ; rdfs:label "Node 7 model branch b"@en ;
+    wf:portVariable wf:cv_mn7_Q_b, wf:cv_mn7_C_b .
+
+wf:cv_mn7_Q_in a wf:ModelVariable ; rdfs:label "Q_in of mains distribution node 7"@en ;
+    wf:declaredAs wf:RAT_Q_in .
+wf:cv_mn7_C a wf:ModelVariable ; rdfs:label "C of mains distribution node 7"@en ;
+    wf:declaredAs wf:RAT_C .
+wf:cv_mn7_Q_ask_a a wf:ModelVariable ; rdfs:label "Q_ask_a of mains distribution node 7"@en ;
+    wf:declaredAs wf:RAT_Q_ask_a .
+wf:cv_mn7_Q_ask_b a wf:ModelVariable ; rdfs:label "Q_ask_b of mains distribution node 7"@en ;
+    wf:declaredAs wf:RAT_Q_ask_b .
+wf:cv_mn7_Q_ask a wf:ModelVariable ; rdfs:label "Q_ask of mains distribution node 7"@en ;
+    wf:declaredAs wf:RAT_Q_ask ;
+    wf:writesVariable wf:cv_mn6_Q_ask_b .
+wf:cv_mn7_Q_a a wf:ModelVariable ; rdfs:label "Q_a of mains distribution node 7"@en ;
+    wf:declaredAs wf:RAT_Q_a .
+wf:cv_mn7_Q_b a wf:ModelVariable ; rdfs:label "Q_b of mains distribution node 7"@en ;
+    wf:declaredAs wf:RAT_Q_b .
+wf:cv_mn7_C_a a wf:ModelVariable ; rdfs:label "C_a of mains distribution node 7"@en ;
+    wf:declaredAs wf:RAT_C_a .
+wf:cv_mn7_C_b a wf:ModelVariable ; rdfs:label "C_b of mains distribution node 7"@en ;
+    wf:declaredAs wf:RAT_C_b .
+
+wf:cv_shower_model a wf:MathematicalModel ;
+    rdfs:label "Bath and shower model"@en ;
+    wf:conformsTo wf:PerCapitaSource ;
+    wf:modelOf wf:cv_shower ;
+    wf:hasModelPort wf:cv_shower_mIn, wf:cv_shower_mDrain ;
+    wf:hasModelVariable wf:cv_shower_n,
+                        wf:cv_shower_q_demand,
+                        wf:cv_shower_Q_demand,
+                        wf:cv_shower_Q_in,
+                        wf:cv_shower_C_in,
+                        wf:cv_shower_C_out,
+                        wf:cv_shower_Q_out .
+
+wf:cv_shower_mIn a wf:ModelInletPort ; rdfs:label "Bath and shower model inlet"@en ;
+    wf:portVariable wf:cv_shower_Q_in, wf:cv_shower_C_in .
+wf:cv_shower_mDrain a wf:ModelOutletPort ; rdfs:label "Bath and shower model drain"@en ;
+    wf:portVariable wf:cv_shower_Q_out, wf:cv_shower_C_out .
+
+wf:cv_shower_n a wf:ModelVariable ; rdfs:label "n of bath and shower"@en ;
+    wf:declaredAs wf:PCS_n .
+wf:cv_shower_q_demand a wf:ModelVariable ; rdfs:label "q_demand of bath and shower"@en ;
+    wf:declaredAs wf:PCS_q_demand .
+wf:cv_shower_Q_demand a wf:ModelVariable ; rdfs:label "Q_demand of bath and shower"@en ;
+    wf:declaredAs wf:PCS_Q_demand ;
+    wf:writesVariable wf:cv_mn1_Q_ask_a .
+wf:cv_shower_Q_in a wf:ModelVariable ; rdfs:label "Q_in of bath and shower"@en ;
+    wf:declaredAs wf:SRC_Q_in .
+wf:cv_shower_C_in a wf:ModelVariable ; rdfs:label "C_in of bath and shower"@en ;
+    wf:declaredAs wf:SRC_C_in .
+wf:cv_shower_C_out a wf:ModelVariable ; rdfs:label "C_out of bath and shower"@en ;
+    wf:declaredAs wf:SRC_C_out .
+wf:cv_shower_Q_out a wf:ModelVariable ; rdfs:label "Q_out of bath and shower"@en ;
+    wf:declaredAs wf:SRC_Q_out .
+
+wf:cv_shower_people a wf:InstanceParameterSet ;
+    rdfs:label "Bath and shower people"@en ;
+    wf:parameterSetFor wf:cv_shower_model ;
+    wf:hasParameterValue wf:cv_shower_n_value .
+
+wf:cv_shower_n_value a qudt:QuantityValue ;
+    rdfs:label "n = 4.0"@en ;
+    wf:forSymbol wf:PCS_n ;
+    wf:numericValue 4.0 ; wf:hasUnit wf:UNITLESS .
+
+wf:cv_shower_n_value wf:forTemplateParameter wf:HouseholdOccupants .
+
+wf:cv_bsink_model a wf:MathematicalModel ;
+    rdfs:label "Bathroom sink model"@en ;
+    wf:conformsTo wf:PerCapitaSource ;
+    wf:modelOf wf:cv_bsink ;
+    wf:hasModelPort wf:cv_bsink_mIn, wf:cv_bsink_mDrain ;
+    wf:hasModelVariable wf:cv_bsink_n,
+                        wf:cv_bsink_q_demand,
+                        wf:cv_bsink_Q_demand,
+                        wf:cv_bsink_Q_in,
+                        wf:cv_bsink_C_in,
+                        wf:cv_bsink_C_out,
+                        wf:cv_bsink_Q_out .
+
+wf:cv_bsink_mIn a wf:ModelInletPort ; rdfs:label "Bathroom sink model inlet"@en ;
+    wf:portVariable wf:cv_bsink_Q_in, wf:cv_bsink_C_in .
+wf:cv_bsink_mDrain a wf:ModelOutletPort ; rdfs:label "Bathroom sink model drain"@en ;
+    wf:portVariable wf:cv_bsink_Q_out, wf:cv_bsink_C_out .
+
+wf:cv_bsink_n a wf:ModelVariable ; rdfs:label "n of bathroom sink"@en ;
+    wf:declaredAs wf:PCS_n .
+wf:cv_bsink_q_demand a wf:ModelVariable ; rdfs:label "q_demand of bathroom sink"@en ;
+    wf:declaredAs wf:PCS_q_demand .
+wf:cv_bsink_Q_demand a wf:ModelVariable ; rdfs:label "Q_demand of bathroom sink"@en ;
+    wf:declaredAs wf:PCS_Q_demand ;
+    wf:writesVariable wf:cv_mn2_Q_ask_a .
+wf:cv_bsink_Q_in a wf:ModelVariable ; rdfs:label "Q_in of bathroom sink"@en ;
+    wf:declaredAs wf:SRC_Q_in .
+wf:cv_bsink_C_in a wf:ModelVariable ; rdfs:label "C_in of bathroom sink"@en ;
+    wf:declaredAs wf:SRC_C_in .
+wf:cv_bsink_C_out a wf:ModelVariable ; rdfs:label "C_out of bathroom sink"@en ;
+    wf:declaredAs wf:SRC_C_out .
+wf:cv_bsink_Q_out a wf:ModelVariable ; rdfs:label "Q_out of bathroom sink"@en ;
+    wf:declaredAs wf:SRC_Q_out .
+
+wf:cv_bsink_people a wf:InstanceParameterSet ;
+    rdfs:label "Bathroom sink people"@en ;
+    wf:parameterSetFor wf:cv_bsink_model ;
+    wf:hasParameterValue wf:cv_bsink_n_value .
+
+wf:cv_bsink_n_value a qudt:QuantityValue ;
+    rdfs:label "n = 4.0"@en ;
+    wf:forSymbol wf:PCS_n ;
+    wf:numericValue 4.0 ; wf:hasUnit wf:UNITLESS .
+
+wf:cv_bsink_n_value wf:forTemplateParameter wf:HouseholdOccupants .
+
+wf:cv_washer_model a wf:MathematicalModel ;
+    rdfs:label "Washing machine model"@en ;
+    wf:conformsTo wf:PerCapitaSource ;
+    wf:modelOf wf:cv_washer ;
+    wf:hasModelPort wf:cv_washer_mIn, wf:cv_washer_mDrain ;
+    wf:hasModelVariable wf:cv_washer_n,
+                        wf:cv_washer_q_demand,
+                        wf:cv_washer_Q_demand,
+                        wf:cv_washer_Q_in,
+                        wf:cv_washer_C_in,
+                        wf:cv_washer_C_out,
+                        wf:cv_washer_Q_out .
+
+wf:cv_washer_mIn a wf:ModelInletPort ; rdfs:label "Washing machine model inlet"@en ;
+    wf:portVariable wf:cv_washer_Q_in, wf:cv_washer_C_in .
+wf:cv_washer_mDrain a wf:ModelOutletPort ; rdfs:label "Washing machine model drain"@en ;
+    wf:portVariable wf:cv_washer_Q_out, wf:cv_washer_C_out .
+
+wf:cv_washer_n a wf:ModelVariable ; rdfs:label "n of washing machine"@en ;
+    wf:declaredAs wf:PCS_n .
+wf:cv_washer_q_demand a wf:ModelVariable ; rdfs:label "q_demand of washing machine"@en ;
+    wf:declaredAs wf:PCS_q_demand .
+wf:cv_washer_Q_demand a wf:ModelVariable ; rdfs:label "Q_demand of washing machine"@en ;
+    wf:declaredAs wf:PCS_Q_demand ;
+    wf:writesVariable wf:cv_mn3_Q_ask_a .
+wf:cv_washer_Q_in a wf:ModelVariable ; rdfs:label "Q_in of washing machine"@en ;
+    wf:declaredAs wf:SRC_Q_in .
+wf:cv_washer_C_in a wf:ModelVariable ; rdfs:label "C_in of washing machine"@en ;
+    wf:declaredAs wf:SRC_C_in .
+wf:cv_washer_C_out a wf:ModelVariable ; rdfs:label "C_out of washing machine"@en ;
+    wf:declaredAs wf:SRC_C_out .
+wf:cv_washer_Q_out a wf:ModelVariable ; rdfs:label "Q_out of washing machine"@en ;
+    wf:declaredAs wf:SRC_Q_out .
+
+wf:cv_washer_people a wf:InstanceParameterSet ;
+    rdfs:label "Washing machine people"@en ;
+    wf:parameterSetFor wf:cv_washer_model ;
+    wf:hasParameterValue wf:cv_washer_n_value .
+
+wf:cv_washer_n_value a qudt:QuantityValue ;
+    rdfs:label "n = 4.0"@en ;
+    wf:forSymbol wf:PCS_n ;
+    wf:numericValue 4.0 ; wf:hasUnit wf:UNITLESS .
+
+wf:cv_washer_n_value wf:forTemplateParameter wf:HouseholdOccupants .
+
+wf:cv_dish_model a wf:MathematicalModel ;
+    rdfs:label "Dishwasher model"@en ;
+    wf:conformsTo wf:PerCapitaSource ;
+    wf:modelOf wf:cv_dish ;
+    wf:hasModelPort wf:cv_dish_mIn, wf:cv_dish_mDrain ;
+    wf:hasModelVariable wf:cv_dish_n,
+                        wf:cv_dish_q_demand,
+                        wf:cv_dish_Q_demand,
+                        wf:cv_dish_Q_in,
+                        wf:cv_dish_C_in,
+                        wf:cv_dish_C_out,
+                        wf:cv_dish_Q_out .
+
+wf:cv_dish_mIn a wf:ModelInletPort ; rdfs:label "Dishwasher model inlet"@en ;
+    wf:portVariable wf:cv_dish_Q_in, wf:cv_dish_C_in .
+wf:cv_dish_mDrain a wf:ModelOutletPort ; rdfs:label "Dishwasher model drain"@en ;
+    wf:portVariable wf:cv_dish_Q_out, wf:cv_dish_C_out .
+
+wf:cv_dish_n a wf:ModelVariable ; rdfs:label "n of dishwasher"@en ;
+    wf:declaredAs wf:PCS_n .
+wf:cv_dish_q_demand a wf:ModelVariable ; rdfs:label "q_demand of dishwasher"@en ;
+    wf:declaredAs wf:PCS_q_demand .
+wf:cv_dish_Q_demand a wf:ModelVariable ; rdfs:label "Q_demand of dishwasher"@en ;
+    wf:declaredAs wf:PCS_Q_demand ;
+    wf:writesVariable wf:cv_mn4_Q_ask_a .
+wf:cv_dish_Q_in a wf:ModelVariable ; rdfs:label "Q_in of dishwasher"@en ;
+    wf:declaredAs wf:SRC_Q_in .
+wf:cv_dish_C_in a wf:ModelVariable ; rdfs:label "C_in of dishwasher"@en ;
+    wf:declaredAs wf:SRC_C_in .
+wf:cv_dish_C_out a wf:ModelVariable ; rdfs:label "C_out of dishwasher"@en ;
+    wf:declaredAs wf:SRC_C_out .
+wf:cv_dish_Q_out a wf:ModelVariable ; rdfs:label "Q_out of dishwasher"@en ;
+    wf:declaredAs wf:SRC_Q_out .
+
+wf:cv_dish_people a wf:InstanceParameterSet ;
+    rdfs:label "Dishwasher people"@en ;
+    wf:parameterSetFor wf:cv_dish_model ;
+    wf:hasParameterValue wf:cv_dish_n_value .
+
+wf:cv_dish_n_value a qudt:QuantityValue ;
+    rdfs:label "n = 4.0"@en ;
+    wf:forSymbol wf:PCS_n ;
+    wf:numericValue 4.0 ; wf:hasUnit wf:UNITLESS .
+
+wf:cv_dish_n_value wf:forTemplateParameter wf:HouseholdOccupants .
+
+wf:cv_ksink_model a wf:MathematicalModel ;
+    rdfs:label "Kitchen sink model"@en ;
+    wf:conformsTo wf:PerCapitaSource ;
+    wf:modelOf wf:cv_ksink ;
+    wf:hasModelPort wf:cv_ksink_mIn, wf:cv_ksink_mDrain ;
+    wf:hasModelVariable wf:cv_ksink_n,
+                        wf:cv_ksink_q_demand,
+                        wf:cv_ksink_Q_demand,
+                        wf:cv_ksink_Q_in,
+                        wf:cv_ksink_C_in,
+                        wf:cv_ksink_C_out,
+                        wf:cv_ksink_Q_out .
+
+wf:cv_ksink_mIn a wf:ModelInletPort ; rdfs:label "Kitchen sink model inlet"@en ;
+    wf:portVariable wf:cv_ksink_Q_in, wf:cv_ksink_C_in .
+wf:cv_ksink_mDrain a wf:ModelOutletPort ; rdfs:label "Kitchen sink model drain"@en ;
+    wf:portVariable wf:cv_ksink_Q_out, wf:cv_ksink_C_out .
+
+wf:cv_ksink_n a wf:ModelVariable ; rdfs:label "n of kitchen sink"@en ;
+    wf:declaredAs wf:PCS_n .
+wf:cv_ksink_q_demand a wf:ModelVariable ; rdfs:label "q_demand of kitchen sink"@en ;
+    wf:declaredAs wf:PCS_q_demand .
+wf:cv_ksink_Q_demand a wf:ModelVariable ; rdfs:label "Q_demand of kitchen sink"@en ;
+    wf:declaredAs wf:PCS_Q_demand ;
+    wf:writesVariable wf:cv_mn5_Q_ask_a .
+wf:cv_ksink_Q_in a wf:ModelVariable ; rdfs:label "Q_in of kitchen sink"@en ;
+    wf:declaredAs wf:SRC_Q_in .
+wf:cv_ksink_C_in a wf:ModelVariable ; rdfs:label "C_in of kitchen sink"@en ;
+    wf:declaredAs wf:SRC_C_in .
+wf:cv_ksink_C_out a wf:ModelVariable ; rdfs:label "C_out of kitchen sink"@en ;
+    wf:declaredAs wf:SRC_C_out .
+wf:cv_ksink_Q_out a wf:ModelVariable ; rdfs:label "Q_out of kitchen sink"@en ;
+    wf:declaredAs wf:SRC_Q_out .
+
+wf:cv_ksink_people a wf:InstanceParameterSet ;
+    rdfs:label "Kitchen sink people"@en ;
+    wf:parameterSetFor wf:cv_ksink_model ;
+    wf:hasParameterValue wf:cv_ksink_n_value .
+
+wf:cv_ksink_n_value a qudt:QuantityValue ;
+    rdfs:label "n = 4.0"@en ;
+    wf:forSymbol wf:PCS_n ;
+    wf:numericValue 4.0 ; wf:hasUnit wf:UNITLESS .
+
+wf:cv_ksink_n_value wf:forTemplateParameter wf:HouseholdOccupants .
+
+wf:cv_toilet_model a wf:MathematicalModel ;
+    rdfs:label "Toilet model"@en ;
+    wf:conformsTo wf:PerCapitaSource ;
+    wf:modelOf wf:cv_toilet ;
+    wf:hasModelPort wf:cv_toilet_mIn, wf:cv_toilet_mDrain ;
+    wf:hasModelVariable wf:cv_toilet_n,
+                        wf:cv_toilet_q_demand,
+                        wf:cv_toilet_Q_demand,
+                        wf:cv_toilet_Q_in,
+                        wf:cv_toilet_C_in,
+                        wf:cv_toilet_C_out,
+                        wf:cv_toilet_Q_out .
+
+wf:cv_toilet_mIn a wf:ModelInletPort ; rdfs:label "Toilet model inlet"@en ;
+    wf:portVariable wf:cv_toilet_Q_in, wf:cv_toilet_C_in .
+wf:cv_toilet_mDrain a wf:ModelOutletPort ; rdfs:label "Toilet model drain"@en ;
+    wf:portVariable wf:cv_toilet_Q_out, wf:cv_toilet_C_out .
+
+wf:cv_toilet_n a wf:ModelVariable ; rdfs:label "n of toilet"@en ;
+    wf:declaredAs wf:PCS_n .
+wf:cv_toilet_q_demand a wf:ModelVariable ; rdfs:label "q_demand of toilet"@en ;
+    wf:declaredAs wf:PCS_q_demand .
+wf:cv_toilet_Q_demand a wf:ModelVariable ; rdfs:label "Q_demand of toilet"@en ;
+    wf:declaredAs wf:PCS_Q_demand ;
+    wf:writesVariable wf:cv_mn6_Q_ask_a .
+wf:cv_toilet_Q_in a wf:ModelVariable ; rdfs:label "Q_in of toilet"@en ;
+    wf:declaredAs wf:SRC_Q_in .
+wf:cv_toilet_C_in a wf:ModelVariable ; rdfs:label "C_in of toilet"@en ;
+    wf:declaredAs wf:SRC_C_in .
+wf:cv_toilet_C_out a wf:ModelVariable ; rdfs:label "C_out of toilet"@en ;
+    wf:declaredAs wf:SRC_C_out .
+wf:cv_toilet_Q_out a wf:ModelVariable ; rdfs:label "Q_out of toilet"@en ;
+    wf:declaredAs wf:SRC_Q_out .
+
+wf:cv_toilet_people a wf:InstanceParameterSet ;
+    rdfs:label "Toilet people"@en ;
+    wf:parameterSetFor wf:cv_toilet_model ;
+    wf:hasParameterValue wf:cv_toilet_n_value .
+
+wf:cv_toilet_n_value a qudt:QuantityValue ;
+    rdfs:label "n = 4.0"@en ;
+    wf:forSymbol wf:PCS_n ;
+    wf:numericValue 4.0 ; wf:hasUnit wf:UNITLESS .
+
+wf:cv_toilet_n_value wf:forTemplateParameter wf:HouseholdOccupants .
+
+wf:cv_clean_model a wf:MathematicalModel ;
+    rdfs:label "Utility sink model"@en ;
+    wf:conformsTo wf:PerCapitaSource ;
+    wf:modelOf wf:cv_clean ;
+    wf:hasModelPort wf:cv_clean_mIn, wf:cv_clean_mDrain ;
+    wf:hasModelVariable wf:cv_clean_n,
+                        wf:cv_clean_q_demand,
+                        wf:cv_clean_Q_demand,
+                        wf:cv_clean_Q_in,
+                        wf:cv_clean_C_in,
+                        wf:cv_clean_C_out,
+                        wf:cv_clean_Q_out .
+
+wf:cv_clean_mIn a wf:ModelInletPort ; rdfs:label "Utility sink model inlet"@en ;
+    wf:portVariable wf:cv_clean_Q_in, wf:cv_clean_C_in .
+wf:cv_clean_mDrain a wf:ModelOutletPort ; rdfs:label "Utility sink model drain"@en ;
+    wf:portVariable wf:cv_clean_Q_out, wf:cv_clean_C_out .
+
+wf:cv_clean_n a wf:ModelVariable ; rdfs:label "n of utility sink"@en ;
+    wf:declaredAs wf:PCS_n .
+wf:cv_clean_q_demand a wf:ModelVariable ; rdfs:label "q_demand of utility sink"@en ;
+    wf:declaredAs wf:PCS_q_demand .
+wf:cv_clean_Q_demand a wf:ModelVariable ; rdfs:label "Q_demand of utility sink"@en ;
+    wf:declaredAs wf:PCS_Q_demand ;
+    wf:writesVariable wf:cv_mn7_Q_ask_a .
+wf:cv_clean_Q_in a wf:ModelVariable ; rdfs:label "Q_in of utility sink"@en ;
+    wf:declaredAs wf:SRC_Q_in .
+wf:cv_clean_C_in a wf:ModelVariable ; rdfs:label "C_in of utility sink"@en ;
+    wf:declaredAs wf:SRC_C_in .
+wf:cv_clean_C_out a wf:ModelVariable ; rdfs:label "C_out of utility sink"@en ;
+    wf:declaredAs wf:SRC_C_out .
+wf:cv_clean_Q_out a wf:ModelVariable ; rdfs:label "Q_out of utility sink"@en ;
+    wf:declaredAs wf:SRC_Q_out .
+
+wf:cv_clean_people a wf:InstanceParameterSet ;
+    rdfs:label "Utility sink people"@en ;
+    wf:parameterSetFor wf:cv_clean_model ;
+    wf:hasParameterValue wf:cv_clean_n_value .
+
+wf:cv_clean_n_value a qudt:QuantityValue ;
+    rdfs:label "n = 4.0"@en ;
+    wf:forSymbol wf:PCS_n ;
+    wf:numericValue 4.0 ; wf:hasUnit wf:UNITLESS .
+
+wf:cv_clean_n_value wf:forTemplateParameter wf:HouseholdOccupants .
+
+wf:cv_garden_model a wf:MathematicalModel ;
+    rdfs:label "Garden tap model"@en ;
+    wf:conformsTo wf:PerCapitaSource ;
+    wf:modelOf wf:cv_garden ;
+    wf:hasModelPort wf:cv_garden_mIn ;
+    wf:hasModelVariable wf:cv_garden_n,
+                        wf:cv_garden_q_demand,
+                        wf:cv_garden_Q_demand,
+                        wf:cv_garden_Q_in,
+                        wf:cv_garden_C_in .
+
+wf:cv_garden_mIn a wf:ModelInletPort ; rdfs:label "Garden tap model inlet"@en ;
+    wf:portVariable wf:cv_garden_Q_in, wf:cv_garden_C_in .
+
+wf:cv_garden_n a wf:ModelVariable ; rdfs:label "n of garden tap"@en ;
+    wf:declaredAs wf:PCS_n .
+wf:cv_garden_q_demand a wf:ModelVariable ; rdfs:label "q_demand of garden tap"@en ;
+    wf:declaredAs wf:PCS_q_demand .
+wf:cv_garden_Q_demand a wf:ModelVariable ; rdfs:label "Q_demand of garden tap"@en ;
+    wf:declaredAs wf:PCS_Q_demand ;
+    wf:writesVariable wf:cv_mn7_Q_ask_b .
+wf:cv_garden_Q_in a wf:ModelVariable ; rdfs:label "Q_in of garden tap"@en ;
+    wf:declaredAs wf:SRC_Q_in .
+wf:cv_garden_C_in a wf:ModelVariable ; rdfs:label "C_in of garden tap"@en ;
+    wf:declaredAs wf:SRC_C_in .
+
+wf:cv_garden_people a wf:InstanceParameterSet ;
+    rdfs:label "Garden tap people"@en ;
+    wf:parameterSetFor wf:cv_garden_model ;
+    wf:hasParameterValue wf:cv_garden_n_value .
+
+wf:cv_garden_n_value a qudt:QuantityValue ;
+    rdfs:label "n = 4.0"@en ;
+    wf:forSymbol wf:PCS_n ;
+    wf:numericValue 4.0 ; wf:hasUnit wf:UNITLESS .
+
+wf:cv_garden_n_value wf:forTemplateParameter wf:HouseholdOccupants .
+
+wf:cv_sw1_model a wf:MathematicalModel ;
+    rdfs:label "Drain collection node 1 model"@en ;
+    wf:conformsTo wf:FlowMixer ;
+    wf:modelOf wf:cv_sw1 ;
+    wf:modelOfProcess wf:cv_sw1_process ;
+    wf:appliesLawDirectly wf:mix_flowSum, wf:mix_flowWeightedMean ;
+    wf:hasModelPort wf:cv_sw1_mA, wf:cv_sw1_mB, wf:cv_sw1_mOut ;
+    wf:hasModelVariable wf:cv_sw1_Q_a,
+                        wf:cv_sw1_Q_b,
+                        wf:cv_sw1_C_a,
+                        wf:cv_sw1_C_b,
+                        wf:cv_sw1_Q_out,
+                        wf:cv_sw1_C_out .
+
+wf:cv_sw1_mA a wf:ModelInletPort ; rdfs:label "Drain collection node 1 model first inlet"@en ;
+    wf:portVariable wf:cv_sw1_Q_a, wf:cv_sw1_C_a .
+wf:cv_sw1_mB a wf:ModelInletPort ; rdfs:label "Drain collection node 1 model second inlet"@en ;
+    wf:portVariable wf:cv_sw1_Q_b, wf:cv_sw1_C_b .
+wf:cv_sw1_mOut a wf:ModelOutletPort ; rdfs:label "Drain collection node 1 model outlet"@en ;
+    wf:portVariable wf:cv_sw1_Q_out, wf:cv_sw1_C_out .
+
+wf:cv_sw1_Q_a a wf:ModelVariable ; rdfs:label "Q_a of drain collection node 1"@en ;
+    wf:declaredAs wf:MIX_Q_a .
+wf:cv_sw1_Q_b a wf:ModelVariable ; rdfs:label "Q_b of drain collection node 1"@en ;
+    wf:declaredAs wf:MIX_Q_b .
+wf:cv_sw1_C_a a wf:ModelVariable ; rdfs:label "C_a of drain collection node 1"@en ;
+    wf:declaredAs wf:MIX_C_a .
+wf:cv_sw1_C_b a wf:ModelVariable ; rdfs:label "C_b of drain collection node 1"@en ;
+    wf:declaredAs wf:MIX_C_b .
+wf:cv_sw1_Q_out a wf:ModelVariable ; rdfs:label "Q_out of drain collection node 1"@en ;
+    wf:declaredAs wf:MIX_Q_out .
+wf:cv_sw1_C_out a wf:ModelVariable ; rdfs:label "C_out of drain collection node 1"@en ;
+    wf:declaredAs wf:MIX_C_out .
+
+wf:cv_sw2_model a wf:MathematicalModel ;
+    rdfs:label "Drain collection node 2 model"@en ;
+    wf:conformsTo wf:FlowMixer ;
+    wf:modelOf wf:cv_sw2 ;
+    wf:modelOfProcess wf:cv_sw2_process ;
+    wf:appliesLawDirectly wf:mix_flowSum, wf:mix_flowWeightedMean ;
+    wf:hasModelPort wf:cv_sw2_mA, wf:cv_sw2_mB, wf:cv_sw2_mOut ;
+    wf:hasModelVariable wf:cv_sw2_Q_a,
+                        wf:cv_sw2_Q_b,
+                        wf:cv_sw2_C_a,
+                        wf:cv_sw2_C_b,
+                        wf:cv_sw2_Q_out,
+                        wf:cv_sw2_C_out .
+
+wf:cv_sw2_mA a wf:ModelInletPort ; rdfs:label "Drain collection node 2 model first inlet"@en ;
+    wf:portVariable wf:cv_sw2_Q_a, wf:cv_sw2_C_a .
+wf:cv_sw2_mB a wf:ModelInletPort ; rdfs:label "Drain collection node 2 model second inlet"@en ;
+    wf:portVariable wf:cv_sw2_Q_b, wf:cv_sw2_C_b .
+wf:cv_sw2_mOut a wf:ModelOutletPort ; rdfs:label "Drain collection node 2 model outlet"@en ;
+    wf:portVariable wf:cv_sw2_Q_out, wf:cv_sw2_C_out .
+
+wf:cv_sw2_Q_a a wf:ModelVariable ; rdfs:label "Q_a of drain collection node 2"@en ;
+    wf:declaredAs wf:MIX_Q_a .
+wf:cv_sw2_Q_b a wf:ModelVariable ; rdfs:label "Q_b of drain collection node 2"@en ;
+    wf:declaredAs wf:MIX_Q_b .
+wf:cv_sw2_C_a a wf:ModelVariable ; rdfs:label "C_a of drain collection node 2"@en ;
+    wf:declaredAs wf:MIX_C_a .
+wf:cv_sw2_C_b a wf:ModelVariable ; rdfs:label "C_b of drain collection node 2"@en ;
+    wf:declaredAs wf:MIX_C_b .
+wf:cv_sw2_Q_out a wf:ModelVariable ; rdfs:label "Q_out of drain collection node 2"@en ;
+    wf:declaredAs wf:MIX_Q_out .
+wf:cv_sw2_C_out a wf:ModelVariable ; rdfs:label "C_out of drain collection node 2"@en ;
+    wf:declaredAs wf:MIX_C_out .
+
+wf:cv_sw3_model a wf:MathematicalModel ;
+    rdfs:label "Drain collection node 3 model"@en ;
+    wf:conformsTo wf:FlowMixer ;
+    wf:modelOf wf:cv_sw3 ;
+    wf:modelOfProcess wf:cv_sw3_process ;
+    wf:appliesLawDirectly wf:mix_flowSum, wf:mix_flowWeightedMean ;
+    wf:hasModelPort wf:cv_sw3_mA, wf:cv_sw3_mB, wf:cv_sw3_mOut ;
+    wf:hasModelVariable wf:cv_sw3_Q_a,
+                        wf:cv_sw3_Q_b,
+                        wf:cv_sw3_C_a,
+                        wf:cv_sw3_C_b,
+                        wf:cv_sw3_Q_out,
+                        wf:cv_sw3_C_out .
+
+wf:cv_sw3_mA a wf:ModelInletPort ; rdfs:label "Drain collection node 3 model first inlet"@en ;
+    wf:portVariable wf:cv_sw3_Q_a, wf:cv_sw3_C_a .
+wf:cv_sw3_mB a wf:ModelInletPort ; rdfs:label "Drain collection node 3 model second inlet"@en ;
+    wf:portVariable wf:cv_sw3_Q_b, wf:cv_sw3_C_b .
+wf:cv_sw3_mOut a wf:ModelOutletPort ; rdfs:label "Drain collection node 3 model outlet"@en ;
+    wf:portVariable wf:cv_sw3_Q_out, wf:cv_sw3_C_out .
+
+wf:cv_sw3_Q_a a wf:ModelVariable ; rdfs:label "Q_a of drain collection node 3"@en ;
+    wf:declaredAs wf:MIX_Q_a .
+wf:cv_sw3_Q_b a wf:ModelVariable ; rdfs:label "Q_b of drain collection node 3"@en ;
+    wf:declaredAs wf:MIX_Q_b .
+wf:cv_sw3_C_a a wf:ModelVariable ; rdfs:label "C_a of drain collection node 3"@en ;
+    wf:declaredAs wf:MIX_C_a .
+wf:cv_sw3_C_b a wf:ModelVariable ; rdfs:label "C_b of drain collection node 3"@en ;
+    wf:declaredAs wf:MIX_C_b .
+wf:cv_sw3_Q_out a wf:ModelVariable ; rdfs:label "Q_out of drain collection node 3"@en ;
+    wf:declaredAs wf:MIX_Q_out .
+wf:cv_sw3_C_out a wf:ModelVariable ; rdfs:label "C_out of drain collection node 3"@en ;
+    wf:declaredAs wf:MIX_C_out .
+
+wf:cv_sw4_model a wf:MathematicalModel ;
+    rdfs:label "Drain collection node 4 model"@en ;
+    wf:conformsTo wf:FlowMixer ;
+    wf:modelOf wf:cv_sw4 ;
+    wf:modelOfProcess wf:cv_sw4_process ;
+    wf:appliesLawDirectly wf:mix_flowSum, wf:mix_flowWeightedMean ;
+    wf:hasModelPort wf:cv_sw4_mA, wf:cv_sw4_mB, wf:cv_sw4_mOut ;
+    wf:hasModelVariable wf:cv_sw4_Q_a,
+                        wf:cv_sw4_Q_b,
+                        wf:cv_sw4_C_a,
+                        wf:cv_sw4_C_b,
+                        wf:cv_sw4_Q_out,
+                        wf:cv_sw4_C_out .
+
+wf:cv_sw4_mA a wf:ModelInletPort ; rdfs:label "Drain collection node 4 model first inlet"@en ;
+    wf:portVariable wf:cv_sw4_Q_a, wf:cv_sw4_C_a .
+wf:cv_sw4_mB a wf:ModelInletPort ; rdfs:label "Drain collection node 4 model second inlet"@en ;
+    wf:portVariable wf:cv_sw4_Q_b, wf:cv_sw4_C_b .
+wf:cv_sw4_mOut a wf:ModelOutletPort ; rdfs:label "Drain collection node 4 model outlet"@en ;
+    wf:portVariable wf:cv_sw4_Q_out, wf:cv_sw4_C_out .
+
+wf:cv_sw4_Q_a a wf:ModelVariable ; rdfs:label "Q_a of drain collection node 4"@en ;
+    wf:declaredAs wf:MIX_Q_a .
+wf:cv_sw4_Q_b a wf:ModelVariable ; rdfs:label "Q_b of drain collection node 4"@en ;
+    wf:declaredAs wf:MIX_Q_b .
+wf:cv_sw4_C_a a wf:ModelVariable ; rdfs:label "C_a of drain collection node 4"@en ;
+    wf:declaredAs wf:MIX_C_a .
+wf:cv_sw4_C_b a wf:ModelVariable ; rdfs:label "C_b of drain collection node 4"@en ;
+    wf:declaredAs wf:MIX_C_b .
+wf:cv_sw4_Q_out a wf:ModelVariable ; rdfs:label "Q_out of drain collection node 4"@en ;
+    wf:declaredAs wf:MIX_Q_out .
+wf:cv_sw4_C_out a wf:ModelVariable ; rdfs:label "C_out of drain collection node 4"@en ;
+    wf:declaredAs wf:MIX_C_out .
+
+wf:cv_sw5_model a wf:MathematicalModel ;
+    rdfs:label "Drain collection node 5 model"@en ;
+    wf:conformsTo wf:FlowMixer ;
+    wf:modelOf wf:cv_sw5 ;
+    wf:modelOfProcess wf:cv_sw5_process ;
+    wf:appliesLawDirectly wf:mix_flowSum, wf:mix_flowWeightedMean ;
+    wf:hasModelPort wf:cv_sw5_mA, wf:cv_sw5_mB, wf:cv_sw5_mOut ;
+    wf:hasModelVariable wf:cv_sw5_Q_a,
+                        wf:cv_sw5_Q_b,
+                        wf:cv_sw5_C_a,
+                        wf:cv_sw5_C_b,
+                        wf:cv_sw5_Q_out,
+                        wf:cv_sw5_C_out .
+
+wf:cv_sw5_mA a wf:ModelInletPort ; rdfs:label "Drain collection node 5 model first inlet"@en ;
+    wf:portVariable wf:cv_sw5_Q_a, wf:cv_sw5_C_a .
+wf:cv_sw5_mB a wf:ModelInletPort ; rdfs:label "Drain collection node 5 model second inlet"@en ;
+    wf:portVariable wf:cv_sw5_Q_b, wf:cv_sw5_C_b .
+wf:cv_sw5_mOut a wf:ModelOutletPort ; rdfs:label "Drain collection node 5 model outlet"@en ;
+    wf:portVariable wf:cv_sw5_Q_out, wf:cv_sw5_C_out .
+
+wf:cv_sw5_Q_a a wf:ModelVariable ; rdfs:label "Q_a of drain collection node 5"@en ;
+    wf:declaredAs wf:MIX_Q_a .
+wf:cv_sw5_Q_b a wf:ModelVariable ; rdfs:label "Q_b of drain collection node 5"@en ;
+    wf:declaredAs wf:MIX_Q_b .
+wf:cv_sw5_C_a a wf:ModelVariable ; rdfs:label "C_a of drain collection node 5"@en ;
+    wf:declaredAs wf:MIX_C_a .
+wf:cv_sw5_C_b a wf:ModelVariable ; rdfs:label "C_b of drain collection node 5"@en ;
+    wf:declaredAs wf:MIX_C_b .
+wf:cv_sw5_Q_out a wf:ModelVariable ; rdfs:label "Q_out of drain collection node 5"@en ;
+    wf:declaredAs wf:MIX_Q_out .
+wf:cv_sw5_C_out a wf:ModelVariable ; rdfs:label "C_out of drain collection node 5"@en ;
+    wf:declaredAs wf:MIX_C_out .
+
+wf:cv_sw6_model a wf:MathematicalModel ;
+    rdfs:label "Wastewater connection model"@en ;
+    wf:conformsTo wf:FlowMixer ;
+    wf:modelOf wf:cv_sw6 ;
+    wf:modelOfProcess wf:cv_sw6_process ;
+    wf:appliesLawDirectly wf:mix_flowSum, wf:mix_flowWeightedMean ;
+    wf:hasModelPort wf:cv_sw6_mA, wf:cv_sw6_mB, wf:cv_sw6_mOut ;
+    wf:hasModelVariable wf:cv_sw6_Q_a,
+                        wf:cv_sw6_Q_b,
+                        wf:cv_sw6_C_a,
+                        wf:cv_sw6_C_b,
+                        wf:cv_sw6_Q_out,
+                        wf:cv_sw6_C_out .
+
+wf:cv_sw6_mA a wf:ModelInletPort ; rdfs:label "Wastewater connection model first inlet"@en ;
+    wf:portVariable wf:cv_sw6_Q_a, wf:cv_sw6_C_a .
+wf:cv_sw6_mB a wf:ModelInletPort ; rdfs:label "Wastewater connection model second inlet"@en ;
+    wf:portVariable wf:cv_sw6_Q_b, wf:cv_sw6_C_b .
+wf:cv_sw6_mOut a wf:ModelOutletPort ; rdfs:label "Wastewater connection model outlet"@en ;
+    wf:portVariable wf:cv_sw6_Q_out, wf:cv_sw6_C_out .
+
+wf:cv_sw6_Q_a a wf:ModelVariable ; rdfs:label "Q_a of wastewater connection"@en ;
+    wf:declaredAs wf:MIX_Q_a .
+wf:cv_sw6_Q_b a wf:ModelVariable ; rdfs:label "Q_b of wastewater connection"@en ;
+    wf:declaredAs wf:MIX_Q_b .
+wf:cv_sw6_C_a a wf:ModelVariable ; rdfs:label "C_a of wastewater connection"@en ;
+    wf:declaredAs wf:MIX_C_a .
+wf:cv_sw6_C_b a wf:ModelVariable ; rdfs:label "C_b of wastewater connection"@en ;
+    wf:declaredAs wf:MIX_C_b .
+wf:cv_sw6_Q_out a wf:ModelVariable ; rdfs:label "Q_out of wastewater connection"@en ;
+    wf:declaredAs wf:MIX_Q_out .
+wf:cv_sw6_C_out a wf:ModelVariable ; rdfs:label "C_out of wastewater connection"@en ;
+    wf:declaredAs wf:MIX_C_out .
+
+## ---------------------------------------------------------------------------
+## 4. The values
+##
+## The mains delivers drinking water, stated at zero for all four substances;
+## what the roof's runoff carries is its kind's default, as the house's is.
+## ---------------------------------------------------------------------------
+
+wf:cv_mains_parameters a wf:InstanceParameterSet ;
+    rdfs:label "Mains connection parameters"@en ;
+    wf:parameterSetFor wf:cv_mains_model ;
+    wf:hasParameterValue wf:cv_mains_Cout_value .
+
+wf:cv_mains_Cout_value a qudt:QuantityValue ;
+    rdfs:label "C_out = 0 g/m3"@en ;
+    wf:forSymbol wf:SRC_C_out ;
+    wf:numericValue 0.0 ; wf:hasUnit unit:GM-PER-M3 .
+
+## ---------------------------------------------------------------------------
+## 5. The run
+## ---------------------------------------------------------------------------
+
+wf:cv_showerDemand a wf:Forcing ;
+    rdfs:label "Bath and shower demand"@en ;
+    wf:hasInterpolationRule wf:ZeroOrderHold ;
+    wf:samplesLocation "file:///ontology/examples/conventional-premise-demand.csv"^^xsd:anyURI ;
+    wf:contentHash "sha256:f597c9ad4d47b1ae0640412c2e67f408d00f1a179b159b9d07d2b7801619fe08" ;
+    wf:forcesModelVariable wf:cv_shower_q_demand ;
+    wf:hasColumn wf:cv_showerDemandColumn .
+
+wf:cv_showerDemandColumn a wf:SeriesColumn ;
+    rdfs:label "Bath and shower demand column"@en ;
+    wf:columnHeader "Q_shower" ;
+    wf:columnTarget wf:PCS_q_demand ;
+    wf:hasUnit unit:M3-PER-DAY .
+
+wf:cv_bsinkDemand a wf:Forcing ;
+    rdfs:label "Bathroom sink demand"@en ;
+    wf:hasInterpolationRule wf:ZeroOrderHold ;
+    wf:samplesLocation "file:///ontology/examples/conventional-premise-demand.csv"^^xsd:anyURI ;
+    wf:contentHash "sha256:f597c9ad4d47b1ae0640412c2e67f408d00f1a179b159b9d07d2b7801619fe08" ;
+    wf:forcesModelVariable wf:cv_bsink_q_demand ;
+    wf:hasColumn wf:cv_bsinkDemandColumn .
+
+wf:cv_bsinkDemandColumn a wf:SeriesColumn ;
+    rdfs:label "Bathroom sink demand column"@en ;
+    wf:columnHeader "Q_bathroomSink" ;
+    wf:columnTarget wf:PCS_q_demand ;
+    wf:hasUnit unit:M3-PER-DAY .
+
+wf:cv_washerDemand a wf:Forcing ;
+    rdfs:label "Washing machine demand"@en ;
+    wf:hasInterpolationRule wf:ZeroOrderHold ;
+    wf:samplesLocation "file:///ontology/examples/conventional-premise-demand.csv"^^xsd:anyURI ;
+    wf:contentHash "sha256:f597c9ad4d47b1ae0640412c2e67f408d00f1a179b159b9d07d2b7801619fe08" ;
+    wf:forcesModelVariable wf:cv_washer_q_demand ;
+    wf:hasColumn wf:cv_washerDemandColumn .
+
+wf:cv_washerDemandColumn a wf:SeriesColumn ;
+    rdfs:label "Washing machine demand column"@en ;
+    wf:columnHeader "Q_washer" ;
+    wf:columnTarget wf:PCS_q_demand ;
+    wf:hasUnit unit:M3-PER-DAY .
+
+wf:cv_dishDemand a wf:Forcing ;
+    rdfs:label "Dishwasher demand"@en ;
+    wf:hasInterpolationRule wf:ZeroOrderHold ;
+    wf:samplesLocation "file:///ontology/examples/conventional-premise-demand.csv"^^xsd:anyURI ;
+    wf:contentHash "sha256:f597c9ad4d47b1ae0640412c2e67f408d00f1a179b159b9d07d2b7801619fe08" ;
+    wf:forcesModelVariable wf:cv_dish_q_demand ;
+    wf:hasColumn wf:cv_dishDemandColumn .
+
+wf:cv_dishDemandColumn a wf:SeriesColumn ;
+    rdfs:label "Dishwasher demand column"@en ;
+    wf:columnHeader "Q_dishwasher" ;
+    wf:columnTarget wf:PCS_q_demand ;
+    wf:hasUnit unit:M3-PER-DAY .
+
+wf:cv_ksinkDemand a wf:Forcing ;
+    rdfs:label "Kitchen sink demand"@en ;
+    wf:hasInterpolationRule wf:ZeroOrderHold ;
+    wf:samplesLocation "file:///ontology/examples/conventional-premise-demand.csv"^^xsd:anyURI ;
+    wf:contentHash "sha256:f597c9ad4d47b1ae0640412c2e67f408d00f1a179b159b9d07d2b7801619fe08" ;
+    wf:forcesModelVariable wf:cv_ksink_q_demand ;
+    wf:hasColumn wf:cv_ksinkDemandColumn .
+
+wf:cv_ksinkDemandColumn a wf:SeriesColumn ;
+    rdfs:label "Kitchen sink demand column"@en ;
+    wf:columnHeader "Q_kitchenSink" ;
+    wf:columnTarget wf:PCS_q_demand ;
+    wf:hasUnit unit:M3-PER-DAY .
+
+wf:cv_toiletDemand a wf:Forcing ;
+    rdfs:label "Toilet demand"@en ;
+    wf:hasInterpolationRule wf:ZeroOrderHold ;
+    wf:samplesLocation "file:///ontology/examples/conventional-premise-demand.csv"^^xsd:anyURI ;
+    wf:contentHash "sha256:f597c9ad4d47b1ae0640412c2e67f408d00f1a179b159b9d07d2b7801619fe08" ;
+    wf:forcesModelVariable wf:cv_toilet_q_demand ;
+    wf:hasColumn wf:cv_toiletDemandColumn .
+
+wf:cv_toiletDemandColumn a wf:SeriesColumn ;
+    rdfs:label "Toilet demand column"@en ;
+    wf:columnHeader "Q_toilet" ;
+    wf:columnTarget wf:PCS_q_demand ;
+    wf:hasUnit unit:M3-PER-DAY .
+
+wf:cv_cleanDemand a wf:Forcing ;
+    rdfs:label "Utility sink demand"@en ;
+    wf:hasInterpolationRule wf:ZeroOrderHold ;
+    wf:samplesLocation "file:///ontology/examples/conventional-premise-demand.csv"^^xsd:anyURI ;
+    wf:contentHash "sha256:f597c9ad4d47b1ae0640412c2e67f408d00f1a179b159b9d07d2b7801619fe08" ;
+    wf:forcesModelVariable wf:cv_clean_q_demand ;
+    wf:hasColumn wf:cv_cleanDemandColumn .
+
+wf:cv_cleanDemandColumn a wf:SeriesColumn ;
+    rdfs:label "Utility sink demand column"@en ;
+    wf:columnHeader "Q_cleaning" ;
+    wf:columnTarget wf:PCS_q_demand ;
+    wf:hasUnit unit:M3-PER-DAY .
+
+wf:cv_gardenDemand a wf:Forcing ;
+    rdfs:label "Garden tap demand"@en ;
+    wf:hasInterpolationRule wf:ZeroOrderHold ;
+    wf:samplesLocation "file:///ontology/examples/conventional-premise-demand.csv"^^xsd:anyURI ;
+    wf:contentHash "sha256:f597c9ad4d47b1ae0640412c2e67f408d00f1a179b159b9d07d2b7801619fe08" ;
+    wf:forcesModelVariable wf:cv_garden_q_demand ;
+    wf:hasColumn wf:cv_gardenDemandColumn .
+
+wf:cv_gardenDemandColumn a wf:SeriesColumn ;
+    rdfs:label "Garden tap demand column"@en ;
+    wf:columnHeader "Q_garden" ;
+    wf:columnTarget wf:PCS_q_demand ;
+    wf:hasUnit unit:M3-PER-DAY .
+
+wf:cv_roofRainfall a wf:WeatherForcing ;
+    rdfs:label "Rain over the roof's neighbourhood"@en ;
+    wf:hasWeatherKind wf:RainIntensity ;
+    sosa:hasUltimateFeatureOfInterest wf:cv_place ;
+    wf:hasInterpolationRule wf:ZeroOrderHold ;
+    wf:samplesLocation "file:///ontology/examples/conventional-premise-rainfall.csv"^^xsd:anyURI ;
+    wf:contentHash "sha256:25f75e525af1774fc15fa7d0d7cd591e6689769d28e3edfc333db81904fbc972" ;
+    wf:hasColumn wf:cv_roofRainfallColumn .
+
+wf:cv_roofRainfallColumn a wf:SeriesColumn ;
+    rdfs:label "Rain intensity column"@en ;
+    wf:columnHeader "i_rain" ;
+    wf:columnTarget wf:RUN_i ;
+    wf:hasUnit wf:M-PER-DAY .
+
+wf:cv_horizon a obo:BFO_0000202 ;
+    rdfs:label "Conventional premise 360 days"@en ;
+    wf:hasSpan wf:cv_horizon_span .
+
+wf:cv_horizon_span a qudt:QuantityValue ;
+    rdfs:label "360 days"@en ;
+    wf:numericValue 360 ; wf:hasUnit unit:DAY .
+
+wf:cv_outputStep a qudt:QuantityValue ;
+    rdfs:label "15 minutes"@en ;
+    wf:numericValue 15 ; wf:hasUnit unit:MIN .
+
+wf:cv_config a wf:RunConfiguration ;
+    rdfs:label "Conventional premise configuration"@en ;
+    wf:configuredModel wf:cv_model ;
+    wf:hasForcing wf:cv_showerDemand,
+                  wf:cv_bsinkDemand,
+                  wf:cv_washerDemand,
+                  wf:cv_dishDemand,
+                  wf:cv_ksinkDemand,
+                  wf:cv_toiletDemand,
+                  wf:cv_cleanDemand,
+                  wf:cv_gardenDemand,
+                  wf:cv_roofRainfall ;
+    wf:hasSimulatedHorizon wf:cv_horizon ;
+    wf:hasOutputStep wf:cv_outputStep ;
+    wf:solver wf:bdf ;
+    wf:relativeTolerance 1e-6 ;
+    wf:absoluteTolerance 1e-8 .
+
+## ---------------------------------------------------------------------------
+## Water accounts. Use is each fixture's demand; outside water is the delivery
+## tanker's and the mains', or the rainwater tank's mains refill.
+## ---------------------------------------------------------------------------
+
+wf:cv_use_shower a wf:IndexBinding ;
+    rdfs:label "Water use of the bath and shower"@en ;
+    wf:bindsIndex wf:WaterUse ;
+    wf:bindsInModel wf:cv_shower_model ;
+    wf:hasSymbolBinding [ wf:bindsSymbol wf:pi_Q ; wf:boundTo wf:cv_shower_Q_demand ] .
+
+wf:cv_use_bsink a wf:IndexBinding ;
+    rdfs:label "Water use of the bathroom sink"@en ;
+    wf:bindsIndex wf:WaterUse ;
+    wf:bindsInModel wf:cv_bsink_model ;
+    wf:hasSymbolBinding [ wf:bindsSymbol wf:pi_Q ; wf:boundTo wf:cv_bsink_Q_demand ] .
+
+wf:cv_use_washer a wf:IndexBinding ;
+    rdfs:label "Water use of the washing machine"@en ;
+    wf:bindsIndex wf:WaterUse ;
+    wf:bindsInModel wf:cv_washer_model ;
+    wf:hasSymbolBinding [ wf:bindsSymbol wf:pi_Q ; wf:boundTo wf:cv_washer_Q_demand ] .
+
+wf:cv_use_dish a wf:IndexBinding ;
+    rdfs:label "Water use of the dishwasher"@en ;
+    wf:bindsIndex wf:WaterUse ;
+    wf:bindsInModel wf:cv_dish_model ;
+    wf:hasSymbolBinding [ wf:bindsSymbol wf:pi_Q ; wf:boundTo wf:cv_dish_Q_demand ] .
+
+wf:cv_use_ksink a wf:IndexBinding ;
+    rdfs:label "Water use of the kitchen sink"@en ;
+    wf:bindsIndex wf:WaterUse ;
+    wf:bindsInModel wf:cv_ksink_model ;
+    wf:hasSymbolBinding [ wf:bindsSymbol wf:pi_Q ; wf:boundTo wf:cv_ksink_Q_demand ] .
+
+wf:cv_use_toilet a wf:IndexBinding ;
+    rdfs:label "Water use of the toilet"@en ;
+    wf:bindsIndex wf:WaterUse ;
+    wf:bindsInModel wf:cv_toilet_model ;
+    wf:hasSymbolBinding [ wf:bindsSymbol wf:pi_Q ; wf:boundTo wf:cv_toilet_Q_demand ] .
+
+wf:cv_use_clean a wf:IndexBinding ;
+    rdfs:label "Water use of the utility sink"@en ;
+    wf:bindsIndex wf:WaterUse ;
+    wf:bindsInModel wf:cv_clean_model ;
+    wf:hasSymbolBinding [ wf:bindsSymbol wf:pi_Q ; wf:boundTo wf:cv_clean_Q_demand ] .
+
+wf:cv_use_garden a wf:IndexBinding ;
+    rdfs:label "Water use of the garden tap"@en ;
+    wf:bindsIndex wf:WaterUse ;
+    wf:bindsInModel wf:cv_garden_model ;
+    wf:hasSymbolBinding [ wf:bindsSymbol wf:pi_Q ; wf:boundTo wf:cv_garden_Q_demand ] .
+
+wf:cv_outside_mains a wf:IndexBinding ;
+    rdfs:label "Outside water from the mains"@en ;
+    wf:bindsIndex wf:OutsideWater ;
+    wf:bindsInModel wf:cv_mains_model ;
+    wf:hasSymbolBinding [ wf:bindsSymbol wf:pi_Q ; wf:boundTo wf:cv_mains_Q_out ] .
+
+wf:cv_outsideVolume_mains a wf:IndexBinding ;
+    rdfs:label "Outside water volume from the mains"@en ;
+    wf:bindsIndex wf:OutsideWaterVolume ;
+    wf:bindsInModel wf:cv_mains_model ;
+    wf:hasSymbolBinding [ wf:bindsSymbol wf:pi_Q ; wf:boundTo wf:cv_mains_Q_out ] .
+
+wf:cv_config wf:reportsIndex wf:WaterUse, wf:OutsideWater, wf:OwnSupply, wf:SelfReliance, wf:OutsideWaterVolume ;
+    wf:hasEvaluationWindow wf:cv_window .
+wf:cv_window a obo:BFO_0000202 ;
+    rdfs:label "Whole horizon"@en ;
+    obo:BFO_0000139 wf:cv_horizon ;                     # temporal part of
+    wf:startOffset wf:cv_window_start ; wf:endOffset wf:cv_window_end .
+wf:cv_window_start a qudt:QuantityValue ; wf:numericValue 0 ; wf:hasUnit unit:DAY .
+wf:cv_window_end a qudt:QuantityValue ; wf:numericValue 360 ; wf:hasUnit unit:DAY .
+

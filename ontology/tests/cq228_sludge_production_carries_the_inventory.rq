@@ -1,0 +1,11 @@
+# cq: "What does a sludge production for disposal add to the solids a plant wastes?"
+# expect: rows == 2
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# A production is a balance over the window, not an average across it: the load
+# drawn off for disposal, and the rate the plant's own stock of solids changes
+# at. A plant that ends a window holding less than it started has produced the
+# difference and sent it nowhere.
+SELECT ?term WHERE {
+  wf:SludgeProductionForDisposal wf:hasTerm ?node .
+  ?node wf:termIndex ?term .
+}

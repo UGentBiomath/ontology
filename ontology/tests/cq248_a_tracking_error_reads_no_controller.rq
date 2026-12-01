@@ -1,0 +1,12 @@
+# cq: "Does a tracking-error index read any variable of the controller whose loop it scores?"
+# expect: ask false
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# The oxygen indices score the reactor against the target set for it. A
+# controller's own error is against what its instrument reads, which on the
+# on-instruments flowsheet is a different number.
+ASK {
+  ?binding wf:bindsIndex ?index ; wf:hasSymbolBinding/wf:boundTo ?variable .
+  ?index wf:declaresSymbol wf:pi_y_sp_COD .
+  ?model wf:hasModelVariable ?variable ;
+         wf:conformsTo wf:DissolvedOxygenPIController .
+}

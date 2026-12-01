@@ -1,0 +1,9 @@
+# cq: "Which symbols does a PI controller's integrator rate depend on?"
+# expect: rows == 7
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# Six levels of tree and no symbol an operand of the root. wf:operand rides
+# transitive wf:hasPart, so the dependency set falls out of one triple pattern.
+SELECT DISTINCT ?symbol WHERE {
+  wf:dopi_integratorSum wf:hasPart ?symbol .
+  ?symbol a wf:SymbolDeclaration .
+}

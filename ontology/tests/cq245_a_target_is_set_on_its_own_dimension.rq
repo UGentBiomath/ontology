@@ -1,0 +1,16 @@
+# cq: "Are the plant's operating targets stated in a unit of the dimension of the quality each is set for?"
+# expect: rows == 2
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+PREFIX obo: <http://purl.obolibrary.org/obo/>
+PREFIX qudt: <http://qudt.org/schema/qudt/>
+# Both of them: two grams of oxygen per cubic metre on an oxygen concentration,
+# one gram of nitrogen per cubic metre on a nitrate concentration. The two sides
+# meet at a dimension vector, which the unit states and the quantity kind states.
+SELECT DISTINCT ?target WHERE {
+  ?target a wf:OperatingTarget ;
+          wf:hasMagnitude/wf:hasUnit ?unit ;
+          obo:IAO_0000136 ?quality .
+  ?quality wf:hasQuantityKind ?kind .
+  ?unit qudt:hasDimensionVector ?dimension .
+  ?kind qudt:hasDimensionVector ?dimension .
+}

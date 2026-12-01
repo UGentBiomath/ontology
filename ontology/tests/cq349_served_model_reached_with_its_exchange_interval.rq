@@ -1,0 +1,12 @@
+# cq: "Which served models can this deployment reach, where, at which version, and how often do they trade values with the run?"
+# expect: rows == 1
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# The roster says where; the service's own description says how often. Both
+# meet on the model, so one query answers what the pipeline needs to call it.
+SELECT ?model ?locator ?version ?interval ?unit WHERE {
+  ?provider wf:providesModel ?model ;
+            wf:locator ?locator ;
+            wf:implementationVersion ?version .
+  ?model a wf:ServedModel ;
+         wf:hasExchangeInterval [ wf:numericValue ?interval ; wf:hasUnit ?unit ] .
+}

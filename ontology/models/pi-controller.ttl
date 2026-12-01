@@ -1,0 +1,363 @@
+@prefix obo:  <http://purl.obolibrary.org/obo/> .
+@prefix dc:   <http://purl.org/dc/terms/> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix unit: <http://qudt.org/vocab/unit/> .
+@prefix wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#> .
+
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology/models/pi-controller.ttl>
+    a owl:Ontology ;
+    owl:imports <https://ugentbiomath.github.io/WaterFRAME/ontology/core/expression.ttl> ;
+    dc:title "waterFRAME: Proportional-integral controllers"@en ;
+    dc:creator "Jean-David Therrien" ;
+    rdfs:comment """Two proportional-integral controllers with anti-windup: one setting an oxygen transfer coefficient from a dissolved-oxygen error, one setting a volumetric recycle flow from a nitrate error.
+
+Two families for one structure, because a family fixes the units of its symbols and a gain carries the dimension of what is set over the dimension of what is read. The proportional-integral structure they share is stated once, as the wf:ControlLaw typing on their expressions.
+
+Each carries an integrator as a state symbol with a derivative of its own, so a plant under closed-loop control has more states than the same plant open-loop. The clamped difference returns to the integrator, which is what stops it accumulating while the output is saturated. Gains, setpoints and bounds are a plant's, not a family's."""@en .
+
+dc:title a owl:AnnotationProperty .
+dc:creator a owl:AnnotationProperty .
+dc:date a owl:AnnotationProperty .
+dc:source a owl:AnnotationProperty .
+
+obo:IAO_0000115 a owl:AnnotationProperty ; rdfs:label "definition"@en ;
+    rdfs:isDefinedBy <http://purl.obolibrary.org/obo/iao.owl> .
+
+## symbol set and a published structure. Its integrator is a state symbol with a
+## derivative of its own, so a plant under closed-loop control carries more
+## states than the same plant open-loop.
+##
+## Two of them for one structure, because a family fixes the units of its
+## symbols and a gain carries the dimension of what is set over the dimension of
+## what is read. The proportional-integral structure they share is stated once,
+## as the wf:ControlLaw typing on their expressions.
+
+wf:DissolvedOxygenPIController a wf:ModelFamily ;
+    rdfs:label "Dissolved oxygen PI controller"@en ;
+    obo:IAO_0000115 "Dissolved oxygen PI controller is the model family that sets an oxygen transfer coefficient from a gain on the dissolved-oxygen error plus an integral of past error, clamps it between two bounds, and returns the clamped difference to the integrator so it stops accumulating while the output is saturated."@en ;
+    dc:creator "Åström & Hägglund" ;
+    dc:date "2006" ;
+    dc:source "Advanced PID Control, ISA, Ch. 3." .
+
+wf:NitratePIController a wf:ModelFamily ;
+    rdfs:label "Nitrate PI controller"@en ;
+    obo:IAO_0000115 "Nitrate PI controller is the model family that sets a volumetric recycle flow from a gain on the nitrate-nitrogen error plus an integral of past error, clamps it between two bounds, and returns the clamped difference to the integrator so it stops accumulating while the output is saturated."@en ;
+    dc:creator "Åström & Hägglund" ;
+    dc:date "2006" ;
+    dc:source "Advanced PID Control, ISA, Ch. 3." .
+
+
+## ---------------------------------------------------------------------------
+## 1. The dissolved-oxygen family
+##
+## Eleven symbols and one integrator state. The clamp is a min over a max over
+## two parameter symbols, so a saturation bound is supplied like any other
+## parameter — no limit entity and nothing shared with the regulatory limits in
+## domain/compliance.ttl, which bound a water rather than a device.
+## ---------------------------------------------------------------------------
+
+wf:DissolvedOxygenPIController wf:declaresSymbol
+    wf:DOPI_y, wf:DOPI_sp, wf:DOPI_e, wf:DOPI_e_ref, wf:DOPI_K, wf:DOPI_Ti, wf:DOPI_Tt,
+    wf:DOPI_I, wf:DOPI_u_raw, wf:DOPI_u_min, wf:DOPI_u_max, wf:DOPI_u ;
+  wf:declaresExpression wf:dopi_error, wf:dopi_unsaturated, wf:dopi_saturated ;
+  wf:declaresDerivative wf:dopi_integratorRate .
+
+wf:DOPI_y a wf:ParameterSymbol ;
+    rdfs:label "y"@en ;
+    obo:IAO_0000115 "y is the parameter symbol of the dissolved oxygen PI controller family standing for the oxygen concentration the controller reads."@en ;
+    wf:hasUnit wf:GM-COD-PER-M3 .
+
+wf:DOPI_sp a wf:ParameterSymbol ;
+    rdfs:label "y_sp"@en ;
+    obo:IAO_0000115 "y_sp is the parameter symbol of the dissolved oxygen PI controller family standing for the oxygen concentration the controller holds its reading at."@en ;
+    wf:hasUnit wf:GM-COD-PER-M3 .
+
+wf:DOPI_e a wf:DerivedSymbol ;
+    rdfs:label "e"@en ;
+    obo:IAO_0000115 "e is the derived symbol of the dissolved oxygen PI controller family standing for the amount by which the reading falls short of the setpoint."@en ;
+    wf:hasUnit wf:GM-COD-PER-M3 ;
+    wf:definedBy wf:dopi_error .
+
+## The gain is quoted against a reference error rather than read straight onto
+## the error, so it carries the unit of what it sets: 25 per day of transfer
+## coefficient for each gram of oxygen per cubic metre the reading falls short.
+wf:DOPI_K a wf:ParameterSymbol ;
+    rdfs:label "K"@en ;
+    obo:IAO_0000115 "K is the parameter symbol of the dissolved oxygen PI controller family standing for the transfer coefficient added for a full reference error."@en ;
+    wf:hasUnit unit:PER-DAY .
+
+wf:DOPI_e_ref a wf:ParameterSymbol ;
+    rdfs:label "e_ref"@en ;
+    obo:IAO_0000115 "e_ref is the parameter symbol of the dissolved oxygen PI controller family standing for the oxygen error the gain is quoted against."@en ;
+    wf:hasUnit wf:GM-COD-PER-M3 .
+
+wf:DOPI_Ti a wf:ParameterSymbol ;
+    rdfs:label "T_i"@en ;
+    obo:IAO_0000115 "T_i is the parameter symbol of the dissolved oxygen PI controller family standing for the time over which a standing error is integrated into the output."@en ;
+    wf:hasUnit unit:DAY .
+
+wf:DOPI_Tt a wf:ParameterSymbol ;
+    rdfs:label "T_t"@en ;
+    obo:IAO_0000115 "T_t is the parameter symbol of the dissolved oxygen PI controller family standing for the time over which a saturated output is fed back into the integrator."@en ;
+    wf:hasUnit unit:DAY .
+
+wf:DOPI_I a wf:StateSymbol ;
+    rdfs:label "I"@en ;
+    obo:IAO_0000115 "I is the state symbol of the dissolved oxygen PI controller family standing for the accumulated contribution of past error to the output."@en ;
+    wf:hasUnit unit:PER-DAY .
+
+wf:DOPI_u_raw a wf:DerivedSymbol ;
+    rdfs:label "u_raw"@en ;
+    obo:IAO_0000115 "u_raw is the derived symbol of the dissolved oxygen PI controller family standing for the output the law calls for before it is clamped."@en ;
+    wf:hasUnit unit:PER-DAY ;
+    wf:definedBy wf:dopi_unsaturated .
+
+wf:DOPI_u_min a wf:ParameterSymbol ;
+    rdfs:label "u_min"@en ;
+    obo:IAO_0000115 "u_min is the parameter symbol of the dissolved oxygen PI controller family standing for the lowest transfer coefficient the aeration equipment can deliver."@en ;
+    wf:hasUnit unit:PER-DAY .
+
+wf:DOPI_u_max a wf:ParameterSymbol ;
+    rdfs:label "u_max"@en ;
+    obo:IAO_0000115 "u_max is the parameter symbol of the dissolved oxygen PI controller family standing for the highest transfer coefficient the aeration equipment can deliver."@en ;
+    wf:hasUnit unit:PER-DAY .
+
+wf:DOPI_u a wf:DerivedSymbol ;
+    rdfs:label "u"@en ;
+    obo:IAO_0000115 "u is the derived symbol of the dissolved oxygen PI controller family standing for the transfer coefficient the controller sets, after clamping."@en ;
+    wf:hasUnit unit:PER-DAY ;
+    wf:definedBy wf:dopi_saturated .
+
+## e = y_sp - y
+wf:dopi_error a wf:Expression, wf:ControlLaw ;
+    rdfs:label "y_sp - y"@en ;
+    wf:hasOperator wf:Subtraction ;
+    wf:leftOperand wf:DOPI_sp ;
+    wf:rightOperand wf:DOPI_y .
+
+wf:dopi_relativeError a wf:Expression ;
+    rdfs:label "e / e_ref"@en ;
+    wf:hasOperator wf:Division ;
+    wf:leftOperand wf:DOPI_e ;
+    wf:rightOperand wf:DOPI_e_ref .
+
+wf:dopi_proportional a wf:Expression ;
+    rdfs:label "K e / e_ref"@en ;
+    wf:hasOperator wf:Multiplication ;
+    wf:operand wf:DOPI_K, wf:dopi_relativeError .
+
+## u_raw = K e / e_ref + I
+wf:dopi_unsaturated a wf:Expression, wf:ControlLaw ;
+    rdfs:label "K e / e_ref + I"@en ;
+    wf:hasOperator wf:Addition ;
+    wf:operand wf:dopi_proportional, wf:DOPI_I .
+
+wf:dopi_lowerClamped a wf:Expression ;
+    rdfs:label "max(u_raw, u_min)"@en ;
+    wf:hasOperator wf:Maximum ;
+    wf:operand wf:DOPI_u_raw, wf:DOPI_u_min .
+
+## u = min(max(u_raw, u_min), u_max)
+wf:dopi_saturated a wf:Expression, wf:ControlLaw ;
+    rdfs:label "min(max(u_raw, u_min), u_max)"@en ;
+    wf:hasOperator wf:Minimum ;
+    wf:operand wf:dopi_lowerClamped, wf:DOPI_u_max .
+
+## dI/dt = K e / (e_ref T_i) + (u - u_raw) / T_t
+##
+## The second term is what anti-windup is. While the output is clamped it is
+## non-zero and opposes the first, so the integrator stops climbing against a
+## bound it cannot move past; while the output is inside its bounds it vanishes
+## and the law is an ordinary PI.
+wf:dopi_integratorRate a wf:TimeDerivative, wf:ControlLaw ;
+    rdfs:label "dI/dt"@en ;
+    wf:derivativeOf wf:DOPI_I ;
+    wf:definedBy wf:dopi_integratorSum .
+
+wf:dopi_integratorSum a wf:Expression ;
+    rdfs:label "K e / (e_ref T_i) + (u - u_raw) / T_t"@en ;
+    wf:hasOperator wf:Addition ;
+    wf:operand wf:dopi_integralTerm, wf:dopi_trackingTerm .
+
+wf:dopi_integralTerm a wf:Expression ;
+    rdfs:label "K e / (e_ref T_i)"@en ;
+    wf:hasOperator wf:Division ;
+    wf:leftOperand wf:dopi_proportionalAgain ;
+    wf:rightOperand wf:DOPI_Ti .
+
+## Written out a second time rather than pointing at wf:dopi_proportional: an
+## operand is a part, and a node reused in two places would make one tree a part
+## of the other.
+wf:dopi_proportionalAgain a wf:Expression ;
+    rdfs:label "K e / e_ref"@en ;
+    wf:hasOperator wf:Multiplication ;
+    wf:operand wf:DOPI_K, wf:dopi_relativeErrorAgain .
+
+wf:dopi_relativeErrorAgain a wf:Expression ;
+    rdfs:label "e / e_ref"@en ;
+    wf:hasOperator wf:Division ;
+    wf:leftOperand wf:DOPI_e ;
+    wf:rightOperand wf:DOPI_e_ref .
+
+wf:dopi_trackingTerm a wf:Expression ;
+    rdfs:label "(u - u_raw) / T_t"@en ;
+    wf:hasOperator wf:Division ;
+    wf:leftOperand wf:dopi_windupError ;
+    wf:rightOperand wf:DOPI_Tt .
+
+wf:dopi_windupError a wf:Expression ;
+    rdfs:label "u - u_raw"@en ;
+    wf:hasOperator wf:Subtraction ;
+    wf:leftOperand wf:DOPI_u ;
+    wf:rightOperand wf:DOPI_u_raw .
+
+## ---------------------------------------------------------------------------
+## 2. The nitrate family
+##
+## Same structure, different dimensions: a gain here is a volumetric flow per
+## unit of nitrogen concentration, where the oxygen family's is a transfer
+## coefficient per unit of COD-scale concentration.
+## ---------------------------------------------------------------------------
+
+wf:NitratePIController wf:declaresSymbol
+    wf:NOPI_y, wf:NOPI_sp, wf:NOPI_e, wf:NOPI_e_ref, wf:NOPI_K, wf:NOPI_Ti, wf:NOPI_Tt,
+    wf:NOPI_I, wf:NOPI_u_raw, wf:NOPI_u_min, wf:NOPI_u_max, wf:NOPI_u ;
+  wf:declaresExpression wf:nopi_error, wf:nopi_unsaturated, wf:nopi_saturated ;
+  wf:declaresDerivative wf:nopi_integratorRate .
+
+wf:NOPI_y a wf:ParameterSymbol ;
+    rdfs:label "y"@en ;
+    obo:IAO_0000115 "y is the parameter symbol of the nitrate PI controller family standing for the nitrate nitrogen concentration the controller reads."@en ;
+    wf:hasUnit wf:GM-N-PER-M3 .
+
+wf:NOPI_sp a wf:ParameterSymbol ;
+    rdfs:label "y_sp"@en ;
+    obo:IAO_0000115 "y_sp is the parameter symbol of the nitrate PI controller family standing for the nitrate nitrogen concentration the controller holds its reading at."@en ;
+    wf:hasUnit wf:GM-N-PER-M3 .
+
+wf:NOPI_e a wf:DerivedSymbol ;
+    rdfs:label "e"@en ;
+    obo:IAO_0000115 "e is the derived symbol of the nitrate PI controller family standing for the amount by which the reading falls short of the setpoint."@en ;
+    wf:hasUnit wf:GM-N-PER-M3 ;
+    wf:definedBy wf:nopi_error .
+
+wf:NOPI_K a wf:ParameterSymbol ;
+    rdfs:label "K"@en ;
+    obo:IAO_0000115 "K is the parameter symbol of the nitrate PI controller family standing for the recycle flow added for a full reference error."@en ;
+    wf:hasUnit unit:M3-PER-DAY .
+
+wf:NOPI_e_ref a wf:ParameterSymbol ;
+    rdfs:label "e_ref"@en ;
+    obo:IAO_0000115 "e_ref is the parameter symbol of the nitrate PI controller family standing for the nitrate error the gain is quoted against."@en ;
+    wf:hasUnit wf:GM-N-PER-M3 .
+
+wf:NOPI_Ti a wf:ParameterSymbol ;
+    rdfs:label "T_i"@en ;
+    obo:IAO_0000115 "T_i is the parameter symbol of the nitrate PI controller family standing for the time over which a standing error is integrated into the output."@en ;
+    wf:hasUnit unit:DAY .
+
+wf:NOPI_Tt a wf:ParameterSymbol ;
+    rdfs:label "T_t"@en ;
+    obo:IAO_0000115 "T_t is the parameter symbol of the nitrate PI controller family standing for the time over which a saturated output is fed back into the integrator."@en ;
+    wf:hasUnit unit:DAY .
+
+wf:NOPI_I a wf:StateSymbol ;
+    rdfs:label "I"@en ;
+    obo:IAO_0000115 "I is the state symbol of the nitrate PI controller family standing for the accumulated contribution of past error to the output."@en ;
+    wf:hasUnit unit:M3-PER-DAY .
+
+wf:NOPI_u_raw a wf:DerivedSymbol ;
+    rdfs:label "u_raw"@en ;
+    obo:IAO_0000115 "u_raw is the derived symbol of the nitrate PI controller family standing for the recycle flow the law calls for before it is clamped."@en ;
+    wf:hasUnit unit:M3-PER-DAY ;
+    wf:definedBy wf:nopi_unsaturated .
+
+wf:NOPI_u_min a wf:ParameterSymbol ;
+    rdfs:label "u_min"@en ;
+    obo:IAO_0000115 "u_min is the parameter symbol of the nitrate PI controller family standing for the lowest flow the recycle pump can deliver."@en ;
+    wf:hasUnit unit:M3-PER-DAY .
+
+wf:NOPI_u_max a wf:ParameterSymbol ;
+    rdfs:label "u_max"@en ;
+    obo:IAO_0000115 "u_max is the parameter symbol of the nitrate PI controller family standing for the highest flow the recycle pump can deliver."@en ;
+    wf:hasUnit unit:M3-PER-DAY .
+
+wf:NOPI_u a wf:DerivedSymbol ;
+    rdfs:label "u"@en ;
+    obo:IAO_0000115 "u is the derived symbol of the nitrate PI controller family standing for the recycle flow the controller sets, after clamping."@en ;
+    wf:hasUnit unit:M3-PER-DAY ;
+    wf:definedBy wf:nopi_saturated .
+
+wf:nopi_error a wf:Expression, wf:ControlLaw ;
+    rdfs:label "y_sp - y"@en ;
+    wf:hasOperator wf:Subtraction ;
+    wf:leftOperand wf:NOPI_sp ;
+    wf:rightOperand wf:NOPI_y .
+
+wf:nopi_relativeError a wf:Expression ;
+    rdfs:label "e / e_ref"@en ;
+    wf:hasOperator wf:Division ;
+    wf:leftOperand wf:NOPI_e ;
+    wf:rightOperand wf:NOPI_e_ref .
+
+wf:nopi_proportional a wf:Expression ;
+    rdfs:label "K e / e_ref"@en ;
+    wf:hasOperator wf:Multiplication ;
+    wf:operand wf:NOPI_K, wf:nopi_relativeError .
+
+wf:nopi_unsaturated a wf:Expression, wf:ControlLaw ;
+    rdfs:label "K e / e_ref + I"@en ;
+    wf:hasOperator wf:Addition ;
+    wf:operand wf:nopi_proportional, wf:NOPI_I .
+
+wf:nopi_lowerClamped a wf:Expression ;
+    rdfs:label "max(u_raw, u_min)"@en ;
+    wf:hasOperator wf:Maximum ;
+    wf:operand wf:NOPI_u_raw, wf:NOPI_u_min .
+
+wf:nopi_saturated a wf:Expression, wf:ControlLaw ;
+    rdfs:label "min(max(u_raw, u_min), u_max)"@en ;
+    wf:hasOperator wf:Minimum ;
+    wf:operand wf:nopi_lowerClamped, wf:NOPI_u_max .
+
+wf:nopi_integratorRate a wf:TimeDerivative, wf:ControlLaw ;
+    rdfs:label "dI/dt"@en ;
+    wf:derivativeOf wf:NOPI_I ;
+    wf:definedBy wf:nopi_integratorSum .
+
+wf:nopi_integratorSum a wf:Expression ;
+    rdfs:label "K e / (e_ref T_i) + (u - u_raw) / T_t"@en ;
+    wf:hasOperator wf:Addition ;
+    wf:operand wf:nopi_integralTerm, wf:nopi_trackingTerm .
+
+wf:nopi_integralTerm a wf:Expression ;
+    rdfs:label "K e / (e_ref T_i)"@en ;
+    wf:hasOperator wf:Division ;
+    wf:leftOperand wf:nopi_proportionalAgain ;
+    wf:rightOperand wf:NOPI_Ti .
+
+wf:nopi_proportionalAgain a wf:Expression ;
+    rdfs:label "K e / e_ref"@en ;
+    wf:hasOperator wf:Multiplication ;
+    wf:operand wf:NOPI_K, wf:nopi_relativeErrorAgain .
+
+wf:nopi_relativeErrorAgain a wf:Expression ;
+    rdfs:label "e / e_ref"@en ;
+    wf:hasOperator wf:Division ;
+    wf:leftOperand wf:NOPI_e ;
+    wf:rightOperand wf:NOPI_e_ref .
+
+wf:nopi_trackingTerm a wf:Expression ;
+    rdfs:label "(u - u_raw) / T_t"@en ;
+    wf:hasOperator wf:Division ;
+    wf:leftOperand wf:nopi_windupError ;
+    wf:rightOperand wf:NOPI_Tt .
+
+wf:nopi_windupError a wf:Expression ;
+    rdfs:label "u - u_raw"@en ;
+    wf:hasOperator wf:Subtraction ;
+    wf:leftOperand wf:NOPI_u ;
+    wf:rightOperand wf:NOPI_u_raw .
+

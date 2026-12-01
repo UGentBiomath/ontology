@@ -1,0 +1,15 @@
+# cq: "Does a settling flux reach past the symbols it reads into what those symbols are defined as?"
+# expect: ask false
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# wf:operand rides wf:hasPart, so an expression's closure materializes and a
+# question asked about a tree reaches every term in it. wf:definedBy does not,
+# and that boundary is what makes a symbol usable under a neighbour operator: a
+# symbol read one control volume over is evaluated there, definition and all, so
+# its definition belongs to that volume's frame rather than to this tree.
+#
+# The limiter is where it bites. It reads the flux of the volume below, whose
+# definition reads the volume below *that*; if the closure swallowed
+# definitions, one balance would appear to reach every volume in the settler.
+ASK {
+  wf:takacs_limitedFlux wf:hasPart wf:Takacs_v_s .
+}

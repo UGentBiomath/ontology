@@ -1,0 +1,15 @@
+# cq: "Which indices reduce a series of changes and return a number in the signal's own unit?"
+# expect: rows >= 1
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# A transform and a statistic each state what they do to time, and the two
+# compose. A rate of change accumulated across a window is back where it
+# started, which is what lets a dimensional check carry through both instead
+# of stopping between them.
+SELECT ?index WHERE {
+  ?index wf:hasSampleTransform ?transform ;
+         wf:hasStatistic ?statistic .
+  ?transform wf:transformTimeExponent ?t .
+  ?statistic wf:statisticTimeExponent ?s ;
+             wf:statisticValueExponent 1 .
+  FILTER ((?t + ?s) = 0 && ?t != 0)
+}

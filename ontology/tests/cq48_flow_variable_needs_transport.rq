@@ -1,0 +1,27 @@
+# cq: "Does any model carry a flow variable for a unit that transports nothing?"
+# expect: ask false
+PREFIX obo: <http://purl.obolibrary.org/obo/>
+PREFIX quantitykind: <http://qudt.org/vocab/quantitykind/>
+PREFIX wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# A model that solves for Q is claiming water moves through the unit. Q
+# represents a process profile, the profile names its process, and the process
+# must be enacted by a unit — so a flowsheet with a flow variable and no
+# transport process is a detectable modelling error rather than an invisible
+# one.
+#
+# Deliberately keyed on quantity kind rather than on a class of variable: what
+# makes this a flow is that it is a magnitude of volumetric flow rate, which is
+# the same test a sensor's reading has to pass.
+#
+# Scoped to process profiles, which is what a flow through a unit is. A pump's
+# largest deliverable flow is a magnitude of the same kind but a quality of the
+# machine, and no water moves on account of it.
+ASK {
+  ?v wf:representsQuantity ?rate .
+  ?rate a wf:ProcessProfile ; wf:hasQuantityKind quantitykind:VolumeFlowRate .
+  FILTER NOT EXISTS {
+    ?rate wf:profileOf ?p .
+    ?p a wf:HydraulicTransportProcess .
+    ?unit wf:enacts ?p .
+  }
+}

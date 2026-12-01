@@ -1,0 +1,17 @@
+# cq: "What does one design variable set at a point, target by target, when each target scales its value?"
+# expect: rows == 2
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# The 80 m3 communal tank: its volume sets the overflow at 80 m3 (no ratio, so
+# 1) and the floor at 5 % of it, 4 m3. A row appears only where the value
+# written is the ratio times the assigned value.
+SELECT ?symbol ?written WHERE {
+  wf:hubLayout_point wf:hasAssignment ?assignment .
+  ?assignment wf:assignsVariable wf:hubLayout_hubVolume ;
+              wf:assignedValue/wf:numericValue ?value .
+  wf:hubLayout_hubVolume wf:hasTarget ?target .
+  ?target wf:targetSymbol ?symbol .
+  OPTIONAL { ?target wf:targetRatio ?ratio }
+  BIND (COALESCE(?ratio, 1.0) * ?value AS ?written)
+  VALUES (?symbol ?expected) { (wf:TANK_V_max 80.0) (wf:TANK_V_min 4.0) }
+  FILTER (ABS(?written - ?expected) < 1e-9)
+}

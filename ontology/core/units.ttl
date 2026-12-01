@@ -1,0 +1,1640 @@
+@prefix dc:   <http://purl.org/dc/terms/> .
+@prefix obo:  <http://purl.obolibrary.org/obo/> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix qkdv: <http://qudt.org/vocab/dimensionvector/> .
+@prefix quantitykind: <http://qudt.org/vocab/quantitykind/> .
+@prefix qudt: <http://qudt.org/schema/qudt/> .
+@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix unit: <http://qudt.org/vocab/unit/> .
+@prefix wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology/core/units.ttl>
+    a owl:Ontology ;
+    owl:imports <http://purl.obolibrary.org/obo/bfo.owl> ;
+    dc:title "waterFRAME: native units"@en ;
+    dc:creator "Jean-David Therrien" ;
+    rdfs:comment "Units the water-systems domain needs that QUDT does not define."@en .
+
+dc:title a owl:AnnotationProperty .
+dc:creator a owl:AnnotationProperty .
+
+## ---------------------------------------------------------------------------
+##  Rules for adding units — read before adding
+## ---------------------------------------------------------------------------
+##
+## 1. CHECK QUDT FIRST
+##
+## 2. A NATIVE UNIT IS THREE ASSERTIONS, NOT ONE:
+##      qudt:conversionMultiplier  — factor to the SI coherent unit
+##      qudt:hasDimensionVector    — what makes the multiplier checkable
+##      qudt:hasQuantityKind       — what it is a magnitude of
+##    
+## 3. COMPOSE, DON'T COMPUTE. Where the unit is a product or quotient of QUDT
+##    units, its multiplier is the product of theirs and its dimension vector is
+##    the one QUDT already gives that dimension.
+##
+## 4. SUBSTANCE-QUALIFIED RATIO UNITS. QUDT's own unit-naming grammar has no
+##    slot for what a ratio's numerator and denominator are made of, so these
+##    are native. Name them wf:<AMOUNT>-<SUBSTANCE>-PER-<AMOUNT>-<SUBSTANCE>,
+##    amount GM or MOL and substance one of COD, TSS, N, CHG — wf:GM-N-PER-GM-COD
+##    for grams of nitrogen per gram of COD. The quantity kind the ratio is a
+##    magnitude of gets its own minted individual, reached from QUDT through
+##    wf:broaderKind rather than left to the ratio's dimension vector alone —
+##    two ratios of different substances still share that vector.
+
+qudt:Unit a owl:Class ;
+    rdfs:label "Unit"@en ;
+    rdfs:isDefinedBy <http://qudt.org/schema/qudt/> .
+
+qudt:QuantityKind a owl:Class ;
+    rdfs:label "Quantity kind"@en ;
+    rdfs:isDefinedBy <http://qudt.org/schema/qudt/> .
+
+qudt:QuantityKindDimensionVector a owl:Class ;
+    rdfs:label "Quantity kind dimension vector"@en ;
+    rdfs:isDefinedBy <http://qudt.org/schema/qudt/> .
+
+qudt:conversionMultiplier a owl:DatatypeProperty ;
+    rdfs:domain qudt:Unit ;
+    rdfs:label "conversion multiplier"@en ;
+    rdfs:isDefinedBy <http://qudt.org/schema/qudt/> .
+
+qudt:hasDimensionVector a owl:ObjectProperty ;
+    rdfs:range qudt:QuantityKindDimensionVector ;
+    rdfs:label "has dimension vector"@en ;
+    rdfs:isDefinedBy <http://qudt.org/schema/qudt/> .
+
+qudt:hasQuantityKind a owl:ObjectProperty ;
+    rdfs:range qudt:QuantityKind ;
+    rdfs:label "has quantity kind"@en ;
+    rdfs:comment "Domain left open: a unit states the kinds it may measure, and a symbol declaration (core/model.ttl) may state the one kind it stands for where its unit's kinds are several. Kilograms per cubic metre measure a density and a mass concentration both, and a pump's water density read as a concentration would be carried once per substance."@en ;
+    rdfs:isDefinedBy <http://qudt.org/schema/qudt/> .
+
+## ---------------------------------------------------------------------------
+## wf:broaderKind — a hierarchy for QUDT quantity kinds
+## ---------------------------------------------------------------------------
+## Deliberately NOT rdfs:subClassOf: kinds are individuals, not classes.
+wf:broaderKind a owl:ObjectProperty, owl:TransitiveProperty ;
+    rdfs:domain qudt:QuantityKind ;
+    rdfs:range qudt:QuantityKind ;
+    rdfs:label "broader kind"@en ;
+    rdfs:comment "Relates a quantity kind to a more general one it is a special case of — an invert elevation to an altitude, an ammonium concentration to a mass concentration. Transitive, and terminating at QUDT's own kinds, so a WaterFRAME-created kinds still reaches a dimension vector and a set of applicable units. Modelled on skos:broader."@en .
+
+## Upstream individuals this module refers to, declared so the closure has no
+## undeclared entities. Their *values* come from the real QUDT vocabulary
+## (ontology/imports/qudt-units-subset.ttl); nothing numeric is restated here.
+qkdv:A0E0L2I0M1H0T-3D0 a qudt:QuantityKindDimensionVector ;
+    rdfs:label "L2 M1 T-3 — the dimension of power"@en .
+qkdv:A0E0L0I0M0H0T0D1 a qudt:QuantityKindDimensionVector ;
+    rdfs:label "D1 — dimensionless"@en .
+qkdv:A0E0L-3I0M1H0T0D0 a qudt:QuantityKindDimensionVector ;
+    rdfs:label "L-3 M1 — the dimension of mass concentration"@en .
+qkdv:A1E0L-3I0M0H0T0D0 a qudt:QuantityKindDimensionVector ;
+    rdfs:label "A1 L-3 — the dimension of molar concentration"@en .
+qkdv:A0E0L3I0M-1H0T0D0 a qudt:QuantityKindDimensionVector ;
+    rdfs:label "L3 M-1 — the dimension of specific volume"@en .
+qkdv:A0E0L3I0M0H0T0D0 a qudt:QuantityKindDimensionVector ;
+    rdfs:label "L3 — the dimension of volume"@en .
+qkdv:A0E0L-3I0M0H0T0D0 a qudt:QuantityKindDimensionVector ;
+    rdfs:label "L-3 — the dimension of a cost per volume (QUDT's currency is dimensionless)"@en .
+qkdv:A0E0L3I0M0H0T-1D0 a qudt:QuantityKindDimensionVector ;
+    rdfs:label "L3 T-1 — the dimension of volumetric flow rate"@en .
+qkdv:A0E0L1I0M0H0T-1D0 a qudt:QuantityKindDimensionVector ;
+    rdfs:label "L1 T-1 — the dimension of velocity"@en .
+qkdv:A0E0L-3I0M1H0T-1D0 a qudt:QuantityKindDimensionVector ;
+    rdfs:label "L-3 M1 T-1 — the dimension of a volumetric conversion rate"@en .
+qkdv:A0E0L-2I0M1H0T-1D0 a qudt:QuantityKindDimensionVector ;
+    rdfs:label "L-2 M1 T-1 — the dimension of a mass flux density"@en .
+quantitykind:Power a qudt:QuantityKind .
+quantitykind:DimensionlessRatio a qudt:QuantityKind .
+quantitykind:MassConcentration a qudt:QuantityKind .
+quantitykind:MassDensity a qudt:QuantityKind .
+quantitykind:MassFraction a qudt:QuantityKind .
+quantitykind:MoleFraction a qudt:QuantityKind .
+quantitykind:AmountOfSubstancePerVolume a qudt:QuantityKind .
+quantitykind:MassConcentrationRateOfChange a qudt:QuantityKind .
+quantitykind:Volume a qudt:QuantityKind .
+quantitykind:VolumeFlowRate a qudt:QuantityKind .
+quantitykind:Velocity a qudt:QuantityKind .
+quantitykind:EnergyDensity a qudt:QuantityKind .
+quantitykind:Density a qudt:QuantityKind .
+quantitykind:MassFluxDensity a qudt:QuantityKind .
+quantitykind:SpecificVolume a qudt:QuantityKind .
+quantitykind:Currency a qudt:QuantityKind .
+quantitykind:InverseVolume a qudt:QuantityKind .
+unit:KiloW-HR a qudt:Unit .
+unit:PER-DAY a qudt:Unit .
+unit:W a qudt:Unit .
+unit:KiloW a qudt:Unit .
+unit:KiloGM-PER-M3 a qudt:Unit .
+unit:M3-PER-SEC a qudt:Unit .
+unit:J-PER-M3 a qudt:Unit .
+unit:CCY_EUR a qudt:Unit .
+
+## Stub, not a redeclaration: wf:forConservative is defined in core/model.ttl,
+## which sits above this module. The substance qualifications below are axioms
+## of *this* document, and OWL 2 DL checks each axiom against its own module's
+## imports closure, so the property has to be declared where it is used.
+wf:forConservative a owl:ObjectProperty .
+wf:SubstanceQuantity a owl:Class .
+
+## ---------------------------------------------------------------------------
+## wf:KiloW-HR-PER-DAY — energy consumption per unit time
+## ---------------------------------------------------------------------------
+
+wf:KiloW-HR-PER-DAY a qudt:Unit ;
+    rdfs:label "Kilowatt Hour per Day"@en ;
+    qudt:symbol "kW⋅h/d" ;
+    qudt:conversionMultiplier 41.66666666666666666666666666666667 ;
+    qudt:hasDimensionVector qkdv:A0E0L2I0M1H0T-3D0 ;
+    qudt:hasQuantityKind quantitykind:Power ;
+    rdfs:comment "Energy consumed per day. Dimensionally a power — 1 kW⋅h/d = 3.6 MJ / 86400 s = 41.6̄ W. QUDT does the same composition for its own unit:TeraW-HR-PER-YR."@en ;
+    dc:source <http://qudt.org/vocab/unit/KiloW-HR> ,
+              <http://qudt.org/vocab/unit/PER-DAY> .
+
+dc:source a owl:AnnotationProperty .
+
+## ---------------------------------------------------------------------------
+## Substance-qualified ratio units and kinds
+## ---------------------------------------------------------------------------
+##
+## Every composition coefficient in the ontology (core/model.ttl,
+## wf:CompositionCoefficient) is a ratio of two conservatives — COD, total
+## nitrogen, TSS, ionic charge — one carried per unit of the other. The pairs
+## below are the exact set BSM1's ASM1 composition matrix uses; a different
+## model family may need more, minted the same way. Each ratio is genuinely
+## dimensionless (mass over mass, or mole over mole), so all seven share the
+## one dimensionless dimension vector and are told apart only by quantity
+## kind — which is exactly what shapes/units-shapes.ttl's null-dimension
+## check exists to enforce.
+
+wf:CODPerCODRatio a qudt:QuantityKind ;
+    wf:broaderKind quantitykind:MassFraction ;
+    qudt:hasDimensionVector qkdv:A0E0L0I0M0H0T0D1 ;
+    rdfs:label "COD per COD ratio"@en ;
+    obo:IAO_0000115 "COD per COD ratio is a mass fraction that relates an amount of chemical oxygen demand to a reference amount of chemical oxygen demand."@en .
+
+wf:TSSPerCODRatio a qudt:QuantityKind ;
+    wf:broaderKind quantitykind:MassFraction ;
+    qudt:hasDimensionVector qkdv:A0E0L0I0M0H0T0D1 ;
+    rdfs:label "TSS per COD ratio"@en ;
+    obo:IAO_0000115 "TSS per COD ratio is a mass fraction that relates an amount of total suspended solids to a reference amount of chemical oxygen demand."@en .
+
+wf:NitrogenPerCODRatio a qudt:QuantityKind ;
+    wf:broaderKind quantitykind:MassFraction ;
+    qudt:hasDimensionVector qkdv:A0E0L0I0M0H0T0D1 ;
+    rdfs:label "Nitrogen per COD ratio"@en ;
+    obo:IAO_0000115 "Nitrogen per COD ratio is a mass fraction that relates an amount of nitrogen to a reference amount of chemical oxygen demand."@en .
+
+wf:CODPerNitrogenRatio a qudt:QuantityKind ;
+    wf:broaderKind quantitykind:MassFraction ;
+    qudt:hasDimensionVector qkdv:A0E0L0I0M0H0T0D1 ;
+    rdfs:label "COD per nitrogen ratio"@en ;
+    obo:IAO_0000115 "COD per nitrogen ratio is a mass fraction that relates an amount of chemical oxygen demand to a reference amount of nitrogen."@en .
+
+wf:NitrogenPerNitrogenRatio a qudt:QuantityKind ;
+    wf:broaderKind quantitykind:MassFraction ;
+    qudt:hasDimensionVector qkdv:A0E0L0I0M0H0T0D1 ;
+    rdfs:label "Nitrogen per nitrogen ratio"@en ;
+    obo:IAO_0000115 "Nitrogen per nitrogen ratio is a mass fraction that relates an amount of nitrogen to a reference amount of nitrogen."@en .
+
+wf:ChargePerNitrogenRatio a qudt:QuantityKind ;
+    wf:broaderKind quantitykind:MoleFraction ;
+    qudt:hasDimensionVector qkdv:A0E0L0I0M0H0T0D1 ;
+    rdfs:label "Charge per nitrogen ratio"@en ;
+    obo:IAO_0000115 "Charge per nitrogen ratio is a mole fraction that relates an amount of ionic charge to a reference amount of nitrogen."@en .
+
+wf:ChargePerCODRatio a qudt:QuantityKind ;
+    wf:broaderKind quantitykind:MoleFraction ;
+    qudt:hasDimensionVector qkdv:A0E0L0I0M0H0T0D1 ;
+    rdfs:label "Charge per COD ratio"@en ;
+    obo:IAO_0000115 "Charge per COD ratio is a mole fraction that relates an amount of ionic charge to a reference amount of chemical oxygen demand."@en .
+
+wf:ChargePerChargeRatio a qudt:QuantityKind ;
+    wf:broaderKind quantitykind:MoleFraction ;
+    qudt:hasDimensionVector qkdv:A0E0L0I0M0H0T0D1 ;
+    rdfs:label "Charge per charge ratio"@en ;
+    obo:IAO_0000115 "Charge per charge ratio is a mole fraction that relates an amount of ionic charge to a reference amount of ionic charge."@en .
+
+wf:GM-COD-PER-GM-COD a qudt:Unit ;
+    rdfs:label "Gram COD per Gram COD"@en ;
+    qudt:symbol "g COD/g COD" ;
+    qudt:conversionMultiplier 1.0 ;
+    qudt:hasDimensionVector qkdv:A0E0L0I0M0H0T0D1 ;
+    qudt:hasQuantityKind wf:CODPerCODRatio ;
+    obo:IAO_0000115 "Gram COD per gram COD is the unit that expresses a COD per COD ratio as grams of chemical oxygen demand per gram of chemical oxygen demand."@en .
+
+wf:GM-TSS-PER-GM-COD a qudt:Unit ;
+    rdfs:label "Gram TSS per Gram COD"@en ;
+    qudt:symbol "g TSS/g COD" ;
+    qudt:conversionMultiplier 1.0 ;
+    qudt:hasDimensionVector qkdv:A0E0L0I0M0H0T0D1 ;
+    qudt:hasQuantityKind wf:TSSPerCODRatio ;
+    obo:IAO_0000115 "Gram TSS per gram COD is the unit that expresses a TSS per COD ratio as grams of total suspended solids per gram of chemical oxygen demand."@en .
+
+wf:GM-N-PER-GM-COD a qudt:Unit ;
+    rdfs:label "Gram N per Gram COD"@en ;
+    qudt:symbol "g N/g COD" ;
+    qudt:conversionMultiplier 1.0 ;
+    qudt:hasDimensionVector qkdv:A0E0L0I0M0H0T0D1 ;
+    qudt:hasQuantityKind wf:NitrogenPerCODRatio ;
+    obo:IAO_0000115 "Gram N per gram COD is the unit that expresses a nitrogen per COD ratio as grams of nitrogen per gram of chemical oxygen demand."@en .
+
+wf:GM-COD-PER-GM-N a qudt:Unit ;
+    rdfs:label "Gram COD per Gram N"@en ;
+    qudt:symbol "g COD/g N" ;
+    qudt:conversionMultiplier 1.0 ;
+    qudt:hasDimensionVector qkdv:A0E0L0I0M0H0T0D1 ;
+    qudt:hasQuantityKind wf:CODPerNitrogenRatio ;
+    obo:IAO_0000115 "Gram COD per gram N is the unit that expresses a COD per nitrogen ratio as grams of chemical oxygen demand per gram of nitrogen."@en .
+
+wf:GM-N-PER-GM-N a qudt:Unit ;
+    rdfs:label "Gram N per Gram N"@en ;
+    qudt:symbol "g N/g N" ;
+    qudt:conversionMultiplier 1.0 ;
+    qudt:hasDimensionVector qkdv:A0E0L0I0M0H0T0D1 ;
+    qudt:hasQuantityKind wf:NitrogenPerNitrogenRatio ;
+    obo:IAO_0000115 "Gram N per gram N is the unit that expresses a nitrogen per nitrogen ratio as grams of nitrogen per gram of nitrogen."@en .
+
+wf:MOL-CHG-PER-GM-N a qudt:Unit ;
+    rdfs:label "Mole charge per Gram N"@en ;
+    qudt:symbol "mol CHG/g N" ;
+    qudt:conversionMultiplier 1.0 ;
+    qudt:hasDimensionVector qkdv:A0E0L0I0M0H0T0D1 ;
+    qudt:hasQuantityKind wf:ChargePerNitrogenRatio ;
+    obo:IAO_0000115 "Mole charge per gram N is the unit that expresses a charge per nitrogen ratio as moles of ionic charge per gram of nitrogen."@en .
+
+wf:MOL-CHG-PER-GM-COD a qudt:Unit ;
+    rdfs:label "Mole charge per Gram COD"@en ;
+    qudt:symbol "mol CHG/g COD" ;
+    qudt:conversionMultiplier 1.0 ;
+    qudt:hasDimensionVector qkdv:A0E0L0I0M0H0T0D1 ;
+    qudt:hasQuantityKind wf:ChargePerCODRatio ;
+    obo:IAO_0000115 "Mole charge per gram COD is the unit that expresses a charge per COD ratio as moles of ionic charge per gram of chemical oxygen demand."@en .
+
+wf:MOL-CHG-PER-MOL-CHG a qudt:Unit ;
+    rdfs:label "Mole charge per Mole charge"@en ;
+    qudt:symbol "mol CHG/mol CHG" ;
+    qudt:conversionMultiplier 1.0 ;
+    qudt:hasDimensionVector qkdv:A0E0L0I0M0H0T0D1 ;
+    qudt:hasQuantityKind wf:ChargePerChargeRatio ;
+    obo:IAO_0000115 "Mole charge per mole charge is the unit that expresses a charge per charge ratio as moles of ionic charge per mole of ionic charge."@en .
+
+## ---------------------------------------------------------------------------
+## Substance-qualified concentration units and kinds
+## ---------------------------------------------------------------------------
+##
+## The ratio units above are told apart by quantity kind because their
+## dimension vector is null. Concentrations have the opposite problem: their
+## dimension vector is real and identical across substances. An activated
+## sludge model states solubles and particulates on the COD scale, ammonium and
+## nitrate on the nitrogen scale and alkalinity on the mole-charge scale, and
+## unit:GM-PER-M3 cannot tell any of them apart — so a check that compares only
+## dimensions accepts an ammonium concentration wherever a substrate
+## concentration belongs.
+##
+## Qualifying the unit by substance closes that: substance becomes an axis of
+## its own alongside the eight QUDT exponents, and one arithmetic then serves
+## both the expression dimension check and the continuity check over an
+## interface.
+
+wf:CODConcentration a qudt:QuantityKind ;
+    wf:broaderKind quantitykind:MassDensity ;
+    qudt:hasDimensionVector qkdv:A0E0L-3I0M1H0T0D0 ;
+    rdfs:label "COD concentration"@en ;
+    obo:IAO_0000115 "COD concentration is a mass density that states an amount of chemical oxygen demand per unit volume of a water matrix."@en .
+
+wf:NitrogenConcentration a qudt:QuantityKind ;
+    wf:broaderKind quantitykind:MassDensity ;
+    qudt:hasDimensionVector qkdv:A0E0L-3I0M1H0T0D0 ;
+    rdfs:label "Nitrogen concentration"@en ;
+    obo:IAO_0000115 "Nitrogen concentration is a mass density that states an amount of nitrogen per unit volume of a water matrix."@en .
+
+wf:PhosphorusConcentration a qudt:QuantityKind ;
+    wf:broaderKind quantitykind:MassDensity ;
+    qudt:hasDimensionVector qkdv:A0E0L-3I0M1H0T0D0 ;
+    rdfs:label "Phosphorus concentration"@en ;
+    obo:IAO_0000115 "Phosphorus concentration is a mass density that states an amount of phosphorus per unit volume of a water matrix."@en .
+
+wf:TSSConcentration a qudt:QuantityKind ;
+    wf:broaderKind quantitykind:MassDensity ;
+    qudt:hasDimensionVector qkdv:A0E0L-3I0M1H0T0D0 ;
+    rdfs:label "TSS concentration"@en ;
+    obo:IAO_0000115 "TSS concentration is a mass density that states an amount of total suspended solids per unit volume of a water matrix."@en .
+
+wf:TSSFluxDensity a qudt:QuantityKind ;
+    wf:broaderKind quantitykind:MassFluxDensity ;
+    qudt:hasDimensionVector qkdv:A0E0L-2I0M1H0T-1D0 ;
+    rdfs:label "TSS flux density"@en ;
+    obo:IAO_0000115 "TSS flux density is a mass flux density that states an amount of total suspended solids crossing a unit area in unit time."@en .
+
+wf:ChargeConcentration a qudt:QuantityKind ;
+    wf:broaderKind quantitykind:AmountOfSubstancePerVolume ;
+    qudt:hasDimensionVector qkdv:A1E0L-3I0M0H0T0D0 ;
+    rdfs:label "Charge concentration"@en ;
+    obo:IAO_0000115 "Charge concentration is an amount of substance per unit volume that states an amount of ionic charge per unit volume of a water matrix."@en .
+
+## A mass gained or lost per unit volume per unit time. Substance-neutral, and
+## the parent of the substance-qualified rates below.
+
+wf:VolumetricConversionRate a qudt:QuantityKind ;
+    wf:broaderKind quantitykind:MassConcentrationRateOfChange ;
+    qudt:hasDimensionVector qkdv:A0E0L-3I0M1H0T-1D0 ;
+    rdfs:label "Volumetric conversion rate"@en ;
+    obo:IAO_0000115 "Volumetric conversion rate is a quantity kind that states a mass gained or lost per unit volume of a water matrix per unit time."@en .
+
+## A conversion rate carries the same substance qualification as the
+## concentration it changes: the rate of a reaction network's process is stated
+## on the scale of whichever conservative that process is written in, and a
+## stoichiometric coefficient multiplying it is a ratio between two such scales.
+
+wf:CODConversionRate a qudt:QuantityKind ;
+    wf:broaderKind wf:VolumetricConversionRate ;
+    qudt:hasDimensionVector qkdv:A0E0L-3I0M1H0T-1D0 ;
+    rdfs:label "COD conversion rate"@en ;
+    obo:IAO_0000115 "COD conversion rate is a mass density rate that states an amount of chemical oxygen demand gained or lost per unit volume of a water matrix per unit time."@en .
+
+wf:NitrogenConversionRate a qudt:QuantityKind ;
+    wf:broaderKind wf:VolumetricConversionRate ;
+    qudt:hasDimensionVector qkdv:A0E0L-3I0M1H0T-1D0 ;
+    rdfs:label "Nitrogen conversion rate"@en ;
+    obo:IAO_0000115 "Nitrogen conversion rate is a mass density rate that states an amount of nitrogen gained or lost per unit volume of a water matrix per unit time."@en .
+
+## A rate constant read per unit of the biomass carrying out the reaction and
+## per unit of the substrate it acts on: ASM1's ammonification constant is the
+## case. QUDT has no kind at this dimension, so it names no external parent.
+
+wf:InverseCODConcentrationRate a qudt:QuantityKind ;
+    qudt:hasDimensionVector qkdv:A0E0L3I0M-1H0T-1D0 ;
+    rdfs:label "Inverse COD concentration rate"@en ;
+    obo:IAO_0000115 "Inverse COD concentration rate is a quantity kind that states a volume of water matrix per unit amount of chemical oxygen demand per unit time."@en .
+
+## Substance as a ninth axis
+##
+## QUDT's dimension vector has eight exponents and none of them is "which
+## substance". A kind that qualifies its magnitude by a conservative says so
+## here, as an exponent per conservative, so that a dimensional check can carry
+## substance through a division or a product the same way it carries mass and
+## length. A kind with no substance exponents is substance-neutral, which is the
+## right reading for a generic concentration.
+
+wf:SubstanceExponent
+    a owl:Class ;
+    rdfs:subClassOf obo:IAO_0000030 ;                      # information content entity
+    rdfs:label "Substance exponent"@en ;
+    obo:IAO_0000115 "A substance exponent is an information content entity that states the power to which one conservative enters a quantity kind."@en .
+
+wf:qualifiedBySubstance
+    a owl:ObjectProperty ;
+    rdfs:domain qudt:QuantityKind ;
+    rdfs:range wf:SubstanceExponent ;
+    rdfs:label "qualified by substance"@en ;
+    obo:IAO_0000115 "Qualified by substance relates a quantity kind to the power of one conservative entering it."@en .
+
+wf:substanceExponent
+    a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:domain wf:SubstanceExponent ;
+    rdfs:range xsd:integer ;
+    rdfs:label "substance exponent"@en ;
+    obo:IAO_0000115 "Substance exponent is the power to which its conservative enters the quantity kind it qualifies."@en .
+
+wf:CODPerCODRatio        wf:qualifiedBySubstance [ wf:forConservative wf:COD ; wf:substanceExponent 0 ] .
+wf:TSSPerCODRatio        wf:qualifiedBySubstance [ wf:forConservative wf:TSS ; wf:substanceExponent 1 ] ,
+                                                 [ wf:forConservative wf:COD ; wf:substanceExponent -1 ] .
+wf:NitrogenPerCODRatio   wf:qualifiedBySubstance [ wf:forConservative wf:TotalNitrogen ; wf:substanceExponent 1 ] ,
+                                                 [ wf:forConservative wf:COD ; wf:substanceExponent -1 ] .
+wf:CODPerNitrogenRatio   wf:qualifiedBySubstance [ wf:forConservative wf:COD ; wf:substanceExponent 1 ] ,
+                                                 [ wf:forConservative wf:TotalNitrogen ; wf:substanceExponent -1 ] .
+wf:NitrogenPerNitrogenRatio wf:qualifiedBySubstance [ wf:forConservative wf:TotalNitrogen ; wf:substanceExponent 0 ] .
+wf:ChargePerNitrogenRatio   wf:qualifiedBySubstance [ wf:forConservative wf:Charge ; wf:substanceExponent 1 ] ,
+                                                    [ wf:forConservative wf:TotalNitrogen ; wf:substanceExponent -1 ] .
+wf:ChargePerChargeRatio     wf:qualifiedBySubstance [ wf:forConservative wf:Charge ; wf:substanceExponent 0 ] .
+
+wf:CODConcentration      wf:qualifiedBySubstance [ wf:forConservative wf:COD ; wf:substanceExponent 1 ] .
+wf:NitrogenConcentration wf:qualifiedBySubstance [ wf:forConservative wf:TotalNitrogen ; wf:substanceExponent 1 ] .
+wf:PhosphorusConcentration wf:qualifiedBySubstance [ wf:forConservative wf:TotalPhosphorus ; wf:substanceExponent 1 ] .
+wf:TSSConcentration      wf:qualifiedBySubstance [ wf:forConservative wf:TSS ; wf:substanceExponent 1 ] .
+wf:TSSFluxDensity        wf:qualifiedBySubstance [ wf:forConservative wf:TSS ; wf:substanceExponent 1 ] .
+wf:ChargeConcentration   wf:qualifiedBySubstance [ wf:forConservative wf:Charge ; wf:substanceExponent 1 ] .
+wf:CODConversionRate     wf:qualifiedBySubstance [ wf:forConservative wf:COD ; wf:substanceExponent 1 ] .
+wf:InverseTSSConcentration wf:qualifiedBySubstance [ wf:forConservative wf:TSS ; wf:substanceExponent -1 ] .
+wf:NitrogenConversionRate wf:qualifiedBySubstance [ wf:forConservative wf:TotalNitrogen ; wf:substanceExponent 1 ] .
+wf:InverseCODConcentrationRate wf:qualifiedBySubstance [ wf:forConservative wf:COD ; wf:substanceExponent -1 ] .
+wf:ChargePerCODRatio     wf:qualifiedBySubstance [ wf:forConservative wf:Charge ; wf:substanceExponent 1 ] ,
+                                                 [ wf:forConservative wf:COD ; wf:substanceExponent -1 ] .
+
+wf:InverseTSSConcentration a qudt:QuantityKind ;
+    wf:broaderKind quantitykind:SpecificVolume ;
+    qudt:hasDimensionVector qkdv:A0E0L3I0M-1H0T0D0 ;
+    rdfs:label "Inverse TSS concentration"@en ;
+    obo:IAO_0000115 "Inverse TSS concentration is a quantity kind that states a volume of water matrix per unit amount of total suspended solids."@en .
+
+## Units the model layer needs and the vendored QUDT subset does not carry.
+
+wf:UNITLESS a qudt:Unit ;
+    rdfs:label "Unitless"@en ;
+    qudt:symbol "1" ;
+    qudt:conversionMultiplier 1.0 ;
+    qudt:hasDimensionVector qkdv:A0E0L0I0M0H0T0D1 ;
+    qudt:hasQuantityKind quantitykind:DimensionlessRatio ;
+    obo:IAO_0000115 "Unitless is the unit that expresses a pure number, carrying neither a dimension nor a substance."@en .
+
+wf:M3 a qudt:Unit ;
+    rdfs:label "Cubic Metre"@en ;
+    qudt:symbol "m3" ;
+    qudt:conversionMultiplier 1.0 ;
+    qudt:hasDimensionVector qkdv:A0E0L3I0M0H0T0D0 ;
+    qudt:hasQuantityKind quantitykind:Volume ;
+    obo:IAO_0000115 "Cubic metre is the unit that expresses a volume as the volume of a cube one metre on each edge."@en .
+
+## QUDT carries currencies (unit:CCY_EUR, dimensionless) but no currency per
+## volume, so the unit cost of a built volume is native.
+
+wf:CostPerVolume a qudt:QuantityKind ;
+    wf:broaderKind quantitykind:InverseVolume ;
+    qudt:hasDimensionVector qkdv:A0E0L-3I0M0H0T0D0 ;
+    rdfs:label "Cost per volume"@en ;
+    obo:IAO_0000115 "Cost per volume is a quantity kind that states an amount of money per unit volume built or supplied."@en .
+
+wf:EUR-PER-M3 a qudt:Unit ;
+    rdfs:label "Euro per Cubic Metre"@en ;
+    qudt:symbol "EUR/m3" ;
+    qudt:conversionMultiplier 1.0 ;
+    qudt:hasDimensionVector qkdv:A0E0L-3I0M0H0T0D0 ;
+    qudt:hasQuantityKind wf:CostPerVolume ;
+    obo:IAO_0000115 "Euro per cubic metre is the unit that expresses a cost per volume as euros per cubic metre."@en .
+
+wf:M-PER-DAY a qudt:Unit ;
+    rdfs:label "Metre per Day"@en ;
+    qudt:symbol "m/d" ;
+    qudt:conversionMultiplier 1.1574074074074073e-5 ;
+    qudt:hasDimensionVector qkdv:A0E0L1I0M0H0T-1D0 ;
+    qudt:hasQuantityKind quantitykind:Velocity ;
+    obo:IAO_0000115 "Metre per day is the unit that expresses a velocity as a distance in metres travelled in one day."@en .
+
+wf:GM-PER-M2-DAY a qudt:Unit ;
+    rdfs:label "Gram per Square Metre per Day"@en ;
+    qudt:symbol "g/m2/d" ;
+    qudt:conversionMultiplier 1.1574074074074074e-8 ;
+    qudt:hasDimensionVector qkdv:A0E0L-2I0M1H0T-1D0 ;
+    qudt:hasQuantityKind quantitykind:MassFluxDensity ;
+    obo:IAO_0000115 "Gram per square metre per day is the unit that expresses a mass flux density as grams crossing one square metre in one day."@en .
+
+wf:GM-TSS-PER-M2-DAY a qudt:Unit ;
+    rdfs:label "Gram TSS per Square Metre per Day"@en ;
+    qudt:symbol "g TSS/m2/d" ;
+    qudt:conversionMultiplier 1.1574074074074074e-8 ;
+    qudt:hasDimensionVector qkdv:A0E0L-2I0M1H0T-1D0 ;
+    qudt:hasQuantityKind wf:TSSFluxDensity ;
+    obo:IAO_0000115 "Gram TSS per square metre per day is the unit that expresses a TSS flux density as grams of total suspended solids crossing one square metre in one day."@en .
+
+wf:GM-PER-M3-DAY a qudt:Unit ;
+    rdfs:label "Gram per Cubic Metre per Day"@en ;
+    qudt:symbol "g/m3/d" ;
+    qudt:conversionMultiplier 1.1574074074074074e-8 ;
+    qudt:hasDimensionVector qkdv:A0E0L-3I0M1H0T-1D0 ;
+    qudt:hasQuantityKind wf:VolumetricConversionRate ;
+    obo:IAO_0000115 "Gram per cubic metre per day is the unit that expresses a volumetric conversion rate as grams gained or lost per cubic metre in one day."@en .
+
+wf:GM-COD-PER-M3-DAY a qudt:Unit ;
+    rdfs:label "Gram COD per Cubic Metre per Day"@en ;
+    qudt:symbol "g COD/m3/d" ;
+    qudt:conversionMultiplier 1.1574074074074074e-8 ;
+    qudt:hasDimensionVector qkdv:A0E0L-3I0M1H0T-1D0 ;
+    qudt:hasQuantityKind wf:CODConversionRate ;
+    obo:IAO_0000115 "Gram COD per cubic metre per day is the unit that expresses a COD conversion rate as grams of chemical oxygen demand gained or lost per cubic metre in one day."@en .
+
+wf:GM-N-PER-M3-DAY a qudt:Unit ;
+    rdfs:label "Gram N per Cubic Metre per Day"@en ;
+    qudt:symbol "g N/m3/d" ;
+    qudt:conversionMultiplier 1.1574074074074074e-8 ;
+    qudt:hasDimensionVector qkdv:A0E0L-3I0M1H0T-1D0 ;
+    qudt:hasQuantityKind wf:NitrogenConversionRate ;
+    obo:IAO_0000115 "Gram N per cubic metre per day is the unit that expresses a nitrogen conversion rate as grams of nitrogen gained or lost per cubic metre in one day."@en .
+
+wf:M3-PER-GM-COD-DAY a qudt:Unit ;
+    rdfs:label "Cubic Metre per Gram COD per Day"@en ;
+    qudt:symbol "m3/g COD/d" ;
+    qudt:conversionMultiplier 0.011574074074074073 ;
+    qudt:hasDimensionVector qkdv:A0E0L3I0M-1H0T-1D0 ;
+    qudt:hasQuantityKind wf:InverseCODConcentrationRate ;
+    obo:IAO_0000115 "Cubic metre per gram COD per day is the unit that expresses an inverse COD concentration rate as cubic metres of water matrix per gram of chemical oxygen demand in one day."@en .
+
+wf:M3-PER-GM-TSS a qudt:Unit ;
+    rdfs:label "Cubic Metre per Gram TSS"@en ;
+    qudt:symbol "m3/g TSS" ;
+    qudt:conversionMultiplier 1000.0 ;
+    qudt:hasDimensionVector qkdv:A0E0L3I0M-1H0T0D0 ;
+    qudt:hasQuantityKind wf:InverseTSSConcentration ;
+    obo:IAO_0000115 "Cubic metre per gram TSS is the unit that expresses an inverse TSS concentration as cubic metres of water matrix per gram of total suspended solids."@en .
+
+wf:GM-COD-PER-M3 a qudt:Unit ;
+    rdfs:label "Gram COD per Cubic Metre"@en ;
+    qudt:symbol "g COD/m3" ;
+    qudt:conversionMultiplier 0.001 ;
+    qudt:hasDimensionVector qkdv:A0E0L-3I0M1H0T0D0 ;
+    qudt:hasQuantityKind wf:CODConcentration ;
+    obo:IAO_0000115 "Gram COD per cubic metre is the unit that expresses a COD concentration as grams of chemical oxygen demand per cubic metre."@en .
+
+wf:GM-N-PER-M3 a qudt:Unit ;
+    rdfs:label "Gram N per Cubic Metre"@en ;
+    qudt:symbol "g N/m3" ;
+    qudt:conversionMultiplier 0.001 ;
+    qudt:hasDimensionVector qkdv:A0E0L-3I0M1H0T0D0 ;
+    qudt:hasQuantityKind wf:NitrogenConcentration ;
+    obo:IAO_0000115 "Gram N per cubic metre is the unit that expresses a nitrogen concentration as grams of nitrogen per cubic metre."@en .
+
+wf:GM-P-PER-M3 a qudt:Unit ;
+    rdfs:label "Gram P per Cubic Metre"@en ;
+    qudt:symbol "g P/m3" ;
+    qudt:conversionMultiplier 0.001 ;
+    qudt:hasDimensionVector qkdv:A0E0L-3I0M1H0T0D0 ;
+    qudt:hasQuantityKind wf:PhosphorusConcentration ;
+    obo:IAO_0000115 "Gram P per cubic metre is the unit that expresses a phosphorus concentration as grams of phosphorus per cubic metre."@en .
+
+wf:GM-TSS-PER-M3 a qudt:Unit ;
+    rdfs:label "Gram TSS per Cubic Metre"@en ;
+    qudt:symbol "g TSS/m3" ;
+    qudt:conversionMultiplier 0.001 ;
+    qudt:hasDimensionVector qkdv:A0E0L-3I0M1H0T0D0 ;
+    qudt:hasQuantityKind wf:TSSConcentration ;
+    obo:IAO_0000115 "Gram TSS per cubic metre is the unit that expresses a TSS concentration as grams of total suspended solids per cubic metre."@en .
+
+wf:MOL-CHG-PER-M3 a qudt:Unit ;
+    rdfs:label "Mole charge per Cubic Metre"@en ;
+    qudt:symbol "mol CHG/m3" ;
+    qudt:conversionMultiplier 1.0 ;
+    qudt:hasDimensionVector qkdv:A1E0L-3I0M0H0T0D0 ;
+    qudt:hasQuantityKind wf:ChargeConcentration ;
+    obo:IAO_0000115 "Mole charge per cubic metre is the unit that expresses a charge concentration as moles of ionic charge per cubic metre."@en .
+
+## ---------------------------------------------------------------------------
+## Substances a performance index is written over
+## ---------------------------------------------------------------------------
+##
+## Two further substances join COD, nitrogen, TSS and charge. Five-day
+## biochemical oxygen demand is a fraction of a water's COD read on a scale of
+## its own, so the factor between them is a conversion and not a number. A
+## pollution unit is the currency an effluent quality index converts solids,
+## organics and nitrogen into, and is a substance for the same reason the others
+## are: a weight quoted per gram of COD applied to a gram of nitrogen is an error
+## no dimension vector alone objects to.
+##
+## Kjeldahl nitrogen and the organic fraction of COD get no substance of their
+## own. Each is a fraction of a substance already here, measured on that
+## substance's scale — grams of nitrogen, grams of COD — and told from the whole
+## by which row of the composition matrix totals it.
+
+qkdv:A0E0L0I0M1H0T-1D0 a qudt:QuantityKindDimensionVector ;
+    rdfs:label "M1 T-1 — the dimension of a mass flow rate"@en .
+qkdv:A0E0L-1I0M1H0T-2D0 a qudt:QuantityKindDimensionVector ;
+    rdfs:label "L-1 M1 T-2 — the dimension of an energy per unit volume"@en .
+qkdv:A0E0L-1I0M1H0T-3D0 a qudt:QuantityKindDimensionVector ;
+    rdfs:label "L-1 M1 T-3 — the dimension of a power per unit volume"@en .
+qkdv:A0E0L2I0M0H0T-2D0 a qudt:QuantityKindDimensionVector ;
+    rdfs:label "L2 T-2 — the dimension of an energy per unit mass"@en .
+qkdv:A0E0L-3I0M1H0T1D0 a qudt:QuantityKindDimensionVector ;
+    rdfs:label "L-3 M1 T1 — the dimension of a mass concentration integrated over time"@en .
+
+## Concentrations. Each is a mass density told apart from its neighbours by the
+## substance it is a density of.
+
+wf:BOD5Concentration a qudt:QuantityKind ;
+    wf:broaderKind quantitykind:MassDensity ;
+    qudt:hasDimensionVector qkdv:A0E0L-3I0M1H0T0D0 ;
+    rdfs:label "BOD5 concentration"@en ;
+    obo:IAO_0000115 "BOD5 concentration is a mass density that states an amount of five-day biochemical oxygen demand per unit volume of a water matrix."@en .
+
+wf:PollutionUnitConcentration a qudt:QuantityKind ;
+    wf:broaderKind quantitykind:MassDensity ;
+    qudt:hasDimensionVector qkdv:A0E0L-3I0M1H0T0D0 ;
+    rdfs:label "Pollution unit concentration"@en ;
+    obo:IAO_0000115 "Pollution unit concentration is a mass density that states an amount of pollution units per unit volume of a water matrix."@en .
+
+## Mass rates. A load leaving a plant is a mass per unit time, and QUDT carries
+## no substance-qualified kind at that dimension, so each names no external
+## parent.
+
+wf:PollutionUnitMassRate a qudt:QuantityKind ;
+    qudt:hasDimensionVector qkdv:A0E0L0I0M1H0T-1D0 ;
+    rdfs:label "Pollution unit mass rate"@en ;
+    obo:IAO_0000115 "Pollution unit mass rate is a quantity kind that states an amount of pollution units passing a boundary per unit time."@en .
+
+wf:TSSMassRate a qudt:QuantityKind ;
+    qudt:hasDimensionVector qkdv:A0E0L0I0M1H0T-1D0 ;
+    rdfs:label "TSS mass rate"@en ;
+    obo:IAO_0000115 "TSS mass rate is a quantity kind that states an amount of total suspended solids passing a boundary per unit time."@en .
+
+wf:CODMassRate a qudt:QuantityKind ;
+    qudt:hasDimensionVector qkdv:A0E0L0I0M1H0T-1D0 ;
+    rdfs:label "COD mass rate"@en ;
+    obo:IAO_0000115 "COD mass rate is a quantity kind that states an amount of chemical oxygen demand passing a boundary per unit time."@en .
+
+wf:BOD5MassRate a qudt:QuantityKind ;
+    qudt:hasDimensionVector qkdv:A0E0L0I0M1H0T-1D0 ;
+    rdfs:label "BOD5 mass rate"@en ;
+    obo:IAO_0000115 "BOD5 mass rate is a quantity kind that states an amount of five-day biochemical oxygen demand passing a boundary per unit time."@en .
+
+## Energy per unit volume pumped or aerated, and power per unit volume mixed:
+## what an operating cost is quoted against. Neither is a special case of the
+## energy or the power it is a density of, so neither names one as a broader
+## kind: a magnitude and the same magnitude per cubic metre are two dimensions.
+
+wf:VolumetricEnergyDemand a qudt:QuantityKind ;
+    qudt:hasDimensionVector qkdv:A0E0L-1I0M1H0T-2D0 ;
+    wf:broaderKind quantitykind:EnergyDensity ;
+    rdfs:label "Volumetric energy demand"@en ;
+    obo:IAO_0000115 "Volumetric energy demand is a quantity kind that states an amount of energy spent per unit volume handled."@en .
+
+wf:VolumetricPowerDemand a qudt:QuantityKind ;
+    qudt:hasDimensionVector qkdv:A0E0L-1I0M1H0T-3D0 ;
+    rdfs:label "Volumetric power demand"@en ;
+    obo:IAO_0000115 "Volumetric power demand is a quantity kind that states a power drawn per unit volume held."@en .
+
+wf:SpecificEnergyPerTSS a qudt:QuantityKind ;
+    qudt:hasDimensionVector qkdv:A0E0L2I0M0H0T-2D0 ;
+    rdfs:label "Specific energy per TSS"@en ;
+    obo:IAO_0000115 "Specific energy per TSS is a quantity kind that states an amount of energy spent per unit mass of total suspended solids."@en .
+
+wf:SpecificEnergyPerCOD a qudt:QuantityKind ;
+    qudt:hasDimensionVector qkdv:A0E0L2I0M0H0T-2D0 ;
+    rdfs:label "Specific energy per COD"@en ;
+    obo:IAO_0000115 "Specific energy per COD is a quantity kind that states an amount of energy spent per unit mass of chemical oxygen demand."@en .
+
+## A concentration integrated over time: the dimension a controller's integral
+## absolute error carries.
+
+wf:CODConcentrationTimeIntegral a qudt:QuantityKind ;
+    qudt:hasDimensionVector qkdv:A0E0L-3I0M1H0T1D0 ;
+    rdfs:label "COD concentration time integral"@en ;
+    obo:IAO_0000115 "COD concentration time integral is a quantity kind that states a COD concentration accumulated over a stretch of time."@en .
+
+wf:NitrogenConcentrationTimeIntegral a qudt:QuantityKind ;
+    qudt:hasDimensionVector qkdv:A0E0L-3I0M1H0T1D0 ;
+    rdfs:label "Nitrogen concentration time integral"@en ;
+    obo:IAO_0000115 "Nitrogen concentration time integral is a quantity kind that states a nitrogen concentration accumulated over a stretch of time."@en .
+
+## Composition and weighting ratios. All dimensionless, told apart by substance.
+
+wf:BOD5PerCODRatio a qudt:QuantityKind ;
+    wf:broaderKind quantitykind:MassFraction ;
+    qudt:hasDimensionVector qkdv:A0E0L0I0M0H0T0D1 ;
+    rdfs:label "BOD5 per COD ratio"@en ;
+    obo:IAO_0000115 "BOD5 per COD ratio is a mass fraction that states an amount of five-day biochemical oxygen demand carried per unit amount of chemical oxygen demand."@en .
+
+wf:PollutionUnitPerCODRatio a qudt:QuantityKind ;
+    wf:broaderKind quantitykind:MassFraction ;
+    qudt:hasDimensionVector qkdv:A0E0L0I0M0H0T0D1 ;
+    rdfs:label "Pollution unit per COD ratio"@en ;
+    obo:IAO_0000115 "Pollution unit per COD ratio is a mass fraction that states how many pollution units a unit amount of chemical oxygen demand counts for."@en .
+
+wf:PollutionUnitPerNitrogenRatio a qudt:QuantityKind ;
+    wf:broaderKind quantitykind:MassFraction ;
+    qudt:hasDimensionVector qkdv:A0E0L0I0M0H0T0D1 ;
+    rdfs:label "Pollution unit per nitrogen ratio"@en ;
+    obo:IAO_0000115 "Pollution unit per nitrogen ratio is a mass fraction that states how many pollution units a unit amount of nitrogen counts for."@en .
+
+wf:PollutionUnitPerTSSRatio a qudt:QuantityKind ;
+    wf:broaderKind quantitykind:MassFraction ;
+    qudt:hasDimensionVector qkdv:A0E0L0I0M0H0T0D1 ;
+    rdfs:label "Pollution unit per TSS ratio"@en ;
+    obo:IAO_0000115 "Pollution unit per TSS ratio is a mass fraction that states how many pollution units a unit amount of total suspended solids counts for."@en .
+
+wf:PollutionUnitPerBOD5Ratio a qudt:QuantityKind ;
+    wf:broaderKind quantitykind:MassFraction ;
+    qudt:hasDimensionVector qkdv:A0E0L0I0M0H0T0D1 ;
+    rdfs:label "Pollution unit per BOD5 ratio"@en ;
+    obo:IAO_0000115 "Pollution unit per BOD5 ratio is a mass fraction that states how many pollution units a unit amount of five-day biochemical oxygen demand counts for."@en .
+
+## The substance exponents of everything above.
+
+wf:BOD5Concentration wf:qualifiedBySubstance
+    [ wf:forConservative wf:BOD5 ; wf:substanceExponent 1 ] .
+wf:PollutionUnitConcentration wf:qualifiedBySubstance
+    [ wf:forConservative wf:PollutionUnit ; wf:substanceExponent 1 ] .
+wf:PollutionUnitMassRate wf:qualifiedBySubstance
+    [ wf:forConservative wf:PollutionUnit ; wf:substanceExponent 1 ] .
+wf:TSSMassRate wf:qualifiedBySubstance
+    [ wf:forConservative wf:TSS ; wf:substanceExponent 1 ] .
+wf:CODMassRate wf:qualifiedBySubstance
+    [ wf:forConservative wf:COD ; wf:substanceExponent 1 ] .
+wf:BOD5MassRate wf:qualifiedBySubstance
+    [ wf:forConservative wf:BOD5 ; wf:substanceExponent 1 ] .
+wf:SpecificEnergyPerTSS wf:qualifiedBySubstance
+    [ wf:forConservative wf:TSS ; wf:substanceExponent -1 ] .
+wf:SpecificEnergyPerCOD wf:qualifiedBySubstance
+    [ wf:forConservative wf:COD ; wf:substanceExponent -1 ] .
+wf:CODConcentrationTimeIntegral wf:qualifiedBySubstance
+    [ wf:forConservative wf:COD ; wf:substanceExponent 1 ] .
+wf:NitrogenConcentrationTimeIntegral wf:qualifiedBySubstance
+    [ wf:forConservative wf:TotalNitrogen ; wf:substanceExponent 1 ] .
+wf:BOD5PerCODRatio wf:qualifiedBySubstance
+    [ wf:forConservative wf:BOD5 ; wf:substanceExponent 1 ] ,
+    [ wf:forConservative wf:COD ; wf:substanceExponent -1 ] .
+wf:PollutionUnitPerCODRatio wf:qualifiedBySubstance
+    [ wf:forConservative wf:PollutionUnit ; wf:substanceExponent 1 ] ,
+    [ wf:forConservative wf:COD ; wf:substanceExponent -1 ] .
+wf:PollutionUnitPerNitrogenRatio wf:qualifiedBySubstance
+    [ wf:forConservative wf:PollutionUnit ; wf:substanceExponent 1 ] ,
+    [ wf:forConservative wf:TotalNitrogen ; wf:substanceExponent -1 ] .
+wf:PollutionUnitPerTSSRatio wf:qualifiedBySubstance
+    [ wf:forConservative wf:PollutionUnit ; wf:substanceExponent 1 ] ,
+    [ wf:forConservative wf:TSS ; wf:substanceExponent -1 ] .
+wf:PollutionUnitPerBOD5Ratio wf:qualifiedBySubstance
+    [ wf:forConservative wf:PollutionUnit ; wf:substanceExponent 1 ] ,
+    [ wf:forConservative wf:BOD5 ; wf:substanceExponent -1 ] .
+
+## The kind a substance is held at
+##
+## A quantity kind names the substance it qualifies, and several name the same
+## one: total suspended solids is a mass, a mass rate, a flux density and a
+## concentration. Which of them a flowsheet holds a component at is the
+## substance's own fact, and it is a concentration — an amount per unit volume
+## of the water matrix carrying it. Only a substance that owns its scale states
+## one; a substance stated on another's scale is read at that one's kind, so the
+## lookup is wf:statedOnScaleOf then wf:concentrationKind for every substance
+## quantity alike.
+
+wf:concentrationKind
+    a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:domain wf:SubstanceQuantity ;
+    rdfs:range qudt:QuantityKind ;
+    rdfs:label "concentration kind"@en ;
+    obo:IAO_0000115 "Concentration kind relates a substance quantity to the quantity kind an amount of it per unit volume of water matrix stands under."@en .
+
+wf:COD             wf:concentrationKind wf:CODConcentration .
+wf:TotalNitrogen   wf:concentrationKind wf:NitrogenConcentration .
+wf:TotalPhosphorus wf:concentrationKind wf:PhosphorusConcentration .
+wf:Charge          wf:concentrationKind wf:ChargeConcentration .
+wf:TSS             wf:concentrationKind wf:TSSConcentration .
+wf:BOD5            wf:concentrationKind wf:BOD5Concentration .
+wf:PollutionUnit   wf:concentrationKind wf:PollutionUnitConcentration .
+
+## The units themselves.
+
+wf:GM-BOD5-PER-M3 a qudt:Unit ;
+    rdfs:label "Gram BOD5 per Cubic Metre"@en ;
+    qudt:symbol "g BOD5/m3" ;
+    qudt:conversionMultiplier 0.001 ;
+    qudt:hasDimensionVector qkdv:A0E0L-3I0M1H0T0D0 ;
+    qudt:hasQuantityKind wf:BOD5Concentration ;
+    obo:IAO_0000115 "Gram BOD5 per cubic metre is the unit that expresses a BOD5 concentration as grams of five-day biochemical oxygen demand per cubic metre."@en .
+
+wf:GM-PU-PER-M3 a qudt:Unit ;
+    rdfs:label "Gram Pollution Unit per Cubic Metre"@en ;
+    qudt:symbol "g PU/m3" ;
+    qudt:conversionMultiplier 0.001 ;
+    qudt:hasDimensionVector qkdv:A0E0L-3I0M1H0T0D0 ;
+    qudt:hasQuantityKind wf:PollutionUnitConcentration ;
+    obo:IAO_0000115 "Gram pollution unit per cubic metre is the unit that expresses a pollution unit concentration as grams of pollution units per cubic metre."@en .
+
+wf:GM-PU-PER-DAY a qudt:Unit ;
+    rdfs:label "Gram Pollution Unit per Day"@en ;
+    qudt:symbol "g PU/d" ;
+    qudt:conversionMultiplier 1.1574074074074074e-8 ;
+    qudt:hasDimensionVector qkdv:A0E0L0I0M1H0T-1D0 ;
+    qudt:hasQuantityKind wf:PollutionUnitMassRate ;
+    obo:IAO_0000115 "Gram pollution unit per day is the unit that expresses a pollution unit mass rate as grams of pollution units crossing a boundary in one day."@en .
+
+wf:KiloGM-PU-PER-DAY a qudt:Unit ;
+    rdfs:label "Kilogram Pollution Unit per Day"@en ;
+    qudt:symbol "kg PU/d" ;
+    qudt:conversionMultiplier 1.1574074074074074e-5 ;
+    qudt:hasDimensionVector qkdv:A0E0L0I0M1H0T-1D0 ;
+    qudt:hasQuantityKind wf:PollutionUnitMassRate ;
+    obo:IAO_0000115 "Kilogram pollution unit per day is the unit that expresses a pollution unit mass rate as kilograms of pollution units crossing a boundary in one day."@en .
+
+wf:KiloGM-TSS-PER-DAY a qudt:Unit ;
+    rdfs:label "Kilogram TSS per Day"@en ;
+    qudt:symbol "kg SS/d" ;
+    qudt:conversionMultiplier 1.1574074074074074e-5 ;
+    qudt:hasDimensionVector qkdv:A0E0L0I0M1H0T-1D0 ;
+    qudt:hasQuantityKind wf:TSSMassRate ;
+    obo:IAO_0000115 "Kilogram TSS per day is the unit that expresses a TSS mass rate as kilograms of total suspended solids crossing a boundary in one day."@en .
+
+wf:KiloGM-TSS a qudt:Unit ;
+    rdfs:label "Kilogram TSS"@en ;
+    qudt:symbol "kg SS" ;
+    qudt:conversionMultiplier 1.0 ;
+    qudt:hasDimensionVector qkdv:A0E0L0I0M1H0T0D0 ;
+    qudt:hasQuantityKind wf:TSSMass ;
+    obo:IAO_0000115 "Kilogram TSS is the unit that expresses a mass of total suspended solids in kilograms."@en .
+
+wf:TSSMass a qudt:QuantityKind ;
+    qudt:hasDimensionVector qkdv:A0E0L0I0M1H0T0D0 ;
+    rdfs:label "TSS mass"@en ;
+    obo:IAO_0000115 "TSS mass is a quantity kind that states an amount of total suspended solids as a mass."@en ;
+    wf:qualifiedBySubstance [ wf:forConservative wf:TSS ; wf:substanceExponent 1 ] .
+
+qkdv:A0E0L0I0M1H0T0D0 a qudt:QuantityKindDimensionVector ;
+    rdfs:label "M1 — the dimension of mass"@en .
+
+wf:KiloGM-COD a qudt:Unit ;
+    rdfs:label "Kilogram COD"@en ;
+    qudt:symbol "kg COD" ;
+    qudt:conversionMultiplier 1.0 ;
+    qudt:hasDimensionVector qkdv:A0E0L0I0M1H0T0D0 ;
+    qudt:hasQuantityKind wf:CODMass ;
+    obo:IAO_0000115 "Kilogram COD is the unit that expresses a mass of chemical oxygen demand in kilograms."@en .
+
+wf:CODMass a qudt:QuantityKind ;
+    qudt:hasDimensionVector qkdv:A0E0L0I0M1H0T0D0 ;
+    rdfs:label "COD mass"@en ;
+    obo:IAO_0000115 "COD mass is a quantity kind that states an amount of chemical oxygen demand as a mass."@en ;
+    wf:qualifiedBySubstance [ wf:forConservative wf:COD ; wf:substanceExponent 1 ] .
+
+wf:KiloGM-COD-PER-DAY a qudt:Unit ;
+    rdfs:label "Kilogram COD per Day"@en ;
+    qudt:symbol "kg COD/d" ;
+    qudt:conversionMultiplier 1.1574074074074074e-5 ;
+    qudt:hasDimensionVector qkdv:A0E0L0I0M1H0T-1D0 ;
+    qudt:hasQuantityKind wf:CODMassRate ;
+    obo:IAO_0000115 "Kilogram COD per day is the unit that expresses a COD mass rate as kilograms of chemical oxygen demand crossing a boundary in one day."@en .
+
+wf:KiloGM-BOD5-PER-DAY a qudt:Unit ;
+    rdfs:label "Kilogram BOD5 per Day"@en ;
+    qudt:symbol "kg BOD5/d" ;
+    qudt:conversionMultiplier 1.1574074074074074e-5 ;
+    qudt:hasDimensionVector qkdv:A0E0L0I0M1H0T-1D0 ;
+    qudt:hasQuantityKind wf:BOD5MassRate ;
+    obo:IAO_0000115 "Kilogram BOD5 per day is the unit that expresses a BOD5 mass rate as kilograms of five-day biochemical oxygen demand crossing a boundary in one day."@en .
+
+## The load the sewage-treatment literature sizes a plant by: 60 g of BOD5 per
+## day, the figure the Urban Waste Water Treatment Directive (91/271/EEC,
+## Art. 2(6)) takes as one population equivalent. The multiplier is the SI
+## coherent one, kilograms per second: 0.060 kg/d over 86400 s/d.
+wf:PE a qudt:Unit ;
+    rdfs:label "Population Equivalent"@en ;
+    qudt:symbol "PE" ;
+    qudt:conversionMultiplier 6.944444444444444e-7 ;
+    qudt:hasDimensionVector qkdv:A0E0L0I0M1H0T-1D0 ;
+    qudt:hasQuantityKind wf:BOD5MassRate ;
+    obo:IAO_0000115 "Population equivalent is the unit that expresses a BOD5 mass rate as multiples of 60 grams of five-day biochemical oxygen demand per day."@en ;
+    rdfs:comment "A unit of load, not a person; capitas convert to PE only through their load. One PE is 0.060 kg BOD5/d, so a load in wf:KiloGM-BOD5-PER-DAY converts to PE by dividing by 0.06."@en ;
+    dc:source <http://data.europa.eu/eli/dir/1991/271/oj> .
+
+## The flow unit of the US design literature CAPDET (1982) states every plant
+## flow in. Not in QUDT, which has the US gallon per day but not its million.
+## The multiplier is the SI coherent one: 3785.411784 m3/d over 86400 s/d.
+wf:MegaGAL_US-PER-DAY a qudt:Unit ;
+    rdfs:label "Million US Gallons per Day"@en ;
+    qudt:symbol "mgd" ;
+    qudt:conversionMultiplier 0.04381263638888889 ;
+    qudt:hasDimensionVector qkdv:A0E0L3I0M0H0T-1D0 ;
+    qudt:hasQuantityKind quantitykind:VolumeFlowRate ;
+    obo:IAO_0000115 "Million US gallons per day is the unit that expresses a volumetric flow rate as millions of US liquid gallons passed in one day."@en ;
+    rdfs:comment "One mgd is 3785.411784 m3/d. A unit of the US literature only: a flow stated in it converts to unit:M3-PER-DAY by multiplying by 3785.411784."@en .
+
+wf:KiloW-HR-PER-M3 a qudt:Unit ;
+    rdfs:label "Kilowatt Hour per Cubic Metre"@en ;
+    qudt:symbol "kW⋅h/m3" ;
+    qudt:conversionMultiplier 3600000.0 ;
+    qudt:hasDimensionVector qkdv:A0E0L-1I0M1H0T-2D0 ;
+    qudt:hasQuantityKind wf:VolumetricEnergyDemand ;
+    obo:IAO_0000115 "Kilowatt hour per cubic metre is the unit that expresses a volumetric energy demand as kilowatt hours spent per cubic metre handled."@en .
+
+wf:KiloW-PER-M3 a qudt:Unit ;
+    rdfs:label "Kilowatt per Cubic Metre"@en ;
+    qudt:symbol "kW/m3" ;
+    qudt:conversionMultiplier 1000.0 ;
+    qudt:hasDimensionVector qkdv:A0E0L-1I0M1H0T-3D0 ;
+    qudt:hasQuantityKind wf:VolumetricPowerDemand ;
+    obo:IAO_0000115 "Kilowatt per cubic metre is the unit that expresses a volumetric power demand as kilowatts drawn per cubic metre held."@en .
+
+wf:KiloW-HR-PER-KiloGM-TSS a qudt:Unit ;
+    rdfs:label "Kilowatt Hour per Kilogram TSS"@en ;
+    qudt:symbol "kW⋅h/kg SS" ;
+    qudt:conversionMultiplier 3600000.0 ;
+    qudt:hasDimensionVector qkdv:A0E0L2I0M0H0T-2D0 ;
+    qudt:hasQuantityKind wf:SpecificEnergyPerTSS ;
+    obo:IAO_0000115 "Kilowatt hour per kilogram TSS is the unit that expresses a specific energy per TSS as kilowatt hours spent per kilogram of total suspended solids."@en .
+
+wf:KiloW-HR-PER-KiloGM-COD a qudt:Unit ;
+    rdfs:label "Kilowatt Hour per Kilogram COD"@en ;
+    qudt:symbol "kW⋅h/kg COD" ;
+    qudt:conversionMultiplier 3600000.0 ;
+    qudt:hasDimensionVector qkdv:A0E0L2I0M0H0T-2D0 ;
+    qudt:hasQuantityKind wf:SpecificEnergyPerCOD ;
+    obo:IAO_0000115 "Kilowatt hour per kilogram COD is the unit that expresses a specific energy per COD as kilowatt hours spent per kilogram of chemical oxygen demand."@en .
+
+wf:GM-COD-DAY-PER-M3 a qudt:Unit ;
+    rdfs:label "Gram COD Day per Cubic Metre"@en ;
+    qudt:symbol "g COD⋅d/m3" ;
+    qudt:conversionMultiplier 86.4 ;
+    qudt:hasDimensionVector qkdv:A0E0L-3I0M1H0T1D0 ;
+    qudt:hasQuantityKind wf:CODConcentrationTimeIntegral ;
+    obo:IAO_0000115 "Gram COD day per cubic metre is the unit that expresses a COD concentration time integral as one gram of chemical oxygen demand per cubic metre held for one day."@en .
+
+wf:GM-N-DAY-PER-M3 a qudt:Unit ;
+    rdfs:label "Gram N Day per Cubic Metre"@en ;
+    qudt:symbol "g N⋅d/m3" ;
+    qudt:conversionMultiplier 86.4 ;
+    qudt:hasDimensionVector qkdv:A0E0L-3I0M1H0T1D0 ;
+    qudt:hasQuantityKind wf:NitrogenConcentrationTimeIntegral ;
+    obo:IAO_0000115 "Gram N day per cubic metre is the unit that expresses a nitrogen concentration time integral as one gram of nitrogen per cubic metre held for one day."@en .
+
+wf:GM-BOD5-PER-GM-COD a qudt:Unit ;
+    rdfs:label "Gram BOD5 per Gram COD"@en ;
+    qudt:symbol "g BOD5/g COD" ;
+    qudt:conversionMultiplier 1.0 ;
+    qudt:hasDimensionVector qkdv:A0E0L0I0M0H0T0D1 ;
+    qudt:hasQuantityKind wf:BOD5PerCODRatio ;
+    obo:IAO_0000115 "Gram BOD5 per gram COD is the unit that expresses a BOD5 per COD ratio as grams of five-day biochemical oxygen demand per gram of chemical oxygen demand."@en .
+
+wf:GM-PU-PER-GM-COD a qudt:Unit ;
+    rdfs:label "Gram Pollution Unit per Gram COD"@en ;
+    qudt:symbol "g PU/g COD" ;
+    qudt:conversionMultiplier 1.0 ;
+    qudt:hasDimensionVector qkdv:A0E0L0I0M0H0T0D1 ;
+    qudt:hasQuantityKind wf:PollutionUnitPerCODRatio ;
+    obo:IAO_0000115 "Gram pollution unit per gram COD is the unit that expresses a pollution unit per COD ratio as grams of pollution units per gram of chemical oxygen demand."@en .
+
+wf:GM-PU-PER-GM-N a qudt:Unit ;
+    rdfs:label "Gram Pollution Unit per Gram N"@en ;
+    qudt:symbol "g PU/g N" ;
+    qudt:conversionMultiplier 1.0 ;
+    qudt:hasDimensionVector qkdv:A0E0L0I0M0H0T0D1 ;
+    qudt:hasQuantityKind wf:PollutionUnitPerNitrogenRatio ;
+    obo:IAO_0000115 "Gram pollution unit per gram N is the unit that expresses a pollution unit per nitrogen ratio as grams of pollution units per gram of nitrogen."@en .
+
+wf:GM-PU-PER-GM-TSS a qudt:Unit ;
+    rdfs:label "Gram Pollution Unit per Gram TSS"@en ;
+    qudt:symbol "g PU/g SS" ;
+    qudt:conversionMultiplier 1.0 ;
+    qudt:hasDimensionVector qkdv:A0E0L0I0M0H0T0D1 ;
+    qudt:hasQuantityKind wf:PollutionUnitPerTSSRatio ;
+    obo:IAO_0000115 "Gram pollution unit per gram TSS is the unit that expresses a pollution unit per TSS ratio as grams of pollution units per gram of total suspended solids."@en .
+
+wf:GM-PU-PER-GM-BOD5 a qudt:Unit ;
+    rdfs:label "Gram Pollution Unit per Gram BOD5"@en ;
+    qudt:symbol "g PU/g BOD5" ;
+    qudt:conversionMultiplier 1.0 ;
+    qudt:hasDimensionVector qkdv:A0E0L0I0M0H0T0D1 ;
+    qudt:hasQuantityKind wf:PollutionUnitPerBOD5Ratio ;
+    obo:IAO_0000115 "Gram pollution unit per gram BOD5 is the unit that expresses a pollution unit per BOD5 ratio as grams of pollution units per gram of five-day biochemical oxygen demand."@en .
+
+
+obo:IAO_0000115 a owl:AnnotationProperty ;
+    rdfs:label "definition"@en ;
+    rdfs:isDefinedBy <http://purl.obolibrary.org/obo/iao.owl> .
+
+qudt:symbol a owl:AnnotationProperty ;
+    rdfs:isDefinedBy <http://qudt.org/schema/qudt/> .
+
+## ---------------------------------------------------------------------------
+## Dimensional crossings 
+## ---------------------------------------------------------------------------
+##
+## Some pairs of quantities look convertible and are not. ppm is a mass ratio,
+## dimensionless; mg/L is a mass concentration. Multiplying one by a constant to
+## get the other is a physical assumption about the density of the fluid, not a
+## unit conversion.
+##
+
+## Note (JD): Might be helpful to add a conversion mechanism here or add a property to hold default values.
+
+wf:DimensionalCrossing a owl:Class ;
+    rdfs:subClassOf obo:IAO_0000030 ;                      # information content entity
+    rdfs:label "Dimensional crossing"@en ;
+    rdfs:comment "A record that two quantity kinds of different dimension are related, and of the further quantity any conversion between them requires."@en .
+
+wf:crossesFrom a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:domain wf:DimensionalCrossing ;
+    rdfs:range qudt:QuantityKind ;
+    rdfs:label "crosses from"@en .
+
+wf:crossesTo a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:domain wf:DimensionalCrossing ;
+    rdfs:range qudt:QuantityKind ;
+    rdfs:label "crosses to"@en .
+
+wf:requiresQuantityKind a owl:ObjectProperty ;
+    rdfs:domain wf:DimensionalCrossing ;
+    rdfs:range qudt:QuantityKind ;
+    rdfs:label "requires quantity kind"@en ;
+    rdfs:comment "The quantity a crossing cannot be made without — the missing third measurement. Multi-valued: a crossing may need more than one, and a crossing that needs none is a unit conversion."@en .
+
+wf:defaultsTo a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:domain wf:DimensionalCrossing ;
+    rdfs:range qudt:QuantityValue ;
+    rdfs:label "defaults to"@en ;
+    rdfs:comment "A stand-in value for the quantity a crossing requires, used when the thing being converted has no measurement of that quantity of its own. Functional. The conditions the stand-in holds under are stated on the value node it points at."@en .
+
+wf:crossingInput a owl:ObjectProperty ;
+    rdfs:domain qudt:QuantityValue ;
+    rdfs:range qudt:QuantityValue ;
+    rdfs:label "crossing input"@en ;
+    rdfs:comment "Relates a value that has to cross dimensions to the value supplying the quantity the crossing requires. Derived rather than asserted: ontology/shapes/units-shapes.ttl resolves it to a measurement on the same bearer where there is one, and to the crossing's wf:defaultsTo otherwise."@en .
+
+## Known required crossings. Add more as needed.
+wf:ppmToMassConcentration a wf:DimensionalCrossing ;
+    wf:crossesFrom quantitykind:MassFraction ;
+    wf:crossesTo quantitykind:MassConcentration ;
+    wf:requiresQuantityKind quantitykind:MassDensity ;
+    wf:defaultsTo wf:WaterDensity_20C ;
+    rdfs:label "ppm → mass concentration"@en ;
+    rdfs:comment "A concentration in ppm is a mass of solute per mass of solution; in mg/L it is a mass per volume. Going between them is a division by the density of the solution, which for a wastewater is neither 1.000 kg/L nor constant. Water-industry practice treats them as interchangeable at ambient conditions and is usually right by less than the measurement error — but 'usually right' is not a conversion, and the assumption belongs on the record rather than in a coefficient nobody can find later."@en .
+
+wf:WaterDensity_20C a qudt:QuantityValue ;
+    wf:numericValue 998.2 ;
+    wf:hasUnit unit:KiloGM-PER-M3 ;
+    rdfs:label "density of pure water at 20 °C"@en ;
+    obo:IAO_0000115 "The density of pure liquid water at 20 °C and 101.325 kPa, 998.2 kg/m³. A wastewater at another temperature, or carrying dissolved and suspended solids, has a different density."@en .
+
+## Note (JD): Find a way to express crossings that rely on experimental correlations (e.g., Turbidity to TSS)
+
+## ---------------------------------------------------------------------------
+## The value node 
+## ---------------------------------------------------------------------------
+##
+obo:IAO_0000030 a owl:Class ;
+    rdfs:subClassOf obo:BFO_0000031 ;                      # generically dependent continuant
+    rdfs:label "information content entity"@en ;
+    rdfs:isDefinedBy <http://purl.obolibrary.org/obo/iao.owl> .
+
+qudt:QuantityValue a owl:Class ;
+    rdfs:subClassOf obo:IAO_0000030 ;                      # information content entity
+    rdfs:label "Quantity value"@en ;
+    rdfs:isDefinedBy <http://qudt.org/schema/qudt/> ;
+    rdfs:comment "A number paired with the unit it is expressed in — 400 mm, 12.35 m, 2.4 mg/L. An information artifact about a quantity, not the quantity itself."@en .
+
+qudt:quantityValue a owl:ObjectProperty ;
+    rdfs:range qudt:QuantityValue ;
+    rdfs:label "quantity value"@en ;
+    rdfs:isDefinedBy <http://qudt.org/schema/qudt/> ;
+    rdfs:comment "Relates something with a magnitude to a value node recording it."@en .
+
+wf:numericValue a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:domain qudt:QuantityValue ;
+    rdfs:range xsd:decimal ;
+    rdfs:label "numeric value"@en ;
+    rdfs:comment "The number a value node carries, in the unit that node's wf:hasUnit names. Functional: one node is one reading."@en .
+
+wf:hasUnit
+    a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:range qudt:Unit ;
+    rdfs:label "has unit"@en ;
+    rdfs:comment "Relates a model variable or a value node to the QUDT unit its number is expressed in. The unit sits on the representation, never on the world."@en .
+
+## BEGIN units generated by support/gen-rwqm1.py; do not edit by hand
+##
+## Elemental scales RWQM1 states its components on (carbon, hydrogen,
+## oxygen, calcium), and every ratio between two scales its composition
+## matrix and its cells use. Named by rule 4 above.
+
+wf:Carbon wf:concentrationKind wf:CarbonConcentration .
+wf:Hydrogen wf:concentrationKind wf:HydrogenConcentration .
+wf:Oxygen wf:concentrationKind wf:OxygenConcentration .
+wf:Calcium wf:concentrationKind wf:CalciumConcentration .
+
+wf:CarbonPerCarbonRatio a qudt:QuantityKind ;
+    wf:broaderKind quantitykind:MassFraction ;
+    qudt:hasDimensionVector qkdv:A0E0L0I0M0H0T0D1 ;
+    rdfs:label "Carbon per carbon ratio"@en ;
+    obo:IAO_0000115 "Carbon per carbon ratio is a quantity kind RWQM1 states its amounts in."@en ;
+    wf:qualifiedBySubstance [ wf:forConservative wf:Carbon ; wf:substanceExponent 0 ] .
+
+wf:GM-C-PER-GM-C a qudt:Unit ;
+    rdfs:label "gm C/gm C"@en ;
+    qudt:symbol "gm C/gm C" ;
+    qudt:conversionMultiplier 1.0 ;
+    qudt:hasDimensionVector qkdv:A0E0L0I0M0H0T0D1 ;
+    qudt:hasQuantityKind wf:CarbonPerCarbonRatio ;
+    obo:IAO_0000115 "gm C/gm C is a unit RWQM1 states its amounts in."@en .
+
+wf:CarbonPerCalciumRatio a qudt:QuantityKind ;
+    wf:broaderKind quantitykind:MassFraction ;
+    qudt:hasDimensionVector qkdv:A0E0L0I0M0H0T0D1 ;
+    rdfs:label "Carbon per calcium ratio"@en ;
+    obo:IAO_0000115 "Carbon per calcium ratio is a quantity kind RWQM1 states its amounts in."@en ;
+    wf:qualifiedBySubstance [ wf:forConservative wf:Carbon ; wf:substanceExponent 1 ] ,
+        [ wf:forConservative wf:Calcium ; wf:substanceExponent -1 ] .
+
+wf:GM-C-PER-GM-CA a qudt:Unit ;
+    rdfs:label "gm C/gm CA"@en ;
+    qudt:symbol "gm C/gm CA" ;
+    qudt:conversionMultiplier 1.0 ;
+    qudt:hasDimensionVector qkdv:A0E0L0I0M0H0T0D1 ;
+    qudt:hasQuantityKind wf:CarbonPerCalciumRatio ;
+    obo:IAO_0000115 "gm C/gm CA is a unit RWQM1 states its amounts in."@en .
+
+wf:CarbonPerCODRatio a qudt:QuantityKind ;
+    wf:broaderKind quantitykind:MassFraction ;
+    qudt:hasDimensionVector qkdv:A0E0L0I0M0H0T0D1 ;
+    rdfs:label "Carbon per cod ratio"@en ;
+    obo:IAO_0000115 "Carbon per cod ratio is a quantity kind RWQM1 states its amounts in."@en ;
+    wf:qualifiedBySubstance [ wf:forConservative wf:Carbon ; wf:substanceExponent 1 ] ,
+        [ wf:forConservative wf:COD ; wf:substanceExponent -1 ] .
+
+wf:GM-C-PER-GM-COD a qudt:Unit ;
+    rdfs:label "gm C/gm COD"@en ;
+    qudt:symbol "gm C/gm COD" ;
+    qudt:conversionMultiplier 1.0 ;
+    qudt:hasDimensionVector qkdv:A0E0L0I0M0H0T0D1 ;
+    qudt:hasQuantityKind wf:CarbonPerCODRatio ;
+    obo:IAO_0000115 "gm C/gm COD is a unit RWQM1 states its amounts in."@en .
+
+wf:CarbonPerNitrogenRatio a qudt:QuantityKind ;
+    wf:broaderKind quantitykind:MassFraction ;
+    qudt:hasDimensionVector qkdv:A0E0L0I0M0H0T0D1 ;
+    rdfs:label "Carbon per nitrogen ratio"@en ;
+    obo:IAO_0000115 "Carbon per nitrogen ratio is a quantity kind RWQM1 states its amounts in."@en ;
+    wf:qualifiedBySubstance [ wf:forConservative wf:Carbon ; wf:substanceExponent 1 ] ,
+        [ wf:forConservative wf:TotalNitrogen ; wf:substanceExponent -1 ] .
+
+wf:GM-C-PER-GM-N a qudt:Unit ;
+    rdfs:label "gm C/gm N"@en ;
+    qudt:symbol "gm C/gm N" ;
+    qudt:conversionMultiplier 1.0 ;
+    qudt:hasDimensionVector qkdv:A0E0L0I0M0H0T0D1 ;
+    qudt:hasQuantityKind wf:CarbonPerNitrogenRatio ;
+    obo:IAO_0000115 "gm C/gm N is a unit RWQM1 states its amounts in."@en .
+
+wf:CarbonPerPhosphorusRatio a qudt:QuantityKind ;
+    wf:broaderKind quantitykind:MassFraction ;
+    qudt:hasDimensionVector qkdv:A0E0L0I0M0H0T0D1 ;
+    rdfs:label "Carbon per phosphorus ratio"@en ;
+    obo:IAO_0000115 "Carbon per phosphorus ratio is a quantity kind RWQM1 states its amounts in."@en ;
+    wf:qualifiedBySubstance [ wf:forConservative wf:Carbon ; wf:substanceExponent 1 ] ,
+        [ wf:forConservative wf:TotalPhosphorus ; wf:substanceExponent -1 ] .
+
+wf:GM-C-PER-GM-P a qudt:Unit ;
+    rdfs:label "gm C/gm P"@en ;
+    qudt:symbol "gm C/gm P" ;
+    qudt:conversionMultiplier 1.0 ;
+    qudt:hasDimensionVector qkdv:A0E0L0I0M0H0T0D1 ;
+    qudt:hasQuantityKind wf:CarbonPerPhosphorusRatio ;
+    obo:IAO_0000115 "gm C/gm P is a unit RWQM1 states its amounts in."@en .
+
+wf:CarbonConcentration a qudt:QuantityKind ;
+    wf:broaderKind quantitykind:MassDensity ;
+    qudt:hasDimensionVector qkdv:A0E0L-3I0M1H0T0D0 ;
+    rdfs:label "Carbon concentration"@en ;
+    obo:IAO_0000115 "Carbon concentration is a quantity kind RWQM1 states its amounts in."@en ;
+    wf:qualifiedBySubstance [ wf:forConservative wf:Carbon ; wf:substanceExponent 1 ] .
+
+wf:GM-C-PER-M3 a qudt:Unit ;
+    rdfs:label "g C/m3"@en ;
+    qudt:symbol "g C/m3" ;
+    qudt:conversionMultiplier 0.001 ;
+    qudt:hasDimensionVector qkdv:A0E0L-3I0M1H0T0D0 ;
+    qudt:hasQuantityKind wf:CarbonConcentration ;
+    obo:IAO_0000115 "g C/m3 is a unit RWQM1 states its amounts in."@en .
+
+wf:CarbonConversionRate a qudt:QuantityKind ;
+    wf:broaderKind wf:VolumetricConversionRate ;
+    qudt:hasDimensionVector qkdv:A0E0L-3I0M1H0T-1D0 ;
+    rdfs:label "Carbon conversion rate"@en ;
+    obo:IAO_0000115 "Carbon conversion rate is a quantity kind RWQM1 states its amounts in."@en ;
+    wf:qualifiedBySubstance [ wf:forConservative wf:Carbon ; wf:substanceExponent 1 ] .
+
+wf:GM-C-PER-M3-DAY a qudt:Unit ;
+    rdfs:label "g C/m3/d"@en ;
+    qudt:symbol "g C/m3/d" ;
+    qudt:conversionMultiplier 1.1574074074074074e-08 ;
+    qudt:hasDimensionVector qkdv:A0E0L-3I0M1H0T-1D0 ;
+    qudt:hasQuantityKind wf:CarbonConversionRate ;
+    obo:IAO_0000115 "g C/m3/d is a unit RWQM1 states its amounts in."@en .
+
+wf:CarbonPerChargeRatio a qudt:QuantityKind ;
+    wf:broaderKind quantitykind:MoleFraction ;
+    qudt:hasDimensionVector qkdv:A0E0L0I0M0H0T0D1 ;
+    rdfs:label "Carbon per charge ratio"@en ;
+    obo:IAO_0000115 "Carbon per charge ratio is a quantity kind RWQM1 states its amounts in."@en ;
+    wf:qualifiedBySubstance [ wf:forConservative wf:Carbon ; wf:substanceExponent 1 ] ,
+        [ wf:forConservative wf:Charge ; wf:substanceExponent -1 ] .
+
+wf:GM-C-PER-MOL-CHG a qudt:Unit ;
+    rdfs:label "gm C/mol CHG"@en ;
+    qudt:symbol "gm C/mol CHG" ;
+    qudt:conversionMultiplier 1.0 ;
+    qudt:hasDimensionVector qkdv:A0E0L0I0M0H0T0D1 ;
+    qudt:hasQuantityKind wf:CarbonPerChargeRatio ;
+    obo:IAO_0000115 "gm C/mol CHG is a unit RWQM1 states its amounts in."@en .
+
+wf:CalciumPerCalciumRatio a qudt:QuantityKind ;
+    wf:broaderKind quantitykind:MassFraction ;
+    qudt:hasDimensionVector qkdv:A0E0L0I0M0H0T0D1 ;
+    rdfs:label "Calcium per calcium ratio"@en ;
+    obo:IAO_0000115 "Calcium per calcium ratio is a quantity kind RWQM1 states its amounts in."@en ;
+    wf:qualifiedBySubstance [ wf:forConservative wf:Calcium ; wf:substanceExponent 0 ] .
+
+wf:GM-CA-PER-GM-CA a qudt:Unit ;
+    rdfs:label "gm CA/gm CA"@en ;
+    qudt:symbol "gm CA/gm CA" ;
+    qudt:conversionMultiplier 1.0 ;
+    qudt:hasDimensionVector qkdv:A0E0L0I0M0H0T0D1 ;
+    qudt:hasQuantityKind wf:CalciumPerCalciumRatio ;
+    obo:IAO_0000115 "gm CA/gm CA is a unit RWQM1 states its amounts in."@en .
+
+wf:CalciumConcentration a qudt:QuantityKind ;
+    wf:broaderKind quantitykind:MassDensity ;
+    qudt:hasDimensionVector qkdv:A0E0L-3I0M1H0T0D0 ;
+    rdfs:label "Calcium concentration"@en ;
+    obo:IAO_0000115 "Calcium concentration is a quantity kind RWQM1 states its amounts in."@en ;
+    wf:qualifiedBySubstance [ wf:forConservative wf:Calcium ; wf:substanceExponent 1 ] .
+
+wf:GM-CA-PER-M3 a qudt:Unit ;
+    rdfs:label "g CA/m3"@en ;
+    qudt:symbol "g CA/m3" ;
+    qudt:conversionMultiplier 0.001 ;
+    qudt:hasDimensionVector qkdv:A0E0L-3I0M1H0T0D0 ;
+    qudt:hasQuantityKind wf:CalciumConcentration ;
+    obo:IAO_0000115 "g CA/m3 is a unit RWQM1 states its amounts in."@en .
+
+wf:CalciumConversionRate a qudt:QuantityKind ;
+    wf:broaderKind wf:VolumetricConversionRate ;
+    qudt:hasDimensionVector qkdv:A0E0L-3I0M1H0T-1D0 ;
+    rdfs:label "Calcium conversion rate"@en ;
+    obo:IAO_0000115 "Calcium conversion rate is a quantity kind RWQM1 states its amounts in."@en ;
+    wf:qualifiedBySubstance [ wf:forConservative wf:Calcium ; wf:substanceExponent 1 ] .
+
+wf:GM-CA-PER-M3-DAY a qudt:Unit ;
+    rdfs:label "g CA/m3/d"@en ;
+    qudt:symbol "g CA/m3/d" ;
+    qudt:conversionMultiplier 1.1574074074074074e-08 ;
+    qudt:hasDimensionVector qkdv:A0E0L-3I0M1H0T-1D0 ;
+    qudt:hasQuantityKind wf:CalciumConversionRate ;
+    obo:IAO_0000115 "g CA/m3/d is a unit RWQM1 states its amounts in."@en .
+
+wf:HydrogenPerCarbonRatio a qudt:QuantityKind ;
+    wf:broaderKind quantitykind:MassFraction ;
+    qudt:hasDimensionVector qkdv:A0E0L0I0M0H0T0D1 ;
+    rdfs:label "Hydrogen per carbon ratio"@en ;
+    obo:IAO_0000115 "Hydrogen per carbon ratio is a quantity kind RWQM1 states its amounts in."@en ;
+    wf:qualifiedBySubstance [ wf:forConservative wf:Hydrogen ; wf:substanceExponent 1 ] ,
+        [ wf:forConservative wf:Carbon ; wf:substanceExponent -1 ] .
+
+wf:GM-H-PER-GM-C a qudt:Unit ;
+    rdfs:label "gm H/gm C"@en ;
+    qudt:symbol "gm H/gm C" ;
+    qudt:conversionMultiplier 1.0 ;
+    qudt:hasDimensionVector qkdv:A0E0L0I0M0H0T0D1 ;
+    qudt:hasQuantityKind wf:HydrogenPerCarbonRatio ;
+    obo:IAO_0000115 "gm H/gm C is a unit RWQM1 states its amounts in."@en .
+
+wf:HydrogenPerCODRatio a qudt:QuantityKind ;
+    wf:broaderKind quantitykind:MassFraction ;
+    qudt:hasDimensionVector qkdv:A0E0L0I0M0H0T0D1 ;
+    rdfs:label "Hydrogen per cod ratio"@en ;
+    obo:IAO_0000115 "Hydrogen per cod ratio is a quantity kind RWQM1 states its amounts in."@en ;
+    wf:qualifiedBySubstance [ wf:forConservative wf:Hydrogen ; wf:substanceExponent 1 ] ,
+        [ wf:forConservative wf:COD ; wf:substanceExponent -1 ] .
+
+wf:GM-H-PER-GM-COD a qudt:Unit ;
+    rdfs:label "gm H/gm COD"@en ;
+    qudt:symbol "gm H/gm COD" ;
+    qudt:conversionMultiplier 1.0 ;
+    qudt:hasDimensionVector qkdv:A0E0L0I0M0H0T0D1 ;
+    qudt:hasQuantityKind wf:HydrogenPerCODRatio ;
+    obo:IAO_0000115 "gm H/gm COD is a unit RWQM1 states its amounts in."@en .
+
+wf:HydrogenPerHydrogenRatio a qudt:QuantityKind ;
+    wf:broaderKind quantitykind:MassFraction ;
+    qudt:hasDimensionVector qkdv:A0E0L0I0M0H0T0D1 ;
+    rdfs:label "Hydrogen per hydrogen ratio"@en ;
+    obo:IAO_0000115 "Hydrogen per hydrogen ratio is a quantity kind RWQM1 states its amounts in."@en ;
+    wf:qualifiedBySubstance [ wf:forConservative wf:Hydrogen ; wf:substanceExponent 0 ] .
+
+wf:GM-H-PER-GM-H a qudt:Unit ;
+    rdfs:label "gm H/gm H"@en ;
+    qudt:symbol "gm H/gm H" ;
+    qudt:conversionMultiplier 1.0 ;
+    qudt:hasDimensionVector qkdv:A0E0L0I0M0H0T0D1 ;
+    qudt:hasQuantityKind wf:HydrogenPerHydrogenRatio ;
+    obo:IAO_0000115 "gm H/gm H is a unit RWQM1 states its amounts in."@en .
+
+wf:HydrogenPerNitrogenRatio a qudt:QuantityKind ;
+    wf:broaderKind quantitykind:MassFraction ;
+    qudt:hasDimensionVector qkdv:A0E0L0I0M0H0T0D1 ;
+    rdfs:label "Hydrogen per nitrogen ratio"@en ;
+    obo:IAO_0000115 "Hydrogen per nitrogen ratio is a quantity kind RWQM1 states its amounts in."@en ;
+    wf:qualifiedBySubstance [ wf:forConservative wf:Hydrogen ; wf:substanceExponent 1 ] ,
+        [ wf:forConservative wf:TotalNitrogen ; wf:substanceExponent -1 ] .
+
+wf:GM-H-PER-GM-N a qudt:Unit ;
+    rdfs:label "gm H/gm N"@en ;
+    qudt:symbol "gm H/gm N" ;
+    qudt:conversionMultiplier 1.0 ;
+    qudt:hasDimensionVector qkdv:A0E0L0I0M0H0T0D1 ;
+    qudt:hasQuantityKind wf:HydrogenPerNitrogenRatio ;
+    obo:IAO_0000115 "gm H/gm N is a unit RWQM1 states its amounts in."@en .
+
+wf:HydrogenPerPhosphorusRatio a qudt:QuantityKind ;
+    wf:broaderKind quantitykind:MassFraction ;
+    qudt:hasDimensionVector qkdv:A0E0L0I0M0H0T0D1 ;
+    rdfs:label "Hydrogen per phosphorus ratio"@en ;
+    obo:IAO_0000115 "Hydrogen per phosphorus ratio is a quantity kind RWQM1 states its amounts in."@en ;
+    wf:qualifiedBySubstance [ wf:forConservative wf:Hydrogen ; wf:substanceExponent 1 ] ,
+        [ wf:forConservative wf:TotalPhosphorus ; wf:substanceExponent -1 ] .
+
+wf:GM-H-PER-GM-P a qudt:Unit ;
+    rdfs:label "gm H/gm P"@en ;
+    qudt:symbol "gm H/gm P" ;
+    qudt:conversionMultiplier 1.0 ;
+    qudt:hasDimensionVector qkdv:A0E0L0I0M0H0T0D1 ;
+    qudt:hasQuantityKind wf:HydrogenPerPhosphorusRatio ;
+    obo:IAO_0000115 "gm H/gm P is a unit RWQM1 states its amounts in."@en .
+
+wf:HydrogenConcentration a qudt:QuantityKind ;
+    wf:broaderKind quantitykind:MassDensity ;
+    qudt:hasDimensionVector qkdv:A0E0L-3I0M1H0T0D0 ;
+    rdfs:label "Hydrogen concentration"@en ;
+    obo:IAO_0000115 "Hydrogen concentration is a quantity kind RWQM1 states its amounts in."@en ;
+    wf:qualifiedBySubstance [ wf:forConservative wf:Hydrogen ; wf:substanceExponent 1 ] .
+
+wf:GM-H-PER-M3 a qudt:Unit ;
+    rdfs:label "g H/m3"@en ;
+    qudt:symbol "g H/m3" ;
+    qudt:conversionMultiplier 0.001 ;
+    qudt:hasDimensionVector qkdv:A0E0L-3I0M1H0T0D0 ;
+    qudt:hasQuantityKind wf:HydrogenConcentration ;
+    obo:IAO_0000115 "g H/m3 is a unit RWQM1 states its amounts in."@en .
+
+wf:HydrogenConversionRate a qudt:QuantityKind ;
+    wf:broaderKind wf:VolumetricConversionRate ;
+    qudt:hasDimensionVector qkdv:A0E0L-3I0M1H0T-1D0 ;
+    rdfs:label "Hydrogen conversion rate"@en ;
+    obo:IAO_0000115 "Hydrogen conversion rate is a quantity kind RWQM1 states its amounts in."@en ;
+    wf:qualifiedBySubstance [ wf:forConservative wf:Hydrogen ; wf:substanceExponent 1 ] .
+
+wf:GM-H-PER-M3-DAY a qudt:Unit ;
+    rdfs:label "g H/m3/d"@en ;
+    qudt:symbol "g H/m3/d" ;
+    qudt:conversionMultiplier 1.1574074074074074e-08 ;
+    qudt:hasDimensionVector qkdv:A0E0L-3I0M1H0T-1D0 ;
+    qudt:hasQuantityKind wf:HydrogenConversionRate ;
+    obo:IAO_0000115 "g H/m3/d is a unit RWQM1 states its amounts in."@en .
+
+wf:OxygenPerCarbonRatio a qudt:QuantityKind ;
+    wf:broaderKind quantitykind:MassFraction ;
+    qudt:hasDimensionVector qkdv:A0E0L0I0M0H0T0D1 ;
+    rdfs:label "Oxygen per carbon ratio"@en ;
+    obo:IAO_0000115 "Oxygen per carbon ratio is a quantity kind RWQM1 states its amounts in."@en ;
+    wf:qualifiedBySubstance [ wf:forConservative wf:Oxygen ; wf:substanceExponent 1 ] ,
+        [ wf:forConservative wf:Carbon ; wf:substanceExponent -1 ] .
+
+wf:GM-O-PER-GM-C a qudt:Unit ;
+    rdfs:label "gm O/gm C"@en ;
+    qudt:symbol "gm O/gm C" ;
+    qudt:conversionMultiplier 1.0 ;
+    qudt:hasDimensionVector qkdv:A0E0L0I0M0H0T0D1 ;
+    qudt:hasQuantityKind wf:OxygenPerCarbonRatio ;
+    obo:IAO_0000115 "gm O/gm C is a unit RWQM1 states its amounts in."@en .
+
+wf:OxygenPerCalciumRatio a qudt:QuantityKind ;
+    wf:broaderKind quantitykind:MassFraction ;
+    qudt:hasDimensionVector qkdv:A0E0L0I0M0H0T0D1 ;
+    rdfs:label "Oxygen per calcium ratio"@en ;
+    obo:IAO_0000115 "Oxygen per calcium ratio is a quantity kind RWQM1 states its amounts in."@en ;
+    wf:qualifiedBySubstance [ wf:forConservative wf:Oxygen ; wf:substanceExponent 1 ] ,
+        [ wf:forConservative wf:Calcium ; wf:substanceExponent -1 ] .
+
+wf:GM-O-PER-GM-CA a qudt:Unit ;
+    rdfs:label "gm O/gm CA"@en ;
+    qudt:symbol "gm O/gm CA" ;
+    qudt:conversionMultiplier 1.0 ;
+    qudt:hasDimensionVector qkdv:A0E0L0I0M0H0T0D1 ;
+    qudt:hasQuantityKind wf:OxygenPerCalciumRatio ;
+    obo:IAO_0000115 "gm O/gm CA is a unit RWQM1 states its amounts in."@en .
+
+wf:OxygenPerCODRatio a qudt:QuantityKind ;
+    wf:broaderKind quantitykind:MassFraction ;
+    qudt:hasDimensionVector qkdv:A0E0L0I0M0H0T0D1 ;
+    rdfs:label "Oxygen per cod ratio"@en ;
+    obo:IAO_0000115 "Oxygen per cod ratio is a quantity kind RWQM1 states its amounts in."@en ;
+    wf:qualifiedBySubstance [ wf:forConservative wf:Oxygen ; wf:substanceExponent 1 ] ,
+        [ wf:forConservative wf:COD ; wf:substanceExponent -1 ] .
+
+wf:GM-O-PER-GM-COD a qudt:Unit ;
+    rdfs:label "gm O/gm COD"@en ;
+    qudt:symbol "gm O/gm COD" ;
+    qudt:conversionMultiplier 1.0 ;
+    qudt:hasDimensionVector qkdv:A0E0L0I0M0H0T0D1 ;
+    qudt:hasQuantityKind wf:OxygenPerCODRatio ;
+    obo:IAO_0000115 "gm O/gm COD is a unit RWQM1 states its amounts in."@en .
+
+wf:OxygenPerHydrogenRatio a qudt:QuantityKind ;
+    wf:broaderKind quantitykind:MassFraction ;
+    qudt:hasDimensionVector qkdv:A0E0L0I0M0H0T0D1 ;
+    rdfs:label "Oxygen per hydrogen ratio"@en ;
+    obo:IAO_0000115 "Oxygen per hydrogen ratio is a quantity kind RWQM1 states its amounts in."@en ;
+    wf:qualifiedBySubstance [ wf:forConservative wf:Oxygen ; wf:substanceExponent 1 ] ,
+        [ wf:forConservative wf:Hydrogen ; wf:substanceExponent -1 ] .
+
+wf:GM-O-PER-GM-H a qudt:Unit ;
+    rdfs:label "gm O/gm H"@en ;
+    qudt:symbol "gm O/gm H" ;
+    qudt:conversionMultiplier 1.0 ;
+    qudt:hasDimensionVector qkdv:A0E0L0I0M0H0T0D1 ;
+    qudt:hasQuantityKind wf:OxygenPerHydrogenRatio ;
+    obo:IAO_0000115 "gm O/gm H is a unit RWQM1 states its amounts in."@en .
+
+wf:OxygenPerNitrogenRatio a qudt:QuantityKind ;
+    wf:broaderKind quantitykind:MassFraction ;
+    qudt:hasDimensionVector qkdv:A0E0L0I0M0H0T0D1 ;
+    rdfs:label "Oxygen per nitrogen ratio"@en ;
+    obo:IAO_0000115 "Oxygen per nitrogen ratio is a quantity kind RWQM1 states its amounts in."@en ;
+    wf:qualifiedBySubstance [ wf:forConservative wf:Oxygen ; wf:substanceExponent 1 ] ,
+        [ wf:forConservative wf:TotalNitrogen ; wf:substanceExponent -1 ] .
+
+wf:GM-O-PER-GM-N a qudt:Unit ;
+    rdfs:label "gm O/gm N"@en ;
+    qudt:symbol "gm O/gm N" ;
+    qudt:conversionMultiplier 1.0 ;
+    qudt:hasDimensionVector qkdv:A0E0L0I0M0H0T0D1 ;
+    qudt:hasQuantityKind wf:OxygenPerNitrogenRatio ;
+    obo:IAO_0000115 "gm O/gm N is a unit RWQM1 states its amounts in."@en .
+
+wf:OxygenPerPhosphorusRatio a qudt:QuantityKind ;
+    wf:broaderKind quantitykind:MassFraction ;
+    qudt:hasDimensionVector qkdv:A0E0L0I0M0H0T0D1 ;
+    rdfs:label "Oxygen per phosphorus ratio"@en ;
+    obo:IAO_0000115 "Oxygen per phosphorus ratio is a quantity kind RWQM1 states its amounts in."@en ;
+    wf:qualifiedBySubstance [ wf:forConservative wf:Oxygen ; wf:substanceExponent 1 ] ,
+        [ wf:forConservative wf:TotalPhosphorus ; wf:substanceExponent -1 ] .
+
+wf:GM-O-PER-GM-P a qudt:Unit ;
+    rdfs:label "gm O/gm P"@en ;
+    qudt:symbol "gm O/gm P" ;
+    qudt:conversionMultiplier 1.0 ;
+    qudt:hasDimensionVector qkdv:A0E0L0I0M0H0T0D1 ;
+    qudt:hasQuantityKind wf:OxygenPerPhosphorusRatio ;
+    obo:IAO_0000115 "gm O/gm P is a unit RWQM1 states its amounts in."@en .
+
+wf:PhosphorusPerCODRatio a qudt:QuantityKind ;
+    wf:broaderKind quantitykind:MassFraction ;
+    qudt:hasDimensionVector qkdv:A0E0L0I0M0H0T0D1 ;
+    rdfs:label "Phosphorus per cod ratio"@en ;
+    obo:IAO_0000115 "Phosphorus per cod ratio is a quantity kind RWQM1 states its amounts in."@en ;
+    wf:qualifiedBySubstance [ wf:forConservative wf:TotalPhosphorus ; wf:substanceExponent 1 ] ,
+        [ wf:forConservative wf:COD ; wf:substanceExponent -1 ] .
+
+wf:GM-P-PER-GM-COD a qudt:Unit ;
+    rdfs:label "gm P/gm COD"@en ;
+    qudt:symbol "gm P/gm COD" ;
+    qudt:conversionMultiplier 1.0 ;
+    qudt:hasDimensionVector qkdv:A0E0L0I0M0H0T0D1 ;
+    qudt:hasQuantityKind wf:PhosphorusPerCODRatio ;
+    obo:IAO_0000115 "gm P/gm COD is a unit RWQM1 states its amounts in."@en .
+
+wf:PhosphorusPerPhosphorusRatio a qudt:QuantityKind ;
+    wf:broaderKind quantitykind:MassFraction ;
+    qudt:hasDimensionVector qkdv:A0E0L0I0M0H0T0D1 ;
+    rdfs:label "Phosphorus per phosphorus ratio"@en ;
+    obo:IAO_0000115 "Phosphorus per phosphorus ratio is a quantity kind RWQM1 states its amounts in."@en ;
+    wf:qualifiedBySubstance [ wf:forConservative wf:TotalPhosphorus ; wf:substanceExponent 0 ] .
+
+wf:GM-P-PER-GM-P a qudt:Unit ;
+    rdfs:label "gm P/gm P"@en ;
+    qudt:symbol "gm P/gm P" ;
+    qudt:conversionMultiplier 1.0 ;
+    qudt:hasDimensionVector qkdv:A0E0L0I0M0H0T0D1 ;
+    qudt:hasQuantityKind wf:PhosphorusPerPhosphorusRatio ;
+    obo:IAO_0000115 "gm P/gm P is a unit RWQM1 states its amounts in."@en .
+
+wf:PhosphorusConversionRate a qudt:QuantityKind ;
+    wf:broaderKind wf:VolumetricConversionRate ;
+    qudt:hasDimensionVector qkdv:A0E0L-3I0M1H0T-1D0 ;
+    rdfs:label "Phosphorus conversion rate"@en ;
+    obo:IAO_0000115 "Phosphorus conversion rate is a quantity kind RWQM1 states its amounts in."@en ;
+    wf:qualifiedBySubstance [ wf:forConservative wf:TotalPhosphorus ; wf:substanceExponent 1 ] .
+
+wf:GM-P-PER-M3-DAY a qudt:Unit ;
+    rdfs:label "g P/m3/d"@en ;
+    qudt:symbol "g P/m3/d" ;
+    qudt:conversionMultiplier 1.1574074074074074e-08 ;
+    qudt:hasDimensionVector qkdv:A0E0L-3I0M1H0T-1D0 ;
+    qudt:hasQuantityKind wf:PhosphorusConversionRate ;
+    obo:IAO_0000115 "g P/m3/d is a unit RWQM1 states its amounts in."@en .
+
+wf:TSSPerTSSRatio a qudt:QuantityKind ;
+    wf:broaderKind quantitykind:MassFraction ;
+    qudt:hasDimensionVector qkdv:A0E0L0I0M0H0T0D1 ;
+    rdfs:label "TSS per tss ratio"@en ;
+    obo:IAO_0000115 "TSS per tss ratio is a quantity kind RWQM1 states its amounts in."@en ;
+    wf:qualifiedBySubstance [ wf:forConservative wf:TSS ; wf:substanceExponent 0 ] .
+
+wf:GM-TSS-PER-GM-TSS a qudt:Unit ;
+    rdfs:label "gm TSS/gm TSS"@en ;
+    qudt:symbol "gm TSS/gm TSS" ;
+    qudt:conversionMultiplier 1.0 ;
+    qudt:hasDimensionVector qkdv:A0E0L0I0M0H0T0D1 ;
+    qudt:hasQuantityKind wf:TSSPerTSSRatio ;
+    obo:IAO_0000115 "gm TSS/gm TSS is a unit RWQM1 states its amounts in."@en .
+
+wf:ChargePerCarbonRatio a qudt:QuantityKind ;
+    wf:broaderKind quantitykind:MoleFraction ;
+    qudt:hasDimensionVector qkdv:A0E0L0I0M0H0T0D1 ;
+    rdfs:label "Charge per carbon ratio"@en ;
+    obo:IAO_0000115 "Charge per carbon ratio is a quantity kind RWQM1 states its amounts in."@en ;
+    wf:qualifiedBySubstance [ wf:forConservative wf:Charge ; wf:substanceExponent 1 ] ,
+        [ wf:forConservative wf:Carbon ; wf:substanceExponent -1 ] .
+
+wf:MOL-CHG-PER-GM-C a qudt:Unit ;
+    rdfs:label "mol CHG/gm C"@en ;
+    qudt:symbol "mol CHG/gm C" ;
+    qudt:conversionMultiplier 1.0 ;
+    qudt:hasDimensionVector qkdv:A0E0L0I0M0H0T0D1 ;
+    qudt:hasQuantityKind wf:ChargePerCarbonRatio ;
+    obo:IAO_0000115 "mol CHG/gm C is a unit RWQM1 states its amounts in."@en .
+
+wf:ChargePerCalciumRatio a qudt:QuantityKind ;
+    wf:broaderKind quantitykind:MoleFraction ;
+    qudt:hasDimensionVector qkdv:A0E0L0I0M0H0T0D1 ;
+    rdfs:label "Charge per calcium ratio"@en ;
+    obo:IAO_0000115 "Charge per calcium ratio is a quantity kind RWQM1 states its amounts in."@en ;
+    wf:qualifiedBySubstance [ wf:forConservative wf:Charge ; wf:substanceExponent 1 ] ,
+        [ wf:forConservative wf:Calcium ; wf:substanceExponent -1 ] .
+
+wf:MOL-CHG-PER-GM-CA a qudt:Unit ;
+    rdfs:label "mol CHG/gm CA"@en ;
+    qudt:symbol "mol CHG/gm CA" ;
+    qudt:conversionMultiplier 1.0 ;
+    qudt:hasDimensionVector qkdv:A0E0L0I0M0H0T0D1 ;
+    qudt:hasQuantityKind wf:ChargePerCalciumRatio ;
+    obo:IAO_0000115 "mol CHG/gm CA is a unit RWQM1 states its amounts in."@en .
+
+wf:ChargePerHydrogenRatio a qudt:QuantityKind ;
+    wf:broaderKind quantitykind:MoleFraction ;
+    qudt:hasDimensionVector qkdv:A0E0L0I0M0H0T0D1 ;
+    rdfs:label "Charge per hydrogen ratio"@en ;
+    obo:IAO_0000115 "Charge per hydrogen ratio is a quantity kind RWQM1 states its amounts in."@en ;
+    wf:qualifiedBySubstance [ wf:forConservative wf:Charge ; wf:substanceExponent 1 ] ,
+        [ wf:forConservative wf:Hydrogen ; wf:substanceExponent -1 ] .
+
+wf:MOL-CHG-PER-GM-H a qudt:Unit ;
+    rdfs:label "mol CHG/gm H"@en ;
+    qudt:symbol "mol CHG/gm H" ;
+    qudt:conversionMultiplier 1.0 ;
+    qudt:hasDimensionVector qkdv:A0E0L0I0M0H0T0D1 ;
+    qudt:hasQuantityKind wf:ChargePerHydrogenRatio ;
+    obo:IAO_0000115 "mol CHG/gm H is a unit RWQM1 states its amounts in."@en .
+
+wf:ChargePerPhosphorusRatio a qudt:QuantityKind ;
+    wf:broaderKind quantitykind:MoleFraction ;
+    qudt:hasDimensionVector qkdv:A0E0L0I0M0H0T0D1 ;
+    rdfs:label "Charge per phosphorus ratio"@en ;
+    obo:IAO_0000115 "Charge per phosphorus ratio is a quantity kind RWQM1 states its amounts in."@en ;
+    wf:qualifiedBySubstance [ wf:forConservative wf:Charge ; wf:substanceExponent 1 ] ,
+        [ wf:forConservative wf:TotalPhosphorus ; wf:substanceExponent -1 ] .
+
+wf:MOL-CHG-PER-GM-P a qudt:Unit ;
+    rdfs:label "mol CHG/gm P"@en ;
+    qudt:symbol "mol CHG/gm P" ;
+    qudt:conversionMultiplier 1.0 ;
+    qudt:hasDimensionVector qkdv:A0E0L0I0M0H0T0D1 ;
+    qudt:hasQuantityKind wf:ChargePerPhosphorusRatio ;
+    obo:IAO_0000115 "mol CHG/gm P is a unit RWQM1 states its amounts in."@en .
+
+wf:OxygenConcentration a qudt:QuantityKind ;
+    wf:broaderKind quantitykind:MassDensity ;
+    qudt:hasDimensionVector qkdv:A0E0L-3I0M1H0T0D0 ;
+    rdfs:label "Oxygen concentration"@en ;
+    obo:IAO_0000115 "Oxygen concentration is a quantity kind RWQM1 states its amounts in."@en ;
+    wf:qualifiedBySubstance [ wf:forConservative wf:Oxygen ; wf:substanceExponent 1 ] .
+
+wf:GM-O-PER-M3 a qudt:Unit ;
+    rdfs:label "g O/m3"@en ;
+    qudt:symbol "g O/m3" ;
+    qudt:conversionMultiplier 0.001 ;
+    qudt:hasDimensionVector qkdv:A0E0L-3I0M1H0T0D0 ;
+    qudt:hasQuantityKind wf:OxygenConcentration ;
+    obo:IAO_0000115 "g O/m3 is a unit RWQM1 states its amounts in."@en .
+
+qkdv:A0E0L-6I0M2H0T0D0 a qudt:QuantityKindDimensionVector ;
+    rdfs:label "L-6 M2 — the dimension of a product of two mass concentrations"@en .
+
+wf:HydrogenSquaredConcentration a qudt:QuantityKind ;
+    qudt:hasDimensionVector qkdv:A0E0L-6I0M2H0T0D0 ;
+    rdfs:label "Hydrogen squared concentration"@en ;
+    obo:IAO_0000115 "Hydrogen squared concentration is a quantity kind RWQM1 states its amounts in."@en ;
+    wf:qualifiedBySubstance [ wf:forConservative wf:Hydrogen ; wf:substanceExponent 2 ] .
+
+wf:GM2-H-PER-M6 a qudt:Unit ;
+    rdfs:label "g2 H/m6"@en ;
+    qudt:symbol "g2 H/m6" ;
+    qudt:conversionMultiplier 1e-06 ;
+    qudt:hasDimensionVector qkdv:A0E0L-6I0M2H0T0D0 ;
+    qudt:hasQuantityKind wf:HydrogenSquaredConcentration ;
+    obo:IAO_0000115 "g2 H/m6 is a unit RWQM1 states its amounts in."@en .
+
+wf:CarbonCalciumConcentration a qudt:QuantityKind ;
+    qudt:hasDimensionVector qkdv:A0E0L-6I0M2H0T0D0 ;
+    rdfs:label "Carbon calcium concentration product"@en ;
+    obo:IAO_0000115 "Carbon calcium concentration product is a quantity kind RWQM1 states its amounts in."@en ;
+    wf:qualifiedBySubstance [ wf:forConservative wf:Carbon ; wf:substanceExponent 1 ] ,
+        [ wf:forConservative wf:Calcium ; wf:substanceExponent 1 ] .
+
+wf:GM-C-GM-CA-PER-M6 a qudt:Unit ;
+    rdfs:label "g C g Ca/m6"@en ;
+    qudt:symbol "g C g Ca/m6" ;
+    qudt:conversionMultiplier 1e-06 ;
+    qudt:hasDimensionVector qkdv:A0E0L-6I0M2H0T0D0 ;
+    qudt:hasQuantityKind wf:CarbonCalciumConcentration ;
+    obo:IAO_0000115 "g C g Ca/m6 is a unit RWQM1 states its amounts in."@en .
+
+## END units generated by support/gen-rwqm1.py

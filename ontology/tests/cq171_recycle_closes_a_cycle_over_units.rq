@@ -1,0 +1,10 @@
+# cq: "Does the return sludge close a cycle, so that a unit is reachable from itself?"
+# expect: ask true
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# wf:conveysTo is transitive and every port and stream edge is a subproperty of
+# it, so downstream reachability materializes from the wiring alone. Nothing
+# marks the recycle: that a unit reaches itself is what makes it one.
+ASK {
+  wf:mini_mixer wf:conveysTo wf:mini_settler .
+  wf:mini_settler wf:conveysTo wf:mini_mixer .
+}

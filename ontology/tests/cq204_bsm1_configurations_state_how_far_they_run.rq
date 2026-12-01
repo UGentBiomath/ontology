@@ -1,0 +1,16 @@
+# cq: "How far does each of BSM1's fifteen run configurations integrate?"
+# expect: rows == 15
+PREFIX qudt: <http://qudt.org/schema/qudt/>
+PREFIX wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# The protocol's two horizons: a hundred days of constant influent to settle the
+# plant, and a fortnight, run twice — once to warm up and once to be scored.
+# Five legs apiece, over the open loop, the closed loop and the closed loop on
+# the instruments.
+# Scoped to BSM1's own configurations, since the flat namespace holds other
+# plants.
+SELECT ?config ?days ?unit WHERE {
+  ?config a wf:RunConfiguration ;
+          wf:hasSimulatedHorizon ?horizon .
+  ?horizon wf:hasSpan [ wf:numericValue ?days ; wf:hasUnit ?unit ] .
+  FILTER (STRSTARTS(STR(?config), STR(wf:bsm1_)))
+}

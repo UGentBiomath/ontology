@@ -1,0 +1,16 @@
+# cq: "Is anything both a constituent and a quantity kind?"
+# expect: ask false
+PREFIX qudt: <http://qudt.org/schema/qudt/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# Mercury is a material entity; a mercury concentration is a magnitude. Merging
+# the two is the standard failure of a water-quality vocabulary built as one flat
+# parameter list, and it costs the ability to say that two parameters measure the
+# same substance on different bases, or that one substance has no parameter yet.
+#
+# rdfs:subClassOf is reflexive and transitive after OWL-RL, so this reaches every
+# descendant of wf:Constituent, not just the classes re-parented directly under it.
+ASK {
+  ?x a qudt:QuantityKind ;
+     rdfs:subClassOf wf:Constituent .
+}

@@ -1,0 +1,96 @@
+@prefix obo:  <http://purl.obolibrary.org/obo/> .
+@prefix dc:   <http://purl.org/dc/terms/> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix unit: <http://qudt.org/vocab/unit/> .
+@prefix wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#> .
+
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology/models/level-switch.ttl>
+    a owl:Ontology ;
+    owl:imports <https://ugentbiomath.github.io/WaterFRAME/ontology/core/expression.ttl> ;
+    owl:imports <https://ugentbiomath.github.io/WaterFRAME/ontology/domain/control.ttl> ;
+    dc:title "waterFRAME: Level-switched flow"@en ;
+    dc:creator "Jean-David Therrien" ;
+    rdfs:comment """What a controller sets from a vessel's level alone: one of two rates, and the direction is which one is zero.
+
+A refill sets the low rate and reads a level to decide when to run; a level-triggered drain sets the high rate the same way. One family covers both, because the law is symmetric in what it is asked to do — only the numbers a plant gives its two rates say whether the device fills or empties."""@en .
+
+dc:title a owl:AnnotationProperty .
+dc:creator a owl:AnnotationProperty .
+
+obo:IAO_0000115 a owl:AnnotationProperty ; rdfs:label "definition"@en ;
+    rdfs:isDefinedBy <http://purl.obolibrary.org/obo/iao.owl> .
+
+## ---------------------------------------------------------------------------
+## The family
+##
+## Six symbols and one law: Q = if V < V_on then Q_lo else Q_hi. A refill sets
+## Q_hi to zero and a level-triggered drain sets Q_lo to zero, so fill-when-low
+## and empty-when-high are the same law with the branches authored differently
+## rather than two families or a mode switch.
+##
+## Named for what it sets, not for the sensor: wf:LevelSwitch alone would name
+## the instrument, and every symbol here is the flow it decides on.
+## ---------------------------------------------------------------------------
+
+wf:LevelSwitchedFlow a wf:ModelFamily ;
+    rdfs:label "Level-switched flow"@en ;
+    obo:IAO_0000115 "Level-switched flow is the model family that sets a rate to one of two fixed values depending on whether a level it reads sits below a threshold."@en .
+
+wf:LevelSwitchedFlow wf:declaresSymbol
+    wf:LSF_V, wf:LSF_V_on, wf:LSF_V_band, wf:LSF_Q_lo, wf:LSF_Q_hi, wf:LSF_Q ;
+  wf:declaresExpression wf:lsf_switchRule .
+
+wf:LSF_V a wf:ParameterSymbol ;
+    rdfs:label "V"@en ;
+    obo:IAO_0000115 "V is the parameter symbol of the level-switched flow family standing for the volume of the vessel the switch reads."@en ;
+    wf:hasUnit wf:M3 .
+
+## Never a family default: a threshold is how a plant is operated, stated
+## exactly where domain/control.ttl's own switching properties are — on the
+## plant that deploys this family, not on the family itself.
+wf:LSF_V_on a wf:ParameterSymbol ;
+    rdfs:label "V_on"@en ;
+    obo:IAO_0000115 "V_on is the parameter symbol of the level-switched flow family standing for the volume below which the low rate is called for."@en ;
+    wf:hasUnit wf:M3 .
+
+wf:LSF_V_band a wf:ParameterSymbol ;
+    rdfs:label "V_band"@en ;
+    obo:IAO_0000115 "V_band is the parameter symbol of the level-switched flow family standing for the margin the volume must cross back before the rate in force changes again."@en ;
+    wf:hasUnit wf:M3 .
+
+wf:LSF_Q_lo a wf:ParameterSymbol ;
+    rdfs:label "Q_lo"@en ;
+    obo:IAO_0000115 "Q_lo is the parameter symbol of the level-switched flow family standing for the rate set while the volume is below its threshold."@en ;
+    wf:hasUnit unit:M3-PER-DAY .
+
+wf:LSF_Q_hi a wf:ParameterSymbol ;
+    rdfs:label "Q_hi"@en ;
+    obo:IAO_0000115 "Q_hi is the parameter symbol of the level-switched flow family standing for the rate set while the volume is at or above its threshold."@en ;
+    wf:hasUnit unit:M3-PER-DAY .
+
+wf:LSF_Q a wf:DerivedSymbol ;
+    rdfs:label "Q"@en ;
+    obo:IAO_0000115 "Q is the derived symbol of the level-switched flow family standing for the rate the switch currently sets."@en ;
+    wf:hasUnit unit:M3-PER-DAY ;
+    wf:definedBy wf:lsf_switchRule .
+
+## Q = if V < V_on then Q_lo else Q_hi
+##
+## Structure only. A deployment adds wf:hysteresisBand and wf:initiallyHolds to
+## this same individual, as models/two-film.ttl's on/off switch does in
+## ontology/tests/instances_control.ttl — a band is required for the latch to
+## hold rather than chatter, on domain/control.ttl §5's own machinery.
+wf:lsf_switchRule a wf:Expression ;
+    rdfs:label "if V < V_on then Q_lo else Q_hi"@en ;
+    wf:hasOperator wf:Conditional ;
+    wf:condition wf:lsf_belowThreshold ;
+    wf:leftOperand wf:LSF_Q_lo ;
+    wf:rightOperand wf:LSF_Q_hi .
+
+wf:lsf_belowThreshold a wf:BooleanExpression ;
+    rdfs:label "V < V_on"@en ;
+    wf:hasOperator wf:LessThan ;
+    wf:leftOperand wf:LSF_V ;
+    wf:rightOperand wf:LSF_V_on .

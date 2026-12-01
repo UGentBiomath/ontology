@@ -1,0 +1,20 @@
+# cq: "Which neighbour references take other than one operand, or claim a unit of their own?"
+# expect: rows == 0
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# A neighbour reference is the value of one symbol one control volume over. It
+# combines nothing, so a second operand is meaningless, and it changes nothing
+# about what that value is, so a unit stated on it could only disagree with the
+# symbol's own. The dimensional consequence — that the reference carries its
+# operand's dimension unchanged — is checked in support/dimcheck.py.
+SELECT DISTINCT ?node WHERE {
+  VALUES ?operator { wf:PreviousCell wf:NextCell }
+  ?node wf:hasOperator ?operator .
+  {
+    ?node wf:operand ?a, ?b .
+    FILTER (?a != ?b)
+  } UNION {
+    FILTER NOT EXISTS { ?node wf:operand ?any }
+  } UNION {
+    ?node wf:hasUnit ?unit .
+  }
+}

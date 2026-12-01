@@ -1,0 +1,20 @@
+# cq: "Does any recorded crossing join two kinds that already share a dimension?"
+# expect: ask false
+PREFIX qudt: <http://qudt.org/schema/qudt/>
+PREFIX wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# What keeps wf:DimensionalCrossing from becoming a dumping ground. Two kinds of
+# the same dimension need no crossing — QUDT's conversion multipliers already
+# take mg/L to g/m³, and cq40 does it in one line. A crossing filed between them
+# would be a conversion factor smuggled in as an ontology term, which is exactly
+# the pattern this class exists to prevent rather than to host.
+#
+# It also fails if somebody records a crossing whose endpoints have no dimension
+# vector at all, since the FILTER can only compare what is there — the same
+# unbacked-IRI failure cq41 guards against, arriving by a different door.
+ASK {
+  ?crossing wf:crossesFrom ?fromKind ;
+            wf:crossesTo   ?toKind .
+  ?fromKind qudt:hasDimensionVector ?fromDimension .
+  ?toKind   qudt:hasDimensionVector ?toDimension .
+  FILTER (?fromDimension = ?toDimension)
+}

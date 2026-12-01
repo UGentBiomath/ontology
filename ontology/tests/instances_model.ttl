@@ -1,0 +1,595 @@
+@prefix obo:  <http://purl.obolibrary.org/obo/> .
+@prefix dc:   <http://purl.org/dc/terms/> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix qudt: <http://qudt.org/schema/qudt/> .
+@prefix unit: <http://qudt.org/vocab/unit/> .
+@prefix quantitykind: <http://qudt.org/vocab/quantitykind/> .
+@prefix wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#> .
+
+## Test ABox for core/model.ttl. Encodes the acceptance scenario directly:
+##
+##   "This process unit hosts an ASM1 process and behaves hydraulically as a
+##    CSTR. It is aerated, so two-film oxygen transfer kinetics apply. It
+##    connects to a secondary settler whose solids stratify over ten layers
+##    while its solubles mix over four. ASM1's published mu_H is overridden for
+##    this tank, and overridden again for one run. And the output vector of one
+##    unit converts into the input vector of the next."
+##
+## The families the scenario is built on are modules — ontology/models/asm1.ttl,
+## cstr.ttl, two-film.ttl and takacs1991.ttl. What is here is the plant that
+## reuses them: the units, their aspect models, the three tiers a parameter
+## value can arrive at, and the interfaces between unit models.
+##
+## The ADM1 symbols across the converting interface carry the nitrogen content
+## that makes that conversion close, which is what an interface test needs; real
+## flowsheets carry per-fraction values.
+
+## ---------------------------------------------------------------------------
+## The plant, and the real processes its units enact
+## ---------------------------------------------------------------------------
+
+wf:plant1 a wf:System ;
+    rdfs:label "Treatment plant 1"@en ;
+    wf:hasPart wf:tank1, wf:settler1, wf:digester1 ;   # has part
+    wf:isModeledBy wf:plant1_model .
+
+wf:tank1_nitrification a wf:BiologicalConversionProcess ; rdfs:label "Nitrification in tank 1"@en .
+wf:tank1_aeration      a wf:GasLiquidTransferProcess     ; rdfs:label "Aeration of tank 1"@en .
+wf:tank1_mixing        a wf:HydraulicTransportProcess    ; rdfs:label "Mixing and throughflow in tank 1"@en ;
+    obo:BFO_0000057 wf:tank1_contents .                    # has participant
+wf:settler1_settling   a wf:SedimentationProcess         ; rdfs:label "Settling in settler 1"@en .
+
+## The settler's own hydraulic transport. A rate has to name a process, and the
+## process has to be enacted by something, which is what cq48 checks.
+wf:settler1_throughflow a wf:HydraulicTransportProcess ; rdfs:label "Throughflow of settler 1"@en ;
+    obo:BFO_0000057 wf:settler1_contents .
+wf:digester1_digestion a wf:BiologicalConversionProcess  ; rdfs:label "Anaerobic digestion in digester 1"@en .
+
+## ---------------------------------------------------------------------------
+## Symbols of a family this ontology does not roster
+##
+## The published families and their symbols are under ontology/models/. What is
+## left here is the digester's, which has no module: an interface into ADM1 is
+## checkable without ADM1 being modelled, because unit and composition sit on
+## the symbol.
+## ---------------------------------------------------------------------------
+
+## The digester's family is ADM1, which this ontology does not roster. Its
+## symbols still carry unit and composition, so the interface into it is
+## checkable; nothing declares them.
+wf:adm1_S_su a wf:StateSymbol ;
+    rdfs:label "S_su"@en ;
+    wf:hasUnit wf:GM-COD-PER-M3 ;
+    wf:hasCompositionCoefficient
+        [ wf:forConservative wf:COD ; wf:numericValue 1.000 ; wf:hasUnit wf:GM-COD-PER-GM-COD ] ,
+        [ wf:forConservative wf:TotalNitrogen ; wf:numericValue 0.040 ; wf:hasUnit wf:GM-N-PER-GM-COD ] .
+
+wf:adm1_X_I a wf:StateSymbol ;
+    rdfs:label "X_I"@en ;
+    wf:hasUnit wf:GM-COD-PER-M3 ;
+    wf:hasCompositionCoefficient
+        [ wf:forConservative wf:COD ; wf:numericValue 1.000 ; wf:hasUnit wf:GM-COD-PER-GM-COD ] ,
+        [ wf:forConservative wf:TotalNitrogen ; wf:numericValue 0.040 ; wf:hasUnit wf:GM-N-PER-GM-COD ] .
+
+## The tank's ASM1 model is the model of a real conversion, and that conversion
+## reaches its numbers through the declaration rather than carrying a copy.
+wf:tank1_nitrification wf:declaredBy wf:asm1_aerobicGrowthH .
+
+## ---------------------------------------------------------------------------
+## Parameter values in three tiers, all for one symbol, so precedence is
+## testable: ASM1 publishes mu_H = 4.0/d, this tank runs at 5.0/d, and one run
+## overrides it again at 6.0/d. K_S is supplied only by the family, so the
+## fallback path has a witness too.
+## ---------------------------------------------------------------------------
+
+wf:asm1_defaults a wf:FamilyDefaultSet ;
+    rdfs:label "ASM1 published defaults"@en ;
+    dc:source "Copp, J.B. (ed., 2002), The COST Simulation Benchmark: Description and Simulator Manual, Table 2 (ASM1 parameters at 15 degrees Celsius)." ;
+    wf:holdsUnder wf:asm1_defaults_temperature ;
+    wf:parameterSetFor wf:ASM1 ;
+    wf:hasParameterValue wf:asm1_default_mu_H, wf:asm1_default_K_S,
+        wf:asm1_default_Y_H, wf:asm1_default_i_XB, wf:asm1_default_i_XP,
+        wf:asm1_default_f_P, wf:asm1_default_b_H, wf:asm1_default_eta_g,
+        wf:asm1_default_K_NO, wf:asm1_default_Y_A, wf:asm1_default_mu_A,
+        wf:asm1_default_K_NH, wf:asm1_default_K_OA, wf:asm1_default_b_A,
+        wf:asm1_default_k_a, wf:asm1_default_k_h, wf:asm1_default_K_X,
+        wf:asm1_default_eta_h, wf:asm1_default_K_OH .
+
+## These nineteen numbers are ASM1's parameters at 15 degrees Celsius, which is
+## the condition a consumer picks this set on rather than a warmer one's.
+wf:asm1_defaults_temperature a qudt:QuantityValue ;
+    rdfs:label "15 degrees Celsius"@en ;
+    wf:numericValue 15.0 ; wf:hasUnit unit:DEG_C .
+
+wf:asm1_default_mu_H a qudt:QuantityValue ;
+    wf:forSymbol wf:ASM1_mu_H ; wf:numericValue 4.0 ; wf:hasUnit unit:PER-DAY .
+wf:asm1_default_K_S a qudt:QuantityValue ;
+    wf:forSymbol wf:ASM1_K_S ; wf:numericValue 10.0 ; wf:hasUnit wf:GM-COD-PER-M3 .
+wf:asm1_default_K_OH a qudt:QuantityValue ;
+    wf:forSymbol wf:ASM1_K_OH ; wf:numericValue 0.2 ; wf:hasUnit wf:GM-COD-PER-M3 .
+
+## The stoichiometric parameters. Every cell of the matrix below is written over
+## these, so the continuity check evaluates the same numbers a run would.
+wf:asm1_default_Y_H a qudt:QuantityValue ;
+    wf:forSymbol wf:ASM1_Y_H ; wf:numericValue 0.67 ; wf:hasUnit wf:GM-COD-PER-GM-COD .
+wf:asm1_default_i_XB a qudt:QuantityValue ;
+    wf:forSymbol wf:ASM1_i_XB ; wf:numericValue 0.08 ; wf:hasUnit wf:GM-N-PER-GM-COD .
+wf:asm1_default_i_XP a qudt:QuantityValue ;
+    wf:forSymbol wf:ASM1_i_XP ; wf:numericValue 0.06 ; wf:hasUnit wf:GM-N-PER-GM-COD .
+wf:asm1_default_f_P a qudt:QuantityValue ;
+    wf:forSymbol wf:ASM1_f_P ; wf:numericValue 0.08 ; wf:hasUnit wf:GM-COD-PER-GM-COD .
+wf:asm1_default_b_H a qudt:QuantityValue ;
+    wf:forSymbol wf:ASM1_b_H ; wf:numericValue 0.3 ; wf:hasUnit unit:PER-DAY .
+wf:asm1_default_eta_g a qudt:QuantityValue ;
+    wf:forSymbol wf:ASM1_eta_g ; wf:numericValue 0.8 ; wf:hasUnit wf:UNITLESS .
+wf:asm1_default_K_NO a qudt:QuantityValue ;
+    wf:forSymbol wf:ASM1_K_NO ; wf:numericValue 0.5 ; wf:hasUnit wf:GM-N-PER-M3 .
+wf:asm1_default_Y_A a qudt:QuantityValue ;
+    wf:forSymbol wf:ASM1_Y_A ; wf:numericValue 0.24 ; wf:hasUnit wf:GM-COD-PER-GM-N .
+wf:asm1_default_mu_A a qudt:QuantityValue ;
+    wf:forSymbol wf:ASM1_mu_A ; wf:numericValue 0.5 ; wf:hasUnit unit:PER-DAY .
+wf:asm1_default_K_NH a qudt:QuantityValue ;
+    wf:forSymbol wf:ASM1_K_NH ; wf:numericValue 1.0 ; wf:hasUnit wf:GM-N-PER-M3 .
+wf:asm1_default_K_OA a qudt:QuantityValue ;
+    wf:forSymbol wf:ASM1_K_OA ; wf:numericValue 0.4 ; wf:hasUnit wf:GM-COD-PER-M3 .
+wf:asm1_default_b_A a qudt:QuantityValue ;
+    wf:forSymbol wf:ASM1_b_A ; wf:numericValue 0.05 ; wf:hasUnit unit:PER-DAY .
+wf:asm1_default_k_a a qudt:QuantityValue ;
+    wf:forSymbol wf:ASM1_k_a ; wf:numericValue 0.05 ; wf:hasUnit wf:M3-PER-GM-COD-DAY .
+wf:asm1_default_k_h a qudt:QuantityValue ;
+    wf:forSymbol wf:ASM1_k_h ; wf:numericValue 3.0 ; wf:hasUnit unit:PER-DAY .
+wf:asm1_default_K_X a qudt:QuantityValue ;
+    wf:forSymbol wf:ASM1_K_X ; wf:numericValue 0.1 ; wf:hasUnit wf:GM-COD-PER-GM-COD .
+wf:asm1_default_eta_h a qudt:QuantityValue ;
+    wf:forSymbol wf:ASM1_eta_h ; wf:numericValue 0.8 ; wf:hasUnit wf:UNITLESS .
+
+wf:tank1_asm1_params a wf:InstanceParameterSet ;
+    rdfs:label "Tank 1 ASM1 calibration"@en ;
+    wf:parameterSetFor wf:tank1_asm1 ;
+    wf:hasParameterValue wf:tank1_mu_H_value .
+
+wf:tank1_mu_H_value a qudt:QuantityValue ;
+    wf:forSymbol wf:ASM1_mu_H ; wf:numericValue 5.0 ; wf:hasUnit unit:PER-DAY .
+
+wf:run1_tank1_asm1_params a wf:RunParameterSet ;
+    rdfs:label "Run 1 override of tank 1 ASM1"@en ;
+    wf:parameterSetFor wf:tank1_asm1 ;
+    wf:hasParameterValue wf:run1_mu_H_value .
+
+wf:run1_mu_H_value a qudt:QuantityValue ;
+    wf:forSymbol wf:ASM1_mu_H ; wf:numericValue 6.0 ; wf:hasUnit unit:PER-DAY .
+
+## Run 1 also fixes where tank 1 starts: a value for a STATE symbol, supplied
+## by the same run. Nothing types it wf:InitialCondition — the class is
+## defined, entailed from wf:forSymbol reaching a wf:StateSymbol under a
+## wf:RunParameterSet.
+wf:run1_tank1_initial_S_S a qudt:QuantityValue ;
+    wf:forSymbol wf:ASM1_S_S ; wf:numericValue 30.0 ; wf:hasUnit wf:GM-COD-PER-M3 .
+
+wf:run1_tank1_asm1_params wf:hasParameterValue wf:run1_tank1_initial_S_S .
+
+## ---------------------------------------------------------------------------
+## Unit 1 — the aeration tank: three orthogonal model aspects on one unit
+## ---------------------------------------------------------------------------
+
+wf:tank1 a wf:ProcessUnit ;
+    rdfs:label "Aeration tank 1"@en ;
+    wf:partOf wf:plant1 ;                            # part of → inferred Subsystem
+    wf:hasPart wf:tank1_contents ;
+    wf:enacts wf:tank1_nitrification, wf:tank1_aeration, wf:tank1_mixing ;
+    wf:isModeledBy wf:tank1_model .
+
+wf:tank1_contents a obo:BFO_0000040 ;
+    rdfs:label "Contents of aeration tank 1"@en ;
+    wf:hasStateVariable wf:tank1_sv_rbCOD, wf:tank1_sv_bioCOD, wf:tank1_sv_NH4 .
+
+## Qualities of the water — they inhere in the contents, so the contents bear them.
+wf:tank1_sv_rbCOD  a obo:BFO_0000019 ; rdfs:label "Readily biodegradable COD of tank 1 contents"@en ;
+    wf:hasQuantityKind quantitykind:MassConcentration .
+wf:tank1_sv_bioCOD a obo:BFO_0000019 ; rdfs:label "Heterotroph biomass COD of tank 1 contents"@en ;
+    wf:hasQuantityKind quantitykind:MassConcentration .
+## The ammonium one gets the species kind, not the generic one. wf:constrains is
+## derived by matching what was measured against what the feature bears
+## (shapes/observation-shapes.ttl), and matching on quantitykind:MassConcentration
+## would have an ammonium probe constrain the COD variables too. The species kind
+## is what closes it, and the broaderKind chain still answers "is this a mass
+## concentration?" for free.
+##
+## The two COD fractions stay generic: they are COD-basis mass concentrations,
+## but neither is the total COD that bridges/sensing.ttl mints a kind for.
+wf:tank1_sv_NH4    a obo:BFO_0000019 ; rdfs:label "Ammonium concentration of tank 1 contents"@en ;
+    wf:hasQuantityKind wf:AmmoniumNitrogenConcentration .
+
+## The flow is NOT one of them. It is a profile of the hydraulic transport the
+## contents participate in — wf:tank1_mixing, which wf:tank1 already enacts. The
+## water does not have a throughflow the way it has an ammonium concentration;
+## the flowing has a rate, and the water is what is flowing.
+wf:tank1_sv_flow   a wf:ProcessProfile ; rdfs:label "Throughflow of tank 1 contents"@en ;
+    wf:profileOf wf:tank1_mixing ;
+    wf:hasQuantityKind quantitykind:VolumeFlowRate .
+
+## Asserted only as a MathematicalModel with unit models under it: wf:PlantModel
+## is derived from the flowsheet.
+wf:plant1_model a wf:MathematicalModel ;
+    rdfs:label "Plant 1 flowsheet model"@en ;
+    wf:hasSubmodel wf:tank1_model, wf:settler1_model, wf:digester1_model .
+
+## What each plant carries, stated rather than read off the families under it.
+## Plant 1 resolves organic COD more finely than the substance quantity does, so
+## its components are the symbols that name the finer parts; the greywater loop
+## carries the same measures whole, so its components are those measures.
+
+wf:plant1_model wf:tracksComponent
+    wf:ASM1_S_S, wf:ASM1_X_BH, wf:ASM1_S_NH .
+
+wf:greywaterLoop_model a wf:MathematicalModel ;
+    rdfs:label "Greywater loop flowsheet model"@en ;
+    wf:tracksComponent wf:OrganicCOD, wf:TotalNitrogen,
+                       wf:TotalPhosphorus, wf:TSS .
+
+wf:tank1_model a wf:MathematicalModel ;
+    rdfs:label "Aeration tank 1 unit model"@en ;
+    wf:modelOf wf:tank1 ;
+    wf:hasAspectModel wf:tank1_asm1, wf:tank1_cstr, wf:tank1_o2transfer ;
+    wf:hasModelPort wf:tank1_out .
+
+## "hosts an ASM1 process"
+wf:tank1_asm1 a wf:MathematicalModel ;
+    rdfs:label "ASM1 biokinetics of tank 1"@en ;
+    wf:conformsTo wf:ASM1 ;
+    wf:modelOfProcess wf:tank1_nitrification ;
+    wf:appliesLawDirectly wf:monod_heterotrophicGrowth ;
+    wf:hasModelVariable wf:tank1_S_S, wf:tank1_X_BH, wf:tank1_S_NH, wf:tank1_mu_H .
+
+## "behaves hydraulically as a CSTR"
+wf:tank1_cstr a wf:MathematicalModel ;
+    rdfs:label "CSTR hydraulics of tank 1"@en ;
+    wf:conformsTo wf:CSTR ;
+    wf:modelOfProcess wf:tank1_mixing ;
+    wf:appliesLawDirectly wf:cstr_massBalance ;
+    wf:hasModelVariable wf:tank1_Q .
+
+## "is aerated, so two-film oxygen transfer kinetics apply"
+wf:tank1_o2transfer a wf:MathematicalModel ;
+    rdfs:label "Two-film oxygen transfer in tank 1"@en ;
+    wf:conformsTo wf:TwoFilmTransfer ;
+    wf:modelOfProcess wf:tank1_aeration ;
+    wf:appliesLawDirectly wf:twoFilm_transferRate ;
+    wf:hasModelVariable wf:tank1_kLa, wf:tank1_aerationEnergy .
+
+## A submodel that conforms to no family — typed only as a MathematicalModel.
+## cq22 uses it to prove the aspect classes are *inferred* from
+## wf:modelOfProcess, not read off an asserted family.
+wf:tank1_hydrolysis a wf:MathematicalModel ;
+    rdfs:label "Hydrolysis submodel of tank 1 (family unassigned)"@en ;
+    wf:modelOfProcess wf:tank1_nitrification .
+
+## The law individuals these models apply carry their expression trees, and are
+## declared on the family rather than per tank — see instances_expression.ttl.
+
+## ---------------------------------------------------------------------------
+## Tank 1 model variables
+##
+## None of them is typed. wf:StateModelVariable and wf:ModelParameter are
+## defined over the symbol, so the reasoner reads the type off wf:declaredAs.
+## ---------------------------------------------------------------------------
+
+wf:tank1_S_S a wf:ModelVariable ;
+    rdfs:label "S_S (tank 1)"@en ;
+    wf:declaredAs wf:ASM1_S_S ;
+    wf:representsQuantity wf:tank1_sv_rbCOD .
+
+wf:tank1_X_BH a wf:ModelVariable ;
+    rdfs:label "X_BH (tank 1)"@en ;
+    wf:declaredAs wf:ASM1_X_BH ;
+    wf:representsQuantity wf:tank1_sv_bioCOD .
+
+wf:tank1_S_NH a wf:ModelVariable ;
+    rdfs:label "S_NH (tank 1)"@en ;
+    wf:declaredAs wf:ASM1_S_NH ;
+    wf:representsQuantity wf:tank1_sv_NH4 .
+
+wf:tank1_Q a wf:ModelVariable ;
+    rdfs:label "Q (tank 1)"@en ;
+    wf:declaredAs wf:CSTR_Q ;
+    wf:representsQuantity wf:tank1_sv_flow .
+
+wf:tank1_mu_H a wf:ModelVariable ;
+    rdfs:label "mu_H (tank 1)"@en ;
+    wf:declaredAs wf:ASM1_mu_H .
+
+wf:tank1_kLa a wf:ModelVariable ;
+    rdfs:label "kLa (tank 1)"@en ;
+    wf:declaredAs wf:TFT_kLa .
+
+wf:tank1_aerationEnergy a wf:ModelVariable ;
+    rdfs:label "Aeration energy demand (tank 1)"@en ;
+    wf:declaredAs wf:TFT_aerationEnergy .
+
+wf:tank1_out a wf:ModelOutletPort ;
+    rdfs:label "Tank 1 outlet port"@en ;
+    wf:portVariable wf:tank1_S_S, wf:tank1_X_BH, wf:tank1_S_NH, wf:tank1_Q .
+
+## ---------------------------------------------------------------------------
+## Unit 2 — the secondary settler: two aspects, two independent resolutions
+##
+## The solids stratify over ten layers; the solubles are mixed over four. Both
+## counts sit on the aspect that owns them, and neither constrains the other.
+## The settler carries the ASM1 state vector unchanged — it is non-reactive —
+## so its variables are declared as ASM1's symbols, while the Takács family
+## contributes the settling parameters.
+## ---------------------------------------------------------------------------
+
+wf:settler1 a wf:ProcessUnit ;
+    rdfs:label "Secondary settler 1"@en ;
+    wf:partOf wf:plant1 ;
+    wf:hasPart wf:settler1_contents ;
+    wf:enacts wf:settler1_settling, wf:settler1_throughflow ;
+    wf:isModeledBy wf:settler1_model .
+
+wf:settler1_contents a obo:BFO_0000040 ;
+    rdfs:label "Contents of settler 1"@en ;
+    wf:hasStateVariable wf:settler1_sv_rbCOD, wf:settler1_sv_bioCOD, wf:settler1_sv_NH4 .
+
+wf:settler1_sv_rbCOD  a obo:BFO_0000019 ; rdfs:label "Readily biodegradable COD of settler 1 contents"@en ;
+    wf:hasQuantityKind quantitykind:MassConcentration .
+wf:settler1_sv_bioCOD a obo:BFO_0000019 ; rdfs:label "Heterotroph biomass COD of settler 1 contents"@en ;
+    wf:hasQuantityKind quantitykind:MassConcentration .
+wf:settler1_sv_NH4    a obo:BFO_0000019 ; rdfs:label "Ammonium concentration of settler 1 contents"@en ;
+    wf:hasQuantityKind wf:AmmoniumNitrogenConcentration .
+
+wf:settler1_sv_flow   a wf:ProcessProfile ; rdfs:label "Throughflow of settler 1 contents"@en ;
+    wf:profileOf wf:settler1_throughflow ;
+    wf:hasQuantityKind quantitykind:VolumeFlowRate .
+
+wf:settler1_model a wf:MathematicalModel ;
+    rdfs:label "Settler 1 unit model"@en ;
+    wf:modelOf wf:settler1 ;
+    wf:hasAspectModel wf:settler1_solids, wf:settler1_solubles ;
+    wf:hasModelPort wf:settler1_in, wf:settler1_out, wf:settler1_overflow .
+
+wf:settler1_solids a wf:MathematicalModel ;
+    rdfs:label "Takács solids stratification in settler 1, 10 layers"@en ;
+    wf:conformsTo wf:Takacs1991 ;
+    wf:modelOfProcess wf:settler1_settling ;
+    wf:appliesLawDirectly wf:takacs_solidsFlux ;
+    wf:cellCount 10 ;
+    wf:hasCellOrdering wf:DepthDownwardOrdering ;
+    wf:feedCellOrdinal 5 ;
+    wf:hasModelVariable wf:settler1_X_t .
+
+wf:settler1_solubles a wf:MathematicalModel ;
+    rdfs:label "Soluble transport in settler 1, 4 tanks in series"@en ;
+    wf:conformsTo wf:CSTR ;
+    wf:modelOfProcess wf:settler1_throughflow ;
+    wf:appliesLawDirectly wf:cstr_massBalance ;
+    wf:cellCount 4 ;
+    wf:hasCellOrdering wf:AlongFlowOrdering ;
+    wf:hasModelVariable wf:settler1_Q .
+
+wf:settler1_S_S a wf:ModelVariable ;
+    rdfs:label "S_S (settler 1)"@en ;
+    wf:declaredAs wf:ASM1_S_S ;
+    wf:representsQuantity wf:settler1_sv_rbCOD .
+
+wf:settler1_X_BH a wf:ModelVariable ;
+    rdfs:label "X_BH (settler 1)"@en ;
+    wf:declaredAs wf:ASM1_X_BH ;
+    wf:representsQuantity wf:settler1_sv_bioCOD .
+
+wf:settler1_S_NH a wf:ModelVariable ;
+    rdfs:label "S_NH (settler 1)"@en ;
+    wf:declaredAs wf:ASM1_S_NH ;
+    wf:representsQuantity wf:settler1_sv_NH4 .
+
+wf:settler1_Q a wf:ModelVariable ;
+    rdfs:label "Q (settler 1)"@en ;
+    wf:declaredAs wf:CSTR_Q ;
+    wf:representsQuantity wf:settler1_sv_flow .
+
+wf:settler1_X_S a wf:ModelVariable ;
+    rdfs:label "X_S (settler 1 underflow)"@en ;
+    wf:declaredAs wf:ASM1_X_S ;
+    wf:representsQuantity wf:settler1_sv_bioCOD .
+
+wf:settler1_X_t a wf:ModelVariable ;
+    rdfs:label "X_t (settler 1)"@en ;
+    wf:declaredAs wf:Takacs_X_t .
+
+wf:settler1_in a wf:ModelInletPort ;
+    rdfs:label "Settler 1 inlet port"@en ;
+    wf:portVariable wf:settler1_S_S, wf:settler1_X_BH, wf:settler1_S_NH, wf:settler1_Q .
+
+## A settler has an outlet at each end of its axis, so neither can rely on the
+## convention that an outlet exposes the last volume: each names the volume it
+## draws from.
+wf:settler1_out a wf:ModelOutletPort ;
+    rdfs:label "Settler 1 underflow port"@en ;
+    wf:drawsFromCellRegion wf:LastCell ;
+    wf:portVariable wf:settler1_X_BH, wf:settler1_X_S .
+
+wf:settler1_overflow a wf:ModelOutletPort ;
+    rdfs:label "Settler 1 overflow port"@en ;
+    wf:drawsFromCellRegion wf:FirstCell ;
+    wf:portVariable wf:settler1_X_BH, wf:settler1_S_S .
+
+## ---------------------------------------------------------------------------
+## Unit 3 — the digester, so the flowsheet contains one genuinely converting
+## interface (ASM1 state vector → ADM1 state vector), not only identity ones.
+## ---------------------------------------------------------------------------
+
+wf:digester1 a wf:ProcessUnit ;
+    rdfs:label "Anaerobic digester 1"@en ;
+    wf:partOf wf:plant1 ;
+    wf:enacts wf:digester1_digestion ;
+    wf:isModeledBy wf:digester1_model .
+
+wf:digester1_model a wf:MathematicalModel ;
+    rdfs:label "Digester 1 ADM1-style model"@en ;
+    wf:modelOf wf:digester1 ;
+    wf:modelOfProcess wf:digester1_digestion ;
+    wf:hasModelPort wf:digester1_in .
+
+wf:digester1_S_su a wf:ModelVariable ;
+    rdfs:label "S_su (digester 1)"@en ;
+    wf:declaredAs wf:adm1_S_su ;
+    wf:representsQuantity wf:digester1_sv_sugars .
+
+wf:digester1_X_I a wf:ModelVariable ;
+    rdfs:label "X_I (digester 1)"@en ;
+    wf:declaredAs wf:adm1_X_I ;
+    wf:representsQuantity wf:digester1_sv_inertCOD .
+
+wf:digester1_contents a obo:BFO_0000040 ;
+    rdfs:label "Contents of digester 1"@en ;
+    wf:hasStateVariable wf:digester1_sv_sugars, wf:digester1_sv_inertCOD .
+wf:digester1_sv_sugars   a obo:BFO_0000019 ; rdfs:label "Monosaccharide COD of digester 1 contents"@en ;
+    wf:hasQuantityKind quantitykind:MassConcentration .
+wf:digester1_sv_inertCOD a obo:BFO_0000019 ; rdfs:label "Inert particulate COD of digester 1 contents"@en ;
+    wf:hasQuantityKind quantitykind:MassConcentration .
+
+wf:digester1_in a wf:ModelInletPort ;
+    rdfs:label "Digester 1 inlet port"@en ;
+    wf:portVariable wf:digester1_S_su, wf:digester1_X_I .
+
+## ---------------------------------------------------------------------------
+## The interfaces — first-class conversions between unit models
+## ---------------------------------------------------------------------------
+
+## Identity interface: settler and aeration tank share the ASM1 state vector, as
+## in BSM1. Every split fraction is 1.0 and each conservative closes trivially.
+wf:if_tank1_settler1 a wf:ModelInterface ;
+    rdfs:label "Tank 1 outlet → settler 1 inlet"@en ;
+    wf:interfaceFrom wf:tank1_out ;
+    wf:interfaceTo wf:settler1_in ;
+    wf:hasVariableMapping
+        [ wf:mapsFrom wf:tank1_S_S ; wf:mapsTo wf:settler1_S_S ;
+          wf:definedBy [ a qudt:QuantityValue ; wf:numericValue 1.0 ;
+                         wf:hasUnit wf:GM-COD-PER-GM-COD ] ] ,
+        [ wf:mapsFrom wf:tank1_X_BH ; wf:mapsTo wf:settler1_X_BH ;
+          wf:definedBy [ a qudt:QuantityValue ; wf:numericValue 1.0 ;
+                         wf:hasUnit wf:GM-COD-PER-GM-COD ] ] ,
+        [ wf:mapsFrom wf:tank1_S_NH ; wf:mapsTo wf:settler1_S_NH ;
+          wf:definedBy [ a qudt:QuantityValue ; wf:numericValue 1.0 ;
+                         wf:hasUnit wf:GM-N-PER-GM-N ] ] ,
+        [ wf:mapsFrom wf:tank1_Q ; wf:mapsTo wf:settler1_Q ;
+          wf:definedBy [ a qudt:QuantityValue ; wf:numericValue 1.0 ;
+                         wf:hasUnit wf:UNITLESS ] ] .
+
+## Converting interface: two upstream particulate fractions collapse into one
+## downstream substrate pool plus an inert pool. X_BH splits 0.6/0.4 — split
+## fractions per source variable sum to 1.0, which is what keeps the balance
+## meaningful — and COD and nitrogen close at 2.0 and 0.08 respectively. The
+## nitrogen side only balances once X_BH's composition is resolved through the
+## parameter it names.
+wf:if_settler1_digester1 a wf:ModelInterface ;
+    rdfs:label "Settler 1 underflow → digester 1 inlet"@en ;
+    wf:interfaceFrom wf:settler1_out ;
+    wf:interfaceTo wf:digester1_in ;
+    wf:hasVariableMapping
+        [ wf:mapsFrom wf:settler1_X_BH ; wf:mapsTo wf:digester1_S_su ;
+          wf:definedBy [ a qudt:QuantityValue ; wf:numericValue 0.6 ;
+                         wf:hasUnit wf:GM-COD-PER-GM-COD ] ] ,
+        [ wf:mapsFrom wf:settler1_X_BH ; wf:mapsTo wf:digester1_X_I ;
+          wf:definedBy [ a qudt:QuantityValue ; wf:numericValue 0.4 ;
+                         wf:hasUnit wf:GM-COD-PER-GM-COD ] ] ,
+        [ wf:mapsFrom wf:settler1_X_S ; wf:mapsTo wf:digester1_S_su ;
+          wf:definedBy [ a qudt:QuantityValue ; wf:numericValue 1.0 ;
+                         wf:hasUnit wf:GM-COD-PER-GM-COD ] ] .
+
+## The units and quantity kinds above are declared by the real QUDT vocabulary,
+## carried in ontology/imports/qudt-units-subset.ttl and loaded as test data.
+## cq41 is the guard: any QUDT IRI used here with no backing triple in the
+## subset fails the gate.
+
+## ---------------------------------------------------------------------------
+## What a laboratory reports, as further rows of the composition matrix
+##
+## Organic COD, Kjeldahl nitrogen and biodegradable COD are each a subset of the
+## same thirteen components, so each is a column of coefficients over them and
+## totalling one is the same move X_TSS already is. Only the non-zero
+## coefficients are written; a component absent from a row carries none of it.
+## ---------------------------------------------------------------------------
+
+## Organic COD is what a COD test returns: the demand of the organic matter,
+## with the dissolved oxygen and nitrate that carry negative demand in the
+## electron balance left out.
+wf:ASM1_S_I  wf:hasCompositionCoefficient
+    [ wf:forConservative wf:OrganicCOD ; wf:numericValue 1.000 ; wf:hasUnit wf:GM-COD-PER-GM-COD ] .
+wf:ASM1_S_S  wf:hasCompositionCoefficient
+    [ wf:forConservative wf:OrganicCOD ; wf:numericValue 1.000 ; wf:hasUnit wf:GM-COD-PER-GM-COD ] .
+wf:ASM1_X_I  wf:hasCompositionCoefficient
+    [ wf:forConservative wf:OrganicCOD ; wf:numericValue 1.000 ; wf:hasUnit wf:GM-COD-PER-GM-COD ] .
+wf:ASM1_X_S  wf:hasCompositionCoefficient
+    [ wf:forConservative wf:OrganicCOD ; wf:numericValue 1.000 ; wf:hasUnit wf:GM-COD-PER-GM-COD ] .
+wf:ASM1_X_BH wf:hasCompositionCoefficient
+    [ wf:forConservative wf:OrganicCOD ; wf:numericValue 1.000 ; wf:hasUnit wf:GM-COD-PER-GM-COD ] .
+wf:ASM1_X_BA wf:hasCompositionCoefficient
+    [ wf:forConservative wf:OrganicCOD ; wf:numericValue 1.000 ; wf:hasUnit wf:GM-COD-PER-GM-COD ] .
+wf:ASM1_X_P  wf:hasCompositionCoefficient
+    [ wf:forConservative wf:OrganicCOD ; wf:numericValue 1.000 ; wf:hasUnit wf:GM-COD-PER-GM-COD ] .
+
+## Kjeldahl nitrogen is the nitrogen row again with the oxidised forms dropped,
+## so the biomass and inert coefficients are the same parameters the nitrogen
+## row names rather than copies of them.
+wf:ASM1_S_NH wf:hasCompositionCoefficient
+    [ wf:forConservative wf:KjeldahlNitrogen ; wf:numericValue 1.000 ; wf:hasUnit wf:GM-N-PER-GM-N ] .
+wf:ASM1_S_ND wf:hasCompositionCoefficient
+    [ wf:forConservative wf:KjeldahlNitrogen ; wf:numericValue 1.000 ; wf:hasUnit wf:GM-N-PER-GM-N ] .
+wf:ASM1_X_ND wf:hasCompositionCoefficient
+    [ wf:forConservative wf:KjeldahlNitrogen ; wf:numericValue 1.000 ; wf:hasUnit wf:GM-N-PER-GM-N ] .
+wf:ASM1_X_BH wf:hasCompositionCoefficient
+    [ wf:forConservative wf:KjeldahlNitrogen ; wf:definedBy wf:ASM1_i_XB ; wf:hasUnit wf:GM-N-PER-GM-COD ] .
+wf:ASM1_X_BA wf:hasCompositionCoefficient
+    [ wf:forConservative wf:KjeldahlNitrogen ; wf:definedBy wf:ASM1_i_XB ; wf:hasUnit wf:GM-N-PER-GM-COD ] .
+wf:ASM1_X_P  wf:hasCompositionCoefficient
+    [ wf:forConservative wf:KjeldahlNitrogen ; wf:definedBy wf:ASM1_i_XP ; wf:hasUnit wf:GM-N-PER-GM-COD ] .
+wf:ASM1_X_I  wf:hasCompositionCoefficient
+    [ wf:forConservative wf:KjeldahlNitrogen ; wf:definedBy wf:ASM1_i_XP ; wf:hasUnit wf:GM-N-PER-GM-COD ] .
+
+## Biodegradable COD: the substrates whole, and the fraction of biomass that
+## does not end as inert particulate product.
+wf:asm1_biodegradableBiomass a wf:Expression ;
+    rdfs:label "1 - f_P"@en ;
+    wf:hasOperator wf:Subtraction ;
+    wf:leftOperand wf:asm1_one ;
+    wf:rightOperand wf:ASM1_f_P .
+
+wf:ASM1_S_S  wf:hasCompositionCoefficient
+    [ wf:forConservative wf:BiodegradableCOD ; wf:numericValue 1.000 ; wf:hasUnit wf:GM-COD-PER-GM-COD ] .
+wf:ASM1_X_S  wf:hasCompositionCoefficient
+    [ wf:forConservative wf:BiodegradableCOD ; wf:numericValue 1.000 ; wf:hasUnit wf:GM-COD-PER-GM-COD ] .
+wf:ASM1_X_BH wf:hasCompositionCoefficient
+    [ wf:forConservative wf:BiodegradableCOD ; wf:definedBy wf:asm1_biodegradableBiomass ; wf:hasUnit wf:GM-COD-PER-GM-COD ] .
+wf:ASM1_X_BA wf:hasCompositionCoefficient
+    [ wf:forConservative wf:BiodegradableCOD ; wf:definedBy wf:asm1_biodegradableBiomass ; wf:hasUnit wf:GM-COD-PER-GM-COD ] .
+
+## The four totals themselves, each the same aggregate shape as X_TSS.
+wf:ASM1 wf:declaresSymbol wf:ASM1_COD, wf:ASM1_N_Kj, wf:ASM1_N_tot, wf:ASM1_bCOD .
+
+wf:ASM1_COD a wf:DerivedSymbol ;
+    rdfs:label "COD"@en ;
+    obo:IAO_0000115 "COD is the derived symbol of the ASM1 family standing for the organic chemical oxygen demand of a water."@en ;
+    wf:hasUnit wf:GM-COD-PER-M3 ;
+    wf:aggregatesConservative wf:OrganicCOD .
+
+wf:ASM1_N_Kj a wf:DerivedSymbol ;
+    rdfs:label "N_Kj"@en ;
+    obo:IAO_0000115 "N_Kj is the derived symbol of the ASM1 family standing for the Kjeldahl nitrogen of a water."@en ;
+    wf:hasUnit wf:GM-N-PER-M3 ;
+    wf:aggregatesConservative wf:KjeldahlNitrogen .
+
+wf:ASM1_N_tot a wf:DerivedSymbol ;
+    rdfs:label "N_tot"@en ;
+    obo:IAO_0000115 "N_tot is the derived symbol of the ASM1 family standing for the total nitrogen of a water."@en ;
+    wf:hasUnit wf:GM-N-PER-M3 ;
+    wf:aggregatesConservative wf:TotalNitrogen .
+
+wf:ASM1_bCOD a wf:DerivedSymbol ;
+    rdfs:label "bCOD"@en ;
+    obo:IAO_0000115 "bCOD is the derived symbol of the ASM1 family standing for the biodegradable chemical oxygen demand of a water."@en ;
+    wf:hasUnit wf:GM-COD-PER-M3 ;
+    wf:aggregatesConservative wf:BiodegradableCOD .

@@ -1,0 +1,9 @@
+# cq: "From which flowsheets does the loaded candidate descend, transitively?"
+# expect: rows >= 2
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# Only wf:cand_b_model -> wf:cand_a_model and wf:cand_a_model -> wf:mini_model
+# are asserted. The grandparent appears only if wf:derivedFromCandidate was
+# materialized as transitive.
+SELECT ?ancestor WHERE {
+  wf:cand_b_model wf:derivedFromCandidate ?ancestor .
+}

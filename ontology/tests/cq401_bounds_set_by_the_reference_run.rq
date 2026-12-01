@@ -1,0 +1,14 @@
+# cq: "Which bounds of a study did its reference run set, and at what value?"
+# expect: rows >= 1
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+PREFIX prov: <http://www.w3.org/ns/prov#>
+# Answered from the record alone: study to resolved criterion to value and run.
+SELECT ?study ?index ?sense ?value ?run WHERE {
+  ?study wf:resolvedCriterion ?criterion .
+  ?criterion wf:criterionIndex ?index ;
+             wf:criterionSense ?sense ;
+             wf:criterionValue/wf:numericValue ?value ;
+             prov:wasDerivedFrom ?run, ?design_criterion .
+  ?run wf:hasDesignPoint ?point .
+  ?design_criterion wf:criterionReference ?point .
+}

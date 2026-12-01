@@ -1,0 +1,22 @@
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#> .
+
+## Negative fixture for wf:SeveralTargetsShape.
+##
+## One variable that both sets a tank's capacity and switches a pipe: only
+## parameter targets may share a variable.
+
+wf:st_variable a wf:CategoricalDesignVariable ;
+    rdfs:label "Violation fixture two-kind variable"@en ;
+    wf:hasTarget wf:st_capacity, wf:st_switch ;
+    wf:hasOption wf:SwitchedOn, wf:SwitchedOff .
+
+wf:st_capacity a wf:ParameterTarget ;
+    wf:targetSubsystem wf:st_tank ;
+    wf:targetSymbol wf:TANK_V_max .
+
+wf:st_switch a wf:SwitchTarget ;
+    wf:targetSubsystem wf:st_pipe .
+
+wf:st_tank a wf:System ; rdfs:label "Violation fixture tank"@en .
+wf:st_pipe a wf:System ; rdfs:label "Violation fixture pipe"@en .

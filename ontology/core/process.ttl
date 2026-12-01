@@ -1,0 +1,230 @@
+@prefix obo:  <http://purl.obolibrary.org/obo/> .
+@prefix dc:   <http://purl.org/dc/terms/> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix qudt: <http://qudt.org/schema/qudt/> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#> .
+
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology/core/process.ttl>
+    a owl:Ontology ;
+    owl:imports <http://purl.obolibrary.org/obo/bfo.owl> ;
+    owl:imports <https://ugentbiomath.github.io/WaterFRAME/ontology/core/units.ttl> ;
+    dc:title "waterFRAME: Process / model module"@en ;
+    dc:creator "Jean-David Therrien" ;
+    rdfs:comment "The native, BFO-grounded core that mathematical models of treatment plants, drinking-water plants and sewer networks hang off. A ConversionProcess (nitrification, hydrolysis, precipitation) transforms constituents; the quantities a mass/energy balance solves for are BFO qualities of the water when they are states (concentration, temperature, pH) and process profiles of the happening when they are rates (flow, growth, kLa, flux). No external ontology supplies this content — it is WaterFRAME's own contribution to the modelling axis."@en .
+
+## Metadata vocabulary used in this file's own header. OWL 2 DL wants every
+## annotation property declared inside the closure that uses it, and a module
+## is its own closure when read standalone — so each declares its own.
+dc:title a owl:AnnotationProperty .
+dc:creator a owl:AnnotationProperty .
+skos:closeMatch a owl:AnnotationProperty .
+obo:IAO_0000115 a owl:AnnotationProperty ; rdfs:label "definition"@en ;
+    rdfs:isDefinedBy <http://purl.obolibrary.org/obo/iao.owl> .
+
+## QUDT stub — a state variable's quantity kind. Stub-declared, and deliberately
+## never imported: the QUDT *schema* does not parse into OWL 2 DL (undeclared
+## classes, reserved-vocabulary annotation IRIs), so importing it would take the
+## whole closure out of profile and break validate.sh. There is also nothing for
+## a DL reasoner to do with it — conversion in QUDT is a decimal literal on a
+## datatype property, i.e. arithmetic, and BFO-aligning qudt:Unit buys nothing
+## for a multiplication. The unit *individuals* that matter are extracted into
+## ontology/imports/qudt-units-subset.ttl and loaded as test-cqs.sh data instead.
+qudt:QuantityKind a owl:Class ;
+    rdfs:label "Quantity kind"@en ;
+    rdfs:isDefinedBy <http://qudt.org/schema/qudt/> .
+
+## Classes
+
+wf:ProcessProfile
+    a owl:Class ;
+    rdfs:subClassOf obo:BFO_0000015 ;                      # process
+    rdfs:label "Process profile"@en ;
+    rdfs:comment "A process that is part of the happening it profiles rather than a quality of the water — a flow rate, a growth rate, a kLa, an oxygen uptake rate. WaterFRAME's own term: BFO 2020 ships no such class."@en .
+
+## Power sits where a flow rate sits: it is a rate of the happening, not a
+## quality of the water or of the machine. The Open Energy Ontology puts power
+## in the same place, as a process attribute.
+wf:PowerDraw
+    a owl:Class ;
+    rdfs:subClassOf wf:ProcessProfile ;
+    rdfs:label "Power draw"@en ;
+    obo:IAO_0000115 "A power draw is a process profile that is the rate at which a happening takes up energy from its supply."@en ;
+    rdfs:comment "Electric throughout today: a second carrier (heat, biogas) is a statement to add when one appears."@en ;
+    skos:closeMatch <https://openenergyplatform.org/ontology/oeo/OEO_00000333> .   # power
+
+wf:ConversionProcess
+    a owl:Class ;
+    rdfs:subClassOf obo:BFO_0000015 ;                      # process
+    rdfs:label "Conversion process"@en ;
+    rdfs:comment "A process that transforms chemical or biological constituents of a water matrix — the reaction a model's kinetic rate law drives (e.g. nitrification, hydrolysis, chemical precipitation). Its consumed/produced constituents are its BFO participants; the modelled counterpart is a column of the stoichiometric (Petersen/Gujer) matrix."@en .
+
+## The process kinds that core/model.ttl's model *aspects* are defined over: a
+## model is a biokinetic / hydraulic / mass-transfer / settling model in virtue
+## of which kind of process it is about. Keeping them here (not in model.ttl)
+## keeps the world-side and the model-side separate.
+
+wf:BiologicalConversionProcess
+    a owl:Class ;
+    rdfs:subClassOf wf:ConversionProcess ;
+    rdfs:label "Biological conversion process"@en ;
+    rdfs:comment "A conversion process mediated by micro-organisms — growth, decay, hydrolysis, nitrification, denitrification. What a biokinetic model (ASM1, ASM2d, ADM1) is about."@en .
+
+## The two mechanism families the conversion/transport pair was missing. Together
+## with wf:ConversionProcess and wf:HydraulicTransportProcess these are the four
+## *effects on a stream* a treatment unit can have — the mechanism axis that
+## domain/treatment.ttl cross-cuts with the objective (function) axis.
+
+wf:DenitrificationProcess
+    a owl:Class ;
+    rdfs:subClassOf wf:BiologicalConversionProcess ;
+    rdfs:label "Denitrification process"@en ;
+    rdfs:comment "A biological conversion process in which micro-organisms reduce nitrate or nitrite to dinitrogen, using it as the terminal electron acceptor in the absence of dissolved oxygen. A vessel enacting one is 'anoxic' in the modeller's sense, the counterpart of what wf:GasLiquidTransferProcess makes 'aerated'."@en .
+
+wf:SeparationProcess
+    a owl:Class ;
+    rdfs:subClassOf obo:BFO_0000015 ;                      # process
+    rdfs:label "Separation process"@en ;
+    rdfs:comment "A process that splits one water matrix into two streams of different composition without transforming any constituent — settling, flotation, filtration, membrane rejection, screening. What leaves is what came in, differently distributed; contrast wf:ConversionProcess, where a constituent becomes another."@en .
+
+wf:MassTransferProcess
+    a owl:Class ;
+    rdfs:subClassOf obo:BFO_0000015 ;                      # process
+    rdfs:label "Mass transfer process"@en ;
+    rdfs:comment "A process that moves a constituent across a phase boundary while leaving its chemical identity intact — adsorption onto carbon, ion exchange, gas–liquid transfer, stripping. Between separation and conversion: one phase gains what the other loses."@en .
+
+wf:HydraulicTransportProcess
+    a owl:Class ;
+    rdfs:subClassOf obo:BFO_0000015 ;                      # process
+    rdfs:label "Hydraulic transport process"@en ;
+    rdfs:comment "The bulk movement and mixing of a water matrix through a unit — advection, dispersion, mixing. What a hydraulic model (CSTR, plug flow, tanks-in-series) is about. Not a conversion: no constituent is transformed."@en .
+
+wf:GasLiquidTransferProcess
+    a owl:Class ;
+    rdfs:subClassOf wf:MassTransferProcess ;
+    rdfs:label "Gas-liquid transfer process"@en ;
+    rdfs:comment "Transfer of a constituent across a gas-liquid interface — oxygen dissolution under aeration, CO2 or CH4 stripping. What a mass-transfer model (two-film) is about. A unit that enacts one of these is 'aerated' in the modeller's sense."@en .
+
+wf:FieldDrivenSeparationProcess
+    a owl:Class ;
+    rdfs:subClassOf wf:SeparationProcess ;
+    rdfs:label "Field-driven separation process"@en ;
+    obo:IAO_0000115 "A field-driven separation process is a separation process in which a body force acts differentially on phases of different density, so that the dispersed phase migrates through the bulk along the direction of the force."@en ;
+    rdfs:comment "The counterpart of barrier-driven separation — filtration, membrane rejection, screening — where the split happens at a surface. The distinction decides whether a unit has an axis to resolve into control volumes: a settler, a flotation cell and a centrifuge do, a membrane does not."@en .
+
+wf:SedimentationProcess
+    a owl:Class ;
+    rdfs:subClassOf wf:FieldDrivenSeparationProcess ;
+    rdfs:label "Sedimentation process"@en ;
+    obo:IAO_0000115 "A sedimentation process is a field-driven separation process in which the dispersed phase is denser than the water and migrates along gravity, toward the floor of the vessel."@en ;
+    rdfs:comment "Settling, thickening, compression. What a settling model (Takács, Bürger-Diehl) is about."@en .
+
+wf:FlotationProcess
+    a owl:Class ;
+    rdfs:subClassOf wf:FieldDrivenSeparationProcess ;
+    rdfs:label "Flotation process"@en ;
+    obo:IAO_0000115 "A flotation process is a field-driven separation process in which the dispersed phase is less dense than the water and migrates against gravity, toward the surface of the vessel."@en ;
+    rdfs:comment "The same field as sedimentation with the density difference reversed, which is why the two are siblings rather than one a special case of the other. Dissolved-air flotation reverses it deliberately, by attaching bubbles to solids that would otherwise settle."@en .
+
+wf:MeasurableQuantity
+    a owl:Class ;
+    owl:equivalentClass [ a owl:Class ;
+        owl:unionOf ( obo:BFO_0000019 wf:ProcessProfile ) ] ;
+    rdfs:label "Measurable quantity"@en ;
+    rdfs:comment "Anything with a magnitude a sensor can read or a balance can solve for: a quality of a material entity, or a profile of a process."@en .
+
+## IAO stubs — IAO is not vendored or imported, so each module using one
+## declares it, the way core/model.ttl does.
+obo:IAO_0000030 a owl:Class ;
+    rdfs:subClassOf obo:BFO_0000031 ;                      # generically dependent continuant
+    rdfs:label "information content entity"@en ;
+    rdfs:isDefinedBy <http://purl.obolibrary.org/obo/iao.owl> .
+
+obo:IAO_0000136 a owl:ObjectProperty ;                     # is about
+    rdfs:label "is about"@en ;
+    rdfs:isDefinedBy <http://purl.obolibrary.org/obo/iao.owl> .
+
+## A setpoint is not measurable — no instrument reads one — so it is not a
+## quality of anything. It is what an operation intends, and both a controller
+## pursuing it and a performance index scoring against it consult the same
+## statement of it.
+
+wf:OperatingTarget
+    a owl:Class ;
+    rdfs:subClassOf obo:IAO_0000030 ;                      # information content entity
+    rdfs:subClassOf [ a owl:Restriction ;
+        owl:onProperty wf:hasMagnitude ; owl:someValuesFrom qudt:QuantityValue ] ;
+    rdfs:subClassOf [ a owl:Restriction ;
+        owl:onProperty obo:IAO_0000136 ; owl:someValuesFrom obo:BFO_0000019 ] ;
+    rdfs:label "Operating target"@en ;
+    obo:IAO_0000115 "An operating target is an information content entity that states the magnitude a quality of an operated system is intended to hold."@en ;
+    rdfs:comment "What it is about is the quality itself, not the quantity kind: a plant holds two grams of oxygen per cubic metre in reactor five, not in every reactor it has."@en .
+
+wf:StatedQuantity
+    a owl:Class ;
+    owl:equivalentClass [ a owl:Class ;
+        owl:unionOf ( wf:MeasurableQuantity wf:OperatingTarget ) ] ;
+    rdfs:label "Stated quantity"@en ;
+    obo:IAO_0000115 "A stated quantity is a measurable quantity or an operating target, that is, anything of which one magnitude of one kind is stated."@en .
+
+## Object properties
+
+wf:consumes
+    a owl:ObjectProperty ;
+    rdfs:subPropertyOf obo:BFO_0000057 ;                   # has participant
+    rdfs:domain wf:ConversionProcess ;
+    rdfs:range obo:BFO_0000040 ;
+    owl:propertyDisjointWith wf:produces ;
+    rdfs:label "consumes"@en ;
+    rdfs:comment "Relates a conversion process to a constituent it depletes. Bare participation, carrying no number: how much is depleted per unit of reaction is a claim of a model family (core/reaction.ttl), since two families make different claims about the same conversion in the same vessel."@en .
+
+wf:produces
+    a owl:ObjectProperty ;
+    rdfs:subPropertyOf obo:BFO_0000057 ;                   # has participant
+    rdfs:domain wf:ConversionProcess ;
+    rdfs:range obo:BFO_0000040 ;
+    rdfs:label "produces"@en ;
+    rdfs:comment "Relates a conversion process to a constituent it generates. Bare participation, carrying no number, for the same reason as wf:consumes."@en .
+
+wf:hasStateVariable
+    a owl:ObjectProperty ;
+    rdfs:subPropertyOf obo:BFO_0000196 ;                   # bearer of
+    owl:inverseOf wf:isStateVariableOf ;
+    rdfs:domain obo:BFO_0000040 ;                          # material entity
+    rdfs:range obo:BFO_0000019 ;                           # quality
+    rdfs:label "has state variable"@en ;
+    rdfs:comment "Relates a material entity (reactor contents, stream) to a modelled quality it bears — ammonium concentration, temperature, pH. Qualities only: a rate is not borne by the water, it profiles the process the water is in, so it is reached by wf:profileOf instead."@en .
+
+wf:isStateVariableOf
+    a owl:ObjectProperty ;
+    rdfs:subPropertyOf obo:BFO_0000197 ;                   # inheres in
+    rdfs:domain obo:BFO_0000019 ;                          # quality
+    rdfs:range obo:BFO_0000040 ;
+    rdfs:label "is state variable of"@en ;
+    rdfs:comment "Relates a modelled quality to the material entity it inheres in."@en .
+
+wf:profileOf
+    a owl:ObjectProperty ;
+    rdfs:subPropertyOf obo:BFO_0000132 ;                   # occurrent part of
+    rdfs:domain wf:ProcessProfile ;
+    rdfs:range obo:BFO_0000015 ;                           # process
+    rdfs:label "profile of"@en ;
+    rdfs:comment "Relates a rate to the process it is a profile of — a throughflow to the hydraulic transport it measures, a growth rate to the growth, an oxygen uptake rate to the transfer."@en .
+
+wf:hasQuantityKind
+    a owl:ObjectProperty ;
+    owl:propertyChainAxiom ( wf:hasQuantityKind wf:broaderKind ) ;
+    rdfs:domain wf:StatedQuantity ;
+    rdfs:range qudt:QuantityKind ;
+    rdfs:label "has quantity kind"@en ;
+    rdfs:comment "Relates a quality, a rate or an operating target to its QUDT quantity kind (mass concentration, volumetric flow rate, temperature)."@en .
+
+wf:hasMagnitude
+    a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:domain wf:StatedQuantity ;
+    rdfs:range qudt:QuantityValue ;
+    rdfs:label "has magnitude"@en ;
+    obo:IAO_0000115 "Has magnitude relates a stated quantity to the quantity value stating how much of its kind it is."@en ;
+    rdfs:comment "For quantities that stand still while a run happens — a tank's working volume, an instrument's response time. A quantity the run solves for has its magnitude in the run's output, not here."@en .

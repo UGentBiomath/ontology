@@ -1,0 +1,351 @@
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix sh:   <http://www.w3.org/ns/shacl#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix qudt: <http://qudt.org/schema/qudt/> .
+@prefix quantitykind: <http://qudt.org/vocab/quantitykind/> .
+@prefix wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#> .
+
+## Constraints on the joins of a flowsheet and on where a run cuts it.
+##
+## The split between the two arities is the point of this file. A junction with
+## three pipes into it is one device and is fine; a model that claims to mix
+## three streams with a two-inlet balance is wrong, because the third inlet is
+## read by nothing. So the world side is checked for being wired sensibly and
+## the model side is checked for arity, and neither check is imposed on the
+## other's subject.
+
+## ---------------------------------------------------------------------------
+## 1. World-side wiring. A mixer takes several streams and emits one; a
+##    splitter is the same relation reversed. Catches a join wired backwards,
+##    which is otherwise a silent error — both are ports on a process unit and
+##    nothing else distinguishes them.
+## ---------------------------------------------------------------------------
+
+wf:MixerWiringShape
+    a sh:NodeShape ;
+    sh:targetClass wf:Mixer ;
+    rdfs:label "Mixer wiring shape"@en ;
+    sh:property [
+        sh:path wf:hasPort ;
+        sh:qualifiedValueShape [ sh:class wf:InletPort ] ;
+        sh:qualifiedMinCount 2 ;
+        sh:message "A mixer takes at least two inlet ports; with one it is a pipe." ] ;
+    sh:property [
+        sh:path wf:hasPort ;
+        sh:qualifiedValueShape [ sh:class wf:OutletPort ] ;
+        sh:qualifiedMinCount 1 ;
+        sh:qualifiedMaxCount 1 ;
+        sh:message "A mixer emits exactly one stream; a unit that both combines and divides is a mixer followed by a splitter." ] .
+
+wf:SplitterWiringShape
+    a sh:NodeShape ;
+    sh:targetClass wf:Splitter ;
+    rdfs:label "Splitter wiring shape"@en ;
+    sh:property [
+        sh:path wf:hasPort ;
+        sh:qualifiedValueShape [ sh:class wf:OutletPort ] ;
+        sh:qualifiedMinCount 2 ;
+        sh:message "A splitter emits at least two outlet ports; with one it is a pipe." ] ;
+    sh:property [
+        sh:path wf:hasPort ;
+        sh:qualifiedValueShape [ sh:class wf:InletPort ] ;
+        sh:qualifiedMinCount 1 ;
+        sh:qualifiedMaxCount 1 ;
+        sh:message "A splitter takes exactly one stream; a unit that both combines and divides is a mixer followed by a splitter." ] .
+
+## ---------------------------------------------------------------------------
+## 2. Model-side arity. The join families are binary, so a merge of three
+##    streams is two mixer models in series — exact rather than approximate,
+##    because flow-weighted mixing is associative. A model carrying a third
+##    inlet port has a stream nothing reads.
+## ---------------------------------------------------------------------------
+
+wf:MixerModelArityShape
+    a sh:NodeShape ;
+    sh:target [ a sh:SPARQLTarget ;
+        sh:select """
+            SELECT ?this WHERE {
+              { ?this wf:conformsTo wf:FlowMixer }
+              UNION
+              { ?this wf:conformsTo wf:PriorityMixer }
+            }""" ] ;
+    rdfs:label "Mixer model arity shape"@en ;
+    sh:property [
+        sh:path wf:hasModelPort ;
+        sh:qualifiedValueShape [ sh:class wf:ModelInletPort ] ;
+        sh:qualifiedMinCount 2 ;
+        sh:qualifiedMaxCount 2 ;
+        sh:message "A mixer model takes exactly two model inlet ports; a three-way merge, and a preference among three supplies, is two of them in series." ] .
+
+wf:SplitterModelArityShape
+    a sh:NodeShape ;
+    sh:target [ a sh:SPARQLTarget ;
+        sh:select """
+            SELECT ?this WHERE {
+              { ?this wf:conformsTo wf:FlowSplitter }
+              UNION
+              { ?this wf:conformsTo wf:DrawoffSplitter }
+              UNION
+              { ?this wf:conformsTo wf:RationingSplitter }
+            }""" ] ;
+    rdfs:label "Splitter model arity shape"@en ;
+    sh:property [
+        sh:path wf:hasModelPort ;
+        sh:qualifiedValueShape [ sh:class wf:ModelOutletPort ] ;
+        sh:qualifiedMinCount 2 ;
+        sh:qualifiedMaxCount 2 ;
+        sh:message "A splitter model emits exactly two model outlet ports; a three-way split is two of them in series." ] ;
+    sh:property [
+        sh:path wf:hasModelPort ;
+        sh:qualifiedValueShape [ sh:class wf:ModelInletPort ] ;
+        sh:qualifiedMinCount 1 ;
+        sh:qualifiedMaxCount 1 ;
+        sh:message "A splitter model takes exactly one model inlet port." ] .
+
+## ---------------------------------------------------------------------------
+## 3. Which branch flows are supplied. The two splitter families exist because
+##    a split is either demand-driven or supply-driven, and the difference is
+##    which flows are given. A model that gets this wrong is not detectably
+##    wrong anywhere else: it solves, and it solves for the wrong variable.
+##
+##    A branch's flow is found by quantity kind rather than by a marker
+##    property — the symbol already carries a unit, and a second way of saying
+##    "this one is the flow" could only agree or contradict.
+## ---------------------------------------------------------------------------
+
+wf:DrawoffSplitterSupplyShape
+    a sh:NodeShape ;
+    sh:target [ a sh:SPARQLTarget ;
+        sh:select """
+            SELECT ?this WHERE {
+              ?this wf:conformsTo wf:DrawoffSplitter .
+            }""" ] ;
+    rdfs:label "Drawoff splitter supply shape"@en ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "Drawoff splitter model {$this} derives the flow of branch {?port} rather than being supplied it; a drawoff sets every branch and lets the inlet follow." ;
+        sh:prefixes wf: ;
+        sh:select """
+            SELECT $this ?port WHERE {
+              $this wf:hasModelPort ?port .
+              ?port a wf:ModelOutletPort ;
+                    wf:portVariable ?variable .
+              ?variable wf:declaredAs ?symbol .
+              ?symbol wf:hasUnit ?unit .
+              ?unit qudt:hasQuantityKind quantitykind:VolumeFlowRate .
+              FILTER NOT EXISTS { ?symbol a wf:ParameterSymbol }
+            }
+        """ ;
+    ] .
+
+wf:FlowSplitterRemainderShape
+    a sh:NodeShape ;
+    sh:target [ a sh:SPARQLTarget ;
+        sh:select """
+            SELECT ?this WHERE {
+              ?this wf:conformsTo wf:FlowSplitter .
+            }""" ] ;
+    rdfs:label "Flow splitter remainder shape"@en ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "Flow splitter model {$this} is supplied both branch flows ({?portA} and {?portB}), which over-determines it against its inlet; one branch must be the remainder." ;
+        sh:prefixes wf: ;
+        # Each branch's chain from port to quantity kind is scoped in its own
+        # FILTER EXISTS rather than joined into the outer pattern. Joined, the
+        # two chains form a product a SPARQL engine is free to plan badly, and
+        # the pattern it has to get right grows with the model's port count.
+        sh:select """
+            SELECT $this ?portA ?portB WHERE {
+              $this wf:hasModelPort ?portA, ?portB .
+              ?portA a wf:ModelOutletPort .
+              ?portB a wf:ModelOutletPort .
+              FILTER ( STR(?portA) < STR(?portB) )
+              FILTER EXISTS {
+                ?portA wf:portVariable ?variableA .
+                ?variableA wf:declaredAs ?symbolA .
+                ?symbolA a wf:ParameterSymbol ; wf:hasUnit ?unitA .
+                ?unitA qudt:hasQuantityKind quantitykind:VolumeFlowRate .
+              }
+              FILTER EXISTS {
+                ?portB wf:portVariable ?variableB .
+                ?variableB wf:declaredAs ?symbolB .
+                ?symbolB a wf:ParameterSymbol ; wf:hasUnit ?unitB .
+                ?unitB qudt:hasQuantityKind quantitykind:VolumeFlowRate .
+              }
+            }
+        """ ;
+    ] .
+
+## ---------------------------------------------------------------------------
+## 3b. Who a rationing splitter is fed by, and who a drawoff may draw on.
+##
+##    Rationing divides what arrived in proportion to what was asked, which is
+##    only water anybody can take if what arrived was a reply to that ask. Fed
+##    from a unit that never reads the ask — a treatment unit passing on what it
+##    was given, a forcing — every branch is handed more than it asked for, and
+##    the surplus is pushed into a closed tap.
+##
+##    The mirror error is a drawoff on a vessel that can run short. A drawoff
+##    hands each branch back the flow that branch wrote, so a vessel at its
+##    floor is reported as having met every ask: the run solves and returns a
+##    plausible wrong answer. Both guards walk wf:writesVariable, which runs
+##    from consumer to supply and closes no loop, rather than the stream graph,
+##    which runs the other way and does.
+## ---------------------------------------------------------------------------
+
+wf:RationingSplitterSupplyShape
+    a sh:NodeShape ;
+    sh:target [ a sh:SPARQLTarget ;
+        sh:select """
+            SELECT ?this WHERE {
+              ?this wf:conformsTo wf:RationingSplitter .
+            }""" ] ;
+    rdfs:label "Rationing splitter supply shape"@en ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "Rationing splitter model {$this} is fed at {?inlet} by a supply its Q_ask does not reach, so what arrives answers no ask of its branches." ;
+        sh:prefixes wf: ;
+        sh:select """
+            SELECT $this ?inlet WHERE {
+              $this wf:hasModelPort ?inlet .
+              ?inlet a wf:ModelInletPort .
+              FILTER NOT EXISTS {
+                $this wf:hasModelVariable ?ask .
+                ?ask wf:declaredAs wf:RAT_Q_ask ;
+                     wf:writesVariable ?written .
+                ?physical wf:portModeledBy ?inlet .
+                ?stream wf:hasTargetPort ?physical ;
+                        wf:hasSourcePort ?upstream .
+                ?upstream wf:portModeledBy ?supplyPort .
+                ?supply wf:hasModelPort ?supplyPort ;
+                        wf:hasModelVariable ?written .
+              }
+            }
+        """ ;
+    ] .
+
+wf:DrawoffSplitterBoundedSupplyShape
+    a sh:NodeShape ;
+    sh:target [ a sh:SPARQLTarget ;
+        sh:select """
+            SELECT ?this WHERE {
+              ?this wf:conformsTo wf:DrawoffSplitter .
+            }""" ] ;
+    rdfs:label "Drawoff splitter bounded supply shape"@en ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "Drawoff splitter model {$this} draws on {?supply}, whose state {?state} is held at a floor; a drawoff hands each branch the flow it asked for, so a supply that runs short would go unreported. A rationing splitter divides what arrived." ;
+        sh:prefixes wf: ;
+        sh:select """
+            SELECT $this ?supply ?state WHERE {
+              $this wf:hasModelVariable ?variable .
+              ?variable wf:writesVariable+ ?written .
+              ?supply wf:hasModelVariable ?written ;
+                      wf:conformsTo ?family .
+              ?family wf:declaresSymbol ?state .
+              ?state wf:lowerBoundedBy ?bound .
+            }
+        """ ;
+    ] .
+
+## ---------------------------------------------------------------------------
+## 4. Forcing completeness. A forcing stands where an upstream model's outlet
+##    port would, so it owes the downstream inlet every symbol that port
+##    exposes. A missing column is the failure this catches: the run starts,
+##    the variable holds whatever the integrator last left in it, and the
+##    trajectory is wrong from the first step with nothing reporting it.
+##
+##    A port exposing a symbol generic in the transported component is answered
+##    by a column naming one of the components that symbol stands for — a
+##    symbol whose quantity kind reaches the port symbol's by wf:broaderKind.
+##    Which components a particular run then leaves unsupplied is run-relative
+##    and belongs to the pipeline's check stage, not here.
+## ---------------------------------------------------------------------------
+
+wf:ForcingCompletenessShape
+    a sh:NodeShape ;
+    sh:targetClass wf:Forcing ;
+    rdfs:label "Forcing completeness shape"@en ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "Forcing {$this} drives port {?port} but supplies no column for symbol {?symbol}, which that port exposes." ;
+        sh:prefixes wf: ;
+        sh:select """
+            SELECT $this ?port ?symbol WHERE {
+              $this wf:forcesModelPort ?port .
+              ?port wf:portVariable ?variable .
+              ?variable wf:declaredAs ?symbol .
+              FILTER NOT EXISTS {
+                $this wf:hasColumn ?column .
+                ?column wf:columnTarget ?target .
+                { FILTER ( ?target = ?symbol ) }
+                UNION
+                { ?target wf:hasUnit / qudt:hasQuantityKind / wf:broaderKind* ?kind .
+                  ?symbol wf:hasUnit / qudt:hasQuantityKind ?kind . }
+              }
+            }
+        """ ;
+    ] .
+
+## sh:prefixes above points at the wf: namespace IRI; declare it as an ontology
+## carrying the prefix map SHACL-SPARQL needs to expand the queries.
+wf: a owl:Ontology ;
+    sh:declare [ sh:prefix "wf" ;  sh:namespace "https://ugentbiomath.github.io/WaterFRAME/ontology#"^^xsd:anyURI ] ;
+    sh:declare [ sh:prefix "qudt" ; sh:namespace "http://qudt.org/schema/qudt/"^^xsd:anyURI ] ;
+    sh:declare [ sh:prefix "quantitykind" ; sh:namespace "http://qudt.org/vocab/quantitykind/"^^xsd:anyURI ] .
+
+## ---------------------------------------------------------------------------
+## 5. Storage. Two checks, one on each side of the vessel.
+##
+##    A bound belongs to the family whose state it holds. A bound reached from
+##    another family is one no run can value, since a run reaches parameter
+##    sets through the models that conform to a family.
+##
+##    A vessel states its capacity, because the volume it currently holds is
+##    computed and carries no number — so a vessel with neither has nothing
+##    saying how large it is.
+## ---------------------------------------------------------------------------
+
+wf:BoundWithinItsFamilyShape
+    a sh:NodeShape ;
+    sh:targetSubjectsOf wf:lowerBoundedBy ;
+    rdfs:label "Bound within its family shape"@en ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "State {$this} is bounded by {?bound}, which the family declaring it ({?family}) does not declare, so no run can supply the bound a value." ;
+        sh:prefixes wf: ;
+        sh:select """
+            SELECT $this ?bound ?family WHERE {
+              ?family wf:declaresSymbol $this .
+              $this wf:lowerBoundedBy ?bound .
+              FILTER NOT EXISTS { ?family wf:declaresSymbol ?bound }
+            }
+        """ ;
+    ] .
+
+wf:StorageVesselCapacityShape
+    a sh:NodeShape ;
+    sh:targetClass wf:StorageVessel ;
+    rdfs:label "Storage vessel capacity shape"@en ;
+    sh:property [
+        sh:path wf:hasWorkingVolume ;
+        sh:minCount 1 ;
+        sh:message "A storage vessel states the volume it holds when full; the volume it holds at any moment is what a run computes and carries no number of its own." ;
+    ] .
+
+## ---------------------------------------------------------------------------
+## A stream stands for one count of copies, a whole number of at least one.
+## ---------------------------------------------------------------------------
+
+wf:StreamMultiplicityShape
+    a sh:NodeShape ;
+    sh:targetSubjectsOf wf:multiplicity ;
+    rdfs:label "Stream multiplicity shape"@en ;
+    sh:property [
+        sh:path wf:multiplicity ;
+        sh:or ( [ sh:datatype xsd:integer ] [ sh:datatype xsd:positiveInteger ] ) ;
+        sh:minInclusive 1 ;
+        sh:maxCount 1 ;
+        sh:message "{$this} states no multiplicity, or several, or one that is not a whole number of at least one." ;
+    ] .

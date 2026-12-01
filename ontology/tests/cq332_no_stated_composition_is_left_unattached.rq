@@ -1,0 +1,13 @@
+# cq: "Is any published fixture composition left without saying what it is a concentration of?"
+# expect: ask false
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# The mirror of cq289. What a fixture drains is a published claim in the same
+# sense a removal is, and a concentration with no conservative and no water
+# quality parameter is a number a unit downstream would apply to whatever it
+# happened to be carrying.
+ASK {
+  ?node wf:forSymbol wf:SRC_C_out .
+  ?set a wf:FamilyDefaultSet ; wf:hasParameterValue ?node .
+  FILTER NOT EXISTS { ?node wf:forConservative ?c }
+  FILTER NOT EXISTS { ?node wf:forParameter ?p }
+}

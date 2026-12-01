@@ -1,0 +1,10 @@
+# cq: "Starting from the ASM1 ammonium model series, does walking the derivation chain back through its sensor series and that series' observation reach the tank the observation is about?"
+# expect: ask true
+PREFIX prov: <http://www.w3.org/ns/prov#>
+PREFIX sosa: <http://www.w3.org/ns/sosa/>
+PREFIX wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+ASK {
+  wf:ASM1_NH_ModelSeries prov:wasDerivedFrom ?sensorSeries .
+  ?sensorSeries prov:wasGeneratedBy ?obs .
+  ?obs sosa:hasFeatureOfInterest wf:AerationTankContents .
+}

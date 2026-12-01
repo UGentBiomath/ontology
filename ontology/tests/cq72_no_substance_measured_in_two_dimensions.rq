@@ -1,0 +1,16 @@
+# cq: "Is any substance measured by two parameters of different dimension?"
+# expect: ask false
+PREFIX qudt: <http://qudt.org/schema/qudt/>
+PREFIX wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# A substance may legitimately have more than one parameter — total organic
+# carbon and dissolved organic carbon both measure organic material — but they
+# are magnitudes of the same physical thing and so must share a dimension.
+#
+# cq50 catches a kind that disagrees with its own parent. This catches the case
+# that one cannot see: two kinds, each internally consistent, disagreeing with
+# each other about what the substance they name is measured in.
+ASK {
+  ?k1 wf:quantifies ?substance ; qudt:hasDimensionVector ?d1 .
+  ?k2 wf:quantifies ?substance ; qudt:hasDimensionVector ?d2 .
+  FILTER (?d1 != ?d2)
+}

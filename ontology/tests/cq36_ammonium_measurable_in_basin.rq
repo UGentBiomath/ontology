@@ -1,0 +1,17 @@
+# cq: "Is ammonium measurable in the aeration basin — is there an observation of its contents that constrains a state variable they bear?"
+# expect: ask true
+PREFIX obo:  <http://purl.obolibrary.org/obo/>
+PREFIX sosa: <http://www.w3.org/ns/sosa/>
+PREFIX wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# No new measurement machinery in the treatment module: the world side supplies
+# the unit and its contents, and wf:constrains does the join — derived by the
+# rule in shapes/observation-shapes.ttl, which needs the observed kind and the
+# quality's kind to agree, not just the bearer to match.
+ASK {
+  ?unit a wf:AerationBasin ;
+        wf:hasPart ?contents .
+  ?obs sosa:hasFeatureOfInterest ?contents ;
+       sosa:observedProperty wf:AmmoniumNitrogenConcentration ;
+       wf:constrains ?sv .
+  ?contents wf:hasStateVariable ?sv .
+}

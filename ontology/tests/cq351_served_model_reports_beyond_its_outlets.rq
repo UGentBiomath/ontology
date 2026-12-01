@@ -1,0 +1,7 @@
+# cq: "Which variables does a served model report for the record besides its outlets?"
+# expect: rows == 1
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+SELECT ?model ?variable WHERE {
+  ?model a wf:ServedModel ; wf:reportsVariable ?variable .
+  FILTER NOT EXISTS { ?model wf:hasModelPort/wf:portVariable ?variable }
+}

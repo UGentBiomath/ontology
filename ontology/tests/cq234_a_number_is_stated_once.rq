@@ -1,0 +1,14 @@
+# cq: "Does any model parameter that reaches a physical quantity also carry a number of its own?"
+# expect: ask false
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# The point of the world side is that a fact is stated where it holds. A
+# parameter set restating a number the plant already carries is two numbers
+# that can drift apart with nothing saying which is right.
+ASK {
+  ?variable wf:representsQuantity ?quantity ; wf:declaredAs ?symbol .
+  ?quantity wf:hasMagnitude ?magnitude .
+  ?set wf:hasParameterValue ?value .
+  ?value wf:forSymbol ?symbol .
+  ?set wf:parameterSetFor ?model .
+  ?model wf:hasModelVariable ?variable .
+}

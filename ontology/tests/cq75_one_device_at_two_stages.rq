@@ -1,0 +1,14 @@
+# cq: "Is one kind of device installed at two different stages?"
+# expect: rows == 1
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# Why stage is a role and not a branch of the device taxonomy. Plant 1's
+# clarifier settles activated sludge and plant 2's settles raw wastewater; they
+# are the same device class at the secondary and the primary stage.
+#
+# A wf:PrimaryClarifier / wf:SecondaryClarifier carve would answer this with
+# zero rows and would have to duplicate every clarifier axiom to do it.
+SELECT DISTINCT ?device WHERE {
+  ?unit1 a ?device ; wf:hasStage [ a wf:PrimaryTreatmentStage ] .
+  ?unit2 a ?device ; wf:hasStage [ a wf:SecondaryTreatmentStage ] .
+  FILTER (?device = wf:Clarifier)
+}

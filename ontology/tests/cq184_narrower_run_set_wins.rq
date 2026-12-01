@@ -1,0 +1,30 @@
+# cq: "Which decay rate does each biokinetic model of the minimal plant use?"
+# expect: rows == 2
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# Two run-tier sets offer a value for wf:MB_b: one serving both tanks at 0.25/d
+# and one serving the tank in series alone at 0.28/d. The narrower set wins —
+# the rule the three tiers already follow, applied inside the top one — so the
+# aeration tank uses the shared number and the tank in series uses its own.
+# Resolved here rather than by the reasoner, for the reason cq85 gives.
+SELECT ?model ?value WHERE {
+  VALUES ?model { wf:mini_r1_biokinetics wf:mini_r2_biokinetics }
+  ?set a wf:RunParameterSet ; wf:parameterSetFor ?model ; wf:hasParameterValue ?node .
+  ?node wf:forSymbol wf:MB_b ; wf:numericValue ?value .
+  {
+    SELECT ?set (COUNT(DISTINCT ?served) AS ?reach) WHERE {
+      ?set a wf:RunParameterSet ; wf:parameterSetFor ?served .
+    } GROUP BY ?set
+  }
+  FILTER NOT EXISTS {
+    ?rival a wf:RunParameterSet ; wf:parameterSetFor ?model ; wf:hasParameterValue ?rivalNode .
+    ?rivalNode wf:forSymbol wf:MB_b .
+    {
+      SELECT ?rival (COUNT(DISTINCT ?rivalServed) AS ?rivalReach) WHERE {
+        ?rival a wf:RunParameterSet ; wf:parameterSetFor ?rivalServed .
+      } GROUP BY ?rival
+    }
+    FILTER (?rivalReach < ?reach)
+  }
+  FILTER ( (?model = wf:mini_r1_biokinetics && ?value = 0.25)
+        || (?model = wf:mini_r2_biokinetics && ?value = 0.28) )
+}

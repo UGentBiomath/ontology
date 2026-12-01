@@ -1,0 +1,154 @@
+@prefix obo:  <http://purl.obolibrary.org/obo/> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix qudt: <http://qudt.org/schema/qudt/> .
+@prefix quantitykind: <http://qudt.org/vocab/quantitykind/> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#> .
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology/tests/instances_premise.ttl>
+    a owl:Ontology ;
+    rdfs:comment "Test instances for the premise module: three fixtures of three kinds, wired to the drains that take what they produce."@en .
+
+## ---------------------------------------------------------------------------
+## Three fixtures
+##
+## Nothing here says what a drain carries or which numbers a fixture is
+## entitled to. Both come from the kind, through the reasoner.
+## ---------------------------------------------------------------------------
+
+wf:prem_shower a wf:Shower ; rdfs:label "Bathroom shower"@en ;
+    wf:hasInletPort wf:prem_shower_in ;
+    wf:hasOutletPort wf:prem_shower_out .
+
+wf:prem_toilet a wf:Toilet ; rdfs:label "Toilet"@en ;
+    wf:hasInletPort wf:prem_toilet_in ;
+    wf:hasOutletPort wf:prem_toilet_out .
+
+## No outlet port at all, which is the whole statement that this use returns
+## nothing.
+wf:prem_gardenTap a wf:GardenTap ; rdfs:label "Garden tap"@en ;
+    wf:hasInletPort wf:prem_gardenTap_in .
+
+wf:prem_shower_in a wf:InletPort ; rdfs:label "Shower supply inlet"@en ;
+    wf:accepts wf:PotableWater, wf:ReclaimedWater .
+wf:prem_toilet_in a wf:InletPort ; rdfs:label "Toilet supply inlet"@en ;
+    wf:accepts wf:PotableWater, wf:ReclaimedWater .
+wf:prem_gardenTap_in a wf:InletPort ; rdfs:label "Garden tap supply inlet"@en ;
+    wf:accepts wf:PotableWater, wf:ReclaimedWater .
+
+wf:prem_shower_out a wf:OutletPort ; rdfs:label "Shower drain"@en .
+wf:prem_toilet_out a wf:OutletPort ; rdfs:label "Toilet drain"@en .
+
+## ---------------------------------------------------------------------------
+## Where the two drains go
+##
+## Ordinary process units on the other end, which is what the widened port
+## machinery is for: a fixture and a treatment unit connect the same way.
+## ---------------------------------------------------------------------------
+
+wf:prem_greywaterTank a wf:ProcessUnit ; rdfs:label "Greywater collection tank"@en ;
+    wf:hasInletPort wf:prem_greywaterTank_in .
+wf:prem_greywaterTank_in a wf:InletPort ; rdfs:label "Greywater tank inlet"@en ;
+    wf:accepts wf:Greywater .
+
+wf:prem_blackwaterSump a wf:ProcessUnit ; rdfs:label "Blackwater sump"@en ;
+    wf:hasInletPort wf:prem_blackwaterSump_in .
+wf:prem_blackwaterSump_in a wf:InletPort ; rdfs:label "Blackwater sump inlet"@en ;
+    wf:accepts wf:Blackwater .
+
+wf:prem_showerDrain a wf:Stream ; rdfs:label "Shower drainage"@en ;
+    wf:hasMedium wf:Greywater ;
+    wf:hasSourcePort wf:prem_shower_out ;
+    wf:hasTargetPort wf:prem_greywaterTank_in .
+
+wf:prem_toiletDrain a wf:Stream ; rdfs:label "Toilet drainage"@en ;
+    wf:hasMedium wf:Blackwater ;
+    wf:hasSourcePort wf:prem_toilet_out ;
+    wf:hasTargetPort wf:prem_blackwaterSump_in .
+
+## ---------------------------------------------------------------------------
+## One fixture modelled
+##
+## Enough to show the family carries a fixture; the port variables a run needs
+## are the flowsheet's business.
+## ---------------------------------------------------------------------------
+
+wf:prem_shower_model a wf:MathematicalModel ; rdfs:label "Shower drainage model"@en ;
+    wf:conformsTo wf:FixedCompositionSource .
+
+wf:prem_shower wf:isModeledBy wf:prem_shower_model .
+
+## ---------------------------------------------------------------------------
+## Two premises and the households in them
+##
+## A flat on mains and sewer, said only on its two axes: that it is a
+## conventional premise is the reasoner's to conclude. And a premise derived
+## from the house in examples/household.ttl, with three people where the
+## exemplar has four.
+## ---------------------------------------------------------------------------
+
+wf:prem_flat a wf:SupplyDependentPremise, wf:WastewaterDependentPremise ;
+    rdfs:label "Flat on mains and sewer"@en .
+
+wf:prem_flatHousehold a wf:Household ; rdfs:label "Household of the flat"@en ;
+    wf:occupies wf:prem_flat ;
+    wf:occupants 2.0 .
+
+wf:prem_derived a wf:Premise, wf:HypotheticalSystem ;
+    rdfs:label "Premise derived from the reuse house"@en ;
+    wf:derivedFrom wf:hh_premise .
+
+wf:prem_derivedHousehold a wf:Household ; rdfs:label "Household of the derived premise"@en ;
+    wf:occupies wf:prem_derived ;
+    wf:occupants 3.0 .
+
+## ---------------------------------------------------------------------------
+## The hub layout: elements reached by their role in the exemplar
+##
+## The derived premise's rainwater tank copies the exemplar's, and says so. A
+## layout that takes every member's own tank out names the exemplar's tank,
+## and reaches the copy through it. The communal tank that replaces them
+## bears the communal tank role.
+## ---------------------------------------------------------------------------
+
+wf:prem_derived wf:hasPart wf:prem_derived_rwt .
+
+wf:prem_derived_rwt a wf:StorageVessel ;
+    rdfs:label "Rainwater tank of the derived premise"@en ;
+    wf:hasWorkingVolume wf:prem_tankCapacity ;
+    wf:derivedFrom wf:hh_rwt .
+
+wf:prem_tankCapacity a obo:BFO_0000019 ;
+    rdfs:label "Capacity of a premise rainwater tank"@en ;
+    wf:hasQuantityKind quantitykind:Volume ;
+    qudt:quantityValue wf:prem_tankCapacity_val .
+wf:prem_tankCapacity_val a qudt:QuantityValue ;
+    wf:numericValue 20.0 ; wf:hasUnit wf:M3 .
+
+wf:prem_noSharing a wf:SuperstructureBundle ;
+    rdfs:label "No sharing: each member keeps its own rainwater tank"@en ;
+    wf:bundlesExemplarElement wf:hh_rwt .
+
+wf:prem_hubTank a wf:StorageVessel ;
+    rdfs:label "Communal rainwater tank"@en ;
+    wf:hasWorkingVolume wf:prem_hubTankCapacity ;
+    obo:BFO_0000196 wf:prem_hubTankRole .
+
+wf:prem_hubTankCapacity a obo:BFO_0000019 ;
+    rdfs:label "Capacity of the communal rainwater tank"@en ;
+    wf:hasQuantityKind quantitykind:Volume ;
+    qudt:quantityValue wf:prem_hubTankCapacity_val .
+wf:prem_hubTankCapacity_val a qudt:QuantityValue ;
+    wf:numericValue 200.0 ; wf:hasUnit wf:M3 .
+
+wf:prem_hubTankRole a wf:CommunalTankRole ;
+    rdfs:label "Communal tank role of the hub tank"@en .
+
+## The switch that refills the hub tank from the mains, reached by its role.
+wf:prem_hubRefillSwitch a wf:System ;
+    rdfs:label "Communal tank refill switch"@en ;
+    wf:partOf wf:prem_hubTank ;
+    obo:BFO_0000196 wf:prem_hubRefillSwitchRole .
+
+wf:prem_hubRefillSwitchRole a wf:CommunalTankRefillRole ;
+    rdfs:label "Communal tank refill role of the hub refill switch"@en .

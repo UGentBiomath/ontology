@@ -1,0 +1,10 @@
+# cq: "Which process units bear a secondary treatment stage?"
+# expect: rows >= 2
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# The stage axis at its plainest. The answer is the aeration basin and the
+# settler that follows it: biological treatment and the separation of the
+# biomass it grows are one stage, held by two units.
+SELECT ?unit WHERE {
+  ?unit wf:hasStage ?stage .
+  ?stage a wf:SecondaryTreatmentStage .
+}

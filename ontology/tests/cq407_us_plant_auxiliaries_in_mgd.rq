@@ -1,0 +1,17 @@
+# cq: "Which plant-wide cost sets hold in the US, and what does a plant flow in m3/d convert by to reach their fit unit?"
+# expect: rows == 13
+PREFIX wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+PREFIX qudt: <http://qudt.org/schema/qudt/>
+PREFIX unit: <http://qudt.org/vocab/unit/>
+# CAPDET's preliminary treatment curve and its twelve "other facility" curves
+# cover no kind and are fitted in million US gallons per day, a wf: unit. The
+# factor is read off the two units' multipliers, so a study never hard-codes it.
+SELECT ?set ?factor WHERE {
+  ?set a wf:CostDefaultSet ; wf:hasCostDriver ?driver ;
+       wf:holdsUnder <https://www.iso.org/obp/ui/#iso:code:3166:US> .
+  FILTER NOT EXISTS { ?set wf:coversKind ?any }
+  ?driver wf:driverIndex wf:DesignFlow ; wf:hasUnit ?fit .
+  ?fit qudt:conversionMultiplier ?mFit .
+  unit:M3-PER-DAY qudt:conversionMultiplier ?mDay .
+  BIND (?mDay / ?mFit AS ?factor)
+}

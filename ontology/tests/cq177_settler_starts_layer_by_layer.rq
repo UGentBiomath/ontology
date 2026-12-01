@@ -1,0 +1,12 @@
+# cq: "Where does the settler's solids model start the dry-weather run, layer by layer?"
+# expect: rows == 10
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# Ten control volumes, one symbol, ten different numbers. Before a value could
+# name an ordinal the ten collapsed into one, and a dynamic run starting from a
+# uniform profile is not starting from the steady state it was handed.
+SELECT ?ordinal ?value WHERE {
+  wf:plant1_dry_config wf:configuredParameterSet ?set .
+  ?set wf:parameterSetFor wf:settler1_solids ; wf:hasParameterValue ?node .
+  ?node wf:forSymbol wf:Takacs_X_TSS ; wf:forCellOrdinal ?ordinal ; wf:numericValue ?value .
+}
+ORDER BY ?ordinal

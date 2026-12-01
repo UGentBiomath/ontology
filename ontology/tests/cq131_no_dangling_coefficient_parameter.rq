@@ -1,0 +1,18 @@
+# cq: "Does any coefficient name a parameter that nothing supplies a value for?"
+# expect: ask false
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# Negative control on the parameterisation. A coefficient stated as a symbol is
+# only as good as the value behind the symbol; a name with no value evaluates to
+# nothing, and a matrix with a hole in it is worse than a frozen one because
+# every structural check still passes.
+#
+# Scoped to the two coefficient kinds. wf:definedBy also carries the ordinary
+# case of one quantity standing for another, where the right-hand symbol is
+# supplied at a port rather than stored as a value.
+ASK {
+  VALUES ?kind { wf:StoichiometricCoefficient wf:CompositionCoefficient }
+  ?coefficient a ?kind ;
+               wf:definedBy ?symbol .
+  ?symbol a wf:ParameterSymbol .
+  FILTER NOT EXISTS { ?value wf:forSymbol ?symbol ; wf:numericValue ?number }
+}

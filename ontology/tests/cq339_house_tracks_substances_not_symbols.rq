@@ -1,0 +1,10 @@
+# cq: "What does the household flowsheet model carry through its streams?"
+# expect: rows == 4
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# Four substance quantities, three conserved and one a fraction of a fourth
+# scale. Where a plant built on a reaction tracks the symbols of the family that
+# reacts them, a plant in which nothing reacts tracks the quantities themselves.
+SELECT ?substance WHERE {
+  wf:hh_model wf:tracksComponent ?substance .
+  ?substance a wf:SubstanceQuantity .
+}

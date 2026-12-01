@@ -1,0 +1,11 @@
+# cq: "Does a mixer's mixing rule depend on a symbol its family does not declare?"
+# expect: ask false
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# The transitivity that makes cq140 cheap is also what would let a shared
+# subtree drag a foreign symbol into the closure. A rule that reaches outside
+# its family's roster cannot be bound to a unit, because nothing supplies it.
+ASK {
+  wf:mix_flowWeightedMean wf:hasPart ?symbol .
+  ?symbol a wf:SymbolDeclaration .
+  FILTER NOT EXISTS { wf:FlowMixer wf:declaresSymbol ?symbol }
+}

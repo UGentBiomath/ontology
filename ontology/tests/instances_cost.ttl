@@ -1,0 +1,85 @@
+@prefix dc:   <http://purl.org/dc/terms/> .
+@prefix qudt: <http://qudt.org/schema/qudt/> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix unit: <http://qudt.org/vocab/unit/> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#> .
+
+## Cost vocabulary ABox. Every number here is INVENTED to exercise the shapes
+## and the competency questions; none is a published cost and none may be read
+## as one. Real facts arrive in models/cost-<source>.ttl.
+
+wf:ct_basin_BE a wf:CostDefaultSet ;
+    rdfs:label "INVENTED aeration basin capital cost, Belgium"@en ;
+    dc:source "Invented for the cost vocabulary test fixtures; not a published cost." ;
+    dc:license "CC0-1.0" ;
+    wf:parameterSetFor wf:PowerLawCost ;
+    wf:hasCostComponent wf:CapexComponent ;
+    wf:hasCostBasis wf:InstalledBasis ;
+    wf:coversKind wf:AerationBasin ;
+    wf:hasCostDriver wf:ct_basin_driver ;
+    wf:holdsUnder <https://www.iso.org/obp/ui/#iso:code:3166:BE> , wf:ct_year_1998 , wf:ct_basin_range ;
+    wf:hasParameterValue wf:ct_basin_a , wf:ct_basin_b .
+
+wf:ct_basin_US a wf:CostDefaultSet ;
+    rdfs:label "INVENTED aeration basin capital cost, United States"@en ;
+    dc:source "Invented for the cost vocabulary test fixtures; not a published cost." ;
+    dc:license "CC0-1.0" ;
+    wf:parameterSetFor wf:PowerLawCost ;
+    wf:hasCostComponent wf:CapexComponent ;
+    wf:hasCostBasis wf:InstalledBasis ;
+    wf:coversKind wf:AerationBasin ;
+    wf:hasCostDriver wf:ct_basin_driver ;
+    wf:holdsUnder <https://www.iso.org/obp/ui/#iso:code:3166:US> , wf:ct_year_1998 , wf:ct_basin_range ;
+    wf:hasParameterValue wf:ct_basin_a_usd , wf:ct_basin_b_us .
+
+wf:ct_year_1998 a wf:BaseYear ; wf:inYear 1998 .
+
+wf:ct_basin_range a wf:DriverValidity ; wf:validLow 100.0 ; wf:validHigh 20000.0 .
+
+wf:ct_basin_driver a wf:CostDriver ;
+    wf:driverKind wf:AerationBasin ;
+    wf:driverIndex wf:DesignVolume ; wf:hasUnit wf:M3 .
+
+wf:ct_basin_a a qudt:QuantityValue ;
+    rdfs:label "a = 1000 EUR (invented)"@en ;
+    wf:forSymbol wf:PLC_a ; wf:numericValue 1000.0 ; wf:hasUnit unit:CCY_EUR ;
+    wf:plausibleLow 750.0 ; wf:plausibleHigh 1250.0 .
+
+wf:ct_basin_a_usd a qudt:QuantityValue ;
+    rdfs:label "a = 1100 USD (invented)"@en ;
+    wf:forSymbol wf:PLC_a ; wf:numericValue 1100.0 ; wf:hasUnit unit:CCY_USD ;
+    wf:plausibleLow 800.0 ; wf:plausibleHigh 1400.0 .
+
+wf:ct_basin_b a qudt:QuantityValue ;
+    rdfs:label "b = 0.7 (invented)"@en ;
+    wf:forSymbol wf:PLC_b ; wf:numericValue 0.7 ; wf:hasUnit wf:UNITLESS ;
+    wf:plausibleLow 0.6 ; wf:plausibleHigh 0.8 .
+
+wf:ct_basin_b_us a qudt:QuantityValue ;
+    rdfs:label "b = 0.7 (invented)"@en ;
+    wf:forSymbol wf:PLC_b ; wf:numericValue 0.7 ; wf:hasUnit wf:UNITLESS ;
+    wf:plausibleLow 0.6 ; wf:plausibleHigh 0.8 .
+
+wf:ct_install_total a wf:BasisMultiplierDefaultSet ;
+    rdfs:label "INVENTED installed to total project multiplier, Belgium"@en ;
+    dc:source "Invented for the cost vocabulary test fixtures; not a published cost." ;
+    dc:license "CC0-1.0" ;
+    wf:parameterSetFor wf:BasisMultiplier ;
+    wf:fromBasis wf:InstalledBasis ; wf:toBasis wf:TotalProjectBasis ;
+    wf:holdsUnder <https://www.iso.org/obp/ui/#iso:code:3166:BE> ;
+    wf:hasParameterValue wf:ct_install_m .
+
+wf:ct_install_m a qudt:QuantityValue ;
+    wf:forSymbol wf:BM_m ; wf:numericValue 1.15 ; wf:hasUnit wf:UNITLESS .
+
+wf:ct_civil_life a wf:LifetimeDefaultSet ;
+    rdfs:label "INVENTED civil works lifetime"@en ;
+    dc:source "Invented for the cost vocabulary test fixtures; not a published cost." ;
+    dc:license "CC0-1.0" ;
+    wf:parameterSetFor wf:AssetLifetime ;
+    wf:capitalPart wf:CivilPart ;
+    wf:hasParameterValue wf:ct_civil_L .
+
+wf:ct_civil_L a qudt:QuantityValue ;
+    wf:forSymbol wf:AL_L ; wf:numericValue 30.0 ; wf:hasUnit unit:YR .

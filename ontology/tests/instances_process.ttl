@@ -1,0 +1,36 @@
+@prefix obo:  <http://purl.obolibrary.org/obo/> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#> .
+
+# Test ABox for core/process.ttl — makes the process/model CQs answerable.
+# Scenario: a nitrification reaction in an aeration tank, two reactor-content
+# material entities each bearing an ammonium state variable, so the observation
+# bridge (instances_observation.ttl) can join a measurement to one of them.
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology/tests/instances_process.ttl>
+    a owl:Ontology ;
+    rdfs:comment "Test instances for the Process / model module."@en .
+
+# A conversion process consuming ammonium and producing nitrate.
+wf:Nitrification
+    a wf:ConversionProcess ;
+    wf:consumes wf:Ammonium ;
+    wf:produces wf:Nitrate .
+
+wf:Ammonium a obo:BFO_0000040 .                # material entity (constituent)
+wf:Nitrate  a obo:BFO_0000040 .
+
+# Two reactor-content material entities, each bearing an ammonium state variable.
+wf:AerationTankContents
+    a obo:BFO_0000040 ;
+    wf:hasStateVariable wf:S_NH_aer .
+
+wf:ClarifierContents
+    a obo:BFO_0000040 ;
+    wf:hasStateVariable wf:S_NH_clar .
+
+# Concentrations are BFO qualities: they inhere in the water. (A rate would be a
+# process profile instead — see instances_model.ttl's throughflows.)
+wf:S_NH_aer  a obo:BFO_0000019 .               # ammonium conc. in the aeration tank
+wf:S_NH_clar a obo:BFO_0000019 .               # ammonium conc. in the clarifier

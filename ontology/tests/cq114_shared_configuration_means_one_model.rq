@@ -1,0 +1,12 @@
+# cq: "How many distinct models are two runs sharing one configuration about?"
+# expect: rows == 1
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# The reason the run never names a model itself. Two runs on one configuration
+# cannot drift onto different models, so comparing their results is meaningful
+# by construction rather than by inspection.
+SELECT DISTINCT ?model WHERE {
+  ?run1 wf:hasRunConfiguration ?config .
+  ?run2 wf:hasRunConfiguration ?config .
+  FILTER (?run1 != ?run2)
+  ?config wf:configuredModel ?model .
+}

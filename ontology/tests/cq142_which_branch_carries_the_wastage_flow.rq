@@ -1,0 +1,11 @@
+# cq: "Which branch of the settler underflow splitter carries the wastage flow?"
+# expect: rows == 1
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# A branch is identified by the port its variable hangs on, and the variable by
+# the family symbol it is declared as. No slot index anywhere.
+SELECT ?port WHERE {
+  wf:bsm1_underflowSplitter_model wf:hasModelPort ?port .
+  ?port a wf:ModelOutletPort ;
+        wf:portVariable ?variable .
+  ?variable wf:declaredAs wf:DRW_Q_b .
+}

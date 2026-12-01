@@ -1,0 +1,20 @@
+# cq: "Which recorded qualities are magnitudes of a distance?"
+# expect: rows >= 1
+PREFIX quantitykind: <http://qudt.org/vocab/quantitykind/>
+PREFIX wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# The kind hierarchy earning its keep, over two hops of a transitive property
+# plus a property chain:
+#
+#   swMh1_xyAccuracy --hasQuantityKind--> wf:GeolocationQualityXY
+#                      --broaderKind--> wf:GeolocationQuality
+#                      --broaderKind--> quantitykind:Distance
+#
+# Nothing in the ABox mentions Distance. Two separate inferences have to fire:
+# wf:broaderKind's transitivity to reach Distance from XY, and the chain
+# wf:hasQuantityKind ∘ wf:broaderKind ⊑ wf:hasQuantityKind to carry the magnitude
+# up with it. This is why QUDT alone is not enough — upstream mints kinds
+# specifically and relates almost none of them, so "is this a distance?" is
+# unanswerable against QUDT as published.
+SELECT ?quality WHERE {
+  ?quality wf:hasQuantityKind quantitykind:Distance .
+}

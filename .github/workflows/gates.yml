@@ -19,9 +19,16 @@ env:
   ROBOT_JAVA_ARGS: -Xmx4g
 
 jobs:
+  # The two gates run as parallel jobs: one after the other they outgrow a
+  # 30-minute job (validate ~17 min, test-cqs longer, on a cold runner).
   gates:
+    strategy:
+      fail-fast: false
+      matrix:
+        gate: [validate, test-cqs]
+    name: ${{ matrix.gate }}
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
 
@@ -44,13 +51,11 @@ jobs:
         with:
           enable-cache: true
 
-      - run: ./validate.sh
-
-      - run: ./test-cqs.sh
+      - run: ./${{ matrix.gate }}.sh
 
       # The report test-cqs.sh writes is gitignored, so it is kept here instead —
       # a failing run is read from the report, not from the log.
-      - if: always()
+      - if: always() && matrix.gate == 'test-cqs'
         uses: actions/upload-artifact@v4
         with:
           name: audit-report

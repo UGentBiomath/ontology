@@ -8,7 +8,8 @@ SELECT ?place ?count ?exemplar ?share ?parameter ?low ?high ?weight WHERE {
   ?makeUp a wf:SyntheticData ;
           wf:hasSystemCount ?count ;
           wf:hasShare [ wf:shareExemplar ?exemplar ; wf:shareFraction ?share ] ;
-          wf:hasHistogram ?histogram .
-  ?histogram wf:histogramOf ?parameter ;
+          wf:hasDistribution ?histogram .
+  ?histogram a wf:Histogram ;
+             wf:modelOf ?parameter ;
              wf:hasBin [ wf:binLowerEdge ?low ; wf:binUpperEdge ?high ; wf:binWeight ?weight ] .
 }

@@ -61,6 +61,7 @@ trap 'rm -rf "$TMP"' EXIT
              "$R/ontology/domain/premise.ttl" \
              "$R/ontology/models/fixture-defaults.ttl" \
              "$R/ontology/domain/place.ttl" \
+             "$R/ontology/imports/probonto-subset.ttl" \
              "$R/ontology/domain/stock.ttl" \
              "$R/ontology/models/surface-runoff.ttl" \
              "$R/ontology/models/level-switch.ttl" \
@@ -238,6 +239,7 @@ trap 'rm -rf "$TMP"' EXIT
              "$R/ontology/domain/premise.ttl" \
              "$R/ontology/models/fixture-defaults.ttl" \
              "$R/ontology/domain/place.ttl" \
+             "$R/ontology/imports/probonto-subset.ttl" \
              "$R/ontology/domain/stock.ttl" \
              "$R/ontology/models/surface-runoff.ttl" \
              "$R/ontology/models/level-switch.ttl" \

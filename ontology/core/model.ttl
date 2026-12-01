@@ -5,6 +5,7 @@
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
 @prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
 @prefix qudt: <http://qudt.org/schema/qudt/> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
 @prefix wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#> .
 
 
@@ -34,6 +35,7 @@ dc:title a owl:AnnotationProperty .
 dc:creator a owl:AnnotationProperty .
 dc:source a owl:AnnotationProperty .
 dc:date a owl:AnnotationProperty .
+skos:closeMatch a owl:AnnotationProperty .
 
 obo:IAO_0000115 a owl:AnnotationProperty ; rdfs:label "definition"@en ;
     rdfs:isDefinedBy <http://purl.obolibrary.org/obo/iao.owl> .
@@ -492,6 +494,28 @@ wf:ModelFamily
     rdfs:label "Model family"@en ;
     obo:IAO_0000115 "A model family is an information content entity that fixes the state vector, the process list and the symbol set a mathematical model is built to."@en ;
     rdfs:comment "The published structure, not any one use of it: ASM1 at a particular tank's volume and parameters is a model conforming to the family, not the family itself."@en .
+
+## A distribution family is a model family whose members are probability
+## distributions: Normal1, LogNormal1, Poisson1. A distribution is a
+## mathematical model that conforms to one, its values a wf:InstanceParameterSet
+## over the family's parameter symbols. The family individuals and their symbols
+## come from ProbOnto (imports/probonto-subset.ttl), which names them and gives
+## no semantics.
+##
+## The unit rule: a distribution is of one quantity, so every parameter that has
+## that quantity's dimension is in the unit of the quantity it distributes (the
+## mean of a roof area is in m2), and a parameter of the logarithm of it is the
+## natural log of a value in that unit. A count's parameters (a Poisson rate) are
+## a count of the thing counted. A parameter symbol of a family therefore states
+## no unit of its own, and a value node of a distribution carries none either: it
+## would restate, and could contradict, the unit of the quantity distributed.
+wf:DistributionFamily
+    a owl:Class ;
+    rdfs:subClassOf wf:ModelFamily ;
+    rdfs:label "Distribution family"@en ;
+    obo:IAO_0000115 "A distribution family is a model family that fixes the parameters of a probability distribution and the form of its density or mass function."@en ;
+    rdfs:comment "Unit rule: every parameter is in the unit of the quantity the distribution is of; a log-scale parameter is the natural log of a value in that unit. A value node of a distribution states no unit."@en ;
+    skos:closeMatch obo:STATO_0000225 .                     # probability distribution
 
 wf:conformsTo
     a owl:ObjectProperty ;

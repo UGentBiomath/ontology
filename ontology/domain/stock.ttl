@@ -14,14 +14,17 @@
     owl:imports <https://ugentbiomath.github.io/WaterFRAME/ontology/domain/place.ttl> ,
                 <https://ugentbiomath.github.io/WaterFRAME/ontology/core/simulation.ttl> ,
                 <https://ugentbiomath.github.io/WaterFRAME/ontology/core/units.ttl> ,
+                <https://ugentbiomath.github.io/WaterFRAME/ontology/imports/probonto-subset.ttl> ,
                 <https://ugentbiomath.github.io/WaterFRAME/ontology/imports/prov-core.ttl> ;
     dc:title "waterFRAME: Make-up and stock module"@en ;
     dc:creator "Jean-David Therrien" ;
     rdfs:comment """What a place's systems are drawn from, and what it holds for a run.
 
-An exemplar is an authored system others are derived from: they copy its layout and equipment and differ only in its template parameters. A place's make-up is what its derived systems are drawn from: how many systems it has, the share of each exemplar, and a histogram for each template parameter. The make-up is authored, not drawn. The stock is what a run draws from it under a seed: the systems the place contains for that run, authored one by one or derived. Derived systems are located in the place and are part of the stock's system.
+An exemplar is an authored system others are derived from: they copy its layout and equipment and differ only in its template parameters. A place's make-up is what its derived systems are drawn from: how many systems it has, the share of each exemplar, and a distribution for each template parameter: a histogram, or a parametric distribution of a family such as LogNormal1 or Poisson1. The make-up is authored, not drawn. The stock is what a run draws from it under a seed: the systems the place contains for that run, authored one by one or derived. Derived systems are located in the place and are part of the stock's system.
 
-An archetype is one bin of a stock: one exemplar and one bin of each template parameter's histogram. It is a representative system, and each system of the stock it stands for is binned in it.
+An archetype is one bin of a stock: one exemplar and one bin of each template parameter's distribution that has bins. It is a representative system, and each system of the stock it stands for is binned in it.
+
+A distribution is a mathematical model of one template parameter of one exemplar. A histogram is a model with no family, its weighted bins stating the whole distribution. A parametric distribution conforms to a distribution family (imports/probonto-subset.ttl) and states its values in an instance parameter set, one for each parameter its family declares; its bins, if it has any, carry edges and no weight. The edges bin a drawn value for the archetypes and truncate the draw to the outermost two.
 
 Nothing here is about one level. A premise is derived from a house exemplar, a neighbourhood could be derived from a neighbourhood exemplar, a reactor from a reactor template. Only premises in a neighbourhood are built today."""@en .
 
@@ -54,7 +57,7 @@ wf:TemplateParameter
     rdfs:subClassOf obo:IAO_0000030 ;                      # information content entity
     rdfs:label "Template parameter"@en ;
     obo:IAO_0000115 "A template parameter is an information content entity naming a quantity that a system derived from an exemplar may set, wherever in the exemplar that quantity sits."@en ;
-    rdfs:comment "One individual may be a parameter of several exemplars: the occupants of a house's household are one parameter whether the house reuses its water or not. It states, with wf:hasUnit, the unit its template values and its histogram's bin edges are in."@en .
+    rdfs:comment "One individual may be a parameter of several exemplars: the occupants of a house's household are one parameter whether the house reuses its water or not. It states, with wf:hasUnit, the unit its template values and its distribution's bin edges and parameters are in."@en .
 
 wf:hasTemplateParameter
     a owl:ObjectProperty ;
@@ -69,7 +72,7 @@ wf:hasTemplateValue
     rdfs:range qudt:QuantityValue ;
     rdfs:label "has template value"@en ;
     obo:IAO_0000115 "Has template value relates a system to the value it sets one of its exemplar's template parameters to."@en ;
-    rdfs:comment "An exemplar states its own values too: a copy takes the exemplar's value for a parameter its make-up has no histogram of."@en .
+    rdfs:comment "An exemplar states its own values too: a copy takes the exemplar's value for a parameter its make-up has no distribution of."@en .
 
 wf:forTemplateParameter
     a owl:ObjectProperty, owl:FunctionalProperty ;
@@ -83,18 +86,23 @@ wf:forTemplateParameter
 ## Make-up
 ##
 ## A share names its exemplar and the fraction of the place's derived systems
-## copied from it. A histogram is a list of bins over one template parameter,
+## copied from it. A distribution is a mathematical model of one template
+## parameter of one exemplar, in one of two forms. A histogram is a list of bins,
 ## each a range and a weight. A bin whose two edges are equal is one value,
 ## drawn as itself; any other is drawn uniformly between its edges. Weights
-## need not sum to one: they are normalised when drawn. The bins are also the
-## archetypes' bins, so a template parameter with no histogram is not binned.
+## need not sum to one: they are normalised when drawn. A parametric
+## distribution conforms to a distribution family and states its parameters; its
+## bins, if any, are edges only. A value is drawn from the family, redrawn while
+## it lies outside the outermost edges, and binned by the edges. Without edges it
+## is neither truncated nor binned. The bins are the archetypes' bins, so a
+## template parameter with no bins is not binned.
 ## ─────────────────────────────────────────────────────────────────────────
 
 wf:MakeUp
     a owl:Class ;
     rdfs:subClassOf obo:IAO_0000030 ;                      # information content entity
     rdfs:label "Make-up"@en ;
-    obo:IAO_0000115 "A make-up is an information content entity that states what a place's derived systems are drawn from: how many systems the place has, the share of each exemplar, and a histogram for each template parameter."@en ;
+    obo:IAO_0000115 "A make-up is an information content entity that states what a place's derived systems are drawn from: how many systems the place has, the share of each exemplar, and a distribution for each template parameter."@en ;
     rdfs:comment "Authored, never drawn. The systems a seed draws from it are the stock."@en .
 
 wf:hasMakeUp
@@ -140,47 +148,47 @@ wf:shareFraction
 
 ## Close to STATO's histogram distribution, not the same: STATO's is estimated
 ## from data by binning, and this one may be authored with no data behind it.
+## A histogram is a family-less mathematical model: its weighted bins are the
+## whole of it. A parametric distribution is a mathematical model that conforms to
+## a wf:DistributionFamily (core/model.ttl) and states its values in an
+## instance parameter set.
 wf:Histogram
     a owl:Class ;
-    rdfs:subClassOf obo:IAO_0000030 ;                      # information content entity
+    rdfs:subClassOf wf:MathematicalModel ;
     rdfs:label "Histogram"@en ;
-    obo:IAO_0000115 "A histogram is an information content entity that states how a quantity is distributed as a list of bins, each a range of values with a weight."@en ;
+    obo:IAO_0000115 "A histogram is a mathematical model that states how a quantity is distributed as a list of bins, each a range of values with a weight."@en ;
+    rdfs:comment "Family-less: it conforms to no distribution family. Every bin carries a weight."@en ;
     skos:closeMatch obo:STATO_0000331 .                    # histogram distribution
 
-wf:hasHistogram
+wf:hasDistribution
     a owl:ObjectProperty ;
     rdfs:domain wf:MakeUp ;
-    rdfs:range wf:Histogram ;
-    rdfs:label "has histogram"@en ;
-    obo:IAO_0000115 "Has histogram relates a make-up to the histogram one template parameter of one exemplar is drawn from."@en .
+    rdfs:range wf:MathematicalModel ;
+    rdfs:label "has distribution"@en ;
+    obo:IAO_0000115 "Has distribution relates a make-up to the distribution, a histogram or a parametric distribution, one template parameter of one exemplar is drawn from."@en ;
+    rdfs:comment "One per exemplar and template parameter. The distribution is wf:modelOf the template parameter and states its exemplar with wf:distributionExemplar."@en .
 
-wf:histogramExemplar
+wf:distributionExemplar
     a owl:ObjectProperty, owl:FunctionalProperty ;
-    rdfs:domain wf:Histogram ;
+    rdfs:domain wf:MathematicalModel ;
     rdfs:range wf:System ;
-    rdfs:label "histogram exemplar"@en ;
-    obo:IAO_0000115 "Histogram exemplar relates a make-up's histogram to the exemplar whose copies draw from it."@en ;
-    rdfs:comment "Each exemplar's template parameters have their own histograms: a reuse house and a conventional one may differ in size."@en .
-
-wf:histogramOf
-    a owl:ObjectProperty, owl:FunctionalProperty ;
-    rdfs:domain wf:Histogram ;
-    rdfs:range wf:TemplateParameter ;
-    rdfs:label "histogram of"@en ;
-    obo:IAO_0000115 "Histogram of relates a histogram to the template parameter whose values it distributes."@en .
+    rdfs:label "distribution exemplar"@en ;
+    obo:IAO_0000115 "Distribution exemplar relates a make-up's distribution to the exemplar whose copies draw from it."@en ;
+    rdfs:comment "Each exemplar's template parameters have their own distributions: a reuse house and a conventional one may differ in size."@en .
 
 wf:HistogramBin
     a owl:Class ;
     rdfs:subClassOf obo:IAO_0000030 ;                      # information content entity
     rdfs:label "Histogram bin"@en ;
-    obo:IAO_0000115 "A histogram bin is an information content entity stating one range of a histogram's values and the weight that range carries."@en .
+    obo:IAO_0000115 "A histogram bin is an information content entity stating one range of a distribution's values and, in a histogram, the weight that range carries."@en ;
+    rdfs:comment "A histogram's bins carry weights. A parametric distribution's bins are edge-only: no weight, since the family states how much falls in each."@en .
 
 wf:hasBin
     a owl:ObjectProperty ;
-    rdfs:domain wf:Histogram ;
+    rdfs:domain wf:MathematicalModel ;
     rdfs:range wf:HistogramBin ;
     rdfs:label "has bin"@en ;
-    obo:IAO_0000115 "Has bin relates a histogram to one of its bins."@en .
+    obo:IAO_0000115 "Has bin relates a histogram, or a parametric distribution whose draws are binned, to one of its bins."@en .
 
 wf:binLowerEdge
     a owl:DatatypeProperty, owl:FunctionalProperty ;
@@ -202,7 +210,8 @@ wf:binWeight
     rdfs:domain wf:HistogramBin ;
     rdfs:range xsd:decimal ;
     rdfs:label "bin weight"@en ;
-    obo:IAO_0000115 "Bin weight relates a histogram bin to how much of the distribution falls in it, relative to the other bins."@en .
+    obo:IAO_0000115 "Bin weight relates a histogram bin to how much of the distribution falls in it, relative to the other bins."@en ;
+    rdfs:comment "Only a histogram's bins have one."@en .
 
 ## Numbers made up for a demonstration are marked, so nobody reads them as a
 ## survey's.

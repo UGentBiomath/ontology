@@ -4,13 +4,14 @@
 @prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
 @prefix wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#> .
 
-## What a make-up, a histogram, a stock and a binned system must say. SHACL and
-## not OWL: a make-up with no count, or a bin with no weight, is something the
+## What a make-up, a distribution, a stock and a binned system must say. SHACL and
+## not OWL: a make-up with no count, or a histogram bin with no weight, is something the
 ## open world would shrug at, and a draw would fail on it or draw nothing.
 
 <https://ugentbiomath.github.io/WaterFRAME/ontology/shapes/stock-shapes.ttl>
     a owl:Ontology ;
-    sh:declare [ sh:prefix "wf" ;  sh:namespace "https://ugentbiomath.github.io/WaterFRAME/ontology#"^^xsd:anyURI ] .
+    sh:declare [ sh:prefix "wf" ;  sh:namespace "https://ugentbiomath.github.io/WaterFRAME/ontology#"^^xsd:anyURI ] ;
+    sh:declare [ sh:prefix "qudt" ;  sh:namespace "http://qudt.org/schema/qudt/"^^xsd:anyURI ] .
 
 ## ---------------------------------------------------------------------------
 ## 1. A make-up says how many systems its place holds and the share of at least
@@ -45,8 +46,14 @@ wf:MakeUpShape
     ] .
 
 ## ---------------------------------------------------------------------------
-## 2. A histogram is of one template parameter and has at least one bin; a bin
-##    has both edges, the lower not above the upper, and a weight of at least 0.
+## 2. A distribution is a model of one template parameter of one exemplar, and
+##    is one of two forms. A histogram has at least one bin, each with both
+##    edges, the lower not above the upper, and a weight of at least 0. A
+##    parametric distribution conforms to a distribution family and states
+##    exactly the parameters its family declares, each once, as numbers in the
+##    unit of the quantity it distributes (so no unit of their own); its bins,
+##    if any, are edges only. A weightless bin belongs to a parametric
+##    distribution alone.
 ## ---------------------------------------------------------------------------
 
 wf:HistogramShape
@@ -54,12 +61,12 @@ wf:HistogramShape
     sh:targetClass wf:Histogram ;
     rdfs:label "Histogram shape"@en ;
     sh:property [
-        sh:path wf:histogramOf ;
+        sh:path wf:modelOf ;
         sh:minCount 1 ; sh:maxCount 1 ;
         sh:message "A histogram is of exactly one template parameter." ;
     ] ;
     sh:property [
-        sh:path wf:histogramExemplar ;
+        sh:path wf:distributionExemplar ;
         sh:minCount 1 ; sh:maxCount 1 ;
         sh:message "A histogram belongs to exactly one exemplar." ;
     ] ;
@@ -67,6 +74,22 @@ wf:HistogramShape
         sh:path wf:hasBin ;
         sh:minCount 1 ;
         sh:message "A histogram has at least one bin." ;
+    ] .
+
+wf:HistogramBinWeightShape
+    a sh:NodeShape ;
+    sh:targetClass wf:Histogram ;
+    rdfs:label "Histogram bin weight shape"@en ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "Histogram {$this} has the bin {?bin}, which carries no weight." ;
+        sh:prefixes <https://ugentbiomath.github.io/WaterFRAME/ontology/shapes/stock-shapes.ttl> ;
+        sh:select """
+            SELECT $this ?bin WHERE {
+              $this wf:hasBin ?bin .
+              FILTER NOT EXISTS { ?bin wf:binWeight ?weight }
+            }
+        """ ;
     ] .
 
 wf:HistogramBinShape
@@ -82,8 +105,8 @@ wf:HistogramBinShape
         sh:message "A bin states exactly one upper edge." ;
     ] ;
     sh:property [
-        sh:path wf:binWeight ; sh:minCount 1 ; sh:maxCount 1 ; sh:minInclusive 0 ;
-        sh:message "A bin states exactly one weight, of at least zero." ;
+        sh:path wf:binWeight ; sh:maxCount 1 ; sh:minInclusive 0 ;
+        sh:message "A bin states at most one weight, of at least zero." ;
     ] ;
     sh:sparql [
         a sh:SPARQLConstraint ;
@@ -93,6 +116,189 @@ wf:HistogramBinShape
             SELECT $this WHERE {
               $this wf:binLowerEdge ?low ; wf:binUpperEdge ?high .
               FILTER (?low > ?high)
+            }
+        """ ;
+    ] .
+
+## A weightless bin stands for a range of a parametric distribution. In a
+## histogram, or in no distribution at all, it would be a range of no weight.
+wf:WeightlessBinShape
+    a sh:NodeShape ;
+    sh:targetClass wf:HistogramBin ;
+    rdfs:label "Weightless bin shape"@en ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "Bin {$this} has no weight, and no parametric distribution has it as a bin." ;
+        sh:prefixes <https://ugentbiomath.github.io/WaterFRAME/ontology/shapes/stock-shapes.ttl> ;
+        sh:select """
+            SELECT $this WHERE {
+              $this a wf:HistogramBin .
+              FILTER NOT EXISTS { $this wf:binWeight ?weight }
+              FILTER NOT EXISTS { ?distribution wf:hasBin $this ; wf:conformsTo ?family .
+                                  ?family a wf:DistributionFamily . }
+            }
+        """ ;
+    ] .
+
+wf:ParametricDistributionShape
+    a sh:NodeShape ;
+    sh:targetSubjectsOf wf:conformsTo ;
+    rdfs:label "Parametric distribution shape"@en ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "Distribution {$this} is of no template parameter." ;
+        sh:prefixes <https://ugentbiomath.github.io/WaterFRAME/ontology/shapes/stock-shapes.ttl> ;
+        sh:select """
+            SELECT $this WHERE {
+              $this wf:conformsTo ?family . ?family a wf:DistributionFamily .
+              FILTER NOT EXISTS { $this wf:modelOf ?parameter . ?parameter a wf:TemplateParameter }
+            }
+        """ ;
+    ] ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "Distribution {$this} is of both {?one} and {?other}, not of exactly one template parameter." ;
+        sh:prefixes <https://ugentbiomath.github.io/WaterFRAME/ontology/shapes/stock-shapes.ttl> ;
+        sh:select """
+            SELECT $this ?one ?other WHERE {
+              $this wf:conformsTo ?family . ?family a wf:DistributionFamily .
+              $this wf:modelOf ?one , ?other .
+              ?one a wf:TemplateParameter . ?other a wf:TemplateParameter .
+              FILTER (?one != ?other)
+            }
+        """ ;
+    ] .
+
+wf:ParametricExemplarShape
+    a sh:NodeShape ;
+    sh:targetSubjectsOf wf:conformsTo ;
+    rdfs:label "Parametric exemplar shape"@en ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "Distribution {$this} does not belong to exactly one exemplar." ;
+        sh:prefixes <https://ugentbiomath.github.io/WaterFRAME/ontology/shapes/stock-shapes.ttl> ;
+        sh:select """
+            SELECT $this WHERE {
+              $this wf:conformsTo ?family . ?family a wf:DistributionFamily .
+              FILTER NOT EXISTS { $this wf:distributionExemplar ?exemplar }
+            }
+        """ ;
+    ] .
+
+wf:ParametricParameterSetShape
+    a sh:NodeShape ;
+    sh:targetSubjectsOf wf:conformsTo ;
+    rdfs:label "Parametric parameter set shape"@en ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "Distribution {$this} states its parameters in no instance parameter set." ;
+        sh:prefixes <https://ugentbiomath.github.io/WaterFRAME/ontology/shapes/stock-shapes.ttl> ;
+        sh:select """
+            SELECT $this WHERE {
+              $this wf:conformsTo ?family . ?family a wf:DistributionFamily .
+              FILTER NOT EXISTS { ?set a wf:InstanceParameterSet ; wf:parameterSetFor $this }
+            }
+        """ ;
+    ] ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "Distribution {$this} states its parameters in both {?one} and {?other}, not in exactly one instance parameter set." ;
+        sh:prefixes <https://ugentbiomath.github.io/WaterFRAME/ontology/shapes/stock-shapes.ttl> ;
+        sh:select """
+            SELECT $this ?one ?other WHERE {
+              $this wf:conformsTo ?family . ?family a wf:DistributionFamily .
+              ?one a wf:InstanceParameterSet ; wf:parameterSetFor $this .
+              ?other a wf:InstanceParameterSet ; wf:parameterSetFor $this .
+              FILTER (?one != ?other)
+            }
+        """ ;
+    ] .
+
+wf:ParametricMissingParameterShape
+    a sh:NodeShape ;
+    sh:targetSubjectsOf wf:conformsTo ;
+    rdfs:label "Parametric missing parameter shape"@en ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "Distribution {$this} states no number for the parameter {?symbol} its family declares." ;
+        sh:prefixes <https://ugentbiomath.github.io/WaterFRAME/ontology/shapes/stock-shapes.ttl> ;
+        sh:select """
+            SELECT $this ?symbol WHERE {
+              $this wf:conformsTo ?family . ?family a wf:DistributionFamily ;
+                                                    wf:declaresSymbol ?symbol .
+              FILTER NOT EXISTS { ?set wf:parameterSetFor $this ;
+                                       wf:hasParameterValue ?value .
+                                  ?value wf:forSymbol ?symbol ; wf:numericValue ?number }
+            }
+        """ ;
+    ] .
+
+wf:ParametricUndeclaredParameterShape
+    a sh:NodeShape ;
+    sh:targetSubjectsOf wf:conformsTo ;
+    rdfs:label "Parametric undeclared parameter shape"@en ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "Distribution {$this} states the value {?value}, which is not of a parameter its family declares." ;
+        sh:prefixes <https://ugentbiomath.github.io/WaterFRAME/ontology/shapes/stock-shapes.ttl> ;
+        sh:select """
+            SELECT $this ?value WHERE {
+              $this wf:conformsTo ?family . ?family a wf:DistributionFamily .
+              ?set wf:parameterSetFor $this ; wf:hasParameterValue ?value .
+              FILTER NOT EXISTS { ?value wf:forSymbol ?symbol . ?family wf:declaresSymbol ?symbol }
+            }
+        """ ;
+    ] .
+
+wf:ParametricRepeatedParameterShape
+    a sh:NodeShape ;
+    sh:targetSubjectsOf wf:conformsTo ;
+    rdfs:label "Parametric repeated parameter shape"@en ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "Distribution {$this} states the parameter {?symbol} more than once." ;
+        sh:prefixes <https://ugentbiomath.github.io/WaterFRAME/ontology/shapes/stock-shapes.ttl> ;
+        sh:select """
+            SELECT $this ?symbol WHERE {
+              $this wf:conformsTo ?family . ?family a wf:DistributionFamily .
+              ?set wf:parameterSetFor $this ; wf:hasParameterValue ?one , ?other .
+              ?one wf:forSymbol ?symbol . ?other wf:forSymbol ?symbol .
+              FILTER (?one != ?other)
+            }
+        """ ;
+    ] .
+
+## A distribution's parameters are in the unit of the quantity it distributes, so
+## a unit on a value node would restate it, and could contradict it.
+wf:ParametricValueUnitShape
+    a sh:NodeShape ;
+    sh:targetSubjectsOf wf:conformsTo ;
+    rdfs:label "Parametric value unit shape"@en ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "Distribution {$this} states a unit on the value {?value}; its parameters are in the unit of the quantity it distributes." ;
+        sh:prefixes <https://ugentbiomath.github.io/WaterFRAME/ontology/shapes/stock-shapes.ttl> ;
+        sh:select """
+            SELECT $this ?value WHERE {
+              $this wf:conformsTo ?family . ?family a wf:DistributionFamily .
+              ?set wf:parameterSetFor $this ; wf:hasParameterValue ?value .
+              { ?value wf:hasUnit ?unit } UNION { ?value qudt:unit ?unit }
+            }
+        """ ;
+    ] .
+
+wf:ParametricBinWeightShape
+    a sh:NodeShape ;
+    sh:targetSubjectsOf wf:conformsTo ;
+    rdfs:label "Parametric bin weight shape"@en ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "Distribution {$this} gives the bin {?bin} a weight, which its family leaves nothing to say about." ;
+        sh:prefixes <https://ugentbiomath.github.io/WaterFRAME/ontology/shapes/stock-shapes.ttl> ;
+        sh:select """
+            SELECT $this ?bin WHERE {
+              $this wf:conformsTo ?family . ?family a wf:DistributionFamily .
+              $this wf:hasBin ?bin . ?bin wf:binWeight ?weight .
             }
         """ ;
     ] .

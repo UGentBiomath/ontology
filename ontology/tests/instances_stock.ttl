@@ -1,17 +1,18 @@
 @prefix obo:  <http://purl.obolibrary.org/obo/> .
 @prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix qudt: <http://qudt.org/schema/qudt/> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
 @prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
 @prefix wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#> .
 
 <https://ugentbiomath.github.io/WaterFRAME/ontology/tests/instances_stock.ttl>
     a owl:Ontology ;
-    rdfs:comment "Test instances for the make-up and stock module: the urban demo's neighbourhood placed, with a synthetic make-up over the two house exemplars, the base run's stock and seed, and two drawn systems and one authored copy binned in one archetype."@en .
+    rdfs:comment "Test instances for the make-up and stock module: the urban demo's neighbourhood placed, with a synthetic make-up over the two house exemplars (a histogram of household sizes and a LogNormal1 distribution of roof areas), a design variable moving that distribution's meanLog, the base run's stock and seed, and two drawn systems and one authored copy binned in one archetype."@en .
 
 ## ---------------------------------------------------------------------------
 ## The place and its make-up: four systems, three in four copying the reuse
-## house, and a histogram of household sizes whose top bin stands for six or
-## more. The drawn systems are plain systems, not premises: nothing here is
+## house, a histogram of household sizes whose top bin stands for six or
+## more, and a parametric distribution of the reuse house's roof areas. The drawn systems are plain systems, not premises: nothing here is
 ## about one level.
 ## ---------------------------------------------------------------------------
 
@@ -25,7 +26,7 @@ wf:stk_makeUp a wf:MakeUp, wf:SyntheticData ;
     rdfs:label "Urban demo make-up (synthetic)"@en ;
     wf:hasSystemCount 4 ;
     wf:hasShare wf:stk_share_hh, wf:stk_share_cv ;
-    wf:hasHistogram wf:stk_occupants .
+    wf:hasDistribution wf:stk_occupants, wf:stk_roofArea .
 
 wf:stk_share_hh a wf:Share ;
     wf:shareExemplar wf:hh_premise ; wf:shareFraction 0.75 .
@@ -34,8 +35,8 @@ wf:stk_share_cv a wf:Share ;
 
 wf:stk_occupants a wf:Histogram ;
     rdfs:label "Household sizes"@en ;
-    wf:histogramOf wf:HouseholdOccupants ;
-    wf:histogramExemplar wf:hh_premise ;
+    wf:modelOf wf:HouseholdOccupants ;
+    wf:distributionExemplar wf:hh_premise ;
     wf:hasBin wf:stk_occupants_1, wf:stk_occupants_2, wf:stk_occupants_6 .
 
 wf:stk_occupants_1 a wf:HistogramBin ;
@@ -44,6 +45,47 @@ wf:stk_occupants_2 a wf:HistogramBin ;
     wf:binLowerEdge 2.0 ; wf:binUpperEdge 2.0 ; wf:binWeight 0.5 .
 wf:stk_occupants_6 a wf:HistogramBin ;
     wf:binLowerEdge 6.0 ; wf:binUpperEdge 6.0 ; wf:binWeight 0.1 .
+
+## Roof areas of the reuse house: LogNormal1, in m2 (meanLog and stdevLog are of
+## the natural log of a value in m2, so neither states a unit), drawn between the
+## outer edges 10 and 80 m2 and binned by the edges 10, 20, 40 and 80. The
+## edges carry no weight: the family says how much falls in each.
+wf:stk_roofArea a wf:MathematicalModel ;
+    rdfs:label "Roof areas of the reuse house"@en ;
+    wf:modelOf wf:RoofArea ;
+    wf:distributionExemplar wf:hh_premise ;
+    wf:conformsTo wf:LogNormal1 ;
+    wf:hasBin wf:stk_roofArea_1, wf:stk_roofArea_2, wf:stk_roofArea_3 .
+
+wf:stk_roofArea_values a wf:InstanceParameterSet ;
+    wf:parameterSetFor wf:stk_roofArea ;
+    wf:hasParameterValue wf:stk_roofArea_meanLog, wf:stk_roofArea_stdevLog .
+
+wf:stk_roofArea_meanLog a qudt:QuantityValue ;
+    wf:forSymbol wf:LogNormal1.meanLog ; wf:numericValue 3.4 .
+wf:stk_roofArea_stdevLog a qudt:QuantityValue ;
+    wf:forSymbol wf:LogNormal1.stdevLog ; wf:numericValue 0.6 .
+
+wf:stk_roofArea_1 a wf:HistogramBin ; wf:binLowerEdge 10.0 ; wf:binUpperEdge 20.0 .
+wf:stk_roofArea_2 a wf:HistogramBin ; wf:binLowerEdge 20.0 ; wf:binUpperEdge 40.0 .
+wf:stk_roofArea_3 a wf:HistogramBin ; wf:binLowerEdge 40.0 ; wf:binUpperEdge 80.0 .
+
+## A design variable that moves that distribution's meanLog: the target names the
+## distribution, so no subsystem or kind is needed.
+wf:stk_roofMeanLog a wf:ContinuousDesignVariable ;
+    rdfs:label "Mean of the log of the reuse house's roof area"@en ;
+    wf:hasTarget wf:stk_roofMeanLog_target ;
+    wf:lowerBound wf:stk_roofMeanLog_low ;
+    wf:upperBound wf:stk_roofMeanLog_high .
+
+wf:stk_roofMeanLog_target a wf:ParameterTarget ;
+    wf:targetModel wf:stk_roofArea ;
+    wf:targetSymbol wf:LogNormal1.meanLog .
+
+wf:stk_roofMeanLog_low a qudt:QuantityValue ;
+    wf:numericValue 3.0 ; wf:hasUnit wf:UNITLESS .
+wf:stk_roofMeanLog_high a qudt:QuantityValue ;
+    wf:numericValue 4.0 ; wf:hasUnit wf:UNITLESS .
 
 ## ---------------------------------------------------------------------------
 ## The base run's stock: drawn under one seed from the place's make-up.

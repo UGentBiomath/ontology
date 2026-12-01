@@ -10,8 +10,17 @@ PREFIX wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#>
 # Stated over qudt:QuantityValue rather than over "anything with a
 # wf:numericValue" because wf:numericValue's domain already makes those the same
 # set — and this way the check still bites if that domain is ever loosened.
+#
+# One exception, stated: a parameter of a parametric distribution is in the unit
+# of the template parameter it distributes (a log-scale one, the log of a value
+# in that unit), so its value node names none; the distribution's shapes hold
+# that rule (wf:ParametricValueUnitShape).
 ASK {
   ?node a qudt:QuantityValue ;
         wf:numericValue ?value .
   FILTER NOT EXISTS { ?node wf:hasUnit ?unit }
+  FILTER NOT EXISTS {
+    ?set wf:hasParameterValue ?node ; wf:parameterSetFor ?dist .
+    ?dist wf:conformsTo ?family . ?family a wf:DistributionFamily .
+  }
 }

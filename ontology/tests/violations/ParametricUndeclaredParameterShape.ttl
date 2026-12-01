@@ -1,0 +1,33 @@
+@prefix qudt: <http://qudt.org/schema/qudt/> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#> .
+
+## Negative fixture for wf:ParametricUndeclaredParameterShape.
+##
+## A LogNormal1 distribution that also states a Normal1 parameter, which LogNormal1 does not declare.
+
+wf:upv_dist a wf:MathematicalModel ;
+    wf:conformsTo wf:LogNormal1 ;
+    wf:modelOf wf:upv_parameter ;
+    wf:distributionExemplar wf:upv_exemplar ;
+    wf:hasBin wf:upv_bin .
+
+wf:upv_parameter a wf:TemplateParameter .
+
+wf:upv_exemplar a wf:System .
+
+wf:upv_bin a wf:HistogramBin ; wf:binLowerEdge 10.0 ; wf:binUpperEdge 80.0 .
+
+wf:upv_set0 a wf:InstanceParameterSet ;
+    wf:parameterSetFor wf:upv_dist ;
+    wf:hasParameterValue wf:upv_v0_0, wf:upv_v0_1, wf:upv_v0_2 .
+
+wf:upv_v0_0 a qudt:QuantityValue ;
+    wf:forSymbol wf:LogNormal1.meanLog ; wf:numericValue 1.0 .
+
+wf:upv_v0_1 a qudt:QuantityValue ;
+    wf:forSymbol wf:LogNormal1.stdevLog ; wf:numericValue 1.0 .
+
+wf:upv_v0_2 a qudt:QuantityValue ;
+    wf:forSymbol wf:Normal1.mean ; wf:numericValue 1.0 .
+

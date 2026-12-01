@@ -1,0 +1,15 @@
+# cq: "Which parameter of which distribution does a design variable move?"
+# expect: rows == 1
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# The target names the distribution (wf:targetModel) and the family's parameter
+# symbol, never a subsystem: the distribution is a model of a template
+# parameter, not a part of a plant.
+SELECT ?variable ?distribution ?symbol WHERE {
+  ?variable wf:hasTarget ?target .
+  ?target a wf:ParameterTarget ;
+          wf:targetModel ?distribution ;
+          wf:targetSymbol ?symbol .
+  ?distribution wf:conformsTo ?family .
+  ?family a wf:DistributionFamily ;
+          wf:declaresSymbol ?symbol .
+}

@@ -1,0 +1,27 @@
+@prefix qudt: <http://qudt.org/schema/qudt/> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#> .
+
+## Negative fixture for wf:ParametricExemplarShape.
+##
+## A distribution of a family that belongs to no exemplar.
+
+wf:pev_dist a wf:MathematicalModel ;
+    wf:conformsTo wf:LogNormal1 ;
+    wf:modelOf wf:pev_parameter ;
+    wf:hasBin wf:pev_bin .
+
+wf:pev_parameter a wf:TemplateParameter .
+
+wf:pev_bin a wf:HistogramBin ; wf:binLowerEdge 10.0 ; wf:binUpperEdge 80.0 .
+
+wf:pev_set0 a wf:InstanceParameterSet ;
+    wf:parameterSetFor wf:pev_dist ;
+    wf:hasParameterValue wf:pev_v0_0, wf:pev_v0_1 .
+
+wf:pev_v0_0 a qudt:QuantityValue ;
+    wf:forSymbol wf:LogNormal1.meanLog ; wf:numericValue 1.0 .
+
+wf:pev_v0_1 a qudt:QuantityValue ;
+    wf:forSymbol wf:LogNormal1.stdevLog ; wf:numericValue 1.0 .
+

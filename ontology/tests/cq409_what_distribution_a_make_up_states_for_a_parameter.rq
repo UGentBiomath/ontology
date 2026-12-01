@@ -1,0 +1,19 @@
+# cq: "What distribution family, parameters and edges does a make-up state for a template parameter of an exemplar?"
+# expect: rows == 6
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# One row per parameter and edge pair: LogNormal1's two parameters times the
+# three bins its edges make. The parameter is named by its ProbOnto short name,
+# and its value states no unit: it is in the unit of the template parameter.
+SELECT ?makeUp ?exemplar ?parameter ?family ?name ?value ?low ?high WHERE {
+  ?makeUp wf:hasDistribution ?distribution .
+  ?distribution wf:distributionExemplar ?exemplar ;
+                wf:modelOf ?parameter ;
+                wf:conformsTo ?family ;
+                wf:hasBin [ wf:binLowerEdge ?low ; wf:binUpperEdge ?high ] .
+  ?family a wf:DistributionFamily .
+  ?set wf:parameterSetFor ?distribution ;
+       wf:hasParameterValue ?node .
+  ?node wf:forSymbol ?symbol ; wf:numericValue ?value .
+  ?symbol wf:probontoShortName ?name .
+  ?family wf:declaresSymbol ?symbol .
+}

@@ -1,0 +1,30 @@
+@prefix qudt: <http://qudt.org/schema/qudt/> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#> .
+
+## Negative fixture for wf:ParametricValueUnitShape.
+##
+## A LogNormal1 distribution whose meanLog states a unit: it is in the unit of the quantity distributed, and a log of a number has none of its own.
+
+wf:uvv_dist a wf:MathematicalModel ;
+    wf:conformsTo wf:LogNormal1 ;
+    wf:modelOf wf:uvv_parameter ;
+    wf:distributionExemplar wf:uvv_exemplar ;
+    wf:hasBin wf:uvv_bin .
+
+wf:uvv_parameter a wf:TemplateParameter .
+
+wf:uvv_exemplar a wf:System .
+
+wf:uvv_bin a wf:HistogramBin ; wf:binLowerEdge 10.0 ; wf:binUpperEdge 80.0 .
+
+wf:uvv_set0 a wf:InstanceParameterSet ;
+    wf:parameterSetFor wf:uvv_dist ;
+    wf:hasParameterValue wf:uvv_v0_0, wf:uvv_v0_1 .
+
+wf:uvv_v0_0 a qudt:QuantityValue ;
+    wf:forSymbol wf:LogNormal1.meanLog ; wf:numericValue 1.0 ; wf:hasUnit wf:M2 .
+
+wf:uvv_v0_1 a qudt:QuantityValue ;
+    wf:forSymbol wf:LogNormal1.stdevLog ; wf:numericValue 1.0 .
+

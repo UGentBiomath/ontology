@@ -154,12 +154,14 @@ wf:rt_washerMains_water a obo:BFO_0000040 ;
     rdfs:label "Water in the mains connection at the washing machine"@en .
 
 wf:rt_shower a wf:Shower ;
+    wf:hasFunction wf:rt_shower_using ;
     rdfs:label "Shower"@en ;
     wf:hasInletPort wf:rt_shower_in ;
     wf:hasOutletPort wf:rt_shower_drain ;
     wf:isModeledBy wf:rt_shower_model .
 
 wf:rt_washer a wf:WashingMachine ;
+    wf:hasFunction wf:rt_washer_using ;
     rdfs:label "Washing machine"@en ;
     wf:hasInletPort wf:rt_washer_in ;
     wf:hasOutletPort wf:rt_washer_drain ;
@@ -487,6 +489,7 @@ wf:rt_shower_model a wf:MathematicalModel ;
     rdfs:label "Shower model"@en ;
     wf:conformsTo wf:FixedCompositionSource ;
     wf:modelOf wf:rt_shower ;
+    wf:modelOfProcess wf:rt_shower_use ;
     wf:hasModelPort wf:rt_shower_mIn, wf:rt_shower_mDrain ;
     wf:hasModelVariable wf:rt_shower_Q_demand, wf:rt_shower_Q_in,
                         wf:rt_shower_C_in, wf:rt_shower_C_out,
@@ -516,6 +519,7 @@ wf:rt_washer_model a wf:MathematicalModel ;
     rdfs:label "Washing machine model"@en ;
     wf:conformsTo wf:FixedCompositionSource ;
     wf:modelOf wf:rt_washer ;
+    wf:modelOfProcess wf:rt_washer_use ;
     wf:hasModelPort wf:rt_washer_mIn, wf:rt_washer_mDrain ;
     wf:hasModelVariable wf:rt_washer_Q_demand, wf:rt_washer_Q_in,
                         wf:rt_washer_C_in, wf:rt_washer_C_out,
@@ -704,3 +708,16 @@ wf:rt_V0 a qudt:QuantityValue ;
 wf:rt_C0 a qudt:QuantityValue ;
     rdfs:label "C(0) = 50 g/m3"@en ;
     wf:forSymbol wf:TANK_C ; wf:numericValue 50.0 ; wf:hasUnit unit:GM-PER-M3 .
+
+## What each unit does, and the process its model describes: read by the
+## function check (a model's family must fit what its unit enacts).
+wf:rt_shower_using a wf:HydraulicFunction ;
+    rdfs:label "Water-using function of the shower"@en ;
+    obo:BFO_0000054 wf:rt_shower_use .
+wf:rt_shower_use a wf:HydraulicTransportProcess ;
+    rdfs:label "Water use and discharge by the shower"@en .
+wf:rt_washer_using a wf:HydraulicFunction ;
+    rdfs:label "Water-using function of the washing machine"@en ;
+    obo:BFO_0000054 wf:rt_washer_use .
+wf:rt_washer_use a wf:HydraulicTransportProcess ;
+    rdfs:label "Water use and discharge by the washing machine"@en .

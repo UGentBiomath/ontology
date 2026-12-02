@@ -229,10 +229,6 @@ wf:hh_rw1_Q_ask wf:writesVariable <https://ugentbiomath.github.io/WaterFRAME/ont
     rdfs:label "g of communal tank booster pump energy"@en ;
     wf:declaredAs wf:PE_g .
 
-<https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/pump_power> a wf:PowerDraw ;
-    rdfs:label "Power the communal tank booster pump draws"@en ;
-    wf:profileOf <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/pump_running> .
-
 <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/pump_rho> a wf:ModelVariable ;
     rdfs:label "rho of communal tank booster pump energy"@en ;
     wf:declaredAs wf:PE_rho .
@@ -370,9 +366,6 @@ wf:hh_rw1_Q_ask wf:writesVariable <https://ugentbiomath.github.io/WaterFRAME/ont
 <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/swRefill_function> a wf:ControlFunction ;
     rdfs:label "Control function of the communal tank refill switch"@en ;
     obo:BFO_0000054 <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/swRefill_process> .
-
-<https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/swRefill_process> a wf:HydraulicTransportProcess ;
-    rdfs:label "Regulation by the communal tank refill switch"@en .
 
 <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/swRefill_role> a wf:CommunalTankRefillRole ;
     rdfs:label "Communal tank refill role of the hub refill switch"@en .
@@ -804,7 +797,12 @@ wf:demo_nb a wf:PremiseGroup ;
         <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/pump_eta>,
         <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/pump_g>,
         <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/pump_rho> ;
-    wf:modelOf <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/pump> .
+    wf:modelOf <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/pump> ;
+    wf:modelOfProcess <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/pump_power> .
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/pump_power> a wf:PowerDraw ;
+    rdfs:label "Power the communal tank booster pump draws"@en ;
+    wf:profileOf <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/pump_running> .
 
 <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/rat> a wf:Splitter ;
     rdfs:label "Communal tank distribution node"@en ;
@@ -922,7 +920,11 @@ wf:demo_nb a wf:PremiseGroup ;
         <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/swRefill_V>,
         <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/swRefill_V_band>,
         <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/swRefill_V_on> ;
-    wf:modelOf <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/swRefill> .
+    wf:modelOf <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/swRefill> ;
+    wf:modelOfProcess <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/swRefill_process> .
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/swRefill_process> a wf:ControlProcess ;
+    rdfs:label "Regulation by the communal tank refill switch"@en .
 
 <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/tank_A> a qudt:QuantityValue,
         wf:ModelVariable ;

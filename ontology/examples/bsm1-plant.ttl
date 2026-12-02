@@ -218,8 +218,11 @@ wf:bsm1_r1_conversion a wf:BiologicalConversionProcess ;
 wf:bsm1_r1_mixing a wf:HydraulicTransportProcess ;
     rdfs:label "Mixing and throughflow in reactor 1"@en ;
     obo:BFO_0000057 wf:bsm1_r1_contents .
+## Denitrification is one of the processes inside the biological conversion, at
+## a finer grain: the conversion's model describes it too.
 wf:bsm1_r1_denitrification a wf:DenitrificationProcess ;
-    rdfs:label "Denitrification in reactor 1"@en .
+    rdfs:label "Denitrification in reactor 1"@en ;
+    obo:BFO_0000132 wf:bsm1_r1_conversion .
 wf:bsm1_r1_contents a obo:BFO_0000040 ;
     rdfs:label "Contents of reactor 1"@en .
 
@@ -228,8 +231,11 @@ wf:bsm1_r2_conversion a wf:BiologicalConversionProcess ;
 wf:bsm1_r2_mixing a wf:HydraulicTransportProcess ;
     rdfs:label "Mixing and throughflow in reactor 2"@en ;
     obo:BFO_0000057 wf:bsm1_r2_contents .
+## Denitrification is one of the processes inside the biological conversion, at
+## a finer grain: the conversion's model describes it too.
 wf:bsm1_r2_denitrification a wf:DenitrificationProcess ;
-    rdfs:label "Denitrification in reactor 2"@en .
+    rdfs:label "Denitrification in reactor 2"@en ;
+    obo:BFO_0000132 wf:bsm1_r2_conversion .
 wf:bsm1_r2_contents a obo:BFO_0000040 ;
     rdfs:label "Contents of reactor 2"@en ;
     wf:hasStateVariable wf:bsm1_r2_nitrateNitrogen .
@@ -277,9 +283,9 @@ wf:bsm1_r5Splitter_dividing a wf:HydraulicTransportProcess ;
     rdfs:label "Division of the reactor 5 outflow"@en .
 wf:bsm1_underflowSplitter_dividing a wf:HydraulicTransportProcess ;
     rdfs:label "Division of the settler underflow"@en .
-wf:bsm1_oxygenController_regulating a wf:HydraulicTransportProcess ;
+wf:bsm1_oxygenController_regulating a wf:ControlProcess ;
     rdfs:label "Regulation of the reactor 5 air supply"@en .
-wf:bsm1_nitrateController_regulating a wf:HydraulicTransportProcess ;
+wf:bsm1_nitrateController_regulating a wf:ControlProcess ;
     rdfs:label "Regulation of the internal recycle flow"@en .
 
 ## The instruments and the equipment. A sensor observes a quantity kind and an
@@ -481,11 +487,26 @@ wf:bsm1_recyclePump_upperLimit a obo:BFO_0000019 ;
     wf:hasMagnitude [ a qudt:QuantityValue ; wf:numericValue 92230.0 ; wf:hasUnit unit:M3-PER-DAY ] .
 
 wf:bsm1_r5_oxygenMeasurement a wf:MeasurementFunction ;
-    rdfs:label "Oxygen measurement in reactor 5"@en .
+    rdfs:label "Oxygen measurement in reactor 5"@en ;
+    obo:BFO_0000054 wf:bsm1_r5_oxygenMeasuring .
 wf:bsm1_r2_nitrateMeasurement a wf:MeasurementFunction ;
-    rdfs:label "Nitrate measurement in reactor 2"@en .
+    rdfs:label "Nitrate measurement in reactor 2"@en ;
+    obo:BFO_0000054 wf:bsm1_r2_nitrateMeasuring .
 wf:bsm1_r5_aerationActuation a wf:ActuationFunction ;
-    rdfs:label "Aeration actuation in reactor 5"@en .
+    rdfs:label "Aeration actuation in reactor 5"@en ;
+    obo:BFO_0000054 wf:bsm1_r5_aerating .
+wf:bsm1_r5_oxygenMeasuring a sosa:Observation ;
+    rdfs:label "Measuring of dissolved oxygen in reactor 5"@en ;
+    sosa:madeBySensor wf:bsm1_r5_oxygenProbe ;
+    sosa:hasFeatureOfInterest wf:bsm1_r5_contents ;
+    sosa:observedProperty wf:DissolvedOxygenConcentration .
+wf:bsm1_r2_nitrateMeasuring a sosa:Observation ;
+    rdfs:label "Measuring of nitrate in reactor 2"@en ;
+    sosa:madeBySensor wf:bsm1_r2_nitrateProbe ;
+    sosa:hasFeatureOfInterest wf:bsm1_r2_contents ;
+    sosa:observedProperty wf:NitrateNitrogenConcentration .
+wf:bsm1_r5_aerating a wf:ActuationProcess ;
+    rdfs:label "Driving of the reactor 5 air supply"@en .
 wf:bsm1_recyclePump_actuation a wf:ActuationFunction ;
     rdfs:label "Internal recycle actuation"@en .
 
@@ -1107,6 +1128,7 @@ wf:bsm1_oxygenController_model a wf:MathematicalModel ;
     rdfs:label "Reactor 5 dissolved-oxygen controller model"@en ;
     wf:conformsTo wf:DissolvedOxygenPIController ;
     wf:modelOf wf:bsm1_oxygenController ;
+    wf:modelOfProcess wf:bsm1_oxygenController_regulating ;
     wf:appliesLawDirectly wf:dopi_saturated ;
     wf:hasModelVariable wf:bsm1_o2_y, wf:bsm1_o2_sp, wf:bsm1_o2_e, wf:bsm1_o2_K,
                         wf:bsm1_o2_eref, wf:bsm1_o2_Ti, wf:bsm1_o2_Tt, wf:bsm1_o2_I,
@@ -1138,6 +1160,7 @@ wf:bsm1_nitrateController_model a wf:MathematicalModel ;
     rdfs:label "Reactor 2 nitrate controller model"@en ;
     wf:conformsTo wf:NitratePIController ;
     wf:modelOf wf:bsm1_nitrateController ;
+    wf:modelOfProcess wf:bsm1_nitrateController_regulating ;
     wf:appliesLawDirectly wf:nopi_saturated ;
     wf:hasModelVariable wf:bsm1_no_y, wf:bsm1_no_sp, wf:bsm1_no_e, wf:bsm1_no_K,
                         wf:bsm1_no_eref, wf:bsm1_no_Ti, wf:bsm1_no_Tt, wf:bsm1_no_I,
@@ -1182,6 +1205,7 @@ wf:bsm1_r5_oxygenProbe_model a wf:MathematicalModel ;
     rdfs:label "Reactor 5 oxygen probe model"@en ;
     wf:conformsTo wf:DissolvedOxygenSensorDynamics ;
     wf:modelOf wf:bsm1_r5_oxygenProbe ;
+    wf:modelOfProcess wf:bsm1_r5_oxygenMeasuring ;
     wf:appliesLawDirectly wf:dos_output ;
     wf:hasModelVariable wf:bsm1_do_u, wf:bsm1_do_T90, wf:bsm1_do_c, wf:bsm1_do_w,
                         wf:bsm1_do_sigma, wf:bsm1_do_ymin, wf:bsm1_do_ymax, wf:bsm1_do_y .
@@ -1209,6 +1233,7 @@ wf:bsm1_r2_nitrateProbe_model a wf:MathematicalModel ;
     rdfs:label "Reactor 2 nitrate probe model"@en ;
     wf:conformsTo wf:NitrateSensorDynamics ;
     wf:modelOf wf:bsm1_r2_nitrateProbe ;
+    wf:modelOfProcess wf:bsm1_r2_nitrateMeasuring ;
     wf:appliesLawDirectly wf:nos_output ;
     wf:hasModelVariable wf:bsm1_nos_u, wf:bsm1_nos_T90, wf:bsm1_nos_c, wf:bsm1_nos_w,
                         wf:bsm1_nos_sigma, wf:bsm1_nos_ymin, wf:bsm1_nos_ymax, wf:bsm1_nos_y .
@@ -1236,6 +1261,7 @@ wf:bsm1_r5_blower_model a wf:MathematicalModel ;
     rdfs:label "Reactor 5 blower model"@en ;
     wf:conformsTo wf:TransferCoefficientActuatorDynamics ;
     wf:modelOf wf:bsm1_r5_blower ;
+    wf:modelOfProcess wf:bsm1_r5_aerating ;
     wf:appliesLawDirectly wf:tca_output ;
     wf:hasModelVariable wf:bsm1_tca_u, wf:bsm1_tca_T90, wf:bsm1_tca_c,
                         wf:bsm1_tca_ymin, wf:bsm1_tca_ymax, wf:bsm1_tca_y .
@@ -1287,6 +1313,7 @@ wf:bsm1_oxygenControllerNoisy_model a wf:MathematicalModel ;
     rdfs:label "Reactor 5 dissolved-oxygen controller model, on the probe"@en ;
     wf:conformsTo wf:DissolvedOxygenPIController ;
     wf:modelOf wf:bsm1_oxygenController ;
+    wf:modelOfProcess wf:bsm1_oxygenController_regulating ;
     wf:appliesLawDirectly wf:dopi_saturated ;
     wf:hasModelVariable wf:bsm1_o2n_y, wf:bsm1_o2n_sp, wf:bsm1_o2n_e, wf:bsm1_o2n_K,
                         wf:bsm1_o2n_eref, wf:bsm1_o2n_Ti, wf:bsm1_o2n_Tt, wf:bsm1_o2n_I,
@@ -1318,6 +1345,7 @@ wf:bsm1_nitrateControllerNoisy_model a wf:MathematicalModel ;
     rdfs:label "Reactor 2 nitrate controller model, on the probe"@en ;
     wf:conformsTo wf:NitratePIController ;
     wf:modelOf wf:bsm1_nitrateController ;
+    wf:modelOfProcess wf:bsm1_nitrateController_regulating ;
     wf:appliesLawDirectly wf:nopi_saturated ;
     wf:hasModelVariable wf:bsm1_non_y, wf:bsm1_non_sp, wf:bsm1_non_e, wf:bsm1_non_K,
                         wf:bsm1_non_eref, wf:bsm1_non_Ti, wf:bsm1_non_Tt, wf:bsm1_non_I,

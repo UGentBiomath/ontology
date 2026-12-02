@@ -476,7 +476,7 @@ wf:mini_r2_mixing a wf:HydraulicTransportProcess ;
     obo:BFO_0000057 wf:mini_r2_contents .
 wf:mini_settler_settling a wf:SedimentationProcess ;
     rdfs:label "Settling in the point settler"@en .
-wf:mini_controller_regulating a wf:HydraulicTransportProcess ;
+wf:mini_controller_regulating a wf:ControlProcess ;
     rdfs:label "Regulation of the return sludge flow"@en .
 
 wf:mini_r1_contents a obo:BFO_0000040 ; rdfs:label "Contents of the aeration tank"@en .
@@ -1084,3 +1084,16 @@ wf:mini_one a qudt:QuantityValue ;
 
 wf:mini_minusOne a qudt:QuantityValue ;
     rdfs:label "-1"@en ; wf:numericValue -1.0 ; wf:hasUnit wf:UNITLESS .
+
+## What a model built to this family describes: one statement per family,
+## so the reasoner types a conforming model by the kind of process it is about.
+[ a owl:Class ;
+  owl:intersectionOf ( wf:MathematicalModel
+      [ a owl:Restriction ; owl:onProperty wf:conformsTo ; owl:hasValue wf:MiniBiokinetics ] ) ]
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty wf:modelOfProcess ;
+                      owl:someValuesFrom wf:BiologicalConversionProcess ] .
+[ a owl:Class ;
+  owl:intersectionOf ( wf:MathematicalModel
+      [ a owl:Restriction ; owl:onProperty wf:conformsTo ; owl:hasValue wf:SludgeFlowPIController ] ) ]
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty wf:modelOfProcess ;
+                      owl:someValuesFrom wf:ControlProcess ] .

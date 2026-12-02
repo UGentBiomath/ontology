@@ -52,6 +52,7 @@ wf:pov_runoff_val a qudt:QuantityValue ;
     wf:numericValue 0.9 ; wf:hasUnit wf:UNITLESS .
 
 wf:pov_paved a wf:PavedSurface ;
+    wf:hasFunction wf:pov_paved_draining ;
     rdfs:label "Paved surface"@en ;
     obo:BFO_0000171 wf:pov_catchment ;                     # located in
     wf:hasPlanArea wf:pov_area ;
@@ -62,6 +63,7 @@ wf:pov_paved_out a wf:OutletPort ; rdfs:label "Paved surface outlet"@en ;
     wf:portModeledBy wf:pov_paved_mOut .
 
 wf:pov_chamber a wf:StormOverflow ;
+    wf:hasFunction wf:pov_chamber_dividing ;
     rdfs:label "Storm overflow"@en ;
     obo:BFO_0000171 wf:pov_catchment ;                     # located in
     wf:hasInletPort wf:pov_chamber_in ;
@@ -75,6 +77,7 @@ wf:pov_chamber_weir a wf:OutletPort ; rdfs:label "Storm overflow weir, to the ri
     wf:portModeledBy wf:pov_chamber_mWeir .
 
 wf:pov_plantInlet a wf:System ;
+    wf:hasFunction wf:pov_plantInlet_receiving ;
     rdfs:label "Plant inlet"@en ;
     wf:hasInletPort wf:pov_plantInlet_in ;
     wf:isModeledBy wf:pov_plantInlet_model .
@@ -87,7 +90,8 @@ wf:pov_river a wf:River ;
     wf:hasInletPort wf:pov_river_in ;
     wf:isModeledBy wf:pov_river_model .
 wf:pov_river_receiving a wf:ReceivingWaterRole ;
-    rdfs:label "The river's role as receiving water"@en .
+    rdfs:label "The river's role as receiving water"@en ;
+    obo:BFO_0000054 wf:pov_river_taking .
 wf:pov_river_in a wf:InletPort ; rdfs:label "Spill into the river"@en ;
     wf:portModeledBy wf:pov_river_mIn .
 
@@ -118,6 +122,7 @@ wf:pov_paved_model a wf:MathematicalModel ;
     rdfs:label "Paved surface model"@en ;
     wf:conformsTo wf:SurfaceRunoff ;
     wf:modelOf wf:pov_paved ;
+    wf:modelOfProcess wf:pov_paved_runoff ;
     wf:hasModelPort wf:pov_paved_mOut ;
     wf:hasModelVariable wf:pov_paved_i, wf:pov_paved_A, wf:pov_paved_phi,
                         wf:pov_paved_C_out, wf:pov_paved_Q_out .
@@ -140,6 +145,7 @@ wf:pov_chamber_model a wf:MathematicalModel ;
     rdfs:label "Overflow chamber model"@en ;
     wf:conformsTo wf:OverflowChamber ;
     wf:modelOf wf:pov_chamber ;
+    wf:modelOfProcess wf:pov_chamber_division ;
     wf:appliesLawDirectly wf:chamber_volumeBalance, wf:tank_massBalance ;
     wf:hasModelPort wf:pov_chamber_mIn, wf:pov_chamber_mDraw, wf:pov_chamber_mWeir ;
     wf:hasModelVariable wf:pov_chamber_Q_in, wf:pov_chamber_C_in,
@@ -168,6 +174,7 @@ wf:pov_plantInlet_model a wf:MathematicalModel ;
     rdfs:label "Plant inlet model"@en ;
     wf:conformsTo wf:Terminal ;
     wf:modelOf wf:pov_plantInlet ;
+    wf:modelOfProcess wf:pov_plantInlet_intake ;
     wf:hasModelPort wf:pov_plantInlet_mIn ;
     wf:hasModelVariable wf:pov_plantInlet_Q_in, wf:pov_plantInlet_C_in .
 wf:pov_plantInlet_mIn a wf:ModelInletPort ; rdfs:label "Plant inlet model inlet"@en ;
@@ -181,6 +188,7 @@ wf:pov_river_model a wf:MathematicalModel ;
     rdfs:label "River model, a terminal"@en ;
     wf:conformsTo wf:Terminal ;
     wf:modelOf wf:pov_river ;
+    wf:modelOfProcess wf:pov_river_taking ;
     wf:hasModelPort wf:pov_river_mIn ;
     wf:hasModelVariable wf:pov_river_Q_in, wf:pov_river_C_in .
 wf:pov_river_mIn a wf:ModelInletPort ; rdfs:label "River model inlet"@en ;
@@ -293,3 +301,23 @@ wf:pov_C0 a qudt:QuantityValue ;
     rdfs:label "C(0) = 65 g COD/m3"@en ;
     wf:forSymbol wf:TANK_C ; wf:forComponent wf:OrganicCOD ;
     wf:numericValue 65.0 ; wf:hasUnit wf:GM-COD-PER-M3 .
+
+## What each unit does, and the process its model describes: read by the
+## function check (a model's family must fit what its unit enacts).
+wf:pov_chamber_dividing a wf:HydraulicFunction ;
+    rdfs:label "Dividing function of the storm overflow"@en ;
+    obo:BFO_0000054 wf:pov_chamber_division .
+wf:pov_chamber_division a wf:HydraulicTransportProcess ;
+    rdfs:label "Division of the sewer flow between the plant and the spill"@en .
+wf:pov_plantInlet_receiving a wf:HydraulicFunction ;
+    rdfs:label "Receiving function of the plant inlet"@en ;
+    obo:BFO_0000054 wf:pov_plantInlet_intake .
+wf:pov_plantInlet_intake a wf:HydraulicTransportProcess ;
+    rdfs:label "Intake of the sewer flow at the plant"@en .
+wf:pov_river_taking a wf:HydraulicTransportProcess ;
+    rdfs:label "Taking in of the spill by the river"@en .
+wf:pov_paved_draining a wf:HydraulicFunction ;
+    rdfs:label "Draining function of the paved surface"@en ;
+    obo:BFO_0000054 wf:pov_paved_runoff .
+wf:pov_paved_runoff a wf:HydraulicTransportProcess ;
+    rdfs:label "Runoff from the paved surface"@en .

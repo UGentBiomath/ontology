@@ -715,12 +715,8 @@ wf:RWQM1 a wf:ModelFamily ;
     dc:date "2001" ;
     dc:source "River Water Quality Model no. 1 (RWQM1): II. Biochemical process equations, Water Science and Technology 43(5), 11-30." .
 
-## What a model built to this family describes: a ConversionProcess.
-[ a owl:Class ;
-  owl:intersectionOf ( wf:MathematicalModel
-      [ a owl:Restriction ; owl:onProperty wf:conformsTo ; owl:hasValue wf:RWQM1 ] ) ]
-    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty wf:modelOfProcess ;
-                      owl:someValuesFrom wf:ConversionProcess ] .
+## The kind of process a model built to each family describes.
+wf:RWQM1 wf:processKind wf:ConversionProcess .
 """)
     symbols = [f"wf:RWQM1_{k}" for k in ORDER + list(UNTRACKED) + list(PAR) + list(DERIVED)]
     symbols += [f"wf:RWQM1_rho_{r[0]}" for r in ROWS]
@@ -1269,12 +1265,8 @@ wf:ASM1ToRWQM1 a wf:ModelFamily ;
     obo:IAO_0000115 "ASM1 into RWQM1 is a model family that declares the fractions a conversion from ASM1 states into RWQM1 states reads."@en ;
     wf:declaresSymbol {", ".join(f"wf:A2R_{k}" for k in A2R)} .
 
-## What a model built to this family describes: a BoundaryConversionProcess.
-[ a owl:Class ;
-  owl:intersectionOf ( wf:MathematicalModel
-      [ a owl:Restriction ; owl:onProperty wf:conformsTo ; owl:hasValue wf:ASM1ToRWQM1 ] ) ]
-    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty wf:modelOfProcess ;
-                      owl:someValuesFrom wf:BoundaryConversionProcess ] .
+## The kind of process a model built to each family describes.
+wf:ASM1ToRWQM1 wf:processKind wf:BoundaryConversionProcess .
 
 {symbols}
 

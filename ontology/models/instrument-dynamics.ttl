@@ -586,20 +586,7 @@ wf:tca_lead2 a wf:Expression ;
     wf:leftOperand wf:TCA_x1 ;
     wf:rightOperand wf:TCA_x2 .
 
-## What a model built to this family describes: one statement per family,
-## so the reasoner types a conforming model by the kind of process it is about.
-[ a owl:Class ;
-  owl:intersectionOf ( wf:MathematicalModel
-      [ a owl:Restriction ; owl:onProperty wf:conformsTo ; owl:hasValue wf:DissolvedOxygenSensorDynamics ] ) ]
-    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty wf:modelOfProcess ;
-                      owl:someValuesFrom sosa:Observation ] .
-[ a owl:Class ;
-  owl:intersectionOf ( wf:MathematicalModel
-      [ a owl:Restriction ; owl:onProperty wf:conformsTo ; owl:hasValue wf:NitrateSensorDynamics ] ) ]
-    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty wf:modelOfProcess ;
-                      owl:someValuesFrom sosa:Observation ] .
-[ a owl:Class ;
-  owl:intersectionOf ( wf:MathematicalModel
-      [ a owl:Restriction ; owl:onProperty wf:conformsTo ; owl:hasValue wf:TransferCoefficientActuatorDynamics ] ) ]
-    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty wf:modelOfProcess ;
-                      owl:someValuesFrom wf:ActuationProcess ] .
+## The kind of process a model built to each family describes.
+wf:DissolvedOxygenSensorDynamics wf:processKind sosa:Observation .
+wf:NitrateSensorDynamics wf:processKind sosa:Observation .
+wf:TransferCoefficientActuatorDynamics wf:processKind wf:ActuationProcess .

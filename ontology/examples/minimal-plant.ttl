@@ -1085,15 +1085,6 @@ wf:mini_one a qudt:QuantityValue ;
 wf:mini_minusOne a qudt:QuantityValue ;
     rdfs:label "-1"@en ; wf:numericValue -1.0 ; wf:hasUnit wf:UNITLESS .
 
-## What a model built to this family describes: one statement per family,
-## so the reasoner types a conforming model by the kind of process it is about.
-[ a owl:Class ;
-  owl:intersectionOf ( wf:MathematicalModel
-      [ a owl:Restriction ; owl:onProperty wf:conformsTo ; owl:hasValue wf:MiniBiokinetics ] ) ]
-    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty wf:modelOfProcess ;
-                      owl:someValuesFrom wf:BiologicalConversionProcess ] .
-[ a owl:Class ;
-  owl:intersectionOf ( wf:MathematicalModel
-      [ a owl:Restriction ; owl:onProperty wf:conformsTo ; owl:hasValue wf:SludgeFlowPIController ] ) ]
-    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty wf:modelOfProcess ;
-                      owl:someValuesFrom wf:ControlProcess ] .
+## The kind of process a model built to each family describes.
+wf:MiniBiokinetics wf:processKind wf:BiologicalConversionProcess .
+wf:SludgeFlowPIController wf:processKind wf:ControlProcess .

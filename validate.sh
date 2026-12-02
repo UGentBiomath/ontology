@@ -78,25 +78,6 @@ for i in "${!reason_pids[@]}"; do
 done
 [ "$reason_failed" = 0 ] || { cat "$TMP"/*.log >&2; exit 1; }
 
-# Entailments the OWL-RL competency questions cannot reach: a model typed by an
-# existential the reasoner has to invent (a family's statement that its models
-# describe some process of a kind). Each fixture under tests/dl/ is reasoned by
-# HermiT and its question of the same name must answer true.
-dl_failed=0
-for f in "$O"/tests/dl/*.ttl; do
-  q="${f%.ttl}.rq"
-  if robot reason --reasoner hermit --catalog "$O/catalog-v001.xml" \
-       --axiom-generators "ClassAssertion" --include-indirect true --input "$f" \
-       query --query "$q" "$TMP/dl.out" 2>"$TMP/dl.log" && [ "$(cat "$TMP/dl.out")" = true ]; then
-    echo "OK: ${q#"$O"/} holds under HermiT."
-  else
-    echo "FAIL: ${q#"$O"/} does not hold under HermiT." >&2
-    cat "$TMP/dl.log" >&2
-    dl_failed=1
-  fi
-done
-[ "$dl_failed" = 0 ] || exit 1
-
 # Profile conformance is judged per declaring module, not against the merged
 # closure: an axiom in core/units.ttl is checked against what core/units.ttl
 # itself imports, so a term another module declares does not count. One check on

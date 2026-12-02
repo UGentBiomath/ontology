@@ -1,20 +1,13 @@
-# cq: "Is there a model family, other than a probability distribution, that does not state what kind of process its models describe?"
+# cq: "Is there a model family, other than a probability distribution, that does not name a known class as the kind of process its models describe?"
 # expect: ask false
 PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
 PREFIX owl: <http://www.w3.org/2002/07/owl#>
-PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
-PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
-# Each family carries one statement: a mathematical model that conforms to it
-# is a model of some process of kind K. The function check reads K to tell
-# whether a model's family fits what its unit does. A distribution family is
-# about how a quantity varies, not about a process, and states none.
+# The function check reads wf:processKind to tell whether a model's family fits
+# what its unit does. A distribution family is about how a quantity varies, not
+# about a process, and states none. A kind that is not a declared class (a typo)
+# counts as missing.
 ASK {
   ?family a wf:ModelFamily .
   FILTER NOT EXISTS { ?family a wf:DistributionFamily }
-  FILTER NOT EXISTS {
-    ?conforming owl:intersectionOf/rdf:rest*/rdf:first
-                  [ owl:onProperty wf:conformsTo ; owl:hasValue ?family ] ;
-                rdfs:subClassOf [ owl:onProperty wf:modelOfProcess ;
-                                  owl:someValuesFrom ?kind ] .
-  }
+  FILTER NOT EXISTS { ?family wf:processKind ?kind . ?kind a owl:Class }
 }

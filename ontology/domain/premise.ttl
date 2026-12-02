@@ -333,15 +333,6 @@ wf:CommunalTankRefillRole a owl:Class ; rdfs:subClassOf obo:BFO_0000023 ;   # ro
     obo:IAO_0000115 "A communal tank refill role is a role that a controller bears in switching a communal tank's refill on below a level of that tank and off above another."@en ;
     rdfs:comment "What lets a design target reach the switch by the role it bears, as the tank is reached by its communal tank role, so one variable sizing the tank also sets the switch's levels in proportion to its capacity. The bearer is a controller (domain/control.ttl), which this module does not import, so no restriction on the bearer is stated."@en .
 
-## What a model built to this family describes: one statement per family,
-## so the reasoner types a conforming model by the kind of process it is about.
-[ a owl:Class ;
-  owl:intersectionOf ( wf:MathematicalModel
-      [ a owl:Restriction ; owl:onProperty wf:conformsTo ; owl:hasValue wf:FixedCompositionSource ] ) ]
-    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty wf:modelOfProcess ;
-                      owl:someValuesFrom wf:HydraulicTransportProcess ] .
-[ a owl:Class ;
-  owl:intersectionOf ( wf:MathematicalModel
-      [ a owl:Restriction ; owl:onProperty wf:conformsTo ; owl:hasValue wf:PerCapitaSource ] ) ]
-    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty wf:modelOfProcess ;
-                      owl:someValuesFrom wf:HydraulicTransportProcess ] .
+## The kind of process a model built to each family describes.
+wf:FixedCompositionSource wf:processKind wf:HydraulicTransportProcess .
+wf:PerCapitaSource wf:processKind wf:HydraulicTransportProcess .

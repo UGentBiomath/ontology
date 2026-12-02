@@ -1004,20 +1004,7 @@ wf:cap_outletConcentration a wf:Expression ;
     wf:hasOperator wf:Minimum ;
     wf:operand wf:CAP_C_in, wf:CAP_C_cap .
 
-## What a model built to this family describes: one statement per family,
-## so the reasoner types a conforming model by the kind of process it is about.
-[ a owl:Class ;
-  owl:intersectionOf ( wf:MathematicalModel
-      [ a owl:Restriction ; owl:onProperty wf:conformsTo ; owl:hasValue wf:FractionalSeparator ] ) ]
-    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty wf:modelOfProcess ;
-                      owl:someValuesFrom wf:HydraulicTransportProcess ] .
-[ a owl:Class ;
-  owl:intersectionOf ( wf:MathematicalModel
-      [ a owl:Restriction ; owl:onProperty wf:conformsTo ; owl:hasValue wf:FractionalReducer ] ) ]
-    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty wf:modelOfProcess ;
-                      owl:someValuesFrom wf:HydraulicTransportProcess ] .
-[ a owl:Class ;
-  owl:intersectionOf ( wf:MathematicalModel
-      [ a owl:Restriction ; owl:onProperty wf:conformsTo ; owl:hasValue wf:CappedReducer ] ) ]
-    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty wf:modelOfProcess ;
-                      owl:someValuesFrom wf:HydraulicTransportProcess ] .
+## The kind of process a model built to each family describes.
+wf:FractionalSeparator wf:processKind wf:HydraulicTransportProcess .
+wf:FractionalReducer wf:processKind wf:HydraulicTransportProcess .
+wf:CappedReducer wf:processKind wf:HydraulicTransportProcess .

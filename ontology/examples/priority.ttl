@@ -99,6 +99,7 @@ wf:fb_junction_water a obo:BFO_0000040 ;
     rdfs:label "Water in the supply junction"@en .
 
 wf:fb_washer a wf:WashingMachine ;
+    wf:hasFunction wf:fb_washer_using ;
     rdfs:label "Washing machine"@en ;
     wf:hasInletPort wf:fb_washer_in ;
     wf:hasOutletPort wf:fb_washer_drain ;
@@ -269,6 +270,7 @@ wf:fb_washer_model a wf:MathematicalModel ;
     rdfs:label "Washing machine model"@en ;
     wf:conformsTo wf:FixedCompositionSource ;
     wf:modelOf wf:fb_washer ;
+    wf:modelOfProcess wf:fb_washer_use ;
     wf:hasModelPort wf:fb_washer_mIn, wf:fb_washer_mDrain ;
     wf:hasModelVariable wf:fb_washer_Q_demand, wf:fb_washer_Q_in,
                         wf:fb_washer_C_out, wf:fb_washer_Q_out .
@@ -423,3 +425,11 @@ wf:fb_V0 a qudt:QuantityValue ;
 wf:fb_C0 a qudt:QuantityValue ;
     rdfs:label "C(0) = 50 g/m3"@en ;
     wf:forSymbol wf:TANK_C ; wf:numericValue 50.0 ; wf:hasUnit unit:GM-PER-M3 .
+
+## What each unit does, and the process its model describes: read by the
+## function check (a model's family must fit what its unit enacts).
+wf:fb_washer_using a wf:HydraulicFunction ;
+    rdfs:label "Water-using function of the washing machine"@en ;
+    obo:BFO_0000054 wf:fb_washer_use .
+wf:fb_washer_use a wf:HydraulicTransportProcess ;
+    rdfs:label "Water use and discharge by the washing machine"@en .

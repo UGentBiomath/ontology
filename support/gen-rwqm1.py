@@ -714,6 +714,9 @@ wf:RWQM1 a wf:ModelFamily ;
     dc:creator "Reichert, Borchardt, Henze, Rauch, Shanahan, Somlyódy & Vanrolleghem" ;
     dc:date "2001" ;
     dc:source "River Water Quality Model no. 1 (RWQM1): II. Biochemical process equations, Water Science and Technology 43(5), 11-30." .
+
+## The kind of process a model built to each family describes.
+wf:RWQM1 wf:processKind wf:ConversionProcess .
 """)
     symbols = [f"wf:RWQM1_{k}" for k in ORDER + list(UNTRACKED) + list(PAR) + list(DERIVED)]
     symbols += [f"wf:RWQM1_rho_{r[0]}" for r in ROWS]
@@ -913,9 +916,22 @@ wf:rseg a wf:System ; rdfs:label "River segment demo"@en ;
 wf:rseg_place a wf:Place ; rdfs:label "Where the river segment runs"@en .
 wf:rseg_reach a wf:Unit ; rdfs:label "River reach, 1 km"@en ;
     obo:BFO_0000171 wf:rseg_place ;
+    wf:hasFunction wf:rseg_reach_conveying ;
     wf:hasInletPort wf:rseg_reach_in ; wf:hasOutletPort wf:rseg_reach_out ;
     wf:isModeledBy wf:rseg_reach_model .
 wf:rseg_reach_in a wf:InletPort ; wf:portModeledBy wf:rseg_mIn .
+## What happens in the reach, one process per aspect model. Conveying the water
+## is its function; the conversion and the reaeration happen in it.
+wf:rseg_reach_conveying a wf:HydraulicFunction ; rdfs:label "Conveying function of the reach"@en ;
+    obo:BFO_0000054 wf:rseg_reach_mixing .
+wf:rseg_reach_mixing a wf:HydraulicTransportProcess ;
+    rdfs:label "Mixing and throughflow in the reach"@en .
+wf:rseg_reach_conversion a wf:ConversionProcess ;
+    rdfs:label "Biological and chemical conversion in the reach"@en ;
+    obo:BFO_0000057 wf:rseg_reach .
+wf:rseg_reach_reaeration a wf:GasLiquidTransferProcess ;
+    rdfs:label "Reaeration of the reach"@en ;
+    obo:BFO_0000057 wf:rseg_reach .
 wf:rseg_reach_out a wf:OutletPort ; wf:portModeledBy wf:rseg_mOut .
 
 wf:rseg_model a wf:MathematicalModel ; rdfs:label "River segment flowsheet model"@en ;
@@ -930,12 +946,18 @@ wf:rseg_mOut a wf:ModelOutletPort ; wf:portVariable wf:rseg_Q, wf:rseg_C .
 ## Where the segment's water leaves the modelled system: a terminal
 ## (models/overflow-chamber.ttl), holding nothing, read on its inlet.
 wf:rseg_downstream a wf:Unit ; rdfs:label "Downstream of the segment"@en ;
+    wf:hasFunction wf:rseg_downstream_receiving ;
     wf:hasInletPort wf:rseg_downstream_in ; wf:isModeledBy wf:rseg_downstream_model .
 wf:rseg_downstream_in a wf:InletPort ; wf:portModeledBy wf:rseg_downstream_mIn .
+wf:rseg_downstream_receiving a wf:HydraulicFunction ; rdfs:label "Receiving function downstream"@en ;
+    obo:BFO_0000054 wf:rseg_downstream_intake .
+wf:rseg_downstream_intake a wf:HydraulicTransportProcess ;
+    rdfs:label "Taking in of the segment's outflow downstream"@en .
 wf:rseg_outflow a wf:Stream ; rdfs:label "Segment to downstream"@en ;
     wf:hasSourcePort wf:rseg_reach_out ; wf:hasTargetPort wf:rseg_downstream_in .
 wf:rseg_downstream_model a wf:MathematicalModel ; rdfs:label "Downstream, a terminal"@en ;
     wf:conformsTo wf:Terminal ; wf:modelOf wf:rseg_downstream ;
+    wf:modelOfProcess wf:rseg_downstream_intake ;
     wf:hasModelPort wf:rseg_downstream_mIn ;
     wf:hasModelVariable wf:rseg_downstream_Q_in, wf:rseg_downstream_C_in .
 wf:rseg_downstream_mIn a wf:ModelInletPort ;
@@ -943,13 +965,15 @@ wf:rseg_downstream_mIn a wf:ModelInletPort ;
 wf:rseg_downstream_Q_in a wf:ModelVariable ; wf:declaredAs wf:TERMINAL_Q_in .
 wf:rseg_downstream_C_in a wf:ModelVariable ; wf:declaredAs wf:TERMINAL_C_in .
 wf:rseg_hydraulics a wf:MathematicalModel ; rdfs:label "Fixed-volume completely mixed segment"@en ;
-    wf:conformsTo wf:CSTR ; wf:appliesLawDirectly wf:cstr_massBalance ;
+    wf:conformsTo wf:CSTR ; wf:modelOfProcess wf:rseg_reach_mixing ;
+    wf:appliesLawDirectly wf:cstr_massBalance ;
     wf:hasModelVariable wf:rseg_Q, wf:rseg_C, wf:rseg_C_in, wf:rseg_V .
 wf:rseg_quality a wf:MathematicalModel ; rdfs:label "RWQM1 in the segment"@en ;
-    wf:conformsTo wf:RWQM1 ;
+    wf:conformsTo wf:RWQM1 ; wf:modelOfProcess wf:rseg_reach_conversion ;
     wf:hasModelVariable wf:rseg_S_O2, wf:rseg_pH, wf:rseg_I_0, wf:rseg_cloud .
 wf:rseg_reaeration a wf:MathematicalModel ; rdfs:label "Reaeration of the segment"@en ;
-    wf:conformsTo wf:TwoFilmTransfer ; wf:appliesLawDirectly wf:twoFilm_transferRate ;
+    wf:conformsTo wf:TwoFilmTransfer ; wf:modelOfProcess wf:rseg_reach_reaeration ;
+    wf:appliesLawDirectly wf:twoFilm_transferRate ;
     wf:hasModelVariable wf:rseg_k2 .
 wf:rseg_Q a wf:ModelVariable ; wf:declaredAs wf:CSTR_Q .
 wf:rseg_C a wf:ModelVariable ; wf:declaredAs wf:CSTR_C .
@@ -1240,6 +1264,9 @@ wf:ASM1ToRWQM1 a wf:ModelFamily ;
     rdfs:label "ASM1 into RWQM1"@en ;
     obo:IAO_0000115 "ASM1 into RWQM1 is a model family that declares the fractions a conversion from ASM1 states into RWQM1 states reads."@en ;
     wf:declaresSymbol {", ".join(f"wf:A2R_{k}" for k in A2R)} .
+
+## The kind of process a model built to each family describes.
+wf:ASM1ToRWQM1 wf:processKind wf:BoundaryConversionProcess .
 
 {symbols}
 

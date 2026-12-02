@@ -1,0 +1,13 @@
+# cq: "Is there a model family, other than a probability distribution, that does not name a known class as the kind of process its models describe?"
+# expect: ask false
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+PREFIX owl: <http://www.w3.org/2002/07/owl#>
+# The function check reads wf:processKind to tell whether a model's family fits
+# what its unit does. A distribution family is about how a quantity varies, not
+# about a process, and states none. A kind that is not a declared class (a typo)
+# counts as missing.
+ASK {
+  ?family a wf:ModelFamily .
+  FILTER NOT EXISTS { ?family a wf:DistributionFamily }
+  FILTER NOT EXISTS { ?family wf:processKind ?kind . ?kind a owl:Class }
+}

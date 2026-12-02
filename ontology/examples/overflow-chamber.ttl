@@ -37,6 +37,7 @@ wf:ovf a wf:System ;
     wf:isModeledBy wf:ovf_model .
 
 wf:ovf_chamber a wf:StormOverflow ;
+    wf:hasFunction wf:ovf_chamber_dividing ;
     rdfs:label "Storm overflow"@en ;
     wf:hasInletPort wf:ovf_chamber_in ;
     wf:hasOutletPort wf:ovf_chamber_draw, wf:ovf_chamber_weir ;
@@ -50,6 +51,7 @@ wf:ovf_chamber_weir a wf:OutletPort ; rdfs:label "Storm overflow weir, to the ri
     wf:portModeledBy wf:ovf_chamber_mWeir .
 
 wf:ovf_plantInlet a wf:System ;
+    wf:hasFunction wf:ovf_plantInlet_receiving ;
     rdfs:label "Plant inlet"@en ;
     wf:hasInletPort wf:ovf_plantInlet_in ;
     wf:isModeledBy wf:ovf_plantInlet_model .
@@ -62,7 +64,8 @@ wf:ovf_river a wf:River ;
     wf:hasInletPort wf:ovf_river_in ;
     wf:isModeledBy wf:ovf_river_model .
 wf:ovf_river_receiving a wf:ReceivingWaterRole ;
-    rdfs:label "The river's role as receiving water"@en .
+    rdfs:label "The river's role as receiving water"@en ;
+    obo:BFO_0000054 wf:ovf_river_taking .
 wf:ovf_river_in a wf:InletPort ; rdfs:label "Spill into the river"@en ;
     wf:portModeledBy wf:ovf_river_mIn .
 
@@ -88,6 +91,7 @@ wf:ovf_chamber_model a wf:MathematicalModel ;
     rdfs:label "Overflow chamber model"@en ;
     wf:conformsTo wf:OverflowChamber ;
     wf:modelOf wf:ovf_chamber ;
+    wf:modelOfProcess wf:ovf_chamber_division ;
     wf:appliesLawDirectly wf:chamber_volumeBalance, wf:tank_massBalance ;
     wf:hasModelPort wf:ovf_chamber_mIn, wf:ovf_chamber_mDraw, wf:ovf_chamber_mWeir ;
     wf:hasModelVariable wf:ovf_chamber_Q_in, wf:ovf_chamber_C_in,
@@ -118,6 +122,7 @@ wf:ovf_plantInlet_model a wf:MathematicalModel ;
     rdfs:label "Plant inlet model"@en ;
     wf:conformsTo wf:Terminal ;
     wf:modelOf wf:ovf_plantInlet ;
+    wf:modelOfProcess wf:ovf_plantInlet_intake ;
     wf:hasModelPort wf:ovf_plantInlet_mIn ;
     wf:hasModelVariable wf:ovf_plantInlet_Q_in, wf:ovf_plantInlet_C_in .
 wf:ovf_plantInlet_mIn a wf:ModelInletPort ; rdfs:label "Plant inlet model inlet"@en ;
@@ -131,6 +136,7 @@ wf:ovf_river_model a wf:MathematicalModel ;
     rdfs:label "River model, a terminal"@en ;
     wf:conformsTo wf:Terminal ;
     wf:modelOf wf:ovf_river ;
+    wf:modelOfProcess wf:ovf_river_taking ;
     wf:hasModelPort wf:ovf_river_mIn ;
     wf:hasModelVariable wf:ovf_river_Q_in, wf:ovf_river_C_in .
 wf:ovf_river_mIn a wf:ModelInletPort ; rdfs:label "River model inlet"@en ;
@@ -266,3 +272,18 @@ wf:ovf_C0 a qudt:QuantityValue ;
     rdfs:label "C(0) = 400 g COD/m3"@en ;
     wf:forSymbol wf:TANK_C ; wf:forComponent wf:OrganicCOD ;
     wf:numericValue 400.0 ; wf:hasUnit wf:GM-COD-PER-M3 .
+
+## What each unit does, and the process its model describes: read by the
+## function check (a model's family must fit what its unit enacts).
+wf:ovf_chamber_dividing a wf:HydraulicFunction ;
+    rdfs:label "Dividing function of the storm overflow"@en ;
+    obo:BFO_0000054 wf:ovf_chamber_division .
+wf:ovf_chamber_division a wf:HydraulicTransportProcess ;
+    rdfs:label "Division of the sewer flow between the plant and the spill"@en .
+wf:ovf_plantInlet_receiving a wf:HydraulicFunction ;
+    rdfs:label "Receiving function of the plant inlet"@en ;
+    obo:BFO_0000054 wf:ovf_plantInlet_intake .
+wf:ovf_plantInlet_intake a wf:HydraulicTransportProcess ;
+    rdfs:label "Intake of the sewer flow at the plant"@en .
+wf:ovf_river_taking a wf:HydraulicTransportProcess ;
+    rdfs:label "Taking in of the spill by the river"@en .

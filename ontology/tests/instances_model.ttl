@@ -427,8 +427,15 @@ wf:digester1 a wf:ProcessUnit ;
     wf:enacts wf:digester1_digestion ;
     wf:isModeledBy wf:digester1_model .
 
+## A stand-in for ADM1, which the ontology does not roster: the function check
+## asks every model of no parts for the family it is built to.
+wf:test_ADM1 a wf:ModelFamily ;
+    rdfs:label "ADM1 (stand-in, not rostered)"@en .
+wf:test_ADM1 wf:processKind wf:BiologicalConversionProcess .
+
 wf:digester1_model a wf:MathematicalModel ;
     rdfs:label "Digester 1 ADM1-style model"@en ;
+    wf:conformsTo wf:test_ADM1 ;
     wf:modelOf wf:digester1 ;
     wf:modelOfProcess wf:digester1_digestion ;
     wf:hasModelPort wf:digester1_in .

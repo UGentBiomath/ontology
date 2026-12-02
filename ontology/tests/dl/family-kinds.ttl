@@ -1,0 +1,23 @@
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#> .
+
+## Fixture for the DL entailment pass in validate.sh. Each model below states
+## only the family it is built to, never what it is about: the type the
+## question in family-kinds.rq asks for exists only if HermiT derived it from
+## the family's statement of the process kind its models describe.
+<https://ugentbiomath.github.io/WaterFRAME/ontology/tests/dl/family-kinds.ttl>
+    a owl:Ontology ;
+    owl:imports <https://ugentbiomath.github.io/WaterFRAME/ontology/models/asm1.ttl> ,
+                <https://ugentbiomath.github.io/WaterFRAME/ontology/models/cstr.ttl> ,
+                <https://ugentbiomath.github.io/WaterFRAME/ontology/models/pi-controller.ttl> .
+
+wf:dl_asm1Model wf:conformsTo wf:ASM1 .
+wf:dl_cstrModel wf:conformsTo wf:CSTR .
+wf:dl_controllerModel wf:conformsTo wf:DissolvedOxygenPIController .
+
+## No defined class names a control model, so the fixture names one to ask by.
+wf:dl_ControlModel owl:equivalentClass [ a owl:Class ;
+    owl:intersectionOf ( wf:MathematicalModel
+        [ a owl:Restriction ; owl:onProperty wf:modelOfProcess ;
+          owl:someValuesFrom wf:ControlProcess ] ) ] .

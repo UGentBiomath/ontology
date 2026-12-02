@@ -198,3 +198,16 @@ wf:TERMINAL_C_in a wf:ParameterSymbol ;
     rdfs:label "C_in"@en ;
     obo:IAO_0000115 "C_in is the parameter symbol of the terminal family standing for the concentration of the transported component in the stream reaching a terminal."@en ;
     wf:hasUnit unit:GM-PER-M3 .
+
+## What a model built to this family describes: one statement per family,
+## so the reasoner types a conforming model by the kind of process it is about.
+[ a owl:Class ;
+  owl:intersectionOf ( wf:MathematicalModel
+      [ a owl:Restriction ; owl:onProperty wf:conformsTo ; owl:hasValue wf:OverflowChamber ] ) ]
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty wf:modelOfProcess ;
+                      owl:someValuesFrom wf:HydraulicTransportProcess ] .
+[ a owl:Class ;
+  owl:intersectionOf ( wf:MathematicalModel
+      [ a owl:Restriction ; owl:onProperty wf:conformsTo ; owl:hasValue wf:Terminal ] ) ]
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty wf:modelOfProcess ;
+                      owl:someValuesFrom wf:HydraulicTransportProcess ] .

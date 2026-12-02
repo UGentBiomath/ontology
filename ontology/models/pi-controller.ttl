@@ -8,7 +8,8 @@
 
 <https://ugentbiomath.github.io/WaterFRAME/ontology/models/pi-controller.ttl>
     a owl:Ontology ;
-    owl:imports <https://ugentbiomath.github.io/WaterFRAME/ontology/core/expression.ttl> ;
+    owl:imports <https://ugentbiomath.github.io/WaterFRAME/ontology/core/expression.ttl> ,
+                <https://ugentbiomath.github.io/WaterFRAME/ontology/domain/control.ttl> ;
     dc:title "waterFRAME: Proportional-integral controllers"@en ;
     dc:creator "Jean-David Therrien" ;
     rdfs:comment """Two proportional-integral controllers with anti-windup: one setting an oxygen transfer coefficient from a dissolved-oxygen error, one setting a volumetric recycle flow from a nitrate error.
@@ -361,3 +362,15 @@ wf:nopi_windupError a wf:Expression ;
     wf:leftOperand wf:NOPI_u ;
     wf:rightOperand wf:NOPI_u_raw .
 
+## What a model built to this family describes: one statement per family,
+## so the reasoner types a conforming model by the kind of process it is about.
+[ a owl:Class ;
+  owl:intersectionOf ( wf:MathematicalModel
+      [ a owl:Restriction ; owl:onProperty wf:conformsTo ; owl:hasValue wf:DissolvedOxygenPIController ] ) ]
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty wf:modelOfProcess ;
+                      owl:someValuesFrom wf:ControlProcess ] .
+[ a owl:Class ;
+  owl:intersectionOf ( wf:MathematicalModel
+      [ a owl:Restriction ; owl:onProperty wf:conformsTo ; owl:hasValue wf:NitratePIController ] ) ]
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty wf:modelOfProcess ;
+                      owl:someValuesFrom wf:ControlProcess ] .

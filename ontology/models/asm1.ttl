@@ -1022,3 +1022,11 @@ wf:asm1_p8_X_ND a wf:StoichiometricCoefficient ;
     rdfs:label "X_ND in hydrolysis of entrapped organic nitrogen"@en ;
     wf:forComponent wf:ASM1_X_ND ;
     wf:definedBy wf:asm1_negativeUnityNitrogenYield .
+
+## What a model built to this family describes: one statement per family,
+## so the reasoner types a conforming model by the kind of process it is about.
+[ a owl:Class ;
+  owl:intersectionOf ( wf:MathematicalModel
+      [ a owl:Restriction ; owl:onProperty wf:conformsTo ; owl:hasValue wf:ASM1 ] ) ]
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty wf:modelOfProcess ;
+                      owl:someValuesFrom wf:BiologicalConversionProcess ] .

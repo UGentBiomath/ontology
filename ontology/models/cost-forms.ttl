@@ -183,3 +183,31 @@ wf:AL_L a wf:ParameterSymbol ;
     rdfs:label "L"@en ;
     obo:IAO_0000115 "L is the parameter symbol of the asset lifetime family standing for the time an asset lasts before it is replaced."@en ;
     wf:hasUnit unit:YR .
+
+## What a model built to this family describes: one statement per family,
+## so the reasoner types a conforming model by the kind of process it is about.
+[ a owl:Class ;
+  owl:intersectionOf ( wf:MathematicalModel
+      [ a owl:Restriction ; owl:onProperty wf:conformsTo ; owl:hasValue wf:PowerLawCost ] ) ]
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty wf:modelOfProcess ;
+                      owl:someValuesFrom wf:AssetLifeProcess ] .
+[ a owl:Class ;
+  owl:intersectionOf ( wf:MathematicalModel
+      [ a owl:Restriction ; owl:onProperty wf:conformsTo ; owl:hasValue wf:TabulatedCost ] ) ]
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty wf:modelOfProcess ;
+                      owl:someValuesFrom wf:AssetLifeProcess ] .
+[ a owl:Class ;
+  owl:intersectionOf ( wf:MathematicalModel
+      [ a owl:Restriction ; owl:onProperty wf:conformsTo ; owl:hasValue wf:UnitPriceCost ] ) ]
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty wf:modelOfProcess ;
+                      owl:someValuesFrom wf:AssetLifeProcess ] .
+[ a owl:Class ;
+  owl:intersectionOf ( wf:MathematicalModel
+      [ a owl:Restriction ; owl:onProperty wf:conformsTo ; owl:hasValue wf:BasisMultiplier ] ) ]
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty wf:modelOfProcess ;
+                      owl:someValuesFrom wf:AssetLifeProcess ] .
+[ a owl:Class ;
+  owl:intersectionOf ( wf:MathematicalModel
+      [ a owl:Restriction ; owl:onProperty wf:conformsTo ; owl:hasValue wf:AssetLifetime ] ) ]
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty wf:modelOfProcess ;
+                      owl:someValuesFrom wf:AssetLifeProcess ] .

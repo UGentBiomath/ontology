@@ -3,12 +3,14 @@
 @prefix owl:  <http://www.w3.org/2002/07/owl#> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
 @prefix unit: <http://qudt.org/vocab/unit/> .
+@prefix sosa: <http://www.w3.org/ns/sosa/> .
 @prefix wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#> .
 
 
 <https://ugentbiomath.github.io/WaterFRAME/ontology/models/instrument-dynamics.ttl>
     a owl:Ontology ;
-    owl:imports <https://ugentbiomath.github.io/WaterFRAME/ontology/core/expression.ttl> ;
+    owl:imports <https://ugentbiomath.github.io/WaterFRAME/ontology/core/expression.ttl> ,
+                <https://ugentbiomath.github.io/WaterFRAME/ontology/domain/control.ttl> ;
     dc:title "waterFRAME: Instrument dynamics"@en ;
     dc:creator "Jean-David Therrien" ;
     rdfs:comment """Three instrument families: two probes and one blower.
@@ -584,3 +586,20 @@ wf:tca_lead2 a wf:Expression ;
     wf:leftOperand wf:TCA_x1 ;
     wf:rightOperand wf:TCA_x2 .
 
+## What a model built to this family describes: one statement per family,
+## so the reasoner types a conforming model by the kind of process it is about.
+[ a owl:Class ;
+  owl:intersectionOf ( wf:MathematicalModel
+      [ a owl:Restriction ; owl:onProperty wf:conformsTo ; owl:hasValue wf:DissolvedOxygenSensorDynamics ] ) ]
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty wf:modelOfProcess ;
+                      owl:someValuesFrom sosa:Observation ] .
+[ a owl:Class ;
+  owl:intersectionOf ( wf:MathematicalModel
+      [ a owl:Restriction ; owl:onProperty wf:conformsTo ; owl:hasValue wf:NitrateSensorDynamics ] ) ]
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty wf:modelOfProcess ;
+                      owl:someValuesFrom sosa:Observation ] .
+[ a owl:Class ;
+  owl:intersectionOf ( wf:MathematicalModel
+      [ a owl:Restriction ; owl:onProperty wf:conformsTo ; owl:hasValue wf:TransferCoefficientActuatorDynamics ] ) ]
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty wf:modelOfProcess ;
+                      owl:someValuesFrom wf:ActuationProcess ] .

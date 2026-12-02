@@ -167,3 +167,11 @@ wf:tis_lastUpstream a wf:Expression ;
     rdfs:label "prev(C)"@en ;
     wf:hasOperator wf:PreviousCell ;
     wf:operand wf:TIS_C .
+
+## What a model built to this family describes: one statement per family,
+## so the reasoner types a conforming model by the kind of process it is about.
+[ a owl:Class ;
+  owl:intersectionOf ( wf:MathematicalModel
+      [ a owl:Restriction ; owl:onProperty wf:conformsTo ; owl:hasValue wf:TanksInSeries ] ) ]
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty wf:modelOfProcess ;
+                      owl:someValuesFrom wf:HydraulicTransportProcess ] .

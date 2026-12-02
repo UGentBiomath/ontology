@@ -285,3 +285,11 @@ wf:house_binnedFeed a wf:Stream ;
     wf:hasSourcePort wf:house_potableSupply_out ;
     wf:hasTargetPort wf:house_washingMachine_in ;
     wf:multiplicity 3 .
+
+## What a model built to this family describes: one statement per family,
+## so the reasoner types a conforming model by the kind of process it is about.
+[ a owl:Class ;
+  owl:intersectionOf ( wf:MathematicalModel
+      [ a owl:Restriction ; owl:onProperty wf:conformsTo ; owl:hasValue wf:house_reclaimedComposition ] ) ]
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty wf:modelOfProcess ;
+                      owl:someValuesFrom wf:HydraulicTransportProcess ] .

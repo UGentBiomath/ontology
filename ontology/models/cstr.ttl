@@ -103,3 +103,10 @@ wf:cstr_concentrationDifference a wf:Expression ;
     wf:leftOperand wf:CSTR_C_in ;
     wf:rightOperand wf:CSTR_C .
 
+## What a model built to this family describes: one statement per family,
+## so the reasoner types a conforming model by the kind of process it is about.
+[ a owl:Class ;
+  owl:intersectionOf ( wf:MathematicalModel
+      [ a owl:Restriction ; owl:onProperty wf:conformsTo ; owl:hasValue wf:CSTR ] ) ]
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty wf:modelOfProcess ;
+                      owl:someValuesFrom wf:HydraulicTransportProcess ] .

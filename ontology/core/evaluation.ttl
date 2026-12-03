@@ -92,8 +92,8 @@ wf:CompositeIndex
     rdfs:subClassOf [ a owl:Restriction ;
         owl:onProperty wf:hasTerm ; owl:minCardinality "2"^^xsd:nonNegativeInteger ] ;
     rdfs:label "Composite index"@en ;
-    obo:IAO_0000115 "A composite index is a performance index whose number is a weighted sum of the numbers of other performance indices over the same occasion."@en ;
-    rdfs:comment "It states no integrand and no statistic; its terms carry those."@en .
+    obo:IAO_0000115 "A composite index is a performance index whose number is a weighted sum of the numbers of other indices over the same occasion."@en ;
+    rdfs:comment "It states no integrand and no statistic; its terms carry those. A term may be a design index: its number is the one the design point of the run's candidate gives it, so a capital cost known before the run and an operating cost read from it add into one annualised cost."@en .
 
 wf:hasTerm
     a owl:ObjectProperty ;
@@ -111,14 +111,14 @@ wf:IndexTerm
     rdfs:subClassOf [ a owl:Restriction ;
         owl:onProperty wf:termWeight ; owl:cardinality "1"^^xsd:nonNegativeInteger ] ;
     rdfs:label "Index term"@en ;
-    obo:IAO_0000115 "An index term is an information content entity that pairs one performance index with the weight it enters a composite index at."@en .
+    obo:IAO_0000115 "An index term is an information content entity that pairs one performance index or design index with the weight it enters a composite index at."@en .
 
 wf:termIndex
     a owl:ObjectProperty, owl:FunctionalProperty ;
     rdfs:domain wf:IndexTerm ;
-    rdfs:range wf:PerformanceIndex ;
+    rdfs:range [ a owl:Class ; owl:unionOf ( wf:PerformanceIndex wf:DesignIndex ) ] ;
     rdfs:label "term index"@en ;
-    obo:IAO_0000115 "Term index relates an index term to the performance index it weighs."@en .
+    obo:IAO_0000115 "Term index relates an index term to the performance index or design index it weighs."@en .
 
 wf:termWeight
     a owl:ObjectProperty, owl:FunctionalProperty ;

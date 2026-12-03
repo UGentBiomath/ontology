@@ -1,0 +1,10 @@
+# cq: "Which sources meet the brewing water feed?"
+# expect: rows == 2
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+SELECT ?source WHERE {
+  ?source wf:assessedFor wf:BrewingWaterFeed .
+  FILTER NOT EXISTS {
+    ?source wf:unmetLimit ?limit .
+    ?limit wf:forPurpose wf:BrewingWaterFeed .
+  }
+}

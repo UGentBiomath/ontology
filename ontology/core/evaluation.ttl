@@ -415,6 +415,28 @@ wf:forIndex
     obo:IAO_0000115 "For index relates a value node to the performance index or design index whose number it states."@en ;
     rdfs:comment "The occasion the number is of is reached the way every other result is, by prov:wasGeneratedBy. That pair is the whole address, so nothing groups a run's indices into a report."@en .
 
+wf:UncomputedIndex
+    a owl:Class ;
+    rdfs:subClassOf obo:IAO_0000030 ;
+    rdfs:label "Uncomputed index"@en ;
+    obo:IAO_0000115 "An uncomputed index is a record that a run was asked for an index and could not compute it."@en ;
+    rdfs:comment "It stands where the index's value node would, reached the same way, by prov:wasGeneratedBy from the run, and says what was missing. The run's other indices are computed as usual: a world that holds nothing an index is bound to still runs."@en .
+
+wf:concernsIndex
+    a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:subPropertyOf obo:IAO_0000136 ;
+    rdfs:domain wf:UncomputedIndex ;
+    rdfs:range [ a owl:Class ; owl:unionOf ( wf:PerformanceIndex wf:DesignIndex ) ] ;
+    rdfs:label "concerns index"@en ;
+    obo:IAO_0000115 "Concerns index relates an uncomputed index record to the index that could not be computed."@en .
+
+wf:notComputedBecause
+    a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:domain wf:UncomputedIndex ;
+    rdfs:range xsd:string ;
+    rdfs:label "not computed because"@en ;
+    obo:IAO_0000115 "Not computed because relates an uncomputed index record to the statement of what was missing: no part of the world bound to the index, a series the samples do not carry, a zero denominator."@en .
+
 wf:forBinding
     a owl:ObjectProperty, owl:FunctionalProperty ;
     rdfs:subPropertyOf obo:IAO_0000136 ;                   # is about

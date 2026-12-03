@@ -122,10 +122,16 @@ wf:OtherOpexComponent a wf:CostComponent ;
     rdfs:label "other operating cost"@en ;
     obo:IAO_0000115 "Other operating cost is the cost component that is what running a system costs beyond every other operating component."@en .
 
+wf:WaterPurchaseComponent a wf:CostComponent ;
+    wf:partOfComponent wf:OpexComponent ;
+    rdfs:label "water purchase cost"@en ;
+    obo:IAO_0000115 "Water purchase cost is the cost component that is what the water a system buys from outside it costs."@en .
+
 [] a owl:AllDifferent ; owl:distinctMembers
    ( wf:CapexComponent wf:OpexComponent wf:EnergyComponent wf:AerationEnergyComponent
      wf:PumpingEnergyComponent wf:MixingEnergyComponent wf:SludgeDisposalComponent
-     wf:ChemicalsComponent wf:LabourComponent wf:MaintenanceComponent wf:OtherOpexComponent ) .
+     wf:ChemicalsComponent wf:LabourComponent wf:MaintenanceComponent wf:OtherOpexComponent
+     wf:WaterPurchaseComponent ) .
 
 wf:hasCostComponent
     a owl:ObjectProperty, owl:FunctionalProperty ;
@@ -141,6 +147,9 @@ wf:costsAs
     rdfs:label "costs as"@en ;
     obo:IAO_0000115 "Costs as relates a performance index to the cost component its number replaces when a run supplies it."@en ;
     rdfs:comment "The index's integrand is a quantity times a price, and the price is a symbol the index declares and a plant binds, like any other. Which price is not said here: a tariff, a market model and a forcing all arrive through the binding."@en .
+
+wf:WaterPurchaseCost a wf:PerformanceIndex ; wf:costsAs wf:WaterPurchaseComponent .
+wf:AerationEnergyCost a wf:PerformanceIndex ; wf:costsAs wf:AerationEnergyComponent .
 
 ## ---------------------------------------------------------------------------
 ## 3. On what footing: the basis

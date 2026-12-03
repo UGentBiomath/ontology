@@ -1,0 +1,14 @@
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#> .
+
+wf:iw_site a wf:IndustrialSite ;
+    rdfs:label "Violation fixture site whose discharge nothing states"@en ;
+    rdfs:comment "Negative fixture for wf:IndustrialWastewaterShape: an industrial discharge with no series forced at either end."@en ;
+    wf:hasOutletPort wf:iw_site_out .
+wf:iw_site_out a wf:OutletPort ; rdfs:label "Violation fixture site outlet"@en .
+wf:iw_sewer a wf:System ; rdfs:label "Violation fixture sewer node"@en ;
+    wf:hasInletPort wf:iw_sewer_in .
+wf:iw_sewer_in a wf:InletPort ; rdfs:label "Violation fixture sewer inlet"@en .
+wf:iw_discharge a wf:Stream ; rdfs:label "Violation fixture discharge"@en ;
+    wf:hasMedium wf:IndustrialWastewater ;
+    wf:hasSourcePort wf:iw_site_out ; wf:hasTargetPort wf:iw_sewer_in .

@@ -1,0 +1,10 @@
+# cq: "What kind of water does each industrial site discharge, and which series states what it carries?"
+# expect: rows == 1
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+SELECT ?site ?stream ?series WHERE {
+  ?site a wf:IndustrialSite ; wf:hasOutletPort ?out .
+  ?stream wf:hasSourcePort ?out ; wf:hasMedium wf:IndustrialWastewater ;
+          wf:hasTargetPort ?in .
+  ?in wf:portModeledBy ?modelPort .
+  ?series wf:forcesModelPort ?modelPort .
+}

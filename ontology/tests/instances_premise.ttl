@@ -152,3 +152,23 @@ wf:prem_hubRefillSwitch a wf:System ;
 
 wf:prem_hubRefillSwitchRole a wf:CommunalTankRefillRole ;
     rdfs:label "Communal tank refill role of the hub refill switch"@en .
+
+wf:prem_brewery a wf:IndustrialSite ;
+    rdfs:label "Brewery"@en ;
+    rdfs:comment "An industrial discharge stated as the shape asks: no default set, a series forced where it enters the sewer."@en ;
+    wf:hasOutletPort wf:prem_brewery_out .
+wf:prem_brewery_out a wf:OutletPort ; rdfs:label "Brewery outlet"@en .
+wf:prem_breweryJunction a wf:System ; rdfs:label "Brewery sewer junction"@en ;
+    wf:hasInletPort wf:prem_breweryJunction_in .
+wf:prem_breweryJunction_in a wf:InletPort ; rdfs:label "Brewery sewer junction inlet"@en ;
+    wf:accepts wf:IndustrialWastewater ;
+    wf:portModeledBy wf:prem_breweryJunction_mIn .
+wf:prem_breweryJunction_mIn a wf:ModelInletPort ;
+    rdfs:label "Brewery sewer junction model inlet"@en .
+wf:prem_brewery_discharge a wf:Stream ; rdfs:label "Brewery discharge"@en ;
+    wf:hasMedium wf:IndustrialWastewater ;
+    wf:hasSourcePort wf:prem_brewery_out ; wf:hasTargetPort wf:prem_breweryJunction_in .
+wf:prem_breweryDischargeSeries a wf:Forcing ;
+    rdfs:label "Brewery discharge series"@en ;
+    wf:hasInterpolationRule wf:ZeroOrderHold ;
+    wf:forcesModelPort wf:prem_breweryJunction_mIn .

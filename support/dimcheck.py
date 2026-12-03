@@ -278,6 +278,12 @@ def index_dimension(g: Graph, index) -> Dim:
             dims.append(index_dimension(g, of) + leaf_dimension(g, weight))
         return _same(index, dims, "sums")
 
+    if (index, RDF.type, WF.DesignIndex) in g:
+        defined = g.value(index, WF.definedBy)
+        if defined is None:
+            raise Failure(index, f"{_short(index)} is a design index and states no expression")
+        return dimension(g, defined)
+
     if (index, RDF.type, WF.RatioIndex) in g:
         top, bottom = g.value(index, WF.numeratorIndex), g.value(index, WF.denominatorIndex)
         if top is None or bottom is None:

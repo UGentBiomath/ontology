@@ -35,6 +35,37 @@ wf:StreamMediumShape
         """ ;
     ] .
 
+wf:IndustrialWastewaterShape
+    a sh:NodeShape ;
+    sh:targetClass wf:Stream ;
+    rdfs:label "Industrial wastewater shape"@en ;
+    rdfs:comment "Industrial wastewater holds no typical values: the unit that sends it draws on no default set, and what it carries is a series forced at a port the stream passes. Two constraints rather than one query with a UNION, as for the stated removals below."@en ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "Stream {$this} carries industrial wastewater, which holds no typical values, but the unit {?unit} sending it draws on the default set {?set}." ;
+        sh:prefixes wf: ;
+        sh:select """
+            SELECT $this ?unit ?set WHERE {
+              $this wf:hasMedium wf:IndustrialWastewater ; wf:hasSourcePort ?port .
+              ?unit wf:hasOutletPort ?port ; wf:drawsDefaultsFrom ?set .
+            }
+        """ ;
+    ] , [
+        a sh:SPARQLConstraint ;
+        sh:message "Stream {$this} carries industrial wastewater, which holds no typical values, and no series is forced at a port it leaves or enters by: what it carries is stated nowhere." ;
+        sh:prefixes wf: ;
+        sh:select """
+            SELECT $this WHERE {
+              $this wf:hasMedium wf:IndustrialWastewater .
+              FILTER NOT EXISTS {
+                $this wf:hasSourcePort|wf:hasTargetPort ?port .
+                ?port wf:portModeledBy ?modelPort .
+                ?forcing wf:forcesModelPort ?modelPort .
+              }
+            }
+        """ ;
+    ] .
+
 ## ---------------------------------------------------------------------------
 ## 2. A stream leaves somewhere and arrives somewhere. Exactly one of each when
 ##    present — a stream with two sources is two streams that were meant to be

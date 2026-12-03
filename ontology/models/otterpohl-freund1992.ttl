@@ -1,0 +1,382 @@
+@prefix obo:  <http://purl.obolibrary.org/obo/> .
+@prefix dc:   <http://purl.org/dc/terms/> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix qudt: <http://qudt.org/schema/qudt/> .
+@prefix unit: <http://qudt.org/vocab/unit/> .
+@prefix wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#> .
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology/models/otterpohl-freund1992.ttl>
+    a owl:Ontology ;
+    owl:imports <https://ugentbiomath.github.io/WaterFRAME/ontology/core/expression.ttl> ;
+    owl:imports <https://ugentbiomath.github.io/WaterFRAME/ontology/core/model.ttl> ;
+    dc:title "waterFRAME: Otterpohl and Freund primary clarifier"@en ;
+    dc:creator "Jean-David Therrien" ;
+    rdfs:comment """The primary clarifier of Benchmark Simulation Model no. 2: one completely mixed volume whose particulate components leave partly in a thickened underflow, the share removed set by an empirical correlation in the hydraulic retention time.
+
+The correlation reads the retention time from a smoothed flow rather than the instantaneous one, so the family carries two kinds of state: the mixed concentration of each component, and the smoothed flow. Both outlets are algebraic in the state and the entering flow.
+
+The underflow and overflow concentrations are written as the mass balance over the split rather than as the thickening factor of the BSM2 code; the two are the same algebra, recorded in working-docs/wayfinder/urban-network-demo/research/bsm2-primary-clarifier.md of WaterFRAME."""@en ;
+    dc:source "Otterpohl, R. and Freund, M. (1992). Dynamic models for clarifiers of activated sludge plants with dry and wet weather flows. Water Science and Technology 26(5-6), 1391-1400." ;
+    dc:source "Jeppsson, U. (2007-2008). primclar_bsm2.c and primclarinit_bsm2.m, BSM2 MATLAB/Simulink implementation, IEA, Lund University; as distributed in bsm2-python (FAU-EVT/bsm2-python, tests/simulink_files)." .
+
+dc:title a owl:AnnotationProperty .
+dc:creator a owl:AnnotationProperty .
+dc:source a owl:AnnotationProperty .
+
+obo:IAO_0000115 a owl:AnnotationProperty ; rdfs:label "definition"@en ;
+    rdfs:isDefinedBy <http://purl.obolibrary.org/obo/iao.owl> .
+
+wf:OtterpohlFreund1992 a wf:ModelFamily ;
+    rdfs:label "Otterpohl and Freund primary clarifier"@en ;
+    obo:IAO_0000115 "Otterpohl and Freund primary clarifier is the model family that treats a primary clarifier as one completely mixed volume from which a share of each particulate component, set by the hydraulic retention time, leaves in the underflow."@en ;
+    dc:source "Otterpohl, R. and Freund, M. (1992). Dynamic models for clarifiers of activated sludge plants with dry and wet weather flows. Water Science and Technology 26(5-6), 1391-1400." ;
+    wf:declaresSymbol wf:OF_Q_in, wf:OF_C_in, wf:OF_C, wf:OF_Q_m, wf:OF_V, wf:OF_t_m,
+                      wf:OF_f_corr, wf:OF_f_X, wf:OF_f_PS, wf:OF_f_SX, wf:OF_t_ref,
+                      wf:OF_t_h, wf:OF_eta_COD, wf:OF_eta_X, wf:OF_Q_u, wf:OF_Q_e,
+                      wf:OF_C_e, wf:OF_C_u, wf:OF_X_TSS_e, wf:OF_X_TSS_u ;
+    wf:declaresExpression wf:of_retentionTime, wf:of_codRemoval, wf:of_particulateRemoval,
+                          wf:of_underflowFlow, wf:of_overflowFlow,
+                          wf:of_overflowConcentration, wf:of_underflowConcentration ;
+    wf:declaresDerivative wf:of_mixing, wf:of_flowSmoothing .
+
+wf:OF_Q_in a wf:ParameterSymbol ;
+    rdfs:label "Q_in"@en ;
+    obo:IAO_0000115 "Q_in is the parameter symbol of the Otterpohl and Freund family standing for the volumetric flow of the stream entering a primary clarifier."@en ;
+    wf:hasUnit unit:M3-PER-DAY .
+
+wf:OF_C_in a wf:ParameterSymbol ;
+    rdfs:label "C_in"@en ;
+    obo:IAO_0000115 "C_in is the parameter symbol of the Otterpohl and Freund family standing for the concentration of the transported component in the stream entering a primary clarifier."@en ;
+    wf:hasUnit unit:GM-PER-M3 .
+
+wf:OF_C a wf:StateSymbol ;
+    rdfs:label "C"@en ;
+    obo:IAO_0000115 "C is the state symbol of the Otterpohl and Freund family standing for the concentration of the transported component in the mixed volume of a primary clarifier."@en ;
+    wf:hasUnit unit:GM-PER-M3 .
+
+wf:OF_Q_m a wf:StateSymbol ;
+    rdfs:label "Q_m"@en ;
+    obo:IAO_0000115 "Q_m is the state symbol of the Otterpohl and Freund family standing for the entering flow smoothed over the time constant t_m, from which the retention time is read."@en ;
+    wf:hasUnit unit:M3-PER-DAY .
+
+wf:OF_V a wf:ParameterSymbol ;
+    rdfs:label "V"@en ;
+    obo:IAO_0000115 "V is the parameter symbol of the Otterpohl and Freund family standing for the volume of a primary clarifier."@en ;
+    wf:hasUnit wf:M3 .
+
+wf:OF_t_m a wf:ParameterSymbol ;
+    rdfs:label "t_m"@en ;
+    obo:IAO_0000115 "t_m is the parameter symbol of the Otterpohl and Freund family standing for the time constant over which the entering flow is smoothed."@en ;
+    wf:hasUnit unit:DAY .
+
+wf:OF_f_corr a wf:ParameterSymbol ;
+    rdfs:label "f_corr"@en ;
+    obo:IAO_0000115 "f_corr is the parameter symbol of the Otterpohl and Freund family standing for the factor correcting the removal correlation to a particular clarifier."@en ;
+    wf:hasUnit wf:UNITLESS .
+
+wf:OF_f_X a wf:ParameterSymbol ;
+    rdfs:label "f_X"@en ;
+    obo:IAO_0000115 "f_X is the parameter symbol of the Otterpohl and Freund family standing for the mean share of the entering COD that is particulate."@en ;
+    wf:hasUnit wf:UNITLESS .
+
+wf:OF_f_PS a wf:ParameterSymbol ;
+    rdfs:label "f_PS"@en ;
+    obo:IAO_0000115 "f_PS is the parameter symbol of the Otterpohl and Freund family standing for the primary sludge flow as a share of the entering flow."@en ;
+    wf:hasUnit wf:UNITLESS .
+
+wf:OF_f_SX a wf:ParameterSymbol ;
+    rdfs:label "f_SX"@en ;
+    obo:IAO_0000115 "f_SX is the parameter symbol of the Otterpohl and Freund family standing for whether the transported component settles with the particulate fraction, one where it does and zero where it is dissolved."@en ;
+    wf:hasUnit wf:UNITLESS ;
+    wf:filledByCoefficient wf:SettleabilityCoefficient .
+
+wf:OF_t_ref a wf:ParameterSymbol ;
+    rdfs:label "t_ref"@en ;
+    obo:IAO_0000115 "t_ref is the parameter symbol of the Otterpohl and Freund family standing for the unit of time the removal correlation reads the retention time in."@en ;
+    rdfs:comment "The correlation is fitted to the retention time in minutes; t_ref is one minute, so ln(t_h/t_ref) is the logarithm of the retention time counted in minutes whatever unit t_h is held in."@en ;
+    wf:hasUnit unit:DAY .
+
+wf:OF_t_h a wf:DerivedSymbol ;
+    rdfs:label "t_h"@en ;
+    obo:IAO_0000115 "t_h is the derived symbol of the Otterpohl and Freund family standing for the hydraulic retention time of a primary clarifier at the smoothed flow."@en ;
+    wf:hasUnit unit:DAY ;
+    wf:definedBy wf:of_retentionTime .
+
+wf:OF_eta_COD a wf:DerivedSymbol ;
+    rdfs:label "eta_COD"@en ;
+    obo:IAO_0000115 "eta_COD is the derived symbol of the Otterpohl and Freund family standing for the share of the entering total COD that a primary clarifier removes."@en ;
+    wf:hasUnit wf:UNITLESS ;
+    wf:definedBy wf:of_codRemoval .
+
+wf:OF_eta_X a wf:DerivedSymbol ;
+    rdfs:label "eta_X"@en ;
+    obo:IAO_0000115 "eta_X is the derived symbol of the Otterpohl and Freund family standing for the share of each particulate component that a primary clarifier removes, held between zero and one."@en ;
+    wf:hasUnit wf:UNITLESS ;
+    wf:definedBy wf:of_particulateRemoval .
+
+wf:OF_Q_u a wf:DerivedSymbol ;
+    rdfs:label "Q_u"@en ;
+    obo:IAO_0000115 "Q_u is the derived symbol of the Otterpohl and Freund family standing for the primary sludge flow drawn from a primary clarifier."@en ;
+    wf:hasUnit unit:M3-PER-DAY ;
+    wf:definedBy wf:of_underflowFlow .
+
+wf:OF_Q_e a wf:DerivedSymbol ;
+    rdfs:label "Q_e"@en ;
+    obo:IAO_0000115 "Q_e is the derived symbol of the Otterpohl and Freund family standing for the clarified flow leaving over the weir of a primary clarifier."@en ;
+    wf:hasUnit unit:M3-PER-DAY ;
+    wf:definedBy wf:of_overflowFlow .
+
+wf:OF_C_e a wf:DerivedSymbol ;
+    rdfs:label "C_e"@en ;
+    obo:IAO_0000115 "C_e is the derived symbol of the Otterpohl and Freund family standing for the concentration of the transported component in the overflow of a primary clarifier."@en ;
+    wf:hasUnit unit:GM-PER-M3 ;
+    wf:definedBy wf:of_overflowConcentration .
+
+wf:OF_C_u a wf:DerivedSymbol ;
+    rdfs:label "C_u"@en ;
+    obo:IAO_0000115 "C_u is the derived symbol of the Otterpohl and Freund family standing for the concentration of the transported component in the primary sludge."@en ;
+    wf:hasUnit unit:GM-PER-M3 ;
+    wf:definedBy wf:of_underflowConcentration .
+
+wf:OF_X_TSS_e a wf:DerivedSymbol ;
+    rdfs:label "X_TSS_e"@en ;
+    obo:IAO_0000115 "X_TSS_e is the derived symbol of the Otterpohl and Freund family standing for the suspended solids concentration of the overflow of a primary clarifier."@en ;
+    wf:hasUnit wf:GM-TSS-PER-M3 ;
+    wf:aggregatesConservative wf:TSS ;
+    wf:aggregatesOver wf:OF_C_e .
+
+wf:OF_X_TSS_u a wf:DerivedSymbol ;
+    rdfs:label "X_TSS_u"@en ;
+    obo:IAO_0000115 "X_TSS_u is the derived symbol of the Otterpohl and Freund family standing for the suspended solids concentration of the primary sludge."@en ;
+    wf:hasUnit wf:GM-TSS-PER-M3 ;
+    wf:aggregatesConservative wf:TSS ;
+    wf:aggregatesOver wf:OF_C_u .
+
+wf:of_mixing a wf:TimeDerivative, wf:MassBalanceLaw ;
+    rdfs:label "dC/dt = (Q_in/V)(C_in - C)"@en ;
+    dc:source "Jeppsson, primclar_bsm2.c, mdlDerivatives: dx[i] = 1/vol*(u[14]*(u[i]-x[i])); Neto et al. (2025), arXiv:2506.10490, Supplement S1.2." ;
+    wf:derivativeOf wf:OF_C ;
+    wf:definedBy wf:of_mixingRHS .
+
+wf:of_mixingRHS a wf:Expression ;
+    rdfs:label "(Q_in/V)(C_in - C)"@en ;
+    wf:hasOperator wf:Multiplication ;
+    wf:operand wf:of_dilutionRate, wf:of_concentrationDifference .
+
+wf:of_dilutionRate a wf:Expression ;
+    rdfs:label "Q_in/V"@en ;
+    wf:hasOperator wf:Division ;
+    wf:leftOperand wf:OF_Q_in ;
+    wf:rightOperand wf:OF_V .
+
+wf:of_concentrationDifference a wf:Expression ;
+    rdfs:label "C_in - C"@en ;
+    wf:hasOperator wf:Subtraction ;
+    wf:leftOperand wf:OF_C_in ;
+    wf:rightOperand wf:OF_C .
+
+wf:of_flowSmoothing a wf:TimeDerivative ;
+    rdfs:label "dQ_m/dt = (Q_in - Q_m)/t_m"@en ;
+    dc:source "Jeppsson, primclar_bsm2.c, mdlDerivatives: dx[14] = (u[14]-x[14])/t_m; Neto et al. (2025), arXiv:2506.10490, Supplement S1.2." ;
+    wf:derivativeOf wf:OF_Q_m ;
+    wf:definedBy wf:of_flowSmoothingRHS .
+
+wf:of_flowSmoothingRHS a wf:Expression ;
+    rdfs:label "(Q_in - Q_m)/t_m"@en ;
+    wf:hasOperator wf:Division ;
+    wf:leftOperand wf:of_flowDeparture ;
+    wf:rightOperand wf:OF_t_m .
+
+wf:of_flowDeparture a wf:Expression ;
+    rdfs:label "Q_in - Q_m"@en ;
+    wf:hasOperator wf:Subtraction ;
+    wf:leftOperand wf:OF_Q_in ;
+    wf:rightOperand wf:OF_Q_m .
+
+wf:of_retentionTime a wf:Expression ;
+    rdfs:label "V/Q_m"@en ;
+    rdfs:comment "The BSM2 code divides by Q_m + 0.001 m3/d to guard against a zero flow; the guard changes t_h by less than one part in ten million at any flow the benchmark sees and is left out here."@en ;
+    dc:source "Jeppsson, primclar_bsm2.c, mdlOutputs: tt = vol/(x[14]+0.001); Neto et al. (2025), arXiv:2506.10490, Supplement S1.2." ;
+    wf:hasOperator wf:Division ;
+    wf:leftOperand wf:OF_V ;
+    wf:rightOperand wf:OF_Q_m .
+
+wf:of_codRemoval a wf:Expression, wf:TransportLaw ;
+    rdfs:label "f_corr (2.88 f_X - 0.118)(1.45 + 6.15 ln(t_h/t_ref)) / 100"@en ;
+    dc:source "Otterpohl and Freund (1992); as implemented in Jeppsson, primclar_bsm2.c, mdlOutputs: nCOD = rho*(2.88*K-0.118)*(1.45+6.15*log(tt*24.0*60.0)), in percent; Neto et al. (2025), arXiv:2506.10490, Supplement S1.2." ;
+    wf:hasOperator wf:Division ;
+    wf:leftOperand wf:of_codRemovalPercent ;
+    wf:rightOperand wf:of_hundred .
+
+wf:of_codRemovalPercent a wf:Expression ;
+    rdfs:label "f_corr (2.88 f_X - 0.118)(1.45 + 6.15 ln(t_h/t_ref))"@en ;
+    wf:hasOperator wf:Multiplication ;
+    wf:operand wf:OF_f_corr, wf:of_particulateTerm, wf:of_retentionTerm .
+
+wf:of_particulateTerm a wf:Expression ;
+    rdfs:label "2.88 f_X - 0.118"@en ;
+    wf:hasOperator wf:Subtraction ;
+    wf:leftOperand wf:of_scaledParticulateShare ;
+    wf:rightOperand wf:of_c0118 .
+
+wf:of_scaledParticulateShare a wf:Expression ;
+    rdfs:label "2.88 f_X"@en ;
+    wf:hasOperator wf:Multiplication ;
+    wf:operand wf:of_c288, wf:OF_f_X .
+
+wf:of_retentionTerm a wf:Expression ;
+    rdfs:label "1.45 + 6.15 ln(t_h/t_ref)"@en ;
+    wf:hasOperator wf:Addition ;
+    wf:operand wf:of_c145, wf:of_scaledLogRetention .
+
+wf:of_scaledLogRetention a wf:Expression ;
+    rdfs:label "6.15 ln(t_h/t_ref)"@en ;
+    wf:hasOperator wf:Multiplication ;
+    wf:operand wf:of_c615, wf:of_logRetention .
+
+wf:of_logRetention a wf:Expression ;
+    rdfs:label "ln(t_h/t_ref)"@en ;
+    wf:hasOperator wf:Logarithm ;
+    wf:operand wf:of_retentionInMinutes .
+
+wf:of_retentionInMinutes a wf:Expression ;
+    rdfs:label "t_h/t_ref"@en ;
+    wf:hasOperator wf:Division ;
+    wf:leftOperand wf:OF_t_h ;
+    wf:rightOperand wf:OF_t_ref .
+
+wf:of_c288 a qudt:QuantityValue ;
+    rdfs:label "2.88"@en ; wf:numericValue 2.88 ; wf:hasUnit wf:UNITLESS ;
+    dc:source "Jeppsson, primclar_bsm2.c, mdlOutputs; Neto et al. (2025), arXiv:2506.10490, Supplement S1.2." .
+
+wf:of_c0118 a qudt:QuantityValue ;
+    rdfs:label "0.118"@en ; wf:numericValue 0.118 ; wf:hasUnit wf:UNITLESS ;
+    dc:source "Jeppsson, primclar_bsm2.c, mdlOutputs; Neto et al. (2025), arXiv:2506.10490, Supplement S1.2." .
+
+wf:of_c145 a qudt:QuantityValue ;
+    rdfs:label "1.45"@en ; wf:numericValue 1.45 ; wf:hasUnit wf:UNITLESS ;
+    dc:source "Jeppsson, primclar_bsm2.c, mdlOutputs; Neto et al. (2025), arXiv:2506.10490, Supplement S1.2." .
+
+wf:of_c615 a qudt:QuantityValue ;
+    rdfs:label "6.15"@en ; wf:numericValue 6.15 ; wf:hasUnit wf:UNITLESS ;
+    dc:source "Jeppsson, primclar_bsm2.c, mdlOutputs; Neto et al. (2025), arXiv:2506.10490, Supplement S1.2." .
+
+wf:of_hundred a qudt:QuantityValue ;
+    rdfs:label "100 percent"@en ; wf:numericValue 100.0 ; wf:hasUnit wf:UNITLESS ;
+    rdfs:comment "The correlation gives the removal in percent; dividing by one hundred makes it a share."@en ;
+    dc:source "Jeppsson, primclar_bsm2.c, mdlOutputs: ff = 1.0-pptr[i]*nX/100.0." .
+
+wf:of_particulateRemoval a wf:Expression, wf:TransportLaw ;
+    rdfs:label "min(max(eta_COD/f_X, 0), 1)"@en ;
+    rdfs:comment "Soluble COD is taken to pass unremoved, so the whole of the COD removed is particulate and the particulate share removed is eta_COD over f_X; it is held between none and all."@en ;
+    dc:source "Jeppsson, primclar_bsm2.c, mdlOutputs: nX = nCOD/K, clipped to [0, 100]; Neto et al. (2025), arXiv:2506.10490, Supplement S1.2, eta = min(max(0, ...), 1)." ;
+    wf:hasOperator wf:Minimum ;
+    wf:operand wf:of_removalFloored, wf:of_one .
+
+wf:of_removalFloored a wf:Expression ;
+    rdfs:label "max(eta_COD/f_X, 0)"@en ;
+    wf:hasOperator wf:Maximum ;
+    wf:operand wf:of_removalRaw, wf:of_zero .
+
+wf:of_removalRaw a wf:Expression ;
+    rdfs:label "eta_COD/f_X"@en ;
+    wf:hasOperator wf:Division ;
+    wf:leftOperand wf:OF_eta_COD ;
+    wf:rightOperand wf:OF_f_X .
+
+wf:of_zero a qudt:QuantityValue ;
+    rdfs:label "0"@en ; wf:numericValue 0.0 ; wf:hasUnit wf:UNITLESS ;
+    dc:source "Jeppsson, primclar_bsm2.c, mdlOutputs: if (nX < 0.0) nX = 0.0." .
+
+wf:of_one a qudt:QuantityValue ;
+    rdfs:label "1"@en ; wf:numericValue 1.0 ; wf:hasUnit wf:UNITLESS ;
+    dc:source "Jeppsson, primclar_bsm2.c, mdlOutputs: if (nX > 100.0) nX = 100.0." .
+
+wf:of_underflowFlow a wf:Expression ;
+    rdfs:label "f_PS Q_in"@en ;
+    dc:source "Jeppsson, primclar_bsm2.c, mdlOutputs: Qu = f_PS*u[14]; Neto et al. (2025), arXiv:2506.10490, Supplement S1.2." ;
+    wf:hasOperator wf:Multiplication ;
+    wf:operand wf:OF_f_PS, wf:OF_Q_in .
+
+wf:of_overflowFlow a wf:Expression, wf:MassBalanceLaw ;
+    rdfs:label "Q_in - Q_u"@en ;
+    dc:source "Jeppsson, primclar_bsm2.c, mdlOutputs: y[14] = u[14]-Qu; Neto et al. (2025), arXiv:2506.10490, Supplement S1.2." ;
+    wf:hasOperator wf:Subtraction ;
+    wf:leftOperand wf:OF_Q_in ;
+    wf:rightOperand wf:OF_Q_u .
+
+wf:of_overflowConcentration a wf:Expression, wf:MassBalanceLaw ;
+    rdfs:label "(1 - f_SX eta_X) C"@en ;
+    dc:source "Jeppsson, primclar_bsm2.c, mdlOutputs: ff = 1-pptr[i]*nX/100; y[i] = ff*x[i]; Neto et al. (2025), arXiv:2506.10490, Supplement S1.2." ;
+    wf:hasOperator wf:Multiplication ;
+    wf:operand wf:of_passingShare, wf:OF_C .
+
+wf:of_passingShare a wf:Expression ;
+    rdfs:label "1 - f_SX eta_X"@en ;
+    wf:hasOperator wf:Subtraction ;
+    wf:leftOperand wf:of_one ;
+    wf:rightOperand wf:of_removedShare .
+
+wf:of_removedShare a wf:Expression ;
+    rdfs:label "f_SX eta_X"@en ;
+    wf:hasOperator wf:Multiplication ;
+    wf:operand wf:OF_f_SX, wf:OF_eta_X .
+
+wf:of_underflowConcentration a wf:Expression, wf:MassBalanceLaw ;
+    rdfs:label "(1 + f_SX eta_X Q_e/Q_u) C"@en ;
+    rdfs:comment "What the overflow does not carry of the mixed volume's load at the entering flow, carried by the underflow: Q_e C_e + Q_u C_u = Q_in C. The BSM2 code writes the same as ((1 - ff) E + ff) C with ff = 1 - f_SX eta_X and E = Q_in/Q_u."@en ;
+    dc:source "Jeppsson, primclar_bsm2.c, mdlOutputs: y[i+21] = ((1.0-ff)*E + ff)*x[i]; Neto et al. (2025), arXiv:2506.10490, Supplement S1.2, Z_und = (1 + (1 - f_Qu)/f_Qu chi eta) Z." ;
+    wf:hasOperator wf:Multiplication ;
+    wf:operand wf:of_thickening, wf:OF_C .
+
+wf:of_thickening a wf:Expression ;
+    rdfs:label "1 + f_SX eta_X Q_e/Q_u"@en ;
+    wf:hasOperator wf:Addition ;
+    wf:operand wf:of_one, wf:of_capturedExcess .
+
+wf:of_capturedExcess a wf:Expression ;
+    rdfs:label "f_SX eta_X Q_e/Q_u"@en ;
+    wf:hasOperator wf:Multiplication ;
+    wf:operand wf:of_removedShare, wf:of_flowRatio .
+
+wf:of_flowRatio a wf:Expression ;
+    rdfs:label "Q_e/Q_u"@en ;
+    wf:hasOperator wf:Division ;
+    wf:leftOperand wf:OF_Q_e ;
+    wf:rightOperand wf:OF_Q_u .
+
+wf:of_bsm2Defaults a wf:FamilyDefaultSet ;
+    rdfs:label "Otterpohl and Freund primary clarifier, BSM2 defaults"@en ;
+    rdfs:comment "The clarifier's volume is the plant's and is not among these: BSM2 sets it to 900 m3."@en ;
+    dc:source "Jeppsson, U. primclarinit_bsm2.m, BSM2 MATLAB/Simulink implementation, IEA, Lund University (f_corr, f_X, t_m, f_PS); Neto et al. (2025), arXiv:2506.10490, Supplement S1.2, Table 2 (same four values)." ;
+    wf:parameterSetFor wf:OtterpohlFreund1992 ;
+    wf:hasParameterValue wf:of_default_f_corr, wf:of_default_f_X, wf:of_default_t_m,
+                         wf:of_default_f_PS, wf:of_default_t_ref .
+
+wf:of_default_f_corr a qudt:QuantityValue ;
+    rdfs:label "f_corr = 0.65"@en ;
+    dc:source "primclarinit_bsm2.m: f_corr = 0.65; arXiv:2506.10490, Supplement Table 2." ;
+    wf:forSymbol wf:OF_f_corr ; wf:numericValue 0.65 ; wf:hasUnit wf:UNITLESS .
+
+wf:of_default_f_X a qudt:QuantityValue ;
+    rdfs:label "f_X = 0.85"@en ;
+    dc:source "primclarinit_bsm2.m: f_X = 0.85; arXiv:2506.10490, Supplement Table 2." ;
+    wf:forSymbol wf:OF_f_X ; wf:numericValue 0.85 ; wf:hasUnit wf:UNITLESS .
+
+wf:of_default_t_m a qudt:QuantityValue ;
+    rdfs:label "t_m = 0.125 d"@en ;
+    dc:source "primclarinit_bsm2.m: t_m = 0.125; arXiv:2506.10490, Supplement Table 2 (3/24 d)." ;
+    wf:forSymbol wf:OF_t_m ; wf:numericValue 0.125 ; wf:hasUnit unit:DAY .
+
+wf:of_default_f_PS a qudt:QuantityValue ;
+    rdfs:label "f_PS = 0.007"@en ;
+    dc:source "primclarinit_bsm2.m: f_PS = 0.007; arXiv:2506.10490, Supplement Table 2 (f_Qu)." ;
+    wf:forSymbol wf:OF_f_PS ; wf:numericValue 0.007 ; wf:hasUnit wf:UNITLESS .
+
+wf:of_default_t_ref a qudt:QuantityValue ;
+    rdfs:label "t_ref = 1 min"@en ;
+    dc:source "primclar_bsm2.c, mdlOutputs: log(tt*24.0*60.0), the retention time in days read in minutes; arXiv:2506.10490, Supplement S1.2, ln(1440 V/Q_P)." ;
+    wf:forSymbol wf:OF_t_ref ; wf:numericValue 1.0 ; wf:hasUnit unit:MIN .
+
+wf:OtterpohlFreund1992 wf:processKind wf:SedimentationProcess .

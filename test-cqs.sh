@@ -52,6 +52,7 @@ trap 'rm -rf "$TMP"' EXIT
              "$R/ontology/models/instrument-dynamics.ttl" \
              "$R/ontology/models/tanks-in-series.ttl" \
              "$R/ontology/models/point-settler.ttl" \
+             "$R/ontology/models/otterpohl-freund1992.ttl" \
              "$R/ontology/models/removal-defaults.ttl" \
              "$R/ontology/domain/cost.ttl" \
              "$R/ontology/models/cost-forms.ttl" \
@@ -151,6 +152,7 @@ trap 'rm -rf "$TMP"' EXIT
   "$R/ontology/models/instrument-dynamics.ttl" \
   "$R/ontology/models/tanks-in-series.ttl" \
   "$R/ontology/models/point-settler.ttl" \
+  "$R/ontology/models/otterpohl-freund1992.ttl" \
   "$R/ontology/models/level-switch.ttl" \
   "$R/ontology/models/power-draw.ttl" \
   "$R/ontology/models/household-to-asm1.ttl" \
@@ -230,6 +232,7 @@ trap 'rm -rf "$TMP"' EXIT
              "$R/ontology/models/instrument-dynamics.ttl" \
              "$R/ontology/models/tanks-in-series.ttl" \
              "$R/ontology/models/point-settler.ttl" \
+             "$R/ontology/models/otterpohl-freund1992.ttl" \
              "$R/ontology/models/removal-defaults.ttl" \
              "$R/ontology/domain/cost.ttl" \
              "$R/ontology/models/cost-forms.ttl" \

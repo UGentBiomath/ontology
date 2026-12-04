@@ -978,6 +978,8 @@ wf:Oxygen           a wf:ReactionConservative ; rdfs:label "Oxygen"@en .
 wf:Calcium          a wf:ReactionConservative ; rdfs:label "Calcium"@en .
 wf:TSS              a wf:Conservative ; rdfs:label "Total suspended solids"@en ;
     rdfs:comment "A conservative and not a reaction one: solids are made and destroyed by conversion, and only conserved across mixing, splitting and interface conversion."@en .
+wf:Alkalinity       a wf:Conservative ; rdfs:label "Alkalinity"@en ;
+    rdfs:comment "A water's capacity to neutralize acid, in moles of charge: what a titration to a set end point returns. A conservative and not a reaction one: it mixes and splits without loss, and nitrification and denitrification consume and make it. What a stream is known to carry of it is world data (wf:hasStatedComponentValue), and an interface maps it onto whatever symbol a model carries it in, as ASM1 does in S_ALK."@en .
 
 ## Five fractions — named parts of a conservative defined by a disposition.
 ## Each is a row of the composition matrix a laboratory reports or a permit
@@ -1024,6 +1026,7 @@ wf:TotalNitrogen    wf:statedOnScaleOf wf:TotalNitrogen .
 wf:TotalPhosphorus  wf:statedOnScaleOf wf:TotalPhosphorus .
 wf:Charge           wf:statedOnScaleOf wf:Charge .
 wf:TSS              wf:statedOnScaleOf wf:TSS .
+wf:Alkalinity       wf:statedOnScaleOf wf:Charge .
 wf:Carbon           wf:statedOnScaleOf wf:Carbon .
 wf:Hydrogen         wf:statedOnScaleOf wf:Hydrogen .
 wf:Oxygen           wf:statedOnScaleOf wf:Oxygen .
@@ -1055,6 +1058,7 @@ wf:TotalNitrogen    wf:standsForSubstance wf:TotalNitrogen .
 wf:TotalPhosphorus  wf:standsForSubstance wf:TotalPhosphorus .
 wf:Charge           wf:standsForSubstance wf:Charge .
 wf:TSS              wf:standsForSubstance wf:TSS .
+wf:Alkalinity       wf:standsForSubstance wf:Alkalinity .
 wf:Carbon           wf:standsForSubstance wf:Carbon .
 wf:Hydrogen         wf:standsForSubstance wf:Hydrogen .
 wf:Oxygen           wf:standsForSubstance wf:Oxygen .
@@ -1352,7 +1356,7 @@ wf:hasInletDefault
     rdfs:domain wf:ModelInletPort ;
     rdfs:range qudt:QuantityValue ;
     rdfs:label "has inlet default"@en ;
-    obo:IAO_0000115 "Has inlet default relates a model inlet port to a value its model states for one component entering there, used when nothing upstream supplies that component and the stream feeding the port states no value for it (wf:hasStatedComponentValue)."@en ;
+    obo:IAO_0000115 "Has inlet default relates a model inlet port to a value its model states for one component entering there, used when nothing upstream supplies that component and no interface into the port maps a value the stream states onto it (wf:hasStatedComponentValue)."@en ;
     rdfs:comment "Data the model brings with it, as it brings its parameter values: BSM1 states the alkalinity of its influent. The value names its component (wf:forComponent) and where it comes from (dc:source). A run that uses it records it as an assumption (wf:usedInletValue)."@en .
 
 wf:atPort

@@ -1,4 +1,5 @@
 @prefix obo:  <http://purl.obolibrary.org/obo/> .
+@prefix dc:   <http://purl.org/dc/terms/> .
 @prefix owl:  <http://www.w3.org/2002/07/owl#> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
 @prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
@@ -7,6 +8,8 @@
 @prefix quantitykind: <http://qudt.org/vocab/quantitykind/> .
 @prefix sosa: <http://www.w3.org/ns/sosa/> .
 @prefix wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#> .
+
+dc:source a owl:AnnotationProperty .
 
 <https://ugentbiomath.github.io/WaterFRAME/ontology/examples/bsm1-plant.ttl>
     a owl:Ontology ;
@@ -1007,7 +1010,27 @@ wf:bsm1_rasMixer_model a wf:MathematicalModel ;
                         wf:bsm1_rasMixer_N_Kj_a, wf:bsm1_rasMixer_bCOD_a .
 
 wf:bsm1_rasMixer_mInA a wf:ModelInletPort ; rdfs:label "Influent-side model inlet"@en ;
-    wf:portVariable wf:bsm1_rasMixer_Qa, wf:bsm1_rasMixer_Ca .
+    wf:portVariable wf:bsm1_rasMixer_Qa, wf:bsm1_rasMixer_Ca ;
+    rdfs:comment "Its inlet defaults are the components BSM1's dry-weather influent holds constant. A plant fed by another sewer takes them for whatever that sewer's conversion does not supply."@en ;
+    wf:hasInletDefault
+        [ a qudt:QuantityValue ; wf:forComponent wf:ASM1_S_I ;
+          wf:numericValue 30.0 ; wf:hasUnit wf:GM-COD-PER-M3 ;
+          dc:source "Alex, Benedetti, Copp, Gernaey, Jeppsson, Nopens, Pons, Rieger, Rosen, Steyer, Vanrolleghem & Winkler (2008), Benchmark Simulation Model no. 1 (BSM1), IWA Taskgroup on Benchmarking of Control Strategies for WWTPs: the dry-weather influent (Inf_dry_2006.txt) holds this component constant." ],
+        [ a qudt:QuantityValue ; wf:forComponent wf:ASM1_X_BA ;
+          wf:numericValue 0.0 ; wf:hasUnit wf:GM-COD-PER-M3 ;
+          dc:source "Alex, Benedetti, Copp, Gernaey, Jeppsson, Nopens, Pons, Rieger, Rosen, Steyer, Vanrolleghem & Winkler (2008), Benchmark Simulation Model no. 1 (BSM1), IWA Taskgroup on Benchmarking of Control Strategies for WWTPs: the dry-weather influent (Inf_dry_2006.txt) holds this component constant." ],
+        [ a qudt:QuantityValue ; wf:forComponent wf:ASM1_X_P ;
+          wf:numericValue 0.0 ; wf:hasUnit wf:GM-COD-PER-M3 ;
+          dc:source "Alex, Benedetti, Copp, Gernaey, Jeppsson, Nopens, Pons, Rieger, Rosen, Steyer, Vanrolleghem & Winkler (2008), Benchmark Simulation Model no. 1 (BSM1), IWA Taskgroup on Benchmarking of Control Strategies for WWTPs: the dry-weather influent (Inf_dry_2006.txt) holds this component constant." ],
+        [ a qudt:QuantityValue ; wf:forComponent wf:ASM1_S_O ;
+          wf:numericValue 0.0 ; wf:hasUnit wf:GM-COD-PER-M3 ;
+          dc:source "Alex, Benedetti, Copp, Gernaey, Jeppsson, Nopens, Pons, Rieger, Rosen, Steyer, Vanrolleghem & Winkler (2008), Benchmark Simulation Model no. 1 (BSM1), IWA Taskgroup on Benchmarking of Control Strategies for WWTPs: the dry-weather influent (Inf_dry_2006.txt) holds this component constant." ],
+        [ a qudt:QuantityValue ; wf:forComponent wf:ASM1_S_NO ;
+          wf:numericValue 0.0 ; wf:hasUnit wf:GM-N-PER-M3 ;
+          dc:source "Alex, Benedetti, Copp, Gernaey, Jeppsson, Nopens, Pons, Rieger, Rosen, Steyer, Vanrolleghem & Winkler (2008), Benchmark Simulation Model no. 1 (BSM1), IWA Taskgroup on Benchmarking of Control Strategies for WWTPs: the dry-weather influent (Inf_dry_2006.txt) holds this component constant." ],
+        [ a qudt:QuantityValue ; wf:forComponent wf:ASM1_S_ALK ;
+          wf:numericValue 7.0 ; wf:hasUnit wf:MOL-CHG-PER-M3 ;
+          dc:source "Alex, Benedetti, Copp, Gernaey, Jeppsson, Nopens, Pons, Rieger, Rosen, Steyer, Vanrolleghem & Winkler (2008), Benchmark Simulation Model no. 1 (BSM1), IWA Taskgroup on Benchmarking of Control Strategies for WWTPs: the dry-weather influent (Inf_dry_2006.txt) holds this component constant." ] .
 wf:bsm1_rasMixer_mInB a wf:ModelInletPort ; rdfs:label "Return-sludge-side model inlet"@en ;
     wf:portVariable wf:bsm1_rasMixer_Qb, wf:bsm1_rasMixer_Cb .
 wf:bsm1_rasMixer_mOut a wf:ModelOutletPort ; rdfs:label "Combined model outlet"@en ;

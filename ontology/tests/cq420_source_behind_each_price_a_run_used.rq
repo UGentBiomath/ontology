@@ -1,0 +1,14 @@
+# cq: "What source stands behind each price a run's costs were computed with, and in what year's prices?"
+# expect: rows == 1
+PREFIX wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+PREFIX prov: <http://www.w3.org/ns/prov#>
+PREFIX dc:   <http://purl.org/dc/terms/>
+SELECT DISTINCT ?run ?price ?value ?unit ?source ?year WHERE {
+  ?result prov:wasGeneratedBy ?run ;
+          wf:forBinding/wf:hasSymbolBinding/wf:boundTo ?price .
+  ?set a wf:CostDefaultSet ;
+       wf:hasParameterValue ?price ;
+       dc:source ?source .
+  ?price wf:numericValue ?value ; wf:hasUnit ?unit .
+  OPTIONAL { ?set wf:holdsUnder ?y . ?y a wf:BaseYear ; wf:inYear ?year }
+}

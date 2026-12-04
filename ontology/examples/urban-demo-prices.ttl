@@ -1,0 +1,111 @@
+@prefix obo:  <http://purl.obolibrary.org/obo/> .
+@prefix dc:   <http://purl.org/dc/terms/> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix qudt: <http://qudt.org/schema/qudt/> .
+@prefix unit: <http://qudt.org/vocab/unit/> .
+@prefix wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#> .
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology/examples/urban-demo-prices.ttl>
+    a owl:Ontology ;
+    owl:imports <https://ugentbiomath.github.io/WaterFRAME/ontology/domain/cost.ttl> ,
+                <https://ugentbiomath.github.io/WaterFRAME/ontology/models/cost-forms.ttl> ,
+                <https://ugentbiomath.github.io/WaterFRAME/ontology/domain/performance.ttl> ;
+    dc:title "waterFRAME: prices the urban demo's brewery pays for its water and electricity"@en ;
+    dc:creator "Jean-David Therrien" ;
+    rdfs:comment """The price facts of the urban demo's brewery, beside the demo world and not in the library: they are one site's prices in one year, read after a run, and a real deployment would fetch its own.
+
+Each is a unit-price set whose driver is a simulated rate, the flow drawn from a source or the power drawn, so the cost it gives is the time integral of that rate times the price. The four water prices are what one cubic metre drawn costs at the intake; treatment to brewing quality is not in them, since the demo's treatment cost is its own simulated energy times the electricity price. Sanitation charges are left out of every source: a brewery with a levy file pays them on what it discharges, not on what it draws, so they are equal across sources.
+
+Values from urban-network-demo ticket 87 and its research note (research/source-prices-and-treatment.md on branch research/source-prices-and-treatment, retrieved 2026-12-02)."""@en .
+
+dc:title a owl:AnnotationProperty .
+dc:creator a owl:AnnotationProperty .
+dc:source a owl:AnnotationProperty .
+dc:license a owl:AnnotationProperty .
+
+wf:udp_2026 a wf:BaseYear ;
+    rdfs:label "2026 prices"@en ;
+    wf:inYear 2026 .
+
+wf:udp_drawn_water a wf:CostDriver ;
+    rdfs:label "water drawn from a source, m3/d"@en ;
+    rdfs:comment "A simulated rate: the flow a run reports drawn from the source the binding names."@en ;
+    wf:driverIndex wf:OutsideWater ;
+    wf:hasUnit unit:M3-PER-DAY .
+
+wf:udp_power_drawn a wf:CostDriver ;
+    rdfs:label "electricity drawn, kWh/d"@en ;
+    rdfs:comment "A simulated rate: the power a run reports drawn by the equipment the binding names."@en ;
+    wf:driverIndex wf:EnergyUse ;
+    wf:hasUnit wf:KiloW-HR-PER-DAY .
+
+wf:udp_tap_water a wf:CostDefaultSet ;
+    rdfs:label "Tap water, drinking-water component, Flanders 2026"@en ;
+    dc:source "VMM, Tarieven kraanwater voor bedrijven: overzicht vlak tarief, prijs per m3, valid 01/01/2026, sheet 'Vlakke tarieven', https://vmm.vlaanderen.be/feiten-cijfers/water/waterfactuur/tarieven-kraanwater-voor-bedrijven/overzicht_vlak-tarief_prijs-per-m3.xlsx (one read)." ;
+    dc:license "No licence stated; a published public tariff, cited as a fact with attribution." ;
+    rdfs:comment "De Watergroep's drinking-water component for a non-household customer, first 500 m3 a year, 2.9251 EUR per m3 excluding 6 % VAT. The tiers above 500 m3 are not printed for 2026 (the last are VMM's 2023 table, 1.27 to 1.83 EUR per m3 at the top tier), so the flat first tier stands for the whole draw and overstates a large user's price. Sanitation charges are left out: with a levy file they follow the discharge."@en ;
+    wf:parameterSetFor wf:UnitPriceCost ;
+    wf:hasCostComponent wf:WaterPurchaseComponent ;
+    wf:hasCostDriver wf:udp_drawn_water ;
+    wf:holdsUnder <https://www.iso.org/obp/ui/#iso:code:3166:BE> , wf:udp_2026 ;
+    wf:hasParameterValue wf:udp_tap_water_p .
+
+wf:udp_tap_water_p a qudt:QuantityValue ;
+    wf:forSymbol wf:UPC_p ; wf:numericValue 2.9251 ; wf:hasUnit wf:EUR-PER-M3 .
+
+wf:udp_canal_levy a wf:CostDefaultSet ;
+    rdfs:label "Canal water abstraction levy, Flanders 2026"@en ;
+    dc:source "De Vlaamse Waterweg, Tarieven watercaptaties 2026 (excl. btw), https://www.vlaamsewaterweg.be/nl/nuttige-info/watercaptaties (two fetches of the same page)." ;
+    dc:license "No licence stated; a published public tariff, cited as a fact with attribution." ;
+    rdfs:comment "Abstraction from a navigable waterway, below 1 000 000 m3 a year (about 2 738 m3/d), 0.094447 EUR per m3 excluding VAT; the minimum fee of 272.14 EUR a year and the 50 % discount for water returned in full are not modelled. Abstraction from a non-navigable waterway pays no levy. Treatment to brewing quality is not in the price."@en ;
+    wf:parameterSetFor wf:UnitPriceCost ;
+    wf:hasCostComponent wf:WaterPurchaseComponent ;
+    wf:hasCostDriver wf:udp_drawn_water ;
+    wf:holdsUnder <https://www.iso.org/obp/ui/#iso:code:3166:BE> , wf:udp_2026 ;
+    wf:hasParameterValue wf:udp_canal_levy_p .
+
+wf:udp_canal_levy_p a qudt:QuantityValue ;
+    wf:forSymbol wf:UPC_p ; wf:numericValue 0.094447 ; wf:hasUnit wf:EUR-PER-M3 .
+
+wf:udp_plant_effluent a wf:CostDefaultSet ;
+    rdfs:label "Treatment plant effluent, water price, Flanders 2026"@en ;
+    dc:source "Posited for the urban demo; urban-network-demo ticket 87 lists no fee for reusing plant effluent." ;
+    dc:license "CC0-1.0 (a posited value, not a published one)." ;
+    rdfs:comment "Posited, not printed: no tariff for drawing a treatment plant's effluent was found, and ticket 87 gives the water itself a price of zero. Whether an own-abstraction fee applies is open (ticket 87, gap G2). The cost of treating it to brewing quality is not in this price: the demo computes it as the treatment's simulated energy times the electricity price."@en ;
+    wf:parameterSetFor wf:UnitPriceCost ;
+    wf:hasCostComponent wf:WaterPurchaseComponent ;
+    wf:hasCostDriver wf:udp_drawn_water ;
+    wf:holdsUnder <https://www.iso.org/obp/ui/#iso:code:3166:BE> , wf:udp_2026 ;
+    wf:hasParameterValue wf:udp_plant_effluent_p .
+
+wf:udp_plant_effluent_p a qudt:QuantityValue ;
+    wf:forSymbol wf:UPC_p ; wf:numericValue 0.0 ; wf:hasUnit wf:EUR-PER-M3 .
+
+wf:udp_rainwater a wf:CostDefaultSet ;
+    rdfs:label "Harvested rainwater, water price, Flanders 2026"@en ;
+    dc:source "Posited for the urban demo; urban-network-demo ticket 87 lists no fee for harvested rainwater." ;
+    dc:license "CC0-1.0 (a posited value, not a published one)." ;
+    rdfs:comment "Posited, not printed: rain collected on the site's own roofs is bought from no one, and ticket 87 gives it a price of zero. Whether an own-abstraction fee applies is open (ticket 87, gap G2). Pumping and treatment are not in this price."@en ;
+    wf:parameterSetFor wf:UnitPriceCost ;
+    wf:hasCostComponent wf:WaterPurchaseComponent ;
+    wf:hasCostDriver wf:udp_drawn_water ;
+    wf:holdsUnder <https://www.iso.org/obp/ui/#iso:code:3166:BE> , wf:udp_2026 ;
+    wf:hasParameterValue wf:udp_rainwater_p .
+
+wf:udp_rainwater_p a qudt:QuantityValue ;
+    wf:forSymbol wf:UPC_p ; wf:numericValue 0.0 ; wf:hasUnit wf:EUR-PER-M3 .
+
+wf:udp_electricity a wf:CostDefaultSet ;
+    rdfs:label "Industrial electricity, Belgium 2026"@en ;
+    dc:source "Eurostat, Electricity prices for non-household consumers (nrg_pc_205), Belgium, band ID (2 to 20 GWh a year), excluding VAT and other recoverable taxes, 2026-S1, https://ec.europa.eu/eurostat/databrowser/view/nrg_pc_205 (data updated 2026-10-19). Agrees with PwC for CREG, BRUGEL, VREG and CWaPe (May 2025), Figure 46, p. 241, Flanders profile E1: 142 to 167 EUR/MWh." ;
+    dc:license "Eurostat copyright notice: re-use permitted with acknowledgement of the source (Commission Decision 2011/833/EU)." ;
+    rdfs:comment "0.1600 EUR per kWh, excluding VAT. Flanders has no day and night tariff for industry; an hourly price would be a series bound in place of this flat fact (ticket 87: 2025 day-ahead mean 82.6 EUR/MWh, 41 at 13:00 and 123 at 19:00, commodity only)."@en ;
+    wf:parameterSetFor wf:UnitPriceCost ;
+    wf:hasCostComponent wf:EnergyComponent ;
+    wf:hasCostDriver wf:udp_power_drawn ;
+    wf:holdsUnder <https://www.iso.org/obp/ui/#iso:code:3166:BE> , wf:udp_2026 ;
+    wf:hasParameterValue wf:udp_electricity_p .
+
+wf:udp_electricity_p a qudt:QuantityValue ;
+    wf:forSymbol wf:UPC_p ; wf:numericValue 0.1600 ; wf:hasUnit wf:EUR-PER-KiloW-HR .

@@ -1,0 +1,9 @@
+# cq: "Which costs a run computed used a price in another currency or price year than the study reports costs in, and which price?"
+# expect: rows == 1
+PREFIX wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+PREFIX prov: <http://www.w3.org/ns/prov#>
+SELECT ?run ?index ?result ?price WHERE {
+  ?result wf:usesUnconvertedPrice ?price ;
+          wf:forIndex ?index ;
+          prov:wasGeneratedBy ?run .
+}

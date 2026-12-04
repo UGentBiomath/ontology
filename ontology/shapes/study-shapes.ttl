@@ -2,6 +2,7 @@
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
 @prefix sh:   <http://www.w3.org/ns/shacl#> .
 @prefix wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
 @prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
 
 ## What a study design can state incoherently and OWL cannot catch: a criterion
@@ -621,6 +622,26 @@ wf:FailedRunShape
         sh:path wf:failureMessage ;
         sh:minCount 1 ;
         sh:message "Failed run {$this} says nothing of what broke it." ;
+    ] .
+
+wf:UncomputedIndexShape
+    a sh:NodeShape ;
+    sh:targetClass wf:UncomputedIndex ;
+    rdfs:label "Uncomputed index shape"@en ;
+    sh:property [
+        sh:path wf:concernsIndex ;
+        sh:minCount 1 ;
+        sh:message "Uncomputed index record {$this} names no index." ;
+    ] ;
+    sh:property [
+        sh:path wf:notComputedBecause ;
+        sh:minCount 1 ;
+        sh:message "Uncomputed index record {$this} says nothing of what was missing." ;
+    ] ;
+    sh:property [
+        sh:path prov:wasGeneratedBy ;
+        sh:minCount 1 ;
+        sh:message "Uncomputed index record {$this} names no run." ;
     ] .
 
 wf:InfeasiblePointShape

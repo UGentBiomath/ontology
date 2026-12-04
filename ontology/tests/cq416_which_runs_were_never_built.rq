@@ -1,0 +1,10 @@
+# cq: "Which points of a study failed because their model could not be built, as against a run that broke, and which criteria did the study set aside?"
+# expect: rows == 2
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+SELECT ?what ?about WHERE {
+  { wf:gapSweep wf:askedPoint ?about .
+    ?run wf:hasDesignPoint ?about ; a wf:UnbuiltRun .
+    BIND("unbuilt" AS ?what) }
+  UNION
+  { wf:gapSweep wf:droppedCriterion ?about . BIND("dropped" AS ?what) }
+}

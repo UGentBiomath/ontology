@@ -34,7 +34,7 @@ import sys
 from collections import Counter
 from pathlib import Path
 
-from rdflib import Graph, Namespace, RDF, URIRef
+from rdflib import Graph, Literal, Namespace, RDF, URIRef
 from rdflib.namespace import RDFS
 
 WF = Namespace("https://ugentbiomath.github.io/WaterFRAME/ontology#")
@@ -132,8 +132,19 @@ def unit_dimension(g: Graph, unit) -> Dim:
     return dim
 
 
+class PerBinding(Exception):
+    """An expression reads a symbol whose unit only a binding sets, so its
+    dimension is known per binding and not here."""
+
+    def __init__(self, symbol):
+        super().__init__(symbol)
+        self.symbol = symbol
+
+
 def leaf_dimension(g: Graph, node) -> Dim:
     unit = g.value(node, WF.hasUnit)
+    if unit is None and (node, WF.unitSetPerBinding, Literal(True)) in g:
+        raise PerBinding(node)
     if unit is None:
         raise Failure(node, f"{_short(node)} is a leaf with no unit")
     return unit_dimension(g, unit)
@@ -305,8 +316,8 @@ def index_dimension(g: Graph, index) -> Dim:
             + Dim({"T": _integer(g, statistic, WF.statisticTimeExponent)}))
 
 
-def check(g: Graph) -> tuple[list[str], list[str]]:
-    passed, failed = [], []
+def check(g: Graph) -> tuple[list[str], list[str], list[str]]:
+    passed, failed, deferred = [], [], []
     for root in roots(g):
         label = g.value(root, RDFS.label) or _short(root)
         try:
@@ -322,6 +333,8 @@ def check(g: Graph) -> tuple[list[str], list[str]]:
                 passed.append(f"{label} — {dimension(g, root)}")
         except Failure as f:
             failed.append(f"{label} — {f.message}")
+        except PerBinding as p:
+            deferred.append(f"{label} — reads {_short(p.symbol)}, whose unit a binding sets")
 
     for index in indices(g):
         label = g.value(index, RDFS.label) or _short(index)
@@ -334,7 +347,9 @@ def check(g: Graph) -> tuple[list[str], list[str]]:
             passed.append(f"{label} — reports {declared}")
         except Failure as f:
             failed.append(f"{label} — {f.message}")
-    return passed, failed
+        except PerBinding as p:
+            deferred.append(f"{label} — reads {_short(p.symbol)}, whose unit a binding sets")
+    return passed, failed, deferred
 
 
 def main(argv: list[str]) -> int:
@@ -342,16 +357,18 @@ def main(argv: list[str]) -> int:
     if not paths:
         print("usage: dimcheck.py <ttl> [<ttl> ...]", file=sys.stderr)
         return 2
-    passed, failed = check(load(paths))
+    passed, failed, deferred = check(load(paths))
 
     print("\n## Dimensional check\n")
     for line in passed:
         print(f"- PASS  {line}")
     for line in failed:
         print(f"- FAIL  {line}")
+    for line in deferred:
+        print(f"- PER BINDING  {line}")
     if not passed and not failed:
         print("- no expression trees found")
-    print(f"\n{len(passed)} sound, {len(failed)} unsound.")
+    print(f"\n{len(passed)} sound, {len(failed)} unsound, {len(deferred)} checked per binding.")
     return 1 if failed else 0
 
 

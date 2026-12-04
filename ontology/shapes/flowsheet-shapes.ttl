@@ -78,7 +78,20 @@ wf:MixerModelArityShape
         sh:qualifiedValueShape [ sh:class wf:ModelInletPort ] ;
         sh:qualifiedMinCount 2 ;
         sh:qualifiedMaxCount 2 ;
-        sh:message "A mixer model takes exactly two model inlet ports; a three-way merge, and a preference among three supplies, is two of them in series." ] .
+        sh:message "A mixer model takes exactly two model inlet ports; a three-way merge, and a preference among three supplies, is two of them in series. A choice among three sources under one control is a three-way selector." ] .
+
+wf:ThreeWaySelectorArityShape
+    a sh:NodeShape ;
+    sh:target [ a sh:SPARQLTarget ;
+        sh:select """
+            SELECT ?this WHERE { ?this wf:conformsTo wf:ThreeWaySelectorMixer }""" ] ;
+    rdfs:label "Three-way selector arity shape"@en ;
+    sh:property [
+        sh:path wf:hasModelPort ;
+        sh:qualifiedValueShape [ sh:class wf:ModelInletPort ] ;
+        sh:qualifiedMinCount 3 ;
+        sh:qualifiedMaxCount 3 ;
+        sh:message "A three-way selector model takes exactly three model inlet ports." ] .
 
 wf:SplitterModelArityShape
     a sh:NodeShape ;

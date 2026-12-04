@@ -1,0 +1,11 @@
+# cq: "Which criteria could a study's runs not compute, for which points, and why?"
+# expect: rows == 1
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+PREFIX prov: <http://www.w3.org/ns/prov#>
+SELECT ?criterion ?point ?why WHERE {
+  wf:gapSweep wf:hasStudyDesign/wf:hasCriterion ?criterion ; wf:askedPoint ?point .
+  ?criterion wf:criterionIndex ?index .
+  ?run wf:hasDesignPoint ?point .
+  ?gap a wf:UncomputedIndex ; wf:concernsIndex ?index ; prov:wasGeneratedBy ?run ;
+       wf:notComputedBecause ?why .
+}

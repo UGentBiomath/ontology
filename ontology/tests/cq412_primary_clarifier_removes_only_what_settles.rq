@@ -1,0 +1,13 @@
+# cq: "Does the primary clarifier family remove a component at a share that does not depend on whether the component settles?"
+# expect: ask false
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+# The overflow keeps (1 - f_SX eta_X) of each component, and f_SX is filled from
+# the component's settleability coefficient: a dissolved component, at zero,
+# passes unremoved.
+ASK {
+  FILTER NOT EXISTS {
+    wf:OtterpohlFreund1992 wf:declaresSymbol ?share .
+    ?share wf:filledByCoefficient wf:SettleabilityCoefficient .
+    wf:of_removedShare wf:operand ?share , wf:OF_eta_X .
+  }
+}

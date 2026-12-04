@@ -649,6 +649,45 @@ wf:askedSweep_runD_mains a qudt:QuantityValue ;
     wf:forIndex wf:OutsideWaterVolume ; wf:numericValue 100.0 ; wf:hasUnit wf:M3 ;
     prov:wasGeneratedBy wf:askedSweep_runD .
 
+wf:gapSweep a wf:Study ;
+    rdfs:label "Rainwater tank sizing on a world with no rainwater tanks"@en ;
+    rdfs:comment "The same design asked of a world whose houses all lack a rainwater tank. The reference run completes, but nothing in the world is bound to mains water drawn, so the study sets that criterion aside. A second point's run is never simulated: its tank's outlet port is mapped to nothing."@en ;
+    wf:hasStudyDesign wf:askedSweep_design ;
+    obo:BFO_0000117 wf:gapSweep_runE, wf:gapSweep_runF ;
+    wf:askedPoint wf:gapSweep_pointE, wf:gapSweep_pointF ;
+    wf:droppedCriterion wf:urbanDemo_minimiseMains .
+
+wf:gapSweep_pointE a wf:DesignPoint ;
+    rdfs:label "Asked point, 5 m3, on a world with no tanks"@en ;
+    wf:batchOrdinal 1 ;
+    wf:hasAssignment wf:gapSweep_pointE_V .
+wf:gapSweep_pointE_V a wf:DesignAssignment ;
+    wf:assignsVariable wf:askedSweep_V ; wf:assignedValue wf:gapSweep_pointE_Vvalue .
+wf:gapSweep_pointE_Vvalue a qudt:QuantityValue ;
+    wf:numericValue 5.0 ; wf:hasUnit wf:M3 .
+
+wf:gapSweep_pointF a wf:DesignPoint ;
+    rdfs:label "Asked point, 12 m3, on a world with no tanks"@en ;
+    wf:batchOrdinal 1 ;
+    wf:hasAssignment wf:gapSweep_pointF_V .
+wf:gapSweep_pointF_V a wf:DesignAssignment ;
+    wf:assignsVariable wf:askedSweep_V ; wf:assignedValue wf:gapSweep_pointF_Vvalue .
+wf:gapSweep_pointF_Vvalue a qudt:QuantityValue ;
+    wf:numericValue 12.0 ; wf:hasUnit wf:M3 .
+
+wf:gapSweep_runE a wf:SimulationRun ;
+    rdfs:label "Tank sizing run, 5 m3, no tanks in the world"@en ;
+    wf:hasDesignPoint wf:gapSweep_pointE .
+wf:gapSweep_runE_mains a wf:UncomputedIndex ;
+    wf:concernsIndex wf:OutsideWaterVolume ;
+    wf:notComputedBecause "wf:OutsideWaterVolume is bound to nothing in this world" ;
+    prov:wasGeneratedBy wf:gapSweep_runE .
+
+wf:gapSweep_runF a wf:UnbuiltRun ;
+    rdfs:label "Tank sizing run, 12 m3, not built"@en ;
+    wf:hasDesignPoint wf:gapSweep_pointF ;
+    wf:failureMessage "Not built: port wf:urbanDemo_tank_out is mapped to no model port" .
+
 ## ---------------------------------------------------------------------------
 ## The hub layout and its conditional variables
 ##

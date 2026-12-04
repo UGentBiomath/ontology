@@ -56,7 +56,14 @@ wf:FailedRun
     rdfs:subClassOf wf:SimulationRun ;
     rdfs:label "Failed run"@en ;
     obo:IAO_0000115 "A failed run is a simulation run that broke before it finished, and so has no result."@en ;
-    rdfs:comment "Today an agent that could not answer breaks a run. The message says which agent and when."@en .
+    rdfs:comment "An agent that could not answer, or a solver that gave up, breaks a run; the message says which and when. A model that could not be built at all is an unbuilt run."@en .
+
+wf:UnbuiltRun
+    a owl:Class ;
+    rdfs:subClassOf wf:FailedRun ;
+    rdfs:label "Unbuilt run"@en ;
+    obo:IAO_0000115 "An unbuilt run is a failed run whose model could not be built, so nothing was simulated."@en ;
+    rdfs:comment "A port left unmapped, a value given at no tier, a model the build refuses. Kept apart from an infeasible design point, which a design rule turns away (wf:infeasibleBecause), and from a run that completed but could not compute an index (wf:UncomputedIndex)."@en .
 
 wf:failureMessage
     a owl:DatatypeProperty, owl:FunctionalProperty ;

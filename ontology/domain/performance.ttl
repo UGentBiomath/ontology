@@ -26,6 +26,7 @@ What a water must meet is domain/compliance.ttl's question and not this module's
 dc:title a owl:AnnotationProperty .
 dc:creator a owl:AnnotationProperty .
 dc:source a owl:AnnotationProperty .
+dc:license a owl:AnnotationProperty .
 skos:prefLabel a owl:AnnotationProperty .
 skos:definition a owl:AnnotationProperty .
 skos:closeMatch a owl:AnnotationProperty .
@@ -1128,3 +1129,30 @@ wf:WaterPurchaseCost a wf:PerformanceIndex ;
     wf:hasIntegrand wf:pi_waterSpend ;
     wf:hasStatistic wf:TimeIntegral ;
     wf:hasUnit unit:CCY_EUR .
+
+wf:pi_r_BOD5_COD a wf:SymbolDeclaration ;
+    rdfs:label "r_BOD5_COD"@en ;
+    wf:hasUnit wf:GM-BOD5-PER-GM-COD ;
+    obo:IAO_0000115 "r_BOD5_COD is the symbol declaration of a performance index standing for the five-day biochemical oxygen demand a gram of chemical oxygen demand carries in raw sewage."@en .
+
+wf:me_BOD5_per_COD_raw_sewage a qudt:QuantityValue ;
+    rdfs:label "BOD5/COD of raw sewage = 0.65 g BOD5/g COD"@en ;
+    wf:numericValue 0.65 ; wf:hasUnit wf:GM-BOD5-PER-GM-COD ;
+    dc:source "Value: the ratio used in practice, J.-D. Therrien (UGent BIOMATH), 2026-12-03. Bracket: Tchobanoglous, G., Stensel, H.D., Tsuchihashi, R., Burton, F. (2014), Wastewater Engineering: Treatment and Resource Recovery (Metcalf & Eddy | AECOM), 5th ed., McGraw-Hill, Table 2-15 (printed p. 125), untreated BOD/COD 0.3 to 0.8." ;
+    dc:license "Practice value: no restriction. Bracket: copyrighted textbook (McGraw-Hill), printed values cited with attribution." ;
+    rdfs:comment "The book prints the ratio only as the range 0.3 to 0.8 for untreated municipal wastewater; 0.65 is the value used in practice and lies inside it. The quotient of the book's medium-strength concentrations (Table 3-18, printed p. 221, BOD 200 over COD 508 mg/L) is 0.394, at the low end of the range. Not valid downstream of primary settling (0.4 to 0.6) or of a biological stage."@en .
+
+wf:plantInletLoad a wf:Expression ;
+    rdfs:label "C_COD * Q * r_BOD5_COD"@en ;
+    wf:hasOperator wf:Multiplication ;
+    wf:operand wf:pi_C_COD, wf:pi_Q, wf:pi_r_BOD5_COD .
+
+wf:PlantInletLoad a wf:PerformanceIndex ;
+    rdfs:label "Plant inlet load"@en ;
+    obo:IAO_0000115 "Plant inlet load is the performance index whose value is the time average, over an evaluation window, of the five-day biochemical oxygen demand a stream carries into a plant, as its chemical oxygen demand load times the BOD5 to COD ratio of raw sewage, in population equivalents."@en ;
+    dc:source "Directive 91/271/EEC, Art. 2(6): one population equivalent is 60 g of BOD5 per day." ;
+    wf:declaresSymbol wf:pi_C_COD, wf:pi_Q, wf:pi_r_BOD5_COD ;
+    wf:hasIntegrand wf:plantInletLoad ;
+    wf:hasStatistic wf:TimeAverage ;
+    wf:hasUnit wf:PE ;
+    rdfs:comment "A load and not a headcount: a house that treats its water on site sends less than one that does not, and the figure shows it. The window is the run's own. Over a storm window it is not a design year, and spills upstream of the plant lower it; neither is corrected here."@en .

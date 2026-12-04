@@ -484,6 +484,9 @@ wf:StreamKind
     obo:IAO_0000115 "A stream kind is a classification of what a stream carries, used to check that a connection is physically sensible."@en ;
     rdfs:comment "Individuals rather than classes, following wf:Conservative in core/model.ttl: a medium tag is something ports and streams both point at, and enumerating them as individuals costs less than a class each plus a disjointness axiom. Alignment to ENVO is by skos:closeMatch — the ENVO term denotes the matter, this denotes the label we sort connections by."@en .
 
+skos:broader a owl:AnnotationProperty ;
+    rdfs:comment "Between stream kinds: the kind is a narrower case of the one named, as greywater is of domestic wastewater. An annotation, so nothing is inferred from it."@en .
+
 wf:Influent     a wf:StreamKind ; rdfs:label "Influent"@en ;
     obo:IAO_0000115 "Influent is the stream kind of raw water arriving at a treatment train."@en .
 wf:Effluent     a wf:StreamKind ; rdfs:label "Effluent"@en ;
@@ -520,10 +523,18 @@ wf:ReclaimedWater a wf:StreamKind ; rdfs:label "Reclaimed water"@en ;
     rdfs:comment "Distinct from effluent, which says only that the water left a train. The same water is effluent at the outlet and reclaimed water on the way to the use it was recovered for."@en .
 wf:Greywater a wf:StreamKind ; rdfs:label "Greywater"@en ;
     obo:IAO_0000115 "Greywater is the stream kind of used water drained from washing fixtures — shower, bath, basin, laundry, kitchen sink — carrying no toilet waste."@en ;
-    rdfs:comment "Kitchen drainage counts as greywater here; some reuse guidance separates it as dark greywater on its grease and food-solids load."@en .
+    rdfs:comment "Kitchen drainage counts as greywater here; some reuse guidance separates it as dark greywater on its grease and food-solids load."@en ;
+    skos:broader wf:DomesticWastewater .
 wf:Blackwater a wf:StreamKind ; rdfs:label "Blackwater"@en ;
     skos:closeMatch obo:ENVO_00002018 ;                    # sewage
-    obo:IAO_0000115 "Blackwater is the stream kind of used water drained from a toilet, carrying faeces and urine."@en .
+    obo:IAO_0000115 "Blackwater is the stream kind of used water drained from a toilet, carrying faeces and urine."@en ;
+    skos:broader wf:DomesticWastewater .
+wf:DomesticWastewater a wf:StreamKind ; rdfs:label "Domestic wastewater"@en ;
+    obo:IAO_0000115 "Domestic wastewater is the stream kind of used water a home sends to the sewer: from its toilets, washing fixtures and kitchen, with any roof runoff the home's own drain joins to it."@en ;
+    rdfs:comment "Greywater and blackwater are narrower kinds of it, for a home that keeps them apart. Its composition may be taken from typical values: the library's per-person and per-fixture default sets (models/fixture-defaults.ttl) are stated for the units that produce it."@en .
+wf:IndustrialWastewater a wf:StreamKind ; rdfs:label "Industrial wastewater"@en ;
+    obo:IAO_0000115 "Industrial wastewater is the stream kind of used water an industrial site discharges from its processes."@en ;
+    rdfs:comment "Holds no typical values: what one site discharges says nothing about another, so its composition comes from the site itself, as a series forced at a port the water passes, and never from a library default set (shapes/treatment-shapes.ttl, wf:IndustrialWastewaterShape). Should kinds of industry become classes, default sets could then be stated per kind of industry."@en .
 wf:Rainwater a wf:StreamKind ; rdfs:label "Rainwater"@en ;
     skos:closeMatch obo:ENVO_01000600 ;                    # rainwater
     obo:IAO_0000115 "Rainwater is the stream kind of precipitation collected from a roof or other catchment before it has been put to any use."@en .
@@ -536,7 +547,8 @@ wf:CombinedWastewater a wf:StreamKind ; rdfs:label "Combined wastewater"@en ;
 [] a owl:AllDifferent ; owl:distinctMembers
    ( wf:Influent wf:Effluent wf:Sludge wf:Biogas wf:ChemicalDose wf:Backwash wf:Air
      wf:MixedLiquor wf:PotableWater wf:ReclaimedWater wf:Greywater wf:Blackwater
-     wf:Rainwater wf:CombinedWastewater wf:RiverWater ) .
+     wf:Rainwater wf:CombinedWastewater wf:RiverWater wf:DomesticWastewater
+     wf:IndustrialWastewater ) .
 
 wf:hasMedium a owl:ObjectProperty, owl:FunctionalProperty ;
     rdfs:domain wf:Stream ; rdfs:range wf:StreamKind ;

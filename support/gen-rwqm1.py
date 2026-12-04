@@ -1290,7 +1290,7 @@ wf:a2r_defaults a wf:FamilyDefaultSet ;
 
 The plant interface is the Benedetti et al. (2007) connector: COD maps state to state, dead biomass splits into slowly biodegradable and inert, and what nitrogen the RWQM1 organics do not carry is put back on ammonium, soluble and particulate organic nitrogen included (instant ammonification, B07's worst case). The overflow interface splits organic COD with the household-into-ASM1 fractions and balances nitrogen and phosphorus the same way, on ammonium and hydrogen phosphate. In both, bicarbonate meets the charge ammonium and phosphate bring, and alkalinity enters as bicarbonate with the CO2 the interface pH implies.
 
-Not carried: ASM1 states no phosphorus, carbon, hydrogen or oxygen, so the phosphorus RWQM1's organics hold enters from nothing, and B07's fixed backgrounds (algae, nitrite, phosphate) are not added; a linear interface has no constant term. Suspended solids are not mapped, as at the plant inlet.
+Not carried: ASM1 states no phosphorus, carbon, hydrogen or oxygen, so the phosphorus RWQM1's organics hold enters from nothing, and B07's fixed backgrounds (algae, nitrite, phosphate) are not added; a linear interface has no constant term. Suspended solids are not mapped, as at the plant inlet. Neither stream brings algae or consumers, and a combined sewer brings no nitrifiers and no nitrite: each interface declares these absent. What else no term feeds (pH and carbonate speciation, calcium, inorganic solids, adsorbed phosphate, and the spill's oxygen and nitrate) is unsupplied unless the run states it.
 
 Each interface is inert until a run configures both ends and a stream joins them.\"\"\"@en .
 
@@ -1301,6 +1301,7 @@ wf:rseg_plantEffluent a wf:ModelInterface ;
     rdfs:label "BSM1 effluent → river segment"@en ;
     wf:interfaceFrom wf:bsm1_settler_mOutOverflow ;
     wf:interfaceTo wf:rseg_mIn ;
+    wf:declaresAbsent wf:RWQM1_X_ALG, wf:RWQM1_X_CON ;
     wf:hasVariableMapping
         [ wf:mapsFrom wf:bsm1_settler_Qe ; wf:mapsTo wf:rseg_Q ; wf:definedBy {flow} ] ,
 {" ,\n".join(a2r)} .
@@ -1309,6 +1310,7 @@ wf:rseg_overflow a wf:ModelInterface ;
     rdfs:label "Overflow chamber spill → river segment"@en ;
     wf:interfaceFrom wf:demo_chamber_mWeir ;
     wf:interfaceTo wf:rseg_mIn ;
+    wf:declaresAbsent wf:RWQM1_X_ALG, wf:RWQM1_X_CON, wf:RWQM1_X_N1, wf:RWQM1_X_N2, wf:RWQM1_S_NO2 ;
     wf:hasVariableMapping
         [ wf:mapsFrom wf:demo_chamber_Q_over ; wf:mapsTo wf:rseg_Q ; wf:definedBy {flow} ] ,
 {" ,\n".join(h2r)} .

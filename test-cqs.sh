@@ -109,6 +109,7 @@ trap 'rm -rf "$TMP"' EXIT
              "$R/ontology/examples/bsm1-initial-state.ttl" \
              "$R/ontology/examples/candidate-b.ttl" \
              "$R/ontology/examples/bsm1-inlet-fractionation.ttl" \
+             "$R/ontology/examples/urban-demo-prices.ttl" \
              "$R/ontology/imports/qudt-units-subset.ttl" \
   --queries  "$R/ontology/tests/" \
   --shapes   "$R/ontology/shapes/model-shapes.ttl" \
@@ -174,6 +175,7 @@ trap 'rm -rf "$TMP"' EXIT
   "$R/ontology/examples/river-segment.ttl" \
   "$R/ontology/examples/river-inflows.ttl" \
   "$R/ontology/domain/performance.ttl" \
+  "$R/ontology/models/cost-forms.ttl" \
   "$R/ontology/tests/instances_evaluation.ttl" \
   > "$TMP/2-dimcheck.md"; } & p2=$!
 

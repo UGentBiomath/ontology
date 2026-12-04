@@ -1,4 +1,5 @@
 @prefix dc:   <http://purl.org/dc/terms/> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
 @prefix qudt: <http://qudt.org/schema/qudt/> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
 @prefix unit: <http://qudt.org/vocab/unit/> .
@@ -83,3 +84,23 @@ wf:ct_civil_life a wf:LifetimeDefaultSet ;
 
 wf:ct_civil_L a qudt:QuantityValue ;
     wf:forSymbol wf:AL_L ; wf:numericValue 30.0 ; wf:hasUnit unit:YR .
+
+wf:ct_water_binding a wf:IndexBinding ;
+    rdfs:label "INVENTED water purchase binding of plant 1 to the 2026 tap water price"@en ;
+    rdfs:comment "A run's water cost read against a published price fact: the price symbol bound to the unit-price value of the urban demo's tap water set, in euros of 2026."@en ;
+    wf:bindsIndex wf:WaterPurchaseCost ;
+    wf:hasSymbolBinding wf:ct_water_bindPrice .
+
+wf:ct_water_bindPrice a wf:SymbolBinding ;
+    wf:bindsSymbol wf:UPC_p ;
+    wf:boundTo wf:udp_tap_water_p .
+
+wf:ct_water_cost a qudt:QuantityValue ;
+    rdfs:label "INVENTED water purchase cost of plant 1's dry-weather run, through the tap water binding"@en ;
+    rdfs:comment "The run's study reports costs in another currency or year than the price's, and the price was used as written."@en ;
+    wf:forIndex wf:WaterPurchaseCost ;
+    wf:forBinding wf:ct_water_binding ;
+    wf:numericValue 1234.5 ;
+    wf:hasUnit unit:CCY_EUR ;
+    wf:usesUnconvertedPrice wf:udp_tap_water_p ;
+    prov:wasGeneratedBy wf:plant1_dry_run .

@@ -33,7 +33,7 @@ wf:CostSetComponentShape
         sh:in ( wf:CapexComponent wf:OpexComponent wf:EnergyComponent
                 wf:AerationEnergyComponent wf:PumpingEnergyComponent wf:MixingEnergyComponent
                 wf:SludgeDisposalComponent wf:ChemicalsComponent wf:LabourComponent
-                wf:MaintenanceComponent wf:OtherOpexComponent ) ;
+                wf:MaintenanceComponent wf:OtherOpexComponent wf:WaterPurchaseComponent ) ;
         sh:message "A cost default set is a cost of exactly one cost component, one of the individuals the vocabulary names." ;
     ] .
 
@@ -168,7 +168,7 @@ wf:DriverValidityOrderShape
 
 ## ---------------------------------------------------------------------------
 ## 4. The currency. It is the unit of the coefficient that carries it, a for a
-##    power law and p for a unit price, so a set with a bare number there is a
+##    power law, so a set with a bare number there is a
 ##    cost in nothing, and one in a unit of length is not a cost.
 ## ---------------------------------------------------------------------------
 
@@ -184,8 +184,58 @@ wf:CostSetCurrencyShape
             SELECT $this WHERE {
               ?set a wf:CostDefaultSet ; wf:hasParameterValue $this .
               $this wf:forSymbol ?symbol .
-              FILTER (?symbol IN (wf:PLC_a, wf:UPC_p, wf:TC_C))
+              FILTER (?symbol IN (wf:PLC_a, wf:TC_C))
               FILTER NOT EXISTS { $this wf:hasUnit ?unit . ?unit a qudt:CurrencyUnit }
+            }
+        """ ;
+    ] .
+
+wf:UnitPriceUnitShape
+    a sh:NodeShape ;
+    sh:targetClass qudt:QuantityValue ;
+    rdfs:label "Unit price unit shape"@en ;
+    rdfs:comment """The price of a unit-price cost is a currency divided by its driver's unit: euros per cubic metre, dollars per population equivalent. It states that currency among its unit's factors (or is a plain currency where the driver is a pure number), and its dimension is the inverse of the driver's, or that inverse per time where the cost recurs: a yearly operating price per population equivalent, or a price per cubic metre read against a simulated flow in cubic metres a day.
+
+The dimensions are compared axis by axis on the dimension vectors' names, since QUDT states no arithmetic on them. The dimensionless flag is not an exponent and is not compared."""@en ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "Value {$this} is the price of a unit-price cost, and its unit is not a currency divided by its driver's unit (or by the driver's unit and a time)." ;
+        sh:prefixes wf: ;
+        sh:select """
+            SELECT $this WHERE {
+              ?set a wf:CostDefaultSet ; wf:hasParameterValue $this ; wf:hasCostDriver ?driver .
+              $this wf:forSymbol wf:UPC_p .
+              OPTIONAL {
+                $this wf:hasUnit ?pu .
+                ?pu <http://qudt.org/schema/qudt/hasDimensionVector> ?pv .
+              }
+              OPTIONAL {
+                ?driver wf:hasUnit ?du .
+                ?du <http://qudt.org/schema/qudt/hasDimensionVector> ?dv .
+              }
+              BIND (STRAFTER(STR(?pv), "dimensionvector/") AS ?p)
+              BIND (STRAFTER(STR(?dv), "dimensionvector/") AS ?d)
+              BIND ("^A(-?[0-9]+)E(-?[0-9]+)L(-?[0-9]+)I(-?[0-9]+)M(-?[0-9]+)H(-?[0-9]+)T(-?[0-9]+)D.*$" AS ?re)
+              BIND (<http://www.w3.org/2001/XMLSchema#integer>(REPLACE(?p, ?re, "$1")) + <http://www.w3.org/2001/XMLSchema#integer>(REPLACE(?d, ?re, "$1")) AS ?a)
+              BIND (<http://www.w3.org/2001/XMLSchema#integer>(REPLACE(?p, ?re, "$2")) + <http://www.w3.org/2001/XMLSchema#integer>(REPLACE(?d, ?re, "$2")) AS ?e)
+              BIND (<http://www.w3.org/2001/XMLSchema#integer>(REPLACE(?p, ?re, "$3")) + <http://www.w3.org/2001/XMLSchema#integer>(REPLACE(?d, ?re, "$3")) AS ?l)
+              BIND (<http://www.w3.org/2001/XMLSchema#integer>(REPLACE(?p, ?re, "$4")) + <http://www.w3.org/2001/XMLSchema#integer>(REPLACE(?d, ?re, "$4")) AS ?i)
+              BIND (<http://www.w3.org/2001/XMLSchema#integer>(REPLACE(?p, ?re, "$5")) + <http://www.w3.org/2001/XMLSchema#integer>(REPLACE(?d, ?re, "$5")) AS ?m)
+              BIND (<http://www.w3.org/2001/XMLSchema#integer>(REPLACE(?p, ?re, "$6")) + <http://www.w3.org/2001/XMLSchema#integer>(REPLACE(?d, ?re, "$6")) AS ?h)
+              BIND (<http://www.w3.org/2001/XMLSchema#integer>(REPLACE(?p, ?re, "$7")) + <http://www.w3.org/2001/XMLSchema#integer>(REPLACE(?d, ?re, "$7")) AS ?t)
+              FILTER (
+                !BOUND(?pv) || !BOUND(?dv)
+                || !COALESCE(?a = 0 && ?e = 0 && ?l = 0 && ?i = 0 && ?m = 0 && ?h = 0
+                             && (?t = 0 || ?t = -1), false)
+                || NOT EXISTS {
+                     { ?pu a <http://qudt.org/schema/qudt/CurrencyUnit> }
+                     UNION
+                     { ?pu <http://qudt.org/schema/qudt/hasFactorUnit> ?f .
+                       ?f <http://qudt.org/schema/qudt/hasUnit> ?c ;
+                          <http://qudt.org/schema/qudt/exponent> 1 .
+                       ?c a <http://qudt.org/schema/qudt/CurrencyUnit> }
+                   }
+              )
             }
         """ ;
     ] .
@@ -213,8 +263,8 @@ wf:CostDriverIndexShape
     sh:property [
         sh:path wf:driverIndex ;
         sh:minCount 1 ; sh:maxCount 1 ;
-        sh:class wf:DesignIndex ;
-        sh:message "A cost driver names exactly one design index, the number summed over the units of its kind." ;
+        sh:or ( [ sh:class wf:DesignIndex ] [ sh:class wf:PerformanceIndex ] ) ;
+        sh:message "A cost driver names exactly one index: a design index, the number summed over the units of its kind, or a performance index a run computes." ;
     ] .
 
 wf:CostDriverUnitShape

@@ -19,7 +19,9 @@
 
 A family declares its symbols and the expression its derived symbol is, and publishes no number. The numbers a family is fitted with come as default sets of the class domain/cost.ttl gives them, one file per source (models/cost-<source>.ttl).
 
-Every currency symbol carries the QUDT euro. A currency is dimensionless in QUDT, so the unit a set states on the symbol's value (dollars, euros) changes no dimension, and the set's own unit is what says which currency it is in. The driver's unit is the unit of the design index it is read from, which no family fixes: the symbol is a bare number of whatever that is, and the coefficient fitted over it absorbs the rest."""@en .
+Every currency symbol carries the QUDT euro. A currency is dimensionless in QUDT, so for a power law or a table the unit a set states on the coefficient's value (dollars, euros) changes no dimension, and the set's own unit is what says which currency it is in. Their driver's unit is the unit of the design index it is read from, which no family fixes: the symbol is a bare number of whatever that is, and the coefficient fitted over it absorbs the rest.
+
+A unit price is different: a set states its price in its full unit, a currency divided by its driver's unit (euros per cubic metre, dollars per population equivalent, and per year for a price that recurs), with the currency among the unit's factors. wf:UnitPriceUnitShape checks it."""@en .
 
 dc:title a owl:AnnotationProperty .
 dc:creator a owl:AnnotationProperty .
@@ -120,7 +122,9 @@ wf:atDriver
 wf:UnitPriceCost a wf:ModelFamily ;
     rdfs:label "Unit-price cost"@en ;
     obo:IAO_0000115 "Unit-price cost is the model family that gives what a quantity costs as the quantity times the price of one unit of it."@en ;
-    rdfs:comment "A tariff that varies in time enters as its average over the occasion."@en .
+    rdfs:comment """One rule on both routes: the cost is the driver times the price. Before a run the driver is a design size and the cost is that product. After a run the driver is a simulated rate, such as a flow drawn or a power drawn, and the cost is the time integral of the rate times the price: a performance index whose integrand is that product, tagged with the cost component it replaces (wf:costsAs).
+
+The price is a sourced price fact, flat over the occasion, or a series that varies in time, such as an hourly tariff: either one is what a binding hands p, and no separate form is needed for the second."""@en .
 
 wf:UnitPriceCost wf:declaresSymbol wf:UPC_q, wf:UPC_p, wf:UPC_C .
 
@@ -131,8 +135,9 @@ wf:UPC_q a wf:ParameterSymbol ;
 
 wf:UPC_p a wf:ParameterSymbol ;
     rdfs:label "p"@en ;
-    obo:IAO_0000115 "p is the parameter symbol of the unit-price cost family standing for the price of one unit of the quantity."@en ;
-    wf:hasUnit unit:CCY_EUR .
+    obo:IAO_0000115 "p is the parameter symbol of the unit-price cost family standing for the price of one unit of the quantity, in the unit of the price fact or price series that fills it."@en ;
+    rdfs:comment "No unit of its own: a price is a currency per unit of its driver, in euros per cubic metre for water and in euros per kilowatt hour for electricity, so the unit is the bound price's (wf:UnitPriceUnitShape checks it is a currency per driver unit)."@en ;
+    wf:unitSetPerBinding true .
 
 wf:UPC_C a wf:DerivedSymbol ;
     rdfs:label "C"@en ;

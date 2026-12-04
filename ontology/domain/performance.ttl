@@ -133,16 +133,6 @@ wf:pi_kLa a wf:SymbolDeclaration ;
     rdfs:label "kLa"@en ;
     wf:hasUnit unit:PER-DAY ;
     obo:IAO_0000115 "kLa is the symbol declaration of a performance index standing for the oxygen transfer coefficient of a control volume the index is read on."@en .
-wf:pi_waterPrice a wf:SymbolDeclaration ;
-    rdfs:label "p_water"@en ;
-    wf:hasUnit wf:EUR-PER-M3 ;
-    obo:IAO_0000115 "p_water is the symbol declaration of a performance index standing for the price of each cubic metre of water drawn from the source the index is read on."@en ;
-    rdfs:comment "The run's own counterpart of wf:UPC_p. It carries its unit, a currency per volume, so the price times a flow integrates to euros; UPC_p is in plain euros and its quantity in no unit, which only a costing that has already counted the cubic metres can use."@en .
-wf:pi_energyPrice a wf:SymbolDeclaration ;
-    rdfs:label "p_energy"@en ;
-    wf:hasUnit wf:EUR-PER-KiloW-HR ;
-    obo:IAO_0000115 "p_energy is the symbol declaration of a performance index standing for the price of each kilowatt hour of electricity the equipment the index is read on draws."@en ;
-    rdfs:comment "The run's own counterpart of wf:UPC_p for an energy, in a currency per energy for the reason wf:pi_waterPrice is in a currency per volume."@en .
 wf:pi_Q_internal a wf:SymbolDeclaration ;
     rdfs:label "Q_internal"@en ;
     wf:hasUnit unit:M3-PER-DAY ;
@@ -635,15 +625,15 @@ wf:AerationEnergy a wf:PerformanceIndex, wf:EnergyIndex ; wf:hasMechanism wf:Aer
     wf:hasUnit wf:KiloW-HR-PER-DAY .
 
 wf:pi_aerationSpend a wf:Expression ;
-    rdfs:label "aeration factor * V * kLa * p_energy"@en ;
+    rdfs:label "aeration factor * V * kLa * p"@en ;
     wf:hasOperator wf:Multiplication ;
-    wf:operand wf:oci_aerationFactor, wf:pi_V, wf:pi_kLa, wf:pi_energyPrice .
+    wf:operand wf:oci_aerationFactor, wf:pi_V, wf:pi_kLa, wf:UPC_p .
 
 wf:AerationEnergyCost a wf:PerformanceIndex ;
     rdfs:label "Aeration energy cost"@en ;
     obo:IAO_0000115 "Aeration energy cost is the performance index whose value is what the electricity a plant's blowers draw costs over the whole of an evaluation window, at the price bound to it."@en ;
     rdfs:comment "Aeration energy's integrand, written out again with the price as one more factor, and integrated rather than averaged, so its value is a sum of money and stands in for the aeration energy cost component (wf:costsAs, in domain/cost.ttl)."@en ;
-    wf:declaresSymbol wf:pi_V, wf:pi_kLa, wf:pi_energyPrice ;
+    wf:declaresSymbol wf:pi_V, wf:pi_kLa, wf:UPC_p ;
     wf:hasIntegrand wf:pi_aerationSpend ;
     wf:hasStatistic wf:TimeIntegral ;
     wf:hasUnit unit:CCY_EUR .
@@ -1116,20 +1106,6 @@ wf:OutsideWaterVolume a wf:PerformanceIndex ;
     wf:hasUnit wf:M3 ;
     rdfs:comment "Bound to the same sources as outside water, as a volume instead of a rate."@en .
 
-wf:pi_waterSpend a wf:Expression ;
-    rdfs:label "Q * p_water"@en ;
-    wf:hasOperator wf:Multiplication ;
-    wf:operand wf:pi_Q, wf:pi_waterPrice .
-
-wf:WaterPurchaseCost a wf:PerformanceIndex ;
-    rdfs:label "Water purchase cost"@en ;
-    obo:IAO_0000115 "Water purchase cost is the performance index whose value is what the water drawn from a source costs over the whole of an evaluation window, at that source's price."@en ;
-    rdfs:comment "Bound once per bought source, each binding with the flow drawn from that source and that source's price: mains water at the utility's tariff, river water at the abstraction charge. A plant that buys from several sources binds it several times and the costs add up under the water purchase cost component (wf:costsAs, in domain/cost.ttl)."@en ;
-    wf:declaresSymbol wf:pi_Q, wf:pi_waterPrice ;
-    wf:hasIntegrand wf:pi_waterSpend ;
-    wf:hasStatistic wf:TimeIntegral ;
-    wf:hasUnit unit:CCY_EUR .
-
 wf:pi_r_BOD5_COD a wf:SymbolDeclaration ;
     rdfs:label "r_BOD5_COD"@en ;
     wf:hasUnit wf:GM-BOD5-PER-GM-COD ;
@@ -1156,3 +1132,17 @@ wf:PlantInletLoad a wf:PerformanceIndex ;
     wf:hasStatistic wf:TimeAverage ;
     wf:hasUnit wf:PE ;
     rdfs:comment "A load and not a headcount: a house that treats its water on site sends less than one that does not, and the figure shows it. The window is the run's own. Over a storm window it is not a design year, and spills upstream of the plant lower it; neither is corrected here."@en .
+
+wf:pi_waterSpend a wf:Expression ;
+    rdfs:label "Q * p"@en ;
+    wf:hasOperator wf:Multiplication ;
+    wf:operand wf:pi_Q, wf:UPC_p .
+
+wf:WaterPurchaseCost a wf:PerformanceIndex ;
+    rdfs:label "Water purchase cost"@en ;
+    obo:IAO_0000115 "Water purchase cost is the performance index whose value is what the water drawn from a source costs over the whole of an evaluation window, at that source's price."@en ;
+    rdfs:comment "Bound once per bought source, each binding with the flow drawn from that source and that source's price: mains water at the utility's tariff, river water at the abstraction charge. A plant that buys from several sources binds it several times and the costs add up under the water purchase cost component (wf:costsAs, in domain/cost.ttl)."@en ;
+    wf:declaresSymbol wf:pi_Q, wf:UPC_p ;
+    wf:hasIntegrand wf:pi_waterSpend ;
+    wf:hasStatistic wf:TimeIntegral ;
+    wf:hasUnit unit:CCY_EUR .

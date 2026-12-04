@@ -13,6 +13,7 @@
     owl:imports <https://ugentbiomath.github.io/WaterFRAME/ontology/core/model.ttl> ,
                 <https://ugentbiomath.github.io/WaterFRAME/ontology/core/evaluation.ttl> ,
                 <https://ugentbiomath.github.io/WaterFRAME/ontology/core/units.ttl> ,
+                <https://ugentbiomath.github.io/WaterFRAME/ontology/core/study.ttl> ,
                 <https://ugentbiomath.github.io/WaterFRAME/ontology/domain/treatment.ttl> ,
                 <https://ugentbiomath.github.io/WaterFRAME/ontology/domain/place.ttl> ;
     dc:title "waterFRAME: Cost vocabulary"@en ;
@@ -148,6 +149,30 @@ wf:costsAs
     obo:IAO_0000115 "Costs as relates a performance index to the cost component its number replaces when a run supplies it."@en ;
     rdfs:comment "The index's integrand is a quantity times a price, and the price is a symbol the index declares and a plant binds, like any other. Which price is not said here: a tariff, a market model and a forcing all arrive through the binding."@en .
 
+wf:usesUnconvertedPrice
+    a owl:ObjectProperty ;
+    rdfs:domain qudt:QuantityValue ;
+    rdfs:range qudt:QuantityValue ;
+    rdfs:label "uses unconverted price"@en ;
+    obo:IAO_0000115 "Uses unconverted price relates a value a run computed to a price it used as written, because that price is in another currency or another price year than the study reports costs in."@en ;
+    rdfs:comment "The value is computed all the same, and this mark is how a reader of the results graph knows the number mixes currencies or years. The price's currency is the currency among its unit's factors, or its unit where that is a currency; its year is the base year its price set holds under. Converting it is the work of a price index and an exchange rate, which this mark stands in for until they exist."@en .
+
+wf:reportsCostsIn
+    a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:domain wf:StudyDesign ;
+    rdfs:range qudt:Unit ;
+    rdfs:label "reports costs in"@en ;
+    obo:IAO_0000115 "Reports costs in relates a study design to the currency its candidates' costs are compared in."@en ;
+    rdfs:comment "No default: a study that states no currency compares costs in whatever currency their prices are in, and no value of it is marked as using an unconverted price on account of currency."@en .
+
+wf:inPricesOf
+    a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:domain wf:StudyDesign ;
+    rdfs:range xsd:integer ;
+    rdfs:label "in prices of"@en ;
+    obo:IAO_0000115 "In prices of relates a study design to the calendar year whose prices its candidates' costs are compared in."@en ;
+    rdfs:comment "The same calendar year a price set's base year states (wf:inYear). No default, for the reason wf:reportsCostsIn has none."@en .
+
 wf:WaterPurchaseCost a wf:PerformanceIndex ; wf:costsAs wf:WaterPurchaseComponent .
 wf:AerationEnergyCost a wf:PerformanceIndex ; wf:costsAs wf:AerationEnergyComponent .
 
@@ -273,7 +298,8 @@ wf:CostDriver
     rdfs:subClassOf [ a owl:Restriction ;
         owl:onProperty wf:driverIndex ; owl:cardinality "1"^^xsd:nonNegativeInteger ] ;
     rdfs:label "Cost driver"@en ;
-    obo:IAO_0000115 "A cost driver is an information content entity that pairs a kind of unit with the design index whose value is summed into the number a cost form is evaluated at."@en .
+    obo:IAO_0000115 "A cost driver is an information content entity that pairs a kind of unit with the index whose value is the number a cost form is evaluated at: a design index summed over the units of the kind, or a performance index a run computes."@en ;
+    rdfs:comment "Before a run the driver is a design size, such as a design flow. After a run it may be a simulated rate, such as the flow drawn from a source or the power an aeration system draws, and a unit-price cost on it is the time integral of that rate times the price."@en .
 
 wf:hasCostDriver
     a owl:ObjectProperty ;
@@ -285,9 +311,9 @@ wf:hasCostDriver
 wf:driverIndex
     a owl:ObjectProperty, owl:FunctionalProperty ;
     rdfs:domain wf:CostDriver ;
-    rdfs:range wf:DesignIndex ;
+    rdfs:range [ a owl:Class ; owl:unionOf ( wf:DesignIndex wf:PerformanceIndex ) ] ;
     rdfs:label "driver index"@en ;
-    obo:IAO_0000115 "Driver index relates a cost driver to the design index it reads off each unit."@en ;
+    obo:IAO_0000115 "Driver index relates a cost driver to the design index it reads off each unit, or to the performance index a run computes it from."@en ;
     rdfs:comment "The driver also names, by wf:hasUnit, the unit the source fitted its curve in; the design value is converted to it before it is raised to b, and its driver validity is read in it."@en .
 
 wf:driverKind

@@ -12,7 +12,7 @@
     dc:creator "Jean-David Therrien" ;
     rdfs:comment """The urban network demo's one fractionation: the sewer's outflow, in household conservatives, becomes BSM1's influent in ASM1 states on the edge into the RAS mixer's influent side.
 
-Each mapping names the component it reads and the one it feeds, and its coefficient is a symbol of wf:HouseholdToASM1, so a scenario overrides a fraction there and every interface reading it follows. Phosphorus has no ASM1 state and is dropped, said here so continuity counts it. Suspended solids are not mapped: ASM1 derives them from its particulates, and continuity binds reaction conservatives only (ticket 14 ruling, to revisit).
+Each mapping names the component it reads and the one it feeds, and its coefficient is a symbol of wf:HouseholdToASM1, so a scenario overrides a fraction there and every interface reading it follows. Phosphorus has no ASM1 state and is dropped, said here so continuity counts it. Alkalinity maps one to one onto S_ALK; the household model does not compute it, so the value comes from what the stream into the plant states, and with none stated from BSM1's inlet default. Suspended solids are not mapped: ASM1 derives them from its particulates, and continuity binds reaction conservatives only (ticket 14 ruling, to revisit).
 
 The upstream port is the urban demo's overflow chamber throttle (examples/urban-demo-world.ttl, ticket 54). A BSM1 run without that world has no model owning it, so the interface is inert there."""@en .
 
@@ -64,7 +64,10 @@ wf:bsm1_inletFractionation a wf:ModelInterface ;
           wf:definedBy wf:H2A_ndOfCOD ] ,
         [ wf:mapsFrom wf:demo_chamber_C ; wf:mapsFromComponent wf:OrganicCOD ;
           wf:mapsTo wf:bsm1_rasMixer_Ca ; wf:mapsToComponent wf:ASM1_X_ND ;
-          wf:definedBy wf:H2A_xndOfCOD ] .
+          wf:definedBy wf:H2A_xndOfCOD ] ,
+        [ wf:mapsFrom wf:demo_chamber_C ; wf:mapsFromComponent wf:Alkalinity ;
+          wf:mapsTo wf:bsm1_rasMixer_Ca ; wf:mapsToComponent wf:ASM1_S_ALK ;
+          wf:definedBy wf:h2a_unity ] .
 
 wf:h2a_unity a <http://qudt.org/schema/qudt/QuantityValue> ;
     rdfs:label "1"@en ; wf:numericValue 1.0 ; wf:hasUnit wf:UNITLESS .

@@ -85,6 +85,11 @@ wf:StorageVessel a owl:Class ; rdfs:subClassOf wf:ProcessUnit ;
 
 [] a owl:AllDisjointClasses ; owl:members ( wf:Mixer wf:Splitter wf:StorageVessel ) .
 
+wf:SourceSelector a owl:Class ; rdfs:subClassOf wf:Mixer ;
+    rdfs:label "Source selector"@en ;
+    obo:IAO_0000115 "A source selector is a mixer that draws what is asked of its outlet from its inlets in shares a controller sets, so that a controller opening one inlet and closing the rest chooses which source supplies the outlet."@en ;
+    rdfs:comment "A set of valves on a manifold. Which inlet is open is a control input of its model, wf:SelectorMixer, written by a controller's law in the graph and not fixed by the plant; a priority mixer instead asks its first-preferred supply first, whatever any controller decides."@en .
+
 wf:BufferTank a owl:Class ; rdfs:subClassOf wf:StorageVessel ;
     rdfs:label "Buffer tank"@en ;
     obo:IAO_0000115 "A buffer tank is a storage vessel that holds a stream between two units so that the unit downstream of it is fed at a steadier flow or load than the unit upstream delivers."@en ;
@@ -151,7 +156,7 @@ wf:forcesModelVariable
 ## ---------------------------------------------------------------------------
 ## The join families
 ##
-## Five families, each binary: flow-weighted mixing is associative, so a
+## Six families, each binary: flow-weighted mixing is associative, so a
 ## three-way merge is two mixers in series and the result is exact rather than
 ## approximate, a preference among three supplies is two priority mixers nested
 ## the same way, and pro-rata rationing over a chain of binary splitters gives
@@ -2178,10 +2183,440 @@ wf:tank_zeroConversionRate a qudt:QuantityValue ;
     wf:numericValue 0.0 ;
     wf:hasUnit wf:GM-PER-M3-DAY .
 
+wf:SelectorMixer a wf:ModelFamily ;
+    rdfs:label "Selector mixer"@en ;
+    obo:IAO_0000115 "Selector mixer is the model family that combines two supplies into one stream against a given demand, asking each supply for the share of the demand a controller sets."@en ;
+    rdfs:comment "A priority mixer's twin, with the preference taken out of the law and handed to a controller. The demand is split between the two supplies in the share f_a the controller sets, and what each gave is read back, so a supply that cannot give what it was asked for shows as a shortfall at the outlet. A controller that opens one inlet sets f_a to one or to zero; a share between them blends. Binary like every join family: a choice among three sources is two selectors in series, each with its own share."@en .
+
+wf:SelectorMixer wf:declaresSymbol
+    wf:SEL_Q_demand, wf:SEL_f_a, wf:SEL_Q_a, wf:SEL_Q_b, wf:SEL_C_a, wf:SEL_C_b,
+    wf:SEL_Q_ask_a, wf:SEL_Q_ask_b, wf:SEL_Q_out, wf:SEL_C_out .
+
+wf:SEL_Q_demand a wf:ParameterSymbol ;
+    rdfs:label "Q_demand"@en ;
+    obo:IAO_0000115 "Q_demand is the parameter symbol of the selector mixer family standing for the volumetric flow asked of a selector by whatever it supplies."@en ;
+    wf:hasUnit unit:M3-PER-DAY .
+
+wf:SEL_f_a a wf:ParameterSymbol ;
+    rdfs:label "f_a"@en ;
+    obo:IAO_0000115 "f_a is the parameter symbol of the selector mixer family standing for the share of the demand asked of the first source, between zero and one, which a controller sets."@en ;
+    rdfs:comment "The control input. A plant writes it from a controller's model with wf:writesVariable, or fixes it with a parameter set where no controller acts."@en ;
+    wf:hasUnit wf:UNITLESS .
+
+wf:SEL_Q_a a wf:ParameterSymbol ;
+    rdfs:label "Q_a"@en ;
+    obo:IAO_0000115 "Q_a is the parameter symbol of the selector mixer family standing for the volumetric flow the first source gives."@en ;
+    wf:hasUnit unit:M3-PER-DAY .
+
+wf:SEL_Q_b a wf:ParameterSymbol ;
+    rdfs:label "Q_b"@en ;
+    obo:IAO_0000115 "Q_b is the parameter symbol of the selector mixer family standing for the volumetric flow the second source gives."@en ;
+    wf:hasUnit unit:M3-PER-DAY .
+
+wf:SEL_C_a a wf:ParameterSymbol ;
+    rdfs:label "C_a"@en ;
+    obo:IAO_0000115 "C_a is the parameter symbol of the selector mixer family standing for the concentration of the transported component in the stream from the first source."@en ;
+    wf:hasUnit unit:GM-PER-M3 .
+
+wf:SEL_C_b a wf:ParameterSymbol ;
+    rdfs:label "C_b"@en ;
+    obo:IAO_0000115 "C_b is the parameter symbol of the selector mixer family standing for the concentration of the transported component in the stream from the second source."@en ;
+    wf:hasUnit unit:GM-PER-M3 .
+
+wf:SEL_Q_ask_a a wf:DerivedSymbol ;
+    rdfs:label "Q_ask,a"@en ;
+    obo:IAO_0000115 "Q_ask,a is the derived symbol of the selector mixer family standing for the volumetric flow asked of the first source, its share of the demand."@en ;
+    wf:hasUnit unit:M3-PER-DAY ;
+    wf:definedBy wf:sel_askA .
+
+wf:SEL_Q_ask_b a wf:DerivedSymbol ;
+    rdfs:label "Q_ask,b"@en ;
+    obo:IAO_0000115 "Q_ask,b is the derived symbol of the selector mixer family standing for the volumetric flow asked of the second source, the rest of the demand."@en ;
+    wf:hasUnit unit:M3-PER-DAY ;
+    wf:definedBy wf:sel_askB .
+
+wf:SEL_Q_out a wf:DerivedSymbol ;
+    rdfs:label "Q_out"@en ;
+    obo:IAO_0000115 "Q_out is the derived symbol of the selector mixer family standing for the volumetric flow of the combined stream leaving a selector."@en ;
+    wf:hasUnit unit:M3-PER-DAY ;
+    wf:definedBy wf:sel_flowSum .
+
+wf:SEL_C_out a wf:DerivedSymbol ;
+    rdfs:label "C_out"@en ;
+    obo:IAO_0000115 "C_out is the derived symbol of the selector mixer family standing for the concentration of the transported component in the combined stream leaving a selector."@en ;
+    wf:hasUnit unit:GM-PER-M3 ;
+    wf:definedBy wf:sel_guardedMean .
+
+wf:sel_askA a wf:Expression ;
+    rdfs:label "f_a Q_demand"@en ;
+    wf:hasOperator wf:Multiplication ;
+    wf:operand wf:SEL_f_a, wf:SEL_Q_demand .
+
+wf:sel_askB a wf:Expression ;
+    rdfs:label "Q_demand - Q_ask,a"@en ;
+    wf:hasOperator wf:Subtraction ;
+    wf:leftOperand wf:SEL_Q_demand ;
+    wf:rightOperand wf:SEL_Q_ask_a .
+
+wf:sel_flowSum a wf:Expression, wf:MassBalanceLaw ;
+    rdfs:label "Q_a + Q_b"@en ;
+    wf:hasOperator wf:Addition ;
+    wf:operand wf:SEL_Q_a, wf:SEL_Q_b .
+
+wf:sel_guardedMean a wf:Expression ;
+    rdfs:label "if Q_out > 0 then (Q_a C_a + Q_b C_b) / (Q_a + Q_b) else C_a"@en ;
+    rdfs:comment "Guarded exactly as wf:pri_guardedMean is: a selector whose demand is zero, or both of whose sources are dry, takes the second branch."@en ;
+    wf:hasOperator wf:Conditional ;
+    wf:condition wf:sel_flowPresent ;
+    wf:leftOperand wf:sel_flowWeightedMean ;
+    wf:rightOperand wf:SEL_C_a .
+
+wf:sel_flowPresent a wf:BooleanExpression ;
+    rdfs:label "Q_out > 0"@en ;
+    wf:hasOperator wf:GreaterThan ;
+    wf:leftOperand wf:SEL_Q_out ;
+    wf:rightOperand wf:sel_zeroFlow .
+
+wf:sel_flowWeightedMean a wf:Expression, wf:MassBalanceLaw ;
+    rdfs:label "(Q_a C_a + Q_b C_b) / (Q_a + Q_b)"@en ;
+    wf:hasOperator wf:Division ;
+    wf:leftOperand wf:sel_loadSum ;
+    wf:rightOperand wf:sel_flowSumDenominator .
+
+wf:sel_loadSum a wf:Expression ;
+    rdfs:label "Q_a C_a + Q_b C_b"@en ;
+    wf:hasOperator wf:Addition ;
+    wf:operand wf:sel_loadA, wf:sel_loadB .
+
+wf:sel_loadA a wf:Expression ;
+    rdfs:label "Q_a C_a"@en ;
+    wf:hasOperator wf:Multiplication ;
+    wf:operand wf:SEL_Q_a, wf:SEL_C_a .
+
+wf:sel_loadB a wf:Expression ;
+    rdfs:label "Q_b C_b"@en ;
+    wf:hasOperator wf:Multiplication ;
+    wf:operand wf:SEL_Q_b, wf:SEL_C_b .
+
+wf:sel_flowSumDenominator a wf:Expression ;
+    rdfs:label "Q_a + Q_b"@en ;
+    wf:hasOperator wf:Addition ;
+    wf:operand wf:SEL_Q_a, wf:SEL_Q_b .
+
+wf:sel_zeroFlow a qudt:QuantityValue ;
+    rdfs:label "0 m3/d"@en ;
+    wf:numericValue 0.0 ;
+    wf:hasUnit unit:M3-PER-DAY .
+
+wf:SelectorMixer wf:declaresSymbol
+    wf:SEL_X_TSS_a, wf:SEL_COD_a, wf:SEL_N_Kj_a, wf:SEL_bCOD_a,
+    wf:SEL_BOD5_a, wf:SEL_PU_a, wf:SEL_COD_e_a, wf:SEL_N_tot_a,
+    wf:SEL_P_tot_a, wf:SEL_CHG_a, wf:SEL_C_tot_a, wf:SEL_H_tot_a, wf:SEL_O_tot_a, wf:SEL_Ca_tot_a, wf:SEL_X_TSS_b, wf:SEL_COD_b,
+    wf:SEL_N_Kj_b, wf:SEL_bCOD_b, wf:SEL_BOD5_b, wf:SEL_PU_b,
+    wf:SEL_COD_e_b, wf:SEL_N_tot_b, wf:SEL_P_tot_b, wf:SEL_CHG_b, wf:SEL_C_tot_b, wf:SEL_H_tot_b, wf:SEL_O_tot_b, wf:SEL_Ca_tot_b,
+    wf:SEL_X_TSS_out, wf:SEL_COD_out, wf:SEL_N_Kj_out, wf:SEL_bCOD_out,
+    wf:SEL_BOD5_out, wf:SEL_PU_out, wf:SEL_COD_e_out, wf:SEL_N_tot_out,
+    wf:SEL_P_tot_out, wf:SEL_CHG_out, wf:SEL_C_tot_out, wf:SEL_H_tot_out, wf:SEL_O_tot_out, wf:SEL_Ca_tot_out .
+
+wf:SEL_X_TSS_a a wf:DerivedSymbol ;
+    rdfs:label "X_TSS,a"@en ;
+    obo:IAO_0000115 "X_TSS,a is the derived symbol of the selector mixer family standing for the total suspended solids of the stream from the first source."@en ;
+    wf:hasUnit wf:GM-TSS-PER-M3 ;
+    wf:aggregatesConservative wf:TSS ;
+    wf:aggregatesOver wf:SEL_C_a .
+
+wf:SEL_COD_a a wf:DerivedSymbol ;
+    rdfs:label "COD_a"@en ;
+    obo:IAO_0000115 "COD_a is the derived symbol of the selector mixer family standing for the organic chemical oxygen demand of the stream from the first source."@en ;
+    wf:hasUnit wf:GM-COD-PER-M3 ;
+    wf:aggregatesConservative wf:OrganicCOD ;
+    wf:aggregatesOver wf:SEL_C_a .
+
+wf:SEL_N_Kj_a a wf:DerivedSymbol ;
+    rdfs:label "N_Kj,a"@en ;
+    obo:IAO_0000115 "N_Kj,a is the derived symbol of the selector mixer family standing for the Kjeldahl nitrogen of the stream from the first source."@en ;
+    wf:hasUnit wf:GM-N-PER-M3 ;
+    wf:aggregatesConservative wf:KjeldahlNitrogen ;
+    wf:aggregatesOver wf:SEL_C_a .
+
+wf:SEL_bCOD_a a wf:DerivedSymbol ;
+    rdfs:label "bCOD_a"@en ;
+    obo:IAO_0000115 "bCOD_a is the derived symbol of the selector mixer family standing for the biodegradable chemical oxygen demand of the stream from the first source."@en ;
+    wf:hasUnit wf:GM-COD-PER-M3 ;
+    wf:aggregatesConservative wf:BiodegradableCOD ;
+    wf:aggregatesOver wf:SEL_C_a .
+
+wf:SEL_BOD5_a a wf:DerivedSymbol ;
+    rdfs:label "BOD5_a"@en ;
+    obo:IAO_0000115 "BOD5_a is the derived symbol of the selector mixer family standing for the five-day biochemical oxygen demand of the stream from the first source."@en ;
+    wf:hasUnit wf:GM-BOD5-PER-M3 ;
+    wf:aggregatesConservative wf:BOD5 ;
+    wf:aggregatesOver wf:SEL_C_a .
+
+wf:SEL_PU_a a wf:DerivedSymbol ;
+    rdfs:label "PU_a"@en ;
+    obo:IAO_0000115 "PU_a is the derived symbol of the selector mixer family standing for the pollution units of the stream from the first source."@en ;
+    wf:hasUnit wf:GM-PU-PER-M3 ;
+    wf:aggregatesConservative wf:PollutionUnit ;
+    wf:aggregatesOver wf:SEL_C_a .
+
+wf:SEL_COD_e_a a wf:DerivedSymbol ;
+    rdfs:label "COD_e,a"@en ;
+    obo:IAO_0000115 "COD_e,a is the derived symbol of the selector mixer family standing for the signed electron-equivalent chemical oxygen demand of the stream from the first source."@en ;
+    wf:hasUnit wf:GM-COD-PER-M3 ;
+    wf:aggregatesConservative wf:COD ;
+    wf:aggregatesOver wf:SEL_C_a .
+
+wf:SEL_N_tot_a a wf:DerivedSymbol ;
+    rdfs:label "N_tot,a"@en ;
+    obo:IAO_0000115 "N_tot,a is the derived symbol of the selector mixer family standing for the total nitrogen of the stream from the first source."@en ;
+    wf:hasUnit wf:GM-N-PER-M3 ;
+    wf:aggregatesConservative wf:TotalNitrogen ;
+    wf:aggregatesOver wf:SEL_C_a .
+
+wf:SEL_P_tot_a a wf:DerivedSymbol ;
+    rdfs:label "P_tot,a"@en ;
+    obo:IAO_0000115 "P_tot,a is the derived symbol of the selector mixer family standing for the total phosphorus of the stream from the first source."@en ;
+    wf:hasUnit wf:GM-P-PER-M3 ;
+    wf:aggregatesConservative wf:TotalPhosphorus ;
+    wf:aggregatesOver wf:SEL_C_a .
+
+wf:SEL_CHG_a a wf:DerivedSymbol ;
+    rdfs:label "CHG_a"@en ;
+    obo:IAO_0000115 "CHG_a is the derived symbol of the selector mixer family standing for the ionic charge of the stream from the first source."@en ;
+    wf:hasUnit wf:MOL-CHG-PER-M3 ;
+    wf:aggregatesConservative wf:Charge ;
+    wf:aggregatesOver wf:SEL_C_a .
+
+wf:SEL_C_tot_a a wf:DerivedSymbol ;
+    rdfs:label "C_tot,a"@en ;
+    obo:IAO_0000115 "C_tot,a is the derived symbol of the selector mixer family standing for the total carbon of the stream from the first source."@en ;
+    wf:hasUnit wf:GM-C-PER-M3 ;
+    wf:aggregatesConservative wf:Carbon ;
+    wf:aggregatesOver wf:SEL_C_a .
+
+wf:SEL_H_tot_a a wf:DerivedSymbol ;
+    rdfs:label "H_tot,a"@en ;
+    obo:IAO_0000115 "H_tot,a is the derived symbol of the selector mixer family standing for the total hydrogen of the stream from the first source."@en ;
+    wf:hasUnit wf:GM-H-PER-M3 ;
+    wf:aggregatesConservative wf:Hydrogen ;
+    wf:aggregatesOver wf:SEL_C_a .
+
+wf:SEL_O_tot_a a wf:DerivedSymbol ;
+    rdfs:label "O_tot,a"@en ;
+    obo:IAO_0000115 "O_tot,a is the derived symbol of the selector mixer family standing for the total oxygen of the stream from the first source."@en ;
+    wf:hasUnit wf:GM-O-PER-M3 ;
+    wf:aggregatesConservative wf:Oxygen ;
+    wf:aggregatesOver wf:SEL_C_a .
+
+wf:SEL_Ca_tot_a a wf:DerivedSymbol ;
+    rdfs:label "Ca_tot,a"@en ;
+    obo:IAO_0000115 "Ca_tot,a is the derived symbol of the selector mixer family standing for the total calcium of the stream from the first source."@en ;
+    wf:hasUnit wf:GM-CA-PER-M3 ;
+    wf:aggregatesConservative wf:Calcium ;
+    wf:aggregatesOver wf:SEL_C_a .
+
+wf:SEL_X_TSS_b a wf:DerivedSymbol ;
+    rdfs:label "X_TSS,b"@en ;
+    obo:IAO_0000115 "X_TSS,b is the derived symbol of the selector mixer family standing for the total suspended solids of the stream from the second source."@en ;
+    wf:hasUnit wf:GM-TSS-PER-M3 ;
+    wf:aggregatesConservative wf:TSS ;
+    wf:aggregatesOver wf:SEL_C_b .
+
+wf:SEL_COD_b a wf:DerivedSymbol ;
+    rdfs:label "COD_b"@en ;
+    obo:IAO_0000115 "COD_b is the derived symbol of the selector mixer family standing for the organic chemical oxygen demand of the stream from the second source."@en ;
+    wf:hasUnit wf:GM-COD-PER-M3 ;
+    wf:aggregatesConservative wf:OrganicCOD ;
+    wf:aggregatesOver wf:SEL_C_b .
+
+wf:SEL_N_Kj_b a wf:DerivedSymbol ;
+    rdfs:label "N_Kj,b"@en ;
+    obo:IAO_0000115 "N_Kj,b is the derived symbol of the selector mixer family standing for the Kjeldahl nitrogen of the stream from the second source."@en ;
+    wf:hasUnit wf:GM-N-PER-M3 ;
+    wf:aggregatesConservative wf:KjeldahlNitrogen ;
+    wf:aggregatesOver wf:SEL_C_b .
+
+wf:SEL_bCOD_b a wf:DerivedSymbol ;
+    rdfs:label "bCOD_b"@en ;
+    obo:IAO_0000115 "bCOD_b is the derived symbol of the selector mixer family standing for the biodegradable chemical oxygen demand of the stream from the second source."@en ;
+    wf:hasUnit wf:GM-COD-PER-M3 ;
+    wf:aggregatesConservative wf:BiodegradableCOD ;
+    wf:aggregatesOver wf:SEL_C_b .
+
+wf:SEL_BOD5_b a wf:DerivedSymbol ;
+    rdfs:label "BOD5_b"@en ;
+    obo:IAO_0000115 "BOD5_b is the derived symbol of the selector mixer family standing for the five-day biochemical oxygen demand of the stream from the second source."@en ;
+    wf:hasUnit wf:GM-BOD5-PER-M3 ;
+    wf:aggregatesConservative wf:BOD5 ;
+    wf:aggregatesOver wf:SEL_C_b .
+
+wf:SEL_PU_b a wf:DerivedSymbol ;
+    rdfs:label "PU_b"@en ;
+    obo:IAO_0000115 "PU_b is the derived symbol of the selector mixer family standing for the pollution units of the stream from the second source."@en ;
+    wf:hasUnit wf:GM-PU-PER-M3 ;
+    wf:aggregatesConservative wf:PollutionUnit ;
+    wf:aggregatesOver wf:SEL_C_b .
+
+wf:SEL_COD_e_b a wf:DerivedSymbol ;
+    rdfs:label "COD_e,b"@en ;
+    obo:IAO_0000115 "COD_e,b is the derived symbol of the selector mixer family standing for the signed electron-equivalent chemical oxygen demand of the stream from the second source."@en ;
+    wf:hasUnit wf:GM-COD-PER-M3 ;
+    wf:aggregatesConservative wf:COD ;
+    wf:aggregatesOver wf:SEL_C_b .
+
+wf:SEL_N_tot_b a wf:DerivedSymbol ;
+    rdfs:label "N_tot,b"@en ;
+    obo:IAO_0000115 "N_tot,b is the derived symbol of the selector mixer family standing for the total nitrogen of the stream from the second source."@en ;
+    wf:hasUnit wf:GM-N-PER-M3 ;
+    wf:aggregatesConservative wf:TotalNitrogen ;
+    wf:aggregatesOver wf:SEL_C_b .
+
+wf:SEL_P_tot_b a wf:DerivedSymbol ;
+    rdfs:label "P_tot,b"@en ;
+    obo:IAO_0000115 "P_tot,b is the derived symbol of the selector mixer family standing for the total phosphorus of the stream from the second source."@en ;
+    wf:hasUnit wf:GM-P-PER-M3 ;
+    wf:aggregatesConservative wf:TotalPhosphorus ;
+    wf:aggregatesOver wf:SEL_C_b .
+
+wf:SEL_CHG_b a wf:DerivedSymbol ;
+    rdfs:label "CHG_b"@en ;
+    obo:IAO_0000115 "CHG_b is the derived symbol of the selector mixer family standing for the ionic charge of the stream from the second source."@en ;
+    wf:hasUnit wf:MOL-CHG-PER-M3 ;
+    wf:aggregatesConservative wf:Charge ;
+    wf:aggregatesOver wf:SEL_C_b .
+
+wf:SEL_C_tot_b a wf:DerivedSymbol ;
+    rdfs:label "C_tot,b"@en ;
+    obo:IAO_0000115 "C_tot,b is the derived symbol of the selector mixer family standing for the total carbon of the stream from the second source."@en ;
+    wf:hasUnit wf:GM-C-PER-M3 ;
+    wf:aggregatesConservative wf:Carbon ;
+    wf:aggregatesOver wf:SEL_C_b .
+
+wf:SEL_H_tot_b a wf:DerivedSymbol ;
+    rdfs:label "H_tot,b"@en ;
+    obo:IAO_0000115 "H_tot,b is the derived symbol of the selector mixer family standing for the total hydrogen of the stream from the second source."@en ;
+    wf:hasUnit wf:GM-H-PER-M3 ;
+    wf:aggregatesConservative wf:Hydrogen ;
+    wf:aggregatesOver wf:SEL_C_b .
+
+wf:SEL_O_tot_b a wf:DerivedSymbol ;
+    rdfs:label "O_tot,b"@en ;
+    obo:IAO_0000115 "O_tot,b is the derived symbol of the selector mixer family standing for the total oxygen of the stream from the second source."@en ;
+    wf:hasUnit wf:GM-O-PER-M3 ;
+    wf:aggregatesConservative wf:Oxygen ;
+    wf:aggregatesOver wf:SEL_C_b .
+
+wf:SEL_Ca_tot_b a wf:DerivedSymbol ;
+    rdfs:label "Ca_tot,b"@en ;
+    obo:IAO_0000115 "Ca_tot,b is the derived symbol of the selector mixer family standing for the total calcium of the stream from the second source."@en ;
+    wf:hasUnit wf:GM-CA-PER-M3 ;
+    wf:aggregatesConservative wf:Calcium ;
+    wf:aggregatesOver wf:SEL_C_b .
+
+wf:SEL_X_TSS_out a wf:DerivedSymbol ;
+    rdfs:label "X_TSS,out"@en ;
+    obo:IAO_0000115 "X_TSS,out is the derived symbol of the selector mixer family standing for the total suspended solids of the combined stream leaving a selector."@en ;
+    wf:hasUnit wf:GM-TSS-PER-M3 ;
+    wf:aggregatesConservative wf:TSS ;
+    wf:aggregatesOver wf:SEL_C_out .
+
+wf:SEL_COD_out a wf:DerivedSymbol ;
+    rdfs:label "COD_out"@en ;
+    obo:IAO_0000115 "COD_out is the derived symbol of the selector mixer family standing for the organic chemical oxygen demand of the combined stream leaving a selector."@en ;
+    wf:hasUnit wf:GM-COD-PER-M3 ;
+    wf:aggregatesConservative wf:OrganicCOD ;
+    wf:aggregatesOver wf:SEL_C_out .
+
+wf:SEL_N_Kj_out a wf:DerivedSymbol ;
+    rdfs:label "N_Kj,out"@en ;
+    obo:IAO_0000115 "N_Kj,out is the derived symbol of the selector mixer family standing for the Kjeldahl nitrogen of the combined stream leaving a selector."@en ;
+    wf:hasUnit wf:GM-N-PER-M3 ;
+    wf:aggregatesConservative wf:KjeldahlNitrogen ;
+    wf:aggregatesOver wf:SEL_C_out .
+
+wf:SEL_bCOD_out a wf:DerivedSymbol ;
+    rdfs:label "bCOD_out"@en ;
+    obo:IAO_0000115 "bCOD_out is the derived symbol of the selector mixer family standing for the biodegradable chemical oxygen demand of the combined stream leaving a selector."@en ;
+    wf:hasUnit wf:GM-COD-PER-M3 ;
+    wf:aggregatesConservative wf:BiodegradableCOD ;
+    wf:aggregatesOver wf:SEL_C_out .
+
+wf:SEL_BOD5_out a wf:DerivedSymbol ;
+    rdfs:label "BOD5_out"@en ;
+    obo:IAO_0000115 "BOD5_out is the derived symbol of the selector mixer family standing for the five-day biochemical oxygen demand of the combined stream leaving a selector."@en ;
+    wf:hasUnit wf:GM-BOD5-PER-M3 ;
+    wf:aggregatesConservative wf:BOD5 ;
+    wf:aggregatesOver wf:SEL_C_out .
+
+wf:SEL_PU_out a wf:DerivedSymbol ;
+    rdfs:label "PU_out"@en ;
+    obo:IAO_0000115 "PU_out is the derived symbol of the selector mixer family standing for the pollution units of the combined stream leaving a selector."@en ;
+    wf:hasUnit wf:GM-PU-PER-M3 ;
+    wf:aggregatesConservative wf:PollutionUnit ;
+    wf:aggregatesOver wf:SEL_C_out .
+
+wf:SEL_COD_e_out a wf:DerivedSymbol ;
+    rdfs:label "COD_e,out"@en ;
+    obo:IAO_0000115 "COD_e,out is the derived symbol of the selector mixer family standing for the signed electron-equivalent chemical oxygen demand of the combined stream leaving a selector."@en ;
+    wf:hasUnit wf:GM-COD-PER-M3 ;
+    wf:aggregatesConservative wf:COD ;
+    wf:aggregatesOver wf:SEL_C_out .
+
+wf:SEL_N_tot_out a wf:DerivedSymbol ;
+    rdfs:label "N_tot,out"@en ;
+    obo:IAO_0000115 "N_tot,out is the derived symbol of the selector mixer family standing for the total nitrogen of the combined stream leaving a selector."@en ;
+    wf:hasUnit wf:GM-N-PER-M3 ;
+    wf:aggregatesConservative wf:TotalNitrogen ;
+    wf:aggregatesOver wf:SEL_C_out .
+
+wf:SEL_P_tot_out a wf:DerivedSymbol ;
+    rdfs:label "P_tot,out"@en ;
+    obo:IAO_0000115 "P_tot,out is the derived symbol of the selector mixer family standing for the total phosphorus of the combined stream leaving a selector."@en ;
+    wf:hasUnit wf:GM-P-PER-M3 ;
+    wf:aggregatesConservative wf:TotalPhosphorus ;
+    wf:aggregatesOver wf:SEL_C_out .
+
+wf:SEL_CHG_out a wf:DerivedSymbol ;
+    rdfs:label "CHG_out"@en ;
+    obo:IAO_0000115 "CHG_out is the derived symbol of the selector mixer family standing for the ionic charge of the combined stream leaving a selector."@en ;
+    wf:hasUnit wf:MOL-CHG-PER-M3 ;
+    wf:aggregatesConservative wf:Charge ;
+    wf:aggregatesOver wf:SEL_C_out .
+
+wf:SEL_C_tot_out a wf:DerivedSymbol ;
+    rdfs:label "C_tot,out"@en ;
+    obo:IAO_0000115 "C_tot,out is the derived symbol of the selector mixer family standing for the total carbon of the combined stream leaving a selector."@en ;
+    wf:hasUnit wf:GM-C-PER-M3 ;
+    wf:aggregatesConservative wf:Carbon ;
+    wf:aggregatesOver wf:SEL_C_out .
+
+wf:SEL_H_tot_out a wf:DerivedSymbol ;
+    rdfs:label "H_tot,out"@en ;
+    obo:IAO_0000115 "H_tot,out is the derived symbol of the selector mixer family standing for the total hydrogen of the combined stream leaving a selector."@en ;
+    wf:hasUnit wf:GM-H-PER-M3 ;
+    wf:aggregatesConservative wf:Hydrogen ;
+    wf:aggregatesOver wf:SEL_C_out .
+
+wf:SEL_O_tot_out a wf:DerivedSymbol ;
+    rdfs:label "O_tot,out"@en ;
+    obo:IAO_0000115 "O_tot,out is the derived symbol of the selector mixer family standing for the total oxygen of the combined stream leaving a selector."@en ;
+    wf:hasUnit wf:GM-O-PER-M3 ;
+    wf:aggregatesConservative wf:Oxygen ;
+    wf:aggregatesOver wf:SEL_C_out .
+
+wf:SEL_Ca_tot_out a wf:DerivedSymbol ;
+    rdfs:label "Ca_tot,out"@en ;
+    obo:IAO_0000115 "Ca_tot,out is the derived symbol of the selector mixer family standing for the total calcium of the combined stream leaving a selector."@en ;
+    wf:hasUnit wf:GM-CA-PER-M3 ;
+    wf:aggregatesConservative wf:Calcium ;
+    wf:aggregatesOver wf:SEL_C_out .
+
 ## The kind of process a model built to each family describes.
 wf:FlowMixer wf:processKind wf:HydraulicTransportProcess .
 wf:FlowSplitter wf:processKind wf:HydraulicTransportProcess .
 wf:DrawoffSplitter wf:processKind wf:HydraulicTransportProcess .
 wf:PriorityMixer wf:processKind wf:HydraulicTransportProcess .
+wf:SelectorMixer wf:processKind wf:HydraulicTransportProcess .
 wf:RationingSplitter wf:processKind wf:HydraulicTransportProcess .
 wf:VariableVolumeTank wf:processKind wf:HydraulicTransportProcess .

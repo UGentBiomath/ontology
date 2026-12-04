@@ -73,6 +73,31 @@ qudt:hasQuantityKind a owl:ObjectProperty ;
     rdfs:comment "Domain left open: a unit states the kinds it may measure, and a symbol declaration (core/model.ttl) may state the one kind it stands for where its unit's kinds are several. Kilograms per cubic metre measure a density and a mass concentration both, and a pump's water density read as a concentration would be carried once per substance."@en ;
     rdfs:isDefinedBy <http://qudt.org/schema/qudt/> .
 
+qudt:FactorUnit a owl:Class ;
+    rdfs:label "Factor unit"@en ;
+    rdfs:comment "One factor of a compound unit: a unit raised to an exponent. A price in euros per cubic metre has two, the euro to the power one and the cubic metre to the power minus one."@en ;
+    rdfs:isDefinedBy <http://qudt.org/schema/qudt/> .
+
+qudt:hasFactorUnit a owl:ObjectProperty ;
+    rdfs:domain qudt:Unit ;
+    rdfs:range qudt:FactorUnit ;
+    rdfs:label "has factor unit"@en ;
+    rdfs:comment "A factor a compound unit is the product of. Stated on the native price units because a currency is dimensionless in QUDT: the dimension vector of euros per cubic metre is that of an inverse volume, and only the factors say that it is euros, not dollars, per cubic metre."@en ;
+    rdfs:isDefinedBy <http://qudt.org/schema/qudt/> .
+
+qudt:hasUnit a owl:ObjectProperty ;
+    rdfs:domain qudt:FactorUnit ;
+    rdfs:range qudt:Unit ;
+    rdfs:label "has unit"@en ;
+    rdfs:comment "The unit a factor raises to its exponent. Used here only inside a factor unit; a quantity value states its unit with wf:hasUnit."@en ;
+    rdfs:isDefinedBy <http://qudt.org/schema/qudt/> .
+
+qudt:exponent a owl:DatatypeProperty ;
+    rdfs:domain qudt:FactorUnit ;
+    rdfs:range xsd:integer ;
+    rdfs:label "exponent"@en ;
+    rdfs:isDefinedBy <http://qudt.org/schema/qudt/> .
+
 ## ---------------------------------------------------------------------------
 ## wf:broaderKind — a hierarchy for QUDT quantity kinds
 ## ---------------------------------------------------------------------------
@@ -100,6 +125,12 @@ qkdv:A0E0L-2I0M-1H0T2D0 a qudt:QuantityKindDimensionVector ;
     rdfs:label "L-2 M-1 T2 — the dimension of inverse energy"@en .
 qkdv:A0E0L3I0M0H0T0D0 a qudt:QuantityKindDimensionVector ;
     rdfs:label "L3 — the dimension of volume"@en .
+qkdv:A0E0L-3I0M0H0T1D0 a qudt:QuantityKindDimensionVector ;
+    rdfs:label "L-3 T1 — the dimension of a cost per volumetric flow rate (QUDT's currency is dimensionless)"@en .
+qkdv:A0E0L0I0M-1H0T1D0 a qudt:QuantityKindDimensionVector ;
+    rdfs:label "M-1 T1 — the dimension of a cost per mass rate, such as a cost per population equivalent"@en .
+qkdv:A0E0L0I0M-1H0T0D0 a qudt:QuantityKindDimensionVector ;
+    rdfs:label "M-1 — the dimension of a yearly cost per mass rate, such as a cost per population equivalent and year"@en .
 qkdv:A0E0L-3I0M0H0T0D0 a qudt:QuantityKindDimensionVector ;
     rdfs:label "L-3 — the dimension of a cost per volume (QUDT's currency is dimensionless)"@en .
 qkdv:A0E0L3I0M0H0T-1D0 a qudt:QuantityKindDimensionVector ;
@@ -135,6 +166,9 @@ unit:KiloGM-PER-M3 a qudt:Unit .
 unit:M3-PER-SEC a qudt:Unit .
 unit:J-PER-M3 a qudt:Unit .
 unit:CCY_EUR a qudt:Unit .
+unit:CCY_USD a qudt:Unit .
+unit:DAY a qudt:Unit .
+unit:YR a qudt:Unit .
 
 ## Stub, not a redeclaration: wf:forConservative is defined in core/model.ttl,
 ## which sits above this module. The substance qualifications below are axioms
@@ -467,6 +501,8 @@ wf:EUR-PER-M3 a qudt:Unit ;
     qudt:conversionMultiplier 1.0 ;
     qudt:hasDimensionVector qkdv:A0E0L-3I0M0H0T0D0 ;
     qudt:hasQuantityKind wf:CostPerVolume ;
+    qudt:hasFactorUnit [ qudt:hasUnit unit:CCY_EUR ; qudt:exponent 1 ] ,
+                       [ qudt:hasUnit wf:M3 ; qudt:exponent -1 ] ;
     obo:IAO_0000115 "Euro per cubic metre is the unit that expresses a cost per volume as euros per cubic metre."@en .
 
 wf:CostPerEnergy a qudt:QuantityKind ;
@@ -481,8 +517,80 @@ wf:EUR-PER-KiloW-HR a qudt:Unit ;
     qudt:conversionMultiplier 0.0000002777777777777777777777777777777778 ;
     qudt:hasDimensionVector qkdv:A0E0L-2I0M-1H0T2D0 ;
     qudt:hasQuantityKind wf:CostPerEnergy ;
+    qudt:hasFactorUnit [ qudt:hasUnit unit:CCY_EUR ; qudt:exponent 1 ] ,
+                       [ qudt:hasUnit unit:KiloW-HR ; qudt:exponent -1 ] ;
     obo:IAO_0000115 "Euro per kilowatt hour is the unit that expresses a cost per energy as euros per kilowatt hour."@en ;
     rdfs:comment "1 EUR/(kW⋅h) = 1 EUR / 3.6 MJ, so the multiplier to euros per joule is 1/3 600 000."@en .
+
+wf:CostPerLoad a qudt:QuantityKind ;
+    qudt:hasDimensionVector qkdv:A0E0L0I0M-1H0T1D0 ;
+    rdfs:label "Cost per load"@en ;
+    obo:IAO_0000115 "Cost per load is a quantity kind that states an amount of money per unit of organic load served, such as a price per population equivalent."@en ;
+    rdfs:comment "Native for the reason wf:CostPerVolume is: QUDT's currencies are dimensionless, so a currency per mass rate has the dimension of an inverse mass rate."@en .
+
+wf:YearlyCostPerLoad a qudt:QuantityKind ;
+    qudt:hasDimensionVector qkdv:A0E0L0I0M-1H0T0D0 ;
+    rdfs:label "Yearly cost per load"@en ;
+    obo:IAO_0000115 "Yearly cost per load is a quantity kind that states an amount of money spent each year per unit of organic load served."@en .
+
+wf:CostPerFlow a qudt:QuantityKind ;
+    qudt:hasDimensionVector qkdv:A0E0L-3I0M0H0T1D0 ;
+    rdfs:label "Cost per flow"@en ;
+    obo:IAO_0000115 "Cost per flow is a quantity kind that states an amount of money per unit of volumetric flow rate built for."@en .
+
+wf:YearlyCostPerFlow a qudt:QuantityKind ;
+    wf:broaderKind quantitykind:InverseVolume ;
+    qudt:hasDimensionVector qkdv:A0E0L-3I0M0H0T0D0 ;
+    rdfs:label "Yearly cost per flow"@en ;
+    obo:IAO_0000115 "Yearly cost per flow is a quantity kind that states an amount of money spent each year per unit of volumetric flow rate built for."@en .
+
+wf:USD-PER-PE a qudt:Unit ;
+    rdfs:label "US Dollar per Population Equivalent"@en ;
+    qudt:symbol "USD/PE" ;
+    qudt:conversionMultiplier 1440000.0 ;
+    qudt:hasDimensionVector qkdv:A0E0L0I0M-1H0T1D0 ;
+    qudt:hasQuantityKind wf:CostPerLoad ;
+    qudt:hasFactorUnit [ qudt:hasUnit unit:CCY_USD ; qudt:exponent 1 ] ,
+                       [ qudt:hasUnit wf:PE ; qudt:exponent -1 ] ;
+    obo:IAO_0000115 "US dollar per population equivalent is the unit that expresses a cost per load as dollars per population equivalent served."@en ;
+    rdfs:comment "Composed from QUDT's dollar (multiplier 1) and wf:PE (multiplier 6.944444444444444e-7 kg/s): 1 / 6.944444444444444e-7 = 1 440 000."@en .
+
+wf:USD-PER-PE-YR a qudt:Unit ;
+    rdfs:label "US Dollar per Population Equivalent per Year"@en ;
+    qudt:symbol "USD/(PE⋅a)" ;
+    qudt:conversionMultiplier 0.04563084645220169 ;
+    qudt:hasDimensionVector qkdv:A0E0L0I0M-1H0T0D0 ;
+    qudt:hasQuantityKind wf:YearlyCostPerLoad ;
+    qudt:hasFactorUnit [ qudt:hasUnit unit:CCY_USD ; qudt:exponent 1 ] ,
+                       [ qudt:hasUnit wf:PE ; qudt:exponent -1 ] ,
+                       [ qudt:hasUnit unit:YR ; qudt:exponent -1 ] ;
+    obo:IAO_0000115 "US dollar per population equivalent per year is the unit that expresses a yearly cost per load as dollars spent each year per population equivalent served."@en ;
+    rdfs:comment "Composed from wf:USD-PER-PE (1 440 000) and QUDT's year (31 557 600 s): 1 440 000 / 31 557 600."@en .
+
+wf:USD-DAY-PER-M3 a qudt:Unit ;
+    rdfs:label "US Dollar per Cubic Metre per Day"@en ;
+    qudt:symbol "USD/(m3/d)" ;
+    qudt:conversionMultiplier 86400.0 ;
+    qudt:hasDimensionVector qkdv:A0E0L-3I0M0H0T1D0 ;
+    qudt:hasQuantityKind wf:CostPerFlow ;
+    qudt:hasFactorUnit [ qudt:hasUnit unit:CCY_USD ; qudt:exponent 1 ] ,
+                       [ qudt:hasUnit unit:DAY ; qudt:exponent 1 ] ,
+                       [ qudt:hasUnit wf:M3 ; qudt:exponent -1 ] ;
+    obo:IAO_0000115 "US dollar per cubic metre per day is the unit that expresses a cost per flow as dollars per cubic metre a day of flow built for."@en ;
+    rdfs:comment "Named in QUDT's grammar, numerator factors first: dollars times days per cubic metre. Composed from QUDT's dollar (1), day (86 400 s) and wf:M3 (1)."@en .
+
+wf:USD-DAY-PER-M3-YR a qudt:Unit ;
+    rdfs:label "US Dollar per Cubic Metre per Day per Year"@en ;
+    qudt:symbol "USD/(m3/d⋅a)" ;
+    qudt:conversionMultiplier 0.0027378507871321013 ;
+    qudt:hasDimensionVector qkdv:A0E0L-3I0M0H0T0D0 ;
+    qudt:hasQuantityKind wf:YearlyCostPerFlow ;
+    qudt:hasFactorUnit [ qudt:hasUnit unit:CCY_USD ; qudt:exponent 1 ] ,
+                       [ qudt:hasUnit unit:DAY ; qudt:exponent 1 ] ,
+                       [ qudt:hasUnit wf:M3 ; qudt:exponent -1 ] ,
+                       [ qudt:hasUnit unit:YR ; qudt:exponent -1 ] ;
+    obo:IAO_0000115 "US dollar per cubic metre per day per year is the unit that expresses a yearly cost per flow as dollars spent each year per cubic metre a day of flow built for."@en ;
+    rdfs:comment "Composed from wf:USD-DAY-PER-M3 (86 400) and QUDT's year (31 557 600 s): 86 400 / 31 557 600."@en .
 
 wf:M-PER-DAY a qudt:Unit ;
     rdfs:label "Metre per Day"@en ;

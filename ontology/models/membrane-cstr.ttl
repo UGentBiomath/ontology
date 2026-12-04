@@ -23,12 +23,12 @@ obo:IAO_0000115 a owl:AnnotationProperty ; rdfs:label "definition"@en ;
 wf:MembraneCSTR a wf:ModelFamily ;
     rdfs:label "Membrane CSTR"@en ;
     obo:IAO_0000115 "Membrane CSTR is the model family that treats a unit as one completely mixed control volume with a membrane permeate outlet that holds back what the membrane retains and a waste draw that takes the mixed liquor as it is."@en ;
-    rdfs:comment "An ideal membrane: each component is retained by the share its retention coefficient states, with no fouling and no flux limit. The permeate flow is what the feed brings less what the waste draw takes."@en ;
+    rdfs:comment "An ideal membrane: each component is retained by the share its retention coefficient states, with no fouling and no flux limit. The permeate flow is what the feed brings less what the waste draw takes. The waste draw takes its set rate, or the whole feed where the feed brings less, so a unit fed too little to waste at its rate passes no permeate rather than a negative one."@en ;
     wf:processKind wf:HydraulicTransportProcess ;
-    wf:declaresSymbol wf:MCSTR_Q_in, wf:MCSTR_Q_w, wf:MCSTR_Q_p,
+    wf:declaresSymbol wf:MCSTR_Q_in, wf:MCSTR_Q_w_set, wf:MCSTR_Q_w, wf:MCSTR_Q_p,
                       wf:MCSTR_C, wf:MCSTR_C_in, wf:MCSTR_C_p,
                       wf:MCSTR_V, wf:MCSTR_r, wf:MCSTR_rho ;
-    wf:declaresExpression wf:mcstr_permeateFlow, wf:mcstr_permeateConcentration ;
+    wf:declaresExpression wf:mcstr_wasteFlow, wf:mcstr_permeateFlow, wf:mcstr_permeateConcentration ;
     wf:declaresDerivative wf:mcstr_massBalance .
 
 wf:MCSTR_Q_in a wf:ParameterSymbol ;
@@ -36,10 +36,16 @@ wf:MCSTR_Q_in a wf:ParameterSymbol ;
     obo:IAO_0000115 "Q_in is the parameter symbol of the membrane CSTR family standing for the volumetric flow entering the control volume."@en ;
     wf:hasUnit unit:M3-PER-DAY .
 
-wf:MCSTR_Q_w a wf:ParameterSymbol ;
-    rdfs:label "Q_w"@en ;
-    obo:IAO_0000115 "Q_w is the parameter symbol of the membrane CSTR family standing for the volumetric flow drawn from the mixed liquor as waste."@en ;
+wf:MCSTR_Q_w_set a wf:ParameterSymbol ;
+    rdfs:label "Q_w,set"@en ;
+    obo:IAO_0000115 "Q_w,set is the parameter symbol of the membrane CSTR family standing for the volumetric flow the waste draw is set to take from the mixed liquor."@en ;
     wf:hasUnit unit:M3-PER-DAY .
+
+wf:MCSTR_Q_w a wf:DerivedSymbol ;
+    rdfs:label "Q_w"@en ;
+    obo:IAO_0000115 "Q_w is the derived symbol of the membrane CSTR family standing for the volumetric flow drawn from the mixed liquor as waste: its set rate, or the whole feed where the feed brings less."@en ;
+    wf:hasUnit unit:M3-PER-DAY ;
+    wf:definedBy wf:mcstr_wasteFlow .
 
 wf:MCSTR_Q_p a wf:DerivedSymbol ;
     rdfs:label "Q_p"@en ;
@@ -78,6 +84,11 @@ wf:MCSTR_rho a wf:ParameterSymbol ;
     obo:IAO_0000115 "rho is the parameter symbol of the membrane CSTR family standing for the share of the transported component that the membrane retains, between zero and one."@en ;
     wf:hasUnit wf:UNITLESS ;
     wf:filledByCoefficient wf:RetentionCoefficient .
+
+wf:mcstr_wasteFlow a wf:Expression ;
+    rdfs:label "min(Q_w,set, Q_in)"@en ;
+    wf:hasOperator wf:Minimum ;
+    wf:operand wf:MCSTR_Q_w_set, wf:MCSTR_Q_in .
 
 wf:mcstr_permeateFlow a wf:Expression, wf:MassBalanceLaw ;
     rdfs:label "Q_in - Q_w"@en ;

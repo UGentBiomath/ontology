@@ -1,0 +1,9 @@
+# cq: "By which rule does a stream joining two waters carry their permanganate oxidability and their conductivity?"
+# expect: rows == 2
+PREFIX wf:           <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+PREFIX quantitykind: <http://qudt.org/vocab/quantitykind/>
+SELECT ?kind ?rule WHERE {
+  VALUES ?kind { wf:PermanganateOxidability quantitykind:ElectricConductivity }
+  ?kind wf:broaderKind* ?ruled .
+  ?ruled wf:mixesBy ?rule .
+}

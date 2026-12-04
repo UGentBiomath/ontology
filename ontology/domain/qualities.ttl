@@ -565,7 +565,8 @@ wf:PermanganateOxidability a qudt:QuantityKind, sosa:ObservableProperty ;
     wf:broaderKind quantitykind:MassConcentration ;
     qudt:hasDimensionVector qkdv:A0E0L-3I0M1H0T0D0 ;
     rdfs:label "Permanganate oxidability (as O₂)"@en ;
-    obo:IAO_0000115 "Permanganate oxidability is the mass concentration of oxygen equivalent to the permanganate a water stream consumes under standard conditions."@en .
+    obo:IAO_0000115 "Permanganate oxidability is the mass concentration of oxygen equivalent to the permanganate a water stream consumes under standard conditions."@en ;
+    rdfs:comment "Also called the permanganate index, and the oxidisability of Directive (EU) 2020/2184, which measures it by EN ISO 8467 (10 minutes in boiling acid permanganate). A non-biodegradable COD fraction reads at roughly 0.44 to 0.52 of its COD on this scale, by 30-minute methods that run higher than the 10-minute one."@en .
 
 wf:TotalNitrogenConcentration a qudt:QuantityKind, sosa:ObservableProperty ;
     wf:broaderKind quantitykind:MassConcentration ;
@@ -620,6 +621,34 @@ wf:ThresholdTasteNumber a qudt:QuantityKind, sosa:ObservableProperty ;
     qudt:hasDimensionVector qkdv:A0E0L0I0M0H0T0D1 ;
     rdfs:label "Threshold taste number"@en ;
     obo:IAO_0000115 "Threshold taste number is the dilution ratio at which the taste of a water stream ceases to be detectable to a panel."@en .
+
+quantitykind:ElectricConductivity
+    obo:IAO_0000115 "Electric conductivity, as a parameter of a water stream, is the conductance between opposite faces of a unit cube of the water, which rises with the ions dissolved in it."@en ;
+    rdfs:comment "A quality a stream carries and a limit can bound, not only what a probe reports. Its dimension and units are QUDT's own. Its mixing rule, the flow-weighted mean, is an approximation: conductivity is not conserved on mixing, since it depends on the ionic strength and on which ions are present. For dilute fresh waters of similar make-up the mean is close, and close enough to screen sources against a limit a few hundred µS/cm wide."@en .
+
+wf:MixingRule
+    a owl:Class ;
+    rdfs:subClassOf obo:IAO_0000030 ;
+    rdfs:label "Mixing rule"@en ;
+    obo:IAO_0000115 "A mixing rule is an information content entity that says how the value of one quantity kind in a stream formed by joining others follows from its values in them."@en ;
+    rdfs:comment "Individuals, as wf:WaterUsePurpose's are: a kind points at one."@en .
+
+wf:FlowWeightedMean a wf:MixingRule ;
+    rdfs:label "Flow-weighted mean"@en ;
+    obo:IAO_0000115 "Flow-weighted mean is the mixing rule by which a joined stream carries the values of the streams joined, averaged in proportion to their volumetric flows."@en ;
+    rdfs:comment "Its arithmetic is the C_out law every join family declares in domain/flowsheet.ttl, so a quality no model tracks mixes by the same law the tracked components do."@en .
+
+wf:mixesBy
+    a owl:ObjectProperty ;
+    rdfs:domain qudt:QuantityKind ;
+    rdfs:range wf:MixingRule ;
+    rdfs:label "mixes by"@en ;
+    obo:IAO_0000115 "Mixes by relates a quantity kind to the mixing rule its value in a joined stream follows."@en ;
+    rdfs:comment "Stated once, on the broadest kind the rule holds for. A kind that states none mixes by the rule of the nearest kind it reaches by wf:broaderKind, so every mass concentration mixes by the rule stated on quantitykind:MassConcentration. A kind that reaches none has no mixing rule, and a stream joining two waters cannot say what it carries of it."@en .
+
+quantitykind:MassConcentration wf:mixesBy wf:FlowWeightedMean .
+
+quantitykind:ElectricConductivity wf:mixesBy wf:FlowWeightedMean .
 
 ## ─────────────────────────────────────────────────────────────────────────
 ## The substance behind the parameters bridges/sensing.ttl already mints.

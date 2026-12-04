@@ -2,6 +2,7 @@
 @prefix obo:  <http://purl.obolibrary.org/obo/> .
 @prefix owl:  <http://www.w3.org/2002/07/owl#> .
 @prefix qudt: <http://qudt.org/schema/qudt/> .
+@prefix quantitykind: <http://qudt.org/vocab/quantitykind/> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
 @prefix unit: <http://qudt.org/vocab/unit/> .
 @prefix wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#> .
@@ -47,8 +48,17 @@ wf:SurfaceWaterDischarge a wf:WaterUsePurpose ; rdfs:label "Surface water discha
 wf:AgriculturalIrrigation a wf:WaterUsePurpose ; rdfs:label "Agricultural irrigation"@en ;
     obo:IAO_0000115 "Agricultural irrigation is the water use purpose of application to food or non-food crops."@en .
 
+wf:BrewingWaterFeed a wf:WaterUsePurpose ; rdfs:label "Brewing water feed"@en ;
+    obo:IAO_0000115 "Brewing water feed is the water use purpose of feeding the treatment train a brewery makes its brewing water with."@en ;
+    rdfs:comment "Judged on each candidate source before it is treated: a membrane bioreactor removes organic matter and ammonium but not the dissolved salts, so a source too salty for brewing stays too salty after it."@en .
+
+wf:BrewingWater a wf:WaterUsePurpose ; rdfs:label "Brewing water"@en ;
+    obo:IAO_0000115 "Brewing water is the water use purpose of use as an ingredient in brewing beer."@en ;
+    rdfs:comment "Judged on the water that reaches the brewing use: the outlet of the treatment train, or the mains where tap water bypasses it."@en .
+
 [] a owl:AllDifferent ; owl:distinctMembers
-   ( wf:DrinkingWaterSupply wf:SurfaceWaterDischarge wf:AgriculturalIrrigation ) .
+   ( wf:DrinkingWaterSupply wf:SurfaceWaterDischarge wf:AgriculturalIrrigation
+     wf:BrewingWaterFeed wf:BrewingWater ) .
 
 ## ─────────────────────────────────────────────────────────────────────────
 ## Limits
@@ -136,3 +146,36 @@ wf:WaterReuse_EColiLimitClassA a wf:QualityLimit ;
     rdfs:comment "Written as 100 /L. The regulation quotes it per 100 mL, which is the same number density in a unit QUDT does not carry."@en .
 wf:WaterReuse_EColiLimitClassAValue a qudt:QuantityValue ;
     wf:numericValue 100.0 ; wf:hasUnit unit:NUM-PER-L .
+
+wf:Brewing_ConductivityLimit a wf:QualityLimit ;
+    wf:limitOnKind quantitykind:ElectricConductivity ;
+    wf:maxValue wf:Brewing_ConductivityLimitValue ;
+    wf:forPurpose wf:BrewingWaterFeed, wf:BrewingWater ;
+    dc:source <https://doi.org/10.1002/jib.18> ;
+    rdfs:label "Conductivity, brewing water (derived from Eumann and Schildbach 2012)"@en ;
+    obo:IAO_0000115 "Conductivity, brewing water is the quality limit of 700 µS/cm set on electric conductivity for water fed to a brewery's treatment and for water used in brewing."@en ;
+    rdfs:comment "Our derivation, not a printed value. Eumann and Schildbach (2012), J. Inst. Brew. 118:12-21, Table 2 p. 15, give limits ion by ion; their sum is about 430 mg/L of dissolved solids, which is about 600 to 700 µS/cm. The legal limit for drinking water, 2500 µS/cm at 20 °C (Directive (EU) 2020/2184, Annex I Part C), is never the one that binds for brewing."@en .
+wf:Brewing_ConductivityLimitValue a qudt:QuantityValue ;
+    wf:numericValue 700.0 ; wf:hasUnit unit:MicroS-PER-CentiM .
+
+wf:DWD_AmmoniumLimit a wf:QualityLimit ;
+    wf:limitOnKind wf:AmmoniumNitrogenConcentration ;
+    wf:maxValue wf:DWD_AmmoniumLimitValue ;
+    wf:forPurpose wf:BrewingWater ;
+    dc:source <http://data.europa.eu/eli/dir/2020/2184/oj> ;
+    rdfs:label "Ammonium, brewing water (DWD 2020/2184)"@en ;
+    obo:IAO_0000115 "Ammonium, brewing water is the quality limit of 0.39 mg/L as N set on ammonium nitrogen concentration for water used in brewing."@en ;
+    rdfs:comment "The directive writes 0.50 mg/L as the ammonium ion (Annex I Part C, an indicator parameter). The limit is stated on ammonium as N, the kind the models and sensors carry, so that a reading compares with it directly: 0.50 x 14.007 / 18.039 = 0.39 mg N/L."@en .
+wf:DWD_AmmoniumLimitValue a qudt:QuantityValue ;
+    wf:numericValue 0.39 ; wf:hasUnit unit:MilliGM-PER-L .
+
+wf:DWD_OxidisabilityLimit a wf:QualityLimit ;
+    wf:limitOnKind wf:PermanganateOxidability ;
+    wf:maxValue wf:DWD_OxidisabilityLimitValue ;
+    wf:forPurpose wf:BrewingWater ;
+    dc:source <http://data.europa.eu/eli/dir/2020/2184/oj> ;
+    rdfs:label "Oxidisability, brewing water (DWD 2020/2184)"@en ;
+    obo:IAO_0000115 "Oxidisability, brewing water is the quality limit of 5 mg/L as O₂ set on permanganate oxidability for water used in brewing."@en ;
+    rdfs:comment "The directive's oxidisability (Annex I Part C, an indicator parameter), measured by EN ISO 8467. The 10-minute method; literature data read by 30-minute methods run higher for the same water."@en .
+wf:DWD_OxidisabilityLimitValue a qudt:QuantityValue ;
+    wf:numericValue 5.0 ; wf:hasUnit unit:MilliGM-PER-L .

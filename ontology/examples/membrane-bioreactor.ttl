@@ -1,0 +1,176 @@
+@prefix obo:  <http://purl.obolibrary.org/obo/> .
+@prefix dc:   <http://purl.org/dc/terms/> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix qudt: <http://qudt.org/schema/qudt/> .
+@prefix unit: <http://qudt.org/vocab/unit/> .
+@prefix wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#> .
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology/examples/membrane-bioreactor.ttl>
+    a owl:Ontology ;
+    owl:imports <https://ugentbiomath.github.io/WaterFRAME/ontology/models/membrane-cstr.ttl> ;
+    rdfs:comment "One membrane bioreactor on the single-substrate biokinetics of the minimal plant: a forced inflow, a permeate outlet and a waste-sludge outlet. Load it together with minimal-plant.ttl, whose biokinetic family it uses."@en .
+
+wf:MB_S wf:hasRetentionCoefficient [ wf:numericValue 0.000 ; wf:hasUnit wf:UNITLESS ] .
+wf:MB_X wf:hasRetentionCoefficient [ wf:numericValue 1.000 ; wf:hasUnit wf:UNITLESS ] .
+
+wf:mbr a wf:System ;
+    rdfs:label "Membrane bioreactor demonstration"@en ;
+    wf:hasPart wf:mbr_unit ;
+    wf:isModeledBy wf:mbr_model .
+
+wf:mbr_unit a wf:MembraneBioreactor ;
+    rdfs:label "Membrane bioreactor"@en ;
+    wf:hasFunction wf:mbr_organicsRemoval ;
+    wf:hasInletPort wf:mbr_in ;
+    wf:hasOutletPort wf:mbr_permeate, wf:mbr_waste ;
+    wf:hasWorkingVolume wf:mbr_volume ;
+    wf:isModeledBy wf:mbr_unit_model .
+
+wf:mbr_organicsRemoval a wf:OrganicsRemovalFunction ;
+    rdfs:label "Organics removal of the membrane bioreactor"@en ;
+    obo:BFO_0000054 wf:mbr_mixing, wf:mbr_conversion .
+
+wf:mbr_mixing a wf:HydraulicTransportProcess ;
+    rdfs:label "Mixing of the membrane bioreactor"@en ;
+    obo:BFO_0000057 wf:mbr_contents .
+
+wf:mbr_conversion a wf:BiologicalConversionProcess ;
+    rdfs:label "Conversion in the membrane bioreactor"@en ;
+    obo:BFO_0000057 wf:mbr_contents .
+
+wf:mbr_contents a obo:BFO_0000040 ;
+    rdfs:label "Mixed liquor of the membrane bioreactor"@en .
+
+wf:mbr_volume a qudt:QuantityValue ;
+    rdfs:label "V = 500 m3"@en ;
+    wf:numericValue 500.0 ; wf:hasUnit wf:M3 .
+
+wf:mbr_in a wf:InletPort ; rdfs:label "Membrane bioreactor inlet"@en ;
+    wf:accepts wf:MixedLiquor ; wf:portModeledBy wf:mbr_mIn .
+wf:mbr_permeate a wf:OutletPort ; rdfs:label "Membrane bioreactor permeate"@en ;
+    wf:accepts wf:Effluent ; wf:portModeledBy wf:mbr_mPermeate .
+wf:mbr_waste a wf:OutletPort ; rdfs:label "Membrane bioreactor waste sludge"@en ;
+    wf:accepts wf:Sludge ; wf:portModeledBy wf:mbr_mWaste .
+
+wf:mbr_model a wf:MathematicalModel ;
+    rdfs:label "Membrane bioreactor flowsheet model"@en ;
+    wf:tracksComponent wf:MB_S, wf:MB_X ;
+    wf:hasSubmodel wf:mbr_unit_model .
+
+wf:mbr_unit_model a wf:MathematicalModel ;
+    rdfs:label "Membrane bioreactor unit model"@en ;
+    wf:modelOf wf:mbr_unit ;
+    wf:hasAspectModel wf:mbr_hydraulics, wf:mbr_biokinetics ;
+    wf:hasModelPort wf:mbr_mIn, wf:mbr_mPermeate, wf:mbr_mWaste .
+
+wf:mbr_mIn a wf:ModelInletPort ; rdfs:label "Membrane bioreactor model inlet"@en ;
+    wf:portVariable wf:mbr_Q_in, wf:mbr_C_in .
+wf:mbr_mPermeate a wf:ModelOutletPort ; rdfs:label "Permeate model outlet"@en ;
+    wf:portVariable wf:mbr_Q_p, wf:mbr_C_p .
+wf:mbr_mWaste a wf:ModelOutletPort ; rdfs:label "Waste model outlet"@en ;
+    wf:portVariable wf:mbr_Q_w, wf:mbr_C .
+
+wf:mbr_hydraulics a wf:MathematicalModel ;
+    rdfs:label "Membrane CSTR hydraulics of the membrane bioreactor"@en ;
+    wf:conformsTo wf:MembraneCSTR ;
+    wf:modelOfProcess wf:mbr_mixing ;
+    wf:appliesLawDirectly wf:mcstr_massBalance ;
+    wf:hasModelVariable wf:mbr_Q_in, wf:mbr_Q_w, wf:mbr_Q_p, wf:mbr_C, wf:mbr_C_in,
+                        wf:mbr_C_p, wf:mbr_V, wf:mbr_r, wf:mbr_rho .
+
+wf:mbr_biokinetics a wf:MathematicalModel ;
+    rdfs:label "Biokinetics of the membrane bioreactor"@en ;
+    wf:conformsTo wf:MiniBiokinetics ;
+    wf:modelOfProcess wf:mbr_conversion ;
+    wf:appliesLawDirectly wf:mb_growthRate ;
+    wf:hasModelVariable wf:mbr_S, wf:mbr_X .
+
+wf:mbr_Q_in a wf:ModelVariable ; rdfs:label "Q_in of the membrane bioreactor"@en ;
+    wf:declaredAs wf:MCSTR_Q_in .
+wf:mbr_Q_w a wf:ModelVariable ; rdfs:label "Q_w of the membrane bioreactor"@en ;
+    wf:declaredAs wf:MCSTR_Q_w .
+wf:mbr_Q_p a wf:ModelVariable ; rdfs:label "Q_p of the membrane bioreactor"@en ;
+    wf:declaredAs wf:MCSTR_Q_p .
+wf:mbr_C a wf:ModelVariable ; rdfs:label "C of the membrane bioreactor"@en ;
+    wf:declaredAs wf:MCSTR_C .
+wf:mbr_C_in a wf:ModelVariable ; rdfs:label "C_in of the membrane bioreactor"@en ;
+    wf:declaredAs wf:MCSTR_C_in .
+wf:mbr_C_p a wf:ModelVariable ; rdfs:label "C_p of the membrane bioreactor"@en ;
+    wf:declaredAs wf:MCSTR_C_p .
+wf:mbr_V a wf:ModelVariable ; rdfs:label "V of the membrane bioreactor"@en ;
+    wf:declaredAs wf:MCSTR_V ;
+    wf:representsQuantity wf:mbr_volume .
+wf:mbr_r a wf:ModelVariable ; rdfs:label "r of the membrane bioreactor"@en ;
+    wf:declaredAs wf:MCSTR_r .
+wf:mbr_rho a wf:ModelVariable ; rdfs:label "rho of the membrane bioreactor"@en ;
+    wf:declaredAs wf:MCSTR_rho .
+wf:mbr_S a wf:ModelVariable ; rdfs:label "S in the membrane bioreactor"@en ;
+    wf:declaredAs wf:MB_S .
+wf:mbr_X a wf:ModelVariable ; rdfs:label "X in the membrane bioreactor"@en ;
+    wf:declaredAs wf:MB_X .
+
+wf:mbr_parameters a wf:InstanceParameterSet ;
+    rdfs:label "Membrane bioreactor parameters"@en ;
+    wf:parameterSetFor wf:mbr_hydraulics ;
+    wf:hasParameterValue wf:mbr_Qw_value, wf:mbr_V_value .
+
+wf:mbr_Qw_value a qudt:QuantityValue ;
+    rdfs:label "Q_w = 10 m3/d"@en ;
+    wf:forSymbol wf:MCSTR_Q_w ; wf:numericValue 10.0 ; wf:hasUnit unit:M3-PER-DAY .
+
+wf:mbr_V_value a qudt:QuantityValue ;
+    rdfs:label "V = 500 m3"@en ;
+    wf:forSymbol wf:MCSTR_V ; wf:numericValue 500.0 ; wf:hasUnit wf:M3 .
+
+wf:mbr_initialState a wf:RunParameterSet ;
+    rdfs:label "Membrane bioreactor initial state"@en ;
+    wf:parameterSetFor wf:mbr_biokinetics ;
+    wf:hasParameterValue wf:mbr_S0, wf:mbr_X0 .
+
+wf:mbr_S0 a qudt:QuantityValue ;
+    rdfs:label "S(0) = 30 g COD/m3"@en ;
+    wf:forSymbol wf:MB_S ; wf:numericValue 30.0 ; wf:hasUnit wf:GM-COD-PER-M3 .
+
+wf:mbr_X0 a qudt:QuantityValue ;
+    rdfs:label "X(0) = 2000 g COD/m3"@en ;
+    wf:forSymbol wf:MB_X ; wf:numericValue 2000.0 ; wf:hasUnit wf:GM-COD-PER-M3 .
+
+wf:mbr_influentForcing a wf:Forcing ;
+    rdfs:label "Membrane bioreactor constant influent"@en ;
+    wf:hasInterpolationRule wf:LinearInterpolation ;
+    wf:samplesLocation "file:///ontology/examples/membrane-bioreactor-influent.csv"^^xsd:anyURI ;
+    wf:contentHash "sha256:7bf38b89b6a3b78780e82bb63b41f16c6c782ee917266eda1c286eb4980eb033" ;
+    wf:forcesModelPort wf:mbr_mIn ;
+    wf:hasColumn wf:mbr_flowColumn, wf:mbr_substrateColumn, wf:mbr_biomassColumn .
+
+wf:mbr_flowColumn a wf:SeriesColumn ;
+    rdfs:label "Influent flow column"@en ;
+    wf:columnHeader "Q" ; wf:columnTarget wf:MCSTR_Q_in ; wf:hasUnit unit:M3-PER-DAY .
+
+wf:mbr_substrateColumn a wf:SeriesColumn ;
+    rdfs:label "Influent substrate column"@en ;
+    wf:columnHeader "S" ; wf:columnTarget wf:MB_S ; wf:hasUnit wf:GM-COD-PER-M3 .
+
+wf:mbr_biomassColumn a wf:SeriesColumn ;
+    rdfs:label "Influent biomass column"@en ;
+    wf:columnHeader "X" ; wf:columnTarget wf:MB_X ; wf:hasUnit wf:GM-COD-PER-M3 .
+
+wf:mbr_horizon a obo:BFO_0000202 ;
+    rdfs:label "Membrane bioreactor horizon"@en ;
+    wf:hasSpan wf:mbr_horizon_span .
+
+wf:mbr_horizon_span a qudt:QuantityValue ;
+    rdfs:label "100 days"@en ;
+    wf:numericValue 100 ; wf:hasUnit unit:DAY .
+
+wf:mbr_config a wf:RunConfiguration ;
+    rdfs:label "Membrane bioreactor configuration"@en ;
+    wf:configuredModel wf:mbr_model ;
+    wf:configuredParameterSet wf:mbr_initialState ;
+    wf:hasForcing wf:mbr_influentForcing ;
+    wf:hasSimulatedHorizon wf:mbr_horizon ;
+    wf:solver wf:lsoda ;
+    wf:relativeTolerance 1e-8 ;
+    wf:absoluteTolerance 1e-10 .

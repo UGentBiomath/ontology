@@ -1,0 +1,145 @@
+@prefix obo:  <http://purl.obolibrary.org/obo/> .
+@prefix dc:   <http://purl.org/dc/terms/> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix qudt: <http://qudt.org/schema/qudt/> .
+@prefix unit: <http://qudt.org/vocab/unit/> .
+@prefix wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#> .
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology/models/membrane-cstr.ttl>
+    a owl:Ontology ;
+    owl:imports <https://ugentbiomath.github.io/WaterFRAME/ontology/core/expression.ttl> ;
+    dc:title "waterFRAME: Completely stirred tank reactor with an ideal membrane outlet"@en ;
+    dc:creator "Jean-David Therrien" ;
+    rdfs:comment """One completely mixed control volume that leaves through two outlets: a permeate, drawn through a membrane, and a waste draw taken straight from the mixed liquor.
+
+The membrane retains each component by the share its retention coefficient states: one for what it keeps in the volume (particulates), zero for what passes (solubles). Whatever it retains leaves only through the waste draw, so the biomass inventory builds up in the volume, which a plain CSTR with one throughflow cannot state. The balance is one equation over the family's own generic symbols, as in models/cstr.ttl; which component a variable stands for is fixed when the hydraulic aspect model is bound to a biokinetic one."""@en .
+
+dc:title a owl:AnnotationProperty .
+dc:creator a owl:AnnotationProperty .
+obo:IAO_0000115 a owl:AnnotationProperty ; rdfs:label "definition"@en ;
+    rdfs:isDefinedBy <http://purl.obolibrary.org/obo/iao.owl> .
+
+wf:MembraneCSTR a wf:ModelFamily ;
+    rdfs:label "Membrane CSTR"@en ;
+    obo:IAO_0000115 "Membrane CSTR is the model family that treats a unit as one completely mixed control volume with a membrane permeate outlet that holds back what the membrane retains and a waste draw that takes the mixed liquor as it is."@en ;
+    rdfs:comment "An ideal membrane: each component is retained by the share its retention coefficient states, with no fouling and no flux limit. The permeate flow is what the feed brings less what the waste draw takes."@en ;
+    wf:processKind wf:HydraulicTransportProcess ;
+    wf:declaresSymbol wf:MCSTR_Q_in, wf:MCSTR_Q_w, wf:MCSTR_Q_p,
+                      wf:MCSTR_C, wf:MCSTR_C_in, wf:MCSTR_C_p,
+                      wf:MCSTR_V, wf:MCSTR_r, wf:MCSTR_rho ;
+    wf:declaresExpression wf:mcstr_permeateFlow, wf:mcstr_permeateConcentration ;
+    wf:declaresDerivative wf:mcstr_massBalance .
+
+wf:MCSTR_Q_in a wf:ParameterSymbol ;
+    rdfs:label "Q_in"@en ;
+    obo:IAO_0000115 "Q_in is the parameter symbol of the membrane CSTR family standing for the volumetric flow entering the control volume."@en ;
+    wf:hasUnit unit:M3-PER-DAY .
+
+wf:MCSTR_Q_w a wf:ParameterSymbol ;
+    rdfs:label "Q_w"@en ;
+    obo:IAO_0000115 "Q_w is the parameter symbol of the membrane CSTR family standing for the volumetric flow drawn from the mixed liquor as waste."@en ;
+    wf:hasUnit unit:M3-PER-DAY .
+
+wf:MCSTR_Q_p a wf:DerivedSymbol ;
+    rdfs:label "Q_p"@en ;
+    obo:IAO_0000115 "Q_p is the derived symbol of the membrane CSTR family standing for the volumetric flow leaving through the membrane."@en ;
+    wf:hasUnit unit:M3-PER-DAY ;
+    wf:definedBy wf:mcstr_permeateFlow .
+
+wf:MCSTR_C a wf:StateSymbol ;
+    rdfs:label "C"@en ;
+    obo:IAO_0000115 "C is the state symbol of the membrane CSTR family standing for the bulk concentration of the transported component in the control volume."@en ;
+    wf:hasUnit unit:GM-PER-M3 .
+
+wf:MCSTR_C_in a wf:ParameterSymbol ;
+    rdfs:label "C_in"@en ;
+    obo:IAO_0000115 "C_in is the parameter symbol of the membrane CSTR family standing for the concentration of the transported component in the stream entering the control volume."@en ;
+    wf:hasUnit unit:GM-PER-M3 .
+
+wf:MCSTR_C_p a wf:DerivedSymbol ;
+    rdfs:label "C_p"@en ;
+    obo:IAO_0000115 "C_p is the derived symbol of the membrane CSTR family standing for the concentration of the transported component in the permeate."@en ;
+    wf:hasUnit unit:GM-PER-M3 ;
+    wf:definedBy wf:mcstr_permeateConcentration .
+
+wf:MCSTR_V a wf:ParameterSymbol ;
+    rdfs:label "V"@en ;
+    obo:IAO_0000115 "V is the parameter symbol of the membrane CSTR family standing for the volume of the control volume."@en ;
+    wf:hasUnit wf:M3 .
+
+wf:MCSTR_r a wf:ParameterSymbol ;
+    rdfs:label "r"@en ;
+    obo:IAO_0000115 "r is the parameter symbol of the membrane CSTR family standing for the net rate at which the transported component is produced within the control volume."@en ;
+    wf:hasUnit wf:GM-PER-M3-DAY .
+
+wf:MCSTR_rho a wf:ParameterSymbol ;
+    rdfs:label "rho"@en ;
+    obo:IAO_0000115 "rho is the parameter symbol of the membrane CSTR family standing for the share of the transported component that the membrane retains, between zero and one."@en ;
+    wf:hasUnit wf:UNITLESS ;
+    wf:filledByCoefficient wf:RetentionCoefficient .
+
+wf:mcstr_permeateFlow a wf:Expression, wf:MassBalanceLaw ;
+    rdfs:label "Q_in - Q_w"@en ;
+    wf:hasOperator wf:Subtraction ;
+    wf:leftOperand wf:MCSTR_Q_in ;
+    wf:rightOperand wf:MCSTR_Q_w .
+
+wf:mcstr_permeateConcentration a wf:Expression, wf:MassBalanceLaw ;
+    rdfs:label "(1 - rho) C"@en ;
+    wf:hasOperator wf:Multiplication ;
+    wf:operand wf:mcstr_passingShare, wf:MCSTR_C .
+
+wf:mcstr_passingShare a wf:Expression ;
+    rdfs:label "1 - rho"@en ;
+    wf:hasOperator wf:Subtraction ;
+    wf:leftOperand wf:mcstr_one ;
+    wf:rightOperand wf:MCSTR_rho .
+
+wf:mcstr_one a qudt:QuantityValue ;
+    rdfs:label "1"@en ;
+    wf:numericValue 1.0 ;
+    wf:hasUnit wf:UNITLESS .
+
+wf:mcstr_massBalance a wf:TimeDerivative, wf:MassBalanceLaw ;
+    rdfs:label "dC/dt over a completely mixed control volume with a membrane outlet"@en ;
+    wf:derivativeOf wf:MCSTR_C ;
+    wf:definedBy wf:mcstr_balanceRHS .
+
+wf:mcstr_balanceRHS a wf:Expression ;
+    rdfs:label "(Q_in C_in - Q_w C - Q_p C_p) / V + r"@en ;
+    wf:hasOperator wf:Addition ;
+    wf:operand wf:mcstr_loadPerVolume, wf:MCSTR_r .
+
+wf:mcstr_loadPerVolume a wf:Expression ;
+    rdfs:label "(Q_in C_in - Q_w C - Q_p C_p) / V"@en ;
+    wf:hasOperator wf:Division ;
+    wf:leftOperand wf:mcstr_netLoad ;
+    wf:rightOperand wf:MCSTR_V .
+
+wf:mcstr_netLoad a wf:Expression ;
+    rdfs:label "Q_in C_in - Q_w C - Q_p C_p"@en ;
+    wf:hasOperator wf:Subtraction ;
+    wf:leftOperand wf:mcstr_loadAfterWaste ;
+    wf:rightOperand wf:mcstr_permeateLoad .
+
+wf:mcstr_loadAfterWaste a wf:Expression ;
+    rdfs:label "Q_in C_in - Q_w C"@en ;
+    wf:hasOperator wf:Subtraction ;
+    wf:leftOperand wf:mcstr_inflowLoad ;
+    wf:rightOperand wf:mcstr_wasteLoad .
+
+wf:mcstr_inflowLoad a wf:Expression ;
+    rdfs:label "Q_in C_in"@en ;
+    wf:hasOperator wf:Multiplication ;
+    wf:operand wf:MCSTR_Q_in, wf:MCSTR_C_in .
+
+wf:mcstr_wasteLoad a wf:Expression ;
+    rdfs:label "Q_w C"@en ;
+    wf:hasOperator wf:Multiplication ;
+    wf:operand wf:MCSTR_Q_w, wf:MCSTR_C .
+
+wf:mcstr_permeateLoad a wf:Expression ;
+    rdfs:label "Q_p C_p"@en ;
+    wf:hasOperator wf:Multiplication ;
+    wf:operand wf:MCSTR_Q_p, wf:MCSTR_C_p .

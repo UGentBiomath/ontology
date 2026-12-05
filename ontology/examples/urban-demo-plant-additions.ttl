@@ -1,0 +1,724 @@
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix obo: <http://purl.obolibrary.org/obo/> .
+@prefix qudt: <http://qudt.org/schema/qudt/> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix unit: <http://qudt.org/vocab/unit/> .
+@prefix wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+wf:demo_additions_config a wf:RunConfiguration ;
+    rdfs:label "Urban demo with the growth district, for the plant additions"@en ;
+    wf:absoluteTolerance 1e-08 ;
+    wf:configuredModel wf:demo_futures_model ;
+    wf:configuredParameterSet wf:bsm1_openLoop_handles,
+        wf:bsm1_openLoop_r1_initialState,
+        wf:bsm1_openLoop_r2_initialState,
+        wf:bsm1_openLoop_r3_initialState,
+        wf:bsm1_openLoop_r4_initialState,
+        wf:bsm1_openLoop_r5_aeration,
+        wf:bsm1_openLoop_r5_initialState,
+        wf:bsm1_openLoop_settler_initialState,
+        wf:demo_brewery_cleanTank_initialState,
+        wf:demo_brewery_mbr_initialState,
+        wf:demo_brewery_oxygenController_initialState,
+        wf:demo_brewery_rainTank_initialState,
+        wf:demo_chamber_initialState,
+        wf:demo_primaryClarifier_initialState,
+        wf:demo_sixthTank_aerationRun,
+        wf:demo_sixthTank_initialState ;
+    wf:hasForcing wf:demo_breweryDemand,
+        wf:demo_breweryDischarge,
+        wf:demo_stormRain ;
+    wf:hasOutputStep <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/outputStep> ;
+    wf:hasSimulatedHorizon <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/horizon> ;
+    wf:relativeTolerance 1e-06 ;
+    wf:reportsIndex wf:AerationEnergy,
+        wf:AerationEnergyCost,
+        wf:EffluentQualityIndex,
+        wf:ExceedanceCount_BOD5,
+        wf:ExceedanceCount_COD,
+        wf:ExceedanceCount_N_tot,
+        wf:ExceedanceCount_S_NH,
+        wf:ExceedanceCount_TSS,
+        wf:ExceedanceDuration_BOD5,
+        wf:ExceedanceDuration_COD,
+        wf:ExceedanceDuration_N_tot,
+        wf:ExceedanceDuration_S_NH,
+        wf:ExceedanceDuration_TSS,
+        wf:OverflowCODLoad,
+        wf:OverflowEventCount,
+        wf:OverflowVolume,
+        wf:PlantInletLoad,
+        wf:RiverLowOxygenDuration,
+        wf:RiverLowOxygenEventCount,
+        wf:RiverMinimumOxygen,
+        wf:WaterPurchaseCost ;
+    wf:solver wf:bdf ;
+    wf:statesModelChoice <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_growth/config/lumping>,
+        <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/config/lumping> ;
+    wf:statesStock <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_growth/stock>,
+        <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/stock> .
+
+wf:demo_primaryClarifierToPlant a wf:Stream ;
+    rdfs:label "Settled sewage to BSM1"@en ;
+    wf:hasMedium wf:Effluent ;
+    wf:hasSourcePort wf:demo_primaryClarifier_outOverflow ;
+    wf:hasTargetPort wf:bsm1_rasMixer_inInfluent .
+
+wf:demo_primaryClarifier_fractionation a wf:ModelInterface ;
+    rdfs:label "Sewer outflow → primary clarifier influent"@en ;
+    wf:declaresDrop wf:TotalPhosphorus ;
+    wf:hasVariableMapping [ wf:definedBy wf:H2A_xndOfCOD ;
+            wf:mapsFrom wf:demo_chamber_C ;
+            wf:mapsFromComponent wf:OrganicCOD ;
+            wf:mapsTo wf:demo_primaryClarifier_Cin ;
+            wf:mapsToComponent wf:ASM1_X_ND ],
+        [ wf:definedBy wf:H2A_f_SI ;
+            wf:mapsFrom wf:demo_chamber_C ;
+            wf:mapsFromComponent wf:OrganicCOD ;
+            wf:mapsTo wf:demo_primaryClarifier_Cin ;
+            wf:mapsToComponent wf:ASM1_S_I ],
+        [ wf:definedBy wf:H2A_f_NH ;
+            wf:mapsFrom wf:demo_chamber_C ;
+            wf:mapsFromComponent wf:TotalNitrogen ;
+            wf:mapsTo wf:demo_primaryClarifier_Cin ;
+            wf:mapsToComponent wf:ASM1_S_NH ],
+        [ wf:definedBy wf:H2A_f_XI ;
+            wf:mapsFrom wf:demo_chamber_C ;
+            wf:mapsFromComponent wf:OrganicCOD ;
+            wf:mapsTo wf:demo_primaryClarifier_Cin ;
+            wf:mapsToComponent wf:ASM1_X_I ],
+        [ wf:definedBy wf:h2a_unity ;
+            wf:mapsFrom wf:demo_chamber_C ;
+            wf:mapsFromComponent wf:Alkalinity ;
+            wf:mapsTo wf:demo_primaryClarifier_Cin ;
+            wf:mapsToComponent wf:ASM1_S_ALK ],
+        [ wf:definedBy wf:H2A_f_XBH ;
+            wf:mapsFrom wf:demo_chamber_C ;
+            wf:mapsFromComponent wf:OrganicCOD ;
+            wf:mapsTo wf:demo_primaryClarifier_Cin ;
+            wf:mapsToComponent wf:ASM1_X_BH ],
+        [ wf:definedBy wf:h2a_unity ;
+            wf:mapsFrom wf:demo_chamber_Q_draw ;
+            wf:mapsTo wf:demo_primaryClarifier_Qin ],
+        [ wf:definedBy wf:H2A_ndOfCOD ;
+            wf:mapsFrom wf:demo_chamber_C ;
+            wf:mapsFromComponent wf:OrganicCOD ;
+            wf:mapsTo wf:demo_primaryClarifier_Cin ;
+            wf:mapsToComponent wf:ASM1_S_ND ],
+        [ wf:definedBy wf:H2A_ndOfTN ;
+            wf:mapsFrom wf:demo_chamber_C ;
+            wf:mapsFromComponent wf:TotalNitrogen ;
+            wf:mapsTo wf:demo_primaryClarifier_Cin ;
+            wf:mapsToComponent wf:ASM1_S_ND ],
+        [ wf:definedBy wf:H2A_xndOfTN ;
+            wf:mapsFrom wf:demo_chamber_C ;
+            wf:mapsFromComponent wf:TotalNitrogen ;
+            wf:mapsTo wf:demo_primaryClarifier_Cin ;
+            wf:mapsToComponent wf:ASM1_X_ND ],
+        [ wf:definedBy wf:H2A_f_XS ;
+            wf:mapsFrom wf:demo_chamber_C ;
+            wf:mapsFromComponent wf:OrganicCOD ;
+            wf:mapsTo wf:demo_primaryClarifier_Cin ;
+            wf:mapsToComponent wf:ASM1_X_S ],
+        [ wf:definedBy wf:H2A_f_SS ;
+            wf:mapsFrom wf:demo_chamber_C ;
+            wf:mapsFromComponent wf:OrganicCOD ;
+            wf:mapsTo wf:demo_primaryClarifier_Cin ;
+            wf:mapsToComponent wf:ASM1_S_S ] ;
+    wf:interfaceFrom wf:demo_chamber_mDraw ;
+    wf:interfaceTo wf:demo_primaryClarifier_mIn .
+
+wf:demo_primaryClarifier_parameters a wf:InstanceParameterSet ;
+    rdfs:label "Primary clarifier parameters"@en ;
+    wf:hasParameterValue wf:demo_primaryClarifier_V_value ;
+    wf:parameterSetFor wf:demo_primaryClarifier_model .
+
+wf:demo_r5ToSixthTank a wf:Stream ;
+    rdfs:label "Reactor 5 outflow to the sixth tank"@en ;
+    wf:hasMedium wf:MixedLiquor ;
+    wf:hasSourcePort wf:bsm1_r5_out ;
+    wf:hasTargetPort wf:demo_sixthTank_in .
+
+wf:demo_sixthTankToSplitter a wf:Stream ;
+    rdfs:label "Sixth tank outflow to the splitter"@en ;
+    wf:hasMedium wf:MixedLiquor ;
+    wf:hasSourcePort wf:demo_sixthTank_out ;
+    wf:hasTargetPort wf:bsm1_r5Splitter_in .
+
+wf:demo_sixthTank_aerationEnergy a wf:IndexBinding ;
+    rdfs:label "Aeration energy of the sixth tank"@en ;
+    wf:bindsInModel wf:demo_sixthTank_model ;
+    wf:bindsIndex wf:AerationEnergy ;
+    wf:hasSymbolBinding [ wf:bindsSymbol wf:pi_V ;
+            wf:boundTo wf:demo_sixthTank_V ],
+        [ wf:bindsSymbol wf:pi_kLa ;
+            wf:boundTo wf:demo_sixthTank_kLa ] .
+
+wf:demo_sixthTank_aeration_parameters a wf:InstanceParameterSet ;
+    rdfs:label "Sixth tank oxygen transfer parameters"@en ;
+    wf:hasParameterValue wf:demo_sixthTank_Csat_value ;
+    wf:parameterSetFor wf:demo_sixthTank_aeration .
+
+wf:demo_toPrimaryClarifier a wf:Stream ;
+    rdfs:label "Throttled combined sewage to the primary clarifier"@en ;
+    wf:hasMedium wf:CombinedWastewater ;
+    wf:hasSourcePort wf:demo_chamber_draw ;
+    wf:hasTargetPort wf:demo_primaryClarifier_in .
+
+wf:demo_toPrimarySludge a wf:Stream ;
+    rdfs:label "Primary sludge to its terminal"@en ;
+    wf:hasMedium wf:Sludge ;
+    wf:hasSourcePort wf:demo_primaryClarifier_outUnderflow ;
+    wf:hasTargetPort wf:demo_primarySludge_in .
+
+wf:demo_primaryClarifier a wf:Clarifier,
+        wf:HypotheticalSystem ;
+    rdfs:label "Primary clarifier"@en ;
+    wf:hasFunction wf:demo_primaryClarifier_solidsRemoval ;
+    wf:hasInletPort wf:demo_primaryClarifier_in ;
+    wf:hasOutletPort wf:demo_primaryClarifier_outOverflow,
+        wf:demo_primaryClarifier_outUnderflow ;
+    wf:isModeledBy wf:demo_primaryClarifier_model .
+
+wf:demo_primaryClarifier_Q_m0 a qudt:QuantityValue ;
+    rdfs:label "Q_m(0) = 21086 m3/d"@en ;
+    wf:forSymbol wf:OF_Q_m ;
+    wf:hasUnit unit:M3-PER-DAY ;
+    wf:numericValue 21086.0 .
+
+wf:demo_primaryClarifier_S_ALK0 a qudt:QuantityValue ;
+    rdfs:label "S_ALK(0) = 7.6965"@en ;
+    wf:forComponent wf:ASM1_S_ALK ;
+    wf:forSymbol wf:OF_C ;
+    wf:hasUnit unit:GM-PER-M3 ;
+    wf:numericValue 7.6965 .
+
+wf:demo_primaryClarifier_S_I0 a qudt:QuantityValue ;
+    rdfs:label "S_I(0) = 28.0670"@en ;
+    wf:forComponent wf:ASM1_S_I ;
+    wf:forSymbol wf:OF_C ;
+    wf:hasUnit unit:GM-PER-M3 ;
+    wf:numericValue 28.0670 .
+
+wf:demo_primaryClarifier_S_ND0 a qudt:QuantityValue ;
+    rdfs:label "S_ND(0) = 5.5457"@en ;
+    wf:forComponent wf:ASM1_S_ND ;
+    wf:forSymbol wf:OF_C ;
+    wf:hasUnit unit:GM-PER-M3 ;
+    wf:numericValue 5.5457 .
+
+wf:demo_primaryClarifier_S_NH0 a qudt:QuantityValue ;
+    rdfs:label "S_NH(0) = 34.9215"@en ;
+    wf:forComponent wf:ASM1_S_NH ;
+    wf:forSymbol wf:OF_C ;
+    wf:hasUnit unit:GM-PER-M3 ;
+    wf:numericValue 34.9215 .
+
+wf:demo_primaryClarifier_S_NO0 a qudt:QuantityValue ;
+    rdfs:label "S_NO(0) = 0.1174"@en ;
+    wf:forComponent wf:ASM1_S_NO ;
+    wf:forSymbol wf:OF_C ;
+    wf:hasUnit unit:GM-PER-M3 ;
+    wf:numericValue 0.1174 .
+
+wf:demo_primaryClarifier_S_O0 a qudt:QuantityValue ;
+    rdfs:label "S_O(0) = 0.0175"@en ;
+    wf:forComponent wf:ASM1_S_O ;
+    wf:forSymbol wf:OF_C ;
+    wf:hasUnit unit:GM-PER-M3 ;
+    wf:numericValue 0.0175 .
+
+wf:demo_primaryClarifier_S_S0 a qudt:QuantityValue ;
+    rdfs:label "S_S(0) = 59.0473"@en ;
+    wf:forComponent wf:ASM1_S_S ;
+    wf:forSymbol wf:OF_C ;
+    wf:hasUnit unit:GM-PER-M3 ;
+    wf:numericValue 59.0473 .
+
+wf:demo_primaryClarifier_V_value a qudt:QuantityValue ;
+    rdfs:label "V = 900 m3"@en ;
+    dcterms:source "primclarinit_bsm2.m: VOL_P = 900; Neto et al. (2025), arXiv:2506.10490, Supplement Table 2." ;
+    wf:forSymbol wf:OF_V ;
+    wf:hasUnit wf:M3 ;
+    wf:numericValue 900.0 .
+
+wf:demo_primaryClarifier_X_BA0 a qudt:QuantityValue ;
+    rdfs:label "X_BA(0) = 0.0946"@en ;
+    wf:forComponent wf:ASM1_X_BA ;
+    wf:forSymbol wf:OF_C ;
+    wf:hasUnit unit:GM-PER-M3 ;
+    wf:numericValue 0.0946 .
+
+wf:demo_primaryClarifier_X_BH0 a qudt:QuantityValue ;
+    rdfs:label "X_BH(0) = 50.8946"@en ;
+    wf:forComponent wf:ASM1_X_BH ;
+    wf:forSymbol wf:OF_C ;
+    wf:hasUnit unit:GM-PER-M3 ;
+    wf:numericValue 50.8946 .
+
+wf:demo_primaryClarifier_X_I0 a qudt:QuantityValue ;
+    rdfs:label "X_I(0) = 94.3557"@en ;
+    wf:forComponent wf:ASM1_X_I ;
+    wf:forSymbol wf:OF_C ;
+    wf:hasUnit unit:GM-PER-M3 ;
+    wf:numericValue 94.3557 .
+
+wf:demo_primaryClarifier_X_ND0 a qudt:QuantityValue ;
+    rdfs:label "X_ND(0) = 15.8132"@en ;
+    wf:forComponent wf:ASM1_X_ND ;
+    wf:forSymbol wf:OF_C ;
+    wf:hasUnit unit:GM-PER-M3 ;
+    wf:numericValue 15.8132 .
+
+wf:demo_primaryClarifier_X_P0 a qudt:QuantityValue ;
+    rdfs:label "X_P(0) = 0.6531"@en ;
+    wf:forComponent wf:ASM1_X_P ;
+    wf:forSymbol wf:OF_C ;
+    wf:hasUnit unit:GM-PER-M3 ;
+    wf:numericValue 0.6531 .
+
+wf:demo_primaryClarifier_X_S0 a qudt:QuantityValue ;
+    rdfs:label "X_S(0) = 356.8434"@en ;
+    wf:forComponent wf:ASM1_X_S ;
+    wf:forSymbol wf:OF_C ;
+    wf:hasUnit unit:GM-PER-M3 ;
+    wf:numericValue 356.8434 .
+
+wf:demo_primaryClarifier_X_TSS_e a wf:ModelVariable ;
+    rdfs:label "X_TSS of the primary clarifier overflow"@en ;
+    wf:declaredAs wf:OF_X_TSS_e .
+
+wf:demo_primaryClarifier_X_TSS_u a wf:ModelVariable ;
+    rdfs:label "X_TSS of the primary sludge"@en ;
+    wf:declaredAs wf:OF_X_TSS_u .
+
+wf:demo_primaryClarifier_initialState a wf:RunParameterSet ;
+    rdfs:label "Primary clarifier initial state"@en ;
+    dcterms:source "Jeppsson, U. primclarinit_bsm2.m, XINIT_P: BSM2 open-loop results on the constant influent." ;
+    wf:hasParameterValue wf:demo_primaryClarifier_Q_m0,
+        wf:demo_primaryClarifier_S_ALK0,
+        wf:demo_primaryClarifier_S_I0,
+        wf:demo_primaryClarifier_S_ND0,
+        wf:demo_primaryClarifier_S_NH0,
+        wf:demo_primaryClarifier_S_NO0,
+        wf:demo_primaryClarifier_S_O0,
+        wf:demo_primaryClarifier_S_S0,
+        wf:demo_primaryClarifier_X_BA0,
+        wf:demo_primaryClarifier_X_BH0,
+        wf:demo_primaryClarifier_X_I0,
+        wf:demo_primaryClarifier_X_ND0,
+        wf:demo_primaryClarifier_X_P0,
+        wf:demo_primaryClarifier_X_S0 ;
+    wf:parameterSetFor wf:demo_primaryClarifier_model .
+
+wf:demo_primaryClarifier_solidsRemoval a wf:SolidsRemovalFunction ;
+    rdfs:label "Solids removal of the primary clarifier"@en ;
+    obo:BFO_0000054 wf:demo_primaryClarifier_settling .
+
+wf:demo_primarySludge a wf:HypotheticalSystem,
+        wf:Unit ;
+    rdfs:label "Primary sludge"@en ;
+    wf:hasFunction wf:demo_primarySludge_receiving ;
+    wf:hasInletPort wf:demo_primarySludge_in ;
+    wf:isModeledBy wf:demo_primarySludge_model .
+
+wf:demo_primarySludge_model a wf:MathematicalModel ;
+    rdfs:label "Primary sludge, a terminal"@en ;
+    wf:conformsTo wf:Terminal ;
+    wf:hasModelPort wf:demo_primarySludge_mIn ;
+    wf:hasModelVariable wf:demo_primarySludge_C_in,
+        wf:demo_primarySludge_Q_in ;
+    wf:modelOf wf:demo_primarySludge ;
+    wf:modelOfProcess wf:demo_primarySludge_intake ;
+    wf:tracksComponent wf:ASM1_S_ALK,
+        wf:ASM1_S_I,
+        wf:ASM1_S_ND,
+        wf:ASM1_S_NH,
+        wf:ASM1_S_NO,
+        wf:ASM1_S_O,
+        wf:ASM1_S_S,
+        wf:ASM1_X_BA,
+        wf:ASM1_X_BH,
+        wf:ASM1_X_I,
+        wf:ASM1_X_ND,
+        wf:ASM1_X_P,
+        wf:ASM1_X_S .
+
+wf:demo_primarySludge_receiving a wf:HydraulicFunction ;
+    rdfs:label "Primary sludge, receiving function"@en ;
+    obo:BFO_0000054 wf:demo_primarySludge_intake .
+
+wf:demo_sixthTank a wf:AerationBasin,
+        wf:HypotheticalSystem ;
+    rdfs:label "Sixth tank"@en ;
+    wf:hasFunction wf:demo_sixthTank_organicsRemoval ;
+    wf:hasInletPort wf:demo_sixthTank_in ;
+    wf:hasOutletPort wf:demo_sixthTank_out ;
+    wf:hasPart wf:demo_sixthTank_contents ;
+    wf:hasWorkingVolume wf:demo_sixthTank_volume ;
+    wf:isModeledBy wf:demo_sixthTank_model .
+
+wf:demo_sixthTank_Csat_value a qudt:QuantityValue ;
+    rdfs:label "S_O,sat = 8 g/m3"@en ;
+    wf:forSymbol wf:TFT_C_sat ;
+    wf:hasUnit unit:GM-PER-M3 ;
+    wf:numericValue 8.0 .
+
+wf:demo_sixthTank_S_ALK0 a qudt:QuantityValue ;
+    rdfs:label "S_ALK(0) = 4.1256 in the sixth tank"@en ;
+    wf:forSymbol wf:ASM1_S_ALK ;
+    wf:hasUnit wf:MOL-CHG-PER-M3 ;
+    wf:numericValue 4.1256 .
+
+wf:demo_sixthTank_S_I0 a qudt:QuantityValue ;
+    rdfs:label "S_I(0) = 30 in the sixth tank"@en ;
+    wf:forSymbol wf:ASM1_S_I ;
+    wf:hasUnit wf:GM-COD-PER-M3 ;
+    wf:numericValue 30.0 .
+
+wf:demo_sixthTank_S_ND0 a qudt:QuantityValue ;
+    rdfs:label "S_ND(0) = 0.68828 in the sixth tank"@en ;
+    wf:forSymbol wf:ASM1_S_ND ;
+    wf:hasUnit wf:GM-N-PER-M3 ;
+    wf:numericValue 0.68828 .
+
+wf:demo_sixthTank_S_NH0 a qudt:QuantityValue ;
+    rdfs:label "S_NH(0) = 1.7334 in the sixth tank"@en ;
+    wf:forSymbol wf:ASM1_S_NH ;
+    wf:hasUnit wf:GM-N-PER-M3 ;
+    wf:numericValue 1.7334 .
+
+wf:demo_sixthTank_S_NO0 a qudt:QuantityValue ;
+    rdfs:label "S_NO(0) = 10.4152 in the sixth tank"@en ;
+    wf:forSymbol wf:ASM1_S_NO ;
+    wf:hasUnit wf:GM-N-PER-M3 ;
+    wf:numericValue 10.4152 .
+
+wf:demo_sixthTank_S_O0 a qudt:QuantityValue ;
+    rdfs:label "S_O(0) = 0.49094 in the sixth tank"@en ;
+    wf:forSymbol wf:ASM1_S_O ;
+    wf:hasUnit wf:GM-COD-PER-M3 ;
+    wf:numericValue 0.49094 .
+
+wf:demo_sixthTank_S_S0 a qudt:QuantityValue ;
+    rdfs:label "S_S(0) = 0.88949 in the sixth tank"@en ;
+    wf:forSymbol wf:ASM1_S_S ;
+    wf:hasUnit wf:GM-COD-PER-M3 ;
+    wf:numericValue 0.88949 .
+
+wf:demo_sixthTank_X_BA0 a qudt:QuantityValue ;
+    rdfs:label "X_BA(0) = 149.796 in the sixth tank"@en ;
+    wf:forSymbol wf:ASM1_X_BA ;
+    wf:hasUnit wf:GM-COD-PER-M3 ;
+    wf:numericValue 149.7963 .
+
+wf:demo_sixthTank_X_BH0 a qudt:QuantityValue ;
+    rdfs:label "X_BH(0) = 2559.34 in the sixth tank"@en ;
+    wf:forSymbol wf:ASM1_X_BH ;
+    wf:hasUnit wf:GM-COD-PER-M3 ;
+    wf:numericValue 2559.341 .
+
+wf:demo_sixthTank_X_I0 a qudt:QuantityValue ;
+    rdfs:label "X_I(0) = 1149.12 in the sixth tank"@en ;
+    wf:forSymbol wf:ASM1_X_I ;
+    wf:hasUnit wf:GM-COD-PER-M3 ;
+    wf:numericValue 1149.1182 .
+
+wf:demo_sixthTank_X_ND0 a qudt:QuantityValue ;
+    rdfs:label "X_ND(0) = 3.5272 in the sixth tank"@en ;
+    wf:forSymbol wf:ASM1_X_ND ;
+    wf:hasUnit wf:GM-N-PER-M3 ;
+    wf:numericValue 3.5272 .
+
+wf:demo_sixthTank_X_P0 a qudt:QuantityValue ;
+    rdfs:label "X_P(0) = 452.205 in the sixth tank"@en ;
+    wf:forSymbol wf:ASM1_X_P ;
+    wf:hasUnit wf:GM-COD-PER-M3 ;
+    wf:numericValue 452.2051 .
+
+wf:demo_sixthTank_X_S0 a qudt:QuantityValue ;
+    rdfs:label "X_S(0) = 49.3056 in the sixth tank"@en ;
+    wf:forSymbol wf:ASM1_X_S ;
+    wf:hasUnit wf:GM-COD-PER-M3 ;
+    wf:numericValue 49.3056 .
+
+wf:demo_sixthTank_X_TSS a wf:ModelVariable ;
+    rdfs:label "X_TSS (sixth tank)"@en ;
+    wf:declaredAs wf:ASM1_X_TSS .
+
+wf:demo_sixthTank_aerationRun a wf:RunParameterSet ;
+    rdfs:label "Sixth tank transfer coefficient"@en ;
+    wf:hasParameterValue [ a qudt:QuantityValue ;
+            rdfs:label "kLa = 240.0 /d"@en ;
+            wf:forSymbol wf:TFT_kLa ;
+            wf:hasUnit unit:PER-DAY ;
+            wf:numericValue 240.0 ] ;
+    wf:parameterSetFor wf:demo_sixthTank_aeration .
+
+wf:demo_sixthTank_hydraulics a wf:MathematicalModel ;
+    rdfs:label "CSTR hydraulics of the sixth tank"@en ;
+    wf:appliesLawDirectly wf:cstr_massBalance ;
+    wf:conformsTo wf:CSTR ;
+    wf:hasModelVariable wf:demo_sixthTank_C,
+        wf:demo_sixthTank_C_in,
+        wf:demo_sixthTank_Q,
+        wf:demo_sixthTank_V ;
+    wf:modelOfProcess wf:demo_sixthTank_mixing .
+
+wf:demo_sixthTank_initialState a wf:RunParameterSet ;
+    rdfs:label "Sixth tank initial state under constant handles"@en ;
+    wf:hasParameterValue wf:demo_sixthTank_S_ALK0,
+        wf:demo_sixthTank_S_I0,
+        wf:demo_sixthTank_S_ND0,
+        wf:demo_sixthTank_S_NH0,
+        wf:demo_sixthTank_S_NO0,
+        wf:demo_sixthTank_S_O0,
+        wf:demo_sixthTank_S_S0,
+        wf:demo_sixthTank_X_BA0,
+        wf:demo_sixthTank_X_BH0,
+        wf:demo_sixthTank_X_I0,
+        wf:demo_sixthTank_X_ND0,
+        wf:demo_sixthTank_X_P0,
+        wf:demo_sixthTank_X_S0 ;
+    wf:parameterSetFor wf:demo_sixthTank_biokinetics .
+
+wf:demo_sixthTank_mixing a wf:HydraulicTransportProcess ;
+    rdfs:label "Mixing and throughflow in the sixth tank"@en ;
+    obo:BFO_0000057 wf:demo_sixthTank_contents .
+
+wf:demo_sixthTank_organicsRemoval a wf:OrganicsRemovalFunction ;
+    rdfs:label "Organics removal of the sixth tank"@en ;
+    obo:BFO_0000054 wf:demo_sixthTank_conversion,
+        wf:demo_sixthTank_transfer .
+
+wf:demo_primaryClarifier_Ce a wf:ModelVariable ;
+    rdfs:label "C_e of the primary clarifier"@en ;
+    wf:declaredAs wf:OF_C_e .
+
+wf:demo_primaryClarifier_Cu a wf:ModelVariable ;
+    rdfs:label "C_u of the primary clarifier"@en ;
+    wf:declaredAs wf:OF_C_u .
+
+wf:demo_primaryClarifier_Qe a wf:ModelVariable ;
+    rdfs:label "Q_e of the primary clarifier"@en ;
+    wf:declaredAs wf:OF_Q_e .
+
+wf:demo_primaryClarifier_Qu a wf:ModelVariable ;
+    rdfs:label "Q_u of the primary clarifier"@en ;
+    wf:declaredAs wf:OF_Q_u .
+
+wf:demo_primaryClarifier_in a wf:InletPort ;
+    rdfs:label "Inlet of the primary clarifier"@en ;
+    wf:accepts wf:Influent ;
+    wf:portModeledBy wf:demo_primaryClarifier_mIn .
+
+wf:demo_primaryClarifier_mOutOverflow a wf:ModelOutletPort ;
+    rdfs:label "Primary clarifier weir model outlet"@en ;
+    wf:portVariable wf:demo_primaryClarifier_Ce,
+        wf:demo_primaryClarifier_Qe .
+
+wf:demo_primaryClarifier_mOutUnderflow a wf:ModelOutletPort ;
+    rdfs:label "Primary sludge model outlet"@en ;
+    wf:portVariable wf:demo_primaryClarifier_Cu,
+        wf:demo_primaryClarifier_Qu .
+
+wf:demo_primaryClarifier_outOverflow a wf:OutletPort ;
+    rdfs:label "Weir outlet of the primary clarifier"@en ;
+    wf:accepts wf:Effluent ;
+    wf:portModeledBy wf:demo_primaryClarifier_mOutOverflow .
+
+wf:demo_primaryClarifier_outUnderflow a wf:OutletPort ;
+    rdfs:label "Primary sludge outlet of the primary clarifier"@en ;
+    wf:accepts wf:Sludge ;
+    wf:portModeledBy wf:demo_primaryClarifier_mOutUnderflow .
+
+wf:demo_primaryClarifier_settling a wf:SedimentationProcess ;
+    rdfs:label "Settling in the primary clarifier"@en .
+
+wf:demo_primarySludge_C_in a wf:ModelVariable ;
+    wf:declaredAs wf:TERMINAL_C_in .
+
+wf:demo_primarySludge_Q_in a wf:ModelVariable ;
+    wf:declaredAs wf:TERMINAL_Q_in .
+
+wf:demo_primarySludge_in a wf:InletPort ;
+    rdfs:label "Primary sludge, inlet"@en ;
+    wf:accepts wf:Sludge ;
+    wf:portModeledBy wf:demo_primarySludge_mIn .
+
+wf:demo_primarySludge_intake a wf:HydraulicTransportProcess ;
+    rdfs:label "Primary sludge, taking in of what reaches it"@en .
+
+wf:demo_primarySludge_mIn a wf:ModelInletPort ;
+    wf:portVariable wf:demo_primarySludge_C_in,
+        wf:demo_primarySludge_Q_in .
+
+wf:demo_sixthTank_C a wf:ModelVariable ;
+    rdfs:label "C (sixth tank)"@en ;
+    wf:declaredAs wf:CSTR_C .
+
+wf:demo_sixthTank_C_in a wf:ModelVariable ;
+    rdfs:label "C_in (sixth tank)"@en ;
+    wf:declaredAs wf:CSTR_C_in .
+
+wf:demo_sixthTank_V a wf:ModelVariable ;
+    rdfs:label "V (sixth tank)"@en ;
+    wf:declaredAs wf:CSTR_V ;
+    wf:representsQuantity wf:demo_sixthTank_volume .
+
+wf:demo_sixthTank_biokinetics a wf:MathematicalModel ;
+    rdfs:label "ASM1 in the sixth tank"@en ;
+    wf:appliesLawDirectly wf:monod_heterotrophicGrowth ;
+    wf:conformsTo wf:ASM1 ;
+    wf:hasModelVariable wf:demo_sixthTank_X_TSS ;
+    wf:modelOfProcess wf:demo_sixthTank_conversion .
+
+wf:demo_sixthTank_contents a obo:BFO_0000040 ;
+    rdfs:label "Contents of the sixth tank"@en .
+
+wf:demo_sixthTank_conversion a wf:BiologicalConversionProcess ;
+    rdfs:label "Biological conversion in the sixth tank"@en .
+
+wf:demo_sixthTank_in a wf:InletPort ;
+    rdfs:label "Inlet of the sixth tank"@en ;
+    wf:accepts wf:MixedLiquor ;
+    wf:portModeledBy wf:demo_sixthTank_mIn .
+
+wf:demo_sixthTank_kLa a wf:ModelVariable ;
+    rdfs:label "kLa (sixth tank)"@en ;
+    wf:declaredAs wf:TFT_kLa .
+
+wf:demo_sixthTank_mIn a wf:ModelInletPort ;
+    rdfs:label "Sixth tank model inlet"@en ;
+    wf:portVariable wf:demo_sixthTank_C_in,
+        wf:demo_sixthTank_Q .
+
+wf:demo_sixthTank_mOut a wf:ModelOutletPort ;
+    rdfs:label "Sixth tank model outlet"@en ;
+    wf:portVariable wf:demo_sixthTank_C,
+        wf:demo_sixthTank_Q .
+
+wf:demo_sixthTank_model a wf:MathematicalModel ;
+    rdfs:label "Sixth tank unit model"@en ;
+    wf:hasAspectModel wf:demo_sixthTank_aeration,
+        wf:demo_sixthTank_biokinetics,
+        wf:demo_sixthTank_hydraulics ;
+    wf:hasModelPort wf:demo_sixthTank_mIn,
+        wf:demo_sixthTank_mOut ;
+    wf:modelOf wf:demo_sixthTank ;
+    wf:tracksComponent wf:ASM1_S_ALK,
+        wf:ASM1_S_I,
+        wf:ASM1_S_ND,
+        wf:ASM1_S_NH,
+        wf:ASM1_S_NO,
+        wf:ASM1_S_O,
+        wf:ASM1_S_S,
+        wf:ASM1_X_BA,
+        wf:ASM1_X_BH,
+        wf:ASM1_X_I,
+        wf:ASM1_X_ND,
+        wf:ASM1_X_P,
+        wf:ASM1_X_S .
+
+wf:demo_sixthTank_out a wf:OutletPort ;
+    rdfs:label "Outlet of the sixth tank"@en ;
+    wf:accepts wf:MixedLiquor ;
+    wf:portModeledBy wf:demo_sixthTank_mOut .
+
+wf:demo_sixthTank_transfer a wf:GasLiquidTransferProcess ;
+    rdfs:label "Oxygen transfer in the sixth tank"@en .
+
+wf:demo_sixthTank_volume a obo:BFO_0000019 ;
+    rdfs:label "Working volume of the sixth tank"@en ;
+    obo:IAO_0000115 "Working volume of the sixth tank is the quality that is the volume of mixed liquor the reactor holds in normal operation."@en ;
+    wf:hasMagnitude [ a qudt:QuantityValue ;
+            wf:hasUnit wf:M3 ;
+            wf:numericValue 1333.0 ] ;
+    wf:hasQuantityKind <http://qudt.org/vocab/quantitykind/Volume> .
+
+wf:demo_primaryClarifier_Qin a wf:ModelVariable ;
+    rdfs:label "Q_in of the primary clarifier"@en ;
+    wf:declaredAs wf:OF_Q_in .
+
+wf:demo_primaryClarifier_mIn a wf:ModelInletPort ;
+    rdfs:label "Primary clarifier model inlet"@en ;
+    wf:hasInletDefault [ a qudt:QuantityValue ;
+            dcterms:source "Alex, Benedetti, Copp, Gernaey, Jeppsson, Nopens, Pons, Rieger, Rosen, Steyer, Vanrolleghem & Winkler (2008), Benchmark Simulation Model no. 1 (BSM1), IWA Taskgroup on Benchmarking of Control Strategies for WWTPs: the dry-weather influent (Inf_dry_2006.txt) holds this component constant." ;
+            wf:forComponent wf:ASM1_X_P ;
+            wf:hasUnit wf:GM-COD-PER-M3 ;
+            wf:numericValue 0.0 ],
+        [ a qudt:QuantityValue ;
+            dcterms:source "Alex, Benedetti, Copp, Gernaey, Jeppsson, Nopens, Pons, Rieger, Rosen, Steyer, Vanrolleghem & Winkler (2008), Benchmark Simulation Model no. 1 (BSM1), IWA Taskgroup on Benchmarking of Control Strategies for WWTPs: the dry-weather influent (Inf_dry_2006.txt) holds this component constant." ;
+            wf:forComponent wf:ASM1_S_I ;
+            wf:hasUnit wf:GM-COD-PER-M3 ;
+            wf:numericValue 30.0 ],
+        [ a qudt:QuantityValue ;
+            dcterms:source "Alex, Benedetti, Copp, Gernaey, Jeppsson, Nopens, Pons, Rieger, Rosen, Steyer, Vanrolleghem & Winkler (2008), Benchmark Simulation Model no. 1 (BSM1), IWA Taskgroup on Benchmarking of Control Strategies for WWTPs: the dry-weather influent (Inf_dry_2006.txt) holds this component constant." ;
+            wf:forComponent wf:ASM1_X_BA ;
+            wf:hasUnit wf:GM-COD-PER-M3 ;
+            wf:numericValue 0.0 ],
+        [ a qudt:QuantityValue ;
+            dcterms:source "Alex, Benedetti, Copp, Gernaey, Jeppsson, Nopens, Pons, Rieger, Rosen, Steyer, Vanrolleghem & Winkler (2008), Benchmark Simulation Model no. 1 (BSM1), IWA Taskgroup on Benchmarking of Control Strategies for WWTPs: the dry-weather influent (Inf_dry_2006.txt) holds this component constant." ;
+            wf:forComponent wf:ASM1_S_ALK ;
+            wf:hasUnit wf:MOL-CHG-PER-M3 ;
+            wf:numericValue 7.0 ],
+        [ a qudt:QuantityValue ;
+            dcterms:source "Alex, Benedetti, Copp, Gernaey, Jeppsson, Nopens, Pons, Rieger, Rosen, Steyer, Vanrolleghem & Winkler (2008), Benchmark Simulation Model no. 1 (BSM1), IWA Taskgroup on Benchmarking of Control Strategies for WWTPs: the dry-weather influent (Inf_dry_2006.txt) holds this component constant." ;
+            wf:forComponent wf:ASM1_S_NO ;
+            wf:hasUnit wf:GM-N-PER-M3 ;
+            wf:numericValue 0.0 ],
+        [ a qudt:QuantityValue ;
+            dcterms:source "Alex, Benedetti, Copp, Gernaey, Jeppsson, Nopens, Pons, Rieger, Rosen, Steyer, Vanrolleghem & Winkler (2008), Benchmark Simulation Model no. 1 (BSM1), IWA Taskgroup on Benchmarking of Control Strategies for WWTPs: the dry-weather influent (Inf_dry_2006.txt) holds this component constant." ;
+            wf:forComponent wf:ASM1_S_O ;
+            wf:hasUnit wf:GM-COD-PER-M3 ;
+            wf:numericValue 0.0 ] ;
+    wf:portVariable wf:demo_primaryClarifier_Cin,
+        wf:demo_primaryClarifier_Qin .
+
+wf:demo_primaryClarifier_model a wf:MathematicalModel ;
+    rdfs:label "Otterpohl and Freund primary clarifier model"@en ;
+    wf:appliesLawDirectly wf:of_particulateRemoval ;
+    wf:conformsTo wf:OtterpohlFreund1992 ;
+    wf:hasModelPort wf:demo_primaryClarifier_mIn,
+        wf:demo_primaryClarifier_mOutOverflow,
+        wf:demo_primaryClarifier_mOutUnderflow ;
+    wf:hasModelVariable wf:demo_primaryClarifier_Ce,
+        wf:demo_primaryClarifier_Cin,
+        wf:demo_primaryClarifier_Cu,
+        wf:demo_primaryClarifier_Qe,
+        wf:demo_primaryClarifier_Qin,
+        wf:demo_primaryClarifier_Qu,
+        wf:demo_primaryClarifier_X_TSS_e,
+        wf:demo_primaryClarifier_X_TSS_u ;
+    wf:modelOf wf:demo_primaryClarifier ;
+    wf:modelOfProcess wf:demo_primaryClarifier_settling ;
+    wf:tracksComponent wf:ASM1_S_ALK,
+        wf:ASM1_S_I,
+        wf:ASM1_S_ND,
+        wf:ASM1_S_NH,
+        wf:ASM1_S_NO,
+        wf:ASM1_S_O,
+        wf:ASM1_S_S,
+        wf:ASM1_X_BA,
+        wf:ASM1_X_BH,
+        wf:ASM1_X_I,
+        wf:ASM1_X_ND,
+        wf:ASM1_X_P,
+        wf:ASM1_X_S .
+
+wf:demo_sixthTank_Q a wf:ModelVariable ;
+    rdfs:label "Q (sixth tank)"@en ;
+    wf:declaredAs wf:CSTR_Q .
+
+wf:demo_sixthTank_aeration a wf:MathematicalModel ;
+    rdfs:label "Two-film oxygen transfer in the sixth tank"@en ;
+    wf:appliesLawDirectly wf:twoFilm_transferRate ;
+    wf:conformsTo wf:TwoFilmTransfer ;
+    wf:hasModelVariable wf:demo_sixthTank_kLa ;
+    wf:modelOfProcess wf:demo_sixthTank_transfer .
+
+wf:demo_primaryClarifier_Cin a wf:ModelVariable ;
+    rdfs:label "C_in of the primary clarifier"@en ;
+    wf:declaredAs wf:OF_C_in .
+

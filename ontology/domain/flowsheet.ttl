@@ -2759,7 +2759,7 @@ wf:SEL_Ca_tot_out a wf:DerivedSymbol ;
 wf:ThreeWaySelectorMixer a wf:ModelFamily ;
     rdfs:label "Three-way selector mixer"@en ;
     obo:IAO_0000115 "Three-way selector mixer is the model family that combines three supplies into one stream against a given demand, asking each supply for the share of the demand two controller shares set."@en ;
-    rdfs:comment "The selector mixer's law over three inlets: the one join family with three, for a manifold whose one control picks among three sources. The first share f_a is asked of the first source; the second share f_b is asked of the second out of what the first was not asked; the third source is asked the rest. Every pair of shares between zero and one is a valid ask, so a controller picks the first source with f_a = 1, the second with f_a = 0 and f_b = 1, and the third with both zero. What each source gave is read back, so a supply that cannot give what it was asked for shows as a shortfall at the outlet."@en .
+    rdfs:comment "The selector mixer's law over three inlets: the one join family with three, for a manifold whose one control picks among three sources. The first share f_a is asked of the first source; the second share f_b is asked of the second out of what the first did not give; the third source is asked whatever the first two did not give. Every pair of shares between zero and one is a valid ask, so a controller picks the first source with f_a = 1, the second with f_a = 0 and f_b = 1, and the third with both zero. What each source gave is read back, so a shortfall of the first or second source passes down to the sources after it, and only what the third cannot give shows as a shortfall at the outlet: a source that never runs short goes last."@en .
 
 wf:ThreeWaySelectorMixer wf:declaresSymbol
     wf:SEL3_Q_demand, wf:SEL3_f_a, wf:SEL3_f_b, wf:SEL3_Q_a, wf:SEL3_Q_b, wf:SEL3_Q_c,
@@ -2779,7 +2779,7 @@ wf:SEL3_f_a a wf:ParameterSymbol ;
 
 wf:SEL3_f_b a wf:ParameterSymbol ;
     rdfs:label "f_b"@en ;
-    obo:IAO_0000115 "f_b is the parameter symbol of the three-way selector mixer family standing for the share of what the first source is not asked that is asked of the second source, between zero and one, which a controller sets."@en ;
+    obo:IAO_0000115 "f_b is the parameter symbol of the three-way selector mixer family standing for the share of what the first source did not give that is asked of the second source, between zero and one, which a controller sets."@en ;
     rdfs:comment "A control input, as f_a is. The third source is asked whatever is left."@en ;
     wf:hasUnit wf:UNITLESS .
 
@@ -2821,13 +2821,13 @@ wf:SEL3_Q_ask_a a wf:DerivedSymbol ;
 
 wf:SEL3_Q_ask_b a wf:DerivedSymbol ;
     rdfs:label "Q_ask,b"@en ;
-    obo:IAO_0000115 "Q_ask,b is the derived symbol of the three-way selector mixer family standing for the volumetric flow asked of the second source, its share of what the first is not asked."@en ;
+    obo:IAO_0000115 "Q_ask,b is the derived symbol of the three-way selector mixer family standing for the volumetric flow asked of the second source, its share of what the first did not give."@en ;
     wf:hasUnit unit:M3-PER-DAY ;
     wf:definedBy wf:sel3_askB .
 
 wf:SEL3_Q_ask_c a wf:DerivedSymbol ;
     rdfs:label "Q_ask,c"@en ;
-    obo:IAO_0000115 "Q_ask,c is the derived symbol of the three-way selector mixer family standing for the volumetric flow asked of the third source, the rest of the demand."@en ;
+    obo:IAO_0000115 "Q_ask,c is the derived symbol of the three-way selector mixer family standing for the volumetric flow asked of the third source, what the first two did not give."@en ;
     wf:hasUnit unit:M3-PER-DAY ;
     wf:definedBy wf:sel3_askC .
 
@@ -2849,21 +2849,21 @@ wf:sel3_askA a wf:Expression ;
     wf:operand wf:SEL3_f_a, wf:SEL3_Q_demand .
 
 wf:sel3_askB a wf:Expression ;
-    rdfs:label "f_b (Q_demand - Q_ask,a)"@en ;
+    rdfs:label "f_b (Q_demand - Q_a)"@en ;
     wf:hasOperator wf:Multiplication ;
-    wf:operand wf:SEL3_f_b, wf:sel3_unaskedByA .
+    wf:operand wf:SEL3_f_b, wf:sel3_ungivenByA .
 
-wf:sel3_unaskedByA a wf:Expression ;
-    rdfs:label "Q_demand - Q_ask,a"@en ;
+wf:sel3_ungivenByA a wf:Expression ;
+    rdfs:label "Q_demand - Q_a"@en ;
     wf:hasOperator wf:Subtraction ;
     wf:leftOperand wf:SEL3_Q_demand ;
-    wf:rightOperand wf:SEL3_Q_ask_a .
+    wf:rightOperand wf:SEL3_Q_a .
 
 wf:sel3_askC a wf:Expression ;
-    rdfs:label "Q_demand - Q_ask,a - Q_ask,b"@en ;
+    rdfs:label "Q_demand - Q_a - Q_b"@en ;
     wf:hasOperator wf:Subtraction ;
-    wf:leftOperand wf:sel3_unaskedByA ;
-    wf:rightOperand wf:SEL3_Q_ask_b .
+    wf:leftOperand wf:sel3_ungivenByA ;
+    wf:rightOperand wf:SEL3_Q_b .
 
 wf:sel3_flowSum a wf:Expression, wf:MassBalanceLaw ;
     rdfs:label "Q_a + Q_b + Q_c"@en ;

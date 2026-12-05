@@ -906,6 +906,7 @@ def emit_segment() -> str:
                 <https://ugentbiomath.github.io/WaterFRAME/ontology/models/cstr.ttl> ,
                 <https://ugentbiomath.github.io/WaterFRAME/ontology/models/two-film.ttl> ,
                 <https://ugentbiomath.github.io/WaterFRAME/ontology/models/overflow-chamber.ttl> ,
+                <https://ugentbiomath.github.io/WaterFRAME/ontology/domain/sewer.ttl> ,
                 <https://ugentbiomath.github.io/WaterFRAME/ontology/domain/performance.ttl> ;
     rdfs:comment \"\"\"One river segment: a fixed-volume completely mixed stretch of river under RWQM1, reaerated through its surface, fed at its upstream end by a constant base flow of background quality. BSM-UWS dimensions: 1 km long, 7 m wide, 0.48 m deep, 72 500 m3/d, a residence time of about 1.1 h.
 
@@ -914,7 +915,7 @@ The lateral inflow, the chain of segments and the terminal the last one drains i
 wf:rseg a wf:System ; rdfs:label "River segment demo"@en ;
     wf:hasPart wf:rseg_reach, wf:rseg_downstream ; wf:isModeledBy wf:rseg_model .
 wf:rseg_place a wf:Place ; rdfs:label "Where the river segment runs"@en .
-wf:rseg_reach a wf:Unit ; rdfs:label "River reach, 1 km"@en ;
+wf:rseg_reach a wf:RiverReach ; rdfs:label "River reach, 1 km"@en ;
     obo:BFO_0000171 wf:rseg_place ;
     wf:hasFunction wf:rseg_reach_conveying ;
     wf:hasInletPort wf:rseg_reach_in ; wf:hasOutletPort wf:rseg_reach_out ;
@@ -945,7 +946,7 @@ wf:rseg_mIn a wf:ModelInletPort ; wf:portVariable wf:rseg_Q, wf:rseg_C_in .
 wf:rseg_mOut a wf:ModelOutletPort ; wf:portVariable wf:rseg_Q, wf:rseg_C .
 ## Where the segment's water leaves the modelled system: a terminal
 ## (models/overflow-chamber.ttl), holding nothing, read on its inlet.
-wf:rseg_downstream a wf:Unit ; rdfs:label "Downstream of the segment"@en ;
+wf:rseg_downstream a wf:ProcessUnit ; rdfs:label "Downstream of the segment"@en ;
     wf:hasFunction wf:rseg_downstream_receiving ;
     wf:hasInletPort wf:rseg_downstream_in ; wf:isModeledBy wf:rseg_downstream_model .
 wf:rseg_downstream_in a wf:InletPort ; wf:portModeledBy wf:rseg_downstream_mIn .

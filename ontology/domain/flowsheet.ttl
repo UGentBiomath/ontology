@@ -184,7 +184,13 @@ wf:FlowMixer a wf:ModelFamily ;
 
 wf:FlowSplitter a wf:ModelFamily ;
     rdfs:label "Flow splitter"@en ;
-    obo:IAO_0000115 "Flow splitter is the model family that divides one stream into two of unchanged composition, where the inlet flow and one branch flow are supplied and the other branch is their difference."@en .
+    obo:IAO_0000115 "Flow splitter is the model family that divides one stream into two of unchanged composition, where the inlet flow and one branch flow are supplied and the other branch is their difference."@en ;
+    rdfs:comment "The set branch draws its flow whatever arrives, which suits a pump on a recycle that its own flow passes through. A draw-off from a stream that can carry less than is asked conforms to the capped flow splitter instead."@en .
+
+wf:CappedFlowSplitter a wf:ModelFamily ;
+    rdfs:label "Capped flow splitter"@en ;
+    obo:IAO_0000115 "Capped flow splitter is the model family that divides one stream into two of unchanged composition, where the drawn branch takes its set flow or the whole inlet where less arrives, and the other branch takes the rest."@en ;
+    rdfs:comment "For a draw-off from a stream that can carry less than is asked, such as reuse of a plant's effluent: the drawn branch never takes more than arrives and the other branch never goes negative. Its inlet must not depend on its own branch, so a pumped recycle conforms to the flow splitter instead."@en .
 
 wf:DrawoffSplitter a wf:ModelFamily ;
     rdfs:label "Drawoff splitter"@en ;
@@ -344,6 +350,39 @@ wf:spl_remainder a wf:Expression, wf:MassBalanceLaw ;
     wf:hasOperator wf:Subtraction ;
     wf:leftOperand wf:SPL_Q_in ;
     wf:rightOperand wf:SPL_Q_branch .
+
+wf:CappedFlowSplitter wf:declaresSymbol
+    wf:SPL_Q_in, wf:CSPL_Q_set, wf:CSPL_Q_branch, wf:CSPL_Q_remainder, wf:SPL_C,
+    wf:SPL_C_branch, wf:SPL_C_remainder .
+
+wf:CSPL_Q_set a wf:ParameterSymbol ;
+    rdfs:label "Q_set"@en ;
+    obo:IAO_0000115 "Q_set is the parameter symbol of the capped flow splitter family standing for the volumetric flow the drawn branch is set to take."@en ;
+    rdfs:comment "What a pump or a controller asks of the draw-off; a controller writes it, or a parameter set fixes it. The inlet flow, the inlet composition and the two branch compositions are the flow splitter's own symbols."@en ;
+    wf:hasUnit unit:M3-PER-DAY .
+
+wf:CSPL_Q_branch a wf:DerivedSymbol ;
+    rdfs:label "Q_branch"@en ;
+    obo:IAO_0000115 "Q_branch is the derived symbol of the capped flow splitter family standing for the volumetric flow the drawn branch takes: its set flow, or the whole inlet where less arrives."@en ;
+    wf:hasUnit unit:M3-PER-DAY ;
+    wf:definedBy wf:cspl_branch .
+
+wf:CSPL_Q_remainder a wf:DerivedSymbol ;
+    rdfs:label "Q_remainder"@en ;
+    obo:IAO_0000115 "Q_remainder is the derived symbol of the capped flow splitter family standing for the volumetric flow left to the other branch, never negative."@en ;
+    wf:hasUnit unit:M3-PER-DAY ;
+    wf:definedBy wf:cspl_remainder .
+
+wf:cspl_branch a wf:Expression ;
+    rdfs:label "min(Q_set, Q_in)"@en ;
+    wf:hasOperator wf:Minimum ;
+    wf:operand wf:CSPL_Q_set, wf:SPL_Q_in .
+
+wf:cspl_remainder a wf:Expression, wf:MassBalanceLaw ;
+    rdfs:label "Q_in - Q_branch"@en ;
+    wf:hasOperator wf:Subtraction ;
+    wf:leftOperand wf:SPL_Q_in ;
+    wf:rightOperand wf:CSPL_Q_branch .
 
 ## ---------------------------------------------------------------------------
 ## The demand-driven splitter: both branches are pumped, and the inlet is
@@ -3313,6 +3352,7 @@ wf:ThreeWaySelectorMixer wf:declaresSymbol
 ## The kind of process a model built to each family describes.
 wf:FlowMixer wf:processKind wf:HydraulicTransportProcess .
 wf:FlowSplitter wf:processKind wf:HydraulicTransportProcess .
+wf:CappedFlowSplitter wf:processKind wf:HydraulicTransportProcess .
 wf:DrawoffSplitter wf:processKind wf:HydraulicTransportProcess .
 wf:PriorityMixer wf:processKind wf:HydraulicTransportProcess .
 wf:SelectorMixer wf:processKind wf:HydraulicTransportProcess .

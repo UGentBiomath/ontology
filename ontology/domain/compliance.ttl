@@ -56,9 +56,13 @@ wf:BrewingWater a wf:WaterUsePurpose ; rdfs:label "Brewing water"@en ;
     obo:IAO_0000115 "Brewing water is the water use purpose of use as an ingredient in brewing beer."@en ;
     rdfs:comment "Judged on the water that reaches the brewing use: the outlet of the treatment train, or the mains where tap water bypasses it."@en .
 
+wf:FishLife a wf:WaterUsePurpose ; rdfs:label "Fish life"@en ;
+    obo:IAO_0000115 "Fish life is the water use purpose of supporting fish in a fresh water."@en ;
+    rdfs:comment "Judged on the receiving water itself, not on what is discharged to it."@en .
+
 [] a owl:AllDifferent ; owl:distinctMembers
    ( wf:DrinkingWaterSupply wf:SurfaceWaterDischarge wf:AgriculturalIrrigation
-     wf:BrewingWaterFeed wf:BrewingWater ) .
+     wf:BrewingWaterFeed wf:BrewingWater wf:FishLife ) .
 
 ## ─────────────────────────────────────────────────────────────────────────
 ## Limits
@@ -68,7 +72,8 @@ wf:QualityLimit
     a owl:Class ;
     rdfs:subClassOf obo:IAO_0000030 ;                      # information content entity
     rdfs:label "Quality limit"@en ;
-    obo:IAO_0000115 "A quality limit is an information content entity stating the value one quantity kind of a water must not exceed for one use purpose."@en .
+    obo:IAO_0000115 "A quality limit is an information content entity stating the value one quantity kind of a water must not exceed, or must not fall below, for one use purpose."@en ;
+    rdfs:comment "A limit carries a ceiling (wf:maxValue), a floor (wf:minValue), or both where its source prints a range."@en .
 
 wf:limitOnKind a owl:ObjectProperty, owl:FunctionalProperty ;
     rdfs:domain wf:QualityLimit ;
@@ -81,6 +86,12 @@ wf:maxValue a owl:ObjectProperty, owl:FunctionalProperty ;
     rdfs:range qudt:QuantityValue ;
     rdfs:label "max value"@en ;
     rdfs:comment "Relates a quality limit to the value a water must not exceed. The unit is on the value node, so a limit written in µg/L stays written in µg/L and the comparison converts."@en .
+
+wf:minValue a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:domain wf:QualityLimit ;
+    rdfs:range qudt:QuantityValue ;
+    rdfs:label "min value"@en ;
+    rdfs:comment "Relates a quality limit to the value a water must not fall below: a floor, such as the dissolved oxygen a river must keep. The unit is on the value node, as for wf:maxValue."@en .
 
 wf:forPurpose a owl:ObjectProperty ;
     rdfs:domain wf:QualityLimit ;
@@ -179,3 +190,14 @@ wf:DWD_OxidisabilityLimit a wf:QualityLimit ;
     rdfs:comment "The directive's oxidisability (Annex I Part C, an indicator parameter), measured by EN ISO 8467. The 10-minute method; literature data read by 30-minute methods run higher for the same water."@en .
 wf:DWD_OxidisabilityLimitValue a qudt:QuantityValue ;
     wf:numericValue 5.0 ; wf:hasUnit unit:MilliGM-PER-L .
+
+wf:FFD_CyprinidOxygenFloor a wf:QualityLimit ;
+    wf:limitOnKind wf:OxygenConcentration ;
+    wf:minValue wf:FFD_CyprinidOxygenFloorValue ;
+    wf:forPurpose wf:FishLife ;
+    dc:source <http://data.europa.eu/eli/dir/2006/44/oj> ;
+    rdfs:label "Dissolved oxygen, cyprinid waters (Directive 2006/44/EC)"@en ;
+    obo:IAO_0000115 "Dissolved oxygen, cyprinid waters is the quality limit of 5 mg O2/L that the dissolved oxygen of a fresh water designated for cyprinid fish must not fall below."@en ;
+    rdfs:comment "Annex I, the guide value for cyprinid waters met by every sample (100 % >= 5 mg/L O2); the imperative value is a median (50 % >= 7 mg/L), not a floor. The directive was repealed in 2013 by the Water Framework Directive, whose good status oxygen bounds are set per water body; this is the last EU-wide floor."@en .
+wf:FFD_CyprinidOxygenFloorValue a qudt:QuantityValue ;
+    wf:numericValue 5.0 ; wf:hasUnit wf:GM-O-PER-M3 .

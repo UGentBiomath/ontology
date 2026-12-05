@@ -85,7 +85,44 @@ wf:ExceededLimitShape
     ] .
 
 ## ---------------------------------------------------------------------------
-## 3. Validation — a limit that cannot be applied
+## 3. Measured and under the floor
+## ---------------------------------------------------------------------------
+##
+## The same comparison the other way round, for a limit that states a floor.
+
+wf:UnderFloorLimitShape
+    a sh:NodeShape ;
+    sh:targetClass wf:QualityLimit ;
+    rdfs:label "Under floor limit shape"@en ;
+    rdfs:comment "Derives wf:unmetLimit for a water assessed for the limit's purpose whose measurement of the limited kind, converted to SI, is below the limit's floor."@en ;
+    sh:rule [
+        a sh:SPARQLRule ;
+        sh:prefixes <https://ugentbiomath.github.io/WaterFRAME/ontology/shapes/compliance-shapes.ttl> ;
+        sh:construct """
+            CONSTRUCT { ?water wf:unmetLimit $this }
+            WHERE {
+              $this wf:limitOnKind ?kind ;
+                    wf:forPurpose  ?purpose ;
+                    wf:minValue    ?limitValue .
+              ?water wf:assessedFor ?purpose .
+              ?quality obo:BFO_0000197    ?water ;
+                       wf:hasQuantityKind ?kind ;
+                       qudt:quantityValue ?value .
+              ?value wf:numericValue ?number ;
+                     wf:hasUnit      ?unit .
+              ?unit qudt:conversionMultiplier ?multiplier ;
+                    qudt:hasDimensionVector   ?dimension .
+              ?limitValue wf:numericValue ?limitNumber ;
+                          wf:hasUnit      ?limitUnit .
+              ?limitUnit qudt:conversionMultiplier ?limitMultiplier ;
+                         qudt:hasDimensionVector   ?dimension .
+              FILTER (?number * ?multiplier < ?limitNumber * ?limitMultiplier)
+            }
+        """ ;
+    ] .
+
+## ---------------------------------------------------------------------------
+## 4. Validation — a limit that cannot be applied
 ## ---------------------------------------------------------------------------
 ##
 ## The rules above are silent about a malformed limit: one with no value, or one
@@ -98,8 +135,8 @@ wf:QualityLimitShape
     rdfs:label "Quality limit shape"@en ;
     sh:property [ sh:path wf:limitOnKind ; sh:minCount 1 ;
         sh:message "A quality limit bounds a named quantity kind." ] ;
-    sh:property [ sh:path wf:maxValue ; sh:minCount 1 ;
-        sh:message "A quality limit states the value that must not be exceeded." ] ;
+    sh:or ( [ sh:path wf:maxValue ; sh:minCount 1 ] [ sh:path wf:minValue ; sh:minCount 1 ] ) ;
+    sh:message "A quality limit states a value that must not be exceeded, a value that must not be fallen below, or both." ;
     sh:property [ sh:path wf:forPurpose ; sh:minCount 1 ;
         sh:message "A quality limit applies to at least one use purpose; a limit for nothing is never checked." ] ;
     sh:sparql [
@@ -109,7 +146,7 @@ wf:QualityLimitShape
         sh:select """
             SELECT $this WHERE {
               $this wf:limitOnKind ?kind ;
-                    wf:maxValue    ?limitValue .
+                    wf:maxValue|wf:minValue ?limitValue .
               ?kind qudt:hasDimensionVector ?kindDimension .
               ?limitValue wf:hasUnit ?unit .
               ?unit qudt:hasDimensionVector ?unitDimension .

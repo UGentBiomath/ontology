@@ -384,12 +384,14 @@ wf:SuperstructureBundle
     a owl:Class ;
     rdfs:subClassOf obo:IAO_0000030 ;                      # information content entity
     rdfs:subClassOf [
-        a owl:Restriction ;
-        owl:onProperty wf:bundlesElement ;
-        owl:someValuesFrom wf:System
+        a owl:Class ;
+        owl:unionOf (
+            [ a owl:Restriction ; owl:onProperty wf:bundlesElement ; owl:someValuesFrom wf:System ]
+            [ a owl:Restriction ; owl:onProperty wf:bundlesStream ; owl:someValuesFrom obo:BFO_0000040 ]
+        )
     ] ;
     rdfs:label "Superstructure bundle"@en ;
-    obo:IAO_0000115 "A superstructure bundle is an information content entity that names superstructure elements a candidate contains together or not at all."@en .
+    obo:IAO_0000115 "A superstructure bundle is an information content entity that names superstructure elements, or streams, a candidate contains together or not at all."@en .
 
 wf:bundlesElement
     a owl:ObjectProperty ;
@@ -404,6 +406,14 @@ wf:bundlesElement
 ## derived from it (wf:derivedFrom, domain/premise.ttl) inside the switch
 ## target's scope. These are built parts of their premises, not superstructure
 ## elements: the bundle chosen leaves them as built, any other takes them out.
+
+wf:bundlesStream
+    a owl:ObjectProperty ;
+    rdfs:domain wf:SuperstructureBundle ;
+    rdfs:range obo:BFO_0000040 ;
+    rdfs:label "bundles stream"@en ;
+    obo:IAO_0000115 "Bundles stream relates a superstructure bundle to a stream that a candidate contains only when the bundle's option is chosen."@en ;
+    rdfs:comment "Its range is a stream (wf:Stream, domain/treatment.ttl), stated here as the material entity a stream is because the core does not import the domain. A unit put in series on a built stream replaces it: the stream goes in every bundle that keeps it (the as-built one at least), and the unit goes in its own bundle, its two streams going with it. A stream that some option of a variable names is left out unless the option chosen names it too. Leaving out a stream does not leave out its ends. An inlet that the stream alone fed is closed at zero, as it is when the unit upstream is switched off."@en .
 
 wf:bundlesExemplarElement
     a owl:ObjectProperty ;

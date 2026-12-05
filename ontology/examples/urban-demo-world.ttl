@@ -77,7 +77,7 @@ wf:demo_brewery_canalToSelector a wf:Stream ;
             rdfs:comment "Marked choice: a Flemish canal with some salt intrusion, close under the brewing limit."@en ;
             wf:hasUnit unit:MicroS-PER-CentiM ;
             wf:numericValue 650.0 ] ;
-    wf:hasTargetPort wf:demo_brewery_feedSelector_a .
+    wf:hasTargetPort wf:demo_brewery_feedSelector_c .
 
 wf:demo_brewery_canal_parameters a wf:InstanceParameterSet ;
     rdfs:label "Canal intake composition"@en ;
@@ -208,15 +208,15 @@ wf:demo_brewery_effluentToSelector a wf:Stream ;
 
 wf:demo_brewery_feedSelector_control a wf:InstanceParameterSet ;
     rdfs:label "Brewery feed selector shares and throughput"@en ;
-    rdfs:comment "Marked choice: 3100 m3/d into the bioreactor, about the week's mean demand plus the wastage; half from the canal, nine tenths of the rest from the plant, the last twentieth from rain. A controller sets the shares in the operation world (ticket 95)."@en ;
+    rdfs:comment "Marked choice: 3100 m3/d into the bioreactor, about the week's mean demand plus the wastage; a twentieth asked of rain, then 45 % of what rain did not give asked of the plant, and the canal the rest. A controller sets the shares in the operation world (ticket 95)."@en ;
     wf:hasParameterValue [ a qudt:QuantityValue ;
             wf:forSymbol wf:SEL3_f_b ;
             wf:hasUnit wf:UNITLESS ;
-            wf:numericValue 0.9 ],
+            wf:numericValue 0.45 ],
         [ a qudt:QuantityValue ;
             wf:forSymbol wf:SEL3_f_a ;
             wf:hasUnit wf:UNITLESS ;
-            wf:numericValue 0.5 ],
+            wf:numericValue 0.05 ],
         [ a qudt:QuantityValue ;
             wf:forSymbol wf:SEL3_Q_demand ;
             wf:hasUnit unit:M3-PER-DAY ;
@@ -316,7 +316,7 @@ wf:demo_brewery_rainToSelector a wf:Stream ;
     rdfs:label "Rain tank draw to the feed selector"@en ;
     wf:hasMedium wf:Rainwater ;
     wf:hasSourcePort wf:demo_brewery_rainTank_draw ;
-    wf:hasTargetPort wf:demo_brewery_feedSelector_c .
+    wf:hasTargetPort wf:demo_brewery_feedSelector_a .
 
 wf:demo_brewery_roofToRainTank a wf:Stream ;
     rdfs:label "Roof runoff to the rain tank"@en ;
@@ -1866,15 +1866,15 @@ wf:demo_brewery_cleanTank_initialState a wf:RunParameterSet ;
 
 wf:demo_brewery_feedSelector_Q_ask_a a wf:ModelVariable ;
     wf:declaredAs wf:SEL3_Q_ask_a ;
-    wf:writesVariable wf:demo_brewery_canal_Q_in .
+    wf:writesVariable wf:demo_brewery_rainTank_Q_out .
 
 wf:demo_brewery_feedSelector_Q_ask_b a wf:ModelVariable ;
     wf:declaredAs wf:SEL3_Q_ask_b ;
-    wf:writesVariable wf:demo_effluentSplitter_Q_branch .
+    wf:writesVariable wf:demo_effluentSplitter_Q_set .
 
 wf:demo_brewery_feedSelector_Q_ask_c a wf:ModelVariable ;
     wf:declaredAs wf:SEL3_Q_ask_c ;
-    wf:writesVariable wf:demo_brewery_rainTank_Q_out .
+    wf:writesVariable wf:demo_brewery_canal_Q_in .
 
 wf:demo_brewery_feedSelector_Q_demand a wf:ModelVariable ;
     wf:declaredAs wf:SEL3_Q_demand .
@@ -2242,7 +2242,7 @@ wf:demo_effluentMixer_joining a wf:HydraulicFunction ;
 
 wf:demo_effluentSplitter a wf:Splitter ;
     rdfs:label "Plant effluent splitter"@en ;
-    rdfs:comment "Draws the brewery's ask for plant effluent off BSM1's settler weir; the remainder goes on to the river. The ask is the feed selector's, so it must stay under the plant's effluent flow: the remainder would go negative otherwise."@en ;
+    rdfs:comment "Draws the brewery's ask for plant effluent off BSM1's settler weir; the remainder goes on to the river. The ask is the feed selector's; where it is more than the plant passes, the brewery gets the whole effluent and the river none, and the selector asks the canal for the rest."@en ;
     wf:hasFunction wf:demo_effluentSplitter_function ;
     wf:hasInletPort wf:demo_effluentSplitter_in ;
     wf:hasOutletPort wf:demo_effluentSplitter_outBrewery,
@@ -3743,7 +3743,7 @@ wf:demo_brewery_cleanTank_weir a wf:OutletPort ;
 
 wf:demo_brewery_feedSelector a wf:SourceSelector ;
     rdfs:label "Brewery feed selector"@en ;
-    rdfs:comment "Inlet a takes the canal, b the plant's effluent, c the rain tank. The canal is asked a share f_a of the throughput, the plant a share f_b of what is left, the rain tank the rest."@en ;
+    rdfs:comment "Inlet a takes the rain tank, b the plant's effluent, c the canal. The rain tank is asked a share f_a of the throughput, the plant a share f_b of what the rain tank did not give, the canal whatever the two did not give. The canal goes last because it never runs short, so the bioreactor always gets its throughput."@en ;
     wf:hasFunction wf:demo_brewery_feedSelector_function ;
     wf:hasInletPort wf:demo_brewery_feedSelector_a,
         wf:demo_brewery_feedSelector_b,
@@ -4282,6 +4282,9 @@ wf:demo_effluentSplitter_C_branch a wf:ModelVariable ;
 wf:demo_effluentSplitter_Q_in a wf:ModelVariable ;
     wf:declaredAs wf:SPL_Q_in .
 
+wf:demo_effluentSplitter_Q_set a wf:ModelVariable ;
+    wf:declaredAs wf:CSPL_Q_set .
+
 wf:demo_effluentSplitter_in a wf:InletPort ;
     rdfs:label "Plant effluent splitter, inlet in"@en ;
     wf:portModeledBy wf:demo_effluentSplitter_mIn .
@@ -4296,8 +4299,8 @@ wf:demo_effluentSplitter_mOutBrewery a wf:ModelOutletPort ;
 
 wf:demo_effluentSplitter_model a wf:MathematicalModel ;
     rdfs:label "Plant effluent splitter model"@en ;
-    wf:appliesLawDirectly wf:spl_remainder ;
-    wf:conformsTo wf:FlowSplitter ;
+    wf:appliesLawDirectly wf:cspl_remainder ;
+    wf:conformsTo wf:CappedFlowSplitter ;
     wf:hasModelPort wf:demo_effluentSplitter_mIn,
         wf:demo_effluentSplitter_mOutBrewery,
         wf:demo_effluentSplitter_mOutRiver ;
@@ -4306,7 +4309,8 @@ wf:demo_effluentSplitter_model a wf:MathematicalModel ;
         wf:demo_effluentSplitter_C_remainder,
         wf:demo_effluentSplitter_Q_branch,
         wf:demo_effluentSplitter_Q_in,
-        wf:demo_effluentSplitter_Q_remainder ;
+        wf:demo_effluentSplitter_Q_remainder,
+        wf:demo_effluentSplitter_Q_set ;
     wf:modelOf wf:demo_effluentSplitter ;
     wf:modelOfProcess wf:demo_effluentSplitter_process .
 
@@ -5341,8 +5345,11 @@ wf:demo_effluentMixer_model a wf:MathematicalModel ;
     wf:modelOf wf:demo_effluentMixer ;
     wf:modelOfProcess wf:demo_effluentMixer_merging .
 
+wf:demo_effluentSplitter_Q_branch a wf:ModelVariable ;
+    wf:declaredAs wf:CSPL_Q_branch .
+
 wf:demo_effluentSplitter_Q_remainder a wf:ModelVariable ;
-    wf:declaredAs wf:SPL_Q_remainder .
+    wf:declaredAs wf:CSPL_Q_remainder .
 
 wf:demo_effluentSplitter_mOutRiver a wf:ModelOutletPort ;
     wf:portVariable wf:demo_effluentSplitter_C_remainder,
@@ -5719,9 +5726,6 @@ wf:demo_brewery_rainTank_model a wf:MathematicalModel ;
         wf:demo_brewery_rainTank_h ;
     wf:modelOf wf:demo_brewery_rainTank ;
     wf:modelOfProcess wf:demo_brewery_rainTank_process .
-
-wf:demo_effluentSplitter_Q_branch a wf:ModelVariable ;
-    wf:declaredAs wf:SPL_Q_branch .
 
 <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/refill_Q_out> a wf:ModelVariable ;
     rdfs:label "Q_out of communal tank refill"@en ;

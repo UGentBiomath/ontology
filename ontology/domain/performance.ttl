@@ -1053,6 +1053,183 @@ wf:RiverPHRange a wf:PerformanceIndex ;
     wf:hasUnit wf:UNITLESS .
 
 ## ---------------------------------------------------------------------------
+## 9b. Limit exceedances
+##
+## How long a water spends above a limit, and how many times it goes over: the
+## benchmark's time and number of violations. The limit is a symbol of its own,
+## bound by the occasion to a sourced value, as the river's oxygen threshold is;
+## every crossing counts, with no gap joining two.
+## ---------------------------------------------------------------------------
+
+wf:pi_C_N_tot_limit a wf:SymbolDeclaration ;
+    rdfs:label "C_N_tot_limit"@en ;
+    wf:hasUnit wf:GM-N-PER-M3 ;
+    obo:IAO_0000115 "C_N_tot_limit is the symbol declaration of a performance index standing for the total nitrogen concentration a water must not exceed."@en .
+wf:pi_over_N_tot_limit a wf:BooleanExpression ;
+    rdfs:label "C_N_tot > C_N_tot_limit"@en ;
+    wf:hasOperator wf:GreaterThan ;
+    wf:leftOperand wf:pi_C_N_tot ;
+    wf:rightOperand wf:pi_C_N_tot_limit .
+wf:pi_exceeding_N_tot a wf:Expression ;
+    rdfs:label "if C_N_tot > C_N_tot_limit then 1 else 0"@en ;
+    wf:hasOperator wf:Conditional ;
+    wf:condition wf:pi_over_N_tot_limit ;
+    wf:leftOperand wf:pi_one ;
+    wf:rightOperand wf:pi_zero .
+wf:ExceedanceDuration_N_tot a wf:PerformanceIndex ;
+    rdfs:label "N_tot exceedance duration"@en ;
+    obo:IAO_0000115 "N_tot exceedance duration is the performance index whose value is the time a water spends with its total nitrogen concentration above a limit over an evaluation window."@en ;
+    dc:source "Copp (2002), The COST Simulation Benchmark: Description and Simulator Manual, Office for Official Publications of the European Communities (time and number of effluent limit violations); Alex et al. (2008), Benchmark Simulation Model no. 1 (BSM1), Lund University (the same, unchanged)." ;
+    wf:declaresSymbol wf:pi_C_N_tot, wf:pi_C_N_tot_limit ;
+    wf:hasIntegrand wf:pi_exceeding_N_tot ;
+    wf:hasStatistic wf:TimeIntegral ;
+    wf:hasUnit unit:HR .
+wf:ExceedanceCount_N_tot a wf:PerformanceIndex ;
+    rdfs:label "N_tot exceedance count"@en ;
+    obo:IAO_0000115 "N_tot exceedance count is the performance index whose value is the number of times a water's total nitrogen concentration rises above a limit over an evaluation window."@en ;
+    dc:source "Copp (2002), The COST Simulation Benchmark: Description and Simulator Manual, Office for Official Publications of the European Communities (time and number of effluent limit violations); Alex et al. (2008), Benchmark Simulation Model no. 1 (BSM1), Lund University (the same, unchanged)." ;
+    wf:declaresSymbol wf:pi_C_N_tot, wf:pi_C_N_tot_limit ;
+    wf:hasIntegrand wf:pi_exceeding_N_tot ;
+    wf:hasStatistic wf:EventCount ;
+    wf:hasUnit wf:UNITLESS .
+
+wf:pi_C_COD_limit a wf:SymbolDeclaration ;
+    rdfs:label "C_COD_limit"@en ;
+    wf:hasUnit wf:GM-COD-PER-M3 ;
+    obo:IAO_0000115 "C_COD_limit is the symbol declaration of a performance index standing for the total COD concentration a water must not exceed."@en .
+wf:pi_over_COD_limit a wf:BooleanExpression ;
+    rdfs:label "C_COD > C_COD_limit"@en ;
+    wf:hasOperator wf:GreaterThan ;
+    wf:leftOperand wf:pi_C_COD ;
+    wf:rightOperand wf:pi_C_COD_limit .
+wf:pi_exceeding_COD a wf:Expression ;
+    rdfs:label "if C_COD > C_COD_limit then 1 else 0"@en ;
+    wf:hasOperator wf:Conditional ;
+    wf:condition wf:pi_over_COD_limit ;
+    wf:leftOperand wf:pi_one ;
+    wf:rightOperand wf:pi_zero .
+wf:ExceedanceDuration_COD a wf:PerformanceIndex ;
+    rdfs:label "COD exceedance duration"@en ;
+    obo:IAO_0000115 "COD exceedance duration is the performance index whose value is the time a water spends with its total COD concentration above a limit over an evaluation window."@en ;
+    dc:source "Copp (2002), The COST Simulation Benchmark: Description and Simulator Manual, Office for Official Publications of the European Communities (time and number of effluent limit violations); Alex et al. (2008), Benchmark Simulation Model no. 1 (BSM1), Lund University (the same, unchanged)." ;
+    wf:declaresSymbol wf:pi_C_COD, wf:pi_C_COD_limit ;
+    wf:hasIntegrand wf:pi_exceeding_COD ;
+    wf:hasStatistic wf:TimeIntegral ;
+    wf:hasUnit unit:HR .
+wf:ExceedanceCount_COD a wf:PerformanceIndex ;
+    rdfs:label "COD exceedance count"@en ;
+    obo:IAO_0000115 "COD exceedance count is the performance index whose value is the number of times a water's total COD concentration rises above a limit over an evaluation window."@en ;
+    dc:source "Copp (2002), The COST Simulation Benchmark: Description and Simulator Manual, Office for Official Publications of the European Communities (time and number of effluent limit violations); Alex et al. (2008), Benchmark Simulation Model no. 1 (BSM1), Lund University (the same, unchanged)." ;
+    wf:declaresSymbol wf:pi_C_COD, wf:pi_C_COD_limit ;
+    wf:hasIntegrand wf:pi_exceeding_COD ;
+    wf:hasStatistic wf:EventCount ;
+    wf:hasUnit wf:UNITLESS .
+
+wf:pi_C_S_NH_limit a wf:SymbolDeclaration ;
+    rdfs:label "C_S_NH_limit"@en ;
+    wf:hasUnit wf:GM-N-PER-M3 ;
+    obo:IAO_0000115 "C_S_NH_limit is the symbol declaration of a performance index standing for the ammonium and ammonia nitrogen concentration a water must not exceed."@en .
+wf:pi_over_S_NH_limit a wf:BooleanExpression ;
+    rdfs:label "C_S_NH > C_S_NH_limit"@en ;
+    wf:hasOperator wf:GreaterThan ;
+    wf:leftOperand wf:pi_C_S_NH ;
+    wf:rightOperand wf:pi_C_S_NH_limit .
+wf:pi_exceeding_S_NH a wf:Expression ;
+    rdfs:label "if C_S_NH > C_S_NH_limit then 1 else 0"@en ;
+    wf:hasOperator wf:Conditional ;
+    wf:condition wf:pi_over_S_NH_limit ;
+    wf:leftOperand wf:pi_one ;
+    wf:rightOperand wf:pi_zero .
+wf:ExceedanceDuration_S_NH a wf:PerformanceIndex ;
+    rdfs:label "S_NH exceedance duration"@en ;
+    obo:IAO_0000115 "S_NH exceedance duration is the performance index whose value is the time a water spends with its ammonium and ammonia nitrogen concentration above a limit over an evaluation window."@en ;
+    dc:source "Copp (2002), The COST Simulation Benchmark: Description and Simulator Manual, Office for Official Publications of the European Communities (time and number of effluent limit violations); Alex et al. (2008), Benchmark Simulation Model no. 1 (BSM1), Lund University (the same, unchanged)." ;
+    wf:declaresSymbol wf:pi_C_S_NH, wf:pi_C_S_NH_limit ;
+    wf:hasIntegrand wf:pi_exceeding_S_NH ;
+    wf:hasStatistic wf:TimeIntegral ;
+    wf:hasUnit unit:HR .
+wf:ExceedanceCount_S_NH a wf:PerformanceIndex ;
+    rdfs:label "S_NH exceedance count"@en ;
+    obo:IAO_0000115 "S_NH exceedance count is the performance index whose value is the number of times a water's ammonium and ammonia nitrogen concentration rises above a limit over an evaluation window."@en ;
+    dc:source "Copp (2002), The COST Simulation Benchmark: Description and Simulator Manual, Office for Official Publications of the European Communities (time and number of effluent limit violations); Alex et al. (2008), Benchmark Simulation Model no. 1 (BSM1), Lund University (the same, unchanged)." ;
+    wf:declaresSymbol wf:pi_C_S_NH, wf:pi_C_S_NH_limit ;
+    wf:hasIntegrand wf:pi_exceeding_S_NH ;
+    wf:hasStatistic wf:EventCount ;
+    wf:hasUnit wf:UNITLESS .
+
+wf:pi_C_TSS_limit a wf:SymbolDeclaration ;
+    rdfs:label "C_TSS_limit"@en ;
+    wf:hasUnit wf:GM-TSS-PER-M3 ;
+    obo:IAO_0000115 "C_TSS_limit is the symbol declaration of a performance index standing for the total suspended solids concentration a water must not exceed."@en .
+wf:pi_over_TSS_limit a wf:BooleanExpression ;
+    rdfs:label "C_TSS > C_TSS_limit"@en ;
+    wf:hasOperator wf:GreaterThan ;
+    wf:leftOperand wf:pi_C_TSS ;
+    wf:rightOperand wf:pi_C_TSS_limit .
+wf:pi_exceeding_TSS a wf:Expression ;
+    rdfs:label "if C_TSS > C_TSS_limit then 1 else 0"@en ;
+    wf:hasOperator wf:Conditional ;
+    wf:condition wf:pi_over_TSS_limit ;
+    wf:leftOperand wf:pi_one ;
+    wf:rightOperand wf:pi_zero .
+wf:ExceedanceDuration_TSS a wf:PerformanceIndex ;
+    rdfs:label "TSS exceedance duration"@en ;
+    obo:IAO_0000115 "TSS exceedance duration is the performance index whose value is the time a water spends with its total suspended solids concentration above a limit over an evaluation window."@en ;
+    dc:source "Copp (2002), The COST Simulation Benchmark: Description and Simulator Manual, Office for Official Publications of the European Communities (time and number of effluent limit violations); Alex et al. (2008), Benchmark Simulation Model no. 1 (BSM1), Lund University (the same, unchanged)." ;
+    wf:declaresSymbol wf:pi_C_TSS, wf:pi_C_TSS_limit ;
+    wf:hasIntegrand wf:pi_exceeding_TSS ;
+    wf:hasStatistic wf:TimeIntegral ;
+    wf:hasUnit unit:HR .
+wf:ExceedanceCount_TSS a wf:PerformanceIndex ;
+    rdfs:label "TSS exceedance count"@en ;
+    obo:IAO_0000115 "TSS exceedance count is the performance index whose value is the number of times a water's total suspended solids concentration rises above a limit over an evaluation window."@en ;
+    dc:source "Copp (2002), The COST Simulation Benchmark: Description and Simulator Manual, Office for Official Publications of the European Communities (time and number of effluent limit violations); Alex et al. (2008), Benchmark Simulation Model no. 1 (BSM1), Lund University (the same, unchanged)." ;
+    wf:declaresSymbol wf:pi_C_TSS, wf:pi_C_TSS_limit ;
+    wf:hasIntegrand wf:pi_exceeding_TSS ;
+    wf:hasStatistic wf:EventCount ;
+    wf:hasUnit wf:UNITLESS .
+
+wf:pi_C_BOD5_limit a wf:SymbolDeclaration ;
+    rdfs:label "C_BOD5_limit"@en ;
+    wf:hasUnit wf:GM-BOD5-PER-M3 ;
+    obo:IAO_0000115 "C_BOD5_limit is the symbol declaration of a performance index standing for the five-day biochemical oxygen demand concentration a water must not exceed."@en .
+wf:pi_over_BOD5_limit a wf:BooleanExpression ;
+    rdfs:label "C_BOD5 > C_BOD5_limit"@en ;
+    wf:hasOperator wf:GreaterThan ;
+    wf:leftOperand wf:bod5Concentration ;
+    wf:rightOperand wf:pi_C_BOD5_limit .
+wf:pi_exceeding_BOD5 a wf:Expression ;
+    rdfs:label "if C_BOD5 > C_BOD5_limit then 1 else 0"@en ;
+    wf:hasOperator wf:Conditional ;
+    wf:condition wf:pi_over_BOD5_limit ;
+    wf:leftOperand wf:pi_one ;
+    wf:rightOperand wf:pi_zero .
+wf:ExceedanceDuration_BOD5 a wf:PerformanceIndex ;
+    rdfs:label "BOD5 exceedance duration"@en ;
+    obo:IAO_0000115 "BOD5 exceedance duration is the performance index whose value is the time a water spends with its five-day biochemical oxygen demand concentration above a limit over an evaluation window."@en ;
+    dc:source "Copp (2002), The COST Simulation Benchmark: Description and Simulator Manual, Office for Official Publications of the European Communities (time and number of effluent limit violations); Alex et al. (2008), Benchmark Simulation Model no. 1 (BSM1), Lund University (the same, unchanged)." ;
+    wf:declaresSymbol wf:pi_f_BOD5, wf:pi_C_bCOD, wf:pi_C_BOD5_limit ;
+    wf:hasIntegrand wf:pi_exceeding_BOD5 ;
+    wf:hasStatistic wf:TimeIntegral ;
+    wf:hasUnit unit:HR .
+wf:ExceedanceCount_BOD5 a wf:PerformanceIndex ;
+    rdfs:label "BOD5 exceedance count"@en ;
+    obo:IAO_0000115 "BOD5 exceedance count is the performance index whose value is the number of times a water's five-day biochemical oxygen demand concentration rises above a limit over an evaluation window."@en ;
+    dc:source "Copp (2002), The COST Simulation Benchmark: Description and Simulator Manual, Office for Official Publications of the European Communities (time and number of effluent limit violations); Alex et al. (2008), Benchmark Simulation Model no. 1 (BSM1), Lund University (the same, unchanged)." ;
+    wf:declaresSymbol wf:pi_f_BOD5, wf:pi_C_bCOD, wf:pi_C_BOD5_limit ;
+    wf:hasIntegrand wf:pi_exceeding_BOD5 ;
+    wf:hasStatistic wf:EventCount ;
+    wf:hasUnit wf:UNITLESS .
+
+wf:RiverLowOxygenEventCount a wf:PerformanceIndex ;
+    rdfs:label "River low oxygen event count"@en ;
+    obo:IAO_0000115 "River low oxygen event count is the performance index whose value is the number of times a river water falls below a dissolved oxygen threshold over an evaluation window."@en ;
+    wf:declaresSymbol wf:pi_C_S_O, wf:pi_C_S_O_threshold ;
+    wf:hasIntegrand wf:pi_shortOfOxygen ;
+    wf:hasStatistic wf:EventCount ;
+    wf:hasUnit wf:UNITLESS .
+
+## ---------------------------------------------------------------------------
 ## 10. Where a network's water comes from
 ##
 ## A household's water use is what its fixtures ask for, every end use and the

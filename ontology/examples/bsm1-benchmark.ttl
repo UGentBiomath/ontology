@@ -1,4 +1,5 @@
 @prefix obo:  <http://purl.obolibrary.org/obo/> .
+@prefix dc:   <http://purl.org/dc/terms/> .
 @prefix owl:  <http://www.w3.org/2002/07/owl#> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
 @prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
@@ -1691,3 +1692,109 @@ wf:bsm1_flow_ManipulatedVariableRange a wf:IndexBinding ;
                     wf:bsm1_closedLoopOnInstruments_model ;
     wf:hasSymbolBinding [ wf:bindsSymbol wf:pi_u_flow ; wf:boundTo wf:bsm1_r5Splitter_Qrecycle ] .
 
+## ---------------------------------------------------------------------------
+## Effluent limits and their violations
+##
+## The benchmark judges its effluent against five limits and reports, for each,
+## the time spent over it and the number of times it is crossed. They are the
+## benchmark's own constraints, not a directive's, so they are values the
+## benchmark states rather than quality limits a water is assessed for
+## (domain/compliance.ttl): the protocol's, like its BOD5 factor.
+## ---------------------------------------------------------------------------
+
+wf:bsm1_effluentLimit_N_tot a qudt:QuantityValue ;
+    rdfs:label "BSM1 effluent limit on total nitrogen: 18 g/m3"@en ;
+    dc:source "Copp (2002), The COST Simulation Benchmark: Description and Simulator Manual, Office for Official Publications of the European Communities (effluent constraints); Alex et al. (2008), Benchmark Simulation Model no. 1 (BSM1), Lund University (the same: N_tot 18, COD 100, S_NH 4, TSS 30, BOD5 10 g/m3)." ;
+    wf:numericValue 18.0 ; wf:hasUnit wf:GM-N-PER-M3 .
+wf:bsm1_exceedanceDuration_N_tot a wf:IndexBinding ;
+    rdfs:label "Time the effluent spends over the N_tot limit"@en ;
+    wf:bindsIndex wf:ExceedanceDuration_N_tot ;
+    wf:bindsInModel wf:bsm1_openLoop_model, wf:bsm1_closedLoop_model,
+                    wf:bsm1_closedLoopOnInstruments_model ;
+    wf:hasSymbolBinding [ wf:bindsSymbol wf:pi_C_N_tot ; wf:boundTo wf:bsm1_settler_N_tot ; wf:forCellOrdinal 1 ] ,
+                        [ wf:bindsSymbol wf:pi_C_N_tot_limit ; wf:boundTo wf:bsm1_effluentLimit_N_tot ] .
+wf:bsm1_exceedanceCount_N_tot a wf:IndexBinding ;
+    rdfs:label "Times the effluent crosses the N_tot limit"@en ;
+    wf:bindsIndex wf:ExceedanceCount_N_tot ;
+    wf:bindsInModel wf:bsm1_openLoop_model, wf:bsm1_closedLoop_model,
+                    wf:bsm1_closedLoopOnInstruments_model ;
+    wf:hasSymbolBinding [ wf:bindsSymbol wf:pi_C_N_tot ; wf:boundTo wf:bsm1_settler_N_tot ; wf:forCellOrdinal 1 ] ,
+                        [ wf:bindsSymbol wf:pi_C_N_tot_limit ; wf:boundTo wf:bsm1_effluentLimit_N_tot ] .
+
+wf:bsm1_effluentLimit_COD a qudt:QuantityValue ;
+    rdfs:label "BSM1 effluent limit on total COD: 100 g/m3"@en ;
+    dc:source "Copp (2002), The COST Simulation Benchmark: Description and Simulator Manual, Office for Official Publications of the European Communities (effluent constraints); Alex et al. (2008), Benchmark Simulation Model no. 1 (BSM1), Lund University (the same: N_tot 18, COD 100, S_NH 4, TSS 30, BOD5 10 g/m3)." ;
+    wf:numericValue 100.0 ; wf:hasUnit wf:GM-COD-PER-M3 .
+wf:bsm1_exceedanceDuration_COD a wf:IndexBinding ;
+    rdfs:label "Time the effluent spends over the COD limit"@en ;
+    wf:bindsIndex wf:ExceedanceDuration_COD ;
+    wf:bindsInModel wf:bsm1_openLoop_model, wf:bsm1_closedLoop_model,
+                    wf:bsm1_closedLoopOnInstruments_model ;
+    wf:hasSymbolBinding [ wf:bindsSymbol wf:pi_C_COD ; wf:boundTo wf:bsm1_settler_COD ; wf:forCellOrdinal 1 ] ,
+                        [ wf:bindsSymbol wf:pi_C_COD_limit ; wf:boundTo wf:bsm1_effluentLimit_COD ] .
+wf:bsm1_exceedanceCount_COD a wf:IndexBinding ;
+    rdfs:label "Times the effluent crosses the COD limit"@en ;
+    wf:bindsIndex wf:ExceedanceCount_COD ;
+    wf:bindsInModel wf:bsm1_openLoop_model, wf:bsm1_closedLoop_model,
+                    wf:bsm1_closedLoopOnInstruments_model ;
+    wf:hasSymbolBinding [ wf:bindsSymbol wf:pi_C_COD ; wf:boundTo wf:bsm1_settler_COD ; wf:forCellOrdinal 1 ] ,
+                        [ wf:bindsSymbol wf:pi_C_COD_limit ; wf:boundTo wf:bsm1_effluentLimit_COD ] .
+
+wf:bsm1_effluentLimit_S_NH a qudt:QuantityValue ;
+    rdfs:label "BSM1 effluent limit on ammonium and ammonia nitrogen: 4 g/m3"@en ;
+    dc:source "Copp (2002), The COST Simulation Benchmark: Description and Simulator Manual, Office for Official Publications of the European Communities (effluent constraints); Alex et al. (2008), Benchmark Simulation Model no. 1 (BSM1), Lund University (the same: N_tot 18, COD 100, S_NH 4, TSS 30, BOD5 10 g/m3)." ;
+    wf:numericValue 4.0 ; wf:hasUnit wf:GM-N-PER-M3 .
+wf:bsm1_exceedanceDuration_S_NH a wf:IndexBinding ;
+    rdfs:label "Time the effluent spends over the S_NH limit"@en ;
+    wf:bindsIndex wf:ExceedanceDuration_S_NH ;
+    wf:bindsInModel wf:bsm1_openLoop_model, wf:bsm1_closedLoop_model,
+                    wf:bsm1_closedLoopOnInstruments_model ;
+    wf:hasSymbolBinding [ wf:bindsSymbol wf:pi_C_S_NH ; wf:boundTo wf:bsm1_settler_C_out ; wf:forComponent wf:ASM1_S_NH ; wf:forCellOrdinal 1 ] ,
+                        [ wf:bindsSymbol wf:pi_C_S_NH_limit ; wf:boundTo wf:bsm1_effluentLimit_S_NH ] .
+wf:bsm1_exceedanceCount_S_NH a wf:IndexBinding ;
+    rdfs:label "Times the effluent crosses the S_NH limit"@en ;
+    wf:bindsIndex wf:ExceedanceCount_S_NH ;
+    wf:bindsInModel wf:bsm1_openLoop_model, wf:bsm1_closedLoop_model,
+                    wf:bsm1_closedLoopOnInstruments_model ;
+    wf:hasSymbolBinding [ wf:bindsSymbol wf:pi_C_S_NH ; wf:boundTo wf:bsm1_settler_C_out ; wf:forComponent wf:ASM1_S_NH ; wf:forCellOrdinal 1 ] ,
+                        [ wf:bindsSymbol wf:pi_C_S_NH_limit ; wf:boundTo wf:bsm1_effluentLimit_S_NH ] .
+
+wf:bsm1_effluentLimit_TSS a qudt:QuantityValue ;
+    rdfs:label "BSM1 effluent limit on total suspended solids: 30 g/m3"@en ;
+    dc:source "Copp (2002), The COST Simulation Benchmark: Description and Simulator Manual, Office for Official Publications of the European Communities (effluent constraints); Alex et al. (2008), Benchmark Simulation Model no. 1 (BSM1), Lund University (the same: N_tot 18, COD 100, S_NH 4, TSS 30, BOD5 10 g/m3)." ;
+    wf:numericValue 30.0 ; wf:hasUnit wf:GM-TSS-PER-M3 .
+wf:bsm1_exceedanceDuration_TSS a wf:IndexBinding ;
+    rdfs:label "Time the effluent spends over the TSS limit"@en ;
+    wf:bindsIndex wf:ExceedanceDuration_TSS ;
+    wf:bindsInModel wf:bsm1_openLoop_model, wf:bsm1_closedLoop_model,
+                    wf:bsm1_closedLoopOnInstruments_model ;
+    wf:hasSymbolBinding [ wf:bindsSymbol wf:pi_C_TSS ; wf:boundTo wf:bsm1_settler_X_TSS ; wf:forCellOrdinal 1 ] ,
+                        [ wf:bindsSymbol wf:pi_C_TSS_limit ; wf:boundTo wf:bsm1_effluentLimit_TSS ] .
+wf:bsm1_exceedanceCount_TSS a wf:IndexBinding ;
+    rdfs:label "Times the effluent crosses the TSS limit"@en ;
+    wf:bindsIndex wf:ExceedanceCount_TSS ;
+    wf:bindsInModel wf:bsm1_openLoop_model, wf:bsm1_closedLoop_model,
+                    wf:bsm1_closedLoopOnInstruments_model ;
+    wf:hasSymbolBinding [ wf:bindsSymbol wf:pi_C_TSS ; wf:boundTo wf:bsm1_settler_X_TSS ; wf:forCellOrdinal 1 ] ,
+                        [ wf:bindsSymbol wf:pi_C_TSS_limit ; wf:boundTo wf:bsm1_effluentLimit_TSS ] .
+
+wf:bsm1_effluentLimit_BOD5 a qudt:QuantityValue ;
+    rdfs:label "BSM1 effluent limit on BOD5: 10 g/m3"@en ;
+    dc:source "Copp (2002), The COST Simulation Benchmark: Description and Simulator Manual, Office for Official Publications of the European Communities (effluent constraints); Alex et al. (2008), Benchmark Simulation Model no. 1 (BSM1), Lund University (the same: N_tot 18, COD 100, S_NH 4, TSS 30, BOD5 10 g/m3)." ;
+    wf:numericValue 10.0 ; wf:hasUnit wf:GM-BOD5-PER-M3 .
+wf:bsm1_exceedanceDuration_BOD5 a wf:IndexBinding ;
+    rdfs:label "Time the effluent spends over the BOD5 limit"@en ;
+    wf:bindsIndex wf:ExceedanceDuration_BOD5 ;
+    wf:bindsInModel wf:bsm1_openLoop_model, wf:bsm1_closedLoop_model,
+                    wf:bsm1_closedLoopOnInstruments_model ;
+    wf:hasSymbolBinding [ wf:bindsSymbol wf:pi_C_bCOD ; wf:boundTo wf:bsm1_settler_bCOD ; wf:forCellOrdinal 1 ] ,
+                        [ wf:bindsSymbol wf:pi_f_BOD5 ; wf:boundTo wf:bsm1_effluentBOD5Factor ] ,
+                        [ wf:bindsSymbol wf:pi_C_BOD5_limit ; wf:boundTo wf:bsm1_effluentLimit_BOD5 ] .
+wf:bsm1_exceedanceCount_BOD5 a wf:IndexBinding ;
+    rdfs:label "Times the effluent crosses the BOD5 limit"@en ;
+    wf:bindsIndex wf:ExceedanceCount_BOD5 ;
+    wf:bindsInModel wf:bsm1_openLoop_model, wf:bsm1_closedLoop_model,
+                    wf:bsm1_closedLoopOnInstruments_model ;
+    wf:hasSymbolBinding [ wf:bindsSymbol wf:pi_C_bCOD ; wf:boundTo wf:bsm1_settler_bCOD ; wf:forCellOrdinal 1 ] ,
+                        [ wf:bindsSymbol wf:pi_f_BOD5 ; wf:boundTo wf:bsm1_effluentBOD5Factor ] ,
+                        [ wf:bindsSymbol wf:pi_C_BOD5_limit ; wf:boundTo wf:bsm1_effluentLimit_BOD5 ] .

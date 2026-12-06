@@ -1,0 +1,21 @@
+# cq: "Is there a WaterFRAME term used as a class or as a property that the ontology never declares?"
+# expect: rows == 0
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX owl: <http://www.w3.org/2002/07/owl#>
+# A term typed onto an individual, or used as a predicate, with no declaration
+# behind it is a misspelling or a class that was never written: no restriction,
+# shape or default model reaches what it types. wf:Unit was one.
+SELECT DISTINCT ?term ?use WHERE {
+  {
+    ?x a ?term . BIND("class" AS ?use)
+    FILTER NOT EXISTS { ?term a ?kind . VALUES ?kind { owl:Class rdfs:Class rdfs:Datatype } }
+  } UNION {
+    ?x ?term ?y . BIND("property" AS ?use)
+    FILTER NOT EXISTS { ?term a ?kind .
+      VALUES ?kind { rdf:Property owl:ObjectProperty owl:DatatypeProperty owl:AnnotationProperty } }
+  }
+  FILTER STRSTARTS(STR(?term), STR(wf:))
+}
+ORDER BY ?use ?term

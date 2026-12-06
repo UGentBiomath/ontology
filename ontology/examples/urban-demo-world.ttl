@@ -1452,7 +1452,7 @@ wf:demo_brewery_canal_function a wf:HydraulicFunction ;
     rdfs:label "Canal intake, its function"@en ;
     obo:BFO_0000054 wf:demo_brewery_canal_process .
 
-wf:demo_brewery_cleanOverflowEnd a wf:ProcessUnit ;
+wf:demo_brewery_cleanOverflowEnd a wf:System ;
     rdfs:label "Brewery clean tank overflow"@en ;
     wf:hasFunction wf:demo_brewery_cleanOverflowEnd_function ;
     wf:hasInletPort wf:demo_brewery_cleanOverflowEnd_in ;
@@ -1732,7 +1732,7 @@ wf:demo_brewery_oxygenController_y a wf:ModelVariable ;
     wf:declaredAs wf:DOPI_y ;
     wf:readsVariable wf:demo_brewery_mbr_S_O .
 
-wf:demo_brewery_rainOverflowEnd a wf:ProcessUnit ;
+wf:demo_brewery_rainOverflowEnd a wf:System ;
     rdfs:label "Brewery rain tank overflow"@en ;
     wf:hasFunction wf:demo_brewery_rainOverflowEnd_function ;
     wf:hasInletPort wf:demo_brewery_rainOverflowEnd_in ;
@@ -1855,7 +1855,7 @@ wf:demo_brewery_roof_phi a wf:ModelVariable ;
     wf:declaredAs wf:RUN_phi ;
     wf:representsQuantity wf:demo_brewery_roof_runoff .
 
-wf:demo_brewery_sludgeEnd a wf:ProcessUnit ;
+wf:demo_brewery_sludgeEnd a wf:System ;
     rdfs:label "Brewery waste sludge"@en ;
     rdfs:comment "Ends here, not in the sewer: no interface takes ASM1 sludge into the sewer's household components."@en ;
     wf:hasFunction wf:demo_brewery_sludgeEnd_function ;
@@ -2517,8 +2517,8 @@ wf:demo_river a wf:River ;
         wf:demo_river_s03_reach,
         wf:demo_spillMixer .
 
-wf:demo_river_end_receiving a wf:HydraulicFunction ;
-    rdfs:label "Downstream of the river, receiving function"@en ;
+wf:demo_river_end_receiving a wf:ReceivingWaterRole ;
+    rdfs:label "Downstream of the river, its role as receiving water"@en ;
     obo:BFO_0000054 wf:demo_river_end_intake .
 
 wf:demo_river_model a wf:MathematicalModel ;
@@ -2634,7 +2634,7 @@ wf:demo_stormRainColumn a wf:SeriesColumn ;
     wf:columnTarget wf:RUN_i ;
     wf:hasUnit wf:M-PER-DAY .
 
-wf:demo_wastage a wf:ProcessUnit ;
+wf:demo_wastage a wf:System ;
     rdfs:label "BSM1 wastage"@en ;
     wf:hasFunction wf:demo_wastage_receiving ;
     wf:hasInletPort wf:demo_wastage_in ;
@@ -4229,9 +4229,9 @@ wf:demo_paved_runoff a obo:BFO_0000019 ;
 wf:demo_paved_runoffProcess a wf:HydraulicTransportProcess ;
     rdfs:label "Runoff of rain from the paved surface"@en .
 
-wf:demo_river_end a wf:ProcessUnit ;
+wf:demo_river_end a wf:River ;
     rdfs:label "Downstream of the river"@en ;
-    wf:hasFunction wf:demo_river_end_receiving ;
+    obo:BFO_0000196 wf:demo_river_end_receiving ;
     wf:hasInletPort wf:demo_river_end_in ;
     wf:isModeledBy wf:demo_river_end_model .
 

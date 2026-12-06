@@ -946,11 +946,11 @@ wf:rseg_mIn a wf:ModelInletPort ; wf:portVariable wf:rseg_Q, wf:rseg_C_in .
 wf:rseg_mOut a wf:ModelOutletPort ; wf:portVariable wf:rseg_Q, wf:rseg_C .
 ## Where the segment's water leaves the modelled system: a terminal
 ## (models/overflow-chamber.ttl), holding nothing, read on its inlet.
-wf:rseg_downstream a wf:ProcessUnit ; rdfs:label "Downstream of the segment"@en ;
-    wf:hasFunction wf:rseg_downstream_receiving ;
+wf:rseg_downstream a wf:River ; rdfs:label "Downstream of the segment"@en ;
+    obo:BFO_0000196 wf:rseg_downstream_receiving ;
     wf:hasInletPort wf:rseg_downstream_in ; wf:isModeledBy wf:rseg_downstream_model .
 wf:rseg_downstream_in a wf:InletPort ; wf:portModeledBy wf:rseg_downstream_mIn .
-wf:rseg_downstream_receiving a wf:HydraulicFunction ; rdfs:label "Receiving function downstream"@en ;
+wf:rseg_downstream_receiving a wf:ReceivingWaterRole ; rdfs:label "The river's role downstream as receiving water"@en ;
     obo:BFO_0000054 wf:rseg_downstream_intake .
 wf:rseg_downstream_intake a wf:HydraulicTransportProcess ;
     rdfs:label "Taking in of the segment's outflow downstream"@en .

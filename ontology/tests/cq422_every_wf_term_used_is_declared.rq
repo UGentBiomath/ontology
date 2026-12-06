@@ -1,4 +1,4 @@
-# cq: "Is there a WaterFRAME term used as a class or as a property that the ontology never declares?"
+# cq: "Is there a WaterFRAME term used as a class, a property or a value that the ontology never declares?"
 # expect: rows == 0
 PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
 PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
@@ -6,7 +6,12 @@ PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
 PREFIX owl: <http://www.w3.org/2002/07/owl#>
 # A term typed onto an individual, or used as a predicate, with no declaration
 # behind it is a misspelling or a class that was never written: no restriction,
-# shape or default model reaches what it types. wf:Unit was one.
+# shape or default model reaches what it types. wf:Unit was one. A term used
+# as a value, such as a stream's medium, must be described somewhere: a
+# misspelt medium is a fresh IRI that no port accepts and no query recognises.
+# A term with a slash in its local name is one the pipeline mints when it
+# expands a world (a unit's model, a neighbourhood's hub), so it exists only in
+# the expanded graph.
 SELECT DISTINCT ?term ?use WHERE {
   {
     ?x a ?term . BIND("class" AS ?use)
@@ -15,6 +20,12 @@ SELECT DISTINCT ?term ?use WHERE {
     ?x ?term ?y . BIND("property" AS ?use)
     FILTER NOT EXISTS { ?term a ?kind .
       VALUES ?kind { rdf:Property owl:ObjectProperty owl:DatatypeProperty owl:AnnotationProperty } }
+  } UNION {
+    ?x ?p ?term . BIND("value" AS ?use)
+    FILTER (?p != rdf:type)
+    FILTER isIRI(?term)
+    FILTER NOT EXISTS { ?term ?anyProperty ?anything }
+    FILTER (!CONTAINS(STRAFTER(STR(?term), STR(wf:)), "/"))
   }
   FILTER STRSTARTS(STR(?term), STR(wf:))
 }

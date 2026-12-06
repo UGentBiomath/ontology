@@ -1,20 +1,24 @@
 # cq: "Is there a substance quantity that some join family fails to total?"
 # expect: ask false
 PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
-# A join family is read off the graph, not listed: it holds no state, and some
-# total is taken over one of its composition slots. A family that reuses another
-# join's slots, as the capped flow splitter reuses the flow splitter's, is a join
-# by the same test and owes the same roster. The roster is uniform, so a
-# flowsheet reads the same totals off a rationing splitter as off a mixer. The
-# walk runs over wf:SubstanceQuantity rather than over a list, so conservatives
-# and fractions both reach it through the subclass axioms.
+# A join family is the roster stated on it (wf:JoinFamily), so a new one that
+# declares no totals at all is caught rather than missed. The roster is
+# uniform, so a flowsheet reads the same totals off a rationing splitter as off
+# a mixer. A stateless family that takes totals over its slots but is not
+# marked a join family is flagged too, so the mark cannot be forgotten. The walk runs over wf:SubstanceQuantity rather than over a list, so
+# conservatives and fractions both reach it through the subclass axioms.
 ASK {
-  ?sq a wf:SubstanceQuantity .
-  ?family a wf:ModelFamily ; wf:declaresSymbol ?slot .
-  ?slotTotal wf:aggregatesOver ?slot .
-  FILTER NOT EXISTS { ?family wf:declaresSymbol ?state . ?state a wf:StateSymbol }
-  FILTER NOT EXISTS {
-    ?family wf:declaresSymbol ?total .
-    ?total wf:aggregatesConservative ?sq .
+  {
+    ?sq a wf:SubstanceQuantity .
+    ?family a wf:JoinFamily .
+    FILTER NOT EXISTS {
+      ?family wf:declaresSymbol ?total .
+      ?total wf:aggregatesConservative ?sq .
+    }
+  } UNION {
+    ?family a wf:ModelFamily ; wf:declaresSymbol ?slot .
+    ?slotTotal wf:aggregatesOver ?slot .
+    FILTER NOT EXISTS { ?family wf:declaresSymbol ?state . ?state a wf:StateSymbol }
+    FILTER NOT EXISTS { ?family a wf:JoinFamily }
   }
 }

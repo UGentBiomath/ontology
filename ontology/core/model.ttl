@@ -999,6 +999,10 @@ wf:BiodegradableCOD a wf:Fraction ; rdfs:label "Biodegradable COD"@en ;
     rdfs:comment "The part of a water's organic COD that is available to biomass. What a five-day test reads a fixed fraction of."@en .
 wf:PollutionUnit    a wf:Fraction ; rdfs:label "Pollution unit"@en ;
     rdfs:comment "The common scale an effluent quality index weighs solids, organics and nitrogen onto. A pollution unit is defined by the weights the index publishes and by nothing else."@en .
+wf:DissolvedOxygen  a wf:Fraction ; rdfs:label "Dissolved oxygen"@en ;
+    rdfs:comment "The oxygen a water holds as dissolved O2, the part of its oxygen that aerobic organisms take up. A dissolved oxygen probe reads it."@en .
+wf:NitrateNitrogen  a wf:Fraction ; rdfs:label "Nitrate nitrogen"@en ;
+    rdfs:comment "The nitrogen a water holds as nitrate, stated as nitrogen. A nitrate probe reads it."@en .
 
 ## The scale a substance quantity's amounts are stated on
 ##
@@ -1036,6 +1040,8 @@ wf:PollutionUnit    wf:statedOnScaleOf wf:PollutionUnit .
 wf:OrganicCOD       wf:statedOnScaleOf wf:COD .
 wf:BiodegradableCOD wf:statedOnScaleOf wf:COD .
 wf:KjeldahlNitrogen wf:statedOnScaleOf wf:TotalNitrogen .
+wf:DissolvedOxygen  wf:statedOnScaleOf wf:Oxygen .
+wf:NitrateNitrogen  wf:statedOnScaleOf wf:TotalNitrogen .
 
 ## Which substance quantity a component of a flowsheet holds. A model either
 ## resolves a substance more finely than the substance quantity does or it does
@@ -1068,6 +1074,8 @@ wf:PollutionUnit    wf:standsForSubstance wf:PollutionUnit .
 wf:OrganicCOD       wf:standsForSubstance wf:OrganicCOD .
 wf:BiodegradableCOD wf:standsForSubstance wf:BiodegradableCOD .
 wf:KjeldahlNitrogen wf:standsForSubstance wf:KjeldahlNitrogen .
+wf:DissolvedOxygen  wf:standsForSubstance wf:DissolvedOxygen .
+wf:NitrateNitrogen  wf:standsForSubstance wf:NitrateNitrogen .
 
 ## Which fraction is a fraction of which whole. A fraction points at its lump,
 ## which may be a conservative (OrganicCOD fractionOf COD) or another fraction
@@ -1086,6 +1094,8 @@ wf:fractionOf
 
 wf:OrganicCOD       wf:fractionOf wf:COD .
 wf:KjeldahlNitrogen wf:fractionOf wf:TotalNitrogen .
+wf:DissolvedOxygen  wf:fractionOf wf:Oxygen .
+wf:NitrateNitrogen  wf:fractionOf wf:TotalNitrogen .
 wf:BiodegradableCOD wf:fractionOf wf:OrganicCOD .
 wf:BOD5             wf:fractionOf wf:BiodegradableCOD .
 wf:PollutionUnit    wf:fractionOf wf:COD .

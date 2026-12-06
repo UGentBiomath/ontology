@@ -61,7 +61,7 @@ wf:demo_additions_config a wf:RunConfiguration ;
 
 wf:demo_primaryClarifierToPlant a wf:Stream ;
     rdfs:label "Settled sewage to BSM1"@en ;
-    wf:hasMedium wf:CombinedWastewater ;
+    wf:hasMedium wf:Effluent ;
     wf:hasSourcePort wf:demo_primaryClarifier_outOverflow ;
     wf:hasTargetPort wf:bsm1_rasMixer_inInfluent .
 
@@ -171,6 +171,8 @@ wf:demo_toPrimarySludge a wf:Stream ;
     wf:hasMedium wf:Sludge ;
     wf:hasSourcePort wf:demo_primaryClarifier_outUnderflow ;
     wf:hasTargetPort wf:demo_primarySludge_in .
+
+wf:bsm1_rasMixer_inInfluent wf:accepts wf:Effluent .
 
 wf:demo_primaryClarifier a wf:Clarifier,
         wf:HypotheticalSystem ;
@@ -510,7 +512,8 @@ wf:demo_primaryClarifier_Qu a wf:ModelVariable ;
 
 wf:demo_primaryClarifier_in a wf:InletPort ;
     rdfs:label "Inlet of the primary clarifier"@en ;
-    wf:accepts wf:Influent ;
+    wf:accepts wf:CombinedWastewater,
+        wf:Influent ;
     wf:portModeledBy wf:demo_primaryClarifier_mIn .
 
 wf:demo_primaryClarifier_mOutOverflow a wf:ModelOutletPort ;

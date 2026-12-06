@@ -175,7 +175,12 @@ wf:forcesModelVariable
 ## vocabulary written out, not a published model somebody built.
 ## ---------------------------------------------------------------------------
 
-wf:FlowMixer a wf:ModelFamily ;
+wf:JoinFamily a owl:Class ; rdfs:subClassOf wf:ModelFamily ;
+    rdfs:label "Join family"@en ;
+    obo:IAO_0000115 "A join family is a model family whose models hold no state and only merge or divide streams by flow arithmetic, so the composition each outlet carries is fixed by the compositions arriving."@en ;
+    rdfs:comment "Stated on each family, not read off its symbols, so a join family owes the full roster of conservative totals on its composition slots from the moment it is declared, before it states any."@en .
+
+wf:FlowMixer a wf:ModelFamily, wf:JoinFamily ;
     rdfs:label "Flow mixer"@en ;
     obo:IAO_0000115 "Flow mixer is the model family that combines two streams into one, summing their flows and averaging their compositions in proportion to those flows."@en .
 
@@ -184,17 +189,17 @@ wf:FlowMixer a wf:ModelFamily ;
 ## every branch and leaves the inlet to follow; a split off a gravity main takes
 ## the inlet from upstream and leaves one branch as the remainder.
 
-wf:FlowSplitter a wf:ModelFamily ;
+wf:FlowSplitter a wf:ModelFamily, wf:JoinFamily ;
     rdfs:label "Flow splitter"@en ;
     obo:IAO_0000115 "Flow splitter is the model family that divides one stream into two of unchanged composition, where the inlet flow and one branch flow are supplied and the other branch is their difference."@en ;
     rdfs:comment "The set branch draws its flow whatever arrives, which suits a pump on a recycle that its own flow passes through. A draw-off from a stream that can carry less than is asked conforms to the capped flow splitter instead."@en .
 
-wf:CappedFlowSplitter a wf:ModelFamily ;
+wf:CappedFlowSplitter a wf:ModelFamily, wf:JoinFamily ;
     rdfs:label "Capped flow splitter"@en ;
     obo:IAO_0000115 "Capped flow splitter is the model family that divides one stream into two of unchanged composition, where the drawn branch takes its set flow or the whole inlet where less arrives, and the other branch takes the rest."@en ;
     rdfs:comment "For a draw-off from a stream that can carry less than is asked, such as reuse of a plant's effluent: the drawn branch never takes more than arrives and the other branch never goes negative. Its inlet must not depend on its own branch, so a pumped recycle conforms to the flow splitter instead."@en .
 
-wf:DrawoffSplitter a wf:ModelFamily ;
+wf:DrawoffSplitter a wf:ModelFamily, wf:JoinFamily ;
     rdfs:label "Drawoff splitter"@en ;
     obo:IAO_0000115 "Drawoff splitter is the model family that divides one stream into two of unchanged composition, where both branch flows are supplied and the inlet flow is their sum."@en ;
     rdfs:comment "BSM1's settler underflow is the case: the return and wastage pumps each set a flow, and what the settler must pass down is whatever those two take."@en .
@@ -456,7 +461,7 @@ wf:drw_inletSum a wf:Expression, wf:MassBalanceLaw ;
 ## that does not close.
 ## ---------------------------------------------------------------------------
 
-wf:PriorityMixer a wf:ModelFamily ;
+wf:PriorityMixer a wf:ModelFamily, wf:JoinFamily ;
     rdfs:label "Priority mixer"@en ;
     obo:IAO_0000115 "Priority mixer is the model family that combines two supplies into one stream against a given demand, asking the first-preferred supply for the whole demand and the second for whatever the first did not give."@en .
 
@@ -599,7 +604,7 @@ wf:pri_zeroFlow a qudt:QuantityValue ;
 ## ask_i Q_in / sum(ask), which is the n-way answer exactly.
 ## ---------------------------------------------------------------------------
 
-wf:RationingSplitter a wf:ModelFamily ;
+wf:RationingSplitter a wf:ModelFamily, wf:JoinFamily ;
     rdfs:label "Rationing splitter"@en ;
     obo:IAO_0000115 "Rationing splitter is the model family that divides one stream into two of unchanged composition in proportion to the flows asked of each branch, where the inlet flow is supplied and may be less than the branches together ask for."@en .
 
@@ -2315,7 +2320,7 @@ wf:tank_zeroConversionRate a qudt:QuantityValue ;
     wf:numericValue 0.0 ;
     wf:hasUnit wf:GM-PER-M3-DAY .
 
-wf:SelectorMixer a wf:ModelFamily ;
+wf:SelectorMixer a wf:ModelFamily, wf:JoinFamily ;
     rdfs:label "Selector mixer"@en ;
     obo:IAO_0000115 "Selector mixer is the model family that combines two supplies into one stream against a given demand, asking each supply for the share of the demand a controller sets."@en ;
     rdfs:comment "A priority mixer's twin, with the preference taken out of the law and handed to a controller. The demand is split between the two supplies in the share f_a the controller sets, and what each gave is read back, so a supply that cannot give what it was asked for shows as a shortfall at the outlet. A controller that opens one inlet sets f_a to one or to zero; a share between them blends. Binary; a manifold whose one control picks among three sources takes wf:ThreeWaySelectorMixer instead."@en .
@@ -2765,7 +2770,7 @@ wf:SEL_Ca_tot_out a wf:DerivedSymbol ;
     wf:aggregatesConservative wf:Calcium ;
     wf:aggregatesOver wf:SEL_C_out .
 
-wf:ThreeWaySelectorMixer a wf:ModelFamily ;
+wf:ThreeWaySelectorMixer a wf:ModelFamily, wf:JoinFamily ;
     rdfs:label "Three-way selector mixer"@en ;
     obo:IAO_0000115 "Three-way selector mixer is the model family that combines three supplies into one stream against a given demand, asking each supply for the share of the demand two controller shares set."@en ;
     rdfs:comment "The selector mixer's law over three inlets: the one join family with three, for a manifold whose one control picks among three sources. The first share f_a is asked of the first source; the second share f_b is asked of the second out of what the first did not give; the third source is asked whatever the first two did not give. Every pair of shares between zero and one is a valid ask, so a controller picks the first source with f_a = 1, the second with f_a = 0 and f_b = 1, and the third with both zero. What each source gave is read back, so a shortfall of the first or second source passes down to the sources after it, and only what the third cannot give shows as a shortfall at the outlet: a source that never runs short goes last."@en .

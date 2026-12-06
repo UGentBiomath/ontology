@@ -31,7 +31,7 @@ wf:rseg_plantEffluent a wf:ModelInterface ;
     rdfs:label "BSM1 effluent → river segment"@en ;
     wf:interfaceFrom wf:bsm1_settler_mOutOverflow ;
     wf:interfaceTo wf:rseg_mIn ;
-    wf:declaresAbsent wf:RWQM1_X_ALG, wf:RWQM1_X_CON ;
+    wf:declaresAbsent wf:RWQM1_X_ALG, wf:RWQM1_X_CON, wf:RWQM1_S_NO2 ;
     wf:hasVariableMapping
         [ wf:mapsFrom wf:bsm1_settler_Qe ; wf:mapsTo wf:rseg_Q ; wf:definedBy wf:rwqm1_c100 ] ,
         [ wf:mapsFrom wf:bsm1_settler_C_out ; wf:mapsFromComponent wf:ASM1_S_S ;
@@ -182,7 +182,13 @@ wf:rseg_overflow a wf:ModelInterface ;
           wf:definedBy wf:rwqm1_c624 ] ,
         [ wf:mapsFrom wf:demo_chamber_C ; wf:mapsFromComponent wf:TotalPhosphorus ;
           wf:mapsTo wf:rseg_C_in ; wf:mapsToComponent wf:RWQM1_S_HCO3 ;
-          wf:definedBy wf:rwqm1_x694 ] .
+          wf:definedBy wf:rwqm1_x694 ] ,
+        [ wf:mapsFrom wf:demo_chamber_C ; wf:mapsFromComponent wf:DissolvedOxygen ;
+          wf:mapsTo wf:rseg_C_in ; wf:mapsToComponent wf:RWQM1_S_O2 ;
+          wf:definedBy wf:rwqm1_c695 ] ,
+        [ wf:mapsFrom wf:demo_chamber_C ; wf:mapsFromComponent wf:NitrateNitrogen ;
+          wf:mapsTo wf:rseg_C_in ; wf:mapsToComponent wf:RWQM1_S_NO3 ;
+          wf:definedBy wf:rwqm1_c617 ] .
 
 wf:rwqm1_c637 a qudt:QuantityValue ; rdfs:label "0.0335187"@en ;
     wf:numericValue 0.03351869014520195 ; wf:hasUnit wf:GM-N-PER-GM-COD .
@@ -300,3 +306,5 @@ wf:rwqm1_x693 a wf:Expression ; rdfs:label "(((-1 ((wf:H2A_f_SI 0.0160587) + (wf
     wf:hasOperator wf:Addition ; wf:operand wf:rwqm1_x690, wf:rwqm1_x692 .
 wf:rwqm1_x694 a wf:Expression ; rdfs:label "(1 -0.774194)"@en ;
     wf:hasOperator wf:Multiplication ; wf:operand wf:rwqm1_c624, wf:rwqm1_c691 .
+wf:rwqm1_c695 a qudt:QuantityValue ; rdfs:label "1"@en ;
+    wf:numericValue 1.0 ; wf:hasUnit wf:GM-COD-PER-GM-O .

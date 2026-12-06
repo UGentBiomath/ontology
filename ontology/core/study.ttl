@@ -714,7 +714,9 @@ wf:WorldState
     obo:IAO_0000115 "A world state is an information content entity that states the whole system one way: as it was authored, or as one design point of a study makes it."@en ;
     rdfs:comment """Worlds coexist. A study keeps the authored world once, as its base, and each design point's world as what it adds to the base and what it removes, in two named graphs; the base minus the removals plus the additions is the point's world. A query reads two worlds side by side by naming their graphs, and nothing one point derives is stated on the base or in another point's world, so a functional property holds one value within each world.
 
-A point's world is prov:wasDerivedFrom the world it was made from. The base world's statements are not copied into a study's record; its wf:contentHash pins the content it stands for."""@en .
+A point's world is prov:wasDerivedFrom the world it was made from. The base world's statements are not copied into a study's record; its wf:contentHash pins the content it stands for.
+
+Worlds share IRIs: a stream of the base that two points re-wire is the same individual in both, stated one way in each. So a query must name the world's graph it reads; the union of two worlds' graphs states both their values, and is no world."""@en .
 
 wf:hasWorldGraph
     a owl:DatatypeProperty, owl:FunctionalProperty ;
@@ -741,10 +743,20 @@ wf:worldOfPoint
 
 wf:baseWorld
     a owl:ObjectProperty, owl:FunctionalProperty ;
-    rdfs:domain wf:StudyDesign ;
+    rdfs:subPropertyOf prov:used ;
+    rdfs:domain wf:Study ;
     rdfs:range wf:WorldState ;
     rdfs:label "base world"@en ;
-    obo:IAO_0000115 "Base world relates a study design to the world state its points' worlds are derived from: the world as authored, holding its base configuration."@en .
+    obo:IAO_0000115 "Base world relates a study to the world state its points' worlds are derived from: the world as authored when the study ran, holding its design's base configuration."@en ;
+    rdfs:comment "On the study, not its design: one design can be studied again over a later version of the world."@en .
+
+wf:outcomeStamp
+    a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:domain wf:Study ;
+    rdfs:range xsd:string ;
+    rdfs:label "outcome stamp"@en ;
+    obo:IAO_0000115 "Outcome stamp relates a study to a digest of everything its points' outcomes depend on: its base world's content hash, the pipeline's code, the ontology's commit and the horizon its runs cover."@en ;
+    rdfs:comment "A later study reuses a point's outcome only when its stamp is the same. Reading a record back, a world or series file that differs refuses it; a stamp that differs with the same world only warns that the code or the ontology changed. The horizon itself is on each run's configuration (wf:hasSimulatedHorizon), in the run's world."@en .
 
 wf:runsInWorld
     a owl:ObjectProperty, owl:FunctionalProperty ;

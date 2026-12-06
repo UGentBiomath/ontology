@@ -721,16 +721,35 @@ wf:PointWorldShape
     rdfs:label "Point world shape"@en ;
     rdfs:comment "A design point's world is stored as what it adds to and removes from the world it was derived from, so it names both graphs and that world, or it cannot be rebuilt."@en ;
     sh:property [
-        sh:path wf:hasWorldGraph ; sh:minCount 1 ;
+        sh:path wf:hasWorldGraph ; sh:minCount 1 ; sh:datatype xsd:anyURI ;
         sh:message "World {$this} of a design point names no graph of what it adds." ;
     ] ;
     sh:property [
-        sh:path wf:hasRemovedGraph ; sh:minCount 1 ;
+        sh:path wf:hasRemovedGraph ; sh:minCount 1 ; sh:datatype xsd:anyURI ;
         sh:message "World {$this} of a design point names no graph of what it removes." ;
     ] ;
     sh:property [
         sh:path prov:wasDerivedFrom ; sh:class wf:WorldState ; sh:minCount 1 ; sh:maxCount 1 ;
         sh:message "World {$this} of a design point is not derived from exactly one world." ;
+    ] .
+
+wf:RunWorldShape
+    a sh:NodeShape ;
+    sh:targetSubjectsOf wf:runsInWorld ;
+    rdfs:label "Run world shape"@en ;
+    rdfs:comment "A run reads the world its own design point made, never another point's."@en ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "Configuration {$this} of a run of design point {?point} runs in {?world}, the world of design point {?other}." ;
+        sh:prefixes <https://ugentbiomath.github.io/WaterFRAME/ontology/shapes/study-shapes.ttl> ;
+        sh:select """
+            SELECT $this ?point ?world ?other WHERE {
+              ?run wf:hasRunConfiguration $this ; wf:hasDesignPoint ?point .
+              $this wf:runsInWorld ?world .
+              ?world wf:worldOfPoint ?other .
+              FILTER (?other != ?point)
+            }
+        """ ;
     ] .
 
 ## sh:prefixes above points at this file's own IRI; declare it as an ontology

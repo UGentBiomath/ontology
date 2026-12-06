@@ -542,7 +542,16 @@ wf:Rainwater a wf:StreamKind ; rdfs:label "Rainwater"@en ;
 ## What a house sewer outlet drains: its drains and its roof run joined in one
 ## pipe. Punned on the sewer-water class of domain/sewer.ttl, as reclaimed water is.
 wf:CombinedWastewater a wf:StreamKind ; rdfs:label "Combined wastewater"@en ;
-    obo:IAO_0000115 "Combined wastewater is the stream kind of used water and stormwater carried together in one sewer."@en .
+    obo:IAO_0000115 "Combined wastewater is the stream kind of used water and stormwater carried together in one sewer."@en  ;
+    wf:hasAssumedComponentValue
+        [ a qudt:QuantityValue ; wf:forComponent wf:DissolvedOxygen ;
+          wf:numericValue 0.0 ; wf:hasUnit wf:GM-O-PER-M3 ;
+          rdfs:comment "Marked assumption: sanitary sewage reaches an overflow near anoxic, its oxygen taken up by the biofilm and the organics in transit, and an overflow spills it unaerated. Storm runoff carries some oxygen into the mix, so zero is the conservative end: it gives a receiving water the least oxygen a spill can bring."@en ;
+          dc:source "Hvitved-Jacobsen, T., Vollertsen, J., Nielsen, A.H. (2013). Sewer Processes: Microbial and Chemical Process Engineering of Sewer Networks, 2nd ed. CRC Press." ] ,
+        [ a qudt:QuantityValue ; wf:forComponent wf:NitrateNitrogen ;
+          wf:numericValue 0.0 ; wf:hasUnit wf:GM-N-PER-M3 ;
+          rdfs:comment "Marked assumption: sanitary sewage carries its nitrogen as ammonium and organic nitrogen, nitrate being denitrified or never formed in an anoxic sewer. Runoff brings little."@en ;
+          dc:source "Henze, M., van Loosdrecht, M.C.M., Ekama, G.A., Brdjanovic, D. (2008). Biological Wastewater Treatment: Principles, Modelling and Design. IWA Publishing." ] .
 
 [] a owl:AllDifferent ; owl:distinctMembers
    ( wf:Influent wf:Effluent wf:Sludge wf:Biogas wf:ChemicalDose wf:Backwash wf:Air
@@ -595,6 +604,13 @@ wf:hasStatedComponentValue a owl:ObjectProperty ;
     rdfs:label "has stated component value"@en ;
     obo:IAO_0000115 "Has stated component value relates a stream to a value known about how much of one component it carries, stated by whoever knows the world rather than computed by any model."@en ;
     rdfs:comment "The value names a substance quantity of the world (wf:forComponent), such as alkalinity, never a symbol of a model, and where it comes from (dc:source). An interface into the model the stream feeds maps it onto that model's symbols as it maps anything else, and uses it only where the model upstream does not compute that substance. It is a fact about the water, so every configuration of the world inherits it. A quality of the water that is no substance, such as conductivity, names its quantity kind (qudt:hasQuantityKind) in place of a component: no model reads it, so whatever it enters carries it as a tracer, mixed at a join by the rule its kind states (wf:mixesBy) and mapped one to one across each interface."@en .
+
+wf:hasAssumedComponentValue a owl:ObjectProperty ;
+    rdfs:domain wf:StreamKind ;
+    rdfs:range qudt:QuantityValue ;
+    rdfs:label "has assumed component value"@en ;
+    obo:IAO_0000115 "Has assumed component value relates a stream kind to how much of one substance a water of that kind is taken to carry wherever nothing states it for the stream itself."@en ;
+    rdfs:comment "An engineering assumption about a kind of water, stated once for every world: what a stream of the kind states of the substance itself (wf:hasStatedComponentValue) overrides it. The value names its substance quantity (wf:forComponent), why it holds (rdfs:comment) and where it comes from (dc:source); an interface maps it onto a model's symbols as it maps a stated value, and a run that uses it records it as an assumption."@en .
 
 ## ─────────────────────────────────────────────────────────────────────────
 ## Constituents — what treatment is aimed at. Minimal by design: the OBO term

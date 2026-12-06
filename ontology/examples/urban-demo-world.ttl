@@ -15,6 +15,10 @@ wf:demo_background_infiltration a wf:InstanceParameterSet ;
     rdfs:label "Infiltration into the combined sewer"@en ;
     dc1:source "Gernaey, Flores-Alsina, Rosen, Benedetti, Jeppsson (2011), Environ. Model. Softw. 26:1255, BSM2 influent generator: 80 000 PE, Qpermm 1 500 m3/mm = 150 ha connected, aH 75 % impervious" ;
     wf:hasParameterValue [ a qudt:QuantityValue ;
+            wf:forSymbol wf:MIX_Q_b ;
+            wf:hasUnit unit:M3-PER-DAY ;
+            wf:numericValue 6999.483 ],
+        [ a qudt:QuantityValue ;
             wf:forComponent wf:TSS ;
             wf:forSymbol wf:MIX_C_b ;
             wf:hasUnit unit:GM-PER-M3 ;
@@ -24,10 +28,6 @@ wf:demo_background_infiltration a wf:InstanceParameterSet ;
             wf:forSymbol wf:MIX_C_b ;
             wf:hasUnit unit:GM-PER-M3 ;
             wf:numericValue 0.0 ],
-        [ a qudt:QuantityValue ;
-            wf:forSymbol wf:MIX_Q_b ;
-            wf:hasUnit unit:M3-PER-DAY ;
-            wf:numericValue 11273.6535 ],
         [ a qudt:QuantityValue ;
             wf:forComponent wf:TotalNitrogen ;
             wf:forSymbol wf:MIX_C_b ;
@@ -2446,11 +2446,11 @@ wf:demo_junction_joining a wf:HydraulicFunction ;
 wf:demo_nb_toSewer a wf:Stream ;
     rdfs:label "Neighbourhood to the combined sewer"@en ;
     dc1:source "Gernaey, Flores-Alsina, Rosen, Benedetti, Jeppsson (2011), Environ. Model. Softw. 26:1255, BSM2 influent generator: 80 000 PE, Qpermm 1 500 m3/mm = 150 ha connected, aH 75 % impervious" ;
-    rdfs:comment "k = round(34531 / 46) = 751: the people whose COD, with the brewery's, makes BSM1's dry-weather COD load, over the occupants the base seed draws. Fixed: a candidate drawing another stock keeps it."@en ;
+    rdfs:comment "k = round(66161 / 46) = 1438: the people whose nitrogen, with the brewery's, makes BSM1's dry-weather nitrogen load (JD, 2026-12-06), over the occupants the base seed draws. Fixed: a candidate drawing another stock keeps it."@en ;
     wf:hasMedium wf:CombinedWastewater ;
     wf:hasSourcePort <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/out> ;
     wf:hasTargetPort wf:demo_junction_a ;
-    wf:multiplicity 751 .
+    wf:multiplicity 1438 .
 
 wf:demo_network_model a wf:MathematicalModel ;
     rdfs:label "Sewer, plant and river model"@en ;
@@ -2465,13 +2465,13 @@ wf:demo_paved_A a wf:ModelVariable ;
     wf:representsQuantity wf:demo_paved_area .
 
 wf:demo_paved_area_val a qudt:QuantityValue ;
-    rdfs:label "102.43 ha"@en ;
+    rdfs:label "58.92 ha"@en ;
     dc1:source "Gernaey, Flores-Alsina, Rosen, Benedetti, Jeppsson (2011), Environ. Model. Softw. 26:1255, BSM2 influent generator: 80 000 PE, Qpermm 1 500 m3/mm = 150 ha connected, aH 75 % impervious" ;
-    rdfs:comment "Paved area = (BSM2's impervious 1125000 m2 less k x the neighbourhood's expected roof area x its runoff) / paved runoff: (1125000 - 751 x 586.444 x 0.81) / 0.75 = 1024347 m2, so roofs and paved run off BSM2's 1 125 m3/mm. The roofs drain to the sewer through the houses (ticket 56). Runoff coefficient 0.75, BSM2's impervious share. Written once; not recomputed per run."@en ;
+    rdfs:comment "Paved area = (BSM2's impervious 1125000 m2 less k x the neighbourhood's expected roof area x its runoff) / paved runoff: (1125000 - 1438 x 586.444 x 0.81) / 0.75 = 589229 m2, so roofs and paved run off BSM2's 1 125 m3/mm. The roofs drain to the sewer through the houses (ticket 56). Runoff coefficient 0.75, BSM2's impervious share. Written once; not recomputed per run."@en ;
     prov:wasDerivedFrom <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/place/makeUp>,
         wf:demo_nb_toSewer ;
     wf:hasUnit unit:M2 ;
-    wf:numericValue 1024346.9 .
+    wf:numericValue 589228.8 .
 
 wf:demo_paved_draining a wf:HydraulicFunction ;
     rdfs:label "Draining function of the paved surface"@en ;
@@ -2859,7 +2859,7 @@ wf:rwqm1_x694 a wf:Expression ;
 
 wf:demo_background a wf:Mixer ;
     rdfs:label "Combined sewer background inflow"@en ;
-    rdfs:comment "The slot for every dry-weather inflow that is not the houses'. Inlet b carries infiltration today: BSM1's 18446 m3/d less the 4672.3 m3/d k conventional neighbourhoods send and the brewery's 2500 m3/d on a weekday, clean water at a constant rate (JD, 2026-11-05, 2026-12-02)."@en ;
+    rdfs:comment "The slot for every dry-weather inflow that is not the houses'. Inlet b carries infiltration today: BSM1's 18446 m3/d less the 8946.5 m3/d k conventional neighbourhoods send and the brewery's 2500 m3/d on a weekday, clean water at a constant rate, 38% of the dry-weather flow (JD, 2026-11-05, 2026-12-06)."@en ;
     wf:hasFunction wf:demo_background_joining ;
     wf:hasInletPort wf:demo_background_a,
         wf:demo_background_b ;
@@ -3783,7 +3783,7 @@ wf:demo_nb a wf:HypotheticalSystem,
     wf:hasGroupTemplate <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub> ;
     wf:hasMemberChain <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/houseSewers> ;
     wf:hasOutletPort <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/out> ;
-    wf:multiplicity 751 .
+    wf:multiplicity 1438 .
 
 <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/config/lumping> a wf:ModelChoice ;
     wf:choiceSubsystem wf:demo_nb ;
@@ -4184,7 +4184,7 @@ wf:demo_nb a wf:HypotheticalSystem,
 wf:demo_paved a wf:PavedSurface ;
     rdfs:label "Paved surface"@en ;
     obo:BFO_0000171 wf:demo_catchment ;
-    rdfs:comment "Paved area = (BSM2's impervious 1125000 m2 less k x the neighbourhood's expected roof area x its runoff) / paved runoff: (1125000 - 751 x 586.444 x 0.81) / 0.75 = 1024347 m2, so roofs and paved run off BSM2's 1 125 m3/mm. The roofs drain to the sewer through the houses (ticket 56). Runoff coefficient 0.75, BSM2's impervious share. Written once; not recomputed per run."@en ;
+    rdfs:comment "Paved area = (BSM2's impervious 1125000 m2 less k x the neighbourhood's expected roof area x its runoff) / paved runoff: (1125000 - 1438 x 586.444 x 0.81) / 0.75 = 589229 m2, so roofs and paved run off BSM2's 1 125 m3/mm. The roofs drain to the sewer through the houses (ticket 56). Runoff coefficient 0.75, BSM2's impervious share. Written once; not recomputed per run."@en ;
     wf:hasFunction wf:demo_paved_draining ;
     wf:hasOutletPort wf:demo_paved_out ;
     wf:hasPlanArea wf:demo_paved_area ;

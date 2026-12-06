@@ -146,6 +146,17 @@ wf:demo_sixthTankToSplitter a wf:Stream ;
     wf:hasSourcePort wf:demo_sixthTank_out ;
     wf:hasTargetPort wf:bsm1_r5Splitter_in .
 
+wf:demo_sixthTank_aerationCost a wf:IndexBinding ;
+    rdfs:label "Electricity the sixth tank's blowers draw, costed"@en ;
+    wf:bindsInModel wf:demo_sixthTank_model ;
+    wf:bindsIndex wf:AerationEnergyCost ;
+    wf:hasSymbolBinding [ wf:bindsSymbol wf:pi_kLa ;
+            wf:boundTo wf:demo_sixthTank_kLa ],
+        [ wf:bindsSymbol wf:pi_V ;
+            wf:boundTo wf:demo_sixthTank_V ],
+        [ wf:bindsSymbol wf:UPC_p ;
+            wf:boundTo wf:udp_electricity_p ] .
+
 wf:demo_sixthTank_aerationEnergy a wf:IndexBinding ;
     rdfs:label "Aeration energy of the sixth tank"@en ;
     wf:bindsInModel wf:demo_sixthTank_model ;
@@ -565,11 +576,6 @@ wf:demo_sixthTank_C_in a wf:ModelVariable ;
     rdfs:label "C_in (sixth tank)"@en ;
     wf:declaredAs wf:CSTR_C_in .
 
-wf:demo_sixthTank_V a wf:ModelVariable ;
-    rdfs:label "V (sixth tank)"@en ;
-    wf:declaredAs wf:CSTR_V ;
-    wf:representsQuantity wf:demo_sixthTank_volume .
-
 wf:demo_sixthTank_biokinetics a wf:MathematicalModel ;
     rdfs:label "ASM1 in the sixth tank"@en ;
     wf:appliesLawDirectly wf:monod_heterotrophicGrowth ;
@@ -588,10 +594,6 @@ wf:demo_sixthTank_in a wf:InletPort ;
     wf:accepts wf:MixedLiquor ;
     wf:portModeledBy wf:demo_sixthTank_mIn .
 
-wf:demo_sixthTank_kLa a wf:ModelVariable ;
-    rdfs:label "kLa (sixth tank)"@en ;
-    wf:declaredAs wf:TFT_kLa .
-
 wf:demo_sixthTank_mIn a wf:ModelInletPort ;
     rdfs:label "Sixth tank model inlet"@en ;
     wf:portVariable wf:demo_sixthTank_C_in,
@@ -601,28 +603,6 @@ wf:demo_sixthTank_mOut a wf:ModelOutletPort ;
     rdfs:label "Sixth tank model outlet"@en ;
     wf:portVariable wf:demo_sixthTank_C,
         wf:demo_sixthTank_Q .
-
-wf:demo_sixthTank_model a wf:MathematicalModel ;
-    rdfs:label "Sixth tank unit model"@en ;
-    wf:hasAspectModel wf:demo_sixthTank_aeration,
-        wf:demo_sixthTank_biokinetics,
-        wf:demo_sixthTank_hydraulics ;
-    wf:hasModelPort wf:demo_sixthTank_mIn,
-        wf:demo_sixthTank_mOut ;
-    wf:modelOf wf:demo_sixthTank ;
-    wf:tracksComponent wf:ASM1_S_ALK,
-        wf:ASM1_S_I,
-        wf:ASM1_S_ND,
-        wf:ASM1_S_NH,
-        wf:ASM1_S_NO,
-        wf:ASM1_S_O,
-        wf:ASM1_S_S,
-        wf:ASM1_X_BA,
-        wf:ASM1_X_BH,
-        wf:ASM1_X_I,
-        wf:ASM1_X_ND,
-        wf:ASM1_X_P,
-        wf:ASM1_X_S .
 
 wf:demo_sixthTank_out a wf:OutletPort ;
     rdfs:label "Outlet of the sixth tank"@en ;
@@ -714,12 +694,43 @@ wf:demo_sixthTank_Q a wf:ModelVariable ;
     rdfs:label "Q (sixth tank)"@en ;
     wf:declaredAs wf:CSTR_Q .
 
+wf:demo_sixthTank_V a wf:ModelVariable ;
+    rdfs:label "V (sixth tank)"@en ;
+    wf:declaredAs wf:CSTR_V ;
+    wf:representsQuantity wf:demo_sixthTank_volume .
+
 wf:demo_sixthTank_aeration a wf:MathematicalModel ;
     rdfs:label "Two-film oxygen transfer in the sixth tank"@en ;
     wf:appliesLawDirectly wf:twoFilm_transferRate ;
     wf:conformsTo wf:TwoFilmTransfer ;
     wf:hasModelVariable wf:demo_sixthTank_kLa ;
     wf:modelOfProcess wf:demo_sixthTank_transfer .
+
+wf:demo_sixthTank_kLa a wf:ModelVariable ;
+    rdfs:label "kLa (sixth tank)"@en ;
+    wf:declaredAs wf:TFT_kLa .
+
+wf:demo_sixthTank_model a wf:MathematicalModel ;
+    rdfs:label "Sixth tank unit model"@en ;
+    wf:hasAspectModel wf:demo_sixthTank_aeration,
+        wf:demo_sixthTank_biokinetics,
+        wf:demo_sixthTank_hydraulics ;
+    wf:hasModelPort wf:demo_sixthTank_mIn,
+        wf:demo_sixthTank_mOut ;
+    wf:modelOf wf:demo_sixthTank ;
+    wf:tracksComponent wf:ASM1_S_ALK,
+        wf:ASM1_S_I,
+        wf:ASM1_S_ND,
+        wf:ASM1_S_NH,
+        wf:ASM1_S_NO,
+        wf:ASM1_S_O,
+        wf:ASM1_S_S,
+        wf:ASM1_X_BA,
+        wf:ASM1_X_BH,
+        wf:ASM1_X_I,
+        wf:ASM1_X_ND,
+        wf:ASM1_X_P,
+        wf:ASM1_X_S .
 
 wf:demo_primaryClarifier_Cin a wf:ModelVariable ;
     rdfs:label "C_in of the primary clarifier"@en ;

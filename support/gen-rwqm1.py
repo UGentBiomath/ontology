@@ -1241,6 +1241,8 @@ def emit_interfaces() -> tuple[str, str]:
                         "X_H": h2a["f_XBH"]}, {"N": None, "P": None}),
         "TotalNitrogen": ({}, {"N": one("N", "N")}),
         "TotalPhosphorus": ({}, {"P": one("P", "P")}),
+        "DissolvedOxygen": ({"S_O2": one("COD", "O")}, {}),
+        "NitrateNitrogen": ({"S_NO3": one("N", "N")}, {}),
     }
     h2r = []
     for j, (maps, carried) in household.items():
@@ -1324,7 +1326,7 @@ wf:rseg_plantEffluent a wf:ModelInterface ;
     rdfs:label "BSM1 effluent → river segment"@en ;
     wf:interfaceFrom wf:bsm1_settler_mOutOverflow ;
     wf:interfaceTo wf:rseg_mIn ;
-    wf:declaresAbsent wf:RWQM1_X_ALG, wf:RWQM1_X_CON ;
+    wf:declaresAbsent wf:RWQM1_X_ALG, wf:RWQM1_X_CON, wf:RWQM1_S_NO2 ;
     wf:hasVariableMapping
         [ wf:mapsFrom wf:bsm1_settler_Qe ; wf:mapsTo wf:rseg_Q ; wf:definedBy {flow} ] ,
 {" ,\n".join(a2r)} .

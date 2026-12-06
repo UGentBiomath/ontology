@@ -18,7 +18,7 @@
 
 A performance index states a recipe in two halves. Its integrand is an expression over instantaneous quantities, written in the algebra of core/expression.ttl and gaining it no operator. Its statistic is a named aggregation applied to that signal over a window — a time average, an integral, a percentile — and sits outside the tree, so the expression language stays a language about instants. Where what is published is a statistic of how the signal changes rather than of the signal, a named sample transform stands between the two, and it sits outside the tree for the same reason.
 
-An index is generic. Its integrand reads the index's own symbols, and a plant supplies one binding per symbol to a variable of its own models. An effluent quality index is written once and evaluated at every plant that binds it; an aeration energy is bound once per aerated tank, which is what tells five tanks apart without the integrand knowing they exist. Where an index carries several bindings for one model, the signal it aggregates is their sum.
+An index is generic. Its integrand reads the index's own symbols, and a plant supplies one binding per symbol to a variable of its own models. An effluent quality index is written once and evaluated at every plant that binds it; an aeration energy is bound once per aerated tank, which is what tells five tanks apart without the integrand knowing they exist. Where an index carries several bindings for one model, the signal it aggregates is their sum, unless the index names another operator to combine them by.
 
 An index states no subject. Which plant a number is about is walked from the binding to the variable to the model to the unit, never asserted, so nothing can disagree with the bindings.
 
@@ -72,6 +72,14 @@ wf:hasWeight
     rdfs:label "has weight"@en ;
     obo:IAO_0000115 "Has weight relates a performance index to the expression whose signal decides how much each instant of its integrand's signal counts."@en ;
     rdfs:comment "Only a weighted statistic reads it. A concentration weighted by flow is the concentration of the water that passed, which is not the average of the outlet's readings."@en .
+
+wf:combinesBindingsBy
+    a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:domain wf:PerformanceIndex ;
+    rdfs:range wf:MathematicalOperator ;
+    rdfs:label "combines bindings by"@en ;
+    obo:IAO_0000115 "Combines bindings by relates a performance index to the operator that joins the signals of its several bindings, instant by instant, into the one signal its statistic reduces."@en ;
+    rdfs:comment "Absent means addition: an aeration energy bound once per tank is the sum of the tanks'. An index about the worst place of several, such as the lowest oxygen anywhere along a river, takes the minimum, and the time some place spends short of oxygen takes the maximum of the places' shortfall indicators."@en .
 
 ## No integrand reads an index's value: a number about an interval inside an
 ## algebra about instants is a category error, and it is what would let an index

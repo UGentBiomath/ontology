@@ -174,6 +174,21 @@ def composition(k) -> dict[str, float]:
 
 COMP = {k: composition(k) for k in ORDER + list(UNTRACKED)}
 
+ALK_REFERENCE = {"S_NH3": "S_NH4", "S_HPO4": "S_H2PO4", "S_HCO3": "S_CO2",
+                 "S_CO3": "S_CO2", "S_H": "S_H2O", "S_OH": "S_H2O"}
+
+
+def alkalinity(k) -> float:
+    """Moles of total alkalinity per unit of the component's own scale.
+
+    The zero level is CO2, H2PO4-, NH4+ and H2O (Dickson's proton reference
+    level), so a species' alkalinity is the charge its reference form has over
+    its own: HCO3- 1, CO3-- 2, OH- 1, H+ -1, HPO4-- 1 and NH3 1 mole per mole.
+    Every other component carries none.
+    """
+    ref = ALK_REFERENCE.get(k)
+    return COMP[ref].get("CHG", 0.0) - COMP[k].get("CHG", 0.0) if ref else 0.0
+
 
 def matrix(cols):
     return np.array([[COMP[k].get(e, 0.0) for k in cols] for e in ELEMENTS])
@@ -733,6 +748,9 @@ wf:RWQM1 wf:processKind wf:ConversionProcess .
         sc = scale(k)
         coeffs = [f"[ wf:forConservative {SUB[e][0]} ; wf:numericValue {fmt(v)} ; wf:hasUnit {use(ratio(e, sc))} ]"
                   for e, v in sorted(COMP[k].items()) if v]
+        if alkalinity(k):
+            coeffs.append(f"[ wf:forConservative wf:Alkalinity ; wf:numericValue {fmt(alkalinity(k))} ; "
+                          f"wf:hasUnit {use(ratio('CHG', sc))} ]")
         w(f'wf:RWQM1_{k} a {sort} ;\n    rdfs:label "{k}"@en ;\n'
           f'    obo:IAO_0000115 "{k} is the {"untracked" if k in UNTRACKED else "state"} symbol of RWQM1 standing for the concentration of {lab} in a river\'s water column."@en ;\n'
           f'    wf:quantifiesConservative {q} ;\n    wf:hasUnit {use(conc(sc))} ;\n'
@@ -1321,18 +1339,21 @@ wf:rseg_overflow a wf:ModelInterface ;
     return family, inflows
 
 
-def main() -> None:
-    MODEL.write_text(emit_model())
-    SEGMENT.write_text(emit_segment())
-    LIBRARY_SEGMENT.parent.mkdir(exist_ok=True)
-    LIBRARY_SEGMENT.write_text(emit_library_segment())
-    family, inflows = emit_interfaces()
-    INTERFACES.write_text(family)
-    INFLOWS.write_text(inflows)
+def render() -> dict[pathlib.Path, str]:
+    """Every file the generator owns, and the text it writes there."""
+    out = {MODEL: emit_model(), SEGMENT: emit_segment(), LIBRARY_SEGMENT: emit_library_segment()}
+    out[INTERFACES], out[INFLOWS] = emit_interfaces()
     text = UNITS.read_text()
     if BEGIN in text:
         text = text[:text.index(BEGIN)] + text[text.index(END) + len(END):].lstrip("\n")
-    UNITS.write_text(text.rstrip("\n") + "\n\n" + emit_units(text) + "\n")
+    out[UNITS] = text.rstrip("\n") + "\n\n" + emit_units(text) + "\n"
+    return out
+
+
+def main() -> None:
+    LIBRARY_SEGMENT.parent.mkdir(exist_ok=True)
+    for path, text in render().items():
+        path.write_text(text)
     print(f"wrote {MODEL}, {SEGMENT}, {LIBRARY_SEGMENT}, {INTERFACES}, {INFLOWS}, units in {UNITS}")
 
 

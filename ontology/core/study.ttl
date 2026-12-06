@@ -707,12 +707,59 @@ wf:studySolverParameterSet
     rdfs:label "study solver parameter set"@en ;
     obo:IAO_0000115 "Study solver parameter set relates a study design to the parameter set giving values to the settings its study solver declares."@en .
 
+wf:WorldState
+    a owl:Class ;
+    rdfs:subClassOf obo:IAO_0000030 , prov:Entity ;
+    rdfs:label "World state"@en ;
+    obo:IAO_0000115 "A world state is an information content entity that states the whole system one way: as it was authored, or as one design point of a study makes it."@en ;
+    rdfs:comment """Worlds coexist. A study keeps the authored world once, as its base, and each design point's world as what it adds to the base and what it removes, in two named graphs; the base minus the removals plus the additions is the point's world. A query reads two worlds side by side by naming their graphs, and nothing one point derives is stated on the base or in another point's world, so a functional property holds one value within each world.
+
+A point's world is prov:wasDerivedFrom the world it was made from. The base world's statements are not copied into a study's record; its wf:contentHash pins the content it stands for."""@en .
+
+wf:hasWorldGraph
+    a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:domain wf:WorldState ;
+    rdfs:range xsd:anyURI ;
+    rdfs:label "has world graph"@en ;
+    obo:IAO_0000115 "Has world graph relates a world state to the IRI of the named graph holding the statements it adds to the world it was derived from."@en ;
+    rdfs:comment "A literal, not the graph's IRI as a node, so the graph's name is never also an individual. The removals are wf:hasRemovedGraph's."@en .
+
+wf:hasRemovedGraph
+    a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:domain wf:WorldState ;
+    rdfs:range xsd:anyURI ;
+    rdfs:label "has removed graph"@en ;
+    obo:IAO_0000115 "Has removed graph relates a world state to the IRI of the named graph holding the statements of the world it was derived from that it does not hold."@en ;
+    rdfs:comment "A design point that switches a stream off, or splices a drawn neighbourhood in, removes statements of the base: without this graph its world could not be rebuilt from the base."@en .
+
+wf:worldOfPoint
+    a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:domain wf:WorldState ;
+    rdfs:range wf:DesignPoint ;
+    rdfs:label "world of point"@en ;
+    obo:IAO_0000115 "World of point relates a world state to the design point that made it from its study's base world."@en .
+
+wf:baseWorld
+    a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:domain wf:StudyDesign ;
+    rdfs:range wf:WorldState ;
+    rdfs:label "base world"@en ;
+    obo:IAO_0000115 "Base world relates a study design to the world state its points' worlds are derived from: the world as authored, holding its base configuration."@en .
+
+wf:runsInWorld
+    a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:domain wf:RunConfiguration ;
+    rdfs:range wf:WorldState ;
+    rdfs:label "runs in world"@en ;
+    obo:IAO_0000115 "Runs in world relates a run configuration to the world state whose statements a run of it reads."@en ;
+    rdfs:comment "A candidate's configuration runs in its design point's world, never in the base: the choices, parameter sets, forcings and window it states are its own."@en .
+
 ## ---------------------------------------------------------------------------
 ## Deliberately absent
 ##
-##   - A scenario or world class. A candidate is a base configuration plus a
-##     design point, or, built outside a study, a flowsheet document; the
-##     activity is the study.
+##   - A scenario class. A candidate is a base configuration plus a design
+##     point, or, built outside a study, a flowsheet document; the activity is
+##     the study. What a candidate makes of the world is its wf:WorldState.
 ##   - A base class or property. The base is what the base configuration's
 ##     model reaches and no superstructure element names; stating it again
 ##     would let the two disagree.

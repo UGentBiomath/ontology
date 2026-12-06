@@ -1,0 +1,10 @@
+# cq: "In which world did each run of a study run, and which world was that one derived from?"
+# expect: rows == 3
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+PREFIX obo: <http://purl.obolibrary.org/obo/>
+PREFIX prov: <http://www.w3.org/ns/prov#>
+SELECT ?run ?world ?graph ?base WHERE {
+  wf:volumeSweep obo:BFO_0000117 ?run ; wf:hasStudyDesign/wf:baseWorld ?base .
+  ?run wf:hasRunConfiguration/wf:runsInWorld ?world ; wf:hasDesignPoint ?point .
+  ?world wf:worldOfPoint ?point ; prov:wasDerivedFrom ?base ; wf:hasWorldGraph ?graph .
+}

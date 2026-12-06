@@ -715,6 +715,24 @@ wf:ConditionalVariableShape
         """ ;
     ] .
 
+wf:PointWorldShape
+    a sh:NodeShape ;
+    sh:targetSubjectsOf wf:worldOfPoint ;
+    rdfs:label "Point world shape"@en ;
+    rdfs:comment "A design point's world is stored as what it adds to and removes from the world it was derived from, so it names both graphs and that world, or it cannot be rebuilt."@en ;
+    sh:property [
+        sh:path wf:hasWorldGraph ; sh:minCount 1 ;
+        sh:message "World {$this} of a design point names no graph of what it adds." ;
+    ] ;
+    sh:property [
+        sh:path wf:hasRemovedGraph ; sh:minCount 1 ;
+        sh:message "World {$this} of a design point names no graph of what it removes." ;
+    ] ;
+    sh:property [
+        sh:path prov:wasDerivedFrom ; sh:class wf:WorldState ; sh:minCount 1 ; sh:maxCount 1 ;
+        sh:message "World {$this} of a design point is not derived from exactly one world." ;
+    ] .
+
 ## sh:prefixes above points at this file's own IRI; declare it as an ontology
 ## carrying the prefix map, which is what SHACL resolves that pointer against.
 <https://ugentbiomath.github.io/WaterFRAME/ontology/shapes/study-shapes.ttl>

@@ -58,14 +58,12 @@ wf:riverSegment_volume a wf:TemplateParameter ; rdfs:label "River segment volume
     obo:IAO_0000115 "River segment volume is the template parameter that is the volume of water a river segment holds, read off the reach the segment is chosen for."@en ;
     wf:hasUnit wf:M3 ; wf:fromNodeProperty wf:hasWorkingVolume .
 
-## Reaeration k2 = 8 /d at 20 °C, taken at 15 °C without correction (reduced-rwqm1.md);
-## oxygen saturation 10.08 g/m3 at 15 °C (APHA).
 wf:riverSegment_parameters a wf:InstanceParameterSet ; rdfs:label "River segment parameters"@en ;
     wf:parameterSetFor wf:riverSegment_hydraulics, wf:riverSegment_reaeration ;
     wf:hasParameterValue wf:riverSegment_V_value, wf:riverSegment_k2_value, wf:riverSegment_Csat_value .
 wf:riverSegment_V_value a qudt:QuantityValue ; wf:forSymbol wf:CSTR_V ; wf:forTemplateParameter wf:riverSegment_volume ; wf:numericValue 3360.0 ; wf:hasUnit wf:M3 .
-wf:riverSegment_k2_value a qudt:QuantityValue ; wf:forSymbol wf:TFT_kLa ; wf:numericValue 8.0 ; wf:hasUnit unit:PER-DAY .
-wf:riverSegment_Csat_value a qudt:QuantityValue ; wf:forSymbol wf:TFT_C_sat ; wf:numericValue 10.08 ; wf:hasUnit unit:GM-PER-M3 .
+wf:riverSegment_k2_value a qudt:QuantityValue ; wf:forSymbol wf:TFT_kLa ; rdfs:comment "Reaeration k2 = k2_20 theta^(T - 20) at RWQM1's T of 15.0 °C, with k2_20 = 8.0 /d (reduced-rwqm1.md) and theta = 1.024. Theta is the value commonly used for reaeration, UNVERIFIED as in reduced-rwqm1.md: JD to confirm its source."@en ; wf:numericValue 7.105427357601001 ; wf:hasUnit unit:PER-DAY .
+wf:riverSegment_Csat_value a qudt:QuantityValue ; wf:forSymbol wf:TFT_C_sat ; rdfs:comment "Oxygen saturation at 15 °C (APHA)."@en ; wf:numericValue 10.08 ; wf:hasUnit unit:GM-PER-M3 .
 
 wf:riverSegment_initialState a wf:RunParameterSet ; rdfs:label "Segment starts at background"@en ;
     wf:parameterSetFor wf:riverSegment_quality ;

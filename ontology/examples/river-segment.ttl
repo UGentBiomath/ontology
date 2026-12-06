@@ -94,16 +94,14 @@ wf:rseg_I_0 a wf:ModelVariable ; wf:declaredAs wf:RWQM1_I_0 .
 wf:rseg_cloud a wf:ModelVariable ; wf:declaredAs wf:RWQM1_C .
 wf:rseg_k2 a wf:ModelVariable ; wf:declaredAs wf:TFT_kLa .
 
-## Reaeration k2 = 8 /d at 20 °C, taken at 15 °C without correction (reduced-rwqm1.md);
-## oxygen saturation 10.08 g/m3 at 15 °C (APHA).
 wf:rseg_parameters a wf:InstanceParameterSet ; rdfs:label "River segment parameters"@en ;
     wf:parameterSetFor wf:rseg_hydraulics, wf:rseg_reaeration ;
     wf:hasParameterValue wf:rseg_V_value, wf:rseg_Q_value, wf:rseg_k2_value, wf:rseg_Csat_value ;
     wf:hasParameterValue wf:rseg_in_S_S, wf:rseg_in_S_I, wf:rseg_in_S_NH4, wf:rseg_in_S_NH3, wf:rseg_in_S_NO2, wf:rseg_in_S_NO3, wf:rseg_in_S_HPO4, wf:rseg_in_S_H2PO4, wf:rseg_in_S_O2, wf:rseg_in_S_CO2, wf:rseg_in_S_HCO3, wf:rseg_in_S_CO3, wf:rseg_in_S_H, wf:rseg_in_S_OH, wf:rseg_in_S_Ca, wf:rseg_in_X_H, wf:rseg_in_X_N1, wf:rseg_in_X_N2, wf:rseg_in_X_ALG, wf:rseg_in_X_CON, wf:rseg_in_X_S, wf:rseg_in_X_I, wf:rseg_in_X_P, wf:rseg_in_X_II .
 wf:rseg_V_value a qudt:QuantityValue ; wf:forSymbol wf:CSTR_V ; wf:numericValue 3360.0 ; wf:hasUnit wf:M3 .
 wf:rseg_Q_value a qudt:QuantityValue ; wf:forSymbol wf:CSTR_Q ; wf:numericValue 72500.0 ; wf:hasUnit unit:M3-PER-DAY .
-wf:rseg_k2_value a qudt:QuantityValue ; wf:forSymbol wf:TFT_kLa ; wf:numericValue 8.0 ; wf:hasUnit unit:PER-DAY .
-wf:rseg_Csat_value a qudt:QuantityValue ; wf:forSymbol wf:TFT_C_sat ; wf:numericValue 10.08 ; wf:hasUnit unit:GM-PER-M3 .
+wf:rseg_k2_value a qudt:QuantityValue ; wf:forSymbol wf:TFT_kLa ; rdfs:comment "Reaeration k2 = k2_20 theta^(T - 20) at RWQM1's T of 15.0 °C, with k2_20 = 8.0 /d (reduced-rwqm1.md) and theta = 1.024. Theta is the value commonly used for reaeration, UNVERIFIED as in reduced-rwqm1.md: JD to confirm its source."@en ; wf:numericValue 7.105427357601001 ; wf:hasUnit unit:PER-DAY .
+wf:rseg_Csat_value a qudt:QuantityValue ; wf:forSymbol wf:TFT_C_sat ; rdfs:comment "Oxygen saturation at 15 °C (APHA)."@en ; wf:numericValue 10.08 ; wf:hasUnit unit:GM-PER-M3 .
 wf:rseg_in_S_S a qudt:QuantityValue ; wf:forSymbol wf:CSTR_C_in ; wf:forComponent wf:RWQM1_S_S ; wf:numericValue 1.0 ; wf:hasUnit wf:GM-COD-PER-M3 .
 wf:rseg_in_S_I a qudt:QuantityValue ; wf:forSymbol wf:CSTR_C_in ; wf:forComponent wf:RWQM1_S_I ; wf:numericValue 5.0 ; wf:hasUnit wf:GM-COD-PER-M3 .
 wf:rseg_in_S_NH4 a qudt:QuantityValue ; wf:forSymbol wf:CSTR_C_in ; wf:forComponent wf:RWQM1_S_NH4 ; wf:numericValue 0.09834074713245775 ; wf:hasUnit wf:GM-N-PER-M3 .

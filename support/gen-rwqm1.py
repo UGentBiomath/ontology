@@ -902,6 +902,14 @@ BACKGROUND = speciate(15.0, 7.8, {
     "X_S": 1.0, "X_I": 2.0, "X_P": 0.0, "X_II": 10.0})
 
 
+K2_20, THETA_K2 = 8.0, 1.024
+K2 = K2_20 * THETA_K2 ** (PAR["T"][0] - 20.0)
+K2_NOTE = (f' rdfs:comment "Reaeration k2 = k2_20 theta^(T - 20) at RWQM1\'s T of {fmt(PAR["T"][0])} °C, '
+           f'with k2_20 = {fmt(K2_20)} /d (reduced-rwqm1.md) and theta = {fmt(THETA_K2)}. Theta is the value '
+           'commonly used for reaeration, UNVERIFIED as in reduced-rwqm1.md: JD to confirm its source."@en ;')
+CSAT_NOTE = ' rdfs:comment "Oxygen saturation at 15 °C (APHA)."@en ;'
+
+
 def emit_segment() -> str:
     q = lambda name, sym, v, u, extra="": (
         f"wf:{name} a qudt:QuantityValue ; wf:forSymbol wf:{sym} ;{extra} wf:numericValue {fmt(v)} ; wf:hasUnit {u} .")
@@ -1004,16 +1012,14 @@ wf:rseg_I_0 a wf:ModelVariable ; wf:declaredAs wf:RWQM1_I_0 .
 wf:rseg_cloud a wf:ModelVariable ; wf:declaredAs wf:RWQM1_C .
 wf:rseg_k2 a wf:ModelVariable ; wf:declaredAs wf:TFT_kLa .
 
-## Reaeration k2 = 8 /d at 20 °C, taken at 15 °C without correction (reduced-rwqm1.md);
-## oxygen saturation 10.08 g/m3 at 15 °C (APHA).
 wf:rseg_parameters a wf:InstanceParameterSet ; rdfs:label "River segment parameters"@en ;
     wf:parameterSetFor wf:rseg_hydraulics, wf:rseg_reaeration ;
     wf:hasParameterValue wf:rseg_V_value, wf:rseg_Q_value, wf:rseg_k2_value, wf:rseg_Csat_value ;
     wf:hasParameterValue {", ".join(f"wf:rseg_in_{k}" for k in ORDER)} .
 {q("rseg_V_value", "CSTR_V", 3360.0, "wf:M3")}
 {q("rseg_Q_value", "CSTR_Q", 72500.0, "unit:M3-PER-DAY")}
-{q("rseg_k2_value", "TFT_kLa", 8.0, "unit:PER-DAY")}
-{q("rseg_Csat_value", "TFT_C_sat", 10.08, "unit:GM-PER-M3")}
+{q("rseg_k2_value", "TFT_kLa", K2, "unit:PER-DAY", K2_NOTE)}
+{q("rseg_Csat_value", "TFT_C_sat", 10.08, "unit:GM-PER-M3", CSAT_NOTE)}
 {chr(10).join(inlet)}
 
 wf:rseg_initialState a wf:RunParameterSet ; rdfs:label "Segment starts at background"@en ;
@@ -1178,14 +1184,12 @@ wf:riverSegment_volume a wf:TemplateParameter ; rdfs:label "River segment volume
     obo:IAO_0000115 "River segment volume is the template parameter that is the volume of water a river segment holds, read off the reach the segment is chosen for."@en ;
     wf:hasUnit wf:M3 ; wf:fromNodeProperty wf:hasWorkingVolume .
 
-## Reaeration k2 = 8 /d at 20 °C, taken at 15 °C without correction (reduced-rwqm1.md);
-## oxygen saturation 10.08 g/m3 at 15 °C (APHA).
 wf:riverSegment_parameters a wf:InstanceParameterSet ; rdfs:label "River segment parameters"@en ;
     wf:parameterSetFor wf:riverSegment_hydraulics, wf:riverSegment_reaeration ;
     wf:hasParameterValue wf:riverSegment_V_value, wf:riverSegment_k2_value, wf:riverSegment_Csat_value .
 {q("riverSegment_V_value", "CSTR_V", 3360.0, "wf:M3", " wf:forTemplateParameter wf:riverSegment_volume ;")}
-{q("riverSegment_k2_value", "TFT_kLa", 8.0, "unit:PER-DAY")}
-{q("riverSegment_Csat_value", "TFT_C_sat", 10.08, "unit:GM-PER-M3")}
+{q("riverSegment_k2_value", "TFT_kLa", K2, "unit:PER-DAY", K2_NOTE)}
+{q("riverSegment_Csat_value", "TFT_C_sat", 10.08, "unit:GM-PER-M3", CSAT_NOTE)}
 
 wf:riverSegment_initialState a wf:RunParameterSet ; rdfs:label "Segment starts at background"@en ;
     wf:parameterSetFor wf:riverSegment_quality ;

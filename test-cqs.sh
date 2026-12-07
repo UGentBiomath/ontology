@@ -37,6 +37,7 @@ trap 'rm -rf "$TMP"' EXIT
              "$R/ontology/bridges/sensing.ttl" \
              "$R/ontology/imports/prov-core.ttl" \
              "$R/ontology/imports/foaf-core.ttl" \
+             "$R/ontology/imports/time-core.ttl" \
              "$R/ontology/domain/sewer.ttl" \
              "$R/ontology/domain/treatment.ttl" \
              "$R/ontology/domain/qualities.ttl" \
@@ -218,6 +219,7 @@ trap 'rm -rf "$TMP"' EXIT
              "$R/ontology/bridges/sensing.ttl" \
              "$R/ontology/imports/prov-core.ttl" \
              "$R/ontology/imports/foaf-core.ttl" \
+             "$R/ontology/imports/time-core.ttl" \
              "$R/ontology/imports/qudt-units-subset.ttl" \
              "$R/ontology/domain/sewer.ttl" \
              "$R/ontology/domain/treatment.ttl" \

@@ -27,3 +27,15 @@ extract() {
 
 extract prov http://www.w3.org/ns/prov-o#
 extract foaf http://xmlns.com/foaf/0.1/
+
+# OWL-Time's STAR module for an instant drags in its whole calendar machinery,
+# so its two terms are taken MIREOT-style: the terms, their annotations and
+# their class hierarchy up to time:TemporalEntity, and nothing else.
+echo "extracting time ..."
+robot extract --method MIREOT --input-iri http://www.w3.org/2006/time \
+              --lower-terms "$R/support/time-terms.txt" \
+              --upper-term http://www.w3.org/2006/time#TemporalEntity \
+              --annotate-with-source false \
+      annotate --ontology-iri "$BASE/time-core.ttl" \
+               --output "$R/ontology/imports/time-core.ttl"
+robot validate-profile --profile DL --input "$R/ontology/imports/time-core.ttl"

@@ -18,9 +18,9 @@
     dc:creator "Jean-David Therrien" ;
     rdfs:comment """Two interfaces onto the river segment's inlet: the BSM1 plant's effluent, in ASM1 states, and the overflow chamber's spill, in household conservatives, converted directly into RWQM1 without passing through ASM1.
 
-The plant interface is the Benedetti et al. (2007) connector: COD maps state to state, dead biomass splits into slowly biodegradable and inert, and what nitrogen the RWQM1 organics do not carry is put back on ammonium, soluble and particulate organic nitrogen included (instant ammonification, B07's worst case). The overflow interface splits organic COD with the household-into-ASM1 fractions and balances nitrogen and phosphorus the same way, on ammonium and hydrogen phosphate. In both, bicarbonate meets the charge ammonium and phosphate bring, and alkalinity enters as bicarbonate with the CO2 the interface pH implies.
+The plant interface is the Benedetti et al. (2007) connector: COD maps state to state, dead biomass splits into slowly biodegradable and inert, and what nitrogen the RWQM1 organics do not carry is put back on ammonium, soluble and particulate organic nitrogen included (instant ammonification, B07's worst case). The overflow interface splits organic COD with the household-into-ASM1 fractions and balances nitrogen and phosphorus the same way, on ammonium and hydrogen phosphate. In both, bicarbonate meets the charge ammonium and phosphate bring, and alkalinity enters as bicarbonate with the CO2 the interface pH implies. The spill's dissolved oxygen enters as S_O2. Its nitrate is part of its total nitrogen, which went onto ammonium with bicarbonate beside it, so the nitrate column takes that share back off both and puts it on S_NO3: the river gets nitrate as the plant's S_NO arrives, with its own charge.
 
-Not carried: ASM1 states no phosphorus, carbon, hydrogen or oxygen, so the phosphorus RWQM1's organics hold enters from nothing, and B07's fixed backgrounds (algae, nitrite, phosphate) are not added; a linear interface has no constant term. Suspended solids are not mapped, as at the plant inlet. Neither stream brings algae or consumers, and a combined sewer brings no nitrifiers and no nitrite: each interface declares these absent. What else no term feeds (pH and carbonate speciation, calcium, inorganic solids, adsorbed phosphate, and the spill's oxygen and nitrate) is unsupplied unless the run states it.
+Not carried: ASM1 states no phosphorus, carbon, hydrogen or oxygen, so the phosphorus RWQM1's organics hold enters from nothing, and B07's fixed backgrounds (algae, nitrite, phosphate) are not added; a linear interface has no constant term. Suspended solids are not mapped, as at the plant inlet. Neither stream brings algae or consumers, and a combined sewer brings no nitrifiers and no nitrite: each interface declares these absent. What else no term feeds (pH and carbonate speciation, calcium, inorganic solids, adsorbed phosphate) is unsupplied unless the run states it.
 
 Each interface is inert until a run configures both ends and a stream joins them."""@en .
 
@@ -188,7 +188,13 @@ wf:rseg_overflow a wf:ModelInterface ;
           wf:definedBy wf:rwqm1_c695 ] ,
         [ wf:mapsFrom wf:demo_chamber_C ; wf:mapsFromComponent wf:NitrateNitrogen ;
           wf:mapsTo wf:rseg_C_in ; wf:mapsToComponent wf:RWQM1_S_NO3 ;
-          wf:definedBy wf:rwqm1_c617 ] .
+          wf:definedBy wf:rwqm1_c617 ] ,
+        [ wf:mapsFrom wf:demo_chamber_C ; wf:mapsFromComponent wf:NitrateNitrogen ;
+          wf:mapsTo wf:rseg_C_in ; wf:mapsToComponent wf:RWQM1_S_NH4 ;
+          wf:definedBy wf:rwqm1_c616 ] ,
+        [ wf:mapsFrom wf:demo_chamber_C ; wf:mapsFromComponent wf:NitrateNitrogen ;
+          wf:mapsTo wf:rseg_C_in ; wf:mapsToComponent wf:RWQM1_S_HCO3 ;
+          wf:definedBy wf:rwqm1_c696 ] .
 
 wf:rwqm1_c637 a qudt:QuantityValue ; rdfs:label "0.0335187"@en ;
     wf:numericValue 0.03351869014520195 ; wf:hasUnit wf:GM-N-PER-GM-COD .
@@ -308,3 +314,5 @@ wf:rwqm1_x694 a wf:Expression ; rdfs:label "(1 -0.774194)"@en ;
     wf:hasOperator wf:Multiplication ; wf:operand wf:rwqm1_c624, wf:rwqm1_c691 .
 wf:rwqm1_c695 a qudt:QuantityValue ; rdfs:label "1"@en ;
     wf:numericValue 1.0 ; wf:hasUnit wf:GM-COD-PER-GM-O .
+wf:rwqm1_c696 a qudt:QuantityValue ; rdfs:label "-0.857143"@en ;
+    wf:numericValue -0.8571428571428571 ; wf:hasUnit wf:GM-C-PER-GM-N .

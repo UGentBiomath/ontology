@@ -1242,7 +1242,8 @@ def emit_interfaces() -> tuple[str, str]:
         "TotalNitrogen": ({}, {"N": one("N", "N")}),
         "TotalPhosphorus": ({}, {"P": one("P", "P")}),
         "DissolvedOxygen": ({"S_O2": one("COD", "O")}, {}),
-        "NitrateNitrogen": ({"S_NO3": one("N", "N")}, {}),
+        "NitrateNitrogen": ({"S_NO3": one("N", "N"), "S_NH4": L(-1.0, use(ratio("N", "N"))),
+                             "S_HCO3": L(-12 / 14, use(ratio("C", "N")))}, {}),
     }
     h2r = []
     for j, (maps, carried) in household.items():
@@ -1313,9 +1314,9 @@ wf:a2r_defaults a wf:FamilyDefaultSet ;
     dc:creator "Jean-David Therrien" ;
     rdfs:comment \"\"\"Two interfaces onto the river segment's inlet: the BSM1 plant's effluent, in ASM1 states, and the overflow chamber's spill, in household conservatives, converted directly into RWQM1 without passing through ASM1.
 
-The plant interface is the Benedetti et al. (2007) connector: COD maps state to state, dead biomass splits into slowly biodegradable and inert, and what nitrogen the RWQM1 organics do not carry is put back on ammonium, soluble and particulate organic nitrogen included (instant ammonification, B07's worst case). The overflow interface splits organic COD with the household-into-ASM1 fractions and balances nitrogen and phosphorus the same way, on ammonium and hydrogen phosphate. In both, bicarbonate meets the charge ammonium and phosphate bring, and alkalinity enters as bicarbonate with the CO2 the interface pH implies.
+The plant interface is the Benedetti et al. (2007) connector: COD maps state to state, dead biomass splits into slowly biodegradable and inert, and what nitrogen the RWQM1 organics do not carry is put back on ammonium, soluble and particulate organic nitrogen included (instant ammonification, B07's worst case). The overflow interface splits organic COD with the household-into-ASM1 fractions and balances nitrogen and phosphorus the same way, on ammonium and hydrogen phosphate. In both, bicarbonate meets the charge ammonium and phosphate bring, and alkalinity enters as bicarbonate with the CO2 the interface pH implies. The spill's dissolved oxygen enters as S_O2. Its nitrate is part of its total nitrogen, which went onto ammonium with bicarbonate beside it, so the nitrate column takes that share back off both and puts it on S_NO3: the river gets nitrate as the plant's S_NO arrives, with its own charge.
 
-Not carried: ASM1 states no phosphorus, carbon, hydrogen or oxygen, so the phosphorus RWQM1's organics hold enters from nothing, and B07's fixed backgrounds (algae, nitrite, phosphate) are not added; a linear interface has no constant term. Suspended solids are not mapped, as at the plant inlet. Neither stream brings algae or consumers, and a combined sewer brings no nitrifiers and no nitrite: each interface declares these absent. What else no term feeds (pH and carbonate speciation, calcium, inorganic solids, adsorbed phosphate, and the spill's oxygen and nitrate) is unsupplied unless the run states it.
+Not carried: ASM1 states no phosphorus, carbon, hydrogen or oxygen, so the phosphorus RWQM1's organics hold enters from nothing, and B07's fixed backgrounds (algae, nitrite, phosphate) are not added; a linear interface has no constant term. Suspended solids are not mapped, as at the plant inlet. Neither stream brings algae or consumers, and a combined sewer brings no nitrifiers and no nitrite: each interface declares these absent. What else no term feeds (pH and carbonate speciation, calcium, inorganic solids, adsorbed phosphate) is unsupplied unless the run states it.
 
 Each interface is inert until a run configures both ends and a stream joins them.\"\"\"@en .
 

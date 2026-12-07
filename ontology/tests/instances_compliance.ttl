@@ -11,10 +11,16 @@
 ## says what it is being judged against. The three parameters land differently
 ## against the four limits, which is the point of the fixture:
 ##
-##   discharge   BOD5 12 mg/L against 25 mg/L        met      → fit
+##   discharge   BOD5 12 mg/L against 25 mg/L        met      (UWWTD)
+##               BOD5 12 mg/L against 10 mg/L        exceeded (BSM1) → unfit
+##               N_tot, COD, S_NH, TSS never measured missing (BSM1)
 ##   irrigation  E. coli 120 /L against 100 /L       exceeded → unfit
 ##   drinking    mercury 0.05 µg/L against 1 µg/L    met
 ##               cadmium never measured              missing  → unfit
+##
+## A plant effluent sample (wf:cpPlantEffluent) measured on every parameter the
+## discharge limits bound, and within all of them, is the one water here fit for
+## the discharge.
 ##
 ## Plus a second sample whose mercury is reported in mg/L rather than µg/L, to
 ## pin that the comparison converts.
@@ -128,3 +134,52 @@ wf:brMbrOutlet_ec a obo:BFO_0000019 ;
 wf:brMbrOutlet_ecValue a qudt:QuantityValue ;
     wf:numericValue 650.0 ;
     wf:hasUnit unit:MicroS-PER-CentiM .
+
+wf:cpPlantEffluent a obo:BFO_0000040 ;                     # material entity
+    rdfs:label "Treatment plant effluent, all discharge parameters measured"@en ;
+    wf:assessedFor wf:SurfaceWaterDischarge .
+
+wf:cpPlant_bod a obo:BFO_0000019 ;
+    obo:BFO_0000197 wf:cpPlantEffluent ;
+    wf:hasQuantityKind wf:BiochemicalOxygenDemandConcentration ;
+    qudt:quantityValue wf:cpPlant_bodValue ;
+    rdfs:label "BiochemicalOxygenDemandConcentration of the plant effluent sample"@en .
+wf:cpPlant_bodValue a qudt:QuantityValue ;
+    wf:numericValue 8.0 ;
+    wf:hasUnit unit:MilliGM-PER-L .
+
+wf:cpPlant_ntot a obo:BFO_0000019 ;
+    obo:BFO_0000197 wf:cpPlantEffluent ;
+    wf:hasQuantityKind wf:TotalNitrogenConcentration ;
+    qudt:quantityValue wf:cpPlant_ntotValue ;
+    rdfs:label "TotalNitrogenConcentration of the plant effluent sample"@en .
+wf:cpPlant_ntotValue a qudt:QuantityValue ;
+    wf:numericValue 12.0 ;
+    wf:hasUnit unit:MilliGM-PER-L .
+
+wf:cpPlant_cod a obo:BFO_0000019 ;
+    obo:BFO_0000197 wf:cpPlantEffluent ;
+    wf:hasQuantityKind wf:ChemicalOxygenDemandConcentration ;
+    qudt:quantityValue wf:cpPlant_codValue ;
+    rdfs:label "ChemicalOxygenDemandConcentration of the plant effluent sample"@en .
+wf:cpPlant_codValue a qudt:QuantityValue ;
+    wf:numericValue 60.0 ;
+    wf:hasUnit unit:MilliGM-PER-L .
+
+wf:cpPlant_snh a obo:BFO_0000019 ;
+    obo:BFO_0000197 wf:cpPlantEffluent ;
+    wf:hasQuantityKind wf:AmmoniumNitrogenConcentration ;
+    qudt:quantityValue wf:cpPlant_snhValue ;
+    rdfs:label "AmmoniumNitrogenConcentration of the plant effluent sample"@en .
+wf:cpPlant_snhValue a qudt:QuantityValue ;
+    wf:numericValue 1.5 ;
+    wf:hasUnit unit:MilliGM-PER-L .
+
+wf:cpPlant_tss a obo:BFO_0000019 ;
+    obo:BFO_0000197 wf:cpPlantEffluent ;
+    wf:hasQuantityKind wf:TotalSuspendedSolidsConcentration ;
+    qudt:quantityValue wf:cpPlant_tssValue ;
+    rdfs:label "TotalSuspendedSolidsConcentration of the plant effluent sample"@en .
+wf:cpPlant_tssValue a qudt:QuantityValue ;
+    wf:numericValue 15.0 ;
+    wf:hasUnit unit:MilliGM-PER-L .

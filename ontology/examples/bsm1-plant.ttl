@@ -62,7 +62,8 @@ wf:bsm1 a wf:System ;
     wf:hasPart wf:bsm1_rasMixer, wf:bsm1_intMixer,
                wf:bsm1_r1, wf:bsm1_r2, wf:bsm1_r3, wf:bsm1_r4, wf:bsm1_r5,
                wf:bsm1_r5Splitter, wf:bsm1_settler, wf:bsm1_underflowSplitter ;
-    wf:isModeledBy wf:bsm1_openLoop_model, wf:bsm1_closedLoop_model .
+    wf:isModeledBy wf:bsm1_openLoop_model, wf:bsm1_closedLoop_model,
+                   wf:bsm1_oxygenControlled_model .
 
 wf:bsm1_nutrientRemoval a wf:NutrientRemovalFunction ;
     rdfs:label "Nitrogen removal of the BSM1 plant"@en .
@@ -660,6 +661,7 @@ wf:bsm1_returnSludgeStream a wf:Stream ;
 
 wf:bsm1_openLoop_model a wf:MathematicalModel ;
     rdfs:label "BSM1 plant under constant handles"@en ;
+    wf:modelOf wf:bsm1 ;
     wf:tracksComponent
         wf:ASM1_S_I, wf:ASM1_S_S, wf:ASM1_X_I, wf:ASM1_X_S, wf:ASM1_X_BH,
         wf:ASM1_X_BA, wf:ASM1_X_P, wf:ASM1_S_O, wf:ASM1_S_NO, wf:ASM1_S_NH,
@@ -672,6 +674,7 @@ wf:bsm1_openLoop_model a wf:MathematicalModel ;
 
 wf:bsm1_closedLoop_model a wf:MathematicalModel ;
     rdfs:label "BSM1 plant under closed-loop control"@en ;
+    wf:modelOf wf:bsm1 ;
     wf:tracksComponent
         wf:ASM1_S_I, wf:ASM1_S_S, wf:ASM1_X_I, wf:ASM1_X_S, wf:ASM1_X_BH,
         wf:ASM1_X_BA, wf:ASM1_X_P, wf:ASM1_S_O, wf:ASM1_S_NO, wf:ASM1_S_NH,
@@ -682,6 +685,22 @@ wf:bsm1_closedLoop_model a wf:MathematicalModel ;
                    wf:bsm1_r5Splitter_model, wf:bsm1_settler_model,
                    wf:bsm1_underflowSplitter_model,
                    wf:bsm1_oxygenController_model, wf:bsm1_nitrateController_model .
+
+## Only the oxygen loop closed: reactor 5's transfer coefficient follows its
+## dissolved oxygen, and the internal recycle keeps its open-loop handle.
+wf:bsm1_oxygenControlled_model a wf:MathematicalModel ;
+    rdfs:label "BSM1 plant under dissolved-oxygen control only"@en ;
+    wf:modelOf wf:bsm1 ;
+    wf:tracksComponent
+        wf:ASM1_S_I, wf:ASM1_S_S, wf:ASM1_X_I, wf:ASM1_X_S, wf:ASM1_X_BH,
+        wf:ASM1_X_BA, wf:ASM1_X_P, wf:ASM1_S_O, wf:ASM1_S_NO, wf:ASM1_S_NH,
+        wf:ASM1_S_ND, wf:ASM1_X_ND, wf:ASM1_S_ALK ;
+    wf:hasSubmodel wf:bsm1_rasMixer_model, wf:bsm1_intMixer_model,
+                   wf:bsm1_r1_model, wf:bsm1_r2_model, wf:bsm1_r3_model,
+                   wf:bsm1_r4_model, wf:bsm1_r5_model,
+                   wf:bsm1_r5Splitter_model, wf:bsm1_settler_model,
+                   wf:bsm1_underflowSplitter_model,
+                   wf:bsm1_oxygenController_model .
 
 wf:bsm1_closedLoopOnInstruments_model a wf:MathematicalModel ;
     rdfs:label "BSM1 plant under closed-loop control on its instruments"@en ;

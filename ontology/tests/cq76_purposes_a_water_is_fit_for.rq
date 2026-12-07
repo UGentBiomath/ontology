@@ -1,14 +1,19 @@
-# cq: "Which of the purposes it is assessed for is the effluent sample fit for?"
+# cq: "For which purposes is each of the two effluent samples fit?"
 # expect: rows == 1
 PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
-# Fitness is the absence of an unmet limit, never an asserted verdict. The
-# sample is assessed for three purposes and passes one: it meets the discharge
-# BOD limit, exceeds the irrigation E. coli limit, and was never tested for the
-# cadmium the drinking-water directive bounds.
-SELECT ?purpose WHERE {
-  wf:qaEffluentSample wf:assessedFor ?purpose .
+# Fitness is the absence of an unmet limit, never an asserted verdict. The grab
+# sample is assessed for three purposes and passes none: its BOD5 (12 mg/L)
+# meets the directive's discharge limit (25) but not the benchmark's (10), and
+# the benchmark's nitrogen, COD, ammonium and solids limits were never measured;
+# it exceeds the irrigation E. coli limit, and was never tested for the cadmium
+# the drinking-water directive bounds. The plant effluent sample, measured on
+# every parameter the discharge limits bound and within all of them, is fit for
+# the discharge: the one row.
+SELECT ?water ?purpose WHERE {
+  VALUES ?water { wf:qaEffluentSample wf:cpPlantEffluent }
+  ?water wf:assessedFor ?purpose .
   FILTER NOT EXISTS {
-    wf:qaEffluentSample wf:unmetLimit ?limit .
+    ?water wf:unmetLimit ?limit .
     ?limit wf:forPurpose ?purpose .
   }
 }

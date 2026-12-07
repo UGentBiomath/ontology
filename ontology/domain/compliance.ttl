@@ -56,13 +56,13 @@ wf:BrewingWater a wf:WaterUsePurpose ; rdfs:label "Brewing water"@en ;
     obo:IAO_0000115 "Brewing water is the water use purpose of use as an ingredient in brewing beer."@en ;
     rdfs:comment "Judged on the water that reaches the brewing use: the outlet of the treatment train, or the mains where tap water bypasses it."@en .
 
-wf:FishLife a wf:WaterUsePurpose ; rdfs:label "Fish life"@en ;
-    obo:IAO_0000115 "Fish life is the water use purpose of supporting fish in a fresh water."@en ;
+wf:RiverEcologicalStatus a wf:WaterUsePurpose ; rdfs:label "River ecological status"@en ;
+    obo:IAO_0000115 "River ecological status is the water use purpose of a river water meeting the standards for the good ecological status the Water Framework Directive requires."@en ;
     rdfs:comment "Judged on the receiving water itself, not on what is discharged to it."@en .
 
 [] a owl:AllDifferent ; owl:distinctMembers
    ( wf:DrinkingWaterSupply wf:SurfaceWaterDischarge wf:AgriculturalIrrigation
-     wf:BrewingWaterFeed wf:BrewingWater wf:FishLife ) .
+     wf:BrewingWaterFeed wf:BrewingWater wf:RiverEcologicalStatus ) .
 
 ## ─────────────────────────────────────────────────────────────────────────
 ## Limits
@@ -191,13 +191,69 @@ wf:DWD_OxidisabilityLimit a wf:QualityLimit ;
 wf:DWD_OxidisabilityLimitValue a qudt:QuantityValue ;
     wf:numericValue 5.0 ; wf:hasUnit unit:MilliGM-PER-L .
 
-wf:FFD_CyprinidOxygenFloor a wf:QualityLimit ;
+wf:VLAREM_RiverOxygenFloor a wf:QualityLimit ;
     wf:limitOnKind wf:OxygenConcentration ;
-    wf:minValue wf:FFD_CyprinidOxygenFloorValue ;
-    wf:forPurpose wf:FishLife ;
-    dc:source <http://data.europa.eu/eli/dir/2006/44/oj> ;
-    rdfs:label "Dissolved oxygen, cyprinid waters (Directive 2006/44/EC)"@en ;
-    obo:IAO_0000115 "Dissolved oxygen, cyprinid waters is the quality limit of 5 mg O2/L that the dissolved oxygen of a fresh water designated for cyprinid fish must not fall below."@en ;
-    rdfs:comment "Annex I, the guide value for cyprinid waters met by every sample (100 % >= 5 mg/L O2); the imperative value is a median (50 % >= 7 mg/L), not a floor. The directive was repealed in 2013 by the Water Framework Directive, whose good status oxygen bounds are set per water body; this is the last EU-wide floor."@en .
-wf:FFD_CyprinidOxygenFloorValue a qudt:QuantityValue ;
-    wf:numericValue 5.0 ; wf:hasUnit wf:GM-O-PER-M3 .
+    wf:minValue wf:VLAREM_RiverOxygenFloorValue ;
+    wf:forPurpose wf:RiverEcologicalStatus ;
+    dc:source <https://navigator.emis.vito.be/pdfServlet?woId=10071&woLang=nl&version=2023-11-15&lang=nl> , <https://www.integraalwaterbeleid.be/nl/stroomgebiedbeheerplannen/stroomgebiedbeheerplannen-2028-2033/bijlagen/bijlage-3-2-1-klassenindeling-voor-oppervlaktewaterlichamen-behorend-tot-de-categorie-rivieren.pdf> ;
+    rdfs:label "Dissolved oxygen, Flemish rivers (VLAREM II annex 2.3.1, Water Framework Directive 2000/60/EC)"@en ;
+    obo:IAO_0000115 "Dissolved oxygen, Flemish rivers is the quality limit of 6 mg O2/L that the dissolved oxygen concentration of a Flemish river water must not fall below, for the good ecological status the Water Framework Directive requires."@en ;
+    rdfs:comment "VLAREM II (Titel II, bijlagen), Bijlage 2.3.1 Basismilieukwaliteitsnormen voor oppervlaktewater, Art. 2, category rivers: opgeloste zuurstof (concentratie), mg O2/l, toetswijze 10-percentiel, norm 6. The value is the same for every river type, the lowland ones (kleine rivier Rk, grote rivier Rg, zeer grote rivier Rzg) included. It is a 10-percentile, not a floor at all times: the river meets it when no more than 10 % of its measurements are below 6 mg/L (Art. 5 par. 1). Art. 5 par. 2 adds that every single measurement must be at least the norm reduced by 50 %, 3 mg/L. The limit states the 6 mg/L, and a duration index that counts the time below it is read against that 10 % allowance. Confirmed by a second, independent read: the river basin plans' class boundaries for rivers (Bijlage 3-2-1), good status, 10-percentile dissolved oxygen, 6 mg/L, 8 for very good. Replaces the Freshwater Fish Directive 2006/44/EC guide value, repealed in 2013 by the Water Framework Directive."@en .
+wf:VLAREM_RiverOxygenFloorValue a qudt:QuantityValue ;
+    wf:numericValue 6.0 ; wf:hasUnit wf:GM-O-PER-M3 .
+
+## ─────────────────────────────────────────────────────────────────────────
+## The benchmark's effluent limits. BSM1 judges its effluent against five
+## constraints; the exceedance indices of domain/performance.ttl read them from
+## here, so a limit is stated once.
+## ─────────────────────────────────────────────────────────────────────────
+
+wf:BSM1_N_totLimit a wf:QualityLimit ;
+    wf:limitOnKind wf:TotalNitrogenConcentration ;
+    wf:maxValue wf:BSM1_N_totLimitValue ;
+    wf:forPurpose wf:SurfaceWaterDischarge ;
+    dc:source "Copp (2002), The COST Simulation Benchmark: Description and Simulator Manual, Office for Official Publications of the European Communities (effluent constraints); Alex et al. (2008), Benchmark Simulation Model no. 1 (BSM1), Lund University (the same: N_tot 18, COD 100, S_NH 4, TSS 30, BOD5 10 g/m3)." ;
+    rdfs:label "Total nitrogen (as N), BSM1 effluent"@en ;
+    obo:IAO_0000115 "Total nitrogen (as N), BSM1 effluent is the quality limit of 18 g/m3 set on total nitrogen for the effluent of the benchmark plant."@en .
+wf:BSM1_N_totLimitValue a qudt:QuantityValue ;
+    wf:numericValue 18.0 ; wf:hasUnit wf:GM-N-PER-M3 .
+
+wf:BSM1_CODLimit a wf:QualityLimit ;
+    wf:limitOnKind wf:ChemicalOxygenDemandConcentration ;
+    wf:maxValue wf:BSM1_CODLimitValue ;
+    wf:forPurpose wf:SurfaceWaterDischarge ;
+    dc:source "Copp (2002), The COST Simulation Benchmark: Description and Simulator Manual, Office for Official Publications of the European Communities (effluent constraints); Alex et al. (2008), Benchmark Simulation Model no. 1 (BSM1), Lund University (the same: N_tot 18, COD 100, S_NH 4, TSS 30, BOD5 10 g/m3)." ;
+    rdfs:label "Total COD, BSM1 effluent"@en ;
+    obo:IAO_0000115 "Total COD, BSM1 effluent is the quality limit of 100 g/m3 set on total COD for the effluent of the benchmark plant."@en .
+wf:BSM1_CODLimitValue a qudt:QuantityValue ;
+    wf:numericValue 100.0 ; wf:hasUnit wf:GM-COD-PER-M3 .
+
+wf:BSM1_S_NHLimit a wf:QualityLimit ;
+    wf:limitOnKind wf:AmmoniumNitrogenConcentration ;
+    wf:maxValue wf:BSM1_S_NHLimitValue ;
+    wf:forPurpose wf:SurfaceWaterDischarge ;
+    dc:source "Copp (2002), The COST Simulation Benchmark: Description and Simulator Manual, Office for Official Publications of the European Communities (effluent constraints); Alex et al. (2008), Benchmark Simulation Model no. 1 (BSM1), Lund University (the same: N_tot 18, COD 100, S_NH 4, TSS 30, BOD5 10 g/m3)." ;
+    rdfs:label "Ammonium and ammonia nitrogen, BSM1 effluent"@en ;
+    obo:IAO_0000115 "Ammonium and ammonia nitrogen, BSM1 effluent is the quality limit of 4 g/m3 set on ammonium and ammonia nitrogen for the effluent of the benchmark plant."@en .
+wf:BSM1_S_NHLimitValue a qudt:QuantityValue ;
+    wf:numericValue 4.0 ; wf:hasUnit wf:GM-N-PER-M3 .
+
+wf:BSM1_TSSLimit a wf:QualityLimit ;
+    wf:limitOnKind wf:TotalSuspendedSolidsConcentration ;
+    wf:maxValue wf:BSM1_TSSLimitValue ;
+    wf:forPurpose wf:SurfaceWaterDischarge ;
+    dc:source "Copp (2002), The COST Simulation Benchmark: Description and Simulator Manual, Office for Official Publications of the European Communities (effluent constraints); Alex et al. (2008), Benchmark Simulation Model no. 1 (BSM1), Lund University (the same: N_tot 18, COD 100, S_NH 4, TSS 30, BOD5 10 g/m3)." ;
+    rdfs:label "Total suspended solids, BSM1 effluent"@en ;
+    obo:IAO_0000115 "Total suspended solids, BSM1 effluent is the quality limit of 30 g/m3 set on total suspended solids for the effluent of the benchmark plant."@en .
+wf:BSM1_TSSLimitValue a qudt:QuantityValue ;
+    wf:numericValue 30.0 ; wf:hasUnit wf:GM-TSS-PER-M3 .
+
+wf:BSM1_BOD5Limit a wf:QualityLimit ;
+    wf:limitOnKind wf:BiochemicalOxygenDemandConcentration ;
+    wf:maxValue wf:BSM1_BOD5LimitValue ;
+    wf:forPurpose wf:SurfaceWaterDischarge ;
+    dc:source "Copp (2002), The COST Simulation Benchmark: Description and Simulator Manual, Office for Official Publications of the European Communities (effluent constraints); Alex et al. (2008), Benchmark Simulation Model no. 1 (BSM1), Lund University (the same: N_tot 18, COD 100, S_NH 4, TSS 30, BOD5 10 g/m3)." ;
+    rdfs:label "BOD5, BSM1 effluent"@en ;
+    obo:IAO_0000115 "BOD5, BSM1 effluent is the quality limit of 10 g/m3 set on BOD5 for the effluent of the benchmark plant."@en .
+wf:BSM1_BOD5LimitValue a qudt:QuantityValue ;
+    wf:numericValue 10.0 ; wf:hasUnit wf:GM-BOD5-PER-M3 .

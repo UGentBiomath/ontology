@@ -1,7 +1,9 @@
 @prefix dcterms: <http://purl.org/dc/terms/> .
 @prefix obo: <http://purl.obolibrary.org/obo/> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
 @prefix qudt: <http://qudt.org/schema/qudt/> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix sosa: <http://www.w3.org/ns/sosa/> .
 @prefix unit: <http://qudt.org/vocab/unit/> .
 @prefix wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#> .
 @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
@@ -18,6 +20,7 @@ wf:demo_additions_config a wf:RunConfiguration ;
         wf:bsm1_openLoop_r5_aeration,
         wf:bsm1_openLoop_r5_initialState,
         wf:bsm1_openLoop_settler_initialState,
+        wf:bsm1_oxygenController_initialState,
         wf:demo_brewery_cleanTank_initialState,
         wf:demo_brewery_mbr_initialState,
         wf:demo_brewery_oxygenController_initialState,
@@ -25,7 +28,8 @@ wf:demo_additions_config a wf:RunConfiguration ;
         wf:demo_chamber_initialState,
         wf:demo_primaryClarifier_initialState,
         wf:demo_sixthTank_aerationRun,
-        wf:demo_sixthTank_initialState ;
+        wf:demo_sixthTank_initialState,
+        wf:demo_sixthTank_oxygenController_initialState ;
     wf:hasForcing wf:demo_breweryDemand,
         wf:demo_breweryDischarge,
         wf:demo_stormRain ;
@@ -170,6 +174,15 @@ wf:demo_sixthTank_aeration_parameters a wf:InstanceParameterSet ;
     rdfs:label "Sixth tank oxygen transfer parameters"@en ;
     wf:hasParameterValue wf:demo_sixthTank_Csat_value ;
     wf:parameterSetFor wf:demo_sixthTank_aeration .
+
+wf:demo_sixthTank_oxygenController_parameters a wf:InstanceParameterSet ;
+    rdfs:label "Sixth tank oxygen controller tuning"@en ;
+    prov:wasDerivedFrom wf:bsm1_oxygenController_parameters ;
+    wf:hasParameterValue wf:demo_sixthTank_o2_K_value,
+        wf:demo_sixthTank_o2_Ti_value,
+        wf:demo_sixthTank_o2_Tt_value,
+        wf:demo_sixthTank_o2_eref_value ;
+    wf:parameterSetFor wf:demo_sixthTank_oxygenController_model .
 
 wf:demo_toPrimaryClarifier a wf:Stream ;
     rdfs:label "Throttled combined sewage to the primary clarifier"@en ;
@@ -362,16 +375,6 @@ wf:demo_primarySludge_receiving a wf:HydraulicFunction ;
     rdfs:label "Primary sludge, receiving function"@en ;
     obo:BFO_0000054 wf:demo_primarySludge_intake .
 
-wf:demo_sixthTank a wf:AerationBasin,
-        wf:HypotheticalSystem ;
-    rdfs:label "Sixth tank"@en ;
-    wf:hasFunction wf:demo_sixthTank_organicsRemoval ;
-    wf:hasInletPort wf:demo_sixthTank_in ;
-    wf:hasOutletPort wf:demo_sixthTank_out ;
-    wf:hasPart wf:demo_sixthTank_contents ;
-    wf:hasWorkingVolume wf:demo_sixthTank_volume ;
-    wf:isModeledBy wf:demo_sixthTank_model .
-
 wf:demo_sixthTank_Csat_value a qudt:QuantityValue ;
     rdfs:label "S_O,sat = 8 g/m3"@en ;
     wf:forSymbol wf:TFT_C_sat ;
@@ -460,14 +463,42 @@ wf:demo_sixthTank_X_TSS a wf:ModelVariable ;
     rdfs:label "X_TSS (sixth tank)"@en ;
     wf:declaredAs wf:ASM1_X_TSS .
 
+wf:demo_sixthTank_aerating a wf:ActuationProcess ;
+    rdfs:label "Driving of the sixth tank air supply"@en ;
+    prov:wasDerivedFrom wf:bsm1_r5_aerating .
+
+wf:demo_sixthTank_aerationActuation a wf:ActuationFunction ;
+    rdfs:label "Aeration actuation in the sixth tank"@en ;
+    obo:BFO_0000054 wf:demo_sixthTank_aerating ;
+    prov:wasDerivedFrom wf:bsm1_r5_aerationActuation .
+
 wf:demo_sixthTank_aerationRun a wf:RunParameterSet ;
     rdfs:label "Sixth tank transfer coefficient"@en ;
     wf:hasParameterValue [ a qudt:QuantityValue ;
-            rdfs:label "kLa = 240.0 /d"@en ;
+            rdfs:label "kLa = 84.0 /d"@en ;
             wf:forSymbol wf:TFT_kLa ;
             wf:hasUnit unit:PER-DAY ;
-            wf:numericValue 240.0 ] ;
+            wf:numericValue 84.0 ] ;
     wf:parameterSetFor wf:demo_sixthTank_aeration .
+
+wf:demo_sixthTank_blower a wf:Actuator ;
+    rdfs:label "Sixth tank blower"@en ;
+    prov:wasDerivedFrom wf:bsm1_r5_blower ;
+    wf:hasFunction wf:demo_sixthTank_aerationActuation ;
+    wf:hasLowerSettingLimit wf:demo_sixthTank_blower_lowerLimit ;
+    wf:hasResponseTime wf:demo_sixthTank_blower_responseTime ;
+    wf:hasUpperSettingLimit wf:demo_sixthTank_blower_upperLimit ;
+    wf:partOf wf:demo_sixthTank ;
+    wf:sets <http://qudt.org/vocab/quantitykind/VolumeFlowRate> .
+
+wf:demo_sixthTank_blower_responseTime a obo:BFO_0000019 ;
+    rdfs:label "Response time of the sixth tank blower"@en ;
+    obo:IAO_0000115 "Response time of the sixth tank blower is the quality that is the time the delivered transfer coefficient takes to cover ninety percent of a step in what the blower is asked for."@en ;
+    prov:wasDerivedFrom wf:bsm1_r5_blower_responseTime ;
+    wf:hasMagnitude [ a qudt:QuantityValue ;
+            wf:hasUnit unit:MIN ;
+            wf:numericValue 4.0 ] ;
+    wf:hasQuantityKind <http://qudt.org/vocab/quantitykind/Time> .
 
 wf:demo_sixthTank_hydraulics a wf:MathematicalModel ;
     rdfs:label "CSTR hydraulics of the sixth tank"@en ;
@@ -500,10 +531,187 @@ wf:demo_sixthTank_mixing a wf:HydraulicTransportProcess ;
     rdfs:label "Mixing and throughflow in the sixth tank"@en ;
     obo:BFO_0000057 wf:demo_sixthTank_contents .
 
+wf:demo_sixthTank_o2_I a wf:ModelVariable ;
+    rdfs:label "I of the oxygen controller"@en ;
+    prov:wasDerivedFrom wf:bsm1_o2_I ;
+    wf:declaredAs wf:DOPI_I .
+
+wf:demo_sixthTank_o2_I0_value a qudt:QuantityValue ;
+    rdfs:label "I(0) = 144 /d"@en ;
+    prov:wasDerivedFrom wf:bsm1_o2_I0_value ;
+    wf:forSymbol wf:DOPI_I ;
+    wf:hasUnit unit:PER-DAY ;
+    wf:numericValue 144.0 .
+
+wf:demo_sixthTank_o2_K a wf:ModelVariable ;
+    rdfs:label "K of the oxygen controller"@en ;
+    prov:wasDerivedFrom wf:bsm1_o2_K ;
+    wf:declaredAs wf:DOPI_K .
+
+wf:demo_sixthTank_o2_K_value a qudt:QuantityValue ;
+    rdfs:label "K = 25 /d"@en ;
+    prov:wasDerivedFrom wf:bsm1_o2_K_value ;
+    wf:forSymbol wf:DOPI_K ;
+    wf:hasUnit unit:PER-DAY ;
+    wf:numericValue 25.0 .
+
+wf:demo_sixthTank_o2_Ti a wf:ModelVariable ;
+    rdfs:label "T_i of the oxygen controller"@en ;
+    prov:wasDerivedFrom wf:bsm1_o2_Ti ;
+    wf:declaredAs wf:DOPI_Ti .
+
+wf:demo_sixthTank_o2_Ti_value a qudt:QuantityValue ;
+    rdfs:label "T_i = 0.002 d"@en ;
+    prov:wasDerivedFrom wf:bsm1_o2_Ti_value ;
+    wf:forSymbol wf:DOPI_Ti ;
+    wf:hasUnit unit:DAY ;
+    wf:numericValue 0.002 .
+
+wf:demo_sixthTank_o2_Tt a wf:ModelVariable ;
+    rdfs:label "T_t of the oxygen controller"@en ;
+    prov:wasDerivedFrom wf:bsm1_o2_Tt ;
+    wf:declaredAs wf:DOPI_Tt .
+
+wf:demo_sixthTank_o2_Tt_value a qudt:QuantityValue ;
+    rdfs:label "T_t = 0.001 d"@en ;
+    prov:wasDerivedFrom wf:bsm1_o2_Tt_value ;
+    wf:forSymbol wf:DOPI_Tt ;
+    wf:hasUnit unit:DAY ;
+    wf:numericValue 0.001 .
+
+wf:demo_sixthTank_o2_e a wf:ModelVariable ;
+    rdfs:label "e of the oxygen controller"@en ;
+    prov:wasDerivedFrom wf:bsm1_o2_e ;
+    wf:declaredAs wf:DOPI_e .
+
+wf:demo_sixthTank_o2_eref a wf:ModelVariable ;
+    rdfs:label "e_ref of the oxygen controller"@en ;
+    prov:wasDerivedFrom wf:bsm1_o2_eref ;
+    wf:declaredAs wf:DOPI_e_ref .
+
+wf:demo_sixthTank_o2_eref_value a qudt:QuantityValue ;
+    rdfs:label "e_ref = 1 g/m3"@en ;
+    prov:wasDerivedFrom wf:bsm1_o2_eref_value ;
+    wf:forSymbol wf:DOPI_e_ref ;
+    wf:hasUnit wf:GM-COD-PER-M3 ;
+    wf:numericValue 1.0 .
+
+wf:demo_sixthTank_o2_sp a wf:ModelVariable ;
+    rdfs:label "y_sp of the oxygen controller"@en ;
+    prov:wasDerivedFrom wf:bsm1_o2_sp ;
+    wf:declaredAs wf:DOPI_sp ;
+    wf:representsQuantity wf:demo_sixthTank_o2_target .
+
+wf:demo_sixthTank_o2_target a wf:OperatingTarget ;
+    rdfs:label "Sixth tank dissolved oxygen target"@en ;
+    obo:IAO_0000115 "Sixth tank dissolved oxygen target is the operating target that states the dissolved oxygen concentration the sixth tank is held at under closed-loop operation."@en ;
+    obo:IAO_0000136 wf:demo_sixthTank_dissolvedOxygen ;
+    prov:wasDerivedFrom wf:bsm1_o2_target ;
+    wf:hasMagnitude [ a qudt:QuantityValue ;
+            wf:hasUnit wf:GM-COD-PER-M3 ;
+            wf:numericValue 2.0 ] .
+
+wf:demo_sixthTank_o2_u a wf:ModelVariable ;
+    rdfs:label "u of the oxygen controller"@en ;
+    prov:wasDerivedFrom wf:bsm1_o2_u ;
+    wf:declaredAs wf:DOPI_u ;
+    wf:writesVariable wf:demo_sixthTank_kLa .
+
+wf:demo_sixthTank_o2_umax a wf:ModelVariable ;
+    rdfs:label "u_max of the oxygen controller"@en ;
+    prov:wasDerivedFrom wf:bsm1_o2_umax ;
+    wf:declaredAs wf:DOPI_u_max ;
+    wf:representsQuantity wf:demo_sixthTank_blower_upperLimit .
+
+wf:demo_sixthTank_o2_umin a wf:ModelVariable ;
+    rdfs:label "u_min of the oxygen controller"@en ;
+    prov:wasDerivedFrom wf:bsm1_o2_umin ;
+    wf:declaredAs wf:DOPI_u_min ;
+    wf:representsQuantity wf:demo_sixthTank_blower_lowerLimit .
+
+wf:demo_sixthTank_o2_uraw a wf:ModelVariable ;
+    rdfs:label "u_raw of the oxygen controller"@en ;
+    prov:wasDerivedFrom wf:bsm1_o2_uraw ;
+    wf:declaredAs wf:DOPI_u_raw .
+
+wf:demo_sixthTank_o2_y a wf:ModelVariable ;
+    rdfs:label "y of the oxygen controller"@en ;
+    prov:wasDerivedFrom wf:bsm1_o2_y ;
+    wf:declaredAs wf:DOPI_y ;
+    wf:readsVariable wf:demo_sixthTank_S_O .
+
 wf:demo_sixthTank_organicsRemoval a wf:OrganicsRemovalFunction ;
     rdfs:label "Organics removal of the sixth tank"@en ;
     obo:BFO_0000054 wf:demo_sixthTank_conversion,
         wf:demo_sixthTank_transfer .
+
+wf:demo_sixthTank_oxygenControlFunction a wf:ControlFunction ;
+    rdfs:label "Dissolved-oxygen control function of the sixth tank"@en ;
+    obo:BFO_0000054 wf:demo_sixthTank_oxygenController_regulating ;
+    prov:wasDerivedFrom wf:bsm1_oxygenControlFunction .
+
+wf:demo_sixthTank_oxygenController a wf:Controller,
+        wf:HypotheticalSystem ;
+    rdfs:label "Sixth tank dissolved-oxygen controller"@en ;
+    prov:wasDerivedFrom wf:bsm1_oxygenController ;
+    wf:drivesActuator wf:demo_sixthTank_blower ;
+    wf:hasFunction wf:demo_sixthTank_oxygenControlFunction ;
+    wf:partOf wf:demo_sixthTank ;
+    wf:readsSensor wf:demo_sixthTank_oxygenProbe .
+
+wf:demo_sixthTank_oxygenController_initialState a wf:RunParameterSet ;
+    rdfs:label "Oxygen controller initial state"@en ;
+    prov:wasDerivedFrom wf:bsm1_oxygenController_initialState ;
+    wf:hasParameterValue wf:demo_sixthTank_o2_I0_value ;
+    wf:parameterSetFor wf:demo_sixthTank_oxygenController_model .
+
+wf:demo_sixthTank_oxygenMeasurement a wf:MeasurementFunction ;
+    rdfs:label "Oxygen measurement in the sixth tank"@en ;
+    obo:BFO_0000054 wf:demo_sixthTank_oxygenMeasuring ;
+    prov:wasDerivedFrom wf:bsm1_r5_oxygenMeasurement .
+
+wf:demo_sixthTank_oxygenMeasuring a sosa:Observation ;
+    rdfs:label "Measuring of dissolved oxygen in the sixth tank"@en ;
+    prov:wasDerivedFrom wf:bsm1_r5_oxygenMeasuring ;
+    sosa:hasFeatureOfInterest wf:demo_sixthTank_contents ;
+    sosa:madeBySensor wf:demo_sixthTank_oxygenProbe ;
+    sosa:observedProperty wf:DissolvedOxygenConcentration .
+
+wf:demo_sixthTank_oxygenProbe_lowerLimit a obo:BFO_0000019 ;
+    rdfs:label "Lower range limit of the sixth tank oxygen probe"@en ;
+    obo:IAO_0000115 "Lower range limit of the sixth tank oxygen probe is the quality that is the smallest oxygen concentration the probe can report."@en ;
+    prov:wasDerivedFrom wf:bsm1_r5_oxygenProbe_lowerLimit ;
+    wf:hasMagnitude [ a qudt:QuantityValue ;
+            wf:hasUnit wf:GM-COD-PER-M3 ;
+            wf:numericValue 0.0 ] ;
+    wf:hasQuantityKind wf:DissolvedOxygenConcentration .
+
+wf:demo_sixthTank_oxygenProbe_precision a obo:BFO_0000019 ;
+    rdfs:label "Precision of the sixth tank oxygen probe"@en ;
+    obo:IAO_0000115 "Precision of the sixth tank oxygen probe is the quality that is the standard deviation of the probe's reading about the oxygen concentration it is reading."@en ;
+    prov:wasDerivedFrom wf:bsm1_r5_oxygenProbe_precision ;
+    wf:hasMagnitude [ a qudt:QuantityValue ;
+            wf:hasUnit wf:GM-COD-PER-M3 ;
+            wf:numericValue 0.25 ] ;
+    wf:hasQuantityKind wf:DissolvedOxygenConcentration .
+
+wf:demo_sixthTank_oxygenProbe_responseTime a obo:BFO_0000019 ;
+    rdfs:label "Response time of the sixth tank oxygen probe"@en ;
+    obo:IAO_0000115 "Response time of the sixth tank oxygen probe is the quality that is the time the probe's reading takes to cover ninety percent of a step in the oxygen concentration around it."@en ;
+    prov:wasDerivedFrom wf:bsm1_r5_oxygenProbe_responseTime ;
+    wf:hasMagnitude [ a qudt:QuantityValue ;
+            wf:hasUnit unit:MIN ;
+            wf:numericValue 1.0 ] ;
+    wf:hasQuantityKind <http://qudt.org/vocab/quantitykind/Time> .
+
+wf:demo_sixthTank_oxygenProbe_upperLimit a obo:BFO_0000019 ;
+    rdfs:label "Upper range limit of the sixth tank oxygen probe"@en ;
+    obo:IAO_0000115 "Upper range limit of the sixth tank oxygen probe is the quality that is the largest oxygen concentration the probe can report."@en ;
+    prov:wasDerivedFrom wf:bsm1_r5_oxygenProbe_upperLimit ;
+    wf:hasMagnitude [ a qudt:QuantityValue ;
+            wf:hasUnit wf:GM-COD-PER-M3 ;
+            wf:numericValue 10.0 ] ;
+    wf:hasQuantityKind wf:DissolvedOxygenConcentration .
 
 wf:demo_primaryClarifier_Ce a wf:ModelVariable ;
     rdfs:label "C_e of the primary clarifier"@en ;
@@ -576,15 +784,34 @@ wf:demo_sixthTank_C_in a wf:ModelVariable ;
     rdfs:label "C_in (sixth tank)"@en ;
     wf:declaredAs wf:CSTR_C_in .
 
+wf:demo_sixthTank_S_O a wf:ModelVariable ;
+    rdfs:label "S_O (sixth tank)"@en ;
+    wf:declaredAs wf:ASM1_S_O ;
+    wf:representsQuantity wf:demo_sixthTank_dissolvedOxygen .
+
 wf:demo_sixthTank_biokinetics a wf:MathematicalModel ;
     rdfs:label "ASM1 in the sixth tank"@en ;
     wf:appliesLawDirectly wf:monod_heterotrophicGrowth ;
     wf:conformsTo wf:ASM1 ;
-    wf:hasModelVariable wf:demo_sixthTank_X_TSS ;
+    wf:hasModelVariable wf:demo_sixthTank_S_O,
+        wf:demo_sixthTank_X_TSS ;
     wf:modelOfProcess wf:demo_sixthTank_conversion .
 
-wf:demo_sixthTank_contents a obo:BFO_0000040 ;
-    rdfs:label "Contents of the sixth tank"@en .
+wf:demo_sixthTank_blower_lowerLimit a obo:BFO_0000019 ;
+    rdfs:label "Lower setting limit of the sixth tank blower"@en ;
+    obo:IAO_0000115 "Lower setting limit of the sixth tank blower is the quality that is the smallest oxygen transfer coefficient the blower can deliver in the sixth tank."@en ;
+    prov:wasDerivedFrom wf:bsm1_r5_blower_lowerLimit ;
+    wf:hasMagnitude [ a qudt:QuantityValue ;
+            wf:hasUnit unit:PER-DAY ;
+            wf:numericValue 0.0 ] .
+
+wf:demo_sixthTank_blower_upperLimit a obo:BFO_0000019 ;
+    rdfs:label "Upper setting limit of the sixth tank blower"@en ;
+    obo:IAO_0000115 "Upper setting limit of the sixth tank blower is the quality that is the largest oxygen transfer coefficient the blower can deliver in the sixth tank."@en ;
+    prov:wasDerivedFrom wf:bsm1_r5_blower_upperLimit ;
+    wf:hasMagnitude [ a qudt:QuantityValue ;
+            wf:hasUnit unit:PER-DAY ;
+            wf:numericValue 360.0 ] .
 
 wf:demo_sixthTank_conversion a wf:BiologicalConversionProcess ;
     rdfs:label "Biological conversion in the sixth tank"@en .
@@ -608,6 +835,41 @@ wf:demo_sixthTank_out a wf:OutletPort ;
     rdfs:label "Outlet of the sixth tank"@en ;
     wf:accepts wf:MixedLiquor ;
     wf:portModeledBy wf:demo_sixthTank_mOut .
+
+wf:demo_sixthTank_oxygenController_model a wf:MathematicalModel ;
+    rdfs:label "Sixth tank dissolved-oxygen controller model"@en ;
+    prov:wasDerivedFrom wf:bsm1_oxygenController_model ;
+    wf:appliesLawDirectly wf:dopi_saturated ;
+    wf:conformsTo wf:DissolvedOxygenPIController ;
+    wf:hasModelVariable wf:demo_sixthTank_o2_I,
+        wf:demo_sixthTank_o2_K,
+        wf:demo_sixthTank_o2_Ti,
+        wf:demo_sixthTank_o2_Tt,
+        wf:demo_sixthTank_o2_e,
+        wf:demo_sixthTank_o2_eref,
+        wf:demo_sixthTank_o2_sp,
+        wf:demo_sixthTank_o2_u,
+        wf:demo_sixthTank_o2_umax,
+        wf:demo_sixthTank_o2_umin,
+        wf:demo_sixthTank_o2_uraw,
+        wf:demo_sixthTank_o2_y ;
+    wf:modelOf wf:demo_sixthTank_oxygenController ;
+    wf:modelOfProcess wf:demo_sixthTank_oxygenController_regulating .
+
+wf:demo_sixthTank_oxygenController_regulating a wf:ControlProcess ;
+    rdfs:label "Regulation of the sixth tank air supply"@en ;
+    prov:wasDerivedFrom wf:bsm1_oxygenController_regulating .
+
+wf:demo_sixthTank_oxygenProbe a wf:OpticalSensor ;
+    rdfs:label "Sixth tank dissolved-oxygen probe"@en ;
+    prov:wasDerivedFrom wf:bsm1_r5_oxygenProbe ;
+    sosa:observes wf:DissolvedOxygenConcentration ;
+    wf:hasFunction wf:demo_sixthTank_oxygenMeasurement ;
+    wf:hasLowerRangeLimit wf:demo_sixthTank_oxygenProbe_lowerLimit ;
+    wf:hasMeasurementPrecision wf:demo_sixthTank_oxygenProbe_precision ;
+    wf:hasResponseTime wf:demo_sixthTank_oxygenProbe_responseTime ;
+    wf:hasUpperRangeLimit wf:demo_sixthTank_oxygenProbe_upperLimit ;
+    wf:partOf wf:demo_sixthTank .
 
 wf:demo_sixthTank_transfer a wf:GasLiquidTransferProcess ;
     rdfs:label "Oxygen transfer in the sixth tank"@en .
@@ -706,9 +968,14 @@ wf:demo_sixthTank_aeration a wf:MathematicalModel ;
     wf:hasModelVariable wf:demo_sixthTank_kLa ;
     wf:modelOfProcess wf:demo_sixthTank_transfer .
 
-wf:demo_sixthTank_kLa a wf:ModelVariable ;
-    rdfs:label "kLa (sixth tank)"@en ;
-    wf:declaredAs wf:TFT_kLa .
+wf:demo_sixthTank_contents a obo:BFO_0000040 ;
+    rdfs:label "Contents of the sixth tank"@en ;
+    wf:hasStateVariable wf:demo_sixthTank_dissolvedOxygen .
+
+wf:demo_sixthTank_dissolvedOxygen a obo:BFO_0000019 ;
+    rdfs:label "Dissolved oxygen of the sixth tank"@en ;
+    obo:IAO_0000115 "Dissolved oxygen of the sixth tank is the quality that is the concentration of dissolved oxygen in the reactor's contents."@en ;
+    wf:hasQuantityKind wf:DissolvedOxygenConcentration .
 
 wf:demo_sixthTank_model a wf:MathematicalModel ;
     rdfs:label "Sixth tank unit model"@en ;
@@ -731,6 +998,20 @@ wf:demo_sixthTank_model a wf:MathematicalModel ;
         wf:ASM1_X_ND,
         wf:ASM1_X_P,
         wf:ASM1_X_S .
+
+wf:demo_sixthTank a wf:AerationBasin,
+        wf:HypotheticalSystem ;
+    rdfs:label "Sixth tank"@en ;
+    wf:hasFunction wf:demo_sixthTank_organicsRemoval ;
+    wf:hasInletPort wf:demo_sixthTank_in ;
+    wf:hasOutletPort wf:demo_sixthTank_out ;
+    wf:hasPart wf:demo_sixthTank_contents ;
+    wf:hasWorkingVolume wf:demo_sixthTank_volume ;
+    wf:isModeledBy wf:demo_sixthTank_model .
+
+wf:demo_sixthTank_kLa a wf:ModelVariable ;
+    rdfs:label "kLa (sixth tank)"@en ;
+    wf:declaredAs wf:TFT_kLa .
 
 wf:demo_primaryClarifier_Cin a wf:ModelVariable ;
     rdfs:label "C_in of the primary clarifier"@en ;

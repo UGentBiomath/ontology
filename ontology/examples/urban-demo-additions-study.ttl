@@ -1,9 +1,11 @@
+@prefix qudt: <http://qudt.org/schema/qudt/> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
 @prefix wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
 
 wf:additionsStudy_design a wf:StudyDesign ;
     rdfs:label "Plant additions on the chosen future"@en ;
-    rdfs:comment "One variable, three bundles: the plant as built, a sixth tank after reactor 5, a primary clarifier ahead of BSM1. The growth district is built in every point."@en ;
+    rdfs:comment "Two variables. Which addition: the plant as built, a sixth tank after reactor 5, the same tank with reactor 5's oxygen loop on it, a primary clarifier ahead of BSM1. How the plant's aeration is run: reactor 5 at its fixed transfer coefficient, or under BSM1's dissolved-oxygen loop. A rule pairs the two sixth tanks with the two ways of running, so a sixth tank is run as reactor 5 is. The growth district is built in every point."@en ;
     wf:baseConfiguration wf:demo_additions_config ;
     wf:hasCriterion wf:additionsStudy_AerationEnergy,
         wf:additionsStudy_EffluentQualityIndex,
@@ -23,13 +25,28 @@ wf:additionsStudy_design a wf:StudyDesign ;
         wf:additionsStudy_PlantInletLoad,
         wf:additionsStudy_RiverLowOxygenDuration,
         wf:additionsStudy_RiverLowOxygenEventCount,
-        wf:additionsStudy_RiverMinimumOxygen ;
-    wf:hasDesignVariable wf:additionsStudy_addition ;
+        wf:additionsStudy_RiverMinimumOxygen,
+        wf:additionsStudy_tankRunAsReactor5 ;
+    wf:hasDesignVariable wf:additionsStudy_addition,
+        wf:additionsStudy_control ;
     wf:hasReferencePoint wf:additionsStudy_asBuilt_point ;
     wf:hasSuperstructureElement wf:demo_primaryClarifier,
         wf:demo_primarySludge,
-        wf:demo_sixthTank ;
+        wf:demo_sixthTank,
+        wf:demo_sixthTank_oxygenController ;
     wf:studySolver wf:fullFactorialGrid .
+
+wf:additionsStudy_runUnlikeReactor5_binding a wf:IndexBinding ;
+    rdfs:label "Which sixth tank and which way of running the point picks"@en ;
+    wf:bindsIndex wf:additionsStudy_runUnlikeReactor5 ;
+    wf:hasSymbolBinding [ wf:bindsSymbol wf:additionsStudy_rule_tankLoop ;
+            wf:boundTo wf:additionsStudy_sixthTankControlled ],
+        [ wf:bindsSymbol wf:additionsStudy_rule_tank ;
+            wf:boundTo wf:additionsStudy_sixthTank ],
+        [ wf:bindsSymbol wf:additionsStudy_rule_open ;
+            wf:boundTo wf:bsm1_openLoop_model ],
+        [ wf:bindsSymbol wf:additionsStudy_rule_loop ;
+            wf:boundTo wf:bsm1_oxygenControlled_model ] .
 
 wf:additionsStudy_AerationEnergy a wf:StudyCriterion ;
     rdfs:label "Report AerationEnergy"@en ;
@@ -127,8 +144,11 @@ wf:additionsStudy_RiverMinimumOxygen a wf:StudyCriterion ;
     wf:criterionSense wf:Report .
 
 wf:additionsStudy_asBuilt_point a wf:DesignPoint ;
-    rdfs:label "The plant as built"@en ;
+    rdfs:label "The plant as built, run as built"@en ;
     wf:hasAssignment [ a wf:DesignAssignment ;
+            wf:assignedOption wf:bsm1_openLoop_model ;
+            wf:assignsVariable wf:additionsStudy_control ],
+        [ a wf:DesignAssignment ;
             wf:assignedOption wf:additionsStudy_asBuilt ;
             wf:assignsVariable wf:additionsStudy_addition ] .
 
@@ -138,20 +158,71 @@ wf:additionsStudy_primaryClarifier a wf:SuperstructureBundle ;
         wf:demo_primarySludge ;
     wf:bundlesStream wf:bsm1_r5ToSplitterStream .
 
-wf:additionsStudy_sixthTank a wf:SuperstructureBundle ;
-    rdfs:label "A sixth tank between reactor 5 and the splitter"@en ;
-    wf:bundlesElement wf:demo_sixthTank ;
-    wf:bundlesStream wf:demo_toPlant .
+wf:additionsStudy_tankRunAsReactor5 a wf:StudyCriterion ;
+    rdfs:label "A sixth tank is run as reactor 5 is"@en ;
+    wf:criterionIndex wf:additionsStudy_runUnlikeReactor5 ;
+    wf:criterionSense wf:AtMost ;
+    wf:criterionValue [ a qudt:QuantityValue ;
+            wf:numericValue 0.0 ] .
 
 wf:additionsStudy_addition a wf:CategoricalDesignVariable ;
     rdfs:label "Which addition the plant gets"@en ;
     wf:hasOption wf:additionsStudy_asBuilt,
         wf:additionsStudy_primaryClarifier,
-        wf:additionsStudy_sixthTank ;
+        wf:additionsStudy_sixthTank,
+        wf:additionsStudy_sixthTankControlled ;
     wf:hasTarget [ a wf:SwitchTarget ] .
 
 wf:additionsStudy_asBuilt a wf:SuperstructureBundle ;
     rdfs:label "As built: reactor 5 feeds the splitter, the throttle feeds BSM1"@en ;
     wf:bundlesStream wf:bsm1_r5ToSplitterStream,
         wf:demo_toPlant .
+
+wf:additionsStudy_control a wf:CategoricalDesignVariable ;
+    rdfs:label "How the plant's aeration is run"@en ;
+    wf:hasOption wf:bsm1_openLoop_model,
+        wf:bsm1_oxygenControlled_model ;
+    wf:hasTarget [ a wf:ModelChoiceTarget ;
+            wf:targetSubsystem wf:bsm1 ] .
+
+wf:additionsStudy_runUnlikeReactor5 a wf:DesignIndex ;
+    rdfs:label "Sixth tank run unlike reactor 5"@en ;
+    rdfs:comment "One where the point puts a sixth tank on a loop reactor 5 is not on, or leaves it off one reactor 5 is on; zero otherwise."@en ;
+    wf:declaresSymbol wf:additionsStudy_rule_loop,
+        wf:additionsStudy_rule_open,
+        wf:additionsStudy_rule_tank,
+        wf:additionsStudy_rule_tankLoop ;
+    wf:definedBy [ a wf:Expression ;
+            wf:hasOperator wf:Addition ;
+            wf:operand [ a wf:Expression ;
+                    wf:hasOperator wf:Multiplication ;
+                    wf:operand wf:additionsStudy_rule_open,
+                        wf:additionsStudy_rule_tankLoop ],
+                [ a wf:Expression ;
+                    wf:hasOperator wf:Multiplication ;
+                    wf:operand wf:additionsStudy_rule_loop,
+                        wf:additionsStudy_rule_tank ] ] .
+
+wf:additionsStudy_sixthTank a wf:SuperstructureBundle ;
+    rdfs:label "A sixth tank between reactor 5 and the splitter"@en ;
+    wf:bundlesElement wf:demo_sixthTank ;
+    wf:bundlesStream wf:demo_toPlant .
+
+wf:additionsStudy_sixthTankControlled a wf:SuperstructureBundle ;
+    rdfs:label "A sixth tank between reactor 5 and the splitter, under its own oxygen loop"@en ;
+    wf:bundlesElement wf:demo_sixthTank,
+        wf:demo_sixthTank_oxygenController ;
+    wf:bundlesStream wf:demo_toPlant .
+
+wf:additionsStudy_rule_loop a wf:SymbolDeclaration ;
+    rdfs:label "reactor 5 under its oxygen loop"@en .
+
+wf:additionsStudy_rule_open a wf:SymbolDeclaration ;
+    rdfs:label "reactor 5 at a fixed transfer coefficient"@en .
+
+wf:additionsStudy_rule_tank a wf:SymbolDeclaration ;
+    rdfs:label "a sixth tank at a fixed transfer coefficient"@en .
+
+wf:additionsStudy_rule_tankLoop a wf:SymbolDeclaration ;
+    rdfs:label "a sixth tank under its oxygen loop"@en .
 

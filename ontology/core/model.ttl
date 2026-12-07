@@ -1122,10 +1122,19 @@ wf:CompositionCoefficient
 
 wf:hasCompositionCoefficient
     a owl:ObjectProperty ;
-    rdfs:domain wf:SymbolDeclaration ;
+    rdfs:domain [ a owl:Class ; owl:unionOf ( wf:SymbolDeclaration wf:Fraction ) ] ;
     rdfs:range wf:CompositionCoefficient ;
     rdfs:label "has composition coefficient"@en ;
-    rdfs:comment "Relates a symbol declaration to its composition over one substance quantity. The full set of these on a symbol is its column of the composition matrix, and it is what makes an interface conversion verifiable rather than merely declared."@en .
+    rdfs:comment "Relates a symbol declaration, or a fraction a flowsheet carries whole, to its composition over one substance quantity. The full set of these on a symbol is its column of the composition matrix, and it is what makes an interface conversion verifiable rather than merely declared. A fraction such as dissolved oxygen states its own column because what it is made of does not follow from its lump: a gram of it is a gram of oxygen and minus a gram of COD."@en .
+
+wf:DissolvedOxygen wf:hasCompositionCoefficient
+    [ wf:forConservative wf:Oxygen ; wf:numericValue 1.0 ; wf:hasUnit wf:GM-O-PER-GM-O ] ,
+    [ wf:forConservative wf:COD ; wf:numericValue -1.0 ; wf:hasUnit wf:GM-COD-PER-GM-O ] .
+wf:NitrateNitrogen wf:hasCompositionCoefficient
+    [ wf:forConservative wf:TotalNitrogen ; wf:numericValue 1.0 ; wf:hasUnit wf:GM-N-PER-GM-N ] ,
+    [ wf:forConservative wf:Oxygen ; wf:numericValue 3.4285714285714284 ; wf:hasUnit wf:GM-O-PER-GM-N ] ,
+    [ wf:forConservative wf:COD ; wf:numericValue -4.571428571428571 ; wf:hasUnit wf:GM-COD-PER-GM-N ] ,
+    [ wf:forConservative wf:Charge ; wf:numericValue -0.07142857142857142 ; wf:hasUnit wf:MOL-CHG-PER-GM-N ] .
 
 wf:forConservative
     a owl:ObjectProperty, owl:FunctionalProperty ;

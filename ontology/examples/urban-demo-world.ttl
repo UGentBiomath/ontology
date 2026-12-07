@@ -155,17 +155,14 @@ wf:demo_brewery_effluentCost a wf:IndexBinding ;
         [ wf:bindsSymbol wf:pi_Q ;
             wf:boundTo wf:demo_effluentSplitter_Q_branch ] .
 
-wf:demo_brewery_effluentToSelector a wf:Stream ;
-    rdfs:label "Plant effluent to the feed selector"@en ;
-    wf:hasMedium wf:Effluent ;
-    wf:hasSourcePort wf:demo_effluentSplitter_outBrewery ;
-    wf:hasStatedComponentValue [ a qudt:QuantityValue ;
-            dc1:source wf:demo_brewery_choice_effluentConductivity ;
-            qudt:hasQuantityKind quantitykind:ElectricConductivity ;
-            rdfs:comment "Posited: treated municipal effluent, saltier than its drinking water by the salts use adds. ASM1 does not carry conductivity, so it is stated, not simulated."@en ;
-            wf:hasUnit unit:MicroS-PER-CentiM ;
-            wf:numericValue 850.0 ] ;
-    wf:hasTargetPort wf:demo_brewery_feedSelector_b .
+wf:demo_brewery_effluentToSelectorConductivity a wf:IndexBinding ;
+    rdfs:label "Conductivity of the plant effluent to the feed selector"@en ;
+    wf:bindsInModel wf:demo_brewery_model ;
+    wf:bindsIndex wf:MaximumConductivity ;
+    wf:hasSymbolBinding [ qudt:hasQuantityKind quantitykind:ElectricConductivity ;
+            wf:bindsSymbol wf:pi_kappa ;
+            wf:boundTo wf:demo_brewery_feedSelector_C_b ] ;
+    wf:readsWater wf:demo_brewery_effluentToSelector .
 
 wf:demo_brewery_feedSelector_control a wf:InstanceParameterSet ;
     rdfs:label "Brewery feed selector shares and throughput"@en ;
@@ -237,11 +234,23 @@ wf:demo_brewery_oxygenController_parameters a wf:InstanceParameterSet ;
             wf:numericValue 25.0 ] ;
     wf:parameterSetFor wf:demo_brewery_oxygenController_model .
 
-wf:demo_brewery_permeateToCleanTank a wf:Stream ;
-    rdfs:label "Permeate to the clean-water tank"@en ;
-    wf:hasMedium wf:ReclaimedWater ;
-    wf:hasSourcePort wf:demo_brewery_mbr_permeate ;
-    wf:hasTargetPort wf:demo_brewery_cleanTank_in .
+wf:demo_brewery_permeateToCleanTankAmmonium a wf:IndexBinding ;
+    rdfs:label "Ammonium of the permeate to the clean-water tank"@en ;
+    wf:bindsInModel wf:demo_brewery_model ;
+    wf:bindsIndex wf:MaximumConcentration_S_NH ;
+    wf:hasSymbolBinding [ wf:bindsSymbol wf:pi_C_S_NH ;
+            wf:boundTo wf:demo_brewery_mbr_C_p ;
+            wf:forComponent wf:ASM1_S_NH ] ;
+    wf:readsWater wf:demo_brewery_permeateToCleanTank .
+
+wf:demo_brewery_permeateToCleanTankConductivity a wf:IndexBinding ;
+    rdfs:label "Conductivity of the permeate to the clean-water tank"@en ;
+    wf:bindsInModel wf:demo_brewery_model ;
+    wf:bindsIndex wf:MaximumConductivity ;
+    wf:hasSymbolBinding [ qudt:hasQuantityKind quantitykind:ElectricConductivity ;
+            wf:bindsSymbol wf:pi_kappa ;
+            wf:boundTo wf:demo_brewery_mbr_C_p ] ;
+    wf:readsWater wf:demo_brewery_permeateToCleanTank .
 
 wf:demo_brewery_rainCost a wf:IndexBinding ;
     rdfs:label "Water the brewery draws from the rain tank, costed"@en ;
@@ -283,11 +292,14 @@ wf:demo_brewery_rainTank_parameters a wf:InstanceParameterSet ;
             wf:numericValue 1000.0 ] ;
     wf:parameterSetFor wf:demo_brewery_rainTank_model .
 
-wf:demo_brewery_rainToSelector a wf:Stream ;
-    rdfs:label "Rain tank draw to the feed selector"@en ;
-    wf:hasMedium wf:Rainwater ;
-    wf:hasSourcePort wf:demo_brewery_rainTank_draw ;
-    wf:hasTargetPort wf:demo_brewery_feedSelector_a .
+wf:demo_brewery_rainToSelectorConductivity a wf:IndexBinding ;
+    rdfs:label "Conductivity of the rain tank draw to the feed selector"@en ;
+    wf:bindsInModel wf:demo_brewery_model ;
+    wf:bindsIndex wf:MaximumConductivity ;
+    wf:hasSymbolBinding [ qudt:hasQuantityKind quantitykind:ElectricConductivity ;
+            wf:bindsSymbol wf:pi_kappa ;
+            wf:boundTo wf:demo_brewery_feedSelector_C_a ] ;
+    wf:readsWater wf:demo_brewery_rainToSelector .
 
 wf:demo_brewery_riverCost a wf:IndexBinding ;
     rdfs:label "Water the brewery draws from the river, costed"@en ;
@@ -299,17 +311,14 @@ wf:demo_brewery_riverCost a wf:IndexBinding ;
         [ wf:bindsSymbol wf:UPC_p ;
             wf:boundTo wf:udp_canal_levy_p ] .
 
-wf:demo_brewery_riverToSelector a wf:Stream ;
-    rdfs:label "River water to the feed selector"@en ;
-    wf:hasMedium wf:RiverWater ;
-    wf:hasSourcePort wf:demo_riverDraw_outBrewery ;
-    wf:hasStatedComponentValue [ a qudt:QuantityValue ;
-            dc1:source wf:demo_brewery_choice_riverConductivity ;
-            qudt:hasQuantityKind quantitykind:ElectricConductivity ;
-            rdfs:comment "Posited: a lowland Flemish river with some salt, close under the brewing limit. RWQM1 does not carry conductivity, so it is stated, not simulated."@en ;
-            wf:hasUnit unit:MicroS-PER-CentiM ;
-            wf:numericValue 650.0 ] ;
-    wf:hasTargetPort wf:demo_brewery_feedSelector_c .
+wf:demo_brewery_riverToSelectorConductivity a wf:IndexBinding ;
+    rdfs:label "Conductivity of the river water to the feed selector"@en ;
+    wf:bindsInModel wf:demo_brewery_model ;
+    wf:bindsIndex wf:MaximumConductivity ;
+    wf:hasSymbolBinding [ qudt:hasQuantityKind quantitykind:ElectricConductivity ;
+            wf:bindsSymbol wf:pi_kappa ;
+            wf:boundTo wf:demo_brewery_feedSelector_C_c ] ;
+    wf:readsWater wf:demo_brewery_riverToSelector .
 
 wf:demo_brewery_roofToRainTank a wf:Stream ;
     rdfs:label "Roof runoff to the rain tank"@en ;
@@ -414,10 +423,23 @@ wf:demo_brewery_sludgeToEnd a wf:Stream ;
     wf:hasSourcePort wf:demo_brewery_mbr_waste ;
     wf:hasTargetPort wf:demo_brewery_sludgeEnd_in .
 
-wf:demo_brewery_supplyToUse a wf:Stream ;
-    rdfs:label "Water to the brewing use"@en ;
-    wf:hasSourcePort wf:demo_brewery_useSelector_out ;
-    wf:hasTargetPort wf:demo_brewery_use_in .
+wf:demo_brewery_supplyToUseAmmonium a wf:IndexBinding ;
+    rdfs:label "Ammonium of the water to the brewing use"@en ;
+    wf:bindsInModel wf:demo_brewery_model ;
+    wf:bindsIndex wf:MaximumConcentration_S_NH ;
+    wf:hasSymbolBinding [ wf:bindsSymbol wf:pi_C_S_NH ;
+            wf:boundTo wf:demo_brewery_useSelector_C_out ;
+            wf:forComponent wf:ASM1_S_NH ] ;
+    wf:readsWater wf:demo_brewery_supplyToUse .
+
+wf:demo_brewery_supplyToUseConductivity a wf:IndexBinding ;
+    rdfs:label "Conductivity of the water to the brewing use"@en ;
+    wf:bindsInModel wf:demo_brewery_model ;
+    wf:bindsIndex wf:MaximumConductivity ;
+    wf:hasSymbolBinding [ qudt:hasQuantityKind quantitykind:ElectricConductivity ;
+            wf:bindsSymbol wf:pi_kappa ;
+            wf:boundTo wf:demo_brewery_useSelector_C_out ] ;
+    wf:readsWater wf:demo_brewery_supplyToUse .
 
 wf:demo_brewery_tapCost a wf:IndexBinding ;
     rdfs:label "Water the brewery draws from the mains, costed"@en ;
@@ -799,6 +821,8 @@ wf:demo_network_config a wf:RunConfiguration ;
         wf:ExceedanceDuration_N_tot,
         wf:ExceedanceDuration_S_NH,
         wf:ExceedanceDuration_TSS,
+        wf:MaximumConcentration_S_NH,
+        wf:MaximumConductivity,
         wf:OverflowCODLoad,
         wf:OverflowEventCount,
         wf:OverflowVolume,
@@ -2125,6 +2149,19 @@ wf:demo_brewery_cleanTank_initialState a wf:RunParameterSet ;
             wf:numericValue 0 ] ;
     wf:parameterSetFor wf:demo_brewery_cleanTank_model .
 
+wf:demo_brewery_effluentToSelector a wf:Stream ;
+    rdfs:label "Plant effluent to the feed selector"@en ;
+    wf:assessedFor wf:BrewingWaterFeed ;
+    wf:hasMedium wf:Effluent ;
+    wf:hasSourcePort wf:demo_effluentSplitter_outBrewery ;
+    wf:hasStatedComponentValue [ a qudt:QuantityValue ;
+            dc1:source wf:demo_brewery_choice_effluentConductivity ;
+            qudt:hasQuantityKind quantitykind:ElectricConductivity ;
+            rdfs:comment "Posited: treated municipal effluent, saltier than its drinking water by the salts use adds. ASM1 does not carry conductivity, so it is stated, not simulated."@en ;
+            wf:hasUnit unit:MicroS-PER-CentiM ;
+            wf:numericValue 850.0 ] ;
+    wf:hasTargetPort wf:demo_brewery_feedSelector_b .
+
 wf:demo_brewery_feedSelector_Q_ask_a a wf:ModelVariable ;
     wf:declaredAs wf:SEL3_Q_ask_a ;
     wf:writesVariable wf:demo_brewery_rainTank_Q_out .
@@ -2440,6 +2477,26 @@ wf:demo_brewery_rainTank_initialState a wf:RunParameterSet ;
             wf:hasUnit wf:GM-COD-PER-M3 ;
             wf:numericValue 5 ] ;
     wf:parameterSetFor wf:demo_brewery_rainTank_model .
+
+wf:demo_brewery_rainToSelector a wf:Stream ;
+    rdfs:label "Rain tank draw to the feed selector"@en ;
+    wf:assessedFor wf:BrewingWaterFeed ;
+    wf:hasMedium wf:Rainwater ;
+    wf:hasSourcePort wf:demo_brewery_rainTank_draw ;
+    wf:hasTargetPort wf:demo_brewery_feedSelector_a .
+
+wf:demo_brewery_riverToSelector a wf:Stream ;
+    rdfs:label "River water to the feed selector"@en ;
+    wf:assessedFor wf:BrewingWaterFeed ;
+    wf:hasMedium wf:RiverWater ;
+    wf:hasSourcePort wf:demo_riverDraw_outBrewery ;
+    wf:hasStatedComponentValue [ a qudt:QuantityValue ;
+            dc1:source wf:demo_brewery_choice_riverConductivity ;
+            qudt:hasQuantityKind quantitykind:ElectricConductivity ;
+            rdfs:comment "Posited: a lowland Flemish river with some salt, close under the brewing limit. RWQM1 does not carry conductivity, so it is stated, not simulated."@en ;
+            wf:hasUnit unit:MicroS-PER-CentiM ;
+            wf:numericValue 650.0 ] ;
+    wf:hasTargetPort wf:demo_brewery_feedSelector_c .
 
 wf:demo_brewery_roof_A a wf:ModelVariable ;
     wf:declaredAs wf:RUN_A ;
@@ -3826,12 +3883,6 @@ wf:demo_brewery_feedSelector a wf:SourceSelector ;
     wf:hasOutletPort wf:demo_brewery_feedSelector_out ;
     wf:isModeledBy wf:demo_brewery_feedSelector_model .
 
-wf:demo_brewery_feedSelector_C_a a wf:ModelVariable ;
-    wf:declaredAs wf:SEL3_C_a .
-
-wf:demo_brewery_feedSelector_C_b a wf:ModelVariable ;
-    wf:declaredAs wf:SEL3_C_b .
-
 wf:demo_brewery_feedSelector_C_out a wf:ModelVariable ;
     wf:declaredAs wf:SEL3_C_out .
 
@@ -3880,9 +3931,6 @@ wf:demo_brewery_mbr_C a wf:ModelVariable ;
 
 wf:demo_brewery_mbr_C_in a wf:ModelVariable ;
     wf:declaredAs wf:MCSTR_C_in .
-
-wf:demo_brewery_mbr_C_p a wf:ModelVariable ;
-    wf:declaredAs wf:MCSTR_C_p .
 
 wf:demo_brewery_mbr_Q_in a wf:ModelVariable ;
     wf:declaredAs wf:MCSTR_Q_in .
@@ -4021,6 +4069,13 @@ wf:demo_brewery_oxygenController a wf:Controller ;
 
 wf:demo_brewery_oxygenController_regulating a wf:ControlProcess ;
     rdfs:label "Regulation of the brewery membrane bioreactor's oxygen"@en .
+
+wf:demo_brewery_permeateToCleanTank a wf:Stream ;
+    rdfs:label "Permeate to the clean-water tank"@en ;
+    wf:assessedFor wf:BrewingWater ;
+    wf:hasMedium wf:ReclaimedWater ;
+    wf:hasSourcePort wf:demo_brewery_mbr_permeate ;
+    wf:hasTargetPort wf:demo_brewery_cleanTank_in .
 
 wf:demo_brewery_rainOverflowEnd_C_in a wf:ModelVariable ;
     wf:declaredAs wf:TERMINAL_C_in .
@@ -4164,6 +4219,12 @@ wf:demo_brewery_sludgeEnd_model a wf:MathematicalModel ;
 wf:demo_brewery_sludgeEnd_process a wf:HydraulicTransportProcess ;
     rdfs:label "Brewery waste sludge, its process"@en .
 
+wf:demo_brewery_supplyToUse a wf:Stream ;
+    rdfs:label "Water to the brewing use"@en ;
+    wf:assessedFor wf:BrewingWater ;
+    wf:hasSourcePort wf:demo_brewery_useSelector_out ;
+    wf:hasTargetPort wf:demo_brewery_use_in .
+
 wf:demo_brewery_tap a wf:ProcessUnit ;
     rdfs:label "Brewery mains tap"@en ;
     wf:hasFunction wf:demo_brewery_tap_function ;
@@ -4207,9 +4268,6 @@ wf:demo_brewery_useSelector_C_a a wf:ModelVariable ;
 
 wf:demo_brewery_useSelector_C_b a wf:ModelVariable ;
     wf:declaredAs wf:PRI_C_b .
-
-wf:demo_brewery_useSelector_C_out a wf:ModelVariable ;
-    wf:declaredAs wf:PRI_C_out .
 
 wf:demo_brewery_useSelector_Q_a a wf:ModelVariable ;
     wf:declaredAs wf:PRI_Q_a .
@@ -5389,6 +5447,12 @@ wf:demo_breweryJunction_mB a wf:ModelInletPort ;
 wf:demo_brewery_cleanTank_C a wf:ModelVariable ;
     wf:declaredAs wf:TANK_C .
 
+wf:demo_brewery_feedSelector_C_a a wf:ModelVariable ;
+    wf:declaredAs wf:SEL3_C_a .
+
+wf:demo_brewery_feedSelector_C_b a wf:ModelVariable ;
+    wf:declaredAs wf:SEL3_C_b .
+
 wf:demo_brewery_feedSelector_Q_c a wf:ModelVariable ;
     wf:declaredAs wf:SEL3_Q_c .
 
@@ -5801,6 +5865,9 @@ wf:demo_brewery_mbr a wf:MembraneBioreactor ;
     wf:hasWorkingVolume wf:demo_brewery_mbr_volume ;
     wf:isModeledBy wf:demo_brewery_mbr_model .
 
+wf:demo_brewery_mbr_C_p a wf:ModelVariable ;
+    wf:declaredAs wf:MCSTR_C_p .
+
 wf:demo_brewery_mbr_V a wf:ModelVariable ;
     wf:declaredAs wf:MCSTR_V ;
     wf:representsQuantity wf:demo_brewery_mbr_volume .
@@ -5847,6 +5914,9 @@ wf:demo_brewery_rainTank_model a wf:MathematicalModel ;
         wf:demo_brewery_rainTank_h ;
     wf:modelOf wf:demo_brewery_rainTank ;
     wf:modelOfProcess wf:demo_brewery_rainTank_process .
+
+wf:demo_brewery_useSelector_C_out a wf:ModelVariable ;
+    wf:declaredAs wf:PRI_C_out .
 
 <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/refill_Q_out> a wf:ModelVariable ;
     rdfs:label "Q_out of communal tank refill"@en ;
@@ -5947,6 +6017,12 @@ wf:rwqm1_c641 a qudt:QuantityValue ;
 wf:demo_river_place a wf:Place ;
     rdfs:label "Where the receiving river runs"@en .
 
+<https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/collector> a wf:MemberChain ;
+    rdfs:label "Communal tank collector"@en ;
+    wf:chainEnd <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/tank_in> ;
+    wf:chainNode <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/col> ;
+    wf:chainStart <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/refill_out> .
+
 wf:demo_brewery_model a wf:MathematicalModel ;
     rdfs:label "Brewery water model"@en ;
     wf:hasSubmodel wf:demo_brewery_cleanOverflowEnd_model,
@@ -5978,20 +6054,11 @@ wf:demo_brewery_model a wf:MathematicalModel ;
         wf:ASM1_X_P,
         wf:ASM1_X_S .
 
-<https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/collector> a wf:MemberChain ;
-    rdfs:label "Communal tank collector"@en ;
-    wf:chainEnd <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/tank_in> ;
-    wf:chainNode <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/col> ;
-    wf:chainStart <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/refill_out> .
-
 wf:demo_spillMixer_C_b a wf:ModelVariable ;
     wf:declaredAs wf:MIX_C_b .
 
 wf:demo_chamber_C a wf:ModelVariable ;
     wf:declaredAs wf:TANK_C .
-
-wf:demo_brewery_feedSelector_C_c a wf:ModelVariable ;
-    wf:declaredAs wf:SEL3_C_c .
 
 wf:demo_effluentMixer_C_b a wf:ModelVariable ;
     wf:declaredAs wf:MIX_C_b .
@@ -6001,4 +6068,7 @@ wf:demo_effluentSplitter_C_remainder a wf:ModelVariable ;
 
 wf:demo_riverDraw_C_branch a wf:ModelVariable ;
     wf:declaredAs wf:SPL_C_branch .
+
+wf:demo_brewery_feedSelector_C_c a wf:ModelVariable ;
+    wf:declaredAs wf:SEL3_C_c .
 

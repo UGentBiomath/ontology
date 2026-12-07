@@ -194,7 +194,57 @@ wf:sse_power a wf:Expression ;
     wf:hasOperator wf:Multiplication ;
     wf:operand wf:SSE_e, wf:SSE_Q .
 
+wf:BlowerEnergy a wf:ModelFamily ;
+    rdfs:label "Blower energy"@en ;
+    obo:IAO_0000115 "Blower energy is the model family that computes the power the blowers of an aerated tank draw as a stated energy per volume of tank and per unit of oxygen transfer coefficient, times the tank's volume and its oxygen transfer coefficient."@en ;
+    rdfs:comment "The benchmark's aeration energy, as a model of the blowers rather than only as an index, so that an energy index summing the power of all its bound models counts them. The factor is the saturation concentration of oxygen over the oxygen the blowers transfer per unit of energy, as the benchmark states it. The oxygen transfer coefficient is the one the tank's controller sets, read off the tank's own transfer model."@en ;
+    dc:source <https://doi.org/10.2166/9781780401171> ;
+    wf:hasMechanism wf:Aeration .
+
+wf:BlowerEnergy wf:declaresSymbol
+    wf:BE_V, wf:BE_kLa, wf:BE_f, wf:BE_P ;
+  wf:declaresExpression wf:be_power .
+
+wf:BE_V a wf:ParameterSymbol ;
+    rdfs:label "V"@en ;
+    obo:IAO_0000115 "V is the parameter symbol of the blower energy family standing for the volume of the aerated tank."@en ;
+    wf:hasUnit wf:M3 .
+
+wf:BE_kLa a wf:ParameterSymbol ;
+    rdfs:label "kLa"@en ;
+    obo:IAO_0000115 "kLa is the parameter symbol of the blower energy family standing for the oxygen transfer coefficient the blowers deliver in the tank."@en ;
+    wf:hasUnit unit:PER-SEC .
+
+wf:BE_f a wf:ParameterSymbol ;
+    rdfs:label "f"@en ;
+    obo:IAO_0000115 "f is the parameter symbol of the blower energy family standing for the energy the blowers spend per volume of tank and per unit of oxygen transfer coefficient."@en ;
+    wf:hasUnit unit:J-PER-M3 .
+
+wf:BE_P a wf:DerivedSymbol ;
+    rdfs:label "P"@en ;
+    obo:IAO_0000115 "P is the derived symbol of the blower energy family standing for the power the blowers draw."@en ;
+    wf:hasUnit unit:W ;
+    wf:definedBy wf:be_power .
+
+wf:be_power a wf:Expression ;
+    rdfs:label "f * V * kLa"@en ;
+    wf:hasOperator wf:Multiplication ;
+    wf:operand wf:BE_f, wf:BE_V, wf:BE_kLa .
+
+wf:blower_energy_defaults a wf:FamilyDefaultSet ;
+    rdfs:label "Blower energy"@en ;
+    wf:parameterSetFor wf:BlowerEnergy ;
+    dc:source <https://doi.org/10.2166/9781780401171> ;
+    rdfs:comment "The benchmark's aeration factor, the same as the aeration energy index's (wf:oci_aerationFactor): an oxygen saturation of 8 g/m3 over 1.8 kg of oxygen transferred per kilowatt hour."@en ;
+    wf:hasParameterValue wf:be_f .
+
+wf:be_f a qudt:QuantityValue ;
+    rdfs:label "f = 0.0044444 kW⋅h/m3"@en ;
+    wf:forSymbol wf:BE_f ;
+    wf:numericValue 0.0044444 ; wf:hasUnit wf:KiloW-HR-PER-M3 .
+
 ## The kind of process a model built to each family describes.
 wf:PumpEnergy wf:processKind wf:PowerDraw .
 wf:PressureDrivenEnergy wf:processKind wf:PowerDraw .
 wf:StatedSpecificEnergy wf:processKind wf:PowerDraw .
+wf:BlowerEnergy wf:processKind wf:PowerDraw .

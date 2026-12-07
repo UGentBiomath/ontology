@@ -102,6 +102,13 @@ wf:demo_brewery_aerationEnergy a wf:IndexBinding ;
         [ wf:bindsSymbol wf:pi_V ;
             wf:boundTo wf:demo_brewery_mbr_V ] .
 
+wf:demo_brewery_blowerEnergy a wf:IndexBinding ;
+    rdfs:label "Energy use of the brewery membrane bioreactor's blowers"@en ;
+    wf:bindsInModel wf:demo_brewery_model ;
+    wf:bindsIndex wf:EnergyUse ;
+    wf:hasSymbolBinding [ wf:bindsSymbol wf:pi_P ;
+            wf:boundTo wf:demo_brewery_mbr_blowers_P ] .
+
 wf:demo_brewery_cleanOverflow a wf:Stream ;
     rdfs:label "Clean-water tank overflow"@en ;
     wf:hasMedium wf:ReclaimedWater ;
@@ -153,6 +160,7 @@ wf:demo_brewery_effluentToSelector a wf:Stream ;
     wf:hasMedium wf:Effluent ;
     wf:hasSourcePort wf:demo_effluentSplitter_outBrewery ;
     wf:hasStatedComponentValue [ a qudt:QuantityValue ;
+            dc1:source wf:demo_brewery_choice_effluentConductivity ;
             qudt:hasQuantityKind quantitykind:ElectricConductivity ;
             rdfs:comment "Posited: treated municipal effluent, saltier than its drinking water by the salts use adds. ASM1 does not carry conductivity, so it is stated, not simulated."@en ;
             wf:hasUnit unit:MicroS-PER-CentiM ;
@@ -283,6 +291,7 @@ wf:demo_brewery_rainToSelector a wf:Stream ;
 
 wf:demo_brewery_riverCost a wf:IndexBinding ;
     rdfs:label "Water the brewery draws from the river, costed"@en ;
+    dc1:source wf:demo_brewery_choice_riverNavigable ;
     wf:bindsInModel wf:demo_brewery_model ;
     wf:bindsIndex wf:WaterPurchaseCost ;
     wf:hasSymbolBinding [ wf:bindsSymbol wf:pi_Q ;
@@ -295,6 +304,7 @@ wf:demo_brewery_riverToSelector a wf:Stream ;
     wf:hasMedium wf:RiverWater ;
     wf:hasSourcePort wf:demo_riverDraw_outBrewery ;
     wf:hasStatedComponentValue [ a qudt:QuantityValue ;
+            dc1:source wf:demo_brewery_choice_riverConductivity ;
             qudt:hasQuantityKind quantitykind:ElectricConductivity ;
             rdfs:comment "Posited: a lowland Flemish river with some salt, close under the brewing limit. RWQM1 does not carry conductivity, so it is stated, not simulated."@en ;
             wf:hasUnit unit:MicroS-PER-CentiM ;
@@ -1989,6 +1999,24 @@ wf:demo_brewery_TSSColumn a wf:SeriesColumn ;
     wf:columnTarget wf:TSS ;
     wf:hasUnit unit:GM-PER-M3 .
 
+wf:demo_brewery_choice_effluentConductivity a wf:ModellingChoice ;
+    rdfs:label "Plant effluent at 850 uS/cm"@en ;
+    dc1:creator "Jean-David Therrien" ;
+    dc1:date "2026-12-07" ;
+    rdfs:comment "Posited for the urban demo: the plant model does not carry conductivity. Treated municipal effluent is saltier than the drinking water it was by the salts use adds."@en .
+
+wf:demo_brewery_choice_riverConductivity a wf:ModellingChoice ;
+    rdfs:label "River water at 650 uS/cm"@en ;
+    dc1:creator "Jean-David Therrien" ;
+    dc1:date "2026-12-07" ;
+    rdfs:comment "Posited for the urban demo: no measured conductivity for the river is in the graph, and the river model does not carry one. A lowland Flemish river with some salt, set close under the brewing limit so the conductivity gate on the river can bind."@en .
+
+wf:demo_brewery_choice_riverNavigable a wf:ModellingChoice ;
+    rdfs:label "The river is a navigable waterway"@en ;
+    dc1:creator "Jean-David Therrien" ;
+    dc1:date "2026-12-07" ;
+    rdfs:comment "Posited for the urban demo: the river is taken as navigable, so the brewery's draw from it pays the abstraction levy on navigable waterways; a non-navigable one would pay none."@en .
+
 wf:demo_brewery_cleanOverflowEnd a wf:System ;
     rdfs:label "Brewery clean tank overflow"@en ;
     wf:hasFunction wf:demo_brewery_cleanOverflowEnd_function ;
@@ -2137,6 +2165,31 @@ wf:demo_brewery_mbr_blower_upperLimit a obo:BFO_0000019 ;
     wf:hasMagnitude [ a qudt:QuantityValue ;
             wf:hasUnit unit:PER-DAY ;
             wf:numericValue 360.0 ] .
+
+wf:demo_brewery_mbr_blowers_V a wf:ModelVariable ;
+    wf:declaredAs wf:BE_V ;
+    wf:readsVariable wf:demo_brewery_mbr_V .
+
+wf:demo_brewery_mbr_blowers_f a wf:ModelVariable ;
+    wf:declaredAs wf:BE_f .
+
+wf:demo_brewery_mbr_blowers_kLa a wf:ModelVariable ;
+    wf:declaredAs wf:BE_kLa ;
+    wf:readsVariable wf:demo_brewery_mbr_kLa .
+
+wf:demo_brewery_mbr_blowers_model a wf:MathematicalModel ;
+    rdfs:label "Brewery membrane bioreactor blower energy model"@en ;
+    wf:conformsTo wf:BlowerEnergy ;
+    wf:hasModelVariable wf:demo_brewery_mbr_blowers_P,
+        wf:demo_brewery_mbr_blowers_V,
+        wf:demo_brewery_mbr_blowers_f,
+        wf:demo_brewery_mbr_blowers_kLa ;
+    wf:modelOf wf:demo_brewery_mbr_blowers ;
+    wf:modelOfProcess wf:demo_brewery_mbr_blowers_power .
+
+wf:demo_brewery_mbr_blowers_running a wf:GasLiquidTransferProcess ;
+    rdfs:label "Aerating the brewery membrane bioreactor's mixed liquor"@en ;
+    obo:BFO_0000057 wf:demo_brewery_mbr_blowers .
 
 wf:demo_brewery_mbr_doTarget a wf:OperatingTarget ;
     rdfs:label "Brewery membrane bioreactor dissolved oxygen target"@en ;
@@ -3855,6 +3908,18 @@ wf:demo_brewery_mbr_biokinetics a wf:MathematicalModel ;
     wf:hasModelVariable wf:demo_brewery_mbr_S_O ;
     wf:modelOfProcess wf:demo_brewery_mbr_conversion .
 
+wf:demo_brewery_mbr_blowers a wf:Component ;
+    rdfs:label "Process-air blowers of the brewery membrane bioreactor"@en ;
+    wf:partOf wf:demo_brewery_mbr .
+
+wf:demo_brewery_mbr_blowers_P a wf:ModelVariable ;
+    wf:declaredAs wf:BE_P ;
+    wf:representsQuantity wf:demo_brewery_mbr_blowers_power .
+
+wf:demo_brewery_mbr_blowers_power a wf:PowerDraw ;
+    rdfs:label "Power the brewery membrane bioreactor's blowers draw"@en ;
+    wf:profileOf wf:demo_brewery_mbr_blowers_running .
+
 wf:demo_brewery_mbr_conversion a wf:BiologicalConversionProcess ;
     rdfs:label "Conversion in the brewery membrane bioreactor"@en ;
     obo:BFO_0000057 wf:demo_brewery_mbr_contents .
@@ -4940,7 +5005,7 @@ wf:demo_paved_runoffProcess a wf:HydraulicTransportProcess ;
 
 wf:demo_riverDraw a wf:Splitter ;
     rdfs:label "Brewery river intake"@en ;
-    rdfs:comment "Draws the brewery's ask for river water off the river below its first reach, upstream of the plant outfall and the storm overflow; the remainder flows on. The ask is the feed selector's, for whatever the rain tank and the plant did not give. Its draw is priced at the levy on abstraction from a navigable waterway: posited, the river is taken as navigable."@en ;
+    rdfs:comment "Draws the brewery's ask for river water off the river below its first reach, upstream of the plant outfall and the storm overflow; the remainder flows on. The ask is the feed selector's, for whatever the rain tank and the plant did not give."@en ;
     wf:hasFunction wf:demo_riverDraw_function ;
     wf:hasInletPort wf:demo_riverDraw_in ;
     wf:hasOutletPort wf:demo_riverDraw_outBrewery,
@@ -5357,21 +5422,8 @@ wf:demo_brewery_feedSelector_model a wf:MathematicalModel ;
     wf:modelOf wf:demo_brewery_feedSelector ;
     wf:modelOfProcess wf:demo_brewery_feedSelector_process .
 
-wf:demo_brewery_mbr a wf:MembraneBioreactor ;
-    rdfs:label "Brewery membrane bioreactor"@en ;
-    wf:hasFunction wf:demo_brewery_mbr_treating ;
-    wf:hasInletPort wf:demo_brewery_mbr_in ;
-    wf:hasOutletPort wf:demo_brewery_mbr_permeate,
-        wf:demo_brewery_mbr_waste ;
-    wf:hasWorkingVolume wf:demo_brewery_mbr_volume ;
-    wf:isModeledBy wf:demo_brewery_mbr_model .
-
 wf:demo_brewery_mbr_Q_p a wf:ModelVariable ;
     wf:declaredAs wf:MCSTR_Q_p .
-
-wf:demo_brewery_mbr_V a wf:ModelVariable ;
-    wf:declaredAs wf:MCSTR_V ;
-    wf:representsQuantity wf:demo_brewery_mbr_volume .
 
 wf:demo_brewery_mbr_contents a obo:BFO_0000040 ;
     rdfs:label "Mixed liquor of the brewery membrane bioreactor"@en .
@@ -5740,8 +5792,18 @@ wf:demo_brewery_cleanTank_model a wf:MathematicalModel ;
     wf:modelOf wf:demo_brewery_cleanTank ;
     wf:modelOfProcess wf:demo_brewery_cleanTank_process .
 
-wf:demo_brewery_mbr_kLa a wf:ModelVariable ;
-    wf:declaredAs wf:TFT_kLa .
+wf:demo_brewery_mbr a wf:MembraneBioreactor ;
+    rdfs:label "Brewery membrane bioreactor"@en ;
+    wf:hasFunction wf:demo_brewery_mbr_treating ;
+    wf:hasInletPort wf:demo_brewery_mbr_in ;
+    wf:hasOutletPort wf:demo_brewery_mbr_permeate,
+        wf:demo_brewery_mbr_waste ;
+    wf:hasWorkingVolume wf:demo_brewery_mbr_volume ;
+    wf:isModeledBy wf:demo_brewery_mbr_model .
+
+wf:demo_brewery_mbr_V a wf:ModelVariable ;
+    wf:declaredAs wf:MCSTR_V ;
+    wf:representsQuantity wf:demo_brewery_mbr_volume .
 
 wf:demo_brewery_oxygenController_model a wf:MathematicalModel ;
     rdfs:label "Brewery membrane bioreactor oxygen controller model"@en ;
@@ -5803,6 +5865,9 @@ wf:rwqm1_x701 a wf:Expression ;
     wf:hasOperator wf:Subtraction ;
     wf:leftOperand wf:rwqm1_c311 ;
     wf:rightOperand wf:ASM1_i_XB .
+
+wf:demo_brewery_mbr_kLa a wf:ModelVariable ;
+    wf:declaredAs wf:TFT_kLa .
 
 <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/refill_model> a wf:MathematicalModel ;
     rdfs:label "Communal tank refill model"@en ;
@@ -5879,11 +5944,15 @@ wf:rwqm1_c641 a qudt:QuantityValue ;
     wf:hasUnit wf:GM-N-PER-GM-COD ;
     wf:numericValue 0.01605874227074995 .
 
+wf:demo_river_place a wf:Place ;
+    rdfs:label "Where the receiving river runs"@en .
+
 wf:demo_brewery_model a wf:MathematicalModel ;
     rdfs:label "Brewery water model"@en ;
     wf:hasSubmodel wf:demo_brewery_cleanOverflowEnd_model,
         wf:demo_brewery_cleanTank_model,
         wf:demo_brewery_feedSelector_model,
+        wf:demo_brewery_mbr_blowers_model,
         wf:demo_brewery_mbr_model,
         wf:demo_brewery_mbr_scour_model,
         wf:demo_brewery_oxygenController_model,
@@ -5908,9 +5977,6 @@ wf:demo_brewery_model a wf:MathematicalModel ;
         wf:ASM1_X_ND,
         wf:ASM1_X_P,
         wf:ASM1_X_S .
-
-wf:demo_river_place a wf:Place ;
-    rdfs:label "Where the receiving river runs"@en .
 
 <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/collector> a wf:MemberChain ;
     rdfs:label "Communal tank collector"@en ;

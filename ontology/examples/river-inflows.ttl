@@ -14,9 +14,9 @@
                 <https://ugentbiomath.github.io/WaterFRAME/ontology/examples/river-segment.ttl> ,
                 <https://ugentbiomath.github.io/WaterFRAME/ontology/examples/bsm1-plant.ttl> ,
                 <https://ugentbiomath.github.io/WaterFRAME/ontology/examples/bsm1-inlet-fractionation.ttl> ;
-    dc:title "waterFRAME: What enters the river segment"@en ;
+    dc:title "waterFRAME: What enters and leaves the river segment"@en ;
     dc:creator "Jean-David Therrien" ;
-    rdfs:comment """Two interfaces onto the river segment's inlet: the BSM1 plant's effluent, in ASM1 states, and the overflow chamber's spill, in household conservatives, converted directly into RWQM1 without passing through ASM1.
+    rdfs:comment """Two interfaces onto the river segment's inlet: the BSM1 plant's effluent, in ASM1 states, and the overflow chamber's spill, in household conservatives, converted directly into RWQM1 without passing through ASM1; and one off its outlet, river water drawn into the brewery's ASM1 bioreactor feed.
 
 The plant interface is the Benedetti et al. (2007) connector: COD maps state to state, dead biomass splits into slowly biodegradable and inert, and what nitrogen the RWQM1 organics do not carry is put back on ammonium, soluble and particulate organic nitrogen included (instant ammonification, B07's worst case). The overflow interface splits organic COD with the household-into-ASM1 fractions and balances nitrogen and phosphorus the same way, on ammonium and hydrogen phosphate. In both, bicarbonate meets the charge ammonium and phosphate bring, and alkalinity enters as bicarbonate with the CO2 the interface pH implies. The spill's dissolved oxygen enters as S_O2. Its nitrate is part of its total nitrogen, which went onto ammonium with bicarbonate beside it, so the nitrate column takes that share back off both and puts it on S_NO3: the river gets nitrate as the plant's S_NO arrives, with its own charge.
 
@@ -196,6 +196,121 @@ wf:rseg_overflow a wf:ModelInterface ;
           wf:mapsTo wf:rseg_C_in ; wf:mapsToComponent wf:RWQM1_S_HCO3 ;
           wf:definedBy wf:rwqm1_c696 ] .
 
+wf:rseg_riverDraw a wf:ModelInterface ;
+    rdfs:label "River segment → brewery feed selector"@en ;
+    rdfs:comment "River water drawn into the brewery's ASM1 bioreactor feed. COD maps state to state: heterotrophs onto ASM1's heterotrophs, both nitrifiers onto its autotrophs, algae and consumers onto slowly biodegradable matter. The organic nitrogen the biodegradable organics, algae and consumers carry goes onto ASM1's soluble and particulate organic nitrogen; biomass and inert matter take ASM1's own nitrogen contents (i_XB, i_XP), and the difference from RWQM1's goes onto ammonium with the alkalinity ammonification brings, 1/14 mol per g N, as the plant-to-river interface does the other way (B07 p. 629). Ammonium and ammonia go onto ammonium, nitrate onto nitrate; nitrite goes onto nitrate too, oxidised at the intake by the dissolved oxygen it takes, 16/14 g O2 per g N, so COD balances; and every species that carries alkalinity onto ASM1's alkalinity by its moles per unit. Phosphorus, calcium and inorganic solids have no ASM1 state; the interface drops phosphorus and calcium, and the elemental carbon, hydrogen and oxygen balances, which ASM1 does not state. It drops charge too: calcium's is balanced by strong anions, chloride and sulphate, that RWQM1 does not carry either, so leaving out both keeps the water neutral; the species mapped onto alkalinity go mole for mole. Calcium is not mapped onto alkalinity: ASM1's alkalinity counts proton acceptors, which the carbonate, hydroxide, ammonia and phosphate species already bring, and calcium would count as alkalinity only net of the strong anions RWQM1 does not carry. The river brings no decay products."@en ;
+    wf:interfaceFrom wf:rseg_mOut ;
+    wf:interfaceTo wf:demo_brewery_feedSelector_mC ;
+    wf:declaresAbsent wf:ASM1_X_P ;
+    wf:declaresDrop wf:Calcium, wf:TotalPhosphorus, wf:Carbon, wf:Hydrogen, wf:Oxygen, wf:Charge ;
+    wf:hasVariableMapping
+        [ wf:mapsFrom wf:rseg_Q ; wf:mapsTo wf:demo_brewery_feedSelector_Q_c ; wf:definedBy wf:rwqm1_c100 ] ,
+        [ wf:mapsFrom wf:rseg_C ; wf:mapsFromComponent wf:RWQM1_S_S ;
+          wf:mapsTo wf:demo_brewery_feedSelector_C_c ; wf:mapsToComponent wf:ASM1_S_S ;
+          wf:definedBy wf:rwqm1_c137 ] ,
+        [ wf:mapsFrom wf:rseg_C ; wf:mapsFromComponent wf:RWQM1_S_S ;
+          wf:mapsTo wf:demo_brewery_feedSelector_C_c ; wf:mapsToComponent wf:ASM1_S_ND ;
+          wf:definedBy wf:rwqm1_c637 ] ,
+        [ wf:mapsFrom wf:rseg_C ; wf:mapsFromComponent wf:RWQM1_S_I ;
+          wf:mapsTo wf:demo_brewery_feedSelector_C_c ; wf:mapsToComponent wf:ASM1_S_I ;
+          wf:definedBy wf:rwqm1_c137 ] ,
+        [ wf:mapsFrom wf:rseg_C ; wf:mapsFromComponent wf:RWQM1_S_I ;
+          wf:mapsTo wf:demo_brewery_feedSelector_C_c ; wf:mapsToComponent wf:ASM1_S_NH ;
+          wf:definedBy wf:rwqm1_c641 ] ,
+        [ wf:mapsFrom wf:rseg_C ; wf:mapsFromComponent wf:RWQM1_S_I ;
+          wf:mapsTo wf:demo_brewery_feedSelector_C_c ; wf:mapsToComponent wf:ASM1_S_ALK ;
+          wf:definedBy wf:rwqm1_x698 ] ,
+        [ wf:mapsFrom wf:rseg_C ; wf:mapsFromComponent wf:RWQM1_X_S ;
+          wf:mapsTo wf:demo_brewery_feedSelector_C_c ; wf:mapsToComponent wf:ASM1_X_S ;
+          wf:definedBy wf:rwqm1_c137 ] ,
+        [ wf:mapsFrom wf:rseg_C ; wf:mapsFromComponent wf:RWQM1_X_S ;
+          wf:mapsTo wf:demo_brewery_feedSelector_C_c ; wf:mapsToComponent wf:ASM1_X_ND ;
+          wf:definedBy wf:rwqm1_c637 ] ,
+        [ wf:mapsFrom wf:rseg_C ; wf:mapsFromComponent wf:RWQM1_X_I ;
+          wf:mapsTo wf:demo_brewery_feedSelector_C_c ; wf:mapsToComponent wf:ASM1_X_I ;
+          wf:definedBy wf:rwqm1_c137 ] ,
+        [ wf:mapsFrom wf:rseg_C ; wf:mapsFromComponent wf:RWQM1_X_I ;
+          wf:mapsTo wf:demo_brewery_feedSelector_C_c ; wf:mapsToComponent wf:ASM1_S_NH ;
+          wf:definedBy wf:rwqm1_x699 ] ,
+        [ wf:mapsFrom wf:rseg_C ; wf:mapsFromComponent wf:RWQM1_X_I ;
+          wf:mapsTo wf:demo_brewery_feedSelector_C_c ; wf:mapsToComponent wf:ASM1_S_ALK ;
+          wf:definedBy wf:rwqm1_x700 ] ,
+        [ wf:mapsFrom wf:rseg_C ; wf:mapsFromComponent wf:RWQM1_X_H ;
+          wf:mapsTo wf:demo_brewery_feedSelector_C_c ; wf:mapsToComponent wf:ASM1_X_BH ;
+          wf:definedBy wf:rwqm1_c137 ] ,
+        [ wf:mapsFrom wf:rseg_C ; wf:mapsFromComponent wf:RWQM1_X_H ;
+          wf:mapsTo wf:demo_brewery_feedSelector_C_c ; wf:mapsToComponent wf:ASM1_S_NH ;
+          wf:definedBy wf:rwqm1_x701 ] ,
+        [ wf:mapsFrom wf:rseg_C ; wf:mapsFromComponent wf:RWQM1_X_H ;
+          wf:mapsTo wf:demo_brewery_feedSelector_C_c ; wf:mapsToComponent wf:ASM1_S_ALK ;
+          wf:definedBy wf:rwqm1_x702 ] ,
+        [ wf:mapsFrom wf:rseg_C ; wf:mapsFromComponent wf:RWQM1_X_N1 ;
+          wf:mapsTo wf:demo_brewery_feedSelector_C_c ; wf:mapsToComponent wf:ASM1_X_BA ;
+          wf:definedBy wf:rwqm1_c137 ] ,
+        [ wf:mapsFrom wf:rseg_C ; wf:mapsFromComponent wf:RWQM1_X_N1 ;
+          wf:mapsTo wf:demo_brewery_feedSelector_C_c ; wf:mapsToComponent wf:ASM1_S_NH ;
+          wf:definedBy wf:rwqm1_x701 ] ,
+        [ wf:mapsFrom wf:rseg_C ; wf:mapsFromComponent wf:RWQM1_X_N1 ;
+          wf:mapsTo wf:demo_brewery_feedSelector_C_c ; wf:mapsToComponent wf:ASM1_S_ALK ;
+          wf:definedBy wf:rwqm1_x702 ] ,
+        [ wf:mapsFrom wf:rseg_C ; wf:mapsFromComponent wf:RWQM1_X_N2 ;
+          wf:mapsTo wf:demo_brewery_feedSelector_C_c ; wf:mapsToComponent wf:ASM1_X_BA ;
+          wf:definedBy wf:rwqm1_c137 ] ,
+        [ wf:mapsFrom wf:rseg_C ; wf:mapsFromComponent wf:RWQM1_X_N2 ;
+          wf:mapsTo wf:demo_brewery_feedSelector_C_c ; wf:mapsToComponent wf:ASM1_S_NH ;
+          wf:definedBy wf:rwqm1_x701 ] ,
+        [ wf:mapsFrom wf:rseg_C ; wf:mapsFromComponent wf:RWQM1_X_N2 ;
+          wf:mapsTo wf:demo_brewery_feedSelector_C_c ; wf:mapsToComponent wf:ASM1_S_ALK ;
+          wf:definedBy wf:rwqm1_x702 ] ,
+        [ wf:mapsFrom wf:rseg_C ; wf:mapsFromComponent wf:RWQM1_X_ALG ;
+          wf:mapsTo wf:demo_brewery_feedSelector_C_c ; wf:mapsToComponent wf:ASM1_X_S ;
+          wf:definedBy wf:rwqm1_c137 ] ,
+        [ wf:mapsFrom wf:rseg_C ; wf:mapsFromComponent wf:RWQM1_X_ALG ;
+          wf:mapsTo wf:demo_brewery_feedSelector_C_c ; wf:mapsToComponent wf:ASM1_X_ND ;
+          wf:definedBy wf:rwqm1_c703 ] ,
+        [ wf:mapsFrom wf:rseg_C ; wf:mapsFromComponent wf:RWQM1_X_CON ;
+          wf:mapsTo wf:demo_brewery_feedSelector_C_c ; wf:mapsToComponent wf:ASM1_X_S ;
+          wf:definedBy wf:rwqm1_c137 ] ,
+        [ wf:mapsFrom wf:rseg_C ; wf:mapsFromComponent wf:RWQM1_X_CON ;
+          wf:mapsTo wf:demo_brewery_feedSelector_C_c ; wf:mapsToComponent wf:ASM1_X_ND ;
+          wf:definedBy wf:rwqm1_c703 ] ,
+        [ wf:mapsFrom wf:rseg_C ; wf:mapsFromComponent wf:RWQM1_S_NH4 ;
+          wf:mapsTo wf:demo_brewery_feedSelector_C_c ; wf:mapsToComponent wf:ASM1_S_NH ;
+          wf:definedBy wf:rwqm1_c617 ] ,
+        [ wf:mapsFrom wf:rseg_C ; wf:mapsFromComponent wf:RWQM1_S_NH3 ;
+          wf:mapsTo wf:demo_brewery_feedSelector_C_c ; wf:mapsToComponent wf:ASM1_S_NH ;
+          wf:definedBy wf:rwqm1_c617 ] ,
+        [ wf:mapsFrom wf:rseg_C ; wf:mapsFromComponent wf:RWQM1_S_NH3 ;
+          wf:mapsTo wf:demo_brewery_feedSelector_C_c ; wf:mapsToComponent wf:ASM1_S_ALK ;
+          wf:definedBy wf:rwqm1_c697 ] ,
+        [ wf:mapsFrom wf:rseg_C ; wf:mapsFromComponent wf:RWQM1_S_NO2 ;
+          wf:mapsTo wf:demo_brewery_feedSelector_C_c ; wf:mapsToComponent wf:ASM1_S_NO ;
+          wf:definedBy wf:rwqm1_c617 ] ,
+        [ wf:mapsFrom wf:rseg_C ; wf:mapsFromComponent wf:RWQM1_S_NO2 ;
+          wf:mapsTo wf:demo_brewery_feedSelector_C_c ; wf:mapsToComponent wf:ASM1_S_O ;
+          wf:definedBy wf:rwqm1_c704 ] ,
+        [ wf:mapsFrom wf:rseg_C ; wf:mapsFromComponent wf:RWQM1_S_NO3 ;
+          wf:mapsTo wf:demo_brewery_feedSelector_C_c ; wf:mapsToComponent wf:ASM1_S_NO ;
+          wf:definedBy wf:rwqm1_c617 ] ,
+        [ wf:mapsFrom wf:rseg_C ; wf:mapsFromComponent wf:RWQM1_S_O2 ;
+          wf:mapsTo wf:demo_brewery_feedSelector_C_c ; wf:mapsToComponent wf:ASM1_S_O ;
+          wf:definedBy wf:rwqm1_c137 ] ,
+        [ wf:mapsFrom wf:rseg_C ; wf:mapsFromComponent wf:RWQM1_S_HPO4 ;
+          wf:mapsTo wf:demo_brewery_feedSelector_C_c ; wf:mapsToComponent wf:ASM1_S_ALK ;
+          wf:definedBy wf:rwqm1_c705 ] ,
+        [ wf:mapsFrom wf:rseg_C ; wf:mapsFromComponent wf:RWQM1_S_HCO3 ;
+          wf:mapsTo wf:demo_brewery_feedSelector_C_c ; wf:mapsToComponent wf:ASM1_S_ALK ;
+          wf:definedBy wf:rwqm1_c706 ] ,
+        [ wf:mapsFrom wf:rseg_C ; wf:mapsFromComponent wf:RWQM1_S_CO3 ;
+          wf:mapsTo wf:demo_brewery_feedSelector_C_c ; wf:mapsToComponent wf:ASM1_S_ALK ;
+          wf:definedBy wf:rwqm1_c707 ] ,
+        [ wf:mapsFrom wf:rseg_C ; wf:mapsFromComponent wf:RWQM1_S_H ;
+          wf:mapsTo wf:demo_brewery_feedSelector_C_c ; wf:mapsToComponent wf:ASM1_S_ALK ;
+          wf:definedBy wf:rwqm1_c708 ] ,
+        [ wf:mapsFrom wf:rseg_C ; wf:mapsFromComponent wf:RWQM1_S_OH ;
+          wf:mapsTo wf:demo_brewery_feedSelector_C_c ; wf:mapsToComponent wf:ASM1_S_ALK ;
+          wf:definedBy wf:rwqm1_c709 ] .
+
 wf:rwqm1_c637 a qudt:QuantityValue ; rdfs:label "0.0335187"@en ;
     wf:numericValue 0.03351869014520195 ; wf:hasUnit wf:GM-N-PER-GM-COD .
 wf:rwqm1_x638 a wf:Expression ; rdfs:label "(-1 0.0335187)"@en ;
@@ -316,3 +431,29 @@ wf:rwqm1_c695 a qudt:QuantityValue ; rdfs:label "1"@en ;
     wf:numericValue 1.0 ; wf:hasUnit wf:GM-COD-PER-GM-O .
 wf:rwqm1_c696 a qudt:QuantityValue ; rdfs:label "-0.857143"@en ;
     wf:numericValue -0.8571428571428571 ; wf:hasUnit wf:GM-C-PER-GM-N .
+wf:rwqm1_c697 a qudt:QuantityValue ; rdfs:label "0.0714286"@en ;
+    wf:numericValue 0.07142857142857142 ; wf:hasUnit wf:MOL-CHG-PER-GM-N .
+wf:rwqm1_x698 a wf:Expression ; rdfs:label "(0.0160587 0.0714286)"@en ;
+    wf:hasOperator wf:Multiplication ; wf:operand wf:rwqm1_c641, wf:rwqm1_c697 .
+wf:rwqm1_x699 a wf:Expression ; rdfs:label "(0.0160587 - wf:ASM1_i_XP)"@en ;
+    wf:hasOperator wf:Subtraction ; wf:leftOperand wf:rwqm1_c641 ; wf:rightOperand wf:ASM1_i_XP .
+wf:rwqm1_x700 a wf:Expression ; rdfs:label "((0.0160587 - wf:ASM1_i_XP) 0.0714286)"@en ;
+    wf:hasOperator wf:Multiplication ; wf:operand wf:rwqm1_x699, wf:rwqm1_c697 .
+wf:rwqm1_x701 a wf:Expression ; rdfs:label "(0.0745498 - wf:ASM1_i_XB)"@en ;
+    wf:hasOperator wf:Subtraction ; wf:leftOperand wf:rwqm1_c311 ; wf:rightOperand wf:ASM1_i_XB .
+wf:rwqm1_x702 a wf:Expression ; rdfs:label "((0.0745498 - wf:ASM1_i_XB) 0.0714286)"@en ;
+    wf:hasOperator wf:Multiplication ; wf:operand wf:rwqm1_x701, wf:rwqm1_c697 .
+wf:rwqm1_c703 a qudt:QuantityValue ; rdfs:label "0.0645129"@en ;
+    wf:numericValue 0.0645129323159465 ; wf:hasUnit wf:GM-N-PER-GM-COD .
+wf:rwqm1_c704 a qudt:QuantityValue ; rdfs:label "-1.14286"@en ;
+    wf:numericValue -1.1428571428571428 ; wf:hasUnit wf:GM-COD-PER-GM-N .
+wf:rwqm1_c705 a qudt:QuantityValue ; rdfs:label "0.0322581"@en ;
+    wf:numericValue 0.03225806451612903 ; wf:hasUnit wf:MOL-CHG-PER-GM-P .
+wf:rwqm1_c706 a qudt:QuantityValue ; rdfs:label "0.0833333"@en ;
+    wf:numericValue 0.08333333333333333 ; wf:hasUnit wf:MOL-CHG-PER-GM-C .
+wf:rwqm1_c707 a qudt:QuantityValue ; rdfs:label "0.166667"@en ;
+    wf:numericValue 0.16666666666666666 ; wf:hasUnit wf:MOL-CHG-PER-GM-C .
+wf:rwqm1_c708 a qudt:QuantityValue ; rdfs:label "-1"@en ;
+    wf:numericValue -1.0 ; wf:hasUnit wf:MOL-CHG-PER-GM-H .
+wf:rwqm1_c709 a qudt:QuantityValue ; rdfs:label "1"@en ;
+    wf:numericValue 1.0 ; wf:hasUnit wf:MOL-CHG-PER-GM-H .

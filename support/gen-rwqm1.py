@@ -1251,6 +1251,42 @@ def emit_interfaces() -> tuple[str, str]:
             h2r.append(f"        [ wf:mapsFrom wf:demo_chamber_C ; wf:mapsFromComponent wf:{j} ;\n"
                        f"          wf:mapsTo wf:rseg_C_in ; wf:mapsToComponent wf:RWQM1_{k} ;\n"
                        f"          wf:definedBy {node(c)} ]")
+    asm1_scale = {"S_ND": "N", "X_ND": "N", "S_NH": "N", "S_NO": "N", "S_ALK": "CHG"}
+    river = {  # RWQM1 component: {ASM1 component: coefficient on their two scales, or ONE}
+        "S_S": {"S_S": ONE, "S_ND": COMP["S_S"]["N"]},
+        "S_I": {"S_I": ONE},
+        "X_S": {"X_S": ONE, "X_ND": COMP["X_S"]["N"]},
+        "X_I": {"X_I": ONE},
+        "X_H": {"X_BH": ONE},
+        "X_N1": {"X_BA": ONE},
+        "X_N2": {"X_BA": ONE},
+        "X_ALG": {"X_S": ONE, "X_ND": COMP["X_ALG"]["N"]},
+        "X_CON": {"X_S": ONE, "X_ND": COMP["X_CON"]["N"]},
+        "S_NH4": {"S_NH": ONE},
+        "S_NH3": {"S_NH": ONE},
+        "S_NO2": {"S_NO": ONE, "S_O": COMP["S_NO2"]["O"] - COMP["S_NO3"]["O"]},
+        "S_NO3": {"S_NO": ONE},
+        "S_O2": {"S_O": ONE},
+    }
+    for k in ALK_REFERENCE:
+        river[k] = river.get(k, {}) | {"S_ALK": alkalinity(k)}
+    for j, own in (("S_I", None), ("X_I", S("wf:ASM1_i_XP")), ("X_H", S("wf:ASM1_i_XB")),
+                   ("X_N1", S("wf:ASM1_i_XB")), ("X_N2", S("wf:ASM1_i_XB"))):
+        held = L(COMP[j]["N"], use(ratio("N", "COD")))
+        rest = held if own is None else sub(held, own)
+        river[j] |= {"S_NH": rest, "S_ALK": mul(rest, L(1 / 14, use(ratio("CHG", "N"))))}
+    r2a = []
+    for j, maps in river.items():
+        for k, c in maps.items():
+            if not isinstance(c, (int, float)) and c is not ONE:
+                r2a.append(f"        [ wf:mapsFrom wf:rseg_C ; wf:mapsFromComponent wf:RWQM1_{j} ;\n"
+                           f"          wf:mapsTo wf:demo_brewery_feedSelector_C_c ; wf:mapsToComponent wf:ASM1_{k} ;\n"
+                           f"          wf:definedBy {node(c)} ]")
+                continue
+            unit = use(ratio(asm1_scale.get(k, "COD"), scale(j)))
+            r2a.append(f"        [ wf:mapsFrom wf:rseg_C ; wf:mapsFromComponent wf:RWQM1_{j} ;\n"
+                       f"          wf:mapsTo wf:demo_brewery_feedSelector_C_c ; wf:mapsToComponent wf:ASM1_{k} ;\n"
+                       f"          wf:definedBy {node(L(1.0 if c is ONE else c, unit))} ]")
     flow = node(L(1.0))
     nodes = "\n".join(OUT[start:])
     del OUT[start:]
@@ -1310,9 +1346,9 @@ wf:a2r_defaults a wf:FamilyDefaultSet ;
                 <https://ugentbiomath.github.io/WaterFRAME/ontology/examples/river-segment.ttl> ,
                 <https://ugentbiomath.github.io/WaterFRAME/ontology/examples/bsm1-plant.ttl> ,
                 <https://ugentbiomath.github.io/WaterFRAME/ontology/examples/bsm1-inlet-fractionation.ttl> ;
-    dc:title "waterFRAME: What enters the river segment"@en ;
+    dc:title "waterFRAME: What enters and leaves the river segment"@en ;
     dc:creator "Jean-David Therrien" ;
-    rdfs:comment \"\"\"Two interfaces onto the river segment's inlet: the BSM1 plant's effluent, in ASM1 states, and the overflow chamber's spill, in household conservatives, converted directly into RWQM1 without passing through ASM1.
+    rdfs:comment \"\"\"Two interfaces onto the river segment's inlet: the BSM1 plant's effluent, in ASM1 states, and the overflow chamber's spill, in household conservatives, converted directly into RWQM1 without passing through ASM1; and one off its outlet, river water drawn into the brewery's ASM1 bioreactor feed.
 
 The plant interface is the Benedetti et al. (2007) connector: COD maps state to state, dead biomass splits into slowly biodegradable and inert, and what nitrogen the RWQM1 organics do not carry is put back on ammonium, soluble and particulate organic nitrogen included (instant ammonification, B07's worst case). The overflow interface splits organic COD with the household-into-ASM1 fractions and balances nitrogen and phosphorus the same way, on ammonium and hydrogen phosphate. In both, bicarbonate meets the charge ammonium and phosphate bring, and alkalinity enters as bicarbonate with the CO2 the interface pH implies. The spill's dissolved oxygen enters as S_O2. Its nitrate is part of its total nitrogen, which went onto ammonium with bicarbonate beside it, so the nitrate column takes that share back off both and puts it on S_NO3: the river gets nitrate as the plant's S_NO arrives, with its own charge.
 
@@ -1340,6 +1376,17 @@ wf:rseg_overflow a wf:ModelInterface ;
     wf:hasVariableMapping
         [ wf:mapsFrom wf:demo_chamber_Q_over ; wf:mapsTo wf:rseg_Q ; wf:definedBy {flow} ] ,
 {" ,\n".join(h2r)} .
+
+wf:rseg_riverDraw a wf:ModelInterface ;
+    rdfs:label "River segment → brewery feed selector"@en ;
+    rdfs:comment "River water drawn into the brewery's ASM1 bioreactor feed. COD maps state to state: heterotrophs onto ASM1's heterotrophs, both nitrifiers onto its autotrophs, algae and consumers onto slowly biodegradable matter. The organic nitrogen the biodegradable organics, algae and consumers carry goes onto ASM1's soluble and particulate organic nitrogen; biomass and inert matter take ASM1's own nitrogen contents (i_XB, i_XP), and the difference from RWQM1's goes onto ammonium with the alkalinity ammonification brings, 1/14 mol per g N, as the plant-to-river interface does the other way (B07 p. 629). Ammonium and ammonia go onto ammonium, nitrate onto nitrate; nitrite goes onto nitrate too, oxidised at the intake by the dissolved oxygen it takes, 16/14 g O2 per g N, so COD balances; and every species that carries alkalinity onto ASM1's alkalinity by its moles per unit. Phosphorus, calcium and inorganic solids have no ASM1 state; the interface drops phosphorus and calcium, and the elemental carbon, hydrogen and oxygen balances, which ASM1 does not state. It drops charge too: calcium's is balanced by strong anions, chloride and sulphate, that RWQM1 does not carry either, so leaving out both keeps the water neutral; the species mapped onto alkalinity go mole for mole. Calcium is not mapped onto alkalinity: ASM1's alkalinity counts proton acceptors, which the carbonate, hydroxide, ammonia and phosphate species already bring, and calcium would count as alkalinity only net of the strong anions RWQM1 does not carry. The river brings no decay products."@en ;
+    wf:interfaceFrom wf:rseg_mOut ;
+    wf:interfaceTo wf:demo_brewery_feedSelector_mC ;
+    wf:declaresAbsent wf:ASM1_X_P ;
+    wf:declaresDrop wf:Calcium, wf:TotalPhosphorus, wf:Carbon, wf:Hydrogen, wf:Oxygen, wf:Charge ;
+    wf:hasVariableMapping
+        [ wf:mapsFrom wf:rseg_Q ; wf:mapsTo wf:demo_brewery_feedSelector_Q_c ; wf:definedBy {flow} ] ,
+{" ,\n".join(r2a)} .
 
 {nodes}
 """

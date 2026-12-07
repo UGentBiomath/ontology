@@ -124,6 +124,12 @@ wf:demo_growthBackground_toJunction a wf:Stream ;
     wf:hasTargetPort wf:demo_growthJunction_b ;
     wf:multiplicity 270 .
 
+wf:demo_growthJunction_toBackground a wf:Stream ;
+    rdfs:label "Growth junction to the background inflow"@en ;
+    wf:hasMedium wf:CombinedWastewater ;
+    wf:hasSourcePort wf:demo_growthJunction_out ;
+    wf:hasTargetPort wf:demo_background_a .
+
 wf:demo_growthPaved_toSewer a wf:Stream ;
     rdfs:label "Growth district's paved runoff to its sewer"@en ;
     wf:hasMedium wf:StormwaterRunoff ;
@@ -143,6 +149,12 @@ wf:demo_growth_toSewer a wf:Stream ;
     wf:hasMedium wf:CombinedWastewater ;
     wf:hasSourcePort <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_growth/out> ;
     wf:hasTargetPort wf:demo_growthRunoff_a .
+
+wf:demo_sewer_toGrowth a wf:Stream ;
+    rdfs:label "Combined sewer junction to the growth junction"@en ;
+    wf:hasMedium wf:CombinedWastewater ;
+    wf:hasSourcePort wf:demo_junction_out ;
+    wf:hasTargetPort wf:demo_growthJunction_a .
 
 wf:demo_futures_model a wf:MathematicalModel ;
     rdfs:label "Sewer, plant and river model, with the growth district"@en ;
@@ -328,10 +340,12 @@ wf:demo_futures_model a wf:MathematicalModel ;
     wf:shareFraction 0.0 .
 
 <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_growth/stock> a wf:Stock ;
+    dc1:source wf:demo_growth_choice_seed ;
     wf:stockOf wf:demo_growth ;
     wf:stockSeed 20261205 .
 
-wf:demo_growthBackground a wf:Mixer ;
+wf:demo_growthBackground a wf:HypotheticalSystem,
+        wf:Mixer ;
     rdfs:label "Growth district background inflow"@en ;
     rdfs:comment "Inlet b carries the district's infiltration: the base world's per person times the district's people, 6999.5 m3/d / 66161 x 0.2 x 66161 people = 1399.9 m3/d, over k = 270 copies 5.185 m3/d each, clean water at a constant rate (JD, 2026-12-06)."@en ;
     wf:hasFunction wf:demo_growthBackground_joining ;
@@ -349,10 +363,25 @@ wf:demo_growthBackground_joining a wf:HydraulicFunction ;
     rdfs:label "Growth district background inflow, joining function"@en ;
     obo:BFO_0000054 wf:demo_growthBackground_merging .
 
-wf:demo_growthPaved a wf:PavedSurface ;
+wf:demo_growthJunction a wf:HypotheticalSystem,
+        wf:Mixer ;
+    rdfs:label "Growth district junction"@en ;
+    rdfs:comment "Where the growth district's sewer joins the combined sewer, between the sewer junction and the background inflow (ticket 88). Proposed: a point that builds the district puts it in series on the stream between the two."@en ;
+    wf:hasFunction wf:demo_growthJunction_joining ;
+    wf:hasInletPort wf:demo_growthJunction_a,
+        wf:demo_growthJunction_b ;
+    wf:hasOutletPort wf:demo_growthJunction_out ;
+    wf:isModeledBy wf:demo_growthJunction_model .
+
+wf:demo_growthJunction_joining a wf:HydraulicFunction ;
+    rdfs:label "Growth district junction, joining function"@en ;
+    obo:BFO_0000054 wf:demo_growthJunction_merging .
+
+wf:demo_growthPaved a wf:HypotheticalSystem,
+        wf:PavedSurface ;
     rdfs:label "Growth district's paved surface"@en ;
     obo:BFO_0000171 wf:demo_catchment ;
-    rdfs:comment "The base world's paved area per person times the district's people: 589229 m2 / 66161 x 0.2 x 66161 people = 117846 m2, over k = 270 copies 436.47 m2 each. Runoff coefficient 0.75, the base world's."@en ;
+    rdfs:comment "The base world's streets per premise times the district's premises (JD, 2026-12-07): 589229 m2 / 28760 premises x 5400 premises = 110634 m2, over k = 270 copies 409.76 m2 each. Runoff coefficient 0.75, the base world's. Infiltration and areas from the watershed are ticket 116's."@en ;
     wf:hasFunction wf:demo_growthPaved_draining ;
     wf:hasOutletPort wf:demo_growthPaved_out ;
     wf:hasPlanArea wf:demo_growthPaved_area ;
@@ -367,11 +396,11 @@ wf:demo_growthPaved_A a wf:ModelVariable ;
 wf:demo_growthPaved_area_val a qudt:QuantityValue ;
     rdfs:label "0.04 ha"@en ;
     dc1:source "Gernaey, Flores-Alsina, Rosen, Benedetti, Jeppsson (2011), Environ. Model. Softw. 26:1255, BSM2 influent generator: 80 000 PE, Qpermm 1 500 m3/mm = 150 ha connected, aH 75 % impervious" ;
-    rdfs:comment "The base world's paved area per person times the district's people: 589229 m2 / 66161 x 0.2 x 66161 people = 117846 m2, over k = 270 copies 436.47 m2 each. Runoff coefficient 0.75, the base world's."@en ;
+    rdfs:comment "The base world's streets per premise times the district's premises (JD, 2026-12-07): 589229 m2 / 28760 premises x 5400 premises = 110634 m2, over k = 270 copies 409.76 m2 each. Runoff coefficient 0.75, the base world's. Infiltration and areas from the watershed are ticket 116's."@en ;
     prov:wasDerivedFrom wf:demo_growth,
         wf:demo_paved_area_val ;
     wf:hasUnit unit:M2 ;
-    wf:numericValue 436.5 .
+    wf:numericValue 409.8 .
 
 wf:demo_growthPaved_draining a wf:HydraulicFunction ;
     rdfs:label "Draining function of the growth district's paved surface"@en ;
@@ -390,7 +419,8 @@ wf:demo_growthPaved_runoff_val a qudt:QuantityValue ;
     wf:hasUnit wf:UNITLESS ;
     wf:numericValue 0.75 .
 
-wf:demo_growthRunoff a wf:Mixer ;
+wf:demo_growthRunoff a wf:HypotheticalSystem,
+        wf:Mixer ;
     rdfs:label "Growth district runoff junction"@en ;
     wf:hasFunction wf:demo_growthRunoff_joining ;
     wf:hasInletPort wf:demo_growthRunoff_a,
@@ -406,12 +436,25 @@ wf:demo_growthRunoff_joining a wf:HydraulicFunction ;
 wf:demo_growthSewer_model a wf:MathematicalModel ;
     rdfs:label "Growth district sewer model"@en ;
     wf:hasSubmodel wf:demo_growthBackground_model,
+        wf:demo_growthJunction_model,
         wf:demo_growthPaved_model,
         wf:demo_growthRunoff_model ;
     wf:tracksComponent wf:OrganicCOD,
         wf:TSS,
         wf:TotalNitrogen,
         wf:TotalPhosphorus .
+
+wf:demo_growth_choice_seed a wf:ModellingChoice ;
+    rdfs:label "The growth district's seed"@en ;
+    dc1:creator "Jean-David Therrien" ;
+    dc1:date "2026-12-07" ;
+    rdfs:comment "Any seed other than the neighbourhood's would do; 20261205 is the date it was set."@en .
+
+wf:demo_growth_choice_share a wf:ModellingChoice ;
+    rdfs:label "The growth is a fifth of the base world's people"@en ;
+    dc1:creator "Jean-David Therrien" ;
+    dc1:date "2026-12-07" ;
+    rdfs:comment "The futures add 20% of the base world's population, ticket 85's growth, not ticket 88's rounder 16 000."@en .
 
 <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_growth/houseSewers/join> a wf:Mixer ;
     rdfs:label "Neighbourhood sewer node"@en ;
@@ -529,6 +572,68 @@ wf:demo_growthBackground_merging a wf:HydraulicTransportProcess ;
 wf:demo_growthBackground_out a wf:OutletPort ;
     rdfs:label "Growth district background inflow, outlet"@en ;
     wf:portModeledBy wf:demo_growthBackground_mOut .
+
+wf:demo_growthJunction_C_a a wf:ModelVariable ;
+    wf:declaredAs wf:MIX_C_a .
+
+wf:demo_growthJunction_C_b a wf:ModelVariable ;
+    wf:declaredAs wf:MIX_C_b .
+
+wf:demo_growthJunction_C_out a wf:ModelVariable ;
+    wf:declaredAs wf:MIX_C_out .
+
+wf:demo_growthJunction_Q_a a wf:ModelVariable ;
+    wf:declaredAs wf:MIX_Q_a .
+
+wf:demo_growthJunction_Q_b a wf:ModelVariable ;
+    wf:declaredAs wf:MIX_Q_b .
+
+wf:demo_growthJunction_Q_out a wf:ModelVariable ;
+    wf:declaredAs wf:MIX_Q_out .
+
+wf:demo_growthJunction_a a wf:InletPort ;
+    rdfs:label "Growth district junction, first inlet"@en ;
+    wf:portModeledBy wf:demo_growthJunction_mA .
+
+wf:demo_growthJunction_b a wf:InletPort ;
+    rdfs:label "Growth district junction, second inlet"@en ;
+    wf:portModeledBy wf:demo_growthJunction_mB .
+
+wf:demo_growthJunction_mA a wf:ModelInletPort ;
+    wf:portVariable wf:demo_growthJunction_C_a,
+        wf:demo_growthJunction_Q_a .
+
+wf:demo_growthJunction_mB a wf:ModelInletPort ;
+    wf:portVariable wf:demo_growthJunction_C_b,
+        wf:demo_growthJunction_Q_b .
+
+wf:demo_growthJunction_mOut a wf:ModelOutletPort ;
+    wf:portVariable wf:demo_growthJunction_C_out,
+        wf:demo_growthJunction_Q_out .
+
+wf:demo_growthJunction_merging a wf:HydraulicTransportProcess ;
+    rdfs:label "Growth district junction, merging of its inflows"@en .
+
+wf:demo_growthJunction_model a wf:MathematicalModel ;
+    rdfs:label "Growth district junction model"@en ;
+    wf:appliesLawDirectly wf:mix_flowSum,
+        wf:mix_flowWeightedMean ;
+    wf:conformsTo wf:FlowMixer ;
+    wf:hasModelPort wf:demo_growthJunction_mA,
+        wf:demo_growthJunction_mB,
+        wf:demo_growthJunction_mOut ;
+    wf:hasModelVariable wf:demo_growthJunction_C_a,
+        wf:demo_growthJunction_C_b,
+        wf:demo_growthJunction_C_out,
+        wf:demo_growthJunction_Q_a,
+        wf:demo_growthJunction_Q_b,
+        wf:demo_growthJunction_Q_out ;
+    wf:modelOf wf:demo_growthJunction ;
+    wf:modelOfProcess wf:demo_growthJunction_merging .
+
+wf:demo_growthJunction_out a wf:OutletPort ;
+    rdfs:label "Growth district junction, outlet"@en ;
+    wf:portModeledBy wf:demo_growthJunction_mOut .
 
 wf:demo_growthPaved_C_out a wf:ModelVariable ;
     wf:declaredAs wf:RUN_C_out .
@@ -662,6 +767,7 @@ wf:demo_growth a wf:HypotheticalSystem,
         wf:PremiseGroup ;
     rdfs:label "Growth district"@en ;
     obo:BFO_0000171 <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_growth/place> ;
+    dc1:source wf:demo_growth_choice_share ;
     rdfs:comment "A new district holding the people the futures add (ticket 88): a fifth of the base world's. Its own stock and seed, so drawing it leaves the neighbourhood's houses as they are. k = round(0.2 x 66161 people / 49 occupants drawn under seed 20261205) = 270."@en ;
     wf:hasMemberChain <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_growth/houseSewers> ;
     wf:hasOutletPort <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_growth/out> ;

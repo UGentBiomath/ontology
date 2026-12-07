@@ -4,6 +4,7 @@
 @prefix qudt: <http://qudt.org/schema/qudt/> .
 @prefix quantitykind: <http://qudt.org/vocab/quantitykind/> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix time: <http://www.w3.org/2006/time#> .
 @prefix unit: <http://qudt.org/vocab/unit/> .
 @prefix wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#> .
 @prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
@@ -77,6 +78,7 @@ wf:DryWeatherForcing
     wf:samplesLocation "file:///data/bsm1/Inf_dry_2006.txt"^^xsd:anyURI ;
     wf:hasResolution wf:DryWeatherForcing_Resolution ;
     wf:hasSpan wf:DryWeatherForcing_Span ;
+    wf:seriesOrigin wf:BSM1_Start ;
     wf:hasColumn wf:DryWeatherFlowColumn .
 
 wf:DryWeatherForcing_Resolution
@@ -102,7 +104,13 @@ wf:DryWeatherFlowColumn
 
 wf:BSM1_SimulatedHorizon a obo:BFO_0000202 ;                    # temporal interval
     rdfs:label "BSM1 simulated horizon"@en ;
+    obo:BFO_0000222 wf:BSM1_Start ;
     wf:hasSpan wf:BSM1_SimulatedHorizon_Span .
+
+wf:BSM1_Start a obo:BFO_0000203 ;
+    rdfs:label "BSM1 simulated time zero"@en ;
+    rdfs:comment "Illustrative: BSM1's influent files are undated, and this puts their day 0 at the start of the year their file name carries. Both the horizon and the dry-weather series start here, so the series is read as written."@en ;
+    time:inXSDDateTimeStamp "2006-01-01T00:00:00+01:00"^^xsd:dateTimeStamp .
 
 wf:BSM1_SimulatedHorizon_Span a qudt:QuantityValue ;
     wf:numericValue 14 ; wf:hasUnit unit:DAY .

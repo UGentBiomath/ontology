@@ -7,6 +7,7 @@
 @prefix qudt: <http://qudt.org/schema/qudt/> .
 @prefix unit: <http://qudt.org/vocab/unit/> .
 @prefix quantitykind: <http://qudt.org/vocab/quantitykind/> .
+@prefix time: <http://www.w3.org/2006/time#> .
 @prefix wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#> .
 
 <https://ugentbiomath.github.io/WaterFRAME/ontology/examples/household.ttl>
@@ -4412,7 +4413,13 @@ wf:hh_roofRainfall a wf:WeatherForcing ;
     wf:hasInterpolationRule wf:ZeroOrderHold ;
     wf:samplesLocation "file:///ontology/examples/household-rainfall.csv"^^xsd:anyURI ;
     wf:contentHash "sha256:25f75e525af1774fc15fa7d0d7cd591e6689769d28e3edfc333db81904fbc972" ;
+    wf:seriesOrigin wf:hh_rainOrigin ;
     wf:hasColumn wf:hh_roofRainfallColumn .
+
+wf:hh_rainOrigin a obo:BFO_0000203 ;
+    rdfs:label "1 January"@en ;
+    rdfs:comment "Synthetic year: the monthly profile names no year."@en ;
+    time:inXSDDateTimeStamp "2025-01-01T00:00:00+01:00"^^xsd:dateTimeStamp .
 
 wf:hh_roofRainfallColumn a wf:SeriesColumn ;
     rdfs:label "Rain intensity column"@en ;
@@ -4422,6 +4429,7 @@ wf:hh_roofRainfallColumn a wf:SeriesColumn ;
 
 wf:hh_horizon a obo:BFO_0000202 ;
     rdfs:label "Household 12 months"@en ;
+    obo:BFO_0000222 wf:hh_rainOrigin ;
     wf:hasSpan wf:hh_horizon_span .
 
 wf:hh_horizon_span a qudt:QuantityValue ;

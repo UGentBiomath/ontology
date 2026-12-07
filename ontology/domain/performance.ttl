@@ -1035,6 +1035,16 @@ wf:RiverMinimumOxygen a wf:PerformanceIndex ;
     wf:hasStatistic wf:WindowMinimum ;
     wf:hasUnit wf:GM-COD-PER-M3 .
 
+wf:RiverOxygen10thPercentile a wf:PerformanceIndex ;
+    rdfs:label "River 10th percentile dissolved oxygen"@en ;
+    obo:IAO_0000115 "River 10th percentile dissolved oxygen is the performance index whose value is the dissolved oxygen concentration a river water stays above for ninety per cent of an evaluation window."@en ;
+    rdfs:comment "Over a window of several reaches the worst reach is the lowest."@en ;
+    wf:declaresSymbol wf:pi_C_S_O ;
+    wf:hasIntegrand wf:pi_C_S_O ;
+    wf:combinesBindingsBy wf:Minimum ;
+    wf:hasStatistic wf:Percentile10 ;
+    wf:hasUnit wf:GM-COD-PER-M3 .
+
 wf:RiverLowOxygenDuration a wf:PerformanceIndex ;
     rdfs:label "River low oxygen duration"@en ;
     obo:IAO_0000115 "River low oxygen duration is the performance index whose value is the time a river water spends below a dissolved oxygen threshold over an evaluation window."@en ;
@@ -1340,3 +1350,79 @@ wf:WaterPurchaseCost a wf:PerformanceIndex ;
     wf:hasIntegrand wf:pi_waterSpend ;
     wf:hasStatistic wf:TimeIntegral ;
     wf:hasUnit unit:CCY_EUR .
+
+## ---------------------------------------------------------------------------
+## 9c. Discharge-limit exceedances
+##
+## The same reading as 9b (time above a limit, number of times rising above
+## it), under the world's own name. 9b's indices are the benchmark's, defined
+## by Copp (2002) and Alex et al. (2008) against the benchmark's constraints;
+## these are read against the limits in force for a discharge (the UWWTD),
+## which the occasion binds to the symbol. Held apart so that a run reporting
+## one reading never also gets the other's bindings.
+## ---------------------------------------------------------------------------
+
+wf:DischargeExceedanceDuration_N_tot a wf:PerformanceIndex ;
+    rdfs:label "N_tot discharge limit exceedance duration"@en ;
+    obo:IAO_0000115 "N_tot discharge limit exceedance duration is the performance index whose value is the time a water spends with its total nitrogen concentration above a discharge limit over an evaluation window."@en ;
+    dc:source <http://data.europa.eu/eli/dir/1991/271/oj> ;
+    wf:declaresSymbol wf:pi_C_N_tot, wf:pi_C_N_tot_limit ;
+    wf:hasIntegrand wf:pi_exceeding_N_tot ;
+    wf:hasStatistic wf:TimeIntegral ;
+    wf:hasUnit unit:HR .
+wf:DischargeExceedanceCount_N_tot a wf:PerformanceIndex ;
+    rdfs:label "N_tot discharge limit exceedance count"@en ;
+    obo:IAO_0000115 "N_tot discharge limit exceedance count is the performance index whose value is the number of times a water's total nitrogen concentration rises above a discharge limit over an evaluation window."@en ;
+    dc:source <http://data.europa.eu/eli/dir/1991/271/oj> ;
+    wf:declaresSymbol wf:pi_C_N_tot, wf:pi_C_N_tot_limit ;
+    wf:hasIntegrand wf:pi_exceeding_N_tot ;
+    wf:hasStatistic wf:EventCount ;
+    wf:hasUnit wf:UNITLESS .
+wf:DischargeExceedanceDuration_COD a wf:PerformanceIndex ;
+    rdfs:label "COD discharge limit exceedance duration"@en ;
+    obo:IAO_0000115 "COD discharge limit exceedance duration is the performance index whose value is the time a water spends with its total COD concentration above a discharge limit over an evaluation window."@en ;
+    dc:source <http://data.europa.eu/eli/dir/1991/271/oj> ;
+    wf:declaresSymbol wf:pi_C_COD, wf:pi_C_COD_limit ;
+    wf:hasIntegrand wf:pi_exceeding_COD ;
+    wf:hasStatistic wf:TimeIntegral ;
+    wf:hasUnit unit:HR .
+wf:DischargeExceedanceCount_COD a wf:PerformanceIndex ;
+    rdfs:label "COD discharge limit exceedance count"@en ;
+    obo:IAO_0000115 "COD discharge limit exceedance count is the performance index whose value is the number of times a water's total COD concentration rises above a discharge limit over an evaluation window."@en ;
+    dc:source <http://data.europa.eu/eli/dir/1991/271/oj> ;
+    wf:declaresSymbol wf:pi_C_COD, wf:pi_C_COD_limit ;
+    wf:hasIntegrand wf:pi_exceeding_COD ;
+    wf:hasStatistic wf:EventCount ;
+    wf:hasUnit wf:UNITLESS .
+wf:DischargeExceedanceDuration_TSS a wf:PerformanceIndex ;
+    rdfs:label "TSS discharge limit exceedance duration"@en ;
+    obo:IAO_0000115 "TSS discharge limit exceedance duration is the performance index whose value is the time a water spends with its total suspended solids concentration above a discharge limit over an evaluation window."@en ;
+    dc:source <http://data.europa.eu/eli/dir/1991/271/oj> ;
+    wf:declaresSymbol wf:pi_C_TSS, wf:pi_C_TSS_limit ;
+    wf:hasIntegrand wf:pi_exceeding_TSS ;
+    wf:hasStatistic wf:TimeIntegral ;
+    wf:hasUnit unit:HR .
+wf:DischargeExceedanceCount_TSS a wf:PerformanceIndex ;
+    rdfs:label "TSS discharge limit exceedance count"@en ;
+    obo:IAO_0000115 "TSS discharge limit exceedance count is the performance index whose value is the number of times a water's total suspended solids concentration rises above a discharge limit over an evaluation window."@en ;
+    dc:source <http://data.europa.eu/eli/dir/1991/271/oj> ;
+    wf:declaresSymbol wf:pi_C_TSS, wf:pi_C_TSS_limit ;
+    wf:hasIntegrand wf:pi_exceeding_TSS ;
+    wf:hasStatistic wf:EventCount ;
+    wf:hasUnit wf:UNITLESS .
+wf:DischargeExceedanceDuration_BOD5 a wf:PerformanceIndex ;
+    rdfs:label "BOD5 discharge limit exceedance duration"@en ;
+    obo:IAO_0000115 "BOD5 discharge limit exceedance duration is the performance index whose value is the time a water spends with its BOD5 concentration above a discharge limit over an evaluation window."@en ;
+    dc:source <http://data.europa.eu/eli/dir/1991/271/oj> ;
+    wf:declaresSymbol wf:pi_f_BOD5, wf:pi_C_bCOD, wf:pi_C_BOD5_limit ;
+    wf:hasIntegrand wf:pi_exceeding_BOD5 ;
+    wf:hasStatistic wf:TimeIntegral ;
+    wf:hasUnit unit:HR .
+wf:DischargeExceedanceCount_BOD5 a wf:PerformanceIndex ;
+    rdfs:label "BOD5 discharge limit exceedance count"@en ;
+    obo:IAO_0000115 "BOD5 discharge limit exceedance count is the performance index whose value is the number of times a water's BOD5 concentration rises above a discharge limit over an evaluation window."@en ;
+    dc:source <http://data.europa.eu/eli/dir/1991/271/oj> ;
+    wf:declaresSymbol wf:pi_f_BOD5, wf:pi_C_bCOD, wf:pi_C_BOD5_limit ;
+    wf:hasIntegrand wf:pi_exceeding_BOD5 ;
+    wf:hasStatistic wf:EventCount ;
+    wf:hasUnit wf:UNITLESS .

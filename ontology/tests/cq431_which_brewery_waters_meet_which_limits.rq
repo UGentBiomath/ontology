@@ -1,0 +1,11 @@
+# cq: "Which limits does each water a run simulated meet, and which does it not?"
+# expect: rows == 4
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+SELECT ?water ?limit ?met WHERE {
+  ?binding wf:readsWater ?water .
+  ?water wf:assessedFor ?purpose .
+  ?limit wf:forPurpose ?purpose .
+  BIND (IF(EXISTS { ?water wf:unmetLimit ?limit }, "unmet", "met") AS ?met)
+  VALUES ?water { wf:ctEffluent wf:ctPermeate }
+}
+GROUP BY ?water ?limit ?met

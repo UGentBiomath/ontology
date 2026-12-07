@@ -26,5 +26,6 @@ ASK {
   }
   ?total wf:forIndex ?index ; wf:numericValue ?t ; prov:wasGeneratedBy ?run .
   FILTER NOT EXISTS { ?total wf:forBinding ?any }
+  FILTER NOT EXISTS { ?index wf:combinesBindingsBy ?how . FILTER (?how != wf:Addition) }
   FILTER (ABS(?sum - ?t) > 1e-9 * ABS(?t) + 1e-12)
 }

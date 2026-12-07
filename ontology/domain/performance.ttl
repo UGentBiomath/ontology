@@ -4,6 +4,7 @@
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
 @prefix qudt: <http://qudt.org/schema/qudt/> .
 @prefix unit: <http://qudt.org/vocab/unit/> .
+@prefix quantitykind: <http://qudt.org/vocab/quantitykind/> .
 @prefix skos: <http://www.w3.org/2004/02/skos/core#> .
 @prefix wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#> .
 
@@ -27,6 +28,7 @@ dc:title a owl:AnnotationProperty .
 dc:creator a owl:AnnotationProperty .
 dc:source a owl:AnnotationProperty .
 dc:license a owl:AnnotationProperty .
+dc:date a owl:AnnotationProperty .
 skos:prefLabel a owl:AnnotationProperty .
 skos:definition a owl:AnnotationProperty .
 skos:closeMatch a owl:AnnotationProperty .
@@ -1340,3 +1342,46 @@ wf:WaterPurchaseCost a wf:PerformanceIndex ;
     wf:hasIntegrand wf:pi_waterSpend ;
     wf:hasStatistic wf:TimeIntegral ;
     wf:hasUnit unit:CCY_EUR .
+
+wf:pi_kappa a wf:SymbolDeclaration ;
+    rdfs:label "kappa"@en ;
+    wf:hasUnit unit:MicroS-PER-CentiM ;
+    qudt:hasQuantityKind quantitykind:ElectricConductivity ;
+    obo:IAO_0000115 "kappa is the symbol declaration of a performance index standing for the electric conductivity of a water."@en .
+
+wf:MaximumConcentration_S_NH a wf:PerformanceIndex ;
+    rdfs:label "Maximum S_NH concentration"@en ;
+    obo:IAO_0000115 "Maximum S_NH concentration is the performance index whose value is the highest concentration of ammonium and ammonia nitrogen a water reaches at any sample of an evaluation window."@en ;
+    rdfs:comment "Bound once per water, each binding stating the water it reads (wf:readsWater), and joined by the greatest, so its value is the highest any of those waters reaches and each binding's own value is that water's. Its quantity kind is what lets a binding's value stand for a quality of the water a quality limit is compared with (shapes/compliance-shapes.ttl)."@en ;
+    wf:declaresSymbol wf:pi_C_S_NH ;
+    wf:hasIntegrand wf:pi_C_S_NH ;
+    wf:combinesBindingsBy wf:Maximum ;
+    wf:hasStatistic wf:WindowMaximum ;
+    wf:hasUnit wf:GM-N-PER-M3 ;
+    qudt:hasQuantityKind wf:AmmoniumNitrogenConcentration .
+
+wf:MaximumConductivity a wf:PerformanceIndex ;
+    rdfs:label "Maximum conductivity"@en ;
+    obo:IAO_0000115 "Maximum conductivity is the performance index whose value is the highest electric conductivity a water reaches at any sample of an evaluation window."@en ;
+    rdfs:comment "Bound once per water, as the maximum S_NH concentration is. Conductivity is a quality no model reacts on: a binding reads it where a stream carries it, by naming its quantity kind on the symbol binding."@en ;
+    wf:declaresSymbol wf:pi_kappa ;
+    wf:hasIntegrand wf:pi_kappa ;
+    wf:combinesBindingsBy wf:Maximum ;
+    wf:hasStatistic wf:WindowMaximum ;
+    wf:hasUnit unit:MicroS-PER-CentiM ;
+    qudt:hasQuantityKind quantitykind:ElectricConductivity .
+
+wf:readsWater
+    a owl:ObjectProperty ;
+    rdfs:subPropertyOf obo:IAO_0000136 ;
+    rdfs:domain wf:IndexBinding ;
+    rdfs:range obo:BFO_0000040 ;
+    rdfs:label "reads water"@en ;
+    obo:IAO_0000115 "Reads water relates an index binding to the water whose quality the variables it binds carry."@en ;
+    rdfs:comment "Stated on a binding of an index that names its quantity kind, so that the binding's value in a run can be read as a quality of that water and compared with the limits for the purposes the water is assessed for (shapes/compliance-shapes.ttl)."@en .
+
+wf:WindowMaximumStandsForQuality a wf:ModellingChoice ;
+    rdfs:label "The maximum over the evaluation window stands for the water's quality"@en ;
+    dc:creator "Jean-David Therrien" ;
+    dc:date "2026-12-07" ;
+    rdfs:comment "A brewing water limit applies to every sample of the water, so the worst value the water reaches over the evaluation window is the one to compare with it. A value of an index whose statistic is the window maximum, read off one binding, is taken as the quality of the water that binding reads."@en .

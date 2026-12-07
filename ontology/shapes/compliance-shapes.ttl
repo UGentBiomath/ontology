@@ -155,8 +155,42 @@ wf:QualityLimitShape
         """ ;
     ] .
 
+wf:RunValueAsQualityShape
+    a sh:NodeShape ;
+    sh:targetClass wf:IndexBinding ;
+    sh:order -1 ;
+    rdfs:label "Run value as quality shape"@en ;
+    rdfs:comment "Derives, for each value a run gives one binding of a window-maximum index that names its quantity kind, a quality of the water the binding reads, of that kind and with that value, so that the rules deriving unmet limits compare a simulated water as they compare a sampled one. Ordered before them so that they see what it derives in the same pass. The value cites the modelling choice that lets the window maximum stand for the water's quality."@en ;
+    sh:rule [
+        a sh:SPARQLRule ;
+        sh:prefixes <https://ugentbiomath.github.io/WaterFRAME/ontology/shapes/compliance-shapes.ttl> ;
+        sh:construct """
+            CONSTRUCT {
+              ?quality a obo:BFO_0000019 ;
+                       obo:BFO_0000197    ?water ;
+                       wf:hasQuantityKind ?kind ;
+                       qudt:quantityValue ?value ;
+                       prov:wasGeneratedBy ?run .
+              ?value dc:source wf:WindowMaximumStandsForQuality .
+            }
+            WHERE {
+              $this wf:readsWater ?water .
+              ?value wf:forBinding $this ;
+                     wf:forIndex   ?index ;
+                     wf:numericValue ?number ;
+                     wf:hasUnit    ?unit ;
+                     prov:wasGeneratedBy ?run .
+              ?index wf:hasStatistic wf:WindowMaximum ;
+                     qudt:hasQuantityKind ?kind .
+              BIND (IRI(CONCAT(STR(?value), "_quality")) AS ?quality)
+            }
+        """ ;
+    ] .
+
 <https://ugentbiomath.github.io/WaterFRAME/ontology/shapes/compliance-shapes.ttl>
     a owl:Ontology ;
     sh:declare [ sh:prefix "wf" ;   sh:namespace "https://ugentbiomath.github.io/WaterFRAME/ontology#"^^xsd:anyURI ] ;
     sh:declare [ sh:prefix "obo" ;  sh:namespace "http://purl.obolibrary.org/obo/"^^xsd:anyURI ] ;
-    sh:declare [ sh:prefix "qudt" ; sh:namespace "http://qudt.org/schema/qudt/"^^xsd:anyURI ] .
+    sh:declare [ sh:prefix "qudt" ; sh:namespace "http://qudt.org/schema/qudt/"^^xsd:anyURI ] ;
+    sh:declare [ sh:prefix "prov" ; sh:namespace "http://www.w3.org/ns/prov#"^^xsd:anyURI ] ;
+    sh:declare [ sh:prefix "dc" ;   sh:namespace "http://purl.org/dc/terms/"^^xsd:anyURI ] .

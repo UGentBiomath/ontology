@@ -325,10 +325,11 @@ wf:demo_brewery_roofToRainTank a wf:Stream ;
     wf:hasMedium wf:Rainwater ;
     wf:hasSourcePort wf:demo_brewery_roof_out ;
     wf:hasStatedComponentValue [ a qudt:QuantityValue ;
+            dc1:source wf:demo_brewery_choice_rainConductivity ;
             qudt:hasQuantityKind quantitykind:ElectricConductivity ;
-            rdfs:comment "Marked choice: roof runoff, nearly free of salts."@en ;
+            rdfs:comment "Posited: roof runoff, low in dissolved salts. The runoff model does not carry conductivity, so it is stated, not simulated."@en ;
             wf:hasUnit unit:MicroS-PER-CentiM ;
-            wf:numericValue 50.0 ] ;
+            wf:numericValue 30.0 ] ;
     wf:hasTargetPort wf:demo_brewery_rainTank_in .
 
 wf:demo_brewery_roof_parameters a wf:InstanceParameterSet ;
@@ -2638,6 +2639,13 @@ wf:demo_brewery_rainTank_initialState a wf:RunParameterSet ;
             wf:hasUnit wf:GM-COD-PER-M3 ;
             wf:numericValue 0 ],
         [ a qudt:QuantityValue ;
+            dc1:source wf:demo_brewery_choice_rainConductivity ;
+            qudt:hasQuantityKind quantitykind:ElectricConductivity ;
+            rdfs:comment "Posited: the rain tank starts holding rainwater at the same conductivity as roof runoff."@en ;
+            wf:forSymbol wf:TANK_C ;
+            wf:hasUnit unit:MicroS-PER-CentiM ;
+            wf:numericValue 30.0 ],
+        [ a qudt:QuantityValue ;
             wf:forComponent wf:ASM1_S_NO ;
             wf:forSymbol wf:TANK_C ;
             wf:hasUnit wf:GM-N-PER-M3 ;
@@ -3977,6 +3985,12 @@ wf:demo_breweryJunction_model a wf:MathematicalModel ;
 wf:demo_breweryJunction_out a wf:OutletPort ;
     rdfs:label "Brewery junction, outlet"@en ;
     wf:portModeledBy wf:demo_breweryJunction_mOut .
+
+wf:demo_brewery_choice_rainConductivity a wf:ModellingChoice ;
+    rdfs:label "Rainwater and rain-tank starting conductivity at 30 uS/cm"@en ;
+    dc1:creator "Jean-David Therrien" ;
+    dc1:date "2026-12-07" ;
+    rdfs:comment "Posited for the urban demo: roof runoff is low in dissolved salts, and the rain tank starts on its floor holding rainwater at the same conductivity rather than zero when dry-weather warm-up sends no runoff into it."@en .
 
 wf:demo_brewery_cleanOverflowEnd_C_in a wf:ModelVariable ;
     wf:declaredAs wf:TERMINAL_C_in .

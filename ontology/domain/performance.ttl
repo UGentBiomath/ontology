@@ -638,6 +638,20 @@ wf:AerationEnergyCost a wf:PerformanceIndex ;
     wf:hasStatistic wf:TimeIntegral ;
     wf:hasUnit unit:CCY_EUR .
 
+wf:pi_energySpend a wf:Expression ;
+    rdfs:label "P * p"@en ;
+    wf:hasOperator wf:Multiplication ;
+    wf:operand wf:pi_P, wf:UPC_p .
+
+wf:EnergyUseCost a wf:PerformanceIndex ;
+    rdfs:label "Energy use cost"@en ;
+    obo:IAO_0000115 "Energy use cost is the performance index whose value is what the summed power draws of the energy models it is bound to cost over the whole of an evaluation window, at the price bound to it."@en ;
+    rdfs:comment "Energy use's integrand with the price as one more factor, integrated rather than averaged, so its value is a sum of money and stands in for the energy cost component (wf:costsAs, in domain/cost.ttl). It reads any power draw an energy model computes, whatever the mechanism; aeration energy cost stays for the blowers that only a transfer coefficient states."@en ;
+    wf:declaresSymbol wf:pi_P, wf:UPC_p ;
+    wf:hasIntegrand wf:pi_energySpend ;
+    wf:hasStatistic wf:TimeIntegral ;
+    wf:hasUnit unit:CCY_EUR .
+
 wf:pi_internalPumping a wf:Expression ; rdfs:label "internal recycle pumping"@en ;
     wf:hasOperator wf:Multiplication ; wf:operand wf:oci_internalPumpingFactor, wf:pi_Q_internal .
 wf:pi_returnPumping a wf:Expression ; rdfs:label "return sludge pumping"@en ;

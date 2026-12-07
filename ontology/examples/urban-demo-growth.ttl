@@ -92,6 +92,10 @@ wf:demo_growthBackground_infiltration a wf:InstanceParameterSet ;
     dc1:source "Gernaey, Flores-Alsina, Rosen, Benedetti, Jeppsson (2011), Environ. Model. Softw. 26:1255, BSM2 influent generator: 80 000 PE, Qpermm 1 500 m3/mm = 150 ha connected, aH 75 % impervious" ;
     prov:wasDerivedFrom wf:demo_background_infiltration ;
     wf:hasParameterValue [ a qudt:QuantityValue ;
+            wf:forSymbol wf:MIX_Q_b ;
+            wf:hasUnit unit:M3-PER-DAY ;
+            wf:numericValue 5.184802222222222 ],
+        [ a qudt:QuantityValue ;
             wf:forComponent wf:TotalPhosphorus ;
             wf:forSymbol wf:MIX_C_b ;
             wf:hasUnit unit:GM-PER-M3 ;
@@ -107,10 +111,6 @@ wf:demo_growthBackground_infiltration a wf:InstanceParameterSet ;
             wf:hasUnit unit:GM-PER-M3 ;
             wf:numericValue 0.0 ],
         [ a qudt:QuantityValue ;
-            wf:forSymbol wf:MIX_Q_b ;
-            wf:hasUnit unit:M3-PER-DAY ;
-            wf:numericValue 1399.8966 ],
-        [ a qudt:QuantityValue ;
             wf:forComponent wf:TotalNitrogen ;
             wf:forSymbol wf:MIX_C_b ;
             wf:hasUnit unit:GM-PER-M3 ;
@@ -119,9 +119,11 @@ wf:demo_growthBackground_infiltration a wf:InstanceParameterSet ;
 
 wf:demo_growthBackground_toJunction a wf:Stream ;
     rdfs:label "Growth district background inflow to the growth junction"@en ;
+    rdfs:comment "k = round(0.2 x 66161 people / 49 occupants drawn under seed 20261205) = 270. Fixed: a candidate drawing another stock keeps it."@en ;
     wf:hasMedium wf:CombinedWastewater ;
     wf:hasSourcePort wf:demo_growthBackground_out ;
-    wf:hasTargetPort wf:demo_growthJunction_b .
+    wf:hasTargetPort wf:demo_growthJunction_b ;
+    wf:multiplicity 270 .
 
 wf:demo_growthPaved_toSewer a wf:Stream ;
     rdfs:label "Growth district's paved runoff to its sewer"@en ;
@@ -138,19 +140,16 @@ wf:demo_growthRunoff_toBackground a wf:Stream ;
 wf:demo_growth_toSewer a wf:Stream ;
     rdfs:label "Growth district to the combined sewer"@en ;
     dc1:source "Gernaey, Flores-Alsina, Rosen, Benedetti, Jeppsson (2011), Environ. Model. Softw. 26:1255, BSM2 influent generator: 80 000 PE, Qpermm 1 500 m3/mm = 150 ha connected, aH 75 % impervious" ;
-    rdfs:comment "k = round(0.2 x 66161 people / 49 occupants drawn under seed 20261205) = 270. Fixed: a candidate drawing another stock keeps it."@en ;
+    rdfs:comment "Inside the district: its copies reach the growth junction through wf:demo_growthBackground_toJunction."@en ;
     wf:hasMedium wf:CombinedWastewater ;
     wf:hasSourcePort <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_growth/out> ;
-    wf:hasTargetPort wf:demo_growthRunoff_a ;
-    wf:multiplicity 270 .
+    wf:hasTargetPort wf:demo_growthRunoff_a .
 
 wf:demo_futures_model a wf:MathematicalModel ;
     rdfs:label "Sewer, plant and river model, with the growth district"@en ;
     wf:hasSubmodel wf:demo_brewery_model,
         <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_growth/model>,
-        wf:demo_growthBackground_model,
-        wf:demo_growthPaved_model,
-        wf:demo_growthRunoff_model,
+        wf:demo_growthSewer_model,
         <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/model>,
         wf:demo_plant_model,
         wf:demo_river_model,
@@ -335,12 +334,13 @@ wf:demo_futures_model a wf:MathematicalModel ;
 
 wf:demo_growthBackground a wf:Mixer ;
     rdfs:label "Growth district background inflow"@en ;
-    rdfs:comment "Inlet b carries the district's infiltration: the base world's per person times the district's people, 6999.5 m3/d / 66161 x 0.2 x 66161 people = 1399.9 m3/d, clean water at a constant rate (JD, 2026-12-06)."@en ;
+    rdfs:comment "Inlet b carries the district's infiltration: the base world's per person times the district's people, 6999.5 m3/d / 66161 x 0.2 x 66161 people = 1399.9 m3/d, over k = 270 copies 5.185 m3/d each, clean water at a constant rate (JD, 2026-12-06)."@en ;
     wf:hasFunction wf:demo_growthBackground_joining ;
     wf:hasInletPort wf:demo_growthBackground_a,
         wf:demo_growthBackground_b ;
     wf:hasOutletPort wf:demo_growthBackground_out ;
-    wf:isModeledBy wf:demo_growthBackground_model .
+    wf:isModeledBy wf:demo_growthBackground_model ;
+    wf:partOf wf:demo_growth .
 
 wf:demo_growthBackground_b a wf:InletPort ;
     rdfs:label "Growth district background inflow, second inlet"@en ;
@@ -353,25 +353,26 @@ wf:demo_growthBackground_joining a wf:HydraulicFunction ;
 wf:demo_growthPaved a wf:PavedSurface ;
     rdfs:label "Growth district's paved surface"@en ;
     obo:BFO_0000171 wf:demo_catchment ;
-    rdfs:comment "The base world's paved area per person times the district's people: 589229 m2 / 66161 x 0.2 x 66161 people = 117846 m2. Runoff coefficient 0.75, the base world's."@en ;
+    rdfs:comment "The base world's paved area per person times the district's people: 589229 m2 / 66161 x 0.2 x 66161 people = 117846 m2, over k = 270 copies 436.47 m2 each. Runoff coefficient 0.75, the base world's."@en ;
     wf:hasFunction wf:demo_growthPaved_draining ;
     wf:hasOutletPort wf:demo_growthPaved_out ;
     wf:hasPlanArea wf:demo_growthPaved_area ;
     wf:hasRunoffCoefficient wf:demo_growthPaved_runoff ;
-    wf:isModeledBy wf:demo_growthPaved_model .
+    wf:isModeledBy wf:demo_growthPaved_model ;
+    wf:partOf wf:demo_growth .
 
 wf:demo_growthPaved_A a wf:ModelVariable ;
     wf:declaredAs wf:RUN_A ;
     wf:representsQuantity wf:demo_growthPaved_area .
 
 wf:demo_growthPaved_area_val a qudt:QuantityValue ;
-    rdfs:label "11.78 ha"@en ;
+    rdfs:label "0.04 ha"@en ;
     dc1:source "Gernaey, Flores-Alsina, Rosen, Benedetti, Jeppsson (2011), Environ. Model. Softw. 26:1255, BSM2 influent generator: 80 000 PE, Qpermm 1 500 m3/mm = 150 ha connected, aH 75 % impervious" ;
-    rdfs:comment "The base world's paved area per person times the district's people: 589229 m2 / 66161 x 0.2 x 66161 people = 117846 m2. Runoff coefficient 0.75, the base world's."@en ;
+    rdfs:comment "The base world's paved area per person times the district's people: 589229 m2 / 66161 x 0.2 x 66161 people = 117846 m2, over k = 270 copies 436.47 m2 each. Runoff coefficient 0.75, the base world's."@en ;
     prov:wasDerivedFrom wf:demo_growth,
         wf:demo_paved_area_val ;
     wf:hasUnit unit:M2 ;
-    wf:numericValue 117845.8 .
+    wf:numericValue 436.5 .
 
 wf:demo_growthPaved_draining a wf:HydraulicFunction ;
     rdfs:label "Draining function of the growth district's paved surface"@en ;
@@ -396,11 +397,22 @@ wf:demo_growthRunoff a wf:Mixer ;
     wf:hasInletPort wf:demo_growthRunoff_a,
         wf:demo_growthRunoff_b ;
     wf:hasOutletPort wf:demo_growthRunoff_out ;
-    wf:isModeledBy wf:demo_growthRunoff_model .
+    wf:isModeledBy wf:demo_growthRunoff_model ;
+    wf:partOf wf:demo_growth .
 
 wf:demo_growthRunoff_joining a wf:HydraulicFunction ;
     rdfs:label "Growth district runoff junction, joining function"@en ;
     obo:BFO_0000054 wf:demo_growthRunoff_merging .
+
+wf:demo_growthSewer_model a wf:MathematicalModel ;
+    rdfs:label "Growth district sewer model"@en ;
+    wf:hasSubmodel wf:demo_growthBackground_model,
+        wf:demo_growthPaved_model,
+        wf:demo_growthRunoff_model ;
+    wf:tracksComponent wf:OrganicCOD,
+        wf:TSS,
+        wf:TotalNitrogen,
+        wf:TotalPhosphorus .
 
 <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_growth/houseSewers/join> a wf:Mixer ;
     rdfs:label "Neighbourhood sewer node"@en ;
@@ -621,15 +633,6 @@ wf:demo_growthRunoff_out a wf:OutletPort ;
     rdfs:label "Growth district runoff junction, outlet"@en ;
     wf:portModeledBy wf:demo_growthRunoff_mOut .
 
-wf:demo_growth a wf:HypotheticalSystem,
-        wf:PremiseGroup ;
-    rdfs:label "Growth district"@en ;
-    obo:BFO_0000171 <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_growth/place> ;
-    rdfs:comment "A new district holding the people the futures add (ticket 88): a fifth of the base world's. Its own stock and seed, so drawing it leaves the neighbourhood's houses as they are. k = round(0.2 x 66161 people / 49 occupants drawn under seed 20261205) = 270."@en ;
-    wf:hasMemberChain <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_growth/houseSewers> ;
-    wf:hasOutletPort <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_growth/out> ;
-    wf:multiplicity 270 .
-
 <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_growth/houseSewers/join_a> a wf:InletPort ;
     rdfs:label "Neighbourhood sewer node house inlet"@en ;
     wf:accepts wf:DomesticWastewater ;
@@ -655,4 +658,13 @@ wf:demo_growthBackground_model a wf:MathematicalModel ;
         wf:demo_growthBackground_Q_out ;
     wf:modelOf wf:demo_growthBackground ;
     wf:modelOfProcess wf:demo_growthBackground_merging .
+
+wf:demo_growth a wf:HypotheticalSystem,
+        wf:PremiseGroup ;
+    rdfs:label "Growth district"@en ;
+    obo:BFO_0000171 <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_growth/place> ;
+    rdfs:comment "A new district holding the people the futures add (ticket 88): a fifth of the base world's. Its own stock and seed, so drawing it leaves the neighbourhood's houses as they are. k = round(0.2 x 66161 people / 49 occupants drawn under seed 20261205) = 270."@en ;
+    wf:hasMemberChain <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_growth/houseSewers> ;
+    wf:hasOutletPort <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_growth/out> ;
+    wf:multiplicity 270 .
 

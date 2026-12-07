@@ -12,16 +12,16 @@
 ## says what it is being judged against. The three parameters land differently
 ## against the four limits, which is the point of the fixture:
 ##
-##   discharge   BOD5 12 mg/L against 25 mg/L        met      (UWWTD)
-##               BOD5 12 mg/L against 10 mg/L        exceeded (BSM1) → unfit
-##               N_tot, COD, S_NH, TSS never measured missing (BSM1)
+##   discharge   BOD5 12 mg/L against 25 mg/L        met      (UWWTD) → fit
+##   BSM1        BOD5 12 mg/L against 10 mg/L        exceeded → unfit
+##               N_tot, COD, S_NH, TSS never measured missing
 ##   irrigation  E. coli 120 /L against 100 /L       exceeded → unfit
 ##   drinking    mercury 0.05 µg/L against 1 µg/L    met
 ##               cadmium never measured              missing  → unfit
 ##
 ## A plant effluent sample (wf:cpPlantEffluent) measured on every parameter the
-## discharge limits bound, and within all of them, is the one water here fit for
-## the discharge.
+## discharge limits and the benchmark's bound, and within all of them, is fit for
+## the discharge and for the benchmark's evaluation.
 ##
 ## Plus a second sample whose mercury is reported in mg/L rather than µg/L, to
 ## pin that the comparison converts.
@@ -31,7 +31,7 @@
     rdfs:comment "Test instances for the compliance module."@en .
 
 wf:qaEffluentSample wf:assessedFor
-    wf:SurfaceWaterDischarge , wf:AgriculturalIrrigation , wf:DrinkingWaterSupply .
+    wf:SurfaceWaterDischarge , wf:BSM1EffluentEvaluation , wf:AgriculturalIrrigation , wf:DrinkingWaterSupply .
 
 ## A second water, judged for drinking only. Its mercury is 2 µg/L written as
 ## 0.002 mg/L — under the limit's bare number, twice the limit itself.
@@ -138,7 +138,7 @@ wf:brMbrOutlet_ecValue a qudt:QuantityValue ;
 
 wf:cpPlantEffluent a obo:BFO_0000040 ;                     # material entity
     rdfs:label "Treatment plant effluent, all discharge parameters measured"@en ;
-    wf:assessedFor wf:SurfaceWaterDischarge .
+    wf:assessedFor wf:SurfaceWaterDischarge , wf:BSM1EffluentEvaluation .
 
 wf:cpPlant_bod a obo:BFO_0000019 ;
     obo:BFO_0000197 wf:cpPlantEffluent ;

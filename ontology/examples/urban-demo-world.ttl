@@ -958,6 +958,11 @@ wf:demo_river_link1 a wf:Stream ;
     wf:hasSourcePort wf:demo_spillMixer_out ;
     wf:hasTargetPort wf:demo_river_s01_reach_in .
 
+wf:demo_river_link10 a wf:Stream ;
+    wf:hasMedium wf:RiverWater ;
+    wf:hasSourcePort wf:demo_river_s09_reach_out ;
+    wf:hasTargetPort wf:demo_river_s10_reach_in .
+
 wf:demo_river_link2 a wf:Stream ;
     wf:hasMedium wf:RiverWater ;
     wf:hasSourcePort wf:demo_river_s01_reach_out ;
@@ -968,34 +973,39 @@ wf:demo_river_link3 a wf:Stream ;
     wf:hasSourcePort wf:demo_river_s02_reach_out ;
     wf:hasTargetPort wf:demo_river_s03_reach_in .
 
-wf:demo_river_lowOxygen a wf:IndexBinding ;
-    rdfs:label "Time the river spends under the oxygen floor"@en ;
-    wf:bindsInModel <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_river_s01_reach/model> ;
-    wf:bindsIndex wf:RiverLowOxygenDuration ;
-    wf:hasSymbolBinding [ wf:bindsSymbol wf:pi_C_S_O_threshold ;
-            wf:boundTo wf:FFD_CyprinidOxygenFloorValue ],
-        [ wf:bindsSymbol wf:pi_C_S_O ;
-            wf:boundTo <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_river_s01_reach/model/S_O2> ] .
+wf:demo_river_link4 a wf:Stream ;
+    wf:hasMedium wf:RiverWater ;
+    wf:hasSourcePort wf:demo_river_s03_reach_out ;
+    wf:hasTargetPort wf:demo_river_s04_reach_in .
 
-wf:demo_river_lowOxygenEvents a wf:IndexBinding ;
-    rdfs:label "Times the river falls under the oxygen floor"@en ;
-    wf:bindsInModel <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_river_s01_reach/model> ;
-    wf:bindsIndex wf:RiverLowOxygenEventCount ;
-    wf:hasSymbolBinding [ wf:bindsSymbol wf:pi_C_S_O_threshold ;
-            wf:boundTo wf:FFD_CyprinidOxygenFloorValue ],
-        [ wf:bindsSymbol wf:pi_C_S_O ;
-            wf:boundTo <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_river_s01_reach/model/S_O2> ] .
+wf:demo_river_link5 a wf:Stream ;
+    wf:hasMedium wf:RiverWater ;
+    wf:hasSourcePort wf:demo_river_s04_reach_out ;
+    wf:hasTargetPort wf:demo_river_s05_reach_in .
 
-wf:demo_river_minimumOxygen a wf:IndexBinding ;
-    rdfs:label "Lowest oxygen in the river"@en ;
-    wf:bindsInModel <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_river_s01_reach/model> ;
-    wf:bindsIndex wf:RiverMinimumOxygen ;
-    wf:hasSymbolBinding [ wf:bindsSymbol wf:pi_C_S_O ;
-            wf:boundTo <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_river_s01_reach/model/S_O2> ] .
+wf:demo_river_link6 a wf:Stream ;
+    wf:hasMedium wf:RiverWater ;
+    wf:hasSourcePort wf:demo_river_s05_reach_out ;
+    wf:hasTargetPort wf:demo_river_s06_reach_in .
+
+wf:demo_river_link7 a wf:Stream ;
+    wf:hasMedium wf:RiverWater ;
+    wf:hasSourcePort wf:demo_river_s06_reach_out ;
+    wf:hasTargetPort wf:demo_river_s07_reach_in .
+
+wf:demo_river_link8 a wf:Stream ;
+    wf:hasMedium wf:RiverWater ;
+    wf:hasSourcePort wf:demo_river_s07_reach_out ;
+    wf:hasTargetPort wf:demo_river_s08_reach_in .
+
+wf:demo_river_link9 a wf:Stream ;
+    wf:hasMedium wf:RiverWater ;
+    wf:hasSourcePort wf:demo_river_s08_reach_out ;
+    wf:hasTargetPort wf:demo_river_s09_reach_in .
 
 wf:demo_river_out a wf:Stream ;
     wf:hasMedium wf:RiverWater ;
-    wf:hasSourcePort wf:demo_river_s03_reach_out ;
+    wf:hasSourcePort wf:demo_river_s10_reach_out ;
     wf:hasTargetPort wf:demo_river_end_in .
 
 wf:demo_river_overflow a wf:ModelInterface ;
@@ -1267,6 +1277,31 @@ wf:demo_river_plantEffluent a wf:ModelInterface ;
     wf:interfaceFrom wf:demo_effluentSplitter_mOutRiver ;
     wf:interfaceTo wf:demo_effluentMixer_mB .
 
+wf:demo_river_s01_lowOxygen a wf:IndexBinding ;
+    rdfs:label "Time under the oxygen floor, reach 1"@en ;
+    wf:bindsInModel <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_river_s01_reach/model> ;
+    wf:bindsIndex wf:RiverLowOxygenDuration ;
+    wf:hasSymbolBinding [ wf:bindsSymbol wf:pi_C_S_O ;
+            wf:boundTo <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_river_s01_reach/model/S_O2> ],
+        [ wf:bindsSymbol wf:pi_C_S_O_threshold ;
+            wf:boundTo wf:FFD_CyprinidOxygenFloorValue ] .
+
+wf:demo_river_s01_lowOxygenEvents a wf:IndexBinding ;
+    rdfs:label "Times under the oxygen floor, reach 1"@en ;
+    wf:bindsInModel <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_river_s01_reach/model> ;
+    wf:bindsIndex wf:RiverLowOxygenEventCount ;
+    wf:hasSymbolBinding [ wf:bindsSymbol wf:pi_C_S_O_threshold ;
+            wf:boundTo wf:FFD_CyprinidOxygenFloorValue ],
+        [ wf:bindsSymbol wf:pi_C_S_O ;
+            wf:boundTo <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_river_s01_reach/model/S_O2> ] .
+
+wf:demo_river_s01_minimumOxygen a wf:IndexBinding ;
+    rdfs:label "Lowest oxygen, reach 1"@en ;
+    wf:bindsInModel <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_river_s01_reach/model> ;
+    wf:bindsIndex wf:RiverMinimumOxygen ;
+    wf:hasSymbolBinding [ wf:bindsSymbol wf:pi_C_S_O ;
+            wf:boundTo <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_river_s01_reach/model/S_O2> ] .
+
 wf:demo_river_s01_reach_conversion a wf:ConversionProcess ;
     rdfs:label "Biological and chemical conversion in the reach"@en ;
     obo:BFO_0000057 wf:demo_river_s01_reach .
@@ -1274,6 +1309,31 @@ wf:demo_river_s01_reach_conversion a wf:ConversionProcess ;
 wf:demo_river_s01_reach_reaeration a wf:GasLiquidTransferProcess ;
     rdfs:label "Reaeration of the reach"@en ;
     obo:BFO_0000057 wf:demo_river_s01_reach .
+
+wf:demo_river_s02_lowOxygen a wf:IndexBinding ;
+    rdfs:label "Time under the oxygen floor, reach 2"@en ;
+    wf:bindsInModel <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_river_s02_reach/model> ;
+    wf:bindsIndex wf:RiverLowOxygenDuration ;
+    wf:hasSymbolBinding [ wf:bindsSymbol wf:pi_C_S_O ;
+            wf:boundTo <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_river_s02_reach/model/S_O2> ],
+        [ wf:bindsSymbol wf:pi_C_S_O_threshold ;
+            wf:boundTo wf:FFD_CyprinidOxygenFloorValue ] .
+
+wf:demo_river_s02_lowOxygenEvents a wf:IndexBinding ;
+    rdfs:label "Times under the oxygen floor, reach 2"@en ;
+    wf:bindsInModel <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_river_s02_reach/model> ;
+    wf:bindsIndex wf:RiverLowOxygenEventCount ;
+    wf:hasSymbolBinding [ wf:bindsSymbol wf:pi_C_S_O ;
+            wf:boundTo <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_river_s02_reach/model/S_O2> ],
+        [ wf:bindsSymbol wf:pi_C_S_O_threshold ;
+            wf:boundTo wf:FFD_CyprinidOxygenFloorValue ] .
+
+wf:demo_river_s02_minimumOxygen a wf:IndexBinding ;
+    rdfs:label "Lowest oxygen, reach 2"@en ;
+    wf:bindsInModel <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_river_s02_reach/model> ;
+    wf:bindsIndex wf:RiverMinimumOxygen ;
+    wf:hasSymbolBinding [ wf:bindsSymbol wf:pi_C_S_O ;
+            wf:boundTo <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_river_s02_reach/model/S_O2> ] .
 
 wf:demo_river_s02_reach_conversion a wf:ConversionProcess ;
     rdfs:label "Biological and chemical conversion in the reach"@en ;
@@ -1283,6 +1343,31 @@ wf:demo_river_s02_reach_reaeration a wf:GasLiquidTransferProcess ;
     rdfs:label "Reaeration of the reach"@en ;
     obo:BFO_0000057 wf:demo_river_s02_reach .
 
+wf:demo_river_s03_lowOxygen a wf:IndexBinding ;
+    rdfs:label "Time under the oxygen floor, reach 3"@en ;
+    wf:bindsInModel <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_river_s03_reach/model> ;
+    wf:bindsIndex wf:RiverLowOxygenDuration ;
+    wf:hasSymbolBinding [ wf:bindsSymbol wf:pi_C_S_O ;
+            wf:boundTo <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_river_s03_reach/model/S_O2> ],
+        [ wf:bindsSymbol wf:pi_C_S_O_threshold ;
+            wf:boundTo wf:FFD_CyprinidOxygenFloorValue ] .
+
+wf:demo_river_s03_lowOxygenEvents a wf:IndexBinding ;
+    rdfs:label "Times under the oxygen floor, reach 3"@en ;
+    wf:bindsInModel <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_river_s03_reach/model> ;
+    wf:bindsIndex wf:RiverLowOxygenEventCount ;
+    wf:hasSymbolBinding [ wf:bindsSymbol wf:pi_C_S_O ;
+            wf:boundTo <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_river_s03_reach/model/S_O2> ],
+        [ wf:bindsSymbol wf:pi_C_S_O_threshold ;
+            wf:boundTo wf:FFD_CyprinidOxygenFloorValue ] .
+
+wf:demo_river_s03_minimumOxygen a wf:IndexBinding ;
+    rdfs:label "Lowest oxygen, reach 3"@en ;
+    wf:bindsInModel <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_river_s03_reach/model> ;
+    wf:bindsIndex wf:RiverMinimumOxygen ;
+    wf:hasSymbolBinding [ wf:bindsSymbol wf:pi_C_S_O ;
+            wf:boundTo <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_river_s03_reach/model/S_O2> ] .
+
 wf:demo_river_s03_reach_conversion a wf:ConversionProcess ;
     rdfs:label "Biological and chemical conversion in the reach"@en ;
     obo:BFO_0000057 wf:demo_river_s03_reach .
@@ -1290,6 +1375,237 @@ wf:demo_river_s03_reach_conversion a wf:ConversionProcess ;
 wf:demo_river_s03_reach_reaeration a wf:GasLiquidTransferProcess ;
     rdfs:label "Reaeration of the reach"@en ;
     obo:BFO_0000057 wf:demo_river_s03_reach .
+
+wf:demo_river_s04_lowOxygen a wf:IndexBinding ;
+    rdfs:label "Time under the oxygen floor, reach 4"@en ;
+    wf:bindsInModel <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_river_s04_reach/model> ;
+    wf:bindsIndex wf:RiverLowOxygenDuration ;
+    wf:hasSymbolBinding [ wf:bindsSymbol wf:pi_C_S_O_threshold ;
+            wf:boundTo wf:FFD_CyprinidOxygenFloorValue ],
+        [ wf:bindsSymbol wf:pi_C_S_O ;
+            wf:boundTo <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_river_s04_reach/model/S_O2> ] .
+
+wf:demo_river_s04_lowOxygenEvents a wf:IndexBinding ;
+    rdfs:label "Times under the oxygen floor, reach 4"@en ;
+    wf:bindsInModel <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_river_s04_reach/model> ;
+    wf:bindsIndex wf:RiverLowOxygenEventCount ;
+    wf:hasSymbolBinding [ wf:bindsSymbol wf:pi_C_S_O ;
+            wf:boundTo <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_river_s04_reach/model/S_O2> ],
+        [ wf:bindsSymbol wf:pi_C_S_O_threshold ;
+            wf:boundTo wf:FFD_CyprinidOxygenFloorValue ] .
+
+wf:demo_river_s04_minimumOxygen a wf:IndexBinding ;
+    rdfs:label "Lowest oxygen, reach 4"@en ;
+    wf:bindsInModel <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_river_s04_reach/model> ;
+    wf:bindsIndex wf:RiverMinimumOxygen ;
+    wf:hasSymbolBinding [ wf:bindsSymbol wf:pi_C_S_O ;
+            wf:boundTo <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_river_s04_reach/model/S_O2> ] .
+
+wf:demo_river_s04_reach_conversion a wf:ConversionProcess ;
+    rdfs:label "Biological and chemical conversion in the reach"@en ;
+    obo:BFO_0000057 wf:demo_river_s04_reach .
+
+wf:demo_river_s04_reach_reaeration a wf:GasLiquidTransferProcess ;
+    rdfs:label "Reaeration of the reach"@en ;
+    obo:BFO_0000057 wf:demo_river_s04_reach .
+
+wf:demo_river_s05_lowOxygen a wf:IndexBinding ;
+    rdfs:label "Time under the oxygen floor, reach 5"@en ;
+    wf:bindsInModel <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_river_s05_reach/model> ;
+    wf:bindsIndex wf:RiverLowOxygenDuration ;
+    wf:hasSymbolBinding [ wf:bindsSymbol wf:pi_C_S_O_threshold ;
+            wf:boundTo wf:FFD_CyprinidOxygenFloorValue ],
+        [ wf:bindsSymbol wf:pi_C_S_O ;
+            wf:boundTo <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_river_s05_reach/model/S_O2> ] .
+
+wf:demo_river_s05_lowOxygenEvents a wf:IndexBinding ;
+    rdfs:label "Times under the oxygen floor, reach 5"@en ;
+    wf:bindsInModel <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_river_s05_reach/model> ;
+    wf:bindsIndex wf:RiverLowOxygenEventCount ;
+    wf:hasSymbolBinding [ wf:bindsSymbol wf:pi_C_S_O_threshold ;
+            wf:boundTo wf:FFD_CyprinidOxygenFloorValue ],
+        [ wf:bindsSymbol wf:pi_C_S_O ;
+            wf:boundTo <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_river_s05_reach/model/S_O2> ] .
+
+wf:demo_river_s05_minimumOxygen a wf:IndexBinding ;
+    rdfs:label "Lowest oxygen, reach 5"@en ;
+    wf:bindsInModel <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_river_s05_reach/model> ;
+    wf:bindsIndex wf:RiverMinimumOxygen ;
+    wf:hasSymbolBinding [ wf:bindsSymbol wf:pi_C_S_O ;
+            wf:boundTo <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_river_s05_reach/model/S_O2> ] .
+
+wf:demo_river_s05_reach_conversion a wf:ConversionProcess ;
+    rdfs:label "Biological and chemical conversion in the reach"@en ;
+    obo:BFO_0000057 wf:demo_river_s05_reach .
+
+wf:demo_river_s05_reach_reaeration a wf:GasLiquidTransferProcess ;
+    rdfs:label "Reaeration of the reach"@en ;
+    obo:BFO_0000057 wf:demo_river_s05_reach .
+
+wf:demo_river_s06_lowOxygen a wf:IndexBinding ;
+    rdfs:label "Time under the oxygen floor, reach 6"@en ;
+    wf:bindsInModel <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_river_s06_reach/model> ;
+    wf:bindsIndex wf:RiverLowOxygenDuration ;
+    wf:hasSymbolBinding [ wf:bindsSymbol wf:pi_C_S_O_threshold ;
+            wf:boundTo wf:FFD_CyprinidOxygenFloorValue ],
+        [ wf:bindsSymbol wf:pi_C_S_O ;
+            wf:boundTo <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_river_s06_reach/model/S_O2> ] .
+
+wf:demo_river_s06_lowOxygenEvents a wf:IndexBinding ;
+    rdfs:label "Times under the oxygen floor, reach 6"@en ;
+    wf:bindsInModel <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_river_s06_reach/model> ;
+    wf:bindsIndex wf:RiverLowOxygenEventCount ;
+    wf:hasSymbolBinding [ wf:bindsSymbol wf:pi_C_S_O ;
+            wf:boundTo <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_river_s06_reach/model/S_O2> ],
+        [ wf:bindsSymbol wf:pi_C_S_O_threshold ;
+            wf:boundTo wf:FFD_CyprinidOxygenFloorValue ] .
+
+wf:demo_river_s06_minimumOxygen a wf:IndexBinding ;
+    rdfs:label "Lowest oxygen, reach 6"@en ;
+    wf:bindsInModel <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_river_s06_reach/model> ;
+    wf:bindsIndex wf:RiverMinimumOxygen ;
+    wf:hasSymbolBinding [ wf:bindsSymbol wf:pi_C_S_O ;
+            wf:boundTo <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_river_s06_reach/model/S_O2> ] .
+
+wf:demo_river_s06_reach_conversion a wf:ConversionProcess ;
+    rdfs:label "Biological and chemical conversion in the reach"@en ;
+    obo:BFO_0000057 wf:demo_river_s06_reach .
+
+wf:demo_river_s06_reach_reaeration a wf:GasLiquidTransferProcess ;
+    rdfs:label "Reaeration of the reach"@en ;
+    obo:BFO_0000057 wf:demo_river_s06_reach .
+
+wf:demo_river_s07_lowOxygen a wf:IndexBinding ;
+    rdfs:label "Time under the oxygen floor, reach 7"@en ;
+    wf:bindsInModel <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_river_s07_reach/model> ;
+    wf:bindsIndex wf:RiverLowOxygenDuration ;
+    wf:hasSymbolBinding [ wf:bindsSymbol wf:pi_C_S_O_threshold ;
+            wf:boundTo wf:FFD_CyprinidOxygenFloorValue ],
+        [ wf:bindsSymbol wf:pi_C_S_O ;
+            wf:boundTo <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_river_s07_reach/model/S_O2> ] .
+
+wf:demo_river_s07_lowOxygenEvents a wf:IndexBinding ;
+    rdfs:label "Times under the oxygen floor, reach 7"@en ;
+    wf:bindsInModel <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_river_s07_reach/model> ;
+    wf:bindsIndex wf:RiverLowOxygenEventCount ;
+    wf:hasSymbolBinding [ wf:bindsSymbol wf:pi_C_S_O_threshold ;
+            wf:boundTo wf:FFD_CyprinidOxygenFloorValue ],
+        [ wf:bindsSymbol wf:pi_C_S_O ;
+            wf:boundTo <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_river_s07_reach/model/S_O2> ] .
+
+wf:demo_river_s07_minimumOxygen a wf:IndexBinding ;
+    rdfs:label "Lowest oxygen, reach 7"@en ;
+    wf:bindsInModel <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_river_s07_reach/model> ;
+    wf:bindsIndex wf:RiverMinimumOxygen ;
+    wf:hasSymbolBinding [ wf:bindsSymbol wf:pi_C_S_O ;
+            wf:boundTo <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_river_s07_reach/model/S_O2> ] .
+
+wf:demo_river_s07_reach_conversion a wf:ConversionProcess ;
+    rdfs:label "Biological and chemical conversion in the reach"@en ;
+    obo:BFO_0000057 wf:demo_river_s07_reach .
+
+wf:demo_river_s07_reach_reaeration a wf:GasLiquidTransferProcess ;
+    rdfs:label "Reaeration of the reach"@en ;
+    obo:BFO_0000057 wf:demo_river_s07_reach .
+
+wf:demo_river_s08_lowOxygen a wf:IndexBinding ;
+    rdfs:label "Time under the oxygen floor, reach 8"@en ;
+    wf:bindsInModel <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_river_s08_reach/model> ;
+    wf:bindsIndex wf:RiverLowOxygenDuration ;
+    wf:hasSymbolBinding [ wf:bindsSymbol wf:pi_C_S_O ;
+            wf:boundTo <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_river_s08_reach/model/S_O2> ],
+        [ wf:bindsSymbol wf:pi_C_S_O_threshold ;
+            wf:boundTo wf:FFD_CyprinidOxygenFloorValue ] .
+
+wf:demo_river_s08_lowOxygenEvents a wf:IndexBinding ;
+    rdfs:label "Times under the oxygen floor, reach 8"@en ;
+    wf:bindsInModel <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_river_s08_reach/model> ;
+    wf:bindsIndex wf:RiverLowOxygenEventCount ;
+    wf:hasSymbolBinding [ wf:bindsSymbol wf:pi_C_S_O_threshold ;
+            wf:boundTo wf:FFD_CyprinidOxygenFloorValue ],
+        [ wf:bindsSymbol wf:pi_C_S_O ;
+            wf:boundTo <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_river_s08_reach/model/S_O2> ] .
+
+wf:demo_river_s08_minimumOxygen a wf:IndexBinding ;
+    rdfs:label "Lowest oxygen, reach 8"@en ;
+    wf:bindsInModel <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_river_s08_reach/model> ;
+    wf:bindsIndex wf:RiverMinimumOxygen ;
+    wf:hasSymbolBinding [ wf:bindsSymbol wf:pi_C_S_O ;
+            wf:boundTo <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_river_s08_reach/model/S_O2> ] .
+
+wf:demo_river_s08_reach_conversion a wf:ConversionProcess ;
+    rdfs:label "Biological and chemical conversion in the reach"@en ;
+    obo:BFO_0000057 wf:demo_river_s08_reach .
+
+wf:demo_river_s08_reach_reaeration a wf:GasLiquidTransferProcess ;
+    rdfs:label "Reaeration of the reach"@en ;
+    obo:BFO_0000057 wf:demo_river_s08_reach .
+
+wf:demo_river_s09_lowOxygen a wf:IndexBinding ;
+    rdfs:label "Time under the oxygen floor, reach 9"@en ;
+    wf:bindsInModel <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_river_s09_reach/model> ;
+    wf:bindsIndex wf:RiverLowOxygenDuration ;
+    wf:hasSymbolBinding [ wf:bindsSymbol wf:pi_C_S_O_threshold ;
+            wf:boundTo wf:FFD_CyprinidOxygenFloorValue ],
+        [ wf:bindsSymbol wf:pi_C_S_O ;
+            wf:boundTo <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_river_s09_reach/model/S_O2> ] .
+
+wf:demo_river_s09_lowOxygenEvents a wf:IndexBinding ;
+    rdfs:label "Times under the oxygen floor, reach 9"@en ;
+    wf:bindsInModel <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_river_s09_reach/model> ;
+    wf:bindsIndex wf:RiverLowOxygenEventCount ;
+    wf:hasSymbolBinding [ wf:bindsSymbol wf:pi_C_S_O_threshold ;
+            wf:boundTo wf:FFD_CyprinidOxygenFloorValue ],
+        [ wf:bindsSymbol wf:pi_C_S_O ;
+            wf:boundTo <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_river_s09_reach/model/S_O2> ] .
+
+wf:demo_river_s09_minimumOxygen a wf:IndexBinding ;
+    rdfs:label "Lowest oxygen, reach 9"@en ;
+    wf:bindsInModel <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_river_s09_reach/model> ;
+    wf:bindsIndex wf:RiverMinimumOxygen ;
+    wf:hasSymbolBinding [ wf:bindsSymbol wf:pi_C_S_O ;
+            wf:boundTo <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_river_s09_reach/model/S_O2> ] .
+
+wf:demo_river_s09_reach_conversion a wf:ConversionProcess ;
+    rdfs:label "Biological and chemical conversion in the reach"@en ;
+    obo:BFO_0000057 wf:demo_river_s09_reach .
+
+wf:demo_river_s09_reach_reaeration a wf:GasLiquidTransferProcess ;
+    rdfs:label "Reaeration of the reach"@en ;
+    obo:BFO_0000057 wf:demo_river_s09_reach .
+
+wf:demo_river_s10_lowOxygen a wf:IndexBinding ;
+    rdfs:label "Time under the oxygen floor, reach 10"@en ;
+    wf:bindsInModel <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_river_s10_reach/model> ;
+    wf:bindsIndex wf:RiverLowOxygenDuration ;
+    wf:hasSymbolBinding [ wf:bindsSymbol wf:pi_C_S_O ;
+            wf:boundTo <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_river_s10_reach/model/S_O2> ],
+        [ wf:bindsSymbol wf:pi_C_S_O_threshold ;
+            wf:boundTo wf:FFD_CyprinidOxygenFloorValue ] .
+
+wf:demo_river_s10_lowOxygenEvents a wf:IndexBinding ;
+    rdfs:label "Times under the oxygen floor, reach 10"@en ;
+    wf:bindsInModel <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_river_s10_reach/model> ;
+    wf:bindsIndex wf:RiverLowOxygenEventCount ;
+    wf:hasSymbolBinding [ wf:bindsSymbol wf:pi_C_S_O ;
+            wf:boundTo <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_river_s10_reach/model/S_O2> ],
+        [ wf:bindsSymbol wf:pi_C_S_O_threshold ;
+            wf:boundTo wf:FFD_CyprinidOxygenFloorValue ] .
+
+wf:demo_river_s10_minimumOxygen a wf:IndexBinding ;
+    rdfs:label "Lowest oxygen, reach 10"@en ;
+    wf:bindsInModel <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_river_s10_reach/model> ;
+    wf:bindsIndex wf:RiverMinimumOxygen ;
+    wf:hasSymbolBinding [ wf:bindsSymbol wf:pi_C_S_O ;
+            wf:boundTo <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_river_s10_reach/model/S_O2> ] .
+
+wf:demo_river_s10_reach_conversion a wf:ConversionProcess ;
+    rdfs:label "Biological and chemical conversion in the reach"@en ;
+    obo:BFO_0000057 wf:demo_river_s10_reach .
+
+wf:demo_river_s10_reach_reaeration a wf:GasLiquidTransferProcess ;
+    rdfs:label "Reaeration of the reach"@en ;
+    obo:BFO_0000057 wf:demo_river_s10_reach .
 
 wf:demo_sewer a wf:CombinedNetwork ;
     rdfs:label "Combined sewer"@en ;
@@ -2528,6 +2844,13 @@ wf:demo_river a wf:River ;
         wf:demo_river_s01_reach,
         wf:demo_river_s02_reach,
         wf:demo_river_s03_reach,
+        wf:demo_river_s04_reach,
+        wf:demo_river_s05_reach,
+        wf:demo_river_s06_reach,
+        wf:demo_river_s07_reach,
+        wf:demo_river_s08_reach,
+        wf:demo_river_s09_reach,
+        wf:demo_river_s10_reach,
         wf:demo_spillMixer .
 
 wf:demo_river_end_receiving a wf:ReceivingWaterRole ;
@@ -2579,7 +2902,7 @@ wf:demo_river_s01_volume a obo:BFO_0000019 ;
     rdfs:label "Working volume of river reach 1"@en ;
     wf:hasMagnitude [ a qudt:QuantityValue ;
             wf:hasUnit wf:M3 ;
-            wf:numericValue 33600.0 ] ;
+            wf:numericValue 10080.0 ] ;
     wf:hasQuantityKind quantitykind:Volume .
 
 wf:demo_river_s02_reach_conveying a wf:HydraulicFunction ;
@@ -2593,7 +2916,7 @@ wf:demo_river_s02_volume a obo:BFO_0000019 ;
     rdfs:label "Working volume of river reach 2"@en ;
     wf:hasMagnitude [ a qudt:QuantityValue ;
             wf:hasUnit wf:M3 ;
-            wf:numericValue 33600.0 ] ;
+            wf:numericValue 10080.0 ] ;
     wf:hasQuantityKind quantitykind:Volume .
 
 wf:demo_river_s03_reach_conveying a wf:HydraulicFunction ;
@@ -2607,7 +2930,105 @@ wf:demo_river_s03_volume a obo:BFO_0000019 ;
     rdfs:label "Working volume of river reach 3"@en ;
     wf:hasMagnitude [ a qudt:QuantityValue ;
             wf:hasUnit wf:M3 ;
-            wf:numericValue 33600.0 ] ;
+            wf:numericValue 10080.0 ] ;
+    wf:hasQuantityKind quantitykind:Volume .
+
+wf:demo_river_s04_reach_conveying a wf:HydraulicFunction ;
+    rdfs:label "Conveying function of the reach"@en ;
+    obo:BFO_0000054 wf:demo_river_s04_reach_mixing .
+
+wf:demo_river_s04_reach_mixing a wf:HydraulicTransportProcess ;
+    rdfs:label "Mixing and throughflow in the reach"@en .
+
+wf:demo_river_s04_volume a obo:BFO_0000019 ;
+    rdfs:label "Working volume of river reach 4"@en ;
+    wf:hasMagnitude [ a qudt:QuantityValue ;
+            wf:hasUnit wf:M3 ;
+            wf:numericValue 10080.0 ] ;
+    wf:hasQuantityKind quantitykind:Volume .
+
+wf:demo_river_s05_reach_conveying a wf:HydraulicFunction ;
+    rdfs:label "Conveying function of the reach"@en ;
+    obo:BFO_0000054 wf:demo_river_s05_reach_mixing .
+
+wf:demo_river_s05_reach_mixing a wf:HydraulicTransportProcess ;
+    rdfs:label "Mixing and throughflow in the reach"@en .
+
+wf:demo_river_s05_volume a obo:BFO_0000019 ;
+    rdfs:label "Working volume of river reach 5"@en ;
+    wf:hasMagnitude [ a qudt:QuantityValue ;
+            wf:hasUnit wf:M3 ;
+            wf:numericValue 10080.0 ] ;
+    wf:hasQuantityKind quantitykind:Volume .
+
+wf:demo_river_s06_reach_conveying a wf:HydraulicFunction ;
+    rdfs:label "Conveying function of the reach"@en ;
+    obo:BFO_0000054 wf:demo_river_s06_reach_mixing .
+
+wf:demo_river_s06_reach_mixing a wf:HydraulicTransportProcess ;
+    rdfs:label "Mixing and throughflow in the reach"@en .
+
+wf:demo_river_s06_volume a obo:BFO_0000019 ;
+    rdfs:label "Working volume of river reach 6"@en ;
+    wf:hasMagnitude [ a qudt:QuantityValue ;
+            wf:hasUnit wf:M3 ;
+            wf:numericValue 10080.0 ] ;
+    wf:hasQuantityKind quantitykind:Volume .
+
+wf:demo_river_s07_reach_conveying a wf:HydraulicFunction ;
+    rdfs:label "Conveying function of the reach"@en ;
+    obo:BFO_0000054 wf:demo_river_s07_reach_mixing .
+
+wf:demo_river_s07_reach_mixing a wf:HydraulicTransportProcess ;
+    rdfs:label "Mixing and throughflow in the reach"@en .
+
+wf:demo_river_s07_volume a obo:BFO_0000019 ;
+    rdfs:label "Working volume of river reach 7"@en ;
+    wf:hasMagnitude [ a qudt:QuantityValue ;
+            wf:hasUnit wf:M3 ;
+            wf:numericValue 10080.0 ] ;
+    wf:hasQuantityKind quantitykind:Volume .
+
+wf:demo_river_s08_reach_conveying a wf:HydraulicFunction ;
+    rdfs:label "Conveying function of the reach"@en ;
+    obo:BFO_0000054 wf:demo_river_s08_reach_mixing .
+
+wf:demo_river_s08_reach_mixing a wf:HydraulicTransportProcess ;
+    rdfs:label "Mixing and throughflow in the reach"@en .
+
+wf:demo_river_s08_volume a obo:BFO_0000019 ;
+    rdfs:label "Working volume of river reach 8"@en ;
+    wf:hasMagnitude [ a qudt:QuantityValue ;
+            wf:hasUnit wf:M3 ;
+            wf:numericValue 10080.0 ] ;
+    wf:hasQuantityKind quantitykind:Volume .
+
+wf:demo_river_s09_reach_conveying a wf:HydraulicFunction ;
+    rdfs:label "Conveying function of the reach"@en ;
+    obo:BFO_0000054 wf:demo_river_s09_reach_mixing .
+
+wf:demo_river_s09_reach_mixing a wf:HydraulicTransportProcess ;
+    rdfs:label "Mixing and throughflow in the reach"@en .
+
+wf:demo_river_s09_volume a obo:BFO_0000019 ;
+    rdfs:label "Working volume of river reach 9"@en ;
+    wf:hasMagnitude [ a qudt:QuantityValue ;
+            wf:hasUnit wf:M3 ;
+            wf:numericValue 10080.0 ] ;
+    wf:hasQuantityKind quantitykind:Volume .
+
+wf:demo_river_s10_reach_conveying a wf:HydraulicFunction ;
+    rdfs:label "Conveying function of the reach"@en ;
+    obo:BFO_0000054 wf:demo_river_s10_reach_mixing .
+
+wf:demo_river_s10_reach_mixing a wf:HydraulicTransportProcess ;
+    rdfs:label "Mixing and throughflow in the reach"@en .
+
+wf:demo_river_s10_volume a obo:BFO_0000019 ;
+    rdfs:label "Working volume of river reach 10"@en ;
+    wf:hasMagnitude [ a qudt:QuantityValue ;
+            wf:hasUnit wf:M3 ;
+            wf:numericValue 10080.0 ] ;
     wf:hasQuantityKind quantitykind:Volume .
 
 wf:demo_sewer_model a wf:MathematicalModel ;
@@ -4291,6 +4712,34 @@ wf:demo_river_s03_reach_in a wf:InletPort .
 
 wf:demo_river_s03_reach_out a wf:OutletPort .
 
+wf:demo_river_s04_reach_in a wf:InletPort .
+
+wf:demo_river_s04_reach_out a wf:OutletPort .
+
+wf:demo_river_s05_reach_in a wf:InletPort .
+
+wf:demo_river_s05_reach_out a wf:OutletPort .
+
+wf:demo_river_s06_reach_in a wf:InletPort .
+
+wf:demo_river_s06_reach_out a wf:OutletPort .
+
+wf:demo_river_s07_reach_in a wf:InletPort .
+
+wf:demo_river_s07_reach_out a wf:OutletPort .
+
+wf:demo_river_s08_reach_in a wf:InletPort .
+
+wf:demo_river_s08_reach_out a wf:OutletPort .
+
+wf:demo_river_s09_reach_in a wf:InletPort .
+
+wf:demo_river_s09_reach_out a wf:OutletPort .
+
+wf:demo_river_s10_reach_in a wf:InletPort .
+
+wf:demo_river_s10_reach_out a wf:OutletPort .
+
 wf:demo_spillMixer a wf:Mixer ;
     rdfs:label "River mixer at the overflow outfall"@en ;
     wf:hasFunction wf:demo_spillMixer_joining ;
@@ -4614,6 +5063,48 @@ wf:demo_effluentMixer_Q_b a wf:ModelVariable ;
     wf:declaredAs wf:MIX_Q_b .
 
 wf:demo_effluentMixer_mB a wf:ModelInletPort ;
+    wf:hasInletDefault [ a qudt:QuantityValue ;
+            rdfs:comment "Marked assumption: the river's own background calcium (library/river-segment.ttl)."@en ;
+            wf:forComponent wf:RWQM1_S_Ca ;
+            wf:hasUnit wf:GM-CA-PER-M3 ;
+            wf:numericValue 50.000000000 ],
+        [ a qudt:QuantityValue ;
+            rdfs:comment "Marked assumption: pH 7 water, its acid-base partners at equilibrium. Free ammonia is under a percent of the ammonium."@en ;
+            wf:forComponent wf:RWQM1_S_NH3 ;
+            wf:hasUnit wf:GM-N-PER-M3 ;
+            wf:numericValue 0.000000000 ],
+        [ a qudt:QuantityValue ;
+            rdfs:comment "Marked assumption: pH 7 water, its acid-base partners at equilibrium. Carbonate is under a thousandth of the bicarbonate."@en ;
+            wf:forComponent wf:RWQM1_S_CO3 ;
+            wf:hasUnit wf:GM-C-PER-M3 ;
+            wf:numericValue 0.000000000 ],
+        [ a qudt:QuantityValue ;
+            rdfs:comment "Marked assumption: no phosphorus adsorbed to particles."@en ;
+            wf:forComponent wf:RWQM1_X_P ;
+            wf:hasUnit wf:GM-P-PER-M3 ;
+            wf:numericValue 0.000000000 ],
+        [ a qudt:QuantityValue ;
+            rdfs:comment "Marked assumption: pH 7 water, its acid-base partners at equilibrium."@en ;
+            wf:forComponent wf:RWQM1_S_OH ;
+            wf:hasUnit wf:GM-H-PER-M3 ;
+            wf:numericValue 0.000045026 ],
+        [ a qudt:QuantityValue ;
+            dc1:source "Council Directive 91/271/EEC concerning urban waste-water treatment, Annex I, Table 2." ;
+            rdfs:comment "Marked assumption: the plant meets the UWWTD total phosphorus limit, 1 g P/m3, all as orthophosphate split at pH 7."@en ;
+            wf:forComponent wf:RWQM1_S_H2PO4 ;
+            wf:hasUnit wf:GM-P-PER-M3 ;
+            wf:numericValue 0.613136820 ],
+        [ a qudt:QuantityValue ;
+            rdfs:comment "Marked assumption: pH 7 water, its acid-base partners at equilibrium."@en ;
+            wf:forComponent wf:RWQM1_S_H ;
+            wf:hasUnit wf:GM-H-PER-M3 ;
+            wf:numericValue 0.000100800 ],
+        [ a qudt:QuantityValue ;
+            dc1:source "Council Directive 91/271/EEC concerning urban waste-water treatment, Annex I, Table 2." ;
+            rdfs:comment "Marked assumption: the plant meets the UWWTD total phosphorus limit, 1 g P/m3, all as orthophosphate split at pH 7."@en ;
+            wf:forComponent wf:RWQM1_S_HPO4 ;
+            wf:hasUnit wf:GM-P-PER-M3 ;
+            wf:numericValue 0.386863180 ] ;
     wf:portVariable wf:demo_effluentMixer_C_b,
         wf:demo_effluentMixer_Q_b .
 
@@ -4698,9 +5189,6 @@ wf:demo_growthJunction_model a wf:MathematicalModel ;
     rdfs:label "Neighbourhood sewer outlet"@en ;
     wf:accepts wf:CombinedWastewater .
 
-wf:demo_river_place a wf:Place ;
-    rdfs:label "Where the receiving river runs"@en .
-
 wf:demo_river_s01_reach a wf:RiverReach ;
     rdfs:label "River reach, 1 km"@en ;
     obo:BFO_0000171 wf:demo_river_place ;
@@ -4725,10 +5213,106 @@ wf:demo_river_s03_reach a wf:RiverReach ;
     wf:hasOutletPort wf:demo_river_s03_reach_out ;
     wf:hasWorkingVolume wf:demo_river_s03_volume .
 
+wf:demo_river_s04_reach a wf:RiverReach ;
+    rdfs:label "River reach, 1 km"@en ;
+    obo:BFO_0000171 wf:demo_river_place ;
+    wf:hasFunction wf:demo_river_s04_reach_conveying ;
+    wf:hasInletPort wf:demo_river_s04_reach_in ;
+    wf:hasOutletPort wf:demo_river_s04_reach_out ;
+    wf:hasWorkingVolume wf:demo_river_s04_volume .
+
+wf:demo_river_s05_reach a wf:RiverReach ;
+    rdfs:label "River reach, 1 km"@en ;
+    obo:BFO_0000171 wf:demo_river_place ;
+    wf:hasFunction wf:demo_river_s05_reach_conveying ;
+    wf:hasInletPort wf:demo_river_s05_reach_in ;
+    wf:hasOutletPort wf:demo_river_s05_reach_out ;
+    wf:hasWorkingVolume wf:demo_river_s05_volume .
+
+wf:demo_river_s06_reach a wf:RiverReach ;
+    rdfs:label "River reach, 1 km"@en ;
+    obo:BFO_0000171 wf:demo_river_place ;
+    wf:hasFunction wf:demo_river_s06_reach_conveying ;
+    wf:hasInletPort wf:demo_river_s06_reach_in ;
+    wf:hasOutletPort wf:demo_river_s06_reach_out ;
+    wf:hasWorkingVolume wf:demo_river_s06_volume .
+
+wf:demo_river_s07_reach a wf:RiverReach ;
+    rdfs:label "River reach, 1 km"@en ;
+    obo:BFO_0000171 wf:demo_river_place ;
+    wf:hasFunction wf:demo_river_s07_reach_conveying ;
+    wf:hasInletPort wf:demo_river_s07_reach_in ;
+    wf:hasOutletPort wf:demo_river_s07_reach_out ;
+    wf:hasWorkingVolume wf:demo_river_s07_volume .
+
+wf:demo_river_s08_reach a wf:RiverReach ;
+    rdfs:label "River reach, 1 km"@en ;
+    obo:BFO_0000171 wf:demo_river_place ;
+    wf:hasFunction wf:demo_river_s08_reach_conveying ;
+    wf:hasInletPort wf:demo_river_s08_reach_in ;
+    wf:hasOutletPort wf:demo_river_s08_reach_out ;
+    wf:hasWorkingVolume wf:demo_river_s08_volume .
+
+wf:demo_river_s09_reach a wf:RiverReach ;
+    rdfs:label "River reach, 1 km"@en ;
+    obo:BFO_0000171 wf:demo_river_place ;
+    wf:hasFunction wf:demo_river_s09_reach_conveying ;
+    wf:hasInletPort wf:demo_river_s09_reach_in ;
+    wf:hasOutletPort wf:demo_river_s09_reach_out ;
+    wf:hasWorkingVolume wf:demo_river_s09_volume .
+
+wf:demo_river_s10_reach a wf:RiverReach ;
+    rdfs:label "River reach, 1 km"@en ;
+    obo:BFO_0000171 wf:demo_river_place ;
+    wf:hasFunction wf:demo_river_s10_reach_conveying ;
+    wf:hasInletPort wf:demo_river_s10_reach_in ;
+    wf:hasOutletPort wf:demo_river_s10_reach_out ;
+    wf:hasWorkingVolume wf:demo_river_s10_volume .
+
 wf:demo_spillMixer_Q_b a wf:ModelVariable ;
     wf:declaredAs wf:MIX_Q_b .
 
 wf:demo_spillMixer_mB a wf:ModelInletPort ;
+    wf:hasInletDefault [ a qudt:QuantityValue ;
+            rdfs:comment "Marked assumption: no dissolved carbon dioxide in the spill."@en ;
+            wf:forComponent wf:RWQM1_S_CO2 ;
+            wf:hasUnit wf:GM-C-PER-M3 ;
+            wf:numericValue 0.000000000 ],
+        [ a qudt:QuantityValue ;
+            rdfs:comment "Marked assumption: the river's own background calcium (library/river-segment.ttl)."@en ;
+            wf:forComponent wf:RWQM1_S_Ca ;
+            wf:hasUnit wf:GM-CA-PER-M3 ;
+            wf:numericValue 50.000000000 ],
+        [ a qudt:QuantityValue ;
+            rdfs:comment "Marked assumption: pH 7 water, its acid-base partners at equilibrium. Free ammonia is under a percent of the ammonium."@en ;
+            wf:forComponent wf:RWQM1_S_NH3 ;
+            wf:hasUnit wf:GM-N-PER-M3 ;
+            wf:numericValue 0.000000000 ],
+        [ a qudt:QuantityValue ;
+            rdfs:comment "Marked assumption: pH 7 water, its acid-base partners at equilibrium. Carbonate is under a thousandth of the bicarbonate."@en ;
+            wf:forComponent wf:RWQM1_S_CO3 ;
+            wf:hasUnit wf:GM-C-PER-M3 ;
+            wf:numericValue 0.000000000 ],
+        [ a qudt:QuantityValue ;
+            rdfs:comment "Marked assumption: no phosphorus adsorbed to particles."@en ;
+            wf:forComponent wf:RWQM1_X_P ;
+            wf:hasUnit wf:GM-P-PER-M3 ;
+            wf:numericValue 0.000000000 ],
+        [ a qudt:QuantityValue ;
+            rdfs:comment "Marked assumption: pH 7 water, its acid-base partners at equilibrium."@en ;
+            wf:forComponent wf:RWQM1_S_OH ;
+            wf:hasUnit wf:GM-H-PER-M3 ;
+            wf:numericValue 0.000045026 ],
+        [ a qudt:QuantityValue ;
+            rdfs:comment "Marked assumption: the spill's phosphate is all in the hydrogen phosphate the overflow interface maps."@en ;
+            wf:forComponent wf:RWQM1_S_H2PO4 ;
+            wf:hasUnit wf:GM-P-PER-M3 ;
+            wf:numericValue 0.000000000 ],
+        [ a qudt:QuantityValue ;
+            rdfs:comment "Marked assumption: pH 7 water, its acid-base partners at equilibrium."@en ;
+            wf:forComponent wf:RWQM1_S_H ;
+            wf:hasUnit wf:GM-H-PER-M3 ;
+            wf:numericValue 0.000100800 ] ;
     wf:portVariable wf:demo_spillMixer_C_b,
         wf:demo_spillMixer_Q_b .
 
@@ -4928,6 +5512,9 @@ wf:demo_chamber_model a wf:MathematicalModel ;
         wf:demo_chamber_V ;
     wf:modelOf wf:demo_chamber ;
     wf:modelOfProcess wf:demo_chamber_division .
+
+wf:demo_river_place a wf:Place ;
+    rdfs:label "Where the receiving river runs"@en .
 
 <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/collector> a wf:MemberChain ;
     rdfs:label "Communal tank collector"@en ;

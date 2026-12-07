@@ -363,10 +363,10 @@ wf:CappedFlowSplitter wf:declaresSymbol
     wf:SPL_C_branch, wf:SPL_C_remainder .
 
 wf:CappedFlowSplitter wf:declaresSymbol
-    wf:SPL_X_TSS_branch, wf:SPL_COD_branch, wf:SPL_N_Kj_branch, wf:SPL_bCOD_branch,
+    wf:SPL_X_TSS_branch, wf:SPL_COD_branch, wf:SPL_N_Kj_branch, wf:SPL_DO_branch, wf:SPL_N_NO3_branch, wf:SPL_bCOD_branch,
     wf:SPL_BOD5_branch, wf:SPL_PU_branch, wf:SPL_COD_e_branch, wf:SPL_N_tot_branch,
     wf:SPL_P_tot_branch, wf:SPL_CHG_branch, wf:SPL_ALK_branch, wf:SPL_C_tot_branch, wf:SPL_H_tot_branch, wf:SPL_O_tot_branch, wf:SPL_Ca_tot_branch, wf:SPL_X_TSS_remainder, wf:SPL_COD_remainder,
-    wf:SPL_N_Kj_remainder, wf:SPL_bCOD_remainder, wf:SPL_BOD5_remainder, wf:SPL_PU_remainder,
+    wf:SPL_N_Kj_remainder, wf:SPL_DO_remainder, wf:SPL_N_NO3_remainder, wf:SPL_bCOD_remainder, wf:SPL_BOD5_remainder, wf:SPL_PU_remainder,
     wf:SPL_COD_e_remainder, wf:SPL_N_tot_remainder, wf:SPL_P_tot_remainder, wf:SPL_CHG_remainder, wf:SPL_ALK_remainder, wf:SPL_C_tot_remainder, wf:SPL_H_tot_remainder, wf:SPL_O_tot_remainder, wf:SPL_Ca_tot_remainder .
 
 wf:CSPL_Q_set a wf:ParameterSymbol ;
@@ -743,12 +743,12 @@ wf:rat_zeroFlow a qudt:QuantityValue ;
 ## ---------------------------------------------------------------------------
 
 wf:FlowMixer wf:declaresSymbol
-    wf:MIX_X_TSS_a, wf:MIX_COD_a, wf:MIX_N_Kj_a, wf:MIX_bCOD_a,
+    wf:MIX_X_TSS_a, wf:MIX_COD_a, wf:MIX_N_Kj_a, wf:MIX_DO_a, wf:MIX_N_NO3_a, wf:MIX_bCOD_a,
     wf:MIX_BOD5_a, wf:MIX_PU_a, wf:MIX_COD_e_a, wf:MIX_N_tot_a,
     wf:MIX_P_tot_a, wf:MIX_CHG_a, wf:MIX_ALK_a, wf:MIX_C_tot_a, wf:MIX_H_tot_a, wf:MIX_O_tot_a, wf:MIX_Ca_tot_a, wf:MIX_X_TSS_b, wf:MIX_COD_b,
-    wf:MIX_N_Kj_b, wf:MIX_bCOD_b, wf:MIX_BOD5_b, wf:MIX_PU_b,
+    wf:MIX_N_Kj_b, wf:MIX_DO_b, wf:MIX_N_NO3_b, wf:MIX_bCOD_b, wf:MIX_BOD5_b, wf:MIX_PU_b,
     wf:MIX_COD_e_b, wf:MIX_N_tot_b, wf:MIX_P_tot_b, wf:MIX_CHG_b, wf:MIX_ALK_b, wf:MIX_C_tot_b, wf:MIX_H_tot_b, wf:MIX_O_tot_b, wf:MIX_Ca_tot_b,
-    wf:MIX_X_TSS_out, wf:MIX_COD_out, wf:MIX_N_Kj_out, wf:MIX_bCOD_out,
+    wf:MIX_X_TSS_out, wf:MIX_COD_out, wf:MIX_N_Kj_out, wf:MIX_DO_out, wf:MIX_N_NO3_out, wf:MIX_bCOD_out,
     wf:MIX_BOD5_out, wf:MIX_PU_out, wf:MIX_COD_e_out, wf:MIX_N_tot_out,
     wf:MIX_P_tot_out, wf:MIX_CHG_out, wf:MIX_ALK_out, wf:MIX_C_tot_out, wf:MIX_H_tot_out, wf:MIX_O_tot_out, wf:MIX_Ca_tot_out .
 
@@ -771,6 +771,20 @@ wf:MIX_N_Kj_a a wf:DerivedSymbol ;
     obo:IAO_0000115 "N_Kj,a is the derived symbol of the flow mixer family standing for the Kjeldahl nitrogen of the first stream entering a mixer."@en ;
     wf:hasUnit wf:GM-N-PER-M3 ;
     wf:aggregatesConservative wf:KjeldahlNitrogen ;
+    wf:aggregatesOver wf:MIX_C_a .
+
+wf:MIX_DO_a a wf:DerivedSymbol ;
+    rdfs:label "DO_a"@en ;
+    obo:IAO_0000115 "DO_a is the derived symbol of the flow mixer family standing for the dissolved oxygen of the first stream entering a mixer."@en ;
+    wf:hasUnit wf:GM-O-PER-M3 ;
+    wf:aggregatesConservative wf:DissolvedOxygen ;
+    wf:aggregatesOver wf:MIX_C_a .
+
+wf:MIX_N_NO3_a a wf:DerivedSymbol ;
+    rdfs:label "N_NO3,a"@en ;
+    obo:IAO_0000115 "N_NO3,a is the derived symbol of the flow mixer family standing for the nitrate nitrogen of the first stream entering a mixer."@en ;
+    wf:hasUnit wf:GM-N-PER-M3 ;
+    wf:aggregatesConservative wf:NitrateNitrogen ;
     wf:aggregatesOver wf:MIX_C_a .
 
 wf:MIX_bCOD_a a wf:DerivedSymbol ;
@@ -878,6 +892,20 @@ wf:MIX_N_Kj_b a wf:DerivedSymbol ;
     wf:aggregatesConservative wf:KjeldahlNitrogen ;
     wf:aggregatesOver wf:MIX_C_b .
 
+wf:MIX_DO_b a wf:DerivedSymbol ;
+    rdfs:label "DO_b"@en ;
+    obo:IAO_0000115 "DO_b is the derived symbol of the flow mixer family standing for the dissolved oxygen of the second stream entering a mixer."@en ;
+    wf:hasUnit wf:GM-O-PER-M3 ;
+    wf:aggregatesConservative wf:DissolvedOxygen ;
+    wf:aggregatesOver wf:MIX_C_b .
+
+wf:MIX_N_NO3_b a wf:DerivedSymbol ;
+    rdfs:label "N_NO3,b"@en ;
+    obo:IAO_0000115 "N_NO3,b is the derived symbol of the flow mixer family standing for the nitrate nitrogen of the second stream entering a mixer."@en ;
+    wf:hasUnit wf:GM-N-PER-M3 ;
+    wf:aggregatesConservative wf:NitrateNitrogen ;
+    wf:aggregatesOver wf:MIX_C_b .
+
 wf:MIX_bCOD_b a wf:DerivedSymbol ;
     rdfs:label "bCOD_b"@en ;
     obo:IAO_0000115 "bCOD_b is the derived symbol of the flow mixer family standing for the biodegradable chemical oxygen demand of the second stream entering a mixer."@en ;
@@ -983,6 +1011,20 @@ wf:MIX_N_Kj_out a wf:DerivedSymbol ;
     wf:aggregatesConservative wf:KjeldahlNitrogen ;
     wf:aggregatesOver wf:MIX_C_out .
 
+wf:MIX_DO_out a wf:DerivedSymbol ;
+    rdfs:label "DO_out"@en ;
+    obo:IAO_0000115 "DO_out is the derived symbol of the flow mixer family standing for the dissolved oxygen of the combined stream leaving a mixer."@en ;
+    wf:hasUnit wf:GM-O-PER-M3 ;
+    wf:aggregatesConservative wf:DissolvedOxygen ;
+    wf:aggregatesOver wf:MIX_C_out .
+
+wf:MIX_N_NO3_out a wf:DerivedSymbol ;
+    rdfs:label "N_NO3,out"@en ;
+    obo:IAO_0000115 "N_NO3,out is the derived symbol of the flow mixer family standing for the nitrate nitrogen of the combined stream leaving a mixer."@en ;
+    wf:hasUnit wf:GM-N-PER-M3 ;
+    wf:aggregatesConservative wf:NitrateNitrogen ;
+    wf:aggregatesOver wf:MIX_C_out .
+
 wf:MIX_bCOD_out a wf:DerivedSymbol ;
     rdfs:label "bCOD_out"@en ;
     obo:IAO_0000115 "bCOD_out is the derived symbol of the flow mixer family standing for the biodegradable chemical oxygen demand of the combined stream leaving a mixer."@en ;
@@ -1068,12 +1110,12 @@ wf:MIX_Ca_tot_out a wf:DerivedSymbol ;
     wf:aggregatesOver wf:MIX_C_out .
 
 wf:PriorityMixer wf:declaresSymbol
-    wf:PRI_X_TSS_a, wf:PRI_COD_a, wf:PRI_N_Kj_a, wf:PRI_bCOD_a,
+    wf:PRI_X_TSS_a, wf:PRI_COD_a, wf:PRI_N_Kj_a, wf:PRI_DO_a, wf:PRI_N_NO3_a, wf:PRI_bCOD_a,
     wf:PRI_BOD5_a, wf:PRI_PU_a, wf:PRI_COD_e_a, wf:PRI_N_tot_a,
     wf:PRI_P_tot_a, wf:PRI_CHG_a, wf:PRI_ALK_a, wf:PRI_C_tot_a, wf:PRI_H_tot_a, wf:PRI_O_tot_a, wf:PRI_Ca_tot_a, wf:PRI_X_TSS_b, wf:PRI_COD_b,
-    wf:PRI_N_Kj_b, wf:PRI_bCOD_b, wf:PRI_BOD5_b, wf:PRI_PU_b,
+    wf:PRI_N_Kj_b, wf:PRI_DO_b, wf:PRI_N_NO3_b, wf:PRI_bCOD_b, wf:PRI_BOD5_b, wf:PRI_PU_b,
     wf:PRI_COD_e_b, wf:PRI_N_tot_b, wf:PRI_P_tot_b, wf:PRI_CHG_b, wf:PRI_ALK_b, wf:PRI_C_tot_b, wf:PRI_H_tot_b, wf:PRI_O_tot_b, wf:PRI_Ca_tot_b,
-    wf:PRI_X_TSS_out, wf:PRI_COD_out, wf:PRI_N_Kj_out, wf:PRI_bCOD_out,
+    wf:PRI_X_TSS_out, wf:PRI_COD_out, wf:PRI_N_Kj_out, wf:PRI_DO_out, wf:PRI_N_NO3_out, wf:PRI_bCOD_out,
     wf:PRI_BOD5_out, wf:PRI_PU_out, wf:PRI_COD_e_out, wf:PRI_N_tot_out,
     wf:PRI_P_tot_out, wf:PRI_CHG_out, wf:PRI_ALK_out, wf:PRI_C_tot_out, wf:PRI_H_tot_out, wf:PRI_O_tot_out, wf:PRI_Ca_tot_out .
 
@@ -1096,6 +1138,20 @@ wf:PRI_N_Kj_a a wf:DerivedSymbol ;
     obo:IAO_0000115 "N_Kj,a is the derived symbol of the priority mixer family standing for the Kjeldahl nitrogen of the stream from the first-preferred supply."@en ;
     wf:hasUnit wf:GM-N-PER-M3 ;
     wf:aggregatesConservative wf:KjeldahlNitrogen ;
+    wf:aggregatesOver wf:PRI_C_a .
+
+wf:PRI_DO_a a wf:DerivedSymbol ;
+    rdfs:label "DO_a"@en ;
+    obo:IAO_0000115 "DO_a is the derived symbol of the priority mixer family standing for the dissolved oxygen of the stream from the first-preferred supply."@en ;
+    wf:hasUnit wf:GM-O-PER-M3 ;
+    wf:aggregatesConservative wf:DissolvedOxygen ;
+    wf:aggregatesOver wf:PRI_C_a .
+
+wf:PRI_N_NO3_a a wf:DerivedSymbol ;
+    rdfs:label "N_NO3,a"@en ;
+    obo:IAO_0000115 "N_NO3,a is the derived symbol of the priority mixer family standing for the nitrate nitrogen of the stream from the first-preferred supply."@en ;
+    wf:hasUnit wf:GM-N-PER-M3 ;
+    wf:aggregatesConservative wf:NitrateNitrogen ;
     wf:aggregatesOver wf:PRI_C_a .
 
 wf:PRI_bCOD_a a wf:DerivedSymbol ;
@@ -1203,6 +1259,20 @@ wf:PRI_N_Kj_b a wf:DerivedSymbol ;
     wf:aggregatesConservative wf:KjeldahlNitrogen ;
     wf:aggregatesOver wf:PRI_C_b .
 
+wf:PRI_DO_b a wf:DerivedSymbol ;
+    rdfs:label "DO_b"@en ;
+    obo:IAO_0000115 "DO_b is the derived symbol of the priority mixer family standing for the dissolved oxygen of the stream from the second-preferred supply."@en ;
+    wf:hasUnit wf:GM-O-PER-M3 ;
+    wf:aggregatesConservative wf:DissolvedOxygen ;
+    wf:aggregatesOver wf:PRI_C_b .
+
+wf:PRI_N_NO3_b a wf:DerivedSymbol ;
+    rdfs:label "N_NO3,b"@en ;
+    obo:IAO_0000115 "N_NO3,b is the derived symbol of the priority mixer family standing for the nitrate nitrogen of the stream from the second-preferred supply."@en ;
+    wf:hasUnit wf:GM-N-PER-M3 ;
+    wf:aggregatesConservative wf:NitrateNitrogen ;
+    wf:aggregatesOver wf:PRI_C_b .
+
 wf:PRI_bCOD_b a wf:DerivedSymbol ;
     rdfs:label "bCOD_b"@en ;
     obo:IAO_0000115 "bCOD_b is the derived symbol of the priority mixer family standing for the biodegradable chemical oxygen demand of the stream from the second-preferred supply."@en ;
@@ -1308,6 +1378,20 @@ wf:PRI_N_Kj_out a wf:DerivedSymbol ;
     wf:aggregatesConservative wf:KjeldahlNitrogen ;
     wf:aggregatesOver wf:PRI_C_out .
 
+wf:PRI_DO_out a wf:DerivedSymbol ;
+    rdfs:label "DO_out"@en ;
+    obo:IAO_0000115 "DO_out is the derived symbol of the priority mixer family standing for the dissolved oxygen of the combined stream leaving a junction."@en ;
+    wf:hasUnit wf:GM-O-PER-M3 ;
+    wf:aggregatesConservative wf:DissolvedOxygen ;
+    wf:aggregatesOver wf:PRI_C_out .
+
+wf:PRI_N_NO3_out a wf:DerivedSymbol ;
+    rdfs:label "N_NO3,out"@en ;
+    obo:IAO_0000115 "N_NO3,out is the derived symbol of the priority mixer family standing for the nitrate nitrogen of the combined stream leaving a junction."@en ;
+    wf:hasUnit wf:GM-N-PER-M3 ;
+    wf:aggregatesConservative wf:NitrateNitrogen ;
+    wf:aggregatesOver wf:PRI_C_out .
+
 wf:PRI_bCOD_out a wf:DerivedSymbol ;
     rdfs:label "bCOD_out"@en ;
     obo:IAO_0000115 "bCOD_out is the derived symbol of the priority mixer family standing for the biodegradable chemical oxygen demand of the combined stream leaving a junction."@en ;
@@ -1393,10 +1477,10 @@ wf:PRI_Ca_tot_out a wf:DerivedSymbol ;
     wf:aggregatesOver wf:PRI_C_out .
 
 wf:FlowSplitter wf:declaresSymbol
-    wf:SPL_X_TSS_branch, wf:SPL_COD_branch, wf:SPL_N_Kj_branch, wf:SPL_bCOD_branch,
+    wf:SPL_X_TSS_branch, wf:SPL_COD_branch, wf:SPL_N_Kj_branch, wf:SPL_DO_branch, wf:SPL_N_NO3_branch, wf:SPL_bCOD_branch,
     wf:SPL_BOD5_branch, wf:SPL_PU_branch, wf:SPL_COD_e_branch, wf:SPL_N_tot_branch,
     wf:SPL_P_tot_branch, wf:SPL_CHG_branch, wf:SPL_ALK_branch, wf:SPL_C_tot_branch, wf:SPL_H_tot_branch, wf:SPL_O_tot_branch, wf:SPL_Ca_tot_branch, wf:SPL_X_TSS_remainder, wf:SPL_COD_remainder,
-    wf:SPL_N_Kj_remainder, wf:SPL_bCOD_remainder, wf:SPL_BOD5_remainder, wf:SPL_PU_remainder,
+    wf:SPL_N_Kj_remainder, wf:SPL_DO_remainder, wf:SPL_N_NO3_remainder, wf:SPL_bCOD_remainder, wf:SPL_BOD5_remainder, wf:SPL_PU_remainder,
     wf:SPL_COD_e_remainder, wf:SPL_N_tot_remainder, wf:SPL_P_tot_remainder, wf:SPL_CHG_remainder, wf:SPL_ALK_remainder, wf:SPL_C_tot_remainder, wf:SPL_H_tot_remainder, wf:SPL_O_tot_remainder, wf:SPL_Ca_tot_remainder .
 
 wf:SPL_X_TSS_branch a wf:DerivedSymbol ;
@@ -1418,6 +1502,20 @@ wf:SPL_N_Kj_branch a wf:DerivedSymbol ;
     obo:IAO_0000115 "N_Kj,branch is the derived symbol of the flow splitter and capped flow splitter families standing for the Kjeldahl nitrogen of the set branch."@en ;
     wf:hasUnit wf:GM-N-PER-M3 ;
     wf:aggregatesConservative wf:KjeldahlNitrogen ;
+    wf:aggregatesOver wf:SPL_C_branch .
+
+wf:SPL_DO_branch a wf:DerivedSymbol ;
+    rdfs:label "DO_branch"@en ;
+    obo:IAO_0000115 "DO_branch is the derived symbol of the flow splitter and capped flow splitter families standing for the dissolved oxygen of the set branch."@en ;
+    wf:hasUnit wf:GM-O-PER-M3 ;
+    wf:aggregatesConservative wf:DissolvedOxygen ;
+    wf:aggregatesOver wf:SPL_C_branch .
+
+wf:SPL_N_NO3_branch a wf:DerivedSymbol ;
+    rdfs:label "N_NO3,branch"@en ;
+    obo:IAO_0000115 "N_NO3,branch is the derived symbol of the flow splitter and capped flow splitter families standing for the nitrate nitrogen of the set branch."@en ;
+    wf:hasUnit wf:GM-N-PER-M3 ;
+    wf:aggregatesConservative wf:NitrateNitrogen ;
     wf:aggregatesOver wf:SPL_C_branch .
 
 wf:SPL_bCOD_branch a wf:DerivedSymbol ;
@@ -1525,6 +1623,20 @@ wf:SPL_N_Kj_remainder a wf:DerivedSymbol ;
     wf:aggregatesConservative wf:KjeldahlNitrogen ;
     wf:aggregatesOver wf:SPL_C_remainder .
 
+wf:SPL_DO_remainder a wf:DerivedSymbol ;
+    rdfs:label "DO_remainder"@en ;
+    obo:IAO_0000115 "DO_remainder is the derived symbol of the flow splitter and capped flow splitter families standing for the dissolved oxygen of the unset branch."@en ;
+    wf:hasUnit wf:GM-O-PER-M3 ;
+    wf:aggregatesConservative wf:DissolvedOxygen ;
+    wf:aggregatesOver wf:SPL_C_remainder .
+
+wf:SPL_N_NO3_remainder a wf:DerivedSymbol ;
+    rdfs:label "N_NO3,remainder"@en ;
+    obo:IAO_0000115 "N_NO3,remainder is the derived symbol of the flow splitter and capped flow splitter families standing for the nitrate nitrogen of the unset branch."@en ;
+    wf:hasUnit wf:GM-N-PER-M3 ;
+    wf:aggregatesConservative wf:NitrateNitrogen ;
+    wf:aggregatesOver wf:SPL_C_remainder .
+
 wf:SPL_bCOD_remainder a wf:DerivedSymbol ;
     rdfs:label "bCOD_remainder"@en ;
     obo:IAO_0000115 "bCOD_remainder is the derived symbol of the flow splitter and capped flow splitter families standing for the biodegradable chemical oxygen demand of the unset branch."@en ;
@@ -1610,10 +1722,10 @@ wf:SPL_Ca_tot_remainder a wf:DerivedSymbol ;
     wf:aggregatesOver wf:SPL_C_remainder .
 
 wf:DrawoffSplitter wf:declaresSymbol
-    wf:DRW_X_TSS_a, wf:DRW_COD_a, wf:DRW_N_Kj_a, wf:DRW_bCOD_a,
+    wf:DRW_X_TSS_a, wf:DRW_COD_a, wf:DRW_N_Kj_a, wf:DRW_DO_a, wf:DRW_N_NO3_a, wf:DRW_bCOD_a,
     wf:DRW_BOD5_a, wf:DRW_PU_a, wf:DRW_COD_e_a, wf:DRW_N_tot_a,
     wf:DRW_P_tot_a, wf:DRW_CHG_a, wf:DRW_ALK_a, wf:DRW_C_tot_a, wf:DRW_H_tot_a, wf:DRW_O_tot_a, wf:DRW_Ca_tot_a, wf:DRW_X_TSS_b, wf:DRW_COD_b,
-    wf:DRW_N_Kj_b, wf:DRW_bCOD_b, wf:DRW_BOD5_b, wf:DRW_PU_b,
+    wf:DRW_N_Kj_b, wf:DRW_DO_b, wf:DRW_N_NO3_b, wf:DRW_bCOD_b, wf:DRW_BOD5_b, wf:DRW_PU_b,
     wf:DRW_COD_e_b, wf:DRW_N_tot_b, wf:DRW_P_tot_b, wf:DRW_CHG_b, wf:DRW_ALK_b, wf:DRW_C_tot_b, wf:DRW_H_tot_b, wf:DRW_O_tot_b, wf:DRW_Ca_tot_b .
 
 wf:DRW_X_TSS_a a wf:DerivedSymbol ;
@@ -1635,6 +1747,20 @@ wf:DRW_N_Kj_a a wf:DerivedSymbol ;
     obo:IAO_0000115 "N_Kj,a is the derived symbol of the drawoff splitter family standing for the Kjeldahl nitrogen of the first branch."@en ;
     wf:hasUnit wf:GM-N-PER-M3 ;
     wf:aggregatesConservative wf:KjeldahlNitrogen ;
+    wf:aggregatesOver wf:DRW_C_a .
+
+wf:DRW_DO_a a wf:DerivedSymbol ;
+    rdfs:label "DO_a"@en ;
+    obo:IAO_0000115 "DO_a is the derived symbol of the drawoff splitter family standing for the dissolved oxygen of the first branch."@en ;
+    wf:hasUnit wf:GM-O-PER-M3 ;
+    wf:aggregatesConservative wf:DissolvedOxygen ;
+    wf:aggregatesOver wf:DRW_C_a .
+
+wf:DRW_N_NO3_a a wf:DerivedSymbol ;
+    rdfs:label "N_NO3,a"@en ;
+    obo:IAO_0000115 "N_NO3,a is the derived symbol of the drawoff splitter family standing for the nitrate nitrogen of the first branch."@en ;
+    wf:hasUnit wf:GM-N-PER-M3 ;
+    wf:aggregatesConservative wf:NitrateNitrogen ;
     wf:aggregatesOver wf:DRW_C_a .
 
 wf:DRW_bCOD_a a wf:DerivedSymbol ;
@@ -1742,6 +1868,20 @@ wf:DRW_N_Kj_b a wf:DerivedSymbol ;
     wf:aggregatesConservative wf:KjeldahlNitrogen ;
     wf:aggregatesOver wf:DRW_C_b .
 
+wf:DRW_DO_b a wf:DerivedSymbol ;
+    rdfs:label "DO_b"@en ;
+    obo:IAO_0000115 "DO_b is the derived symbol of the drawoff splitter family standing for the dissolved oxygen of the second branch."@en ;
+    wf:hasUnit wf:GM-O-PER-M3 ;
+    wf:aggregatesConservative wf:DissolvedOxygen ;
+    wf:aggregatesOver wf:DRW_C_b .
+
+wf:DRW_N_NO3_b a wf:DerivedSymbol ;
+    rdfs:label "N_NO3,b"@en ;
+    obo:IAO_0000115 "N_NO3,b is the derived symbol of the drawoff splitter family standing for the nitrate nitrogen of the second branch."@en ;
+    wf:hasUnit wf:GM-N-PER-M3 ;
+    wf:aggregatesConservative wf:NitrateNitrogen ;
+    wf:aggregatesOver wf:DRW_C_b .
+
 wf:DRW_bCOD_b a wf:DerivedSymbol ;
     rdfs:label "bCOD_b"@en ;
     obo:IAO_0000115 "bCOD_b is the derived symbol of the drawoff splitter family standing for the biodegradable chemical oxygen demand of the second branch."@en ;
@@ -1827,10 +1967,10 @@ wf:DRW_Ca_tot_b a wf:DerivedSymbol ;
     wf:aggregatesOver wf:DRW_C_b .
 
 wf:RationingSplitter wf:declaresSymbol
-    wf:RAT_X_TSS_a, wf:RAT_COD_a, wf:RAT_N_Kj_a, wf:RAT_bCOD_a,
+    wf:RAT_X_TSS_a, wf:RAT_COD_a, wf:RAT_N_Kj_a, wf:RAT_DO_a, wf:RAT_N_NO3_a, wf:RAT_bCOD_a,
     wf:RAT_BOD5_a, wf:RAT_PU_a, wf:RAT_COD_e_a, wf:RAT_N_tot_a,
     wf:RAT_P_tot_a, wf:RAT_CHG_a, wf:RAT_ALK_a, wf:RAT_C_tot_a, wf:RAT_H_tot_a, wf:RAT_O_tot_a, wf:RAT_Ca_tot_a, wf:RAT_X_TSS_b, wf:RAT_COD_b,
-    wf:RAT_N_Kj_b, wf:RAT_bCOD_b, wf:RAT_BOD5_b, wf:RAT_PU_b,
+    wf:RAT_N_Kj_b, wf:RAT_DO_b, wf:RAT_N_NO3_b, wf:RAT_bCOD_b, wf:RAT_BOD5_b, wf:RAT_PU_b,
     wf:RAT_COD_e_b, wf:RAT_N_tot_b, wf:RAT_P_tot_b, wf:RAT_CHG_b, wf:RAT_ALK_b, wf:RAT_C_tot_b, wf:RAT_H_tot_b, wf:RAT_O_tot_b, wf:RAT_Ca_tot_b .
 
 wf:RAT_X_TSS_a a wf:DerivedSymbol ;
@@ -1852,6 +1992,20 @@ wf:RAT_N_Kj_a a wf:DerivedSymbol ;
     obo:IAO_0000115 "N_Kj,a is the derived symbol of the rationing splitter family standing for the Kjeldahl nitrogen of the first branch."@en ;
     wf:hasUnit wf:GM-N-PER-M3 ;
     wf:aggregatesConservative wf:KjeldahlNitrogen ;
+    wf:aggregatesOver wf:RAT_C_a .
+
+wf:RAT_DO_a a wf:DerivedSymbol ;
+    rdfs:label "DO_a"@en ;
+    obo:IAO_0000115 "DO_a is the derived symbol of the rationing splitter family standing for the dissolved oxygen of the first branch."@en ;
+    wf:hasUnit wf:GM-O-PER-M3 ;
+    wf:aggregatesConservative wf:DissolvedOxygen ;
+    wf:aggregatesOver wf:RAT_C_a .
+
+wf:RAT_N_NO3_a a wf:DerivedSymbol ;
+    rdfs:label "N_NO3,a"@en ;
+    obo:IAO_0000115 "N_NO3,a is the derived symbol of the rationing splitter family standing for the nitrate nitrogen of the first branch."@en ;
+    wf:hasUnit wf:GM-N-PER-M3 ;
+    wf:aggregatesConservative wf:NitrateNitrogen ;
     wf:aggregatesOver wf:RAT_C_a .
 
 wf:RAT_bCOD_a a wf:DerivedSymbol ;
@@ -1957,6 +2111,20 @@ wf:RAT_N_Kj_b a wf:DerivedSymbol ;
     obo:IAO_0000115 "N_Kj,b is the derived symbol of the rationing splitter family standing for the Kjeldahl nitrogen of the second branch."@en ;
     wf:hasUnit wf:GM-N-PER-M3 ;
     wf:aggregatesConservative wf:KjeldahlNitrogen ;
+    wf:aggregatesOver wf:RAT_C_b .
+
+wf:RAT_DO_b a wf:DerivedSymbol ;
+    rdfs:label "DO_b"@en ;
+    obo:IAO_0000115 "DO_b is the derived symbol of the rationing splitter family standing for the dissolved oxygen of the second branch."@en ;
+    wf:hasUnit wf:GM-O-PER-M3 ;
+    wf:aggregatesConservative wf:DissolvedOxygen ;
+    wf:aggregatesOver wf:RAT_C_b .
+
+wf:RAT_N_NO3_b a wf:DerivedSymbol ;
+    rdfs:label "N_NO3,b"@en ;
+    obo:IAO_0000115 "N_NO3,b is the derived symbol of the rationing splitter family standing for the nitrate nitrogen of the second branch."@en ;
+    wf:hasUnit wf:GM-N-PER-M3 ;
+    wf:aggregatesConservative wf:NitrateNitrogen ;
     wf:aggregatesOver wf:RAT_C_b .
 
 wf:RAT_bCOD_b a wf:DerivedSymbol ;
@@ -2446,12 +2614,12 @@ wf:sel_zeroFlow a qudt:QuantityValue ;
     wf:hasUnit unit:M3-PER-DAY .
 
 wf:SelectorMixer wf:declaresSymbol
-    wf:SEL_X_TSS_a, wf:SEL_COD_a, wf:SEL_N_Kj_a, wf:SEL_bCOD_a,
+    wf:SEL_X_TSS_a, wf:SEL_COD_a, wf:SEL_N_Kj_a, wf:SEL_DO_a, wf:SEL_N_NO3_a, wf:SEL_bCOD_a,
     wf:SEL_BOD5_a, wf:SEL_PU_a, wf:SEL_COD_e_a, wf:SEL_N_tot_a,
     wf:SEL_P_tot_a, wf:SEL_CHG_a, wf:SEL_ALK_a, wf:SEL_C_tot_a, wf:SEL_H_tot_a, wf:SEL_O_tot_a, wf:SEL_Ca_tot_a, wf:SEL_X_TSS_b, wf:SEL_COD_b,
-    wf:SEL_N_Kj_b, wf:SEL_bCOD_b, wf:SEL_BOD5_b, wf:SEL_PU_b,
+    wf:SEL_N_Kj_b, wf:SEL_DO_b, wf:SEL_N_NO3_b, wf:SEL_bCOD_b, wf:SEL_BOD5_b, wf:SEL_PU_b,
     wf:SEL_COD_e_b, wf:SEL_N_tot_b, wf:SEL_P_tot_b, wf:SEL_CHG_b, wf:SEL_ALK_b, wf:SEL_C_tot_b, wf:SEL_H_tot_b, wf:SEL_O_tot_b, wf:SEL_Ca_tot_b,
-    wf:SEL_X_TSS_out, wf:SEL_COD_out, wf:SEL_N_Kj_out, wf:SEL_bCOD_out,
+    wf:SEL_X_TSS_out, wf:SEL_COD_out, wf:SEL_N_Kj_out, wf:SEL_DO_out, wf:SEL_N_NO3_out, wf:SEL_bCOD_out,
     wf:SEL_BOD5_out, wf:SEL_PU_out, wf:SEL_COD_e_out, wf:SEL_N_tot_out,
     wf:SEL_P_tot_out, wf:SEL_CHG_out, wf:SEL_ALK_out, wf:SEL_C_tot_out, wf:SEL_H_tot_out, wf:SEL_O_tot_out, wf:SEL_Ca_tot_out .
 
@@ -2474,6 +2642,20 @@ wf:SEL_N_Kj_a a wf:DerivedSymbol ;
     obo:IAO_0000115 "N_Kj,a is the derived symbol of the selector mixer family standing for the Kjeldahl nitrogen of the stream from the first source."@en ;
     wf:hasUnit wf:GM-N-PER-M3 ;
     wf:aggregatesConservative wf:KjeldahlNitrogen ;
+    wf:aggregatesOver wf:SEL_C_a .
+
+wf:SEL_DO_a a wf:DerivedSymbol ;
+    rdfs:label "DO_a"@en ;
+    obo:IAO_0000115 "DO_a is the derived symbol of the selector mixer family standing for the dissolved oxygen of the stream from the first source."@en ;
+    wf:hasUnit wf:GM-O-PER-M3 ;
+    wf:aggregatesConservative wf:DissolvedOxygen ;
+    wf:aggregatesOver wf:SEL_C_a .
+
+wf:SEL_N_NO3_a a wf:DerivedSymbol ;
+    rdfs:label "N_NO3,a"@en ;
+    obo:IAO_0000115 "N_NO3,a is the derived symbol of the selector mixer family standing for the nitrate nitrogen of the stream from the first source."@en ;
+    wf:hasUnit wf:GM-N-PER-M3 ;
+    wf:aggregatesConservative wf:NitrateNitrogen ;
     wf:aggregatesOver wf:SEL_C_a .
 
 wf:SEL_bCOD_a a wf:DerivedSymbol ;
@@ -2581,6 +2763,20 @@ wf:SEL_N_Kj_b a wf:DerivedSymbol ;
     wf:aggregatesConservative wf:KjeldahlNitrogen ;
     wf:aggregatesOver wf:SEL_C_b .
 
+wf:SEL_DO_b a wf:DerivedSymbol ;
+    rdfs:label "DO_b"@en ;
+    obo:IAO_0000115 "DO_b is the derived symbol of the selector mixer family standing for the dissolved oxygen of the stream from the second source."@en ;
+    wf:hasUnit wf:GM-O-PER-M3 ;
+    wf:aggregatesConservative wf:DissolvedOxygen ;
+    wf:aggregatesOver wf:SEL_C_b .
+
+wf:SEL_N_NO3_b a wf:DerivedSymbol ;
+    rdfs:label "N_NO3,b"@en ;
+    obo:IAO_0000115 "N_NO3,b is the derived symbol of the selector mixer family standing for the nitrate nitrogen of the stream from the second source."@en ;
+    wf:hasUnit wf:GM-N-PER-M3 ;
+    wf:aggregatesConservative wf:NitrateNitrogen ;
+    wf:aggregatesOver wf:SEL_C_b .
+
 wf:SEL_bCOD_b a wf:DerivedSymbol ;
     rdfs:label "bCOD_b"@en ;
     obo:IAO_0000115 "bCOD_b is the derived symbol of the selector mixer family standing for the biodegradable chemical oxygen demand of the stream from the second source."@en ;
@@ -2684,6 +2880,20 @@ wf:SEL_N_Kj_out a wf:DerivedSymbol ;
     obo:IAO_0000115 "N_Kj,out is the derived symbol of the selector mixer family standing for the Kjeldahl nitrogen of the combined stream leaving a selector."@en ;
     wf:hasUnit wf:GM-N-PER-M3 ;
     wf:aggregatesConservative wf:KjeldahlNitrogen ;
+    wf:aggregatesOver wf:SEL_C_out .
+
+wf:SEL_DO_out a wf:DerivedSymbol ;
+    rdfs:label "DO_out"@en ;
+    obo:IAO_0000115 "DO_out is the derived symbol of the selector mixer family standing for the dissolved oxygen of the combined stream leaving a selector."@en ;
+    wf:hasUnit wf:GM-O-PER-M3 ;
+    wf:aggregatesConservative wf:DissolvedOxygen ;
+    wf:aggregatesOver wf:SEL_C_out .
+
+wf:SEL_N_NO3_out a wf:DerivedSymbol ;
+    rdfs:label "N_NO3,out"@en ;
+    obo:IAO_0000115 "N_NO3,out is the derived symbol of the selector mixer family standing for the nitrate nitrogen of the combined stream leaving a selector."@en ;
+    wf:hasUnit wf:GM-N-PER-M3 ;
+    wf:aggregatesConservative wf:NitrateNitrogen ;
     wf:aggregatesOver wf:SEL_C_out .
 
 wf:SEL_bCOD_out a wf:DerivedSymbol ;
@@ -2978,6 +3188,20 @@ wf:SEL3_N_Kj_a a wf:DerivedSymbol ;
     wf:aggregatesConservative wf:KjeldahlNitrogen ;
     wf:aggregatesOver wf:SEL3_C_a .
 
+wf:SEL3_DO_a a wf:DerivedSymbol ;
+    rdfs:label "DO_a"@en ;
+    obo:IAO_0000115 "DO_a is the derived symbol of the three-way selector mixer family standing for the dissolved oxygen of the stream from the first source."@en ;
+    wf:hasUnit wf:GM-O-PER-M3 ;
+    wf:aggregatesConservative wf:DissolvedOxygen ;
+    wf:aggregatesOver wf:SEL3_C_a .
+
+wf:SEL3_N_NO3_a a wf:DerivedSymbol ;
+    rdfs:label "N_NO3,a"@en ;
+    obo:IAO_0000115 "N_NO3,a is the derived symbol of the three-way selector mixer family standing for the nitrate nitrogen of the stream from the first source."@en ;
+    wf:hasUnit wf:GM-N-PER-M3 ;
+    wf:aggregatesConservative wf:NitrateNitrogen ;
+    wf:aggregatesOver wf:SEL3_C_a .
+
 wf:SEL3_N_Kj_b a wf:DerivedSymbol ;
     rdfs:label "N_Kj,b"@en ;
     obo:IAO_0000115 "N_Kj,b is the derived symbol of the three-way selector mixer family standing for the Kjeldahl nitrogen of the stream from the second source."@en ;
@@ -2985,11 +3209,39 @@ wf:SEL3_N_Kj_b a wf:DerivedSymbol ;
     wf:aggregatesConservative wf:KjeldahlNitrogen ;
     wf:aggregatesOver wf:SEL3_C_b .
 
+wf:SEL3_DO_b a wf:DerivedSymbol ;
+    rdfs:label "DO_b"@en ;
+    obo:IAO_0000115 "DO_b is the derived symbol of the three-way selector mixer family standing for the dissolved oxygen of the stream from the second source."@en ;
+    wf:hasUnit wf:GM-O-PER-M3 ;
+    wf:aggregatesConservative wf:DissolvedOxygen ;
+    wf:aggregatesOver wf:SEL3_C_b .
+
+wf:SEL3_N_NO3_b a wf:DerivedSymbol ;
+    rdfs:label "N_NO3,b"@en ;
+    obo:IAO_0000115 "N_NO3,b is the derived symbol of the three-way selector mixer family standing for the nitrate nitrogen of the stream from the second source."@en ;
+    wf:hasUnit wf:GM-N-PER-M3 ;
+    wf:aggregatesConservative wf:NitrateNitrogen ;
+    wf:aggregatesOver wf:SEL3_C_b .
+
 wf:SEL3_N_Kj_c a wf:DerivedSymbol ;
     rdfs:label "N_Kj,c"@en ;
     obo:IAO_0000115 "N_Kj,c is the derived symbol of the three-way selector mixer family standing for the Kjeldahl nitrogen of the stream from the third source."@en ;
     wf:hasUnit wf:GM-N-PER-M3 ;
     wf:aggregatesConservative wf:KjeldahlNitrogen ;
+    wf:aggregatesOver wf:SEL3_C_c .
+
+wf:SEL3_DO_c a wf:DerivedSymbol ;
+    rdfs:label "DO_c"@en ;
+    obo:IAO_0000115 "DO_c is the derived symbol of the three-way selector mixer family standing for the dissolved oxygen of the stream from the third source."@en ;
+    wf:hasUnit wf:GM-O-PER-M3 ;
+    wf:aggregatesConservative wf:DissolvedOxygen ;
+    wf:aggregatesOver wf:SEL3_C_c .
+
+wf:SEL3_N_NO3_c a wf:DerivedSymbol ;
+    rdfs:label "N_NO3,c"@en ;
+    obo:IAO_0000115 "N_NO3,c is the derived symbol of the three-way selector mixer family standing for the nitrate nitrogen of the stream from the third source."@en ;
+    wf:hasUnit wf:GM-N-PER-M3 ;
+    wf:aggregatesConservative wf:NitrateNitrogen ;
     wf:aggregatesOver wf:SEL3_C_c .
 
 wf:SEL3_bCOD_a a wf:DerivedSymbol ;
@@ -3265,6 +3517,20 @@ wf:SEL3_N_Kj_out a wf:DerivedSymbol ;
     wf:aggregatesConservative wf:KjeldahlNitrogen ;
     wf:aggregatesOver wf:SEL3_C_out .
 
+wf:SEL3_DO_out a wf:DerivedSymbol ;
+    rdfs:label "DO_out"@en ;
+    obo:IAO_0000115 "DO_out is the derived symbol of the three-way selector mixer family standing for the dissolved oxygen of the combined stream leaving a selector."@en ;
+    wf:hasUnit wf:GM-O-PER-M3 ;
+    wf:aggregatesConservative wf:DissolvedOxygen ;
+    wf:aggregatesOver wf:SEL3_C_out .
+
+wf:SEL3_N_NO3_out a wf:DerivedSymbol ;
+    rdfs:label "N_NO3,out"@en ;
+    obo:IAO_0000115 "N_NO3,out is the derived symbol of the three-way selector mixer family standing for the nitrate nitrogen of the combined stream leaving a selector."@en ;
+    wf:hasUnit wf:GM-N-PER-M3 ;
+    wf:aggregatesConservative wf:NitrateNitrogen ;
+    wf:aggregatesOver wf:SEL3_C_out .
+
 wf:SEL3_bCOD_out a wf:DerivedSymbol ;
     rdfs:label "bCOD_out"@en ;
     obo:IAO_0000115 "bCOD_out is the derived symbol of the three-way selector mixer family standing for the biodegradable chemical oxygen demand of the combined stream leaving a selector."@en ;
@@ -3351,7 +3617,7 @@ wf:SEL3_Ca_tot_out a wf:DerivedSymbol ;
 
 wf:ThreeWaySelectorMixer wf:declaresSymbol
     wf:SEL3_X_TSS_a, wf:SEL3_X_TSS_b, wf:SEL3_X_TSS_c, wf:SEL3_COD_a, wf:SEL3_COD_b,
-    wf:SEL3_COD_c, wf:SEL3_N_Kj_a, wf:SEL3_N_Kj_b, wf:SEL3_N_Kj_c, wf:SEL3_bCOD_a,
+    wf:SEL3_COD_c, wf:SEL3_N_Kj_a, wf:SEL3_DO_a, wf:SEL3_N_NO3_a, wf:SEL3_N_Kj_b, wf:SEL3_DO_b, wf:SEL3_N_NO3_b, wf:SEL3_N_Kj_c, wf:SEL3_DO_c, wf:SEL3_N_NO3_c, wf:SEL3_bCOD_a,
     wf:SEL3_bCOD_b, wf:SEL3_bCOD_c, wf:SEL3_BOD5_a, wf:SEL3_BOD5_b, wf:SEL3_BOD5_c,
     wf:SEL3_PU_a, wf:SEL3_PU_b, wf:SEL3_PU_c, wf:SEL3_COD_e_a, wf:SEL3_COD_e_b,
     wf:SEL3_COD_e_c, wf:SEL3_N_tot_a, wf:SEL3_N_tot_b, wf:SEL3_N_tot_c, wf:SEL3_P_tot_a,
@@ -3359,7 +3625,7 @@ wf:ThreeWaySelectorMixer wf:declaresSymbol
     wf:SEL3_ALK_a, wf:SEL3_ALK_b, wf:SEL3_ALK_c, wf:SEL3_C_tot_a, wf:SEL3_C_tot_b,
     wf:SEL3_C_tot_c, wf:SEL3_H_tot_a, wf:SEL3_H_tot_b, wf:SEL3_H_tot_c, wf:SEL3_O_tot_a,
     wf:SEL3_O_tot_b, wf:SEL3_O_tot_c, wf:SEL3_Ca_tot_a, wf:SEL3_Ca_tot_b, wf:SEL3_Ca_tot_c,
-    wf:SEL3_X_TSS_out, wf:SEL3_COD_out, wf:SEL3_N_Kj_out, wf:SEL3_bCOD_out, wf:SEL3_BOD5_out,
+    wf:SEL3_X_TSS_out, wf:SEL3_COD_out, wf:SEL3_N_Kj_out, wf:SEL3_DO_out, wf:SEL3_N_NO3_out, wf:SEL3_bCOD_out, wf:SEL3_BOD5_out,
     wf:SEL3_PU_out, wf:SEL3_COD_e_out, wf:SEL3_N_tot_out, wf:SEL3_P_tot_out, wf:SEL3_CHG_out,
     wf:SEL3_ALK_out, wf:SEL3_C_tot_out, wf:SEL3_H_tot_out, wf:SEL3_O_tot_out, wf:SEL3_Ca_tot_out .
 

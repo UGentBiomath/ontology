@@ -15,6 +15,10 @@ wf:demo_background_infiltration a wf:InstanceParameterSet ;
     rdfs:label "Infiltration into the combined sewer"@en ;
     dc1:source "Gernaey, Flores-Alsina, Rosen, Benedetti, Jeppsson (2011), Environ. Model. Softw. 26:1255, BSM2 influent generator: 80 000 PE, Qpermm 1 500 m3/mm = 150 ha connected, aH 75 % impervious" ;
     wf:hasParameterValue [ a qudt:QuantityValue ;
+            wf:forSymbol wf:MIX_Q_b ;
+            wf:hasUnit unit:M3-PER-DAY ;
+            wf:numericValue 6999.483 ],
+        [ a qudt:QuantityValue ;
             wf:forComponent wf:TSS ;
             wf:forSymbol wf:MIX_C_b ;
             wf:hasUnit unit:GM-PER-M3 ;
@@ -24,10 +28,6 @@ wf:demo_background_infiltration a wf:InstanceParameterSet ;
             wf:forSymbol wf:MIX_C_b ;
             wf:hasUnit unit:GM-PER-M3 ;
             wf:numericValue 0.0 ],
-        [ a qudt:QuantityValue ;
-            wf:forSymbol wf:MIX_Q_b ;
-            wf:hasUnit unit:M3-PER-DAY ;
-            wf:numericValue 11273.6535 ],
         [ a qudt:QuantityValue ;
             wf:forComponent wf:TotalNitrogen ;
             wf:forSymbol wf:MIX_C_b ;
@@ -246,6 +246,16 @@ wf:demo_brewery_mbr_parameters a wf:InstanceParameterSet ;
             wf:numericValue 40.0 ] ;
     wf:parameterSetFor wf:demo_brewery_mbr_hydraulics .
 
+wf:demo_brewery_mbr_scour_parameters a wf:InstanceParameterSet ;
+    rdfs:label "Brewery membrane air scour energy parameters"@en ;
+    dc1:source "origin/dev-thanos src/agents/household_model/core/parameter_resolver.py" ;
+    rdfs:comment "Marked choice: the household membrane bioreactor blowers' stated energy per m3 of permeate (household.ttl), from the same source. It is a whole-blower figure, likely high for scour alone; no scour-specific value was read (open item for JD)."@en ;
+    wf:hasParameterValue [ a qudt:QuantityValue ;
+            wf:forSymbol wf:SSE_e ;
+            wf:hasUnit wf:KiloW-HR-PER-M3 ;
+            wf:numericValue 0.5 ] ;
+    wf:parameterSetFor wf:demo_brewery_mbr_scour_model .
+
 wf:demo_brewery_oxygenController_parameters a wf:InstanceParameterSet ;
     rdfs:label "Brewery oxygen controller tuning, BSM1's"@en ;
     wf:hasParameterValue [ a qudt:QuantityValue ;
@@ -398,6 +408,22 @@ wf:demo_brewery_roof_parameters a wf:InstanceParameterSet ;
             wf:hasUnit wf:GM-COD-PER-M3 ;
             wf:numericValue 5 ] ;
     wf:parameterSetFor wf:demo_brewery_roof_model .
+
+wf:demo_brewery_scourCost a wf:IndexBinding ;
+    rdfs:label "Electricity the brewery membrane air scour draws, costed"@en ;
+    wf:bindsInModel wf:demo_brewery_model ;
+    wf:bindsIndex wf:EnergyUseCost ;
+    wf:hasSymbolBinding [ wf:bindsSymbol wf:pi_P ;
+            wf:boundTo wf:demo_brewery_mbr_scour_P ],
+        [ wf:bindsSymbol wf:UPC_p ;
+            wf:boundTo wf:udp_electricity_p ] .
+
+wf:demo_brewery_scourEnergy a wf:IndexBinding ;
+    rdfs:label "Energy use of the brewery membrane air scour"@en ;
+    wf:bindsInModel wf:demo_brewery_model ;
+    wf:bindsIndex wf:EnergyUse ;
+    wf:hasSymbolBinding [ wf:bindsSymbol wf:pi_P ;
+            wf:boundTo wf:demo_brewery_mbr_scour_P ] .
 
 wf:demo_brewery_sludgeToEnd a wf:Stream ;
     rdfs:label "Waste sludge off the bioreactor"@en ;
@@ -1415,9 +1441,10 @@ wf:demo_breweryDemand_QColumn a wf:SeriesColumn ;
 
 wf:demo_breweryDischarge a wf:Forcing ;
     rdfs:label "Brewery discharge"@en ;
-    dc1:source "Gernaey, Flores-Alsina, Rosen, Benedetti, Jeppsson (2011), Environ. Model. Softw. 26:1255, section 3.2: industry 2 500 m3/d on weekdays, soluble COD 386.24, particulate COD 2 301.80, TKN 109.32 kg/d" ;
-    rdfs:comment "BSM2's industrial week: 2500 m3/d Monday to Friday, a quarter of it at the weekend; load 60 % lower on Saturday, 80 % lower on Sunday. Day 0 is a Monday, one value a day. Suspended solids are 0.75 g per g of particulate COD; total nitrogen is the TKN. Phosphorus is 0, a marked choice: BSM2 gives none, so river phosphate during spills is understated by the brewery's share (JD, 2026-12-03)."@en ;
-    wf:contentHash "sha256:3db5360a4f1ade443d7699f9e2660ff2b495cf5e0eae388ae1aa36536b313d95" ;
+    dc1:source "Gernaey, Flores-Alsina, Rosen, Benedetti, Jeppsson (2011), Environ. Model. Softw. 26:1255, section 3.2: industry 2 500 m3/d on weekdays, soluble COD 386.24, particulate COD 2 301.80, TKN 109.32 kg/d",
+        "Jaiyeola, Bwapwa (2016), S. Afr. J. Sci. 112(3/4), art. 2015-0069, doi:10.17159/sajs.2016/20150069, table 1 (adapted from Driessen, Vereijken 2003): brewery effluent COD 2 000-6 000, phosphorus 10-50 mg/L" ;
+    rdfs:comment "BSM2's industrial week: 2500 m3/d Monday to Friday, a quarter of it at the weekend; load 60 % lower on Saturday, 80 % lower on Sunday. Day 0 is a Monday, one value a day. Suspended solids are 0.75 g per g of particulate COD; total nitrogen is the TKN. BSM2 gives no phosphorus: it is 0.0075 g per g of COD, the ratio of the midpoints of brewery effluent's typical ranges (JD, 2026-12-06). Marked gap: at the plant inlet the brewery's COD and nitrogen are split as the houses' are (bsm1-inlet-fractionation.ttl), not as BSM2 splits the brewery's; the sewer carries one organic COD, so BSM2's soluble and particulate shares are lost (ticket 107)."@en ;
+    wf:contentHash "sha256:d861f32d206182c421ce27babbac793c2d480f51dbedcb60f74e01db78b135cb" ;
     wf:forcesModelPort wf:demo_breweryJunction_mB ;
     wf:hasColumn wf:demo_brewery_CODColumn,
         wf:demo_brewery_QColumn,
@@ -1684,6 +1711,17 @@ wf:demo_brewery_mbr_r a wf:ModelVariable ;
 
 wf:demo_brewery_mbr_rho a wf:ModelVariable ;
     wf:declaredAs wf:MCSTR_rho .
+
+wf:demo_brewery_mbr_scour_Q a wf:ModelVariable ;
+    wf:declaredAs wf:SSE_Q ;
+    wf:readsVariable wf:demo_brewery_mbr_Q_p .
+
+wf:demo_brewery_mbr_scour_e a wf:ModelVariable ;
+    wf:declaredAs wf:SSE_e .
+
+wf:demo_brewery_mbr_scour_running a wf:GasLiquidTransferProcess ;
+    rdfs:label "Air scouring of the brewery membrane bioreactor's membranes"@en ;
+    obo:BFO_0000057 wf:demo_brewery_mbr_scour .
 
 wf:demo_brewery_mbr_treating a wf:OrganicsRemovalFunction ;
     rdfs:label "Treatment by the brewery membrane bioreactor"@en ;
@@ -2457,11 +2495,11 @@ wf:demo_junction_joining a wf:HydraulicFunction ;
 wf:demo_nb_toSewer a wf:Stream ;
     rdfs:label "Neighbourhood to the combined sewer"@en ;
     dc1:source "Gernaey, Flores-Alsina, Rosen, Benedetti, Jeppsson (2011), Environ. Model. Softw. 26:1255, BSM2 influent generator: 80 000 PE, Qpermm 1 500 m3/mm = 150 ha connected, aH 75 % impervious" ;
-    rdfs:comment "k = round(34531 / 46) = 751: the people whose COD, with the brewery's, makes BSM1's dry-weather COD load, over the occupants the base seed draws. Fixed: a candidate drawing another stock keeps it."@en ;
+    rdfs:comment "k = round(66161 / 46) = 1438: the people whose nitrogen, with the brewery's, makes BSM1's dry-weather nitrogen load (JD, 2026-12-06), over the occupants the base seed draws. Fixed: a candidate drawing another stock keeps it."@en ;
     wf:hasMedium wf:CombinedWastewater ;
     wf:hasSourcePort <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/out> ;
     wf:hasTargetPort wf:demo_junction_a ;
-    wf:multiplicity 751 .
+    wf:multiplicity 1438 .
 
 wf:demo_network_model a wf:MathematicalModel ;
     rdfs:label "Sewer, plant and river model"@en ;
@@ -2476,13 +2514,13 @@ wf:demo_paved_A a wf:ModelVariable ;
     wf:representsQuantity wf:demo_paved_area .
 
 wf:demo_paved_area_val a qudt:QuantityValue ;
-    rdfs:label "102.43 ha"@en ;
+    rdfs:label "58.92 ha"@en ;
     dc1:source "Gernaey, Flores-Alsina, Rosen, Benedetti, Jeppsson (2011), Environ. Model. Softw. 26:1255, BSM2 influent generator: 80 000 PE, Qpermm 1 500 m3/mm = 150 ha connected, aH 75 % impervious" ;
-    rdfs:comment "Paved area = (BSM2's impervious 1125000 m2 less k x the neighbourhood's expected roof area x its runoff) / paved runoff: (1125000 - 751 x 586.444 x 0.81) / 0.75 = 1024347 m2, so roofs and paved run off BSM2's 1 125 m3/mm. The roofs drain to the sewer through the houses (ticket 56). Runoff coefficient 0.75, BSM2's impervious share. Written once; not recomputed per run."@en ;
+    rdfs:comment "Paved area = (BSM2's impervious 1125000 m2 less k x the neighbourhood's expected roof area x its runoff) / paved runoff: (1125000 - 1438 x 586.444 x 0.81) / 0.75 = 589229 m2, so roofs and paved run off BSM2's 1 125 m3/mm. The roofs drain to the sewer through the houses (ticket 56). Runoff coefficient 0.75, BSM2's impervious share. Written once; not recomputed per run."@en ;
     prov:wasDerivedFrom <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/place/makeUp>,
         wf:demo_nb_toSewer ;
     wf:hasUnit unit:M2 ;
-    wf:numericValue 1024346.9 .
+    wf:numericValue 589228.8 .
 
 wf:demo_paved_draining a wf:HydraulicFunction ;
     rdfs:label "Draining function of the paved surface"@en ;
@@ -2875,7 +2913,7 @@ wf:rwqm1_x694 a wf:Expression ;
 
 wf:demo_background a wf:Mixer ;
     rdfs:label "Combined sewer background inflow"@en ;
-    rdfs:comment "The slot for every dry-weather inflow that is not the houses'. Inlet b carries infiltration today: BSM1's 18446 m3/d less the 4672.3 m3/d k conventional neighbourhoods send and the brewery's 2500 m3/d on a weekday, clean water at a constant rate (JD, 2026-11-05, 2026-12-02)."@en ;
+    rdfs:comment "The slot for every dry-weather inflow that is not the houses'. Inlet b carries infiltration today: BSM1's 18446 m3/d less the 8946.5 m3/d k conventional neighbourhoods send and the brewery's 2500 m3/d on a weekday, clean water at a constant rate, 38% of the dry-weather flow (JD, 2026-11-05, 2026-12-06)."@en ;
     wf:hasFunction wf:demo_background_joining ;
     wf:hasInletPort wf:demo_background_a,
         wf:demo_background_b ;
@@ -3157,15 +3195,6 @@ wf:demo_brewery_feedSelector_out a wf:OutletPort ;
 wf:demo_brewery_feedSelector_process a wf:HydraulicTransportProcess ;
     rdfs:label "Brewery feed selector, its process"@en .
 
-wf:demo_brewery_mbr a wf:MembraneBioreactor ;
-    rdfs:label "Brewery membrane bioreactor"@en ;
-    wf:hasFunction wf:demo_brewery_mbr_treating ;
-    wf:hasInletPort wf:demo_brewery_mbr_in ;
-    wf:hasOutletPort wf:demo_brewery_mbr_permeate,
-        wf:demo_brewery_mbr_waste ;
-    wf:hasWorkingVolume wf:demo_brewery_mbr_volume ;
-    wf:isModeledBy wf:demo_brewery_mbr_model .
-
 wf:demo_brewery_mbr_C a wf:ModelVariable ;
     wf:declaredAs wf:MCSTR_C .
 
@@ -3177,9 +3206,6 @@ wf:demo_brewery_mbr_C_p a wf:ModelVariable ;
 
 wf:demo_brewery_mbr_Q_in a wf:ModelVariable ;
     wf:declaredAs wf:MCSTR_Q_in .
-
-wf:demo_brewery_mbr_Q_p a wf:ModelVariable ;
-    wf:declaredAs wf:MCSTR_Q_p .
 
 wf:demo_brewery_mbr_Q_w a wf:ModelVariable ;
     wf:declaredAs wf:MCSTR_Q_w .
@@ -3258,6 +3284,23 @@ wf:demo_brewery_mbr_model a wf:MathematicalModel ;
 wf:demo_brewery_mbr_permeate a wf:OutletPort ;
     rdfs:label "Brewery membrane bioreactor permeate"@en ;
     wf:portModeledBy wf:demo_brewery_mbr_mPermeate .
+
+wf:demo_brewery_mbr_scour a wf:Component ;
+    rdfs:label "Membrane air scour of the brewery membrane bioreactor"@en ;
+    wf:partOf wf:demo_brewery_mbr .
+
+wf:demo_brewery_mbr_scour_model a wf:MathematicalModel ;
+    rdfs:label "Brewery membrane air scour energy model"@en ;
+    wf:conformsTo wf:StatedSpecificEnergy ;
+    wf:hasModelVariable wf:demo_brewery_mbr_scour_P,
+        wf:demo_brewery_mbr_scour_Q,
+        wf:demo_brewery_mbr_scour_e ;
+    wf:modelOf wf:demo_brewery_mbr_scour ;
+    wf:modelOfProcess wf:demo_brewery_mbr_scour_power .
+
+wf:demo_brewery_mbr_scour_power a wf:PowerDraw ;
+    rdfs:label "Power the brewery membrane air scour draws"@en ;
+    wf:profileOf wf:demo_brewery_mbr_scour_running .
 
 wf:demo_brewery_mbr_transfer a wf:GasLiquidTransferProcess ;
     rdfs:label "Oxygen transfer into the brewery membrane bioreactor"@en ;
@@ -3799,7 +3842,7 @@ wf:demo_nb a wf:HypotheticalSystem,
     wf:hasGroupTemplate <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub> ;
     wf:hasMemberChain <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/houseSewers> ;
     wf:hasOutletPort <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/out> ;
-    wf:multiplicity 751 .
+    wf:multiplicity 1438 .
 
 <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/config/lumping> a wf:ModelChoice ;
     wf:choiceSubsystem wf:demo_nb ;
@@ -4200,7 +4243,7 @@ wf:demo_nb a wf:HypotheticalSystem,
 wf:demo_paved a wf:PavedSurface ;
     rdfs:label "Paved surface"@en ;
     obo:BFO_0000171 wf:demo_catchment ;
-    rdfs:comment "Paved area = (BSM2's impervious 1125000 m2 less k x the neighbourhood's expected roof area x its runoff) / paved runoff: (1125000 - 751 x 586.444 x 0.81) / 0.75 = 1024347 m2, so roofs and paved run off BSM2's 1 125 m3/mm. The roofs drain to the sewer through the houses (ticket 56). Runoff coefficient 0.75, BSM2's impervious share. Written once; not recomputed per run."@en ;
+    rdfs:comment "Paved area = (BSM2's impervious 1125000 m2 less k x the neighbourhood's expected roof area x its runoff) / paved runoff: (1125000 - 1438 x 586.444 x 0.81) / 0.75 = 589229 m2, so roofs and paved run off BSM2's 1 125 m3/mm. The roofs drain to the sewer through the houses (ticket 56). Runoff coefficient 0.75, BSM2's impervious share. Written once; not recomputed per run."@en ;
     wf:hasFunction wf:demo_paved_draining ;
     wf:hasOutletPort wf:demo_paved_out ;
     wf:hasPlanArea wf:demo_paved_area ;
@@ -4545,12 +4588,28 @@ wf:demo_brewery_feedSelector_model a wf:MathematicalModel ;
     wf:modelOf wf:demo_brewery_feedSelector ;
     wf:modelOfProcess wf:demo_brewery_feedSelector_process .
 
+wf:demo_brewery_mbr a wf:MembraneBioreactor ;
+    rdfs:label "Brewery membrane bioreactor"@en ;
+    wf:hasFunction wf:demo_brewery_mbr_treating ;
+    wf:hasInletPort wf:demo_brewery_mbr_in ;
+    wf:hasOutletPort wf:demo_brewery_mbr_permeate,
+        wf:demo_brewery_mbr_waste ;
+    wf:hasWorkingVolume wf:demo_brewery_mbr_volume ;
+    wf:isModeledBy wf:demo_brewery_mbr_model .
+
+wf:demo_brewery_mbr_Q_p a wf:ModelVariable ;
+    wf:declaredAs wf:MCSTR_Q_p .
+
 wf:demo_brewery_mbr_V a wf:ModelVariable ;
     wf:declaredAs wf:MCSTR_V ;
     wf:representsQuantity wf:demo_brewery_mbr_volume .
 
 wf:demo_brewery_mbr_contents a obo:BFO_0000040 ;
     rdfs:label "Mixed liquor of the brewery membrane bioreactor"@en .
+
+wf:demo_brewery_mbr_scour_P a wf:ModelVariable ;
+    wf:declaredAs wf:SSE_P ;
+    wf:representsQuantity wf:demo_brewery_mbr_scour_power .
 
 wf:demo_brewery_rainTank_C a wf:ModelVariable ;
     wf:declaredAs wf:TANK_C .
@@ -4882,6 +4941,23 @@ wf:rwqm1_c639 a qudt:QuantityValue ;
     wf:hasUnit wf:GM-C-PER-GM-N ;
     wf:numericValue 0.8571428571428571 .
 
+wf:demo_chamber_model a wf:MathematicalModel ;
+    rdfs:label "Overflow chamber model"@en ;
+    wf:appliesLawDirectly wf:chamber_volumeBalance,
+        wf:tank_massBalance ;
+    wf:conformsTo wf:OverflowChamber ;
+    wf:hasModelPort wf:demo_chamber_mDraw,
+        wf:demo_chamber_mIn,
+        wf:demo_chamber_mWeir ;
+    wf:hasModelVariable wf:demo_chamber_C,
+        wf:demo_chamber_C_in,
+        wf:demo_chamber_Q_draw,
+        wf:demo_chamber_Q_in,
+        wf:demo_chamber_Q_over,
+        wf:demo_chamber_V ;
+    wf:modelOf wf:demo_chamber ;
+    wf:modelOfProcess wf:demo_chamber_division .
+
 wf:demo_brewery_model a wf:MathematicalModel ;
     rdfs:label "Brewery water model"@en ;
     wf:hasSubmodel wf:demo_brewery_canal_model,
@@ -4889,6 +4965,7 @@ wf:demo_brewery_model a wf:MathematicalModel ;
         wf:demo_brewery_cleanTank_model,
         wf:demo_brewery_feedSelector_model,
         wf:demo_brewery_mbr_model,
+        wf:demo_brewery_mbr_scour_model,
         wf:demo_brewery_oxygenController_model,
         wf:demo_brewery_rainOverflowEnd_model,
         wf:demo_brewery_rainTank_model,
@@ -4911,23 +4988,6 @@ wf:demo_brewery_model a wf:MathematicalModel ;
         wf:ASM1_X_ND,
         wf:ASM1_X_P,
         wf:ASM1_X_S .
-
-wf:demo_chamber_model a wf:MathematicalModel ;
-    rdfs:label "Overflow chamber model"@en ;
-    wf:appliesLawDirectly wf:chamber_volumeBalance,
-        wf:tank_massBalance ;
-    wf:conformsTo wf:OverflowChamber ;
-    wf:hasModelPort wf:demo_chamber_mDraw,
-        wf:demo_chamber_mIn,
-        wf:demo_chamber_mWeir ;
-    wf:hasModelVariable wf:demo_chamber_C,
-        wf:demo_chamber_C_in,
-        wf:demo_chamber_Q_draw,
-        wf:demo_chamber_Q_in,
-        wf:demo_chamber_Q_over,
-        wf:demo_chamber_V ;
-    wf:modelOf wf:demo_chamber ;
-    wf:modelOfProcess wf:demo_chamber_division .
 
 <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/collector> a wf:MemberChain ;
     rdfs:label "Communal tank collector"@en ;

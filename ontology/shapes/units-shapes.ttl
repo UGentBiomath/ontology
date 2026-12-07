@@ -131,18 +131,24 @@ wf:ValueSymbolUnitAgreementShape
     a sh:NodeShape ;
     sh:targetSubjectsOf wf:forSymbol ;
     rdfs:label "Value symbol unit agreement shape"@en ;
+    rdfs:comment "A value node supplying a symbol must use a unit sharing a quantity kind with the symbol's unit, or, when the value states a tracer quality via qudt:hasQuantityKind on a generic state symbol, a unit of that stated quantity kind."@en ;
     sh:sparql [
         a sh:SPARQLConstraint ;
-        sh:message "Value {$this} is expressed in a unit that names no quantity kind in common with its symbol's declared unit." ;
+        sh:message "Value {$this} is expressed in a unit that names no quantity kind in common with its symbol's declared unit or stated quantity kind." ;
         sh:prefixes <https://ugentbiomath.github.io/WaterFRAME/ontology/shapes/units-shapes.ttl> ;
         sh:select """
             SELECT $this WHERE {
               $this wf:forSymbol ?symbol ; wf:hasUnit ?vu .
               ?symbol wf:hasUnit ?su .
-              FILTER NOT EXISTS {
-                ?vu qudt:hasQuantityKind/wf:broaderKind* ?k .
-                ?su qudt:hasQuantityKind/wf:broaderKind* ?k .
-              }
+              OPTIONAL { $this qudt:hasQuantityKind ?qk }
+              FILTER (
+                (BOUND(?qk) && NOT EXISTS { ?vu qudt:hasQuantityKind/wf:broaderKind* ?qk })
+                ||
+                (!BOUND(?qk) && NOT EXISTS {
+                  ?vu qudt:hasQuantityKind/wf:broaderKind* ?k .
+                  ?su qudt:hasQuantityKind/wf:broaderKind* ?k .
+                })
+              )
             }
         """ ;
     ] .

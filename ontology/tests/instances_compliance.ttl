@@ -1,5 +1,6 @@
 @prefix obo:  <http://purl.obolibrary.org/obo/> .
 @prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
 @prefix qudt: <http://qudt.org/schema/qudt/> .
 @prefix quantitykind: <http://qudt.org/vocab/quantitykind/> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
@@ -183,3 +184,54 @@ wf:cpPlant_tss a obo:BFO_0000019 ;
 wf:cpPlant_tssValue a qudt:QuantityValue ;
     wf:numericValue 15.0 ;
     wf:hasUnit unit:MilliGM-PER-L .
+
+wf:ctRun a obo:BFO_0000015 ;
+    rdfs:label "Brewery run the compliance table is read off"@en ;
+    rdfs:comment "Shaped as a run's record is: each value is the window maximum of one binding of an index that names its quantity kind, and the binding names the water it reads. No value here is a quality; the rule that reads one into a quality of the water (shapes/compliance-shapes.ttl) makes them so."@en .
+
+wf:ctEffluent a obo:BFO_0000040 ;
+    rdfs:label "Simulated plant effluent to a brewery's feed"@en ;
+    wf:assessedFor wf:BrewingWaterFeed .
+
+wf:ctPermeate a obo:BFO_0000040 ;
+    rdfs:label "Simulated permeate to a brewery's clean-water tank"@en ;
+    wf:assessedFor wf:BrewingWater .
+
+wf:ctEffluentConductivity a wf:IndexBinding ;
+    rdfs:label "Conductivity of the simulated plant effluent"@en ;
+    wf:bindsIndex wf:MaximumConductivity ;
+    wf:readsWater wf:ctEffluent .
+
+wf:ctPermeateAmmonium a wf:IndexBinding ;
+    rdfs:label "Ammonium of the simulated permeate"@en ;
+    wf:bindsIndex wf:MaximumConcentration_S_NH ;
+    wf:readsWater wf:ctPermeate .
+
+wf:ctPermeateConductivity a wf:IndexBinding ;
+    rdfs:label "Conductivity of the simulated permeate"@en ;
+    wf:bindsIndex wf:MaximumConductivity ;
+    wf:readsWater wf:ctPermeate .
+
+wf:ctRun_MaximumConductivity_ctEffluentConductivity a qudt:QuantityValue ;
+    rdfs:label "Maximum conductivity of the simulated plant effluent"@en ;
+    wf:forIndex wf:MaximumConductivity ;
+    wf:forBinding wf:ctEffluentConductivity ;
+    wf:numericValue 850.0 ;
+    wf:hasUnit unit:MicroS-PER-CentiM ;
+    prov:wasGeneratedBy wf:ctRun .
+
+wf:ctRun_MaximumConcentration_S_NH_ctPermeateAmmonium a qudt:QuantityValue ;
+    rdfs:label "Maximum ammonium nitrogen of the simulated permeate"@en ;
+    wf:forIndex wf:MaximumConcentration_S_NH ;
+    wf:forBinding wf:ctPermeateAmmonium ;
+    wf:numericValue 0.2 ;
+    wf:hasUnit wf:GM-N-PER-M3 ;
+    prov:wasGeneratedBy wf:ctRun .
+
+wf:ctRun_MaximumConductivity_ctPermeateConductivity a qudt:QuantityValue ;
+    rdfs:label "Maximum conductivity of the simulated permeate"@en ;
+    wf:forIndex wf:MaximumConductivity ;
+    wf:forBinding wf:ctPermeateConductivity ;
+    wf:numericValue 650.0 ;
+    wf:hasUnit unit:MicroS-PER-CentiM ;
+    prov:wasGeneratedBy wf:ctRun .

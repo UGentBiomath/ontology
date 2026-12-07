@@ -1,0 +1,20 @@
+@prefix obo:  <http://purl.obolibrary.org/obo/> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix time: <http://www.w3.org/2006/time#> .
+@prefix unit: <http://qudt.org/vocab/unit/> .
+@prefix wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+
+wf:so_forcing a wf:Forcing ;
+    rdfs:comment "Negative fixture for wf:SeriesOriginNeedsDatedHorizonShape: a dated series forcing a run whose horizon is undated."@en ;
+    wf:seriesOrigin wf:so_origin .
+
+wf:so_origin a obo:BFO_0000203 ;
+    time:inXSDDateTimeStamp "2025-12-01T00:00:00+01:00"^^xsd:dateTimeStamp .
+
+wf:so_config a wf:RunConfiguration ;
+    wf:hasForcing wf:so_forcing ;
+    wf:hasSimulatedHorizon wf:so_horizon .
+
+wf:so_horizon a obo:BFO_0000202 ;
+    wf:hasSpan [ wf:numericValue 20 ; wf:hasUnit unit:DAY ] .

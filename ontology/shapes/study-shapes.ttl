@@ -4,6 +4,8 @@
 @prefix wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#> .
 @prefix prov: <http://www.w3.org/ns/prov#> .
 @prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix obo:  <http://purl.obolibrary.org/obo/> .
+@prefix time: <http://www.w3.org/2006/time#> .
 
 ## What a study design can state incoherently and OWL cannot catch: a criterion
 ## whose value and whose sense disagree about whether there is a bound, a range
@@ -752,9 +754,149 @@ wf:RunWorldShape
         """ ;
     ] .
 
+## ---------------------------------------------------------------------------
+## A study's time is its runs' time
+## ---------------------------------------------------------------------------
+##
+## A study states the horizon its runs cover and the window they are scored
+## over; the stretch before the window is the warm-up. Every run of it covers
+## the same, by pointing at the study's own interval nodes, and warms up as
+## the study says, so a run that covers other time is not a run of that study. Where the horizon states its
+## first instant, that instant is dated, and so is a series origin: together
+## they put simulated time on the calendar.
+
+wf:StudyHorizonShape
+    a sh:NodeShape ;
+    sh:targetClass wf:Study ;
+    rdfs:label "Study horizon shape"@en ;
+    rdfs:comment "A study states at most one horizon and one evaluation window, and a horizon it states has a span."@en ;
+    sh:property [
+        sh:path wf:hasSimulatedHorizon ; sh:maxCount 1 ;
+        sh:message "Study {$this} states more than one simulated horizon." ;
+    ] ;
+    sh:property [
+        sh:path wf:hasEvaluationWindow ; sh:maxCount 1 ;
+        sh:message "Study {$this} states more than one evaluation window." ;
+    ] ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "The simulated horizon {?h} of study {$this} states no span." ;
+        sh:prefixes <https://ugentbiomath.github.io/WaterFRAME/ontology/shapes/study-shapes.ttl> ;
+        sh:select """
+            SELECT $this ?h WHERE {
+              $this wf:hasSimulatedHorizon ?h .
+              FILTER NOT EXISTS { ?h wf:hasSpan ?span }
+            }
+        """ ;
+    ] ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "Study {$this} states an evaluation window {?w} but no simulated horizon to place it in." ;
+        sh:prefixes <https://ugentbiomath.github.io/WaterFRAME/ontology/shapes/study-shapes.ttl> ;
+        sh:select """
+            SELECT $this ?w WHERE {
+              $this wf:hasEvaluationWindow ?w .
+              FILTER NOT EXISTS { $this wf:hasSimulatedHorizon ?h }
+            }
+        """ ;
+    ] .
+
+wf:EvaluationWindowWithinHorizonShape
+    a sh:NodeShape ;
+    sh:targetSubjectsOf wf:hasEvaluationWindow ;
+    rdfs:label "Evaluation window within horizon shape"@en ;
+    rdfs:comment "An evaluation window starts no earlier than its horizon, ends no later, and ends after it starts. Checked where the offsets and the span share a unit."@en ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "Evaluation window {?w} of {$this} runs from {?a} to {?b}, which is not inside its horizon of {?n}." ;
+        sh:prefixes <https://ugentbiomath.github.io/WaterFRAME/ontology/shapes/study-shapes.ttl> ;
+        sh:select """
+            SELECT $this ?w ?a ?b ?n WHERE {
+              $this wf:hasEvaluationWindow ?w ; wf:hasSimulatedHorizon ?h .
+              ?h wf:hasSpan [ wf:numericValue ?n ; wf:hasUnit ?u ] .
+              ?w wf:startOffset [ wf:numericValue ?a ; wf:hasUnit ?u ] ;
+                 wf:endOffset   [ wf:numericValue ?b ; wf:hasUnit ?u ] .
+              FILTER (?a < 0 || ?b > ?n || ?b <= ?a)
+            }
+        """ ;
+    ] .
+
+wf:StudyRunTimingShape
+    a sh:NodeShape ;
+    sh:targetClass wf:Study ;
+    rdfs:label "Study run timing shape"@en ;
+    rdfs:comment "Every run of a study covers the study's horizon, is scored over the study's window and warms up as the study does: its configuration states the study's own interval nodes and warm-up statistic."@en ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "Run {?run} of study {$this} does not cover the study's simulated horizon {?h}." ;
+        sh:prefixes <https://ugentbiomath.github.io/WaterFRAME/ontology/shapes/study-shapes.ttl> ;
+        sh:select """
+            SELECT $this ?run ?h WHERE {
+              $this wf:hasSimulatedHorizon ?h ; obo:BFO_0000117 ?run .
+              ?run wf:hasRunConfiguration ?c .
+              FILTER NOT EXISTS { ?c wf:hasSimulatedHorizon ?h }
+            }
+        """ ;
+    ] ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "Run {?run} of study {$this} is not scored over the study's evaluation window {?w}." ;
+        sh:prefixes <https://ugentbiomath.github.io/WaterFRAME/ontology/shapes/study-shapes.ttl> ;
+        sh:select """
+            SELECT $this ?run ?w WHERE {
+              $this wf:hasEvaluationWindow ?w ; obo:BFO_0000117 ?run .
+              ?run wf:hasRunConfiguration ?c .
+              FILTER NOT EXISTS { ?c wf:hasEvaluationWindow ?w }
+            }
+        """ ;
+    ] ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "Run {?run} of study {$this} does not hold its forcings through the warm-up at the study's {?s}." ;
+        sh:prefixes <https://ugentbiomath.github.io/WaterFRAME/ontology/shapes/study-shapes.ttl> ;
+        sh:select """
+            SELECT $this ?run ?s WHERE {
+              $this wf:warmUpStatistic ?s ; obo:BFO_0000117 ?run .
+              ?run wf:hasRunConfiguration ?c .
+              FILTER NOT EXISTS { ?c wf:warmUpStatistic ?s }
+            }
+        """ ;
+    ] .
+
+wf:DatedInstantShape
+    a sh:NodeShape ;
+    sh:targetObjectsOf obo:BFO_0000222, wf:seriesOrigin ;
+    rdfs:label "Dated instant shape"@en ;
+    rdfs:comment "The first instant of a horizon and the origin of a series are where simulated time meets the calendar, so each states exactly one wall-clock position, with its time zone."@en ;
+    sh:property [
+        sh:path time:inXSDDateTimeStamp ;
+        sh:minCount 1 ; sh:maxCount 1 ;
+        sh:datatype xsd:dateTimeStamp ;
+        sh:message "Instant {$this} does not state exactly one xsd:dateTimeStamp position." ;
+    ] .
+
+wf:SeriesOriginNeedsDatedHorizonShape
+    a sh:NodeShape ;
+    sh:targetSubjectsOf wf:seriesOrigin ;
+    sh:severity sh:Warning ;
+    rdfs:label "Series origin needs dated horizon shape"@en ;
+    rdfs:comment "A warning, not a violation: a dated series forcing a run whose horizon is undated cannot be placed on the run's calendar, so the run reads it from its anchor as if it had no origin. Legitimate for an exploratory run, worth saying for a study."@en ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "Series {$this} has a dated origin, but the horizon {?h} of configuration {?c} it forces states no first instant, so its date is ignored." ;
+        sh:prefixes <https://ugentbiomath.github.io/WaterFRAME/ontology/shapes/study-shapes.ttl> ;
+        sh:select """
+            SELECT $this ?c ?h WHERE {
+              ?c wf:hasForcing $this ; wf:hasSimulatedHorizon ?h .
+              FILTER NOT EXISTS { ?h obo:BFO_0000222 ?i }
+            }
+        """ ;
+    ] .
+
 ## sh:prefixes above points at this file's own IRI; declare it as an ontology
 ## carrying the prefix map, which is what SHACL resolves that pointer against.
 <https://ugentbiomath.github.io/WaterFRAME/ontology/shapes/study-shapes.ttl>
     a owl:Ontology ;
     sh:declare [ sh:prefix "wf" ; sh:namespace "https://ugentbiomath.github.io/WaterFRAME/ontology#"^^xsd:anyURI ] ;
-    sh:declare [ sh:prefix "xsd" ; sh:namespace "http://www.w3.org/2001/XMLSchema#"^^xsd:anyURI ] .
+    sh:declare [ sh:prefix "xsd" ; sh:namespace "http://www.w3.org/2001/XMLSchema#"^^xsd:anyURI ] ;
+    sh:declare [ sh:prefix "obo" ; sh:namespace "http://purl.obolibrary.org/obo/"^^xsd:anyURI ] .

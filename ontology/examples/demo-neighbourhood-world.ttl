@@ -4,6 +4,7 @@
 @prefix qudt: <http://qudt.org/schema/qudt/> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
 @prefix sosa: <http://www.w3.org/ns/sosa/> .
+@prefix time: <http://www.w3.org/2006/time#> .
 @prefix unit: <http://qudt.org/vocab/unit/> .
 @prefix wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#> .
 @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
@@ -146,6 +147,7 @@ wf:hh_rw1_Q_ask wf:writesVariable <https://ugentbiomath.github.io/WaterFRAME/ont
     wf:chosenModel wf:explicitNeighbourhood_model .
 
 <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/horizon> a obo:BFO_0000202 ;
+    obo:BFO_0000222 <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/place/rainOrigin> ;
     wf:hasSpan <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/horizon_span> .
 
 <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/horizon_span> a qudt:QuantityValue ;
@@ -615,7 +617,8 @@ wf:hh_rw1_Q_ask wf:writesVariable <https://ugentbiomath.github.io/WaterFRAME/ont
     wf:hasColumn <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/place/rainColumn> ;
     wf:hasInterpolationRule wf:ZeroOrderHold ;
     wf:hasWeatherKind wf:RainIntensity ;
-    wf:samplesLocation "file:///ontology/examples/household-rainfall.csv"^^xsd:anyURI .
+    wf:samplesLocation "file:///ontology/examples/household-rainfall.csv"^^xsd:anyURI ;
+    wf:seriesOrigin <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/place/rainOrigin> .
 
 <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/place/rainColumn> a wf:SeriesColumn ;
     rdfs:label "Rain intensity column"@en ;
@@ -1013,6 +1016,11 @@ wf:demo_nb a wf:PremiseGroup ;
         <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/place/makeUp/distribution/3/bin/1>,
         <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/place/makeUp/distribution/3/bin/2> ;
     wf:modelOf wf:RoofArea .
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/place/rainOrigin> a obo:BFO_0000203 ;
+    rdfs:label "1 January"@en ;
+    rdfs:comment "Synthetic year: the monthly profile names no year."@en ;
+    time:inXSDDateTimeStamp "2025-01-01T00:00:00+01:00"^^xsd:dateTimeStamp .
 
 <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/houseSewers/join_a> a wf:InletPort ;
     rdfs:label "Neighbourhood sewer node house inlet"@en ;

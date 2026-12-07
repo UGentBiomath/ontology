@@ -1,0 +1,19 @@
+# cq: "Over what horizon does a study run, how much of it is warm-up, from when to when is it evaluated on the calendar, and does every run of it cover the same?"
+# expect: rows == 3
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+PREFIX obo: <http://purl.obolibrary.org/obo/>
+PREFIX time: <http://www.w3.org/2006/time#>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+SELECT ?run ?horizonDays ?warmUpDays ?evaluatedFrom ?evaluatedTo WHERE {
+  wf:volumeSweep wf:hasSimulatedHorizon ?h ; wf:hasEvaluationWindow ?w ; obo:BFO_0000117 ?run .
+  ?run wf:hasRunConfiguration ?c .
+  ?c wf:hasSimulatedHorizon ?h ; wf:hasEvaluationWindow ?w .
+  ?h wf:hasSpan/wf:numericValue ?horizonDays ;
+     obo:BFO_0000222/time:inXSDDateTimeStamp ?stamp .
+  ?w wf:startOffset/wf:numericValue ?warmUpDays ;
+     wf:endOffset/wf:numericValue ?end .
+  BIND (STRDT(STR(?stamp), xsd:dateTime) AS ?t0)
+  BIND (?t0 + STRDT(CONCAT("PT", STR(?warmUpDays * 86400), "S"), xsd:dayTimeDuration) AS ?evaluatedFrom)
+  BIND (?t0 + STRDT(CONCAT("PT", STR(?end * 86400), "S"), xsd:dayTimeDuration) AS ?evaluatedTo)
+  FILTER (?evaluatedFrom = "2006-01-08T00:00:00+01:00"^^xsd:dateTime)
+}

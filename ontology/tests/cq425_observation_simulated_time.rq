@@ -1,0 +1,21 @@
+# cq: "At what simulated time of a study's runs does an observation fall, and is that in the warm-up or the evaluated period?"
+# expect: rows >= 1
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+PREFIX obo: <http://purl.obolibrary.org/obo/>
+PREFIX sosa: <http://www.w3.org/ns/sosa/>
+PREFIX time: <http://www.w3.org/2006/time#>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+SELECT ?study ?obs ?at ?period WHERE {
+  ?study a wf:Study ; wf:hasSimulatedHorizon ?h ; wf:hasEvaluationWindow ?w .
+  ?h obo:BFO_0000222/time:inXSDDateTimeStamp ?stamp ; wf:hasSpan/wf:numericValue ?span .
+  ?w wf:startOffset/wf:numericValue ?a ; wf:endOffset/wf:numericValue ?b .
+  ?obs a sosa:Observation ; sosa:phenomenonTime/time:inXSDDateTimeStamp ?when .
+  BIND (STRDT(STR(?stamp), xsd:dateTime) AS ?t0)
+  BIND (STRDT(STR(?when), xsd:dateTime) AS ?t)
+  BIND (?t0 + STRDT(CONCAT("PT", STR(?a * 86400), "S"), xsd:dayTimeDuration) AS ?evalFrom)
+  BIND (?t0 + STRDT(CONCAT("PT", STR(?b * 86400), "S"), xsd:dayTimeDuration) AS ?evalTo)
+  BIND (?t - ?t0 AS ?at)
+  FILTER (?t >= ?t0 && ?t <= ?evalTo)
+  BIND (IF(?t < ?evalFrom, "warm-up", "evaluated") AS ?period)
+  FILTER (?obs = wf:Obs_NH_aer && ?period = "evaluated")
+}

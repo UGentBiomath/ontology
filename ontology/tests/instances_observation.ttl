@@ -4,6 +4,8 @@
 @prefix qudt: <http://qudt.org/schema/qudt/> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
 @prefix sosa: <http://www.w3.org/ns/sosa/> .
+@prefix time: <http://www.w3.org/2006/time#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
 @prefix unit: <http://qudt.org/vocab/unit/> .
 @prefix wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#> .
 
@@ -29,7 +31,12 @@ wf:Obs_NH_aer
     sosa:hasFeatureOfInterest wf:AerationTankContents ;
     sosa:observedProperty     wf:AmmoniumNitrogenConcentration ;
     sosa:madeBySensor         wf:NH4Sensor_1 ;
+    sosa:phenomenonTime       wf:Obs_NH_aer_time ;
     sosa:hasResult            wf:Obs_NH_aer_result .
+
+wf:Obs_NH_aer_time a obo:BFO_0000203 ;
+    rdfs:comment "The instant the ammonium reading applies to. Dated the way a horizon's first instant is, so the reading lands at a simulated time of any run whose horizon is dated: here day 9 h 8 of the BSM1 horizon, inside its evaluation window."@en ;
+    time:inXSDDateTimeStamp "2006-01-10T08:00:00+01:00"^^xsd:dateTimeStamp .
 
 # The reading. Both a SOSA result and a QUDT quantity value: the first is the
 # role it plays in this observation, the second is what it is made of. Asserted

@@ -755,8 +755,8 @@ wf:outcomeStamp
     rdfs:domain wf:Study ;
     rdfs:range xsd:string ;
     rdfs:label "outcome stamp"@en ;
-    obo:IAO_0000115 "Outcome stamp relates a study to a digest of everything its points' outcomes depend on: its base world's content hash, the pipeline's code, the ontology's commit and the horizon its runs cover."@en ;
-    rdfs:comment "A later study reuses a point's outcome only when its stamp is the same. Reading a record back, a world or series file that differs refuses it; a stamp that differs with the same world only warns that the code or the ontology changed. The horizon itself is on each run's configuration (wf:hasSimulatedHorizon), in the run's world."@en .
+    obo:IAO_0000115 "Outcome stamp relates a study to a digest of everything its points' outcomes depend on: its base world's content hash, the pipeline's code, the ontology's commit and the study's timing."@en ;
+    rdfs:comment "A later study reuses a point's outcome only when its stamp is the same. Reading a record back, a world or series file that differs refuses it, and so does asking for other timing than the study states (wf:hasSimulatedHorizon, wf:hasEvaluationWindow and the horizon's first instant, on the study); a stamp that differs with the same world and timing only warns that the code or the ontology changed."@en .
 
 wf:runsInWorld
     a owl:ObjectProperty, owl:FunctionalProperty ;
@@ -765,6 +765,23 @@ wf:runsInWorld
     rdfs:label "runs in world"@en ;
     obo:IAO_0000115 "Runs in world relates a run configuration to the world state whose statements a run of it reads."@en ;
     rdfs:comment "A candidate's configuration runs in its design point's world, never in the base: the choices, parameter sets, forcings and window it states are its own."@en .
+
+wf:warmUpStatistic
+    a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:domain [ a owl:Class ; owl:unionOf ( wf:RunConfiguration wf:Study ) ] ;
+    rdfs:range wf:AggregationStatistic ;
+    rdfs:label "warm-up statistic"@en ;
+    obo:IAO_0000115 "Warm-up statistic relates a study, or a run configuration, to the statistic over its evaluation window that each of its forcings holds at through the warm-up before it."@en ;
+    rdfs:comment "Steady, then dynamic: the run settles on constant average dry weather and is evaluated on the series. Stating it also anchors at the window's start every series without its own dated origin (wf:seriesOrigin). With wf:TimeAverage a column holds its time average over the window, flow-weighted by its series' flow column where its kind mixes by the flow-weighted mean (wf:mixesBy), and a weather series holds its kind's dry-weather value (wf:dryWeatherValue) where the kind states one. A configuration that states none reads its series from day 0 and holds nothing: the stretch before its window is the series' own. A study states it, and each of its runs' configurations states the same."@en .
+
+wf:hasSimulatedHorizon
+    rdfs:domain [ a owl:Class ; owl:unionOf ( wf:RunConfiguration wf:Study ) ] .
+
+wf:hasEvaluationWindow
+    rdfs:domain [ a owl:Class ; owl:unionOf ( wf:RunConfiguration wf:Study ) ] .
+
+wf:Study
+    rdfs:comment "A study's horizon and evaluation window are its runs': each run's configuration states the study's own interval nodes (wf:hasSimulatedHorizon, wf:hasEvaluationWindow), so the time a study covers is stated once and every run of it covers the same. The stretch of the horizon before the window is the warm-up. The horizon's first instant (obo:BFO_0000222), where stated with a time:inXSDDateTimeStamp, places simulated time on the calendar, and with it every series with an origin (wf:seriesOrigin) and every observation with a phenomenon time."@en .
 
 ## ---------------------------------------------------------------------------
 ## Deliberately absent

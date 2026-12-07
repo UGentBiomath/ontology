@@ -13,6 +13,7 @@
     owl:imports <http://purl.obolibrary.org/obo/bfo.owl> ;
     owl:imports <https://ugentbiomath.github.io/WaterFRAME/ontology/core/model.ttl> ;
     owl:imports <https://ugentbiomath.github.io/WaterFRAME/ontology/bridges/provenance.ttl> ;
+    owl:imports <https://ugentbiomath.github.io/WaterFRAME/ontology/imports/time-core.ttl> ;
     dc:title "waterFRAME: Time and dynamics module"@en ;
     dc:creator "Jean-David Therrien" ;
     rdfs:comment "Time series as first-class information content entities, told apart as sensor-side or model-side by what their columns are about, and the temporal-interval machinery a dynamic run's evaluation window is positioned within. The backbone is real BFO 2020's temporal layer, used directly with no stub declarations. Samples never enter the graph — a series states its shape (resolution, span, columns) and points at an external location for the data itself."@en .
@@ -241,3 +242,11 @@ wf:endOffset
     rdfs:range qudt:QuantityValue ;
     rdfs:label "end offset"@en ;
     obo:IAO_0000115 "End offset relates a temporal interval to the quantity value stating how long after the start of the interval it is a temporal part of, its own end falls."@en .
+
+wf:seriesOrigin
+    a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:domain wf:TimeSeries ;
+    rdfs:range obo:BFO_0000203 ;
+    rdfs:label "series origin"@en ;
+    obo:IAO_0000115 "Series origin relates a time series to the temporal instant that the zero of its time column stands for."@en ;
+    rdfs:comment "The instant carries its wall-clock position as time:inXSDDateTimeStamp, as the first instant of a simulated horizon does (obo:BFO_0000222, has first instant). A run reads a forcing with an origin shifted by the difference between the two, so the series and the run agree on the calendar. A series without one starts where the run's evaluation window does when the run holds its forcings through a warm-up, and where its horizon does otherwise. Observations are placed the same way, through the instant of their sosa:phenomenonTime."@en .

@@ -1,0 +1,13 @@
+# cq: "Which of the urban demo's prices are posited rather than printed, and who chose them, when and why?"
+# expect: rows == 2
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+PREFIX dc: <http://purl.org/dc/terms/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+SELECT ?price ?choice ?who ?when ?why WHERE {
+  ?price a wf:CostDefaultSet ;
+         dc:source ?choice .
+  ?choice a wf:ModellingChoice ;
+          dc:creator ?who ;
+          dc:date ?when ;
+          rdfs:comment ?why .
+}

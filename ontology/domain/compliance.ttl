@@ -104,6 +104,13 @@ wf:forPurpose a owl:ObjectProperty ;
     rdfs:label "for purpose"@en ;
     rdfs:comment "Relates a quality limit to a use purpose it applies to. Multi-valued: one directive value is often reused across uses."@en .
 
+wf:readWithIndex a owl:ObjectProperty ;
+    rdfs:domain wf:QualityLimit ;
+    rdfs:range wf:PerformanceIndex ;
+    rdfs:label "read with index"@en ;
+    obo:IAO_0000115 "Read with index relates a quality limit to a performance index whose value is compared with the limit's value to decide whether a run meets the limit."@en ;
+    rdfs:comment "Multi-valued: a limit on time over a ceiling is read by both the duration and the count of the exceedances."@en .
+
 wf:assessedFor a owl:ObjectProperty ;
     rdfs:domain obo:BFO_0000040 ;                          # material entity
     rdfs:range wf:WaterUsePurpose ;
@@ -151,6 +158,39 @@ wf:UWWTD_BOD5Limit a wf:QualityLimit ;
     rdfs:comment "The directive gives the same requirement a second way, as a minimum percentage reduction against the influent. That form compares two waters rather than bounding one, and is not expressible as a wf:QualityLimit."@en .
 wf:UWWTD_BOD5LimitValue a qudt:QuantityValue ;
     wf:numericValue 25.0 ; wf:hasUnit unit:MilliGM-PER-L .
+
+wf:UWWTD_CODLimit a wf:QualityLimit ;
+    wf:limitOnKind wf:ChemicalOxygenDemandConcentration ;
+    wf:maxValue wf:UWWTD_CODLimitValue ;
+    wf:forPurpose wf:SurfaceWaterDischarge ;
+    dc:source <http://data.europa.eu/eli/dir/1991/271/oj> ;
+    rdfs:label "COD, urban waste water discharge (UWWTD 91/271)"@en ;
+    obo:IAO_0000115 "COD, urban waste water discharge is the quality limit of 125 mg/L O2 set on chemical oxygen demand concentration for the effluent of an urban waste water treatment plant."@en ;
+    rdfs:comment "Council Directive 91/271/EEC, Annex I, Table 1 (consolidated text of 2014-01-01, read on the EUR-Lex text and confirmed on the legislation.gov.uk copy of the same annex). The directive gives the same requirement a second way, as a minimum percentage reduction against the influent, which compares two waters rather than bounding one and is not expressible as a wf:QualityLimit."@en .
+wf:UWWTD_CODLimitValue a qudt:QuantityValue ;
+    wf:numericValue 125.0 ; wf:hasUnit unit:MilliGM-PER-L .
+
+wf:UWWTD_TSSLimit a wf:QualityLimit ;
+    wf:limitOnKind wf:TotalSuspendedSolidsConcentration ;
+    wf:maxValue wf:UWWTD_TSSLimitValue ;
+    wf:forPurpose wf:SurfaceWaterDischarge ;
+    dc:source <http://data.europa.eu/eli/dir/1991/271/oj> ;
+    rdfs:label "Total suspended solids, urban waste water discharge (UWWTD 91/271)"@en ;
+    obo:IAO_0000115 "Total suspended solids, urban waste water discharge is the quality limit of 35 mg/L set on total suspended solids concentration for the effluent of an urban waste water treatment plant of more than 10 000 population equivalents."@en ;
+    rdfs:comment "Council Directive 91/271/EEC, Annex I, Table 1, footnote 3: the requirement is optional for plants of more than 10 000 p.e. (60 mg/L for 2 000 to 10 000 p.e.). The directive gives the same requirement a second way, as a minimum percentage reduction against the influent, which compares two waters rather than bounding one and is not expressible as a wf:QualityLimit."@en .
+wf:UWWTD_TSSLimitValue a qudt:QuantityValue ;
+    wf:numericValue 35.0 ; wf:hasUnit unit:MilliGM-PER-L .
+
+wf:UWWTD_N_totLimit a wf:QualityLimit ;
+    wf:limitOnKind wf:TotalNitrogenConcentration ;
+    wf:maxValue wf:UWWTD_N_totLimitValue ;
+    wf:forPurpose wf:SurfaceWaterDischarge ;
+    dc:source <http://data.europa.eu/eli/dir/1991/271/oj> ;
+    rdfs:label "Total nitrogen, urban waste water discharge to a sensitive area (UWWTD 91/271)"@en ;
+    obo:IAO_0000115 "Total nitrogen, urban waste water discharge to a sensitive area is the quality limit of 15 mg/L N set on total nitrogen concentration for the effluent of an urban waste water treatment plant of 10 000 to 100 000 population equivalents discharging to an area sensitive to eutrophication."@en ;
+    rdfs:comment "Council Directive 91/271/EEC, Annex I, Table 2: 15 mg/L N for 10 000 to 100 000 p.e., 10 mg/L N above 100 000 p.e., as annual means (footnote 3 lets daily averages stand in, none above 20 mg/L when the reactor is at 12 C or warmer). Total nitrogen is the sum of Kjeldahl, nitrate and nitrite nitrogen. It binds only where the receiving water is a sensitive area. The directive gives the same requirement a second way, as a minimum percentage reduction against the influent, which compares two waters rather than bounding one and is not expressible as a wf:QualityLimit."@en .
+wf:UWWTD_N_totLimitValue a qudt:QuantityValue ;
+    wf:numericValue 15.0 ; wf:hasUnit wf:GM-N-PER-M3 .
 
 wf:WaterReuse_EColiLimitClassA a wf:QualityLimit ;
     wf:limitOnKind wf:EscherichiaColiCount ;
@@ -200,10 +240,11 @@ wf:VLAREM_RiverOxygenFloor a wf:QualityLimit ;
     wf:limitOnKind wf:OxygenConcentration ;
     wf:minValue wf:VLAREM_RiverOxygenFloorValue ;
     wf:forPurpose wf:RiverEcologicalStatus ;
+    wf:readWithIndex wf:RiverOxygen10thPercentile ;
     dc:source <https://navigator.emis.vito.be/pdfServlet?woId=10071&woLang=nl&version=2023-11-15&lang=nl> , <https://www.integraalwaterbeleid.be/nl/stroomgebiedbeheerplannen/stroomgebiedbeheerplannen-2028-2033/bijlagen/bijlage-3-2-1-klassenindeling-voor-oppervlaktewaterlichamen-behorend-tot-de-categorie-rivieren.pdf> ;
     rdfs:label "Dissolved oxygen, Flemish rivers (VLAREM II annex 2.3.1, Water Framework Directive 2000/60/EC)"@en ;
     obo:IAO_0000115 "Dissolved oxygen, Flemish rivers is the quality limit of 6 mg O2/L that the dissolved oxygen concentration of a Flemish river water must not fall below, for the good ecological status the Water Framework Directive requires."@en ;
-    rdfs:comment "VLAREM II (Titel II, bijlagen), Bijlage 2.3.1 Basismilieukwaliteitsnormen voor oppervlaktewater, Art. 2, category rivers: opgeloste zuurstof (concentratie), mg O2/l, toetswijze 10-percentiel, norm 6. The value is the same for every river type, the lowland ones (kleine rivier Rk, grote rivier Rg, zeer grote rivier Rzg) included. It is a 10-percentile, not a floor at all times: the river meets it when no more than 10 % of its measurements are below 6 mg/L (Art. 5 par. 1). Art. 5 par. 2 adds that every single measurement must be at least the norm reduced by 50 %, 3 mg/L. The limit states the 6 mg/L, and the 10th percentile index (wf:RiverOxygen10thPercentile) is read against it, and a duration index that counts the time below it against that 10 % allowance. Confirmed by a second, independent read: the river basin plans' class boundaries for rivers (Bijlage 3-2-1), good status, 10-percentile dissolved oxygen, 6 mg/L, 8 for very good. Replaces the Freshwater Fish Directive 2006/44/EC guide value, repealed in 2013 by the Water Framework Directive."@en .
+    rdfs:comment "VLAREM II (Titel II, bijlagen), Bijlage 2.3.1 Basismilieukwaliteitsnormen voor oppervlaktewater, Art. 2, category rivers: opgeloste zuurstof (concentratie), mg O2/l, toetswijze 10-percentiel, norm 6. The value is the same for every river type, the lowland ones (kleine rivier Rk, grote rivier Rg, zeer grote rivier Rzg) included. It is a 10-percentile, not a floor at all times: the river meets it when no more than 10 % of its measurements are below 6 mg/L (Art. 5 par. 1). Art. 5 par. 2 adds that every single measurement must be at least the norm reduced by 50 %, 3 mg/L. The limit states the 6 mg/L, and a duration index that counts the time below it is read against that 10 % allowance. Confirmed by a second, independent read: the river basin plans' class boundaries for rivers (Bijlage 3-2-1), good status, 10-percentile dissolved oxygen, 6 mg/L, 8 for very good. Replaces the Freshwater Fish Directive 2006/44/EC guide value, repealed in 2013 by the Water Framework Directive."@en .
 wf:VLAREM_RiverOxygenFloorValue a qudt:QuantityValue ;
     wf:numericValue 6.0 ; wf:hasUnit wf:GM-O-PER-M3 .
 
@@ -211,10 +252,11 @@ wf:VLAREM_RiverOxygenSingleMeasurementFloor a wf:QualityLimit ;
     wf:limitOnKind wf:OxygenConcentration ;
     wf:minValue wf:VLAREM_RiverOxygenSingleMeasurementFloorValue ;
     wf:forPurpose wf:RiverEcologicalStatus ;
+    wf:readWithIndex wf:RiverMinimumOxygen ;
     dc:source <https://navigator.emis.vito.be/pdfServlet?woId=10071&woLang=nl&version=2023-11-15&lang=nl> , <https://www.integraalwaterbeleid.be/nl/stroomgebiedbeheerplannen/stroomgebiedbeheerplannen-2028-2033/bijlagen/bijlage-3-2-1-klassenindeling-voor-oppervlaktewaterlichamen-behorend-tot-de-categorie-rivieren.pdf> ;
     rdfs:label "Dissolved oxygen, Flemish rivers, every single measurement (VLAREM II Art. 5 par. 2)"@en ;
     obo:IAO_0000115 "Dissolved oxygen, Flemish rivers, every single measurement is the quality limit of 3 mg O2/L that no single measurement of the dissolved oxygen concentration of a Flemish river water may fall below."@en ;
-    rdfs:comment "VLAREM II (Titel II, bijlagen), Bijlage 2.3.1, Art. 5 par. 2: every single measurement must be at least the norm reduced by 50 %, here 50 % of the 6 mg/L of wf:VLAREM_RiverOxygenFloor, so 3 mg/L. It holds at all times, where that limit is a 10-percentile. Read it with wf:RiverMinimumOxygen: the river meets it when the lowest oxygen over the window is at least 3."@en .
+    rdfs:comment "VLAREM II (Titel II, bijlagen), Bijlage 2.3.1, Art. 5 par. 2: every single measurement must be at least the norm reduced by 50 %, here 50 % of the 6 mg/L of wf:VLAREM_RiverOxygenFloor, so 3 mg/L. It holds at all times, where that limit is a 10-percentile."@en .
 wf:VLAREM_RiverOxygenSingleMeasurementFloorValue a qudt:QuantityValue ;
     wf:numericValue 3.0 ; wf:hasUnit wf:GM-O-PER-M3 .
 
@@ -227,6 +269,7 @@ wf:VLAREM_RiverOxygenSingleMeasurementFloorValue a qudt:QuantityValue ;
 wf:BSM1_N_totLimit a wf:QualityLimit ;
     wf:limitOnKind wf:TotalNitrogenConcentration ;
     wf:maxValue wf:BSM1_N_totLimitValue ;
+    wf:readWithIndex wf:ExceedanceDuration_N_tot, wf:ExceedanceCount_N_tot ;
     wf:forPurpose wf:BSM1EffluentEvaluation ;
     dc:source "Copp (2002), The COST Simulation Benchmark: Description and Simulator Manual, Office for Official Publications of the European Communities (effluent constraints); Alex et al. (2008), Benchmark Simulation Model no. 1 (BSM1), Lund University (the same: N_tot 18, COD 100, S_NH 4, TSS 30, BOD5 10 g/m3)." ;
     rdfs:label "Total nitrogen (as N), BSM1 effluent"@en ;
@@ -237,6 +280,7 @@ wf:BSM1_N_totLimitValue a qudt:QuantityValue ;
 wf:BSM1_CODLimit a wf:QualityLimit ;
     wf:limitOnKind wf:ChemicalOxygenDemandConcentration ;
     wf:maxValue wf:BSM1_CODLimitValue ;
+    wf:readWithIndex wf:ExceedanceDuration_COD, wf:ExceedanceCount_COD ;
     wf:forPurpose wf:BSM1EffluentEvaluation ;
     dc:source "Copp (2002), The COST Simulation Benchmark: Description and Simulator Manual, Office for Official Publications of the European Communities (effluent constraints); Alex et al. (2008), Benchmark Simulation Model no. 1 (BSM1), Lund University (the same: N_tot 18, COD 100, S_NH 4, TSS 30, BOD5 10 g/m3)." ;
     rdfs:label "Total COD, BSM1 effluent"@en ;
@@ -247,6 +291,7 @@ wf:BSM1_CODLimitValue a qudt:QuantityValue ;
 wf:BSM1_S_NHLimit a wf:QualityLimit ;
     wf:limitOnKind wf:AmmoniumNitrogenConcentration ;
     wf:maxValue wf:BSM1_S_NHLimitValue ;
+    wf:readWithIndex wf:ExceedanceDuration_S_NH, wf:ExceedanceCount_S_NH ;
     wf:forPurpose wf:BSM1EffluentEvaluation ;
     dc:source "Copp (2002), The COST Simulation Benchmark: Description and Simulator Manual, Office for Official Publications of the European Communities (effluent constraints); Alex et al. (2008), Benchmark Simulation Model no. 1 (BSM1), Lund University (the same: N_tot 18, COD 100, S_NH 4, TSS 30, BOD5 10 g/m3)." ;
     rdfs:label "Ammonium and ammonia nitrogen, BSM1 effluent"@en ;
@@ -257,6 +302,7 @@ wf:BSM1_S_NHLimitValue a qudt:QuantityValue ;
 wf:BSM1_TSSLimit a wf:QualityLimit ;
     wf:limitOnKind wf:TotalSuspendedSolidsConcentration ;
     wf:maxValue wf:BSM1_TSSLimitValue ;
+    wf:readWithIndex wf:ExceedanceDuration_TSS, wf:ExceedanceCount_TSS ;
     wf:forPurpose wf:BSM1EffluentEvaluation ;
     dc:source "Copp (2002), The COST Simulation Benchmark: Description and Simulator Manual, Office for Official Publications of the European Communities (effluent constraints); Alex et al. (2008), Benchmark Simulation Model no. 1 (BSM1), Lund University (the same: N_tot 18, COD 100, S_NH 4, TSS 30, BOD5 10 g/m3)." ;
     rdfs:label "Total suspended solids, BSM1 effluent"@en ;
@@ -267,6 +313,7 @@ wf:BSM1_TSSLimitValue a qudt:QuantityValue ;
 wf:BSM1_BOD5Limit a wf:QualityLimit ;
     wf:limitOnKind wf:BiochemicalOxygenDemandConcentration ;
     wf:maxValue wf:BSM1_BOD5LimitValue ;
+    wf:readWithIndex wf:ExceedanceDuration_BOD5, wf:ExceedanceCount_BOD5 ;
     wf:forPurpose wf:BSM1EffluentEvaluation ;
     dc:source "Copp (2002), The COST Simulation Benchmark: Description and Simulator Manual, Office for Official Publications of the European Communities (effluent constraints); Alex et al. (2008), Benchmark Simulation Model no. 1 (BSM1), Lund University (the same: N_tot 18, COD 100, S_NH 4, TSS 30, BOD5 10 g/m3)." ;
     rdfs:label "BOD5, BSM1 effluent"@en ;

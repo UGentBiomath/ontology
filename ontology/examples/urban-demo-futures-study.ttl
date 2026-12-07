@@ -5,7 +5,7 @@
 
 wf:futuresStudy_design a wf:StudyDesign ;
     rdfs:label "Urban futures: a fifth more people"@en ;
-    rdfs:comment "Future A puts the added people in fully connected houses, Future B in autonomous ones; the base adds none. Both variables are on the growth district alone, so the neighbourhood's houses are the same in every point."@en ;
+    rdfs:comment "Future A puts the added people in fully connected houses, Future B in autonomous ones; the base world as built adds none. Both futures add the growth district and its junction to the base world; the neighbourhood's houses are the same in every point."@en ;
     wf:baseConfiguration wf:demo_futures_config ;
     wf:hasCriterion wf:futuresStudy_AerationEnergy,
         wf:futuresStudy_DischargeExceedanceCount_BOD5,
@@ -26,9 +26,13 @@ wf:futuresStudy_design a wf:StudyDesign ;
         wf:futuresStudy_RiverMinimumOxygen,
         wf:futuresStudy_RiverOxygen10thPercentile ;
     wf:hasDesignVariable wf:futuresStudy_autonomousShare,
-        wf:futuresStudy_district ;
+        wf:futuresStudy_growth ;
     wf:hasReferencePoint wf:futuresStudy_base ;
-    wf:hasSuperstructureElement wf:demo_growth ;
+    wf:hasSuperstructureElement wf:demo_growth,
+        wf:demo_growthBackground,
+        wf:demo_growthJunction,
+        wf:demo_growthPaved,
+        wf:demo_growthRunoff ;
     wf:studySolver wf:fullFactorialGrid .
 
 wf:futuresStudy_AerationEnergy a wf:StudyCriterion ;
@@ -124,7 +128,7 @@ wf:futuresStudy_RiverOxygen10thPercentile a wf:StudyCriterion ;
 wf:futuresStudy_autonomousShare a wf:ContinuousDesignVariable ;
     rdfs:label "Share of the growth district's houses that are autonomous"@en ;
     rdfs:comment "0 is Future A, every added person in a fully connected house; 1 is Future B, every one in an autonomous house."@en ;
-    wf:activeWhen wf:SwitchedOn ;
+    wf:activeWhen wf:futuresStudy_withGrowth ;
     wf:hasSpacing wf:LinearSpacing ;
     wf:hasTarget [ a wf:MakeUpFieldTarget ;
             wf:fieldExemplar wf:hh_premise ;
@@ -139,15 +143,26 @@ wf:futuresStudy_autonomousShare a wf:ContinuousDesignVariable ;
             wf:numericValue 1.0 ] .
 
 wf:futuresStudy_base a wf:DesignPoint ;
-    rdfs:label "Base: no growth district"@en ;
+    rdfs:label "Base: the world as built"@en ;
     wf:hasAssignment [ a wf:DesignAssignment ;
-            wf:assignedOption wf:SwitchedOff ;
-            wf:assignsVariable wf:futuresStudy_district ] .
+            wf:assignedOption wf:futuresStudy_asBuilt ;
+            wf:assignsVariable wf:futuresStudy_growth ] .
 
-wf:futuresStudy_district a wf:CategoricalDesignVariable ;
-    rdfs:label "Whether the growth district is built"@en ;
-    wf:hasOption wf:SwitchedOff,
-        wf:SwitchedOn ;
-    wf:hasTarget [ a wf:SwitchTarget ;
-            wf:targetSubsystem wf:demo_growth ] .
+wf:futuresStudy_asBuilt a wf:SuperstructureBundle ;
+    rdfs:label "As built: the sewer junction feeds the background inflow"@en ;
+    wf:bundlesStream wf:demo_sewer_toBackground .
+
+wf:futuresStudy_growth a wf:CategoricalDesignVariable ;
+    rdfs:label "The world as built, or with the growth district"@en ;
+    wf:hasOption wf:futuresStudy_asBuilt,
+        wf:futuresStudy_withGrowth ;
+    wf:hasTarget [ a wf:SwitchTarget ] .
+
+wf:futuresStudy_withGrowth a wf:SuperstructureBundle ;
+    rdfs:label "With the growth district, joining the sewer at the growth junction"@en ;
+    wf:bundlesElement wf:demo_growth,
+        wf:demo_growthBackground,
+        wf:demo_growthJunction,
+        wf:demo_growthPaved,
+        wf:demo_growthRunoff .
 

@@ -890,8 +890,7 @@ wf:demo_network_config a wf:RunConfiguration ;
         wf:demo_brewery_mbr_initialState,
         wf:demo_brewery_oxygenController_initialState,
         wf:demo_brewery_rainTank_initialState,
-        wf:demo_chamber_initialState,
-        wf:demo_growthJunction_closed ;
+        wf:demo_chamber_initialState ;
     wf:hasForcing wf:demo_breweryDemand,
         wf:demo_breweryDischarge,
         wf:demo_stormRain ;
@@ -2016,14 +2015,13 @@ wf:demo_sewer a wf:CombinedNetwork ;
     wf:hasPart wf:demo_background,
         wf:demo_breweryJunction,
         wf:demo_chamber,
-        wf:demo_growthJunction,
         wf:demo_junction,
         wf:demo_paved .
 
 wf:demo_sewer_toBackground a wf:Stream ;
-    rdfs:label "Growth district junction to the background inflow"@en ;
+    rdfs:label "Combined sewer junction to the background inflow"@en ;
     wf:hasMedium wf:CombinedWastewater ;
-    wf:hasSourcePort wf:demo_growthJunction_out ;
+    wf:hasSourcePort wf:demo_junction_out ;
     wf:hasTargetPort wf:demo_background_a .
 
 wf:demo_sewer_toBrewery a wf:Stream ;
@@ -2037,12 +2035,6 @@ wf:demo_sewer_toChamber a wf:Stream ;
     wf:hasMedium wf:CombinedWastewater ;
     wf:hasSourcePort wf:demo_breweryJunction_out ;
     wf:hasTargetPort wf:demo_chamber_in .
-
-wf:demo_sewer_toGrowth a wf:Stream ;
-    rdfs:label "Combined sewer junction to the growth district junction"@en ;
-    wf:hasMedium wf:CombinedWastewater ;
-    wf:hasSourcePort wf:demo_junction_out ;
-    wf:hasTargetPort wf:demo_growthJunction_a .
 
 wf:demo_spill a wf:Stream ;
     rdfs:label "Storm overflow spill to the river"@en ;
@@ -2726,43 +2718,6 @@ wf:demo_effluentSplitter a wf:Splitter ;
 wf:demo_effluentSplitter_function a wf:HydraulicFunction ;
     rdfs:label "Plant effluent splitter, its function"@en ;
     obo:BFO_0000054 wf:demo_effluentSplitter_process .
-
-wf:demo_growthJunction_b a wf:InletPort ;
-    rdfs:label "Growth district junction, second inlet"@en ;
-    wf:portModeledBy wf:demo_growthJunction_mB .
-
-wf:demo_growthJunction_closed a wf:RunParameterSet ;
-    rdfs:label "No district at the growth junction"@en ;
-    rdfs:comment "Run tier, not the world's: the as-built run has nothing at this inlet, and a run with the new district feeds it by a stream."@en ;
-    wf:hasParameterValue [ a qudt:QuantityValue ;
-            wf:forSymbol wf:MIX_Q_b ;
-            wf:hasUnit unit:M3-PER-DAY ;
-            wf:numericValue 0.0 ],
-        [ a qudt:QuantityValue ;
-            wf:forComponent wf:TSS ;
-            wf:forSymbol wf:MIX_C_b ;
-            wf:hasUnit unit:GM-PER-M3 ;
-            wf:numericValue 0.0 ],
-        [ a qudt:QuantityValue ;
-            wf:forComponent wf:OrganicCOD ;
-            wf:forSymbol wf:MIX_C_b ;
-            wf:hasUnit unit:GM-PER-M3 ;
-            wf:numericValue 0.0 ],
-        [ a qudt:QuantityValue ;
-            wf:forComponent wf:TotalNitrogen ;
-            wf:forSymbol wf:MIX_C_b ;
-            wf:hasUnit unit:GM-PER-M3 ;
-            wf:numericValue 0.0 ],
-        [ a qudt:QuantityValue ;
-            wf:forComponent wf:TotalPhosphorus ;
-            wf:forSymbol wf:MIX_C_b ;
-            wf:hasUnit unit:GM-PER-M3 ;
-            wf:numericValue 0.0 ] ;
-    wf:parameterSetFor wf:demo_growthJunction_model .
-
-wf:demo_growthJunction_joining a wf:HydraulicFunction ;
-    rdfs:label "Growth district junction, joining function"@en ;
-    obo:BFO_0000054 wf:demo_growthJunction_merging .
 
 wf:demo_junction_joining a wf:HydraulicFunction ;
     rdfs:label "Combined sewer junction, joining function"@en ;
@@ -3500,7 +3455,6 @@ wf:demo_sewer_model a wf:MathematicalModel ;
     wf:hasSubmodel wf:demo_background_model,
         wf:demo_breweryJunction_model,
         wf:demo_chamber_model,
-        wf:demo_growthJunction_model,
         wf:demo_junction_model,
         wf:demo_paved_model ;
     wf:tracksComponent wf:OrganicCOD,
@@ -4621,56 +4575,6 @@ wf:demo_effluentSplitter_outRiver a wf:OutletPort ;
 wf:demo_effluentSplitter_process a wf:HydraulicTransportProcess ;
     rdfs:label "Plant effluent splitter, its process"@en .
 
-wf:demo_growthJunction a wf:Mixer ;
-    rdfs:label "Growth district junction"@en ;
-    rdfs:comment "Where a new district's sewer joins the combined sewer (ticket 88). Nothing joins it today: the as-built run closes its second inlet at zero (wf:demo_growthJunction_closed); a run with the district wires its outlet here instead."@en ;
-    wf:hasFunction wf:demo_growthJunction_joining ;
-    wf:hasInletPort wf:demo_growthJunction_a,
-        wf:demo_growthJunction_b ;
-    wf:hasOutletPort wf:demo_growthJunction_out ;
-    wf:isModeledBy wf:demo_growthJunction_model .
-
-wf:demo_growthJunction_C_a a wf:ModelVariable ;
-    wf:declaredAs wf:MIX_C_a .
-
-wf:demo_growthJunction_C_b a wf:ModelVariable ;
-    wf:declaredAs wf:MIX_C_b .
-
-wf:demo_growthJunction_C_out a wf:ModelVariable ;
-    wf:declaredAs wf:MIX_C_out .
-
-wf:demo_growthJunction_Q_a a wf:ModelVariable ;
-    wf:declaredAs wf:MIX_Q_a .
-
-wf:demo_growthJunction_Q_b a wf:ModelVariable ;
-    wf:declaredAs wf:MIX_Q_b .
-
-wf:demo_growthJunction_Q_out a wf:ModelVariable ;
-    wf:declaredAs wf:MIX_Q_out .
-
-wf:demo_growthJunction_a a wf:InletPort ;
-    rdfs:label "Growth district junction, first inlet"@en ;
-    wf:portModeledBy wf:demo_growthJunction_mA .
-
-wf:demo_growthJunction_mA a wf:ModelInletPort ;
-    wf:portVariable wf:demo_growthJunction_C_a,
-        wf:demo_growthJunction_Q_a .
-
-wf:demo_growthJunction_mB a wf:ModelInletPort ;
-    wf:portVariable wf:demo_growthJunction_C_b,
-        wf:demo_growthJunction_Q_b .
-
-wf:demo_growthJunction_mOut a wf:ModelOutletPort ;
-    wf:portVariable wf:demo_growthJunction_C_out,
-        wf:demo_growthJunction_Q_out .
-
-wf:demo_growthJunction_merging a wf:HydraulicTransportProcess ;
-    rdfs:label "Growth district junction, merging of its inflows"@en .
-
-wf:demo_growthJunction_out a wf:OutletPort ;
-    rdfs:label "Growth district junction, outlet"@en ;
-    wf:portModeledBy wf:demo_growthJunction_mOut .
-
 wf:demo_junction a wf:Mixer ;
     rdfs:label "Combined sewer junction"@en ;
     wf:hasFunction wf:demo_junction_joining ;
@@ -5746,23 +5650,6 @@ wf:demo_effluentSplitter_Q_remainder a wf:ModelVariable ;
 wf:demo_effluentSplitter_mOutRiver a wf:ModelOutletPort ;
     wf:portVariable wf:demo_effluentSplitter_C_remainder,
         wf:demo_effluentSplitter_Q_remainder .
-
-wf:demo_growthJunction_model a wf:MathematicalModel ;
-    rdfs:label "Growth district junction model"@en ;
-    wf:appliesLawDirectly wf:mix_flowSum,
-        wf:mix_flowWeightedMean ;
-    wf:conformsTo wf:FlowMixer ;
-    wf:hasModelPort wf:demo_growthJunction_mA,
-        wf:demo_growthJunction_mB,
-        wf:demo_growthJunction_mOut ;
-    wf:hasModelVariable wf:demo_growthJunction_C_a,
-        wf:demo_growthJunction_C_b,
-        wf:demo_growthJunction_C_out,
-        wf:demo_growthJunction_Q_a,
-        wf:demo_growthJunction_Q_b,
-        wf:demo_growthJunction_Q_out ;
-    wf:modelOf wf:demo_growthJunction ;
-    wf:modelOfProcess wf:demo_growthJunction_merging .
 
 <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/houseSewers/join_a> a wf:InletPort ;
     rdfs:label "Neighbourhood sewer node house inlet"@en ;

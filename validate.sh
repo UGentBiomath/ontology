@@ -100,7 +100,8 @@ for f in "$O/index.ttl" "$O/bridges/sewernet.ttl" \
          "$O/examples/rationing.ttl" "$O/examples/level-switch.ttl" \
          "$O/examples/household.ttl" "$O/examples/conventional-premise.ttl" \
          "$O/examples/bsm1-inlet-fractionation.ttl" "$O/examples/urban-demo-prices.ttl" \
-         "$O/examples/candidate-a.ttl" "$O/examples/candidate-b.ttl" "$O"/library/*.ttl; do
+         "$O/examples/candidate-a.ttl" "$O/examples/candidate-b.ttl" "$O"/library/*.ttl \
+         "$O/depiction.ttl"; do
   # ROBOT exits non-zero on a violation, so the `|| true` keeps `set -e` from
   # killing the run before the report is read. Failure is matched on "NOT in
   # profile" — the success string contains "in profile" as a substring.

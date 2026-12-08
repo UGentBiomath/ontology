@@ -1,6 +1,7 @@
-@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix dc1: <http://purl.org/dc/terms/> .
 @prefix obo: <http://purl.obolibrary.org/obo/> .
 @prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix quantitykind: <http://qudt.org/vocab/quantitykind/> .
 @prefix qudt: <http://qudt.org/schema/qudt/> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
 @prefix sosa: <http://www.w3.org/ns/sosa/> .
@@ -135,10 +136,21 @@ wf:demo_primaryClarifier_fractionation a wf:ModelInterface ;
     wf:interfaceFrom wf:demo_chamber_mDraw ;
     wf:interfaceTo wf:demo_primaryClarifier_mIn .
 
-wf:demo_primaryClarifier_parameters a wf:InstanceParameterSet ;
-    rdfs:label "Primary clarifier parameters"@en ;
-    wf:hasParameterValue wf:demo_primaryClarifier_V_value ;
-    wf:parameterSetFor wf:demo_primaryClarifier_model .
+wf:demo_primaryClarifier_pumpingCost a wf:IndexBinding ;
+    rdfs:label "Electricity the primary clarifier underflow pump draws, costed"@en ;
+    wf:bindsInModel wf:demo_primaryClarifier_underflowPump_model ;
+    wf:bindsIndex wf:EnergyUseCost ;
+    wf:hasSymbolBinding [ wf:bindsSymbol wf:UPC_p ;
+            wf:boundTo wf:udp_electricity_p ],
+        [ wf:bindsSymbol wf:pi_P ;
+            wf:boundTo wf:demo_primaryClarifier_underflowPump_P ] .
+
+wf:demo_primaryClarifier_pumpingEnergy a wf:IndexBinding ;
+    rdfs:label "Energy use of the primary clarifier underflow pump"@en ;
+    wf:bindsInModel wf:demo_primaryClarifier_underflowPump_model ;
+    wf:bindsIndex wf:EnergyUse ;
+    wf:hasSymbolBinding [ wf:bindsSymbol wf:pi_P ;
+            wf:boundTo wf:demo_primaryClarifier_underflowPump_P ] .
 
 wf:demo_r5ToSixthTank a wf:Stream ;
     rdfs:label "Reactor 5 outflow to the sixth tank"@en ;
@@ -200,14 +212,11 @@ wf:demo_toPrimarySludge a wf:Stream ;
 
 wf:bsm1_rasMixer_inInfluent wf:accepts wf:Effluent .
 
-wf:demo_primaryClarifier a wf:Clarifier,
-        wf:HypotheticalSystem ;
-    rdfs:label "Primary clarifier"@en ;
-    wf:hasFunction wf:demo_primaryClarifier_solidsRemoval ;
-    wf:hasInletPort wf:demo_primaryClarifier_in ;
-    wf:hasOutletPort wf:demo_primaryClarifier_outOverflow,
-        wf:demo_primaryClarifier_outUnderflow ;
-    wf:isModeledBy wf:demo_primaryClarifier_model .
+wf:demo_choice_primaryClarifierDepth a wf:ModellingChoice ;
+    rdfs:label "Primary clarifier liquid depth posited at 4 m"@en ;
+    dc1:creator "Jean-David Therrien" ;
+    dc1:date "2026-12-07" ;
+    rdfs:comment "Posited for the urban demo (urban-network-demo ticket 93): BSM2 publishes the primary clarifier's volume (900 m3) and not its depth or surface area, so a 4 m liquid depth is posited to derive surface area (V / H = 225 m2) for capital costing."@en .
 
 wf:demo_primaryClarifier_Q_m0 a qudt:QuantityValue ;
     rdfs:label "Q_m(0) = 21086 m3/d"@en ;
@@ -264,12 +273,10 @@ wf:demo_primaryClarifier_S_S0 a qudt:QuantityValue ;
     wf:hasUnit unit:GM-PER-M3 ;
     wf:numericValue 59.0473 .
 
-wf:demo_primaryClarifier_V_value a qudt:QuantityValue ;
-    rdfs:label "V = 900 m3"@en ;
-    dcterms:source "primclarinit_bsm2.m: VOL_P = 900; Neto et al. (2025), arXiv:2506.10490, Supplement Table 2." ;
-    wf:forSymbol wf:OF_V ;
-    wf:hasUnit wf:M3 ;
-    wf:numericValue 900.0 .
+wf:demo_primaryClarifier_V a wf:ModelVariable ;
+    rdfs:label "V of the primary clarifier"@en ;
+    wf:declaredAs wf:OF_V ;
+    wf:representsQuantity wf:demo_primaryClarifier_volume .
 
 wf:demo_primaryClarifier_X_BA0 a qudt:QuantityValue ;
     rdfs:label "X_BA(0) = 0.0946"@en ;
@@ -321,9 +328,18 @@ wf:demo_primaryClarifier_X_TSS_u a wf:ModelVariable ;
     rdfs:label "X_TSS of the primary sludge"@en ;
     wf:declaredAs wf:OF_X_TSS_u .
 
+wf:demo_primaryClarifier_depth a obo:BFO_0000019 ;
+    rdfs:label "Liquid depth of the primary clarifier"@en ;
+    obo:IAO_0000115 "Liquid depth of the primary clarifier is the quality that is the vertical depth of wastewater the clarifier holds in normal operation."@en ;
+    dc1:source wf:demo_choice_primaryClarifierDepth ;
+    wf:hasMagnitude [ a qudt:QuantityValue ;
+            wf:hasUnit unit:M ;
+            wf:numericValue 4.0 ] ;
+    wf:hasQuantityKind quantitykind:Depth .
+
 wf:demo_primaryClarifier_initialState a wf:RunParameterSet ;
     rdfs:label "Primary clarifier initial state"@en ;
-    dcterms:source "Jeppsson, U. primclarinit_bsm2.m, XINIT_P: BSM2 open-loop results on the constant influent." ;
+    dc1:source "Jeppsson, U. primclarinit_bsm2.m, XINIT_P: BSM2 open-loop results on the constant influent." ;
     wf:hasParameterValue wf:demo_primaryClarifier_Q_m0,
         wf:demo_primaryClarifier_S_ALK0,
         wf:demo_primaryClarifier_S_I0,
@@ -343,6 +359,17 @@ wf:demo_primaryClarifier_initialState a wf:RunParameterSet ;
 wf:demo_primaryClarifier_solidsRemoval a wf:SolidsRemovalFunction ;
     rdfs:label "Solids removal of the primary clarifier"@en ;
     obo:BFO_0000054 wf:demo_primaryClarifier_settling .
+
+wf:demo_primaryClarifier_underflowPump_Q a wf:ModelVariable ;
+    wf:declaredAs wf:SPE_Q ;
+    wf:readsVariable wf:demo_primaryClarifier_Qu .
+
+wf:demo_primaryClarifier_underflowPump_e a wf:ModelVariable ;
+    wf:declaredAs wf:SPE_e .
+
+wf:demo_primaryClarifier_underflowPump_running a wf:HydraulicTransportProcess ;
+    rdfs:label "Pumping primary sludge from the primary clarifier underflow"@en ;
+    obo:BFO_0000057 wf:demo_primaryClarifier_underflowPump .
 
 wf:demo_primarySludge a wf:HypotheticalSystem,
         wf:System ;
@@ -491,7 +518,7 @@ wf:demo_sixthTank_blower a wf:Actuator ;
     wf:hasResponseTime wf:demo_sixthTank_blower_responseTime ;
     wf:hasUpperSettingLimit wf:demo_sixthTank_blower_upperLimit ;
     wf:partOf wf:demo_sixthTank ;
-    wf:sets <http://qudt.org/vocab/quantitykind/VolumeFlowRate> .
+    wf:sets quantitykind:VolumeFlowRate .
 
 wf:demo_sixthTank_blower_responseTime a obo:BFO_0000019 ;
     rdfs:label "Response time of the sixth tank blower"@en ;
@@ -500,7 +527,7 @@ wf:demo_sixthTank_blower_responseTime a obo:BFO_0000019 ;
     wf:hasMagnitude [ a qudt:QuantityValue ;
             wf:hasUnit unit:MIN ;
             wf:numericValue 4.0 ] ;
-    wf:hasQuantityKind <http://qudt.org/vocab/quantitykind/Time> .
+    wf:hasQuantityKind quantitykind:Time .
 
 wf:demo_sixthTank_hydraulics a wf:MathematicalModel ;
     rdfs:label "CSTR hydraulics of the sixth tank"@en ;
@@ -704,7 +731,7 @@ wf:demo_sixthTank_oxygenProbe_responseTime a obo:BFO_0000019 ;
     wf:hasMagnitude [ a qudt:QuantityValue ;
             wf:hasUnit unit:MIN ;
             wf:numericValue 1.0 ] ;
-    wf:hasQuantityKind <http://qudt.org/vocab/quantitykind/Time> .
+    wf:hasQuantityKind quantitykind:Time .
 
 wf:demo_sixthTank_oxygenProbe_upperLimit a obo:BFO_0000019 ;
     rdfs:label "Upper range limit of the sixth tank oxygen probe"@en ;
@@ -714,6 +741,17 @@ wf:demo_sixthTank_oxygenProbe_upperLimit a obo:BFO_0000019 ;
             wf:hasUnit wf:GM-COD-PER-M3 ;
             wf:numericValue 10.0 ] ;
     wf:hasQuantityKind wf:DissolvedOxygenConcentration .
+
+wf:demo_primaryClarifier a wf:Clarifier,
+        wf:HypotheticalSystem ;
+    rdfs:label "Primary clarifier"@en ;
+    wf:hasDepth wf:demo_primaryClarifier_depth ;
+    wf:hasFunction wf:demo_primaryClarifier_solidsRemoval ;
+    wf:hasInletPort wf:demo_primaryClarifier_in ;
+    wf:hasOutletPort wf:demo_primaryClarifier_outOverflow,
+        wf:demo_primaryClarifier_outUnderflow ;
+    wf:hasWorkingVolume wf:demo_primaryClarifier_volume ;
+    wf:isModeledBy wf:demo_primaryClarifier_model .
 
 wf:demo_primaryClarifier_Ce a wf:ModelVariable ;
     rdfs:label "C_e of the primary clarifier"@en ;
@@ -726,10 +764,6 @@ wf:demo_primaryClarifier_Cu a wf:ModelVariable ;
 wf:demo_primaryClarifier_Qe a wf:ModelVariable ;
     rdfs:label "Q_e of the primary clarifier"@en ;
     wf:declaredAs wf:OF_Q_e .
-
-wf:demo_primaryClarifier_Qu a wf:ModelVariable ;
-    rdfs:label "Q_u of the primary clarifier"@en ;
-    wf:declaredAs wf:OF_Q_u .
 
 wf:demo_primaryClarifier_in a wf:InletPort ;
     rdfs:label "Inlet of the primary clarifier"@en ;
@@ -747,6 +781,39 @@ wf:demo_primaryClarifier_mOutUnderflow a wf:ModelOutletPort ;
     wf:portVariable wf:demo_primaryClarifier_Cu,
         wf:demo_primaryClarifier_Qu .
 
+wf:demo_primaryClarifier_model a wf:MathematicalModel ;
+    rdfs:label "Otterpohl and Freund primary clarifier model"@en ;
+    wf:appliesLawDirectly wf:of_particulateRemoval ;
+    wf:conformsTo wf:OtterpohlFreund1992 ;
+    wf:hasModelPort wf:demo_primaryClarifier_mIn,
+        wf:demo_primaryClarifier_mOutOverflow,
+        wf:demo_primaryClarifier_mOutUnderflow ;
+    wf:hasModelVariable wf:demo_primaryClarifier_Ce,
+        wf:demo_primaryClarifier_Cin,
+        wf:demo_primaryClarifier_Cu,
+        wf:demo_primaryClarifier_Qe,
+        wf:demo_primaryClarifier_Qin,
+        wf:demo_primaryClarifier_Qu,
+        wf:demo_primaryClarifier_V,
+        wf:demo_primaryClarifier_X_TSS_e,
+        wf:demo_primaryClarifier_X_TSS_u ;
+    wf:hasSubmodel wf:demo_primaryClarifier_underflowPump_model ;
+    wf:modelOf wf:demo_primaryClarifier ;
+    wf:modelOfProcess wf:demo_primaryClarifier_settling ;
+    wf:tracksComponent wf:ASM1_S_ALK,
+        wf:ASM1_S_I,
+        wf:ASM1_S_ND,
+        wf:ASM1_S_NH,
+        wf:ASM1_S_NO,
+        wf:ASM1_S_O,
+        wf:ASM1_S_S,
+        wf:ASM1_X_BA,
+        wf:ASM1_X_BH,
+        wf:ASM1_X_I,
+        wf:ASM1_X_ND,
+        wf:ASM1_X_P,
+        wf:ASM1_X_S .
+
 wf:demo_primaryClarifier_outOverflow a wf:OutletPort ;
     rdfs:label "Weir outlet of the primary clarifier"@en ;
     wf:accepts wf:Effluent ;
@@ -759,6 +826,24 @@ wf:demo_primaryClarifier_outUnderflow a wf:OutletPort ;
 
 wf:demo_primaryClarifier_settling a wf:SedimentationProcess ;
     rdfs:label "Settling in the primary clarifier"@en .
+
+wf:demo_primaryClarifier_underflowPump a wf:Component ;
+    rdfs:label "Primary clarifier underflow sludge pump"@en ;
+    wf:drawsDefaultsFrom wf:of_bsm2PrimarySludgePumpingDefaults ;
+    wf:partOf wf:demo_primaryClarifier .
+
+wf:demo_primaryClarifier_underflowPump_power a wf:PowerDraw ;
+    rdfs:label "Power the primary clarifier underflow pump draws"@en ;
+    wf:profileOf wf:demo_primaryClarifier_underflowPump_running .
+
+wf:demo_primaryClarifier_volume a obo:BFO_0000019 ;
+    rdfs:label "Working volume of the Primary clarifier"@en ;
+    obo:IAO_0000115 "Working volume of the Primary clarifier is the quality that is the volume of wastewater the clarifier holds in normal operation."@en ;
+    dc1:source "Jeppsson, U. primclarinit_bsm2.m: VOL_P = 900; Neto et al. (2025), arXiv:2506.10490, Supplement Table 2." ;
+    wf:hasMagnitude [ a qudt:QuantityValue ;
+            wf:hasUnit wf:M3 ;
+            wf:numericValue 900.0 ] ;
+    wf:hasQuantityKind quantitykind:Volume .
 
 wf:demo_primarySludge_C_in a wf:ModelVariable ;
     wf:declaredAs wf:TERMINAL_C_in .
@@ -882,77 +967,63 @@ wf:demo_sixthTank_volume a obo:BFO_0000019 ;
     wf:hasMagnitude [ a qudt:QuantityValue ;
             wf:hasUnit wf:M3 ;
             wf:numericValue 1333.0 ] ;
-    wf:hasQuantityKind <http://qudt.org/vocab/quantitykind/Volume> .
+    wf:hasQuantityKind quantitykind:Volume .
 
 wf:demo_primaryClarifier_Qin a wf:ModelVariable ;
     rdfs:label "Q_in of the primary clarifier"@en ;
     wf:declaredAs wf:OF_Q_in .
 
+wf:demo_primaryClarifier_Qu a wf:ModelVariable ;
+    rdfs:label "Q_u of the primary clarifier"@en ;
+    wf:declaredAs wf:OF_Q_u .
+
 wf:demo_primaryClarifier_mIn a wf:ModelInletPort ;
     rdfs:label "Primary clarifier model inlet"@en ;
     wf:hasInletDefault [ a qudt:QuantityValue ;
-            dcterms:source "Alex, Benedetti, Copp, Gernaey, Jeppsson, Nopens, Pons, Rieger, Rosen, Steyer, Vanrolleghem & Winkler (2008), Benchmark Simulation Model no. 1 (BSM1), IWA Taskgroup on Benchmarking of Control Strategies for WWTPs: the dry-weather influent (Inf_dry_2006.txt) holds this component constant." ;
+            dc1:source "Alex, Benedetti, Copp, Gernaey, Jeppsson, Nopens, Pons, Rieger, Rosen, Steyer, Vanrolleghem & Winkler (2008), Benchmark Simulation Model no. 1 (BSM1), IWA Taskgroup on Benchmarking of Control Strategies for WWTPs: the dry-weather influent (Inf_dry_2006.txt) holds this component constant." ;
             wf:forComponent wf:ASM1_S_ALK ;
             wf:hasUnit wf:MOL-CHG-PER-M3 ;
             wf:numericValue 7.0 ],
         [ a qudt:QuantityValue ;
-            dcterms:source "Alex, Benedetti, Copp, Gernaey, Jeppsson, Nopens, Pons, Rieger, Rosen, Steyer, Vanrolleghem & Winkler (2008), Benchmark Simulation Model no. 1 (BSM1), IWA Taskgroup on Benchmarking of Control Strategies for WWTPs: the dry-weather influent (Inf_dry_2006.txt) holds this component constant." ;
+            dc1:source "Alex, Benedetti, Copp, Gernaey, Jeppsson, Nopens, Pons, Rieger, Rosen, Steyer, Vanrolleghem & Winkler (2008), Benchmark Simulation Model no. 1 (BSM1), IWA Taskgroup on Benchmarking of Control Strategies for WWTPs: the dry-weather influent (Inf_dry_2006.txt) holds this component constant." ;
             wf:forComponent wf:ASM1_S_I ;
             wf:hasUnit wf:GM-COD-PER-M3 ;
             wf:numericValue 30.0 ],
         [ a qudt:QuantityValue ;
-            dcterms:source "Alex, Benedetti, Copp, Gernaey, Jeppsson, Nopens, Pons, Rieger, Rosen, Steyer, Vanrolleghem & Winkler (2008), Benchmark Simulation Model no. 1 (BSM1), IWA Taskgroup on Benchmarking of Control Strategies for WWTPs: the dry-weather influent (Inf_dry_2006.txt) holds this component constant." ;
+            dc1:source "Alex, Benedetti, Copp, Gernaey, Jeppsson, Nopens, Pons, Rieger, Rosen, Steyer, Vanrolleghem & Winkler (2008), Benchmark Simulation Model no. 1 (BSM1), IWA Taskgroup on Benchmarking of Control Strategies for WWTPs: the dry-weather influent (Inf_dry_2006.txt) holds this component constant." ;
             wf:forComponent wf:ASM1_S_O ;
             wf:hasUnit wf:GM-COD-PER-M3 ;
             wf:numericValue 0.0 ],
         [ a qudt:QuantityValue ;
-            dcterms:source "Alex, Benedetti, Copp, Gernaey, Jeppsson, Nopens, Pons, Rieger, Rosen, Steyer, Vanrolleghem & Winkler (2008), Benchmark Simulation Model no. 1 (BSM1), IWA Taskgroup on Benchmarking of Control Strategies for WWTPs: the dry-weather influent (Inf_dry_2006.txt) holds this component constant." ;
+            dc1:source "Alex, Benedetti, Copp, Gernaey, Jeppsson, Nopens, Pons, Rieger, Rosen, Steyer, Vanrolleghem & Winkler (2008), Benchmark Simulation Model no. 1 (BSM1), IWA Taskgroup on Benchmarking of Control Strategies for WWTPs: the dry-weather influent (Inf_dry_2006.txt) holds this component constant." ;
             wf:forComponent wf:ASM1_X_BA ;
             wf:hasUnit wf:GM-COD-PER-M3 ;
             wf:numericValue 0.0 ],
         [ a qudt:QuantityValue ;
-            dcterms:source "Alex, Benedetti, Copp, Gernaey, Jeppsson, Nopens, Pons, Rieger, Rosen, Steyer, Vanrolleghem & Winkler (2008), Benchmark Simulation Model no. 1 (BSM1), IWA Taskgroup on Benchmarking of Control Strategies for WWTPs: the dry-weather influent (Inf_dry_2006.txt) holds this component constant." ;
+            dc1:source "Alex, Benedetti, Copp, Gernaey, Jeppsson, Nopens, Pons, Rieger, Rosen, Steyer, Vanrolleghem & Winkler (2008), Benchmark Simulation Model no. 1 (BSM1), IWA Taskgroup on Benchmarking of Control Strategies for WWTPs: the dry-weather influent (Inf_dry_2006.txt) holds this component constant." ;
             wf:forComponent wf:ASM1_X_P ;
             wf:hasUnit wf:GM-COD-PER-M3 ;
             wf:numericValue 0.0 ],
         [ a qudt:QuantityValue ;
-            dcterms:source "Alex, Benedetti, Copp, Gernaey, Jeppsson, Nopens, Pons, Rieger, Rosen, Steyer, Vanrolleghem & Winkler (2008), Benchmark Simulation Model no. 1 (BSM1), IWA Taskgroup on Benchmarking of Control Strategies for WWTPs: the dry-weather influent (Inf_dry_2006.txt) holds this component constant." ;
+            dc1:source "Alex, Benedetti, Copp, Gernaey, Jeppsson, Nopens, Pons, Rieger, Rosen, Steyer, Vanrolleghem & Winkler (2008), Benchmark Simulation Model no. 1 (BSM1), IWA Taskgroup on Benchmarking of Control Strategies for WWTPs: the dry-weather influent (Inf_dry_2006.txt) holds this component constant." ;
             wf:forComponent wf:ASM1_S_NO ;
             wf:hasUnit wf:GM-N-PER-M3 ;
             wf:numericValue 0.0 ] ;
     wf:portVariable wf:demo_primaryClarifier_Cin,
         wf:demo_primaryClarifier_Qin .
 
-wf:demo_primaryClarifier_model a wf:MathematicalModel ;
-    rdfs:label "Otterpohl and Freund primary clarifier model"@en ;
-    wf:appliesLawDirectly wf:of_particulateRemoval ;
-    wf:conformsTo wf:OtterpohlFreund1992 ;
-    wf:hasModelPort wf:demo_primaryClarifier_mIn,
-        wf:demo_primaryClarifier_mOutOverflow,
-        wf:demo_primaryClarifier_mOutUnderflow ;
-    wf:hasModelVariable wf:demo_primaryClarifier_Ce,
-        wf:demo_primaryClarifier_Cin,
-        wf:demo_primaryClarifier_Cu,
-        wf:demo_primaryClarifier_Qe,
-        wf:demo_primaryClarifier_Qin,
-        wf:demo_primaryClarifier_Qu,
-        wf:demo_primaryClarifier_X_TSS_e,
-        wf:demo_primaryClarifier_X_TSS_u ;
-    wf:modelOf wf:demo_primaryClarifier ;
-    wf:modelOfProcess wf:demo_primaryClarifier_settling ;
-    wf:tracksComponent wf:ASM1_S_ALK,
-        wf:ASM1_S_I,
-        wf:ASM1_S_ND,
-        wf:ASM1_S_NH,
-        wf:ASM1_S_NO,
-        wf:ASM1_S_O,
-        wf:ASM1_S_S,
-        wf:ASM1_X_BA,
-        wf:ASM1_X_BH,
-        wf:ASM1_X_I,
-        wf:ASM1_X_ND,
-        wf:ASM1_X_P,
-        wf:ASM1_X_S .
+wf:demo_primaryClarifier_underflowPump_P a wf:ModelVariable ;
+    wf:declaredAs wf:SPE_P ;
+    wf:representsQuantity wf:demo_primaryClarifier_underflowPump_power .
+
+wf:demo_primaryClarifier_underflowPump_model a wf:MathematicalModel ;
+    rdfs:label "Primary clarifier underflow pumping energy model"@en ;
+    wf:conformsTo wf:StatedPumpingEnergy ;
+    wf:hasModelVariable wf:demo_primaryClarifier_underflowPump_P,
+        wf:demo_primaryClarifier_underflowPump_Q,
+        wf:demo_primaryClarifier_underflowPump_e ;
+    wf:modelOf wf:demo_primaryClarifier_underflowPump ;
+    wf:modelOfProcess wf:demo_primaryClarifier_underflowPump_power .
 
 wf:demo_sixthTank_Q a wf:ModelVariable ;
     rdfs:label "Q (sixth tank)"@en ;

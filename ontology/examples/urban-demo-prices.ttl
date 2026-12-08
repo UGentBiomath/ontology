@@ -154,3 +154,79 @@ wf:udp_choice_tapPeakOffPeak a wf:ModellingChoice ;
     dc:creator "Jean-David Therrien" ;
     dc:date "2026-12-07" ;
     rdfs:comment "Posited for the urban demo's operational study (urban-network-demo ticket 95): a synthetic tap water price that varies in time, so that the cheapest source can change over a day. The peak runs from 09:00 to 21:00, both on the study's three-hour decision grid, at 1.25 times VMM's flat 2026 price of 2.9251 EUR per m3, and the off-peak at 0.75 times it, so the daily mean is the flat price. The hours and the two factors were proposed by the build of costing ticket 26 and await JD's confirmation."@en .
+
+wf:udp_hicp_be a wf:PriceIndexSet ;
+    rdfs:label "HICP Belgium, all items, annual average (2015 = 100)"@en ;
+    dc:source "Eurostat, Harmonised Index of Consumer Prices, all items, annual average index, 2015 = 100 (prc_hicp_aind, updated 2026-02-06; successor prc_hicp_ainr), Belgium: 1998 = 72.18, 2025 = 135.49." ;
+    dc:license "Eurostat copyright notice: re-use permitted with acknowledgement of the source (Commission Decision 2011/833/EU)." ;
+    rdfs:comment "Consumer price index for Belgium used to escalate 1998 EUR capital cost curves (Gillot et al. c. 1999) to 2025 EUR (ratio 135.49 / 72.18 = 1.8771). Chosen as a public index covering 1998 to 2025; no 2026 annual average is published yet."@en ;
+    wf:parameterSetFor wf:PriceIndex ;
+    wf:holdsUnder <https://www.iso.org/obp/ui/#iso:code:3166:BE> ;
+    wf:hasParameterValue wf:udp_hicp_be_1998 , wf:udp_hicp_be_2025 .
+
+wf:udp_hicp_be_1998 a qudt:QuantityValue ;
+    rdfs:label "HICP Belgium 1998 = 72.18 (2015 = 100)"@en ;
+    wf:forSymbol wf:PI_index ;
+    wf:forYear 1998 ;
+    wf:numericValue 72.18 ;
+    wf:hasUnit wf:UNITLESS .
+
+wf:udp_hicp_be_2025 a qudt:QuantityValue ;
+    rdfs:label "HICP Belgium 2025 = 135.49 (2015 = 100)"@en ;
+    wf:forSymbol wf:PI_index ;
+    wf:forYear 2025 ;
+    wf:numericValue 135.49 ;
+    wf:hasUnit wf:UNITLESS .
+
+wf:udp_choice_discountRate a wf:ModellingChoice ;
+    rdfs:label "Real annual discount rate posited at 3 percent"@en ;
+    dc:creator "Jean-David Therrien" ;
+    dc:date "2026-12-07" ;
+    rdfs:comment "Posited for the urban demo (costing map decision 7; urban-network-demo ticket 93): a 3 percent real annual discount rate is used in the capital recovery factor to annualise capital investments."@en .
+
+wf:udp_discount_rate a wf:DiscountRateSet ;
+    rdfs:label "Urban demo real annual discount rate (3 percent)"@en ;
+    dc:source wf:udp_choice_discountRate ;
+    dc:license "CC0-1.0 (a posited value, not a published one)." ;
+    wf:parameterSetFor wf:DiscountRate ;
+    wf:hasParameterValue wf:udp_discount_rate_r .
+
+wf:udp_discount_rate_r a qudt:QuantityValue ;
+    rdfs:label "r = 0.03"@en ;
+    wf:forSymbol wf:DR_r ;
+    wf:numericValue 0.03 ;
+    wf:hasUnit wf:UNITLESS .
+
+wf:udp_choice_assetLifetimes a wf:ModellingChoice ;
+    rdfs:label "Asset lifetimes posited at 30 years for civil works and 15 years for electromechanical equipment"@en ;
+    dc:creator "Jean-David Therrien" ;
+    dc:date "2026-12-07" ;
+    rdfs:comment "Posited for the urban demo (costing map decision 7; urban-network-demo ticket 93): standard screening lifetimes of 30 years for concrete and civil structures and 15 years for electromechanical equipment."@en .
+
+wf:udp_lifetime_civil a wf:LifetimeDefaultSet ;
+    rdfs:label "Civil works asset lifetime (30 years)"@en ;
+    dc:source wf:udp_choice_assetLifetimes ;
+    dc:license "CC0-1.0 (a posited value, not a published one)." ;
+    wf:parameterSetFor wf:AssetLifetime ;
+    wf:capitalPart wf:CivilPart ;
+    wf:hasParameterValue wf:udp_lifetime_civil_L .
+
+wf:udp_lifetime_civil_L a qudt:QuantityValue ;
+    rdfs:label "L_civil = 30 yr"@en ;
+    wf:forSymbol wf:AL_L ;
+    wf:numericValue 30.0 ;
+    wf:hasUnit unit:YR .
+
+wf:udp_lifetime_electromechanical a wf:LifetimeDefaultSet ;
+    rdfs:label "Electromechanical equipment asset lifetime (15 years)"@en ;
+    dc:source wf:udp_choice_assetLifetimes ;
+    dc:license "CC0-1.0 (a posited value, not a published one)." ;
+    wf:parameterSetFor wf:AssetLifetime ;
+    wf:capitalPart wf:ElectromechanicalPart ;
+    wf:hasParameterValue wf:udp_lifetime_electromechanical_L .
+
+wf:udp_lifetime_electromechanical_L a qudt:QuantityValue ;
+    rdfs:label "L_em = 15 yr"@en ;
+    wf:forSymbol wf:AL_L ;
+    wf:numericValue 15.0 ;
+    wf:hasUnit unit:YR .

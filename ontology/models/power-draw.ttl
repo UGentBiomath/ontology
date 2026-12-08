@@ -243,8 +243,39 @@ wf:be_f a qudt:QuantityValue ;
     wf:forSymbol wf:BE_f ;
     wf:numericValue 0.0044444 ; wf:hasUnit wf:KiloW-HR-PER-M3 .
 
-## The kind of process a model built to each family describes.
+wf:StatedPumpingEnergy a wf:ModelFamily ;
+    rdfs:label "Stated pumping energy"@en ;
+    obo:IAO_0000115 "Stated pumping energy is the model family that computes the power a pump draws on hydraulic work as a stated energy per volume pumped times the flow it moves."@en ;
+    rdfs:comment "Companion to wf:StatedSpecificEnergy for streams whose pumping energy is published as a specific energy per cubic metre rather than a head and efficiency, such as the benchmark sludge pumping factors."@en ;
+    wf:hasMechanism wf:HydraulicWork .
+
+wf:StatedPumpingEnergy wf:declaresSymbol
+    wf:SPE_Q, wf:SPE_e, wf:SPE_P ;
+    wf:declaresExpression wf:spe_power .
+
+wf:SPE_Q a wf:ParameterSymbol ;
+    rdfs:label "Q"@en ;
+    obo:IAO_0000115 "Q is the parameter symbol of the stated pumping energy family standing for the volumetric flow the pump moves."@en ;
+    wf:hasUnit unit:M3-PER-SEC .
+
+wf:SPE_e a wf:ParameterSymbol ;
+    rdfs:label "e"@en ;
+    obo:IAO_0000115 "e is the parameter symbol of the stated pumping energy family standing for the energy the pump spends per volume it moves."@en ;
+    wf:hasUnit unit:J-PER-M3 .
+
+wf:SPE_P a wf:DerivedSymbol ;
+    rdfs:label "P"@en ;
+    obo:IAO_0000115 "P is the derived symbol of the stated pumping energy family standing for the power the pump draws."@en ;
+    wf:hasUnit unit:W ;
+    wf:definedBy wf:spe_power .
+
+wf:spe_power a wf:Expression ;
+    rdfs:label "e * Q"@en ;
+    wf:hasOperator wf:Multiplication ;
+    wf:operand wf:SPE_e, wf:SPE_Q .
+
 wf:PumpEnergy wf:processKind wf:PowerDraw .
 wf:PressureDrivenEnergy wf:processKind wf:PowerDraw .
 wf:StatedSpecificEnergy wf:processKind wf:PowerDraw .
+wf:StatedPumpingEnergy wf:processKind wf:PowerDraw .
 wf:BlowerEnergy wf:processKind wf:PowerDraw .

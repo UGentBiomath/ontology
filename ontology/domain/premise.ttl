@@ -78,6 +78,21 @@ wf:Toilet a owl:Class ; rdfs:subClassOf wf:WaterUsagePoint ;
     rdfs:label "Toilet"@en ;
     obo:IAO_0000115 "A toilet is a water usage point that flushes human excreta away with water and drains it as blackwater."@en .
 
+wf:UrineBowl a owl:Class ; rdfs:subClassOf wf:WaterUsagePoint ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty wf:hasOutletPort ;
+        owl:allValuesFrom [ a owl:Restriction ; owl:onProperty wf:accepts ;
+            owl:hasValue wf:Yellowwater ] ] ;
+    rdfs:label "Urine bowl"@en ;
+    obo:IAO_0000115 "A urine bowl is a water usage point that is the urine side of a urine-diverting toilet: it flushes urine away with water and drains it as yellowwater, apart from the faeces."@en ;
+    rdfs:comment "A urine-diverting toilet is two usage points, this one and a faeces bowl, because what each drains goes to a different place. Not a toilet: a toilet drains blackwater."@en .
+
+wf:FaecesBowl a owl:Class ; rdfs:subClassOf wf:WaterUsagePoint ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty wf:hasOutletPort ;
+        owl:allValuesFrom [ a owl:Restriction ; owl:onProperty wf:accepts ;
+            owl:hasValue wf:Brownwater ] ] ;
+    rdfs:label "Faeces bowl"@en ;
+    obo:IAO_0000115 "A faeces bowl is a water usage point that is the faeces side of a urine-diverting toilet: it flushes faeces away with water and drains it as brownwater, apart from the urine."@en .
+
 wf:WashingMachine a owl:Class ; rdfs:subClassOf wf:WaterUsagePoint ;
     rdfs:subClassOf [ a owl:Restriction ; owl:onProperty wf:hasOutletPort ;
         owl:allValuesFrom [ a owl:Restriction ; owl:onProperty wf:accepts ;
@@ -99,7 +114,8 @@ wf:GardenTap a owl:Class ; rdfs:subClassOf wf:WaterUsagePoint ;
     obo:IAO_0000115 "A garden tap is a water usage point that delivers water onto ground outside a building, where all of it infiltrates or evaporates and none of it drains."@en .
 
 [] a owl:AllDisjointClasses ; owl:members
-   ( wf:Shower wf:Sink wf:Toilet wf:WashingMachine wf:Dishwasher wf:GardenTap ) .
+   ( wf:Shower wf:Sink wf:Toilet wf:UrineBowl wf:FaecesBowl wf:WashingMachine
+     wf:Dishwasher wf:GardenTap ) .
 
 ## ─────────────────────────────────────────────────────────────────────────
 ## What a fixture puts into the water

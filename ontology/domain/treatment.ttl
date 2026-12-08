@@ -530,9 +530,17 @@ wf:Blackwater a wf:StreamKind ; rdfs:label "Blackwater"@en ;
     skos:closeMatch obo:ENVO_00002018 ;                    # sewage
     obo:IAO_0000115 "Blackwater is the stream kind of used water drained from a toilet, carrying faeces and urine."@en ;
     skos:broader wf:DomesticWastewater .
+wf:Yellowwater a wf:StreamKind ; rdfs:label "Yellowwater"@en ;
+    obo:IAO_0000115 "Yellowwater is the stream kind of used water drained from the urine side of a urine-diverting toilet, carrying urine and its flush water and no faeces."@en ;
+    rdfs:comment "Neither greywater, which carries no toilet waste, nor blackwater, which carries faeces too. The term is the source-separation literature's (Meinzinger and Oldenburg 2009)."@en ;
+    skos:broader wf:DomesticWastewater .
+wf:Brownwater a wf:StreamKind ; rdfs:label "Brownwater"@en ;
+    obo:IAO_0000115 "Brownwater is the stream kind of used water drained from the faeces side of a urine-diverting toilet, carrying faeces and their flush water and no urine."@en ;
+    rdfs:comment "The term is the source-separation literature's (Meinzinger and Oldenburg 2009)."@en ;
+    skos:broader wf:DomesticWastewater .
 wf:DomesticWastewater a wf:StreamKind ; rdfs:label "Domestic wastewater"@en ;
     obo:IAO_0000115 "Domestic wastewater is the stream kind of used water a home sends to the sewer: from its toilets, washing fixtures and kitchen, with any roof runoff the home's own drain joins to it."@en ;
-    rdfs:comment "Greywater and blackwater are narrower kinds of it, for a home that keeps them apart. Its composition may be taken from typical values: the library's per-person and per-fixture default sets (models/fixture-defaults.ttl) are stated for the units that produce it."@en .
+    rdfs:comment "Greywater and blackwater, and yellowwater and brownwater for a toilet that diverts urine, are narrower kinds of it, for a home that keeps them apart. Its composition may be taken from typical values: the library's per-person and per-fixture default sets (models/fixture-defaults.ttl) are stated for the units that produce it."@en .
 wf:IndustrialWastewater a wf:StreamKind ; rdfs:label "Industrial wastewater"@en ;
     obo:IAO_0000115 "Industrial wastewater is the stream kind of used water an industrial site discharges from its processes."@en ;
     rdfs:comment "Holds no typical values: what one site discharges says nothing about another, so its composition comes from the site itself, as a series forced at a port the water passes, and never from a library default set (shapes/treatment-shapes.ttl, wf:IndustrialWastewaterShape). Should kinds of industry become classes, default sets could then be stated per kind of industry."@en .
@@ -558,7 +566,7 @@ wf:CombinedWastewater a wf:StreamKind ; rdfs:label "Combined wastewater"@en ;
    ( wf:Influent wf:Effluent wf:Sludge wf:Biogas wf:ChemicalDose wf:Backwash wf:Air
      wf:MixedLiquor wf:PotableWater wf:ReclaimedWater wf:Greywater wf:Blackwater
      wf:Rainwater wf:CombinedWastewater wf:RiverWater wf:DomesticWastewater
-     wf:IndustrialWastewater ) .
+     wf:IndustrialWastewater wf:Yellowwater wf:Brownwater ) .
 
 wf:hasMedium a owl:ObjectProperty, owl:FunctionalProperty ;
     rdfs:domain wf:Stream ; rdfs:range wf:StreamKind ;

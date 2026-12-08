@@ -1,0 +1,143 @@
+@prefix dc1: <http://purl.org/dc/terms/> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix qudt: <http://qudt.org/schema/qudt/> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix unit: <http://qudt.org/vocab/unit/> .
+@prefix wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+wf:breweryOpStudy_design a wf:SteppedOperationalStudyDesign ;
+    rdfs:label "Brewery cheapest-source stepped operational study design"@en ;
+    wf:baseConfiguration wf:demo_brewery_op_config ;
+    wf:decisionInterval [ a qudt:QuantityValue ;
+            rdfs:label "3 hours"@en ;
+            wf:hasUnit unit:HR ;
+            wf:numericValue 3.0 ] ;
+    wf:hasCriterion wf:breweryOpStudy_ammoniumLimit,
+        wf:breweryOpStudy_conductivityLimit,
+        wf:breweryOpStudy_energyCost,
+        wf:breweryOpStudy_energyUse,
+        wf:breweryOpStudy_minimiseOpCost,
+        wf:breweryOpStudy_tapVolume,
+        wf:breweryOpStudy_waterCost ;
+    wf:hasDesignVariable wf:breweryOpStudy_effluentShare,
+        wf:breweryOpStudy_rainShare,
+        wf:breweryOpStudy_ufFeed ;
+    wf:hasReferencePoint wf:breweryOpStudy_fixedMix ;
+    wf:inPricesOf 2026 ;
+    wf:reportsCostsIn unit:CCY_EUR ;
+    wf:studySolver wf:cobyla ;
+    wf:studySolverParameterSet wf:breweryOpStudy_solverParams .
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology/examples/urban-demo-operation-study.ttl> a owl:Ontology ;
+    dc1:creator "Jean-David Therrien" ;
+    dc1:title "waterFRAME: Brewery cheapest-source stepped operational study design"@en ;
+    owl:imports <https://ugentbiomath.github.io/WaterFRAME/ontology/core/study.ttl>,
+        <https://ugentbiomath.github.io/WaterFRAME/ontology/examples/urban-demo-brewery-operation.ttl> .
+
+wf:breweryOpStudy_ammoniumLimit a wf:StudyCriterion ;
+    rdfs:label "Meet drinking-water ammonium limit (0.39 mg N/L)"@en ;
+    wf:criterionIndex wf:MaximumConcentration_S_NH ;
+    wf:criterionSense wf:AtMost ;
+    wf:criterionSource wf:DWD_AmmoniumLimit ;
+    wf:criterionValue [ a qudt:QuantityValue ;
+            wf:hasUnit wf:GM-N-PER-M3 ;
+            wf:numericValue 0.39 ] .
+
+wf:breweryOpStudy_conductivityLimit a wf:StudyCriterion ;
+    rdfs:label "Meet brewing water conductivity limit (700 uS/cm)"@en ;
+    wf:criterionIndex wf:MaximumConductivity ;
+    wf:criterionSense wf:AtMost ;
+    wf:criterionSource wf:Brewing_ConductivityLimit ;
+    wf:criterionValue [ a qudt:QuantityValue ;
+            wf:hasUnit unit:MicroS-PER-CentiM ;
+            wf:numericValue 700.0 ] .
+
+wf:breweryOpStudy_energyCost a wf:StudyCriterion ;
+    rdfs:label "Report electricity cost"@en ;
+    wf:criterionIndex wf:EnergyUseCost ;
+    wf:criterionSense wf:Report .
+
+wf:breweryOpStudy_energyUse a wf:StudyCriterion ;
+    rdfs:label "Report UF pump energy use"@en ;
+    wf:criterionIndex wf:EnergyUse ;
+    wf:criterionSense wf:Report .
+
+wf:breweryOpStudy_fixedMix a wf:DesignPoint ;
+    rdfs:label "Fixed-mix UF operation (5% rain, 10% effluent, 3100 m3/d)"@en ;
+    wf:hasAssignment [ a wf:DesignAssignment ;
+            wf:assignedValue [ a qudt:QuantityValue ;
+                    wf:hasUnit unit:M3-PER-DAY ;
+                    wf:numericValue 3100.0 ] ;
+            wf:assignsVariable wf:breweryOpStudy_ufFeed ],
+        [ a wf:DesignAssignment ;
+            wf:assignedValue [ a qudt:QuantityValue ;
+                    wf:hasUnit wf:UNITLESS ;
+                    wf:numericValue 0.05 ] ;
+            wf:assignsVariable wf:breweryOpStudy_rainShare ],
+        [ a wf:DesignAssignment ;
+            wf:assignedValue [ a qudt:QuantityValue ;
+                    wf:hasUnit wf:UNITLESS ;
+                    wf:numericValue 0.10 ] ;
+            wf:assignsVariable wf:breweryOpStudy_effluentShare ] .
+
+wf:breweryOpStudy_minimiseOpCost a wf:StudyCriterion ;
+    rdfs:label "Minimise total variable operating cost"@en ;
+    wf:criterionIndex wf:OperatingCost ;
+    wf:criterionSense wf:Minimise .
+
+wf:breweryOpStudy_solverParams a wf:ParameterSet ;
+    rdfs:label "COBYLA settings for brewery operational steps"@en ;
+    wf:hasParameterValue [ a qudt:QuantityValue ;
+            rdfs:label "max evaluations = 25"@en ;
+            wf:forSymbol wf:COBYLA_maxEvaluations ;
+            wf:hasUnit wf:UNITLESS ;
+            wf:numericValue 25.0 ] ;
+    wf:parameterSetFor wf:cobyla .
+
+wf:breweryOpStudy_tapVolume a wf:StudyCriterion ;
+    rdfs:label "Report mains tap water volume"@en ;
+    wf:criterionIndex wf:OutsideWaterVolume ;
+    wf:criterionSense wf:Report .
+
+wf:breweryOpStudy_waterCost a wf:StudyCriterion ;
+    rdfs:label "Report water purchase cost"@en ;
+    wf:criterionIndex wf:WaterPurchaseCost ;
+    wf:criterionSense wf:Report .
+
+wf:breweryOpStudy_effluentShare a wf:ContinuousDesignVariable ;
+    rdfs:label "Feed selector plant-effluent share f_b of remainder"@en ;
+    wf:hasTarget [ a wf:ParameterTarget ;
+            wf:targetSubsystem wf:demo_brewery_feedSelector ;
+            wf:targetSymbol wf:SEL3_f_b ] ;
+    wf:lowerBound [ a qudt:QuantityValue ;
+            wf:hasUnit wf:UNITLESS ;
+            wf:numericValue 0.0 ] ;
+    wf:upperBound [ a qudt:QuantityValue ;
+            wf:hasUnit wf:UNITLESS ;
+            wf:numericValue 1.0 ] .
+
+wf:breweryOpStudy_rainShare a wf:ContinuousDesignVariable ;
+    rdfs:label "Feed selector rain-tank share f_a"@en ;
+    wf:hasTarget [ a wf:ParameterTarget ;
+            wf:targetSubsystem wf:demo_brewery_feedSelector ;
+            wf:targetSymbol wf:SEL3_f_a ] ;
+    wf:lowerBound [ a qudt:QuantityValue ;
+            wf:hasUnit wf:UNITLESS ;
+            wf:numericValue 0.0 ] ;
+    wf:upperBound [ a qudt:QuantityValue ;
+            wf:hasUnit wf:UNITLESS ;
+            wf:numericValue 1.0 ] .
+
+wf:breweryOpStudy_ufFeed a wf:ContinuousDesignVariable ;
+    rdfs:label "Feed selector UF throughput Q_demand"@en ;
+    wf:hasTarget [ a wf:ParameterTarget ;
+            wf:targetSubsystem wf:demo_brewery_feedSelector ;
+            wf:targetSymbol wf:SEL3_Q_demand ] ;
+    wf:lowerBound [ a qudt:QuantityValue ;
+            wf:hasUnit unit:M3-PER-DAY ;
+            wf:numericValue 0.0 ] ;
+    wf:upperBound [ a qudt:QuantityValue ;
+            wf:hasUnit unit:M3-PER-DAY ;
+            wf:numericValue 4400.0 ] .
+

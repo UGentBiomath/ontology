@@ -6,7 +6,12 @@ ASK {
   { ?study wf:hasSimulatedHorizon ?x ; obo:BFO_0000117/wf:hasRunConfiguration ?c .
     FILTER NOT EXISTS { ?c wf:hasSimulatedHorizon/obo:BFO_0000139? ?x } }
   UNION
-  { ?study wf:hasEvaluationWindow ?x ; obo:BFO_0000117/wf:hasRunConfiguration ?c .
+  { ?study wf:hasEvaluationWindow ?x ; obo:BFO_0000117 ?run .
+    ?run wf:hasRunConfiguration ?c .
     ?c wf:hasEvaluationWindow ?other .
-    FILTER (?other != ?x) }
+    FILTER (?other != ?x)
+    FILTER NOT EXISTS {
+      ?study wf:hasIntervalStudy ?sub .
+      ?sub obo:BFO_0000117 ?run ; wf:hasEvaluationWindow ?other .
+    } }
 }

@@ -1,0 +1,14 @@
+# cq: "For a stepped operational study, what are its interval decision sub-studies (with step ordinal, candidate runs and winning run) and its full-span runs?"
+# expect: rows >= 2
+PREFIX obo: <http://purl.obolibrary.org/obo/>
+PREFIX wf:  <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+SELECT ?study ?ordinal ?stepRun ?winner ?fullRun ?realised WHERE {
+  ?study a wf:SteppedOperationalStudy ;
+         wf:hasIntervalStudy ?sub ;
+         wf:realisedPathRun ?realised ;
+         wf:hasFullSpanRun ?fullRun .
+  ?sub wf:stepOrdinal ?ordinal ;
+       obo:BFO_0000117 ?stepRun ;
+       wf:bestRun ?winner .
+}
+ORDER BY ?ordinal ?fullRun

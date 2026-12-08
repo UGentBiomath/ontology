@@ -155,6 +155,37 @@ wf:udp_choice_tapPeakOffPeak a wf:ModellingChoice ;
     dc:date "2026-12-07" ;
     rdfs:comment "Posited for the urban demo's operational study (urban-network-demo ticket 95): a synthetic tap water price that varies in time, so that the cheapest source can change over a day. The peak runs from 09:00 to 21:00, both on the study's three-hour decision grid, at 1.25 times VMM's flat 2026 price of 2.9251 EUR per m3, and the off-peak at 0.75 times it, so the daily mean is the flat price. The hours and the two factors were proposed by the build of costing ticket 26 and await JD's confirmation."@en .
 
+wf:udp_tap_water_diurnal a wf:CostDefaultSet ;
+    rdfs:label "Tap water, drinking-water component, synthetic diurnal tariff, Flanders 2026"@en ;
+    dc:source wf:udp_choice_tapDiurnal ;
+    dc:license "CC0-1.0 (a posited series, not a published one)." ;
+    rdfs:comment "Posited, not printed: Flemish water utilities (De Watergroep, Farys, Water-link) publish flat or annual-volume-tiered tariffs with no intraday time-of-use structure, so the stepped operational study uses a synthetic diurnal profile whose 24-hour mean matches De Watergroep's 2026 flat drinking-water price (wf:udp_tap_water)."@en ;
+    wf:parameterSetFor wf:UnitPriceCost ;
+    wf:hasCostComponent wf:WaterPurchaseComponent ;
+    wf:hasCostDriver wf:udp_drawn_water ;
+    wf:holdsUnder <https://www.iso.org/obp/ui/#iso:code:3166:BE> , wf:udp_2026 ;
+    wf:hasPriceSeries wf:udp_tap_water_diurnal_series .
+
+wf:udp_tap_water_diurnal_series a wf:TimeSeries ;
+    rdfs:label "Tap water price, synthetic diurnal tariff, a week"@en ;
+    rdfs:comment "Seven days from the run's day 0, taken as midnight, every three hours: 1.9013 EUR/m3 at night (21:00 to 06:00), 4.2414 EUR/m3 at morning peak (06:00 to 09:00), 3.0714 EUR/m3 midday (09:00 to 18:00), and 4.2414 EUR/m3 at evening peak (18:00 to 21:00), held between samples."@en ;
+    wf:hasInterpolationRule wf:ZeroOrderHold ;
+    wf:samplesLocation "file:///ontology/examples/urban-demo-tap-price-diurnal.csv"^^xsd:anyURI ;
+    wf:contentHash "sha256:1067e40d8c6ec6c35f22bb8f1454e0d8174d88591dafff4509828c91d7ca7704" ;
+    wf:hasColumn wf:udp_tap_water_diurnal_column .
+
+wf:udp_tap_water_diurnal_column a wf:SeriesColumn ;
+    rdfs:label "Diurnal tap water price column"@en ;
+    wf:columnHeader "p_tap" ;
+    wf:columnTarget wf:UPC_p ;
+    wf:hasUnit wf:EUR-PER-M3 .
+
+wf:udp_choice_tapDiurnal a wf:ModellingChoice ;
+    rdfs:label "Tap water priced with morning/evening peaks (1.45x), midday (1.05x), and night off-peak (0.65x)"@en ;
+    dc:creator "Jean-David Therrien" ;
+    dc:date "2026-12-08" ;
+    rdfs:comment "Posited for the urban demo's operational study (urban-network-demo ticket 95): Flemish water utilities (De Watergroep, Farys, Water-link) do not publish intraday dynamic tap-water tariffs, so a diurnal profile is constructed on the 3-hour decision grid whose 24-hour average equals VMM's 2026 flat drinking-water price (2.9251 EUR/m3): 1.45x at morning (06:00-09:00) and evening (18:00-21:00) peaks, 1.05x midday (09:00-18:00), and 0.65x at night (21:00-06:00)."@en .
+
 wf:udp_hicp_be a wf:PriceIndexSet ;
     rdfs:label "HICP Belgium, all items, annual average (2015 = 100)"@en ;
     dc:source "Eurostat, Harmonised Index of Consumer Prices, all items, annual average index, 2015 = 100 (prc_hicp_aind, updated 2026-02-06; successor prc_hicp_ainr), Belgium: 1998 = 72.18, 2025 = 135.49." ;

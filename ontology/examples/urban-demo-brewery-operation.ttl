@@ -1,0 +1,2226 @@
+@prefix dc1: <http://purl.org/dc/terms/> .
+@prefix obo: <http://purl.obolibrary.org/obo/> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix quantitykind: <http://qudt.org/vocab/quantitykind/> .
+@prefix qudt: <http://qudt.org/schema/qudt/> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix sosa: <http://www.w3.org/ns/sosa/> .
+@prefix unit: <http://qudt.org/vocab/unit/> .
+@prefix wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+wf:demo_brewery_cleanOverflow a wf:Stream ;
+    rdfs:label "Clean-water tank overflow"@en ;
+    wf:hasMedium wf:ReclaimedWater ;
+    wf:hasSourcePort wf:demo_brewery_cleanTank_weir ;
+    wf:hasTargetPort wf:demo_brewery_cleanOverflowEnd_in .
+
+wf:demo_brewery_cleanTank_parameters a wf:InstanceParameterSet ;
+    rdfs:label "Brewery clean-water tank sizes"@en ;
+    rdfs:comment "Marked choice: 5 000 m3, a weekend's permeate and more, so the week's surplus carries into Monday. Starts half full."@en ;
+    wf:hasParameterValue [ a qudt:QuantityValue ;
+            wf:forSymbol wf:TANK_V_min ;
+            wf:hasUnit wf:M3 ;
+            wf:numericValue 100.0 ],
+        [ a qudt:QuantityValue ;
+            wf:forSymbol wf:TANK_V_band ;
+            wf:hasUnit wf:M3 ;
+            wf:numericValue 1.0 ],
+        [ a qudt:QuantityValue ;
+            wf:forSymbol wf:TANK_V_max ;
+            wf:hasUnit wf:M3 ;
+            wf:numericValue 5000.0 ],
+        [ a qudt:QuantityValue ;
+            wf:forSymbol wf:TANK_Q_max ;
+            wf:hasUnit unit:M3-PER-DAY ;
+            wf:numericValue 20000.0 ],
+        [ a qudt:QuantityValue ;
+            wf:forSymbol wf:TANK_A ;
+            wf:hasUnit unit:M2 ;
+            wf:numericValue 1000.0 ] ;
+    wf:parameterSetFor wf:demo_brewery_cleanTank_model .
+
+wf:demo_brewery_cleanToUseSelector a wf:Stream ;
+    rdfs:label "Clean-water tank draw to the use selector"@en ;
+    wf:hasMedium wf:ReclaimedWater ;
+    wf:hasSourcePort wf:demo_brewery_cleanTank_draw ;
+    wf:hasTargetPort wf:demo_brewery_useSelector_a .
+
+wf:demo_brewery_concentrateToEnd a wf:Stream ;
+    rdfs:label "Concentrate and backwash waste off the ultrafiltration unit"@en ;
+    wf:hasMedium wf:Backwash ;
+    wf:hasSourcePort wf:demo_brewery_uf_waste ;
+    wf:hasTargetPort wf:demo_brewery_concentrateEnd_in .
+
+wf:demo_brewery_effluentToSelector a wf:Stream ;
+    rdfs:label "Plant effluent to the feed selector"@en ;
+    wf:assessedFor wf:BrewingWaterFeed ;
+    wf:hasMedium wf:Effluent ;
+    wf:hasSourcePort wf:demo_effluentSplitter_outBrewery ;
+    wf:hasStatedComponentValue [ a qudt:QuantityValue ;
+            dc1:source wf:demo_brewery_choice_effluentConductivity ;
+            qudt:hasQuantityKind quantitykind:ElectricConductivity ;
+            rdfs:comment "Posited: treated municipal effluent, saltier than its drinking water by the salts use adds. ASM1 does not carry conductivity, so it is stated, not simulated."@en ;
+            wf:hasUnit unit:MicroS-PER-CentiM ;
+            wf:numericValue 850.0 ] ;
+    wf:hasTargetPort wf:demo_brewery_feedSelector_b .
+
+wf:demo_brewery_feedSelector_control a wf:InstanceParameterSet ;
+    rdfs:label "Brewery feed selector shares and throughput"@en ;
+    dc1:source wf:demo_brewery_choice_feedShares ;
+    rdfs:comment "Marked choice: 3100 m3/d into the ultrafiltration unit; 5 % asked of rain, 10 % of the remainder asked of plant effluent, and the river for the rest, keeping blended conductivity and ammonium under brewing limits across physical ultrafiltration."@en ;
+    wf:hasParameterValue [ a qudt:QuantityValue ;
+            dc1:source wf:demo_brewery_choice_feedShares ;
+            wf:forSymbol wf:SEL3_f_b ;
+            wf:hasUnit wf:UNITLESS ;
+            wf:numericValue 0.1 ],
+        [ a qudt:QuantityValue ;
+            dc1:source wf:demo_brewery_choice_feedShares ;
+            wf:forSymbol wf:SEL3_f_a ;
+            wf:hasUnit wf:UNITLESS ;
+            wf:numericValue 0.05 ],
+        [ a qudt:QuantityValue ;
+            dc1:source wf:demo_brewery_choice_feedShares ;
+            wf:forSymbol wf:SEL3_Q_demand ;
+            wf:hasUnit unit:M3-PER-DAY ;
+            wf:numericValue 3100.0 ] ;
+    wf:parameterSetFor wf:demo_brewery_feedSelector_model .
+
+wf:demo_brewery_op_config a wf:RunConfiguration ;
+    rdfs:label "Isolated brewery operational base configuration"@en ;
+    wf:absoluteTolerance 1e-08 ;
+    wf:configuredModel wf:demo_brewery_op_model ;
+    wf:configuredParameterSet wf:demo_brewery_cleanTank_initialState,
+        wf:demo_brewery_rainTank_initialState,
+        wf:demo_brewery_uf_initialState ;
+    wf:hasEvaluationWindow wf:demo_brewery_op_window ;
+    wf:hasForcing wf:demo_breweryDemand,
+        wf:demo_brewery_effluentForcing,
+        wf:demo_brewery_riverForcing,
+        wf:demo_stormRain ;
+    wf:hasOutputStep wf:demo_brewery_op_step ;
+    wf:hasSimulatedHorizon wf:demo_brewery_op_horizon ;
+    wf:relativeTolerance 1e-06 ;
+    wf:reportsIndex wf:EnergyUse,
+        wf:EnergyUseCost,
+        wf:MaximumConcentration_S_NH,
+        wf:MaximumConductivity,
+        wf:OperatingCost,
+        wf:OutsideWaterVolume,
+        wf:WaterPurchaseCost ;
+    wf:solver wf:bdf .
+
+wf:demo_brewery_op_effluentCost a wf:IndexBinding ;
+    rdfs:label "Operational cost of water drawn from the plant effluent"@en ;
+    wf:bindsInModel wf:demo_brewery_op_model ;
+    wf:bindsIndex wf:WaterPurchaseCost ;
+    wf:hasSymbolBinding [ wf:bindsSymbol wf:pi_Q ;
+            wf:boundTo wf:demo_effluentSplitter_Q_branch ],
+        [ wf:bindsSymbol wf:UPC_p ;
+            wf:boundTo wf:udp_plant_effluent_p ] .
+
+wf:demo_brewery_op_outsideWater a wf:IndexBinding ;
+    rdfs:label "Mains tap water volume drawn by the brewery"@en ;
+    wf:bindsInModel wf:demo_brewery_op_model ;
+    wf:bindsIndex wf:OutsideWaterVolume ;
+    wf:hasSymbolBinding [ wf:bindsSymbol wf:pi_Q ;
+            wf:boundTo wf:demo_brewery_tap_Q_out ] .
+
+wf:demo_brewery_op_permeateToCleanTankAmmonium a wf:IndexBinding ;
+    rdfs:label "Ammonium of the permeate to the clean-water tank"@en ;
+    wf:bindsInModel wf:demo_brewery_op_model ;
+    wf:bindsIndex wf:MaximumConcentration_S_NH ;
+    wf:hasSymbolBinding [ wf:bindsSymbol wf:pi_C_S_NH ;
+            wf:boundTo wf:demo_brewery_uf_C_p ;
+            wf:forComponent wf:ASM1_S_NH ] ;
+    wf:readsWater wf:demo_brewery_permeateToCleanTank .
+
+wf:demo_brewery_op_permeateToCleanTankConductivity a wf:IndexBinding ;
+    rdfs:label "Conductivity of the permeate to the clean-water tank"@en ;
+    wf:bindsInModel wf:demo_brewery_op_model ;
+    wf:bindsIndex wf:MaximumConductivity ;
+    wf:hasSymbolBinding [ qudt:hasQuantityKind quantitykind:ElectricConductivity ;
+            wf:bindsSymbol wf:pi_kappa ;
+            wf:boundTo wf:demo_brewery_uf_C_p ] ;
+    wf:readsWater wf:demo_brewery_permeateToCleanTank .
+
+wf:demo_brewery_op_rainCost a wf:IndexBinding ;
+    rdfs:label "Operational cost of water drawn from the rain tank"@en ;
+    wf:bindsInModel wf:demo_brewery_op_model ;
+    wf:bindsIndex wf:WaterPurchaseCost ;
+    wf:hasSymbolBinding [ wf:bindsSymbol wf:UPC_p ;
+            wf:boundTo wf:udp_rainwater_p ],
+        [ wf:bindsSymbol wf:pi_Q ;
+            wf:boundTo wf:demo_brewery_rainTank_Q_draw ] .
+
+wf:demo_brewery_op_riverCost a wf:IndexBinding ;
+    rdfs:label "Operational cost of water drawn from the river"@en ;
+    dc1:source wf:demo_brewery_choice_riverNavigable ;
+    wf:bindsInModel wf:demo_brewery_op_model ;
+    wf:bindsIndex wf:WaterPurchaseCost ;
+    wf:hasSymbolBinding [ wf:bindsSymbol wf:pi_Q ;
+            wf:boundTo wf:demo_riverDraw_Q_branch ],
+        [ wf:bindsSymbol wf:UPC_p ;
+            wf:boundTo wf:udp_canal_levy_p ] .
+
+wf:demo_brewery_op_supplyToUseAmmonium a wf:IndexBinding ;
+    rdfs:label "Ammonium of the water to the brewing use"@en ;
+    wf:bindsInModel wf:demo_brewery_op_model ;
+    wf:bindsIndex wf:MaximumConcentration_S_NH ;
+    wf:hasSymbolBinding [ wf:bindsSymbol wf:pi_C_S_NH ;
+            wf:boundTo wf:demo_brewery_useSelector_C_out ;
+            wf:forComponent wf:ASM1_S_NH ] ;
+    wf:readsWater wf:demo_brewery_supplyToUse .
+
+wf:demo_brewery_op_supplyToUseConductivity a wf:IndexBinding ;
+    rdfs:label "Conductivity of the water to the brewing use"@en ;
+    wf:bindsInModel wf:demo_brewery_op_model ;
+    wf:bindsIndex wf:MaximumConductivity ;
+    wf:hasSymbolBinding [ qudt:hasQuantityKind quantitykind:ElectricConductivity ;
+            wf:bindsSymbol wf:pi_kappa ;
+            wf:boundTo wf:demo_brewery_useSelector_C_out ] ;
+    wf:readsWater wf:demo_brewery_supplyToUse .
+
+wf:demo_brewery_op_tapCost a wf:IndexBinding ;
+    rdfs:label "Operational cost of water drawn from the mains"@en ;
+    wf:bindsInModel wf:demo_brewery_op_model ;
+    wf:bindsIndex wf:WaterPurchaseCost ;
+    wf:hasSymbolBinding [ wf:bindsSymbol wf:pi_Q ;
+            wf:boundTo wf:demo_brewery_tap_Q_out ],
+        [ wf:bindsSymbol wf:UPC_p ;
+            wf:boundTo wf:udp_tap_water_diurnal_series ] .
+
+wf:demo_brewery_op_ufPumpCost a wf:IndexBinding ;
+    rdfs:label "Operational electricity cost of the brewery UF feed pump"@en ;
+    wf:bindsInModel wf:demo_brewery_op_model ;
+    wf:bindsIndex wf:EnergyUseCost ;
+    wf:hasSymbolBinding [ wf:bindsSymbol wf:pi_P ;
+            wf:boundTo wf:demo_brewery_uf_pump_P ],
+        [ wf:bindsSymbol wf:UPC_p ;
+            wf:boundTo wf:udp_electricity_p ] .
+
+wf:demo_brewery_op_ufPumpEnergy a wf:IndexBinding ;
+    rdfs:label "Operational energy use of the brewery UF feed pump"@en ;
+    wf:bindsInModel wf:demo_brewery_op_model ;
+    wf:bindsIndex wf:EnergyUse ;
+    wf:hasSymbolBinding [ wf:bindsSymbol wf:pi_P ;
+            wf:boundTo wf:demo_brewery_uf_pump_P ] .
+
+wf:demo_brewery_rainOverflow a wf:Stream ;
+    rdfs:label "Rain tank overflow"@en ;
+    wf:hasMedium wf:Rainwater ;
+    wf:hasSourcePort wf:demo_brewery_rainTank_weir ;
+    wf:hasTargetPort wf:demo_brewery_rainOverflowEnd_in .
+
+wf:demo_brewery_rainTank_parameters a wf:InstanceParameterSet ;
+    rdfs:label "Brewery rain tank sizes"@en ;
+    rdfs:comment "Marked choice: 1 000 m3, 50 mm off the roof; the weir spills the rest. Starts on its floor."@en ;
+    wf:hasParameterValue [ a qudt:QuantityValue ;
+            wf:forSymbol wf:TANK_V_band ;
+            wf:hasUnit wf:M3 ;
+            wf:numericValue 1.0 ],
+        [ a qudt:QuantityValue ;
+            wf:forSymbol wf:TANK_Q_max ;
+            wf:hasUnit unit:M3-PER-DAY ;
+            wf:numericValue 10000.0 ],
+        [ a qudt:QuantityValue ;
+            wf:forSymbol wf:TANK_A ;
+            wf:hasUnit unit:M2 ;
+            wf:numericValue 250.0 ],
+        [ a qudt:QuantityValue ;
+            wf:forSymbol wf:TANK_V_min ;
+            wf:hasUnit wf:M3 ;
+            wf:numericValue 10.0 ],
+        [ a qudt:QuantityValue ;
+            wf:forSymbol wf:TANK_V_max ;
+            wf:hasUnit wf:M3 ;
+            wf:numericValue 1000.0 ] ;
+    wf:parameterSetFor wf:demo_brewery_rainTank_model .
+
+wf:demo_brewery_rainToSelector a wf:Stream ;
+    rdfs:label "Rain tank draw to the feed selector"@en ;
+    wf:assessedFor wf:BrewingWaterFeed ;
+    wf:hasMedium wf:Rainwater ;
+    wf:hasSourcePort wf:demo_brewery_rainTank_draw ;
+    wf:hasTargetPort wf:demo_brewery_feedSelector_a .
+
+wf:demo_brewery_riverToSelector a wf:Stream ;
+    rdfs:label "River water to the feed selector"@en ;
+    wf:assessedFor wf:BrewingWaterFeed ;
+    wf:hasMedium wf:RiverWater ;
+    wf:hasSourcePort wf:demo_riverDraw_outBrewery ;
+    wf:hasStatedComponentValue [ a qudt:QuantityValue ;
+            dc1:source wf:demo_brewery_choice_riverConductivity ;
+            qudt:hasQuantityKind quantitykind:ElectricConductivity ;
+            rdfs:comment "Posited: a lowland Flemish river with some salt, close under the brewing limit. RWQM1 does not carry conductivity, so it is stated, not simulated."@en ;
+            wf:hasUnit unit:MicroS-PER-CentiM ;
+            wf:numericValue 650.0 ] ;
+    wf:hasTargetPort wf:demo_brewery_feedSelector_c .
+
+wf:demo_brewery_roofToRainTank a wf:Stream ;
+    rdfs:label "Roof runoff to the rain tank"@en ;
+    wf:hasMedium wf:Rainwater ;
+    wf:hasSourcePort wf:demo_brewery_roof_out ;
+    wf:hasStatedComponentValue [ a qudt:QuantityValue ;
+            dc1:source wf:demo_brewery_choice_rainConductivity ;
+            qudt:hasQuantityKind quantitykind:ElectricConductivity ;
+            rdfs:comment "Posited: roof runoff, low in dissolved salts. The runoff model does not carry conductivity, so it is stated, not simulated."@en ;
+            wf:hasUnit unit:MicroS-PER-CentiM ;
+            wf:numericValue 30.0 ] ;
+    wf:hasTargetPort wf:demo_brewery_rainTank_in .
+
+wf:demo_brewery_roof_parameters a wf:InstanceParameterSet ;
+    rdfs:label "Brewery roof runoff composition"@en ;
+    rdfs:comment "Marked choice: roof runoff, a little organic matter and dust, no biomass."@en ;
+    wf:hasParameterValue [ a qudt:QuantityValue ;
+            wf:forComponent wf:ASM1_S_ALK ;
+            wf:forSymbol wf:RUN_C_out ;
+            wf:hasUnit wf:MOL-CHG-PER-M3 ;
+            wf:numericValue 1 ],
+        [ a qudt:QuantityValue ;
+            wf:forComponent wf:ASM1_X_I ;
+            wf:forSymbol wf:RUN_C_out ;
+            wf:hasUnit wf:GM-COD-PER-M3 ;
+            wf:numericValue 5 ],
+        [ a qudt:QuantityValue ;
+            wf:forComponent wf:ASM1_S_I ;
+            wf:forSymbol wf:RUN_C_out ;
+            wf:hasUnit wf:GM-COD-PER-M3 ;
+            wf:numericValue 5 ],
+        [ a qudt:QuantityValue ;
+            wf:forComponent wf:ASM1_S_ND ;
+            wf:forSymbol wf:RUN_C_out ;
+            wf:hasUnit wf:GM-N-PER-M3 ;
+            wf:numericValue 0.2 ],
+        [ a qudt:QuantityValue ;
+            wf:forComponent wf:ASM1_X_S ;
+            wf:forSymbol wf:RUN_C_out ;
+            wf:hasUnit wf:GM-COD-PER-M3 ;
+            wf:numericValue 10 ],
+        [ a qudt:QuantityValue ;
+            wf:forComponent wf:ASM1_S_O ;
+            wf:forSymbol wf:RUN_C_out ;
+            wf:hasUnit wf:GM-COD-PER-M3 ;
+            wf:numericValue 8 ],
+        [ a qudt:QuantityValue ;
+            wf:forComponent wf:ASM1_X_ND ;
+            wf:forSymbol wf:RUN_C_out ;
+            wf:hasUnit wf:GM-N-PER-M3 ;
+            wf:numericValue 0.3 ],
+        [ a qudt:QuantityValue ;
+            wf:forComponent wf:ASM1_S_NH ;
+            wf:forSymbol wf:RUN_C_out ;
+            wf:hasUnit wf:GM-N-PER-M3 ;
+            wf:numericValue 0.5 ],
+        [ a qudt:QuantityValue ;
+            wf:forComponent wf:ASM1_X_BA ;
+            wf:forSymbol wf:RUN_C_out ;
+            wf:hasUnit wf:GM-COD-PER-M3 ;
+            wf:numericValue 0 ],
+        [ a qudt:QuantityValue ;
+            wf:forComponent wf:ASM1_S_NO ;
+            wf:forSymbol wf:RUN_C_out ;
+            wf:hasUnit wf:GM-N-PER-M3 ;
+            wf:numericValue 0.5 ],
+        [ a qudt:QuantityValue ;
+            wf:forComponent wf:ASM1_X_BH ;
+            wf:forSymbol wf:RUN_C_out ;
+            wf:hasUnit wf:GM-COD-PER-M3 ;
+            wf:numericValue 0 ],
+        [ a qudt:QuantityValue ;
+            wf:forComponent wf:ASM1_X_P ;
+            wf:forSymbol wf:RUN_C_out ;
+            wf:hasUnit wf:GM-COD-PER-M3 ;
+            wf:numericValue 0 ],
+        [ a qudt:QuantityValue ;
+            wf:forComponent wf:ASM1_S_S ;
+            wf:forSymbol wf:RUN_C_out ;
+            wf:hasUnit wf:GM-COD-PER-M3 ;
+            wf:numericValue 5 ] ;
+    wf:parameterSetFor wf:demo_brewery_roof_model .
+
+wf:demo_brewery_tapToUseSelector a wf:Stream ;
+    rdfs:label "Mains water to the use selector"@en ;
+    wf:hasMedium wf:PotableWater ;
+    wf:hasSourcePort wf:demo_brewery_tap_out ;
+    wf:hasStatedComponentValue [ a qudt:QuantityValue ;
+            qudt:hasQuantityKind quantitykind:ElectricConductivity ;
+            rdfs:comment "Marked choice: Flemish drinking water."@en ;
+            wf:hasUnit unit:MicroS-PER-CentiM ;
+            wf:numericValue 500.0 ] ;
+    wf:hasTargetPort wf:demo_brewery_useSelector_b .
+
+wf:demo_brewery_tap_parameters a wf:InstanceParameterSet ;
+    rdfs:label "Brewery mains tap composition"@en ;
+    rdfs:comment "Marked choice: Flemish drinking water, no organic matter or ammonium, oxygen near saturation."@en ;
+    wf:hasParameterValue [ a qudt:QuantityValue ;
+            wf:forComponent wf:ASM1_S_ALK ;
+            wf:forSymbol wf:SRC_C_out ;
+            wf:hasUnit wf:MOL-CHG-PER-M3 ;
+            wf:numericValue 4 ],
+        [ a qudt:QuantityValue ;
+            wf:forComponent wf:ASM1_S_O ;
+            wf:forSymbol wf:SRC_C_out ;
+            wf:hasUnit wf:GM-COD-PER-M3 ;
+            wf:numericValue 8 ],
+        [ a qudt:QuantityValue ;
+            wf:forComponent wf:ASM1_X_I ;
+            wf:forSymbol wf:SRC_C_out ;
+            wf:hasUnit wf:GM-COD-PER-M3 ;
+            wf:numericValue 0 ],
+        [ a qudt:QuantityValue ;
+            wf:forComponent wf:ASM1_X_BA ;
+            wf:forSymbol wf:SRC_C_out ;
+            wf:hasUnit wf:GM-COD-PER-M3 ;
+            wf:numericValue 0 ],
+        [ a qudt:QuantityValue ;
+            wf:forComponent wf:ASM1_S_ND ;
+            wf:forSymbol wf:SRC_C_out ;
+            wf:hasUnit wf:GM-N-PER-M3 ;
+            wf:numericValue 0 ],
+        [ a qudt:QuantityValue ;
+            wf:forComponent wf:ASM1_S_I ;
+            wf:forSymbol wf:SRC_C_out ;
+            wf:hasUnit wf:GM-COD-PER-M3 ;
+            wf:numericValue 0 ],
+        [ a qudt:QuantityValue ;
+            wf:forComponent wf:ASM1_X_BH ;
+            wf:forSymbol wf:SRC_C_out ;
+            wf:hasUnit wf:GM-COD-PER-M3 ;
+            wf:numericValue 0 ],
+        [ a qudt:QuantityValue ;
+            wf:forComponent wf:ASM1_X_P ;
+            wf:forSymbol wf:SRC_C_out ;
+            wf:hasUnit wf:GM-COD-PER-M3 ;
+            wf:numericValue 0 ],
+        [ a qudt:QuantityValue ;
+            wf:forComponent wf:ASM1_X_S ;
+            wf:forSymbol wf:SRC_C_out ;
+            wf:hasUnit wf:GM-COD-PER-M3 ;
+            wf:numericValue 0 ],
+        [ a qudt:QuantityValue ;
+            wf:forComponent wf:ASM1_S_NO ;
+            wf:forSymbol wf:SRC_C_out ;
+            wf:hasUnit wf:GM-N-PER-M3 ;
+            wf:numericValue 2 ],
+        [ a qudt:QuantityValue ;
+            wf:forComponent wf:ASM1_S_NH ;
+            wf:forSymbol wf:SRC_C_out ;
+            wf:hasUnit wf:GM-N-PER-M3 ;
+            wf:numericValue 0 ],
+        [ a qudt:QuantityValue ;
+            wf:forComponent wf:ASM1_S_S ;
+            wf:forSymbol wf:SRC_C_out ;
+            wf:hasUnit wf:GM-COD-PER-M3 ;
+            wf:numericValue 0 ],
+        [ a qudt:QuantityValue ;
+            wf:forComponent wf:ASM1_X_ND ;
+            wf:forSymbol wf:SRC_C_out ;
+            wf:hasUnit wf:GM-N-PER-M3 ;
+            wf:numericValue 0 ] ;
+    wf:parameterSetFor wf:demo_brewery_tap_model .
+
+wf:demo_brewery_uf_parameters a wf:InstanceParameterSet ;
+    rdfs:label "Brewery ultrafiltration recovery"@en ;
+    dc1:source wf:demo_brewery_choice_ufSizing ;
+    wf:hasParameterValue [ a qudt:QuantityValue ;
+            dc1:source wf:demo_brewery_choice_ufSizing ;
+            wf:forSymbol wf:UF_r ;
+            wf:hasUnit wf:UNITLESS ;
+            wf:numericValue 0.9 ] ;
+    wf:parameterSetFor wf:demo_brewery_uf_model .
+
+wf:demo_brewery_uf_pump_parameters a wf:InstanceParameterSet ;
+    rdfs:label "Brewery ultrafiltration feed pump efficiency"@en ;
+    dc1:source wf:demo_brewery_choice_ufPump ;
+    wf:hasParameterValue [ a qudt:QuantityValue ;
+            dc1:source wf:demo_brewery_choice_ufPump ;
+            wf:forSymbol wf:PDE_eta ;
+            wf:hasUnit wf:UNITLESS ;
+            wf:numericValue 0.7 ] ;
+    wf:parameterSetFor wf:demo_brewery_uf_pump_model .
+
+wf:demo_brewery_use_parameters a wf:InstanceParameterSet ;
+    rdfs:label "Brewery process water use, what it sends on"@en ;
+    rdfs:comment "Nothing: what the brewery discharges is its own forced series at the sewer."@en ;
+    wf:hasParameterValue [ a qudt:QuantityValue ;
+            wf:forComponent wf:ASM1_S_ALK ;
+            wf:forSymbol wf:SRC_C_out ;
+            wf:hasUnit wf:MOL-CHG-PER-M3 ;
+            wf:numericValue 0.0 ],
+        [ a qudt:QuantityValue ;
+            wf:forComponent wf:ASM1_X_I ;
+            wf:forSymbol wf:SRC_C_out ;
+            wf:hasUnit wf:GM-COD-PER-M3 ;
+            wf:numericValue 0.0 ],
+        [ a qudt:QuantityValue ;
+            wf:forComponent wf:ASM1_S_O ;
+            wf:forSymbol wf:SRC_C_out ;
+            wf:hasUnit wf:GM-COD-PER-M3 ;
+            wf:numericValue 0.0 ],
+        [ a qudt:QuantityValue ;
+            wf:forComponent wf:ASM1_X_BA ;
+            wf:forSymbol wf:SRC_C_out ;
+            wf:hasUnit wf:GM-COD-PER-M3 ;
+            wf:numericValue 0.0 ],
+        [ a qudt:QuantityValue ;
+            wf:forComponent wf:ASM1_S_ND ;
+            wf:forSymbol wf:SRC_C_out ;
+            wf:hasUnit wf:GM-N-PER-M3 ;
+            wf:numericValue 0.0 ],
+        [ a qudt:QuantityValue ;
+            wf:forComponent wf:ASM1_S_I ;
+            wf:forSymbol wf:SRC_C_out ;
+            wf:hasUnit wf:GM-COD-PER-M3 ;
+            wf:numericValue 0.0 ],
+        [ a qudt:QuantityValue ;
+            wf:forComponent wf:ASM1_X_BH ;
+            wf:forSymbol wf:SRC_C_out ;
+            wf:hasUnit wf:GM-COD-PER-M3 ;
+            wf:numericValue 0.0 ],
+        [ a qudt:QuantityValue ;
+            wf:forComponent wf:ASM1_X_P ;
+            wf:forSymbol wf:SRC_C_out ;
+            wf:hasUnit wf:GM-COD-PER-M3 ;
+            wf:numericValue 0.0 ],
+        [ a qudt:QuantityValue ;
+            wf:forComponent wf:ASM1_X_S ;
+            wf:forSymbol wf:SRC_C_out ;
+            wf:hasUnit wf:GM-COD-PER-M3 ;
+            wf:numericValue 0.0 ],
+        [ a qudt:QuantityValue ;
+            wf:forComponent wf:ASM1_S_NH ;
+            wf:forSymbol wf:SRC_C_out ;
+            wf:hasUnit wf:GM-N-PER-M3 ;
+            wf:numericValue 0.0 ],
+        [ a qudt:QuantityValue ;
+            wf:forComponent wf:ASM1_S_NO ;
+            wf:forSymbol wf:SRC_C_out ;
+            wf:hasUnit wf:GM-N-PER-M3 ;
+            wf:numericValue 0.0 ],
+        [ a qudt:QuantityValue ;
+            wf:forComponent wf:ASM1_S_S ;
+            wf:forSymbol wf:SRC_C_out ;
+            wf:hasUnit wf:GM-COD-PER-M3 ;
+            wf:numericValue 0.0 ],
+        [ a qudt:QuantityValue ;
+            wf:forComponent wf:ASM1_X_ND ;
+            wf:forSymbol wf:SRC_C_out ;
+            wf:hasUnit wf:GM-N-PER-M3 ;
+            wf:numericValue 0.0 ] ;
+    wf:parameterSetFor wf:demo_brewery_use_model .
+
+wf:demo_effluentToEnd a wf:Stream ;
+    rdfs:label "Unused plant effluent leaving the brewery boundary"@en ;
+    wf:hasMedium wf:Effluent ;
+    wf:hasSourcePort wf:demo_effluentSplitter_outRiver ;
+    wf:hasTargetPort wf:demo_effluentRemainderEnd_in .
+
+wf:demo_riverToEnd a wf:Stream ;
+    rdfs:label "Unused river flow leaving the brewery boundary"@en ;
+    wf:hasMedium wf:RiverWater ;
+    wf:hasSourcePort wf:demo_riverDraw_outRiver ;
+    wf:hasTargetPort wf:demo_riverRemainderEnd_in .
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology/examples/urban-demo-brewery-operation.ttl> a owl:Ontology ;
+    dc1:creator "Jean-David Therrien" ;
+    dc1:title "waterFRAME: Isolated brewery operational world"@en ;
+    rdfs:comment "The brewery intake, ultrafiltration, tanks, and boundary splitters driven by recorded upstream effluent and river forcings, with no neighbourhoods, sewers, BSM1, or river reaches."@en ;
+    owl:imports <https://ugentbiomath.github.io/WaterFRAME/ontology/core/simulation.ttl>,
+        <https://ugentbiomath.github.io/WaterFRAME/ontology/core/time.ttl>,
+        <https://ugentbiomath.github.io/WaterFRAME/ontology/domain/compliance.ttl>,
+        <https://ugentbiomath.github.io/WaterFRAME/ontology/domain/control.ttl>,
+        <https://ugentbiomath.github.io/WaterFRAME/ontology/domain/cost.ttl>,
+        <https://ugentbiomath.github.io/WaterFRAME/ontology/domain/flowsheet.ttl>,
+        <https://ugentbiomath.github.io/WaterFRAME/ontology/domain/performance.ttl>,
+        <https://ugentbiomath.github.io/WaterFRAME/ontology/domain/place.ttl>,
+        <https://ugentbiomath.github.io/WaterFRAME/ontology/domain/premise.ttl>,
+        <https://ugentbiomath.github.io/WaterFRAME/ontology/domain/qualities.ttl>,
+        <https://ugentbiomath.github.io/WaterFRAME/ontology/domain/treatment.ttl>,
+        <https://ugentbiomath.github.io/WaterFRAME/ontology/examples/urban-demo-prices.ttl>,
+        <https://ugentbiomath.github.io/WaterFRAME/ontology/models/asm1.ttl>,
+        <https://ugentbiomath.github.io/WaterFRAME/ontology/models/cost-forms.ttl>,
+        <https://ugentbiomath.github.io/WaterFRAME/ontology/models/mannina-uf2025.ttl>,
+        <https://ugentbiomath.github.io/WaterFRAME/ontology/models/overflow-chamber.ttl>,
+        <https://ugentbiomath.github.io/WaterFRAME/ontology/models/power-draw.ttl>,
+        <https://ugentbiomath.github.io/WaterFRAME/ontology/models/surface-runoff.ttl> .
+
+wf:demo_brewery a wf:IndustrialSite ;
+    rdfs:label "Brewery"@en ;
+    obo:BFO_0000171 wf:demo_catchment ;
+    wf:hasPart wf:demo_brewery_cleanTank,
+        wf:demo_brewery_feedSelector,
+        wf:demo_brewery_rainTank,
+        wf:demo_brewery_roof,
+        wf:demo_brewery_tap,
+        wf:demo_brewery_uf,
+        wf:demo_brewery_use,
+        wf:demo_brewery_useSelector .
+
+wf:demo_breweryDemand a wf:Forcing ;
+    rdfs:label "Brewery process water demand"@en ;
+    rdfs:comment "Marked choice: 3900 m3/d Monday to Friday, a quarter of it at the weekend as the brewery's discharge (BSM2's week). Day 0 is a Monday."@en ;
+    wf:contentHash "sha256:b96b8b91c4d54d1f0dd2a626fa5ebf79111606af8a009f9cc76e8cbc04120c79" ;
+    wf:forcesModelVariable wf:demo_brewery_use_Q_demand ;
+    wf:hasColumn wf:demo_breweryDemand_QColumn ;
+    wf:hasInterpolationRule wf:ZeroOrderHold ;
+    wf:samplesLocation "file:///ontology/examples/urban-demo-brewery-demand.csv"^^xsd:anyURI .
+
+wf:demo_breweryDemand_QColumn a wf:SeriesColumn ;
+    rdfs:label "Brewery process water demand column"@en ;
+    wf:columnHeader "Q_demand" ;
+    wf:columnTarget wf:SRC_Q_demand ;
+    wf:hasUnit unit:M3-PER-DAY .
+
+wf:demo_brewery_choice_effluentConductivity a wf:ModellingChoice ;
+    rdfs:label "Plant effluent at 850 uS/cm"@en ;
+    dc1:creator "Jean-David Therrien" ;
+    dc1:date "2026-12-07" ;
+    rdfs:comment "Posited for the urban demo: the plant model does not carry conductivity. Treated municipal effluent is saltier than the drinking water it was by the salts use adds."@en .
+
+wf:demo_brewery_choice_riverConductivity a wf:ModellingChoice ;
+    rdfs:label "River water at 650 uS/cm"@en ;
+    dc1:creator "Jean-David Therrien" ;
+    dc1:date "2026-12-07" ;
+    rdfs:comment "Posited for the urban demo: no measured conductivity for the river is in the graph, and the river model does not carry one. A lowland Flemish river with some salt, set close under the brewing limit so the conductivity gate on the river can bind."@en .
+
+wf:demo_brewery_choice_riverNavigable a wf:ModellingChoice ;
+    rdfs:label "The river is a navigable waterway"@en ;
+    dc1:creator "Jean-David Therrien" ;
+    dc1:date "2026-12-07" ;
+    rdfs:comment "Posited for the urban demo: the river is taken as navigable, so the brewery's draw from it pays the abstraction levy on navigable waterways; a non-navigable one would pay none."@en .
+
+wf:demo_brewery_cleanOverflowEnd a wf:System ;
+    rdfs:label "Brewery clean tank overflow"@en ;
+    wf:hasFunction wf:demo_brewery_cleanOverflowEnd_function ;
+    wf:hasInletPort wf:demo_brewery_cleanOverflowEnd_in ;
+    wf:isModeledBy wf:demo_brewery_cleanOverflowEnd_model .
+
+wf:demo_brewery_cleanOverflowEnd_function a wf:HydraulicFunction ;
+    rdfs:label "Brewery clean tank overflow, its function"@en ;
+    obo:BFO_0000054 wf:demo_brewery_cleanOverflowEnd_process .
+
+wf:demo_brewery_cleanTank_A a wf:ModelVariable ;
+    wf:declaredAs wf:TANK_A .
+
+wf:demo_brewery_cleanTank_Q_max a wf:ModelVariable ;
+    wf:declaredAs wf:TANK_Q_max .
+
+wf:demo_brewery_cleanTank_V a wf:ModelVariable ;
+    wf:declaredAs wf:TANK_V .
+
+wf:demo_brewery_cleanTank_V_band a wf:ModelVariable ;
+    wf:declaredAs wf:TANK_V_band .
+
+wf:demo_brewery_cleanTank_V_max a wf:ModelVariable ;
+    wf:declaredAs wf:TANK_V_max .
+
+wf:demo_brewery_cleanTank_V_min a wf:ModelVariable ;
+    wf:declaredAs wf:TANK_V_min .
+
+wf:demo_brewery_cleanTank_function a wf:HydraulicFunction ;
+    rdfs:label "Brewery clean-water tank, its function"@en ;
+    obo:BFO_0000054 wf:demo_brewery_cleanTank_process .
+
+wf:demo_brewery_cleanTank_h a wf:ModelVariable ;
+    wf:declaredAs wf:TANK_h .
+
+wf:demo_brewery_cleanTank_initialState a wf:RunParameterSet ;
+    rdfs:label "Brewery clean-water tank initial state"@en ;
+    wf:hasParameterValue [ a qudt:QuantityValue ;
+            wf:forSymbol wf:TANK_V ;
+            wf:hasUnit wf:M3 ;
+            wf:numericValue 2500.0 ],
+        [ a qudt:QuantityValue ;
+            wf:forComponent wf:ASM1_S_ALK ;
+            wf:forSymbol wf:TANK_C ;
+            wf:hasUnit wf:MOL-CHG-PER-M3 ;
+            wf:numericValue 4 ],
+        [ a qudt:QuantityValue ;
+            wf:forComponent wf:ASM1_S_O ;
+            wf:forSymbol wf:TANK_C ;
+            wf:hasUnit wf:GM-COD-PER-M3 ;
+            wf:numericValue 8 ],
+        [ a qudt:QuantityValue ;
+            wf:forComponent wf:ASM1_X_I ;
+            wf:forSymbol wf:TANK_C ;
+            wf:hasUnit wf:GM-COD-PER-M3 ;
+            wf:numericValue 0 ],
+        [ a qudt:QuantityValue ;
+            wf:forComponent wf:ASM1_X_BA ;
+            wf:forSymbol wf:TANK_C ;
+            wf:hasUnit wf:GM-COD-PER-M3 ;
+            wf:numericValue 0 ],
+        [ a qudt:QuantityValue ;
+            wf:forComponent wf:ASM1_S_ND ;
+            wf:forSymbol wf:TANK_C ;
+            wf:hasUnit wf:GM-N-PER-M3 ;
+            wf:numericValue 0 ],
+        [ a qudt:QuantityValue ;
+            wf:forComponent wf:ASM1_S_I ;
+            wf:forSymbol wf:TANK_C ;
+            wf:hasUnit wf:GM-COD-PER-M3 ;
+            wf:numericValue 0 ],
+        [ a qudt:QuantityValue ;
+            wf:forComponent wf:ASM1_X_BH ;
+            wf:forSymbol wf:TANK_C ;
+            wf:hasUnit wf:GM-COD-PER-M3 ;
+            wf:numericValue 0 ],
+        [ a qudt:QuantityValue ;
+            wf:forComponent wf:ASM1_X_P ;
+            wf:forSymbol wf:TANK_C ;
+            wf:hasUnit wf:GM-COD-PER-M3 ;
+            wf:numericValue 0 ],
+        [ a qudt:QuantityValue ;
+            wf:forComponent wf:ASM1_X_S ;
+            wf:forSymbol wf:TANK_C ;
+            wf:hasUnit wf:GM-COD-PER-M3 ;
+            wf:numericValue 0 ],
+        [ a qudt:QuantityValue ;
+            wf:forComponent wf:ASM1_S_NO ;
+            wf:forSymbol wf:TANK_C ;
+            wf:hasUnit wf:GM-N-PER-M3 ;
+            wf:numericValue 2 ],
+        [ a qudt:QuantityValue ;
+            wf:forComponent wf:ASM1_S_NH ;
+            wf:forSymbol wf:TANK_C ;
+            wf:hasUnit wf:GM-N-PER-M3 ;
+            wf:numericValue 0 ],
+        [ a qudt:QuantityValue ;
+            wf:forComponent wf:ASM1_S_S ;
+            wf:forSymbol wf:TANK_C ;
+            wf:hasUnit wf:GM-COD-PER-M3 ;
+            wf:numericValue 0 ],
+        [ a qudt:QuantityValue ;
+            wf:forComponent wf:ASM1_X_ND ;
+            wf:forSymbol wf:TANK_C ;
+            wf:hasUnit wf:GM-N-PER-M3 ;
+            wf:numericValue 0 ] ;
+    wf:parameterSetFor wf:demo_brewery_cleanTank_model .
+
+wf:demo_brewery_concentrateEnd a wf:System ;
+    rdfs:label "Brewery ultrafiltration concentrate"@en ;
+    rdfs:comment "Ends here, not in the sewer: no interface takes ASM1 ultrafiltration concentrate into the sewer's household components."@en ;
+    wf:hasFunction wf:demo_brewery_concentrateEnd_function ;
+    wf:hasInletPort wf:demo_brewery_concentrateEnd_in ;
+    wf:isModeledBy wf:demo_brewery_concentrateEnd_model .
+
+wf:demo_brewery_concentrateEnd_function a wf:HydraulicFunction ;
+    rdfs:label "Brewery ultrafiltration concentrate, its function"@en ;
+    obo:BFO_0000054 wf:demo_brewery_concentrateEnd_process .
+
+wf:demo_brewery_effluentCol_Q a wf:SeriesColumn ;
+    wf:columnHeader "Q_in" ;
+    wf:columnTarget wf:SPL_Q_in ;
+    wf:hasUnit unit:M3-PER-DAY .
+
+wf:demo_brewery_effluentCol_S_ALK a wf:SeriesColumn ;
+    wf:columnHeader "S_ALK" ;
+    wf:columnTarget wf:ASM1_S_ALK ;
+    wf:hasUnit wf:MOL-CHG-PER-M3 .
+
+wf:demo_brewery_effluentCol_S_I a wf:SeriesColumn ;
+    wf:columnHeader "S_I" ;
+    wf:columnTarget wf:ASM1_S_I ;
+    wf:hasUnit wf:GM-COD-PER-M3 .
+
+wf:demo_brewery_effluentCol_S_ND a wf:SeriesColumn ;
+    wf:columnHeader "S_ND" ;
+    wf:columnTarget wf:ASM1_S_ND ;
+    wf:hasUnit wf:GM-N-PER-M3 .
+
+wf:demo_brewery_effluentCol_S_NH a wf:SeriesColumn ;
+    wf:columnHeader "S_NH" ;
+    wf:columnTarget wf:ASM1_S_NH ;
+    wf:hasUnit wf:GM-N-PER-M3 .
+
+wf:demo_brewery_effluentCol_S_NO a wf:SeriesColumn ;
+    wf:columnHeader "S_NO" ;
+    wf:columnTarget wf:ASM1_S_NO ;
+    wf:hasUnit wf:GM-N-PER-M3 .
+
+wf:demo_brewery_effluentCol_S_O a wf:SeriesColumn ;
+    wf:columnHeader "S_O" ;
+    wf:columnTarget wf:ASM1_S_O ;
+    wf:hasUnit wf:GM-COD-PER-M3 .
+
+wf:demo_brewery_effluentCol_S_S a wf:SeriesColumn ;
+    wf:columnHeader "S_S" ;
+    wf:columnTarget wf:ASM1_S_S ;
+    wf:hasUnit wf:GM-COD-PER-M3 .
+
+wf:demo_brewery_effluentCol_X_BA a wf:SeriesColumn ;
+    wf:columnHeader "X_BA" ;
+    wf:columnTarget wf:ASM1_X_BA ;
+    wf:hasUnit wf:GM-COD-PER-M3 .
+
+wf:demo_brewery_effluentCol_X_BH a wf:SeriesColumn ;
+    wf:columnHeader "X_BH" ;
+    wf:columnTarget wf:ASM1_X_BH ;
+    wf:hasUnit wf:GM-COD-PER-M3 .
+
+wf:demo_brewery_effluentCol_X_I a wf:SeriesColumn ;
+    wf:columnHeader "X_I" ;
+    wf:columnTarget wf:ASM1_X_I ;
+    wf:hasUnit wf:GM-COD-PER-M3 .
+
+wf:demo_brewery_effluentCol_X_ND a wf:SeriesColumn ;
+    wf:columnHeader "X_ND" ;
+    wf:columnTarget wf:ASM1_X_ND ;
+    wf:hasUnit wf:GM-N-PER-M3 .
+
+wf:demo_brewery_effluentCol_X_P a wf:SeriesColumn ;
+    wf:columnHeader "X_P" ;
+    wf:columnTarget wf:ASM1_X_P ;
+    wf:hasUnit wf:GM-COD-PER-M3 .
+
+wf:demo_brewery_effluentCol_X_S a wf:SeriesColumn ;
+    wf:columnHeader "X_S" ;
+    wf:columnTarget wf:ASM1_X_S ;
+    wf:hasUnit wf:GM-COD-PER-M3 .
+
+wf:demo_brewery_effluentForcing a wf:Forcing ;
+    rdfs:label "Upstream plant effluent boundary forcing"@en ;
+    dc1:source wf:demo_brewery_choice_boundarySeries ;
+    wf:contentHash "sha256:ed4f517f64da524092c5bc061b18c92e2f7df7476795a32a86b89fce2c58bfc8" ;
+    wf:forcesModelPort wf:demo_effluentSplitter_mIn ;
+    wf:hasColumn wf:demo_brewery_effluentCol_Q,
+        wf:demo_brewery_effluentCol_S_ALK,
+        wf:demo_brewery_effluentCol_S_I,
+        wf:demo_brewery_effluentCol_S_ND,
+        wf:demo_brewery_effluentCol_S_NH,
+        wf:demo_brewery_effluentCol_S_NO,
+        wf:demo_brewery_effluentCol_S_O,
+        wf:demo_brewery_effluentCol_S_S,
+        wf:demo_brewery_effluentCol_X_BA,
+        wf:demo_brewery_effluentCol_X_BH,
+        wf:demo_brewery_effluentCol_X_I,
+        wf:demo_brewery_effluentCol_X_ND,
+        wf:demo_brewery_effluentCol_X_P,
+        wf:demo_brewery_effluentCol_X_S ;
+    wf:hasInterpolationRule wf:ZeroOrderHold ;
+    wf:samplesLocation "file:///ontology/examples/urban-demo-brewery-effluent.csv"^^xsd:anyURI .
+
+wf:demo_brewery_feedSelector_Q_ask_a a wf:ModelVariable ;
+    wf:declaredAs wf:SEL3_Q_ask_a ;
+    wf:writesVariable wf:demo_brewery_rainTank_Q_out .
+
+wf:demo_brewery_feedSelector_Q_ask_b a wf:ModelVariable ;
+    wf:declaredAs wf:SEL3_Q_ask_b ;
+    wf:writesVariable wf:demo_effluentSplitter_Q_set .
+
+wf:demo_brewery_feedSelector_Q_ask_c a wf:ModelVariable ;
+    wf:declaredAs wf:SEL3_Q_ask_c ;
+    wf:writesVariable wf:demo_riverDraw_Q_set .
+
+wf:demo_brewery_feedSelector_Q_demand a wf:ModelVariable ;
+    wf:declaredAs wf:SEL3_Q_demand .
+
+wf:demo_brewery_feedSelector_f_a a wf:ModelVariable ;
+    wf:declaredAs wf:SEL3_f_a .
+
+wf:demo_brewery_feedSelector_f_b a wf:ModelVariable ;
+    wf:declaredAs wf:SEL3_f_b .
+
+wf:demo_brewery_feedSelector_function a wf:HydraulicFunction ;
+    rdfs:label "Brewery feed selector, its function"@en ;
+    obo:BFO_0000054 wf:demo_brewery_feedSelector_process .
+
+wf:demo_brewery_feedToUf a wf:Stream ;
+    rdfs:label "Feed to the ultrafiltration unit"@en ;
+    wf:hasSourcePort wf:demo_brewery_feedSelector_out ;
+    wf:hasTargetPort wf:demo_brewery_uf_in .
+
+wf:demo_brewery_op_step a qudt:QuantityValue ;
+    rdfs:label "15 min output step"@en ;
+    wf:hasUnit unit:MIN ;
+    wf:numericValue 15.0 .
+
+wf:demo_brewery_op_system a wf:System ;
+    rdfs:label "Brewery operational subsystem"@en ;
+    wf:hasPart wf:demo_brewery,
+        wf:demo_effluentRemainderEnd,
+        wf:demo_effluentSplitter,
+        wf:demo_riverDraw,
+        wf:demo_riverRemainderEnd ;
+    wf:isModeledBy wf:demo_brewery_op_model .
+
+wf:demo_brewery_op_window a obo:BFO_0000202 ;
+    rdfs:label "Brewery operational window (7 days)"@en ;
+    obo:BFO_0000139 wf:demo_brewery_op_horizon ;
+    wf:endOffset [ a qudt:QuantityValue ;
+            wf:hasUnit unit:DAY ;
+            wf:numericValue 7.0 ] ;
+    wf:startOffset [ a qudt:QuantityValue ;
+            wf:hasUnit unit:DAY ;
+            wf:numericValue 0.0 ] .
+
+wf:demo_brewery_rainOverflowEnd a wf:System ;
+    rdfs:label "Brewery rain tank overflow"@en ;
+    wf:hasFunction wf:demo_brewery_rainOverflowEnd_function ;
+    wf:hasInletPort wf:demo_brewery_rainOverflowEnd_in ;
+    wf:isModeledBy wf:demo_brewery_rainOverflowEnd_model .
+
+wf:demo_brewery_rainOverflowEnd_function a wf:HydraulicFunction ;
+    rdfs:label "Brewery rain tank overflow, its function"@en ;
+    obo:BFO_0000054 wf:demo_brewery_rainOverflowEnd_process .
+
+wf:demo_brewery_rainTank_A a wf:ModelVariable ;
+    wf:declaredAs wf:TANK_A .
+
+wf:demo_brewery_rainTank_Q_max a wf:ModelVariable ;
+    wf:declaredAs wf:TANK_Q_max .
+
+wf:demo_brewery_rainTank_V a wf:ModelVariable ;
+    wf:declaredAs wf:TANK_V .
+
+wf:demo_brewery_rainTank_V_band a wf:ModelVariable ;
+    wf:declaredAs wf:TANK_V_band .
+
+wf:demo_brewery_rainTank_V_max a wf:ModelVariable ;
+    wf:declaredAs wf:TANK_V_max .
+
+wf:demo_brewery_rainTank_V_min a wf:ModelVariable ;
+    wf:declaredAs wf:TANK_V_min .
+
+wf:demo_brewery_rainTank_function a wf:HydraulicFunction ;
+    rdfs:label "Brewery rain tank, its function"@en ;
+    obo:BFO_0000054 wf:demo_brewery_rainTank_process .
+
+wf:demo_brewery_rainTank_h a wf:ModelVariable ;
+    wf:declaredAs wf:TANK_h .
+
+wf:demo_brewery_rainTank_initialState a wf:RunParameterSet ;
+    rdfs:label "Brewery rain tank initial state"@en ;
+    wf:hasParameterValue [ a qudt:QuantityValue ;
+            wf:forComponent wf:ASM1_S_ALK ;
+            wf:forSymbol wf:TANK_C ;
+            wf:hasUnit wf:MOL-CHG-PER-M3 ;
+            wf:numericValue 1 ],
+        [ a qudt:QuantityValue ;
+            wf:forComponent wf:ASM1_X_I ;
+            wf:forSymbol wf:TANK_C ;
+            wf:hasUnit wf:GM-COD-PER-M3 ;
+            wf:numericValue 5 ],
+        [ a qudt:QuantityValue ;
+            wf:forSymbol wf:TANK_V ;
+            wf:hasUnit wf:M3 ;
+            wf:numericValue 10.0 ],
+        [ a qudt:QuantityValue ;
+            wf:forComponent wf:ASM1_S_I ;
+            wf:forSymbol wf:TANK_C ;
+            wf:hasUnit wf:GM-COD-PER-M3 ;
+            wf:numericValue 5 ],
+        [ a qudt:QuantityValue ;
+            wf:forComponent wf:ASM1_S_ND ;
+            wf:forSymbol wf:TANK_C ;
+            wf:hasUnit wf:GM-N-PER-M3 ;
+            wf:numericValue 0.2 ],
+        [ a qudt:QuantityValue ;
+            wf:forComponent wf:ASM1_X_S ;
+            wf:forSymbol wf:TANK_C ;
+            wf:hasUnit wf:GM-COD-PER-M3 ;
+            wf:numericValue 10 ],
+        [ a qudt:QuantityValue ;
+            wf:forComponent wf:ASM1_S_O ;
+            wf:forSymbol wf:TANK_C ;
+            wf:hasUnit wf:GM-COD-PER-M3 ;
+            wf:numericValue 8 ],
+        [ a qudt:QuantityValue ;
+            wf:forComponent wf:ASM1_X_ND ;
+            wf:forSymbol wf:TANK_C ;
+            wf:hasUnit wf:GM-N-PER-M3 ;
+            wf:numericValue 0.3 ],
+        [ a qudt:QuantityValue ;
+            wf:forComponent wf:ASM1_S_NH ;
+            wf:forSymbol wf:TANK_C ;
+            wf:hasUnit wf:GM-N-PER-M3 ;
+            wf:numericValue 0.5 ],
+        [ a qudt:QuantityValue ;
+            wf:forComponent wf:ASM1_X_BA ;
+            wf:forSymbol wf:TANK_C ;
+            wf:hasUnit wf:GM-COD-PER-M3 ;
+            wf:numericValue 0 ],
+        [ a qudt:QuantityValue ;
+            dc1:source wf:demo_brewery_choice_rainConductivity ;
+            qudt:hasQuantityKind quantitykind:ElectricConductivity ;
+            rdfs:comment "Posited: the rain tank starts holding rainwater at the same conductivity as roof runoff."@en ;
+            wf:forSymbol wf:TANK_C ;
+            wf:hasUnit unit:MicroS-PER-CentiM ;
+            wf:numericValue 30.0 ],
+        [ a qudt:QuantityValue ;
+            wf:forComponent wf:ASM1_S_NO ;
+            wf:forSymbol wf:TANK_C ;
+            wf:hasUnit wf:GM-N-PER-M3 ;
+            wf:numericValue 0.5 ],
+        [ a qudt:QuantityValue ;
+            wf:forComponent wf:ASM1_X_BH ;
+            wf:forSymbol wf:TANK_C ;
+            wf:hasUnit wf:GM-COD-PER-M3 ;
+            wf:numericValue 0 ],
+        [ a qudt:QuantityValue ;
+            wf:forComponent wf:ASM1_X_P ;
+            wf:forSymbol wf:TANK_C ;
+            wf:hasUnit wf:GM-COD-PER-M3 ;
+            wf:numericValue 0 ],
+        [ a qudt:QuantityValue ;
+            wf:forComponent wf:ASM1_S_S ;
+            wf:forSymbol wf:TANK_C ;
+            wf:hasUnit wf:GM-COD-PER-M3 ;
+            wf:numericValue 5 ] ;
+    wf:parameterSetFor wf:demo_brewery_rainTank_model .
+
+wf:demo_brewery_riverCol_Q a wf:SeriesColumn ;
+    wf:columnHeader "Q_in" ;
+    wf:columnTarget wf:SPL_Q_in ;
+    wf:hasUnit unit:M3-PER-DAY .
+
+wf:demo_brewery_riverCol_S_ALK a wf:SeriesColumn ;
+    wf:columnHeader "S_ALK" ;
+    wf:columnTarget wf:ASM1_S_ALK ;
+    wf:hasUnit wf:MOL-CHG-PER-M3 .
+
+wf:demo_brewery_riverCol_S_I a wf:SeriesColumn ;
+    wf:columnHeader "S_I" ;
+    wf:columnTarget wf:ASM1_S_I ;
+    wf:hasUnit wf:GM-COD-PER-M3 .
+
+wf:demo_brewery_riverCol_S_ND a wf:SeriesColumn ;
+    wf:columnHeader "S_ND" ;
+    wf:columnTarget wf:ASM1_S_ND ;
+    wf:hasUnit wf:GM-N-PER-M3 .
+
+wf:demo_brewery_riverCol_S_NH a wf:SeriesColumn ;
+    wf:columnHeader "S_NH" ;
+    wf:columnTarget wf:ASM1_S_NH ;
+    wf:hasUnit wf:GM-N-PER-M3 .
+
+wf:demo_brewery_riverCol_S_NO a wf:SeriesColumn ;
+    wf:columnHeader "S_NO" ;
+    wf:columnTarget wf:ASM1_S_NO ;
+    wf:hasUnit wf:GM-N-PER-M3 .
+
+wf:demo_brewery_riverCol_S_O a wf:SeriesColumn ;
+    wf:columnHeader "S_O" ;
+    wf:columnTarget wf:ASM1_S_O ;
+    wf:hasUnit wf:GM-COD-PER-M3 .
+
+wf:demo_brewery_riverCol_S_S a wf:SeriesColumn ;
+    wf:columnHeader "S_S" ;
+    wf:columnTarget wf:ASM1_S_S ;
+    wf:hasUnit wf:GM-COD-PER-M3 .
+
+wf:demo_brewery_riverCol_X_BA a wf:SeriesColumn ;
+    wf:columnHeader "X_BA" ;
+    wf:columnTarget wf:ASM1_X_BA ;
+    wf:hasUnit wf:GM-COD-PER-M3 .
+
+wf:demo_brewery_riverCol_X_BH a wf:SeriesColumn ;
+    wf:columnHeader "X_BH" ;
+    wf:columnTarget wf:ASM1_X_BH ;
+    wf:hasUnit wf:GM-COD-PER-M3 .
+
+wf:demo_brewery_riverCol_X_I a wf:SeriesColumn ;
+    wf:columnHeader "X_I" ;
+    wf:columnTarget wf:ASM1_X_I ;
+    wf:hasUnit wf:GM-COD-PER-M3 .
+
+wf:demo_brewery_riverCol_X_ND a wf:SeriesColumn ;
+    wf:columnHeader "X_ND" ;
+    wf:columnTarget wf:ASM1_X_ND ;
+    wf:hasUnit wf:GM-N-PER-M3 .
+
+wf:demo_brewery_riverCol_X_P a wf:SeriesColumn ;
+    wf:columnHeader "X_P" ;
+    wf:columnTarget wf:ASM1_X_P ;
+    wf:hasUnit wf:GM-COD-PER-M3 .
+
+wf:demo_brewery_riverCol_X_S a wf:SeriesColumn ;
+    wf:columnHeader "X_S" ;
+    wf:columnTarget wf:ASM1_X_S ;
+    wf:hasUnit wf:GM-COD-PER-M3 .
+
+wf:demo_brewery_riverForcing a wf:Forcing ;
+    rdfs:label "Upstream river boundary forcing"@en ;
+    dc1:source wf:demo_brewery_choice_boundarySeries ;
+    wf:contentHash "sha256:d89ba35545b7a3ad63d2a7b05a3f859529e53b6d9c88f561f93242b76d06d94b" ;
+    wf:forcesModelPort wf:demo_riverDraw_mIn ;
+    wf:hasColumn wf:demo_brewery_riverCol_Q,
+        wf:demo_brewery_riverCol_S_ALK,
+        wf:demo_brewery_riverCol_S_I,
+        wf:demo_brewery_riverCol_S_ND,
+        wf:demo_brewery_riverCol_S_NH,
+        wf:demo_brewery_riverCol_S_NO,
+        wf:demo_brewery_riverCol_S_O,
+        wf:demo_brewery_riverCol_S_S,
+        wf:demo_brewery_riverCol_X_BA,
+        wf:demo_brewery_riverCol_X_BH,
+        wf:demo_brewery_riverCol_X_I,
+        wf:demo_brewery_riverCol_X_ND,
+        wf:demo_brewery_riverCol_X_P,
+        wf:demo_brewery_riverCol_X_S ;
+    wf:hasInterpolationRule wf:ZeroOrderHold ;
+    wf:samplesLocation "file:///ontology/examples/urban-demo-brewery-river.csv"^^xsd:anyURI .
+
+wf:demo_brewery_roof_A a wf:ModelVariable ;
+    wf:declaredAs wf:RUN_A ;
+    wf:representsQuantity wf:demo_brewery_roof_area .
+
+wf:demo_brewery_roof_function a wf:HydraulicFunction ;
+    rdfs:label "Brewery roof, its function"@en ;
+    obo:BFO_0000054 wf:demo_brewery_roof_process .
+
+wf:demo_brewery_roof_i a wf:ModelVariable ;
+    wf:declaredAs wf:RUN_i .
+
+wf:demo_brewery_roof_phi a wf:ModelVariable ;
+    wf:declaredAs wf:RUN_phi ;
+    wf:representsQuantity wf:demo_brewery_roof_runoff .
+
+wf:demo_brewery_tap_function a wf:HydraulicFunction ;
+    rdfs:label "Brewery mains tap, its function"@en ;
+    obo:BFO_0000054 wf:demo_brewery_tap_process .
+
+wf:demo_brewery_uf_A_m a wf:ModelVariable ;
+    wf:declaredAs wf:UF_A_m ;
+    wf:representsQuantity wf:demo_brewery_uf_area .
+
+wf:demo_brewery_uf_C_SS a wf:ModelVariable ;
+    wf:declaredAs wf:UF_C_SS .
+
+wf:demo_brewery_uf_J a wf:ModelVariable ;
+    wf:declaredAs wf:UF_J .
+
+wf:demo_brewery_uf_M_dc a wf:ModelVariable ;
+    wf:declaredAs wf:UF_M_dc .
+
+wf:demo_brewery_uf_M_sc a wf:ModelVariable ;
+    wf:declaredAs wf:UF_M_sc .
+
+wf:demo_brewery_uf_R_T a wf:ModelVariable ;
+    wf:declaredAs wf:UF_R_T .
+
+wf:demo_brewery_uf_V a wf:ModelVariable ;
+    wf:declaredAs wf:UF_V ;
+    wf:representsQuantity wf:demo_brewery_uf_volume .
+
+wf:demo_brewery_uf_contents a obo:BFO_0000040 ;
+    rdfs:label "Feed suspension inside the brewery ultrafiltration unit"@en .
+
+wf:demo_brewery_uf_delta a wf:ModelVariable ;
+    wf:declaredAs wf:UF_delta .
+
+wf:demo_brewery_uf_filtering a wf:SolidsRemovalFunction ;
+    rdfs:label "Ultrafiltration treatment of the brewery raw water"@en ;
+    obo:BFO_0000054 wf:demo_brewery_uf_separation .
+
+wf:demo_brewery_uf_initialState a wf:RunParameterSet ;
+    rdfs:label "Brewery ultrafiltration initial state"@en ;
+    dc1:source wf:demo_brewery_choice_ufInitialState ;
+    wf:hasParameterValue [ a qudt:QuantityValue ;
+            wf:forComponent wf:ASM1_X_I ;
+            wf:forSymbol wf:UF_C ;
+            wf:hasUnit wf:GM-COD-PER-M3 ;
+            wf:numericValue 20 ],
+        [ a qudt:QuantityValue ;
+            wf:forComponent wf:ASM1_S_ALK ;
+            wf:forSymbol wf:UF_C ;
+            wf:hasUnit wf:MOL-CHG-PER-M3 ;
+            wf:numericValue 4 ],
+        [ a qudt:QuantityValue ;
+            wf:forComponent wf:ASM1_X_BA ;
+            wf:forSymbol wf:UF_C ;
+            wf:hasUnit wf:GM-COD-PER-M3 ;
+            wf:numericValue 1 ],
+        [ a qudt:QuantityValue ;
+            wf:forComponent wf:ASM1_S_I ;
+            wf:forSymbol wf:UF_C ;
+            wf:hasUnit wf:GM-COD-PER-M3 ;
+            wf:numericValue 6 ],
+        [ a qudt:QuantityValue ;
+            wf:forComponent wf:ASM1_X_S ;
+            wf:forSymbol wf:UF_C ;
+            wf:hasUnit wf:GM-COD-PER-M3 ;
+            wf:numericValue 20 ],
+        [ a qudt:QuantityValue ;
+            wf:forComponent wf:ASM1_X_BH ;
+            wf:forSymbol wf:UF_C ;
+            wf:hasUnit wf:GM-COD-PER-M3 ;
+            wf:numericValue 5 ],
+        [ a qudt:QuantityValue ;
+            wf:forComponent wf:ASM1_S_O ;
+            wf:forSymbol wf:UF_C ;
+            wf:hasUnit wf:GM-COD-PER-M3 ;
+            wf:numericValue 8 ],
+        [ a qudt:QuantityValue ;
+            wf:forComponent wf:ASM1_S_ND ;
+            wf:forSymbol wf:UF_C ;
+            wf:hasUnit wf:GM-N-PER-M3 ;
+            wf:numericValue 0.1 ],
+        [ a qudt:QuantityValue ;
+            wf:forComponent wf:ASM1_X_P ;
+            wf:forSymbol wf:UF_C ;
+            wf:hasUnit wf:GM-COD-PER-M3 ;
+            wf:numericValue 2 ],
+        [ a qudt:QuantityValue ;
+            wf:forComponent wf:ASM1_X_ND ;
+            wf:forSymbol wf:UF_C ;
+            wf:hasUnit wf:GM-N-PER-M3 ;
+            wf:numericValue 1 ],
+        [ a qudt:QuantityValue ;
+            wf:forComponent wf:ASM1_S_NO ;
+            wf:forSymbol wf:UF_C ;
+            wf:hasUnit wf:GM-N-PER-M3 ;
+            wf:numericValue 2 ],
+        [ a qudt:QuantityValue ;
+            wf:forComponent wf:ASM1_S_S ;
+            wf:forSymbol wf:UF_C ;
+            wf:hasUnit wf:GM-COD-PER-M3 ;
+            wf:numericValue 2 ],
+        [ a qudt:QuantityValue ;
+            dc1:source wf:demo_brewery_choice_ufInitialState ;
+            wf:forSymbol wf:UF_M_sc ;
+            wf:hasUnit wf:GM-TSS-PER-M2 ;
+            wf:numericValue 1.0 ],
+        [ a qudt:QuantityValue ;
+            wf:forComponent wf:ASM1_S_NH ;
+            wf:forSymbol wf:UF_C ;
+            wf:hasUnit wf:GM-N-PER-M3 ;
+            wf:numericValue 0.25 ],
+        [ a qudt:QuantityValue ;
+            dc1:source wf:demo_brewery_choice_ufInitialState ;
+            wf:forSymbol wf:UF_M_dc ;
+            wf:hasUnit wf:GM-TSS-PER-M2 ;
+            wf:numericValue 0.05 ] ;
+    wf:parameterSetFor wf:demo_brewery_uf_model .
+
+wf:demo_brewery_uf_pump_Q a wf:ModelVariable ;
+    wf:declaredAs wf:PDE_Q ;
+    wf:readsVariable wf:demo_brewery_uf_Q_in .
+
+wf:demo_brewery_uf_pump_dP a wf:ModelVariable ;
+    wf:declaredAs wf:PDE_dP ;
+    wf:readsVariable wf:demo_brewery_uf_dP .
+
+wf:demo_brewery_uf_pump_eta a wf:ModelVariable ;
+    wf:declaredAs wf:PDE_eta .
+
+wf:demo_brewery_uf_pump_running a wf:HydraulicTransportProcess ;
+    rdfs:label "Pressurising the brewery ultrafiltration unit's feed"@en ;
+    obo:BFO_0000057 wf:demo_brewery_uf_pump .
+
+wf:demo_brewery_uf_r a wf:ModelVariable ;
+    wf:declaredAs wf:UF_r .
+
+wf:demo_brewery_useSelector_Q_ask_b a wf:ModelVariable ;
+    wf:declaredAs wf:PRI_Q_ask_b ;
+    wf:writesVariable wf:demo_brewery_tap_Q_in .
+
+wf:demo_brewery_useSelector_function a wf:HydraulicFunction ;
+    rdfs:label "Brewery use selector, its function"@en ;
+    obo:BFO_0000054 wf:demo_brewery_useSelector_process .
+
+wf:demo_brewery_use_C_out a wf:ModelVariable ;
+    wf:declaredAs wf:SRC_C_out .
+
+wf:demo_brewery_use_Q_out a wf:ModelVariable ;
+    wf:declaredAs wf:SRC_Q_out .
+
+wf:demo_brewery_use_function a wf:HydraulicFunction ;
+    rdfs:label "Brewery process water use, its function"@en ;
+    obo:BFO_0000054 wf:demo_brewery_use_process .
+
+wf:demo_effluentRemainderEnd_function a wf:HydraulicFunction ;
+    rdfs:label "Plant effluent remainder to river, its function"@en ;
+    obo:BFO_0000054 wf:demo_effluentRemainderEnd_process .
+
+wf:demo_effluentSplitter_function a wf:HydraulicFunction ;
+    rdfs:label "Plant effluent splitter, its function"@en ;
+    obo:BFO_0000054 wf:demo_effluentSplitter_process .
+
+wf:demo_effluentSplitter_in a wf:InletPort ;
+    rdfs:label "Plant effluent splitter, inlet in"@en ;
+    wf:portModeledBy wf:demo_effluentSplitter_mIn .
+
+wf:demo_riverDraw_function a wf:HydraulicFunction ;
+    rdfs:label "Brewery river intake, its function"@en ;
+    obo:BFO_0000054 wf:demo_riverDraw_process .
+
+wf:demo_riverDraw_in a wf:InletPort ;
+    rdfs:label "Brewery river intake, inlet in"@en ;
+    wf:portModeledBy wf:demo_riverDraw_mIn .
+
+wf:demo_riverRemainderEnd_function a wf:HydraulicFunction ;
+    rdfs:label "River remainder past brewery intake, its function"@en ;
+    obo:BFO_0000054 wf:demo_riverRemainderEnd_process .
+
+wf:demo_stormRain a wf:StormRainForcing ;
+    rdfs:label "Storm rain over the catchment"@en ;
+    sosa:hasUltimateFeatureOfInterest wf:demo_catchment ;
+    wf:contentHash "sha256:23a72fcb959e6245b41c183365b91ff57b76e6195a005833706a8b2263f7f461" ;
+    wf:hasColumn wf:demo_stormRainColumn ;
+    wf:hasInterpolationRule wf:ZeroOrderHold ;
+    wf:hasWeatherKind wf:RainIntensity ;
+    wf:samplesLocation "file:///ontology/examples/urban-demo-storm-rain.csv"^^xsd:anyURI .
+
+wf:demo_stormRainColumn a wf:SeriesColumn ;
+    rdfs:label "Storm rain intensity column"@en ;
+    wf:columnHeader "i_rain" ;
+    wf:columnTarget wf:RUN_i ;
+    wf:hasUnit wf:M-PER-DAY .
+
+wf:demo_brewery_choice_boundarySeries a wf:ModellingChoice ;
+    rdfs:label "Synthetic 7-day plant effluent and river boundary series"@en ;
+    dc1:creator "Jean-David Therrien" ;
+    dc1:date "2026-12-08" ;
+    rdfs:comment "Posited baseline 7-day upstream boundary series (dry-weather BSM1 effluent with a day 2-3 ammonium spike to 4.5 mg N/L, and dry-weather river flow) for standalone brewery operation; replace with extract_upstream_forcings on a full urban-world run for coupled storm trajectories."@en .
+
+wf:demo_brewery_choice_rainConductivity a wf:ModellingChoice ;
+    rdfs:label "Rainwater and rain-tank starting conductivity at 30 uS/cm"@en ;
+    dc1:creator "Jean-David Therrien" ;
+    dc1:date "2026-12-07" ;
+    rdfs:comment "Posited for the urban demo: roof runoff is low in dissolved salts, and the rain tank starts on its floor holding rainwater at the same conductivity rather than zero when dry-weather warm-up sends no runoff into it."@en .
+
+wf:demo_brewery_choice_ufPump a wf:ModellingChoice ;
+    rdfs:label "Brewery UF feed pump efficiency at 70%"@en ;
+    dc1:creator "Jean-David Therrien" ;
+    dc1:date "2026-12-08" ;
+    rdfs:comment "Posited for the urban demo (ticket 118): standard centrifugal feed pump wire-to-water efficiency of 70 %."@en .
+
+wf:demo_brewery_cleanOverflowEnd_C_in a wf:ModelVariable ;
+    wf:declaredAs wf:TERMINAL_C_in .
+
+wf:demo_brewery_cleanOverflowEnd_Q_in a wf:ModelVariable ;
+    wf:declaredAs wf:TERMINAL_Q_in .
+
+wf:demo_brewery_cleanOverflowEnd_in a wf:InletPort ;
+    rdfs:label "Brewery clean tank overflow, inlet in"@en ;
+    wf:portModeledBy wf:demo_brewery_cleanOverflowEnd_mIn .
+
+wf:demo_brewery_cleanOverflowEnd_mIn a wf:ModelInletPort ;
+    wf:portVariable wf:demo_brewery_cleanOverflowEnd_C_in,
+        wf:demo_brewery_cleanOverflowEnd_Q_in .
+
+wf:demo_brewery_cleanOverflowEnd_model a wf:MathematicalModel ;
+    rdfs:label "Brewery clean tank overflow, a terminal"@en ;
+    wf:conformsTo wf:Terminal ;
+    wf:hasModelPort wf:demo_brewery_cleanOverflowEnd_mIn ;
+    wf:hasModelVariable wf:demo_brewery_cleanOverflowEnd_C_in,
+        wf:demo_brewery_cleanOverflowEnd_Q_in ;
+    wf:modelOf wf:demo_brewery_cleanOverflowEnd ;
+    wf:modelOfProcess wf:demo_brewery_cleanOverflowEnd_process .
+
+wf:demo_brewery_cleanOverflowEnd_process a wf:HydraulicTransportProcess ;
+    rdfs:label "Brewery clean tank overflow, its process"@en .
+
+wf:demo_brewery_cleanTank a wf:StorageVessel ;
+    rdfs:label "Brewery clean-water tank"@en ;
+    wf:hasFunction wf:demo_brewery_cleanTank_function ;
+    wf:hasInletPort wf:demo_brewery_cleanTank_in ;
+    wf:hasOutletPort wf:demo_brewery_cleanTank_draw,
+        wf:demo_brewery_cleanTank_weir ;
+    wf:isModeledBy wf:demo_brewery_cleanTank_model .
+
+wf:demo_brewery_cleanTank_C_in a wf:ModelVariable ;
+    wf:declaredAs wf:TANK_C_in .
+
+wf:demo_brewery_cleanTank_Q_draw a wf:ModelVariable ;
+    wf:declaredAs wf:TANK_Q_draw .
+
+wf:demo_brewery_cleanTank_Q_in a wf:ModelVariable ;
+    wf:declaredAs wf:TANK_Q_in .
+
+wf:demo_brewery_cleanTank_Q_out a wf:ModelVariable ;
+    wf:declaredAs wf:TANK_Q_out .
+
+wf:demo_brewery_cleanTank_Q_over a wf:ModelVariable ;
+    wf:declaredAs wf:TANK_Q_over .
+
+wf:demo_brewery_cleanTank_draw a wf:OutletPort ;
+    rdfs:label "Brewery clean-water tank, outlet draw"@en ;
+    wf:portModeledBy wf:demo_brewery_cleanTank_mDraw .
+
+wf:demo_brewery_cleanTank_in a wf:InletPort ;
+    rdfs:label "Brewery clean-water tank, inlet in"@en ;
+    wf:portModeledBy wf:demo_brewery_cleanTank_mIn .
+
+wf:demo_brewery_cleanTank_mDraw a wf:ModelOutletPort ;
+    wf:portVariable wf:demo_brewery_cleanTank_C,
+        wf:demo_brewery_cleanTank_Q_draw .
+
+wf:demo_brewery_cleanTank_mIn a wf:ModelInletPort ;
+    wf:portVariable wf:demo_brewery_cleanTank_C_in,
+        wf:demo_brewery_cleanTank_Q_in .
+
+wf:demo_brewery_cleanTank_mWeir a wf:ModelOutletPort ;
+    wf:portVariable wf:demo_brewery_cleanTank_C,
+        wf:demo_brewery_cleanTank_Q_over .
+
+wf:demo_brewery_cleanTank_process a wf:HydraulicTransportProcess ;
+    rdfs:label "Brewery clean-water tank, its process"@en .
+
+wf:demo_brewery_cleanTank_weir a wf:OutletPort ;
+    rdfs:label "Brewery clean-water tank, outlet weir"@en ;
+    wf:portModeledBy wf:demo_brewery_cleanTank_mWeir .
+
+wf:demo_brewery_concentrateEnd_C_in a wf:ModelVariable ;
+    wf:declaredAs wf:TERMINAL_C_in .
+
+wf:demo_brewery_concentrateEnd_Q_in a wf:ModelVariable ;
+    wf:declaredAs wf:TERMINAL_Q_in .
+
+wf:demo_brewery_concentrateEnd_in a wf:InletPort ;
+    rdfs:label "Brewery ultrafiltration concentrate, inlet in"@en ;
+    wf:accepts wf:Backwash ;
+    wf:portModeledBy wf:demo_brewery_concentrateEnd_mIn .
+
+wf:demo_brewery_concentrateEnd_mIn a wf:ModelInletPort ;
+    wf:portVariable wf:demo_brewery_concentrateEnd_C_in,
+        wf:demo_brewery_concentrateEnd_Q_in .
+
+wf:demo_brewery_concentrateEnd_model a wf:MathematicalModel ;
+    rdfs:label "Brewery ultrafiltration concentrate, a terminal"@en ;
+    wf:conformsTo wf:Terminal ;
+    wf:hasModelPort wf:demo_brewery_concentrateEnd_mIn ;
+    wf:hasModelVariable wf:demo_brewery_concentrateEnd_C_in,
+        wf:demo_brewery_concentrateEnd_Q_in ;
+    wf:modelOf wf:demo_brewery_concentrateEnd ;
+    wf:modelOfProcess wf:demo_brewery_concentrateEnd_process .
+
+wf:demo_brewery_concentrateEnd_process a wf:HydraulicTransportProcess ;
+    rdfs:label "Brewery ultrafiltration concentrate, its process"@en .
+
+wf:demo_brewery_feedSelector a wf:SourceSelector ;
+    rdfs:label "Brewery feed selector"@en ;
+    rdfs:comment "Inlet a takes the rain tank, b the plant's effluent, c the river. The rain tank is asked a share f_a of the throughput, the plant a share f_b of what the rain tank did not give, the river whatever the two did not give. The river goes last because it never runs short, so the ultrafiltration unit always gets its throughput."@en ;
+    wf:hasFunction wf:demo_brewery_feedSelector_function ;
+    wf:hasInletPort wf:demo_brewery_feedSelector_a,
+        wf:demo_brewery_feedSelector_b,
+        wf:demo_brewery_feedSelector_c ;
+    wf:hasOutletPort wf:demo_brewery_feedSelector_out ;
+    wf:isModeledBy wf:demo_brewery_feedSelector_model .
+
+wf:demo_brewery_feedSelector_C_a a wf:ModelVariable ;
+    wf:declaredAs wf:SEL3_C_a .
+
+wf:demo_brewery_feedSelector_C_b a wf:ModelVariable ;
+    wf:declaredAs wf:SEL3_C_b .
+
+wf:demo_brewery_feedSelector_C_c a wf:ModelVariable ;
+    wf:declaredAs wf:SEL3_C_c .
+
+wf:demo_brewery_feedSelector_C_out a wf:ModelVariable ;
+    wf:declaredAs wf:SEL3_C_out .
+
+wf:demo_brewery_feedSelector_Q_a a wf:ModelVariable ;
+    wf:declaredAs wf:SEL3_Q_a .
+
+wf:demo_brewery_feedSelector_Q_b a wf:ModelVariable ;
+    wf:declaredAs wf:SEL3_Q_b .
+
+wf:demo_brewery_feedSelector_Q_c a wf:ModelVariable ;
+    wf:declaredAs wf:SEL3_Q_c .
+
+wf:demo_brewery_feedSelector_Q_out a wf:ModelVariable ;
+    wf:declaredAs wf:SEL3_Q_out .
+
+wf:demo_brewery_feedSelector_a a wf:InletPort ;
+    rdfs:label "Brewery feed selector, inlet a"@en ;
+    wf:portModeledBy wf:demo_brewery_feedSelector_mA .
+
+wf:demo_brewery_feedSelector_b a wf:InletPort ;
+    rdfs:label "Brewery feed selector, inlet b"@en ;
+    wf:portModeledBy wf:demo_brewery_feedSelector_mB .
+
+wf:demo_brewery_feedSelector_c a wf:InletPort ;
+    rdfs:label "Brewery feed selector, inlet c"@en ;
+    wf:portModeledBy wf:demo_brewery_feedSelector_mC .
+
+wf:demo_brewery_feedSelector_mA a wf:ModelInletPort ;
+    wf:portVariable wf:demo_brewery_feedSelector_C_a,
+        wf:demo_brewery_feedSelector_Q_a .
+
+wf:demo_brewery_feedSelector_mB a wf:ModelInletPort ;
+    wf:portVariable wf:demo_brewery_feedSelector_C_b,
+        wf:demo_brewery_feedSelector_Q_b .
+
+wf:demo_brewery_feedSelector_mC a wf:ModelInletPort ;
+    wf:portVariable wf:demo_brewery_feedSelector_C_c,
+        wf:demo_brewery_feedSelector_Q_c .
+
+wf:demo_brewery_feedSelector_mOut a wf:ModelOutletPort ;
+    wf:portVariable wf:demo_brewery_feedSelector_C_out,
+        wf:demo_brewery_feedSelector_Q_out .
+
+wf:demo_brewery_feedSelector_out a wf:OutletPort ;
+    rdfs:label "Brewery feed selector, outlet out"@en ;
+    wf:portModeledBy wf:demo_brewery_feedSelector_mOut .
+
+wf:demo_brewery_feedSelector_process a wf:HydraulicTransportProcess ;
+    rdfs:label "Brewery feed selector, its process"@en .
+
+wf:demo_brewery_op_horizon a obo:BFO_0000202 ;
+    rdfs:label "Brewery operational horizon (7 days)"@en ;
+    wf:hasSpan [ a qudt:QuantityValue ;
+            wf:hasUnit unit:DAY ;
+            wf:numericValue 7.0 ] .
+
+wf:demo_brewery_permeateToCleanTank a wf:Stream ;
+    rdfs:label "Permeate to the clean-water tank"@en ;
+    wf:assessedFor wf:BrewingWater ;
+    wf:hasMedium wf:ReclaimedWater ;
+    wf:hasSourcePort wf:demo_brewery_uf_permeate ;
+    wf:hasTargetPort wf:demo_brewery_cleanTank_in .
+
+wf:demo_brewery_rainOverflowEnd_C_in a wf:ModelVariable ;
+    wf:declaredAs wf:TERMINAL_C_in .
+
+wf:demo_brewery_rainOverflowEnd_Q_in a wf:ModelVariable ;
+    wf:declaredAs wf:TERMINAL_Q_in .
+
+wf:demo_brewery_rainOverflowEnd_in a wf:InletPort ;
+    rdfs:label "Brewery rain tank overflow, inlet in"@en ;
+    wf:portModeledBy wf:demo_brewery_rainOverflowEnd_mIn .
+
+wf:demo_brewery_rainOverflowEnd_mIn a wf:ModelInletPort ;
+    wf:portVariable wf:demo_brewery_rainOverflowEnd_C_in,
+        wf:demo_brewery_rainOverflowEnd_Q_in .
+
+wf:demo_brewery_rainOverflowEnd_model a wf:MathematicalModel ;
+    rdfs:label "Brewery rain tank overflow, a terminal"@en ;
+    wf:conformsTo wf:Terminal ;
+    wf:hasModelPort wf:demo_brewery_rainOverflowEnd_mIn ;
+    wf:hasModelVariable wf:demo_brewery_rainOverflowEnd_C_in,
+        wf:demo_brewery_rainOverflowEnd_Q_in ;
+    wf:modelOf wf:demo_brewery_rainOverflowEnd ;
+    wf:modelOfProcess wf:demo_brewery_rainOverflowEnd_process .
+
+wf:demo_brewery_rainOverflowEnd_process a wf:HydraulicTransportProcess ;
+    rdfs:label "Brewery rain tank overflow, its process"@en .
+
+wf:demo_brewery_rainTank a wf:StorageVessel ;
+    rdfs:label "Brewery rain tank"@en ;
+    wf:hasFunction wf:demo_brewery_rainTank_function ;
+    wf:hasInletPort wf:demo_brewery_rainTank_in ;
+    wf:hasOutletPort wf:demo_brewery_rainTank_draw,
+        wf:demo_brewery_rainTank_weir ;
+    wf:isModeledBy wf:demo_brewery_rainTank_model .
+
+wf:demo_brewery_rainTank_C_in a wf:ModelVariable ;
+    wf:declaredAs wf:TANK_C_in .
+
+wf:demo_brewery_rainTank_Q_in a wf:ModelVariable ;
+    wf:declaredAs wf:TANK_Q_in .
+
+wf:demo_brewery_rainTank_Q_out a wf:ModelVariable ;
+    wf:declaredAs wf:TANK_Q_out .
+
+wf:demo_brewery_rainTank_Q_over a wf:ModelVariable ;
+    wf:declaredAs wf:TANK_Q_over .
+
+wf:demo_brewery_rainTank_draw a wf:OutletPort ;
+    rdfs:label "Brewery rain tank, outlet draw"@en ;
+    wf:portModeledBy wf:demo_brewery_rainTank_mDraw .
+
+wf:demo_brewery_rainTank_in a wf:InletPort ;
+    rdfs:label "Brewery rain tank, inlet in"@en ;
+    wf:portModeledBy wf:demo_brewery_rainTank_mIn .
+
+wf:demo_brewery_rainTank_mDraw a wf:ModelOutletPort ;
+    wf:portVariable wf:demo_brewery_rainTank_C,
+        wf:demo_brewery_rainTank_Q_draw .
+
+wf:demo_brewery_rainTank_mIn a wf:ModelInletPort ;
+    wf:portVariable wf:demo_brewery_rainTank_C_in,
+        wf:demo_brewery_rainTank_Q_in .
+
+wf:demo_brewery_rainTank_mWeir a wf:ModelOutletPort ;
+    wf:portVariable wf:demo_brewery_rainTank_C,
+        wf:demo_brewery_rainTank_Q_over .
+
+wf:demo_brewery_rainTank_process a wf:HydraulicTransportProcess ;
+    rdfs:label "Brewery rain tank, its process"@en .
+
+wf:demo_brewery_rainTank_weir a wf:OutletPort ;
+    rdfs:label "Brewery rain tank, outlet weir"@en ;
+    wf:portModeledBy wf:demo_brewery_rainTank_mWeir .
+
+wf:demo_brewery_roof a wf:Roof ;
+    rdfs:label "Brewery roof"@en ;
+    obo:BFO_0000171 wf:demo_catchment ;
+    rdfs:comment "Marked choice: 2 ha of hall roof, all of it harvested."@en ;
+    wf:hasFunction wf:demo_brewery_roof_function ;
+    wf:hasOutletPort wf:demo_brewery_roof_out ;
+    wf:hasPlanArea wf:demo_brewery_roof_area ;
+    wf:hasRunoffCoefficient wf:demo_brewery_roof_runoff ;
+    wf:isModeledBy wf:demo_brewery_roof_model .
+
+wf:demo_brewery_roof_C_out a wf:ModelVariable ;
+    wf:declaredAs wf:RUN_C_out .
+
+wf:demo_brewery_roof_Q_out a wf:ModelVariable ;
+    wf:declaredAs wf:RUN_Q_out .
+
+wf:demo_brewery_roof_area a obo:BFO_0000019 ;
+    rdfs:label "Plan area of the brewery roof"@en ;
+    wf:hasMagnitude [ a qudt:QuantityValue ;
+            wf:hasUnit unit:M2 ;
+            wf:numericValue 20000.0 ] ;
+    wf:hasQuantityKind quantitykind:Area .
+
+wf:demo_brewery_roof_mOut a wf:ModelOutletPort ;
+    wf:portVariable wf:demo_brewery_roof_C_out,
+        wf:demo_brewery_roof_Q_out .
+
+wf:demo_brewery_roof_out a wf:OutletPort ;
+    rdfs:label "Brewery roof, outlet out"@en ;
+    wf:accepts wf:Rainwater ;
+    wf:portModeledBy wf:demo_brewery_roof_mOut .
+
+wf:demo_brewery_roof_process a wf:HydraulicTransportProcess ;
+    rdfs:label "Brewery roof, its process"@en .
+
+wf:demo_brewery_roof_runoff a obo:BFO_0000019 ;
+    rdfs:label "Runoff coefficient of the brewery roof"@en ;
+    wf:hasMagnitude [ a qudt:QuantityValue ;
+            wf:hasUnit wf:UNITLESS ;
+            wf:numericValue 0.9 ] ;
+    wf:hasQuantityKind quantitykind:DimensionlessRatio .
+
+wf:demo_brewery_supplyToUse a wf:Stream ;
+    rdfs:label "Water to the brewing use"@en ;
+    wf:assessedFor wf:BrewingWater ;
+    wf:hasSourcePort wf:demo_brewery_useSelector_out ;
+    wf:hasTargetPort wf:demo_brewery_use_in .
+
+wf:demo_brewery_tap a wf:ProcessUnit ;
+    rdfs:label "Brewery mains tap"@en ;
+    wf:hasFunction wf:demo_brewery_tap_function ;
+    wf:hasOutletPort wf:demo_brewery_tap_out ;
+    wf:isModeledBy wf:demo_brewery_tap_model .
+
+wf:demo_brewery_tap_C_out a wf:ModelVariable ;
+    wf:declaredAs wf:SRC_C_out .
+
+wf:demo_brewery_tap_Q_in a wf:ModelVariable ;
+    wf:declaredAs wf:SRC_Q_in .
+
+wf:demo_brewery_tap_mOut a wf:ModelOutletPort ;
+    wf:portVariable wf:demo_brewery_tap_C_out,
+        wf:demo_brewery_tap_Q_out .
+
+wf:demo_brewery_tap_out a wf:OutletPort ;
+    rdfs:label "Brewery mains tap, outlet out"@en ;
+    wf:portModeledBy wf:demo_brewery_tap_mOut .
+
+wf:demo_brewery_tap_process a wf:HydraulicTransportProcess ;
+    rdfs:label "Brewery mains tap, its process"@en .
+
+wf:demo_brewery_uf_C a wf:ModelVariable ;
+    wf:declaredAs wf:UF_C .
+
+wf:demo_brewery_uf_C_in a wf:ModelVariable ;
+    wf:declaredAs wf:UF_C_in .
+
+wf:demo_brewery_uf_Q_p a wf:ModelVariable ;
+    wf:declaredAs wf:UF_Q_p .
+
+wf:demo_brewery_uf_Q_w a wf:ModelVariable ;
+    wf:declaredAs wf:UF_Q_w .
+
+wf:demo_brewery_uf_area a obo:BFO_0000019 ;
+    rdfs:label "Active membrane surface area of the brewery ultrafiltration unit"@en ;
+    dc1:source wf:demo_brewery_choice_ufSizing ;
+    wf:hasMagnitude [ a qudt:QuantityValue ;
+            dc1:source wf:demo_brewery_choice_ufSizing ;
+            wf:hasUnit unit:M2 ;
+            wf:numericValue 5500.0 ] ;
+    wf:hasQuantityKind quantitykind:Area .
+
+wf:demo_brewery_uf_dP a wf:ModelVariable ;
+    wf:declaredAs wf:UF_dP .
+
+wf:demo_brewery_uf_in a wf:InletPort ;
+    rdfs:label "Brewery ultrafiltration inlet"@en ;
+    wf:portModeledBy wf:demo_brewery_uf_mIn .
+
+wf:demo_brewery_uf_mIn a wf:ModelInletPort ;
+    wf:portVariable wf:demo_brewery_uf_C_in,
+        wf:demo_brewery_uf_Q_in .
+
+wf:demo_brewery_uf_mPermeate a wf:ModelOutletPort ;
+    wf:portVariable wf:demo_brewery_uf_C_p,
+        wf:demo_brewery_uf_Q_p .
+
+wf:demo_brewery_uf_mWaste a wf:ModelOutletPort ;
+    wf:portVariable wf:demo_brewery_uf_C,
+        wf:demo_brewery_uf_Q_w .
+
+wf:demo_brewery_uf_permeate a wf:OutletPort ;
+    rdfs:label "Brewery ultrafiltration permeate"@en ;
+    wf:portModeledBy wf:demo_brewery_uf_mPermeate .
+
+wf:demo_brewery_uf_pump a wf:Pump ;
+    rdfs:label "Feed pump of the brewery ultrafiltration unit"@en ;
+    wf:drives wf:demo_brewery_feedToUf ;
+    wf:partOf wf:demo_brewery_uf .
+
+wf:demo_brewery_uf_pump_model a wf:MathematicalModel ;
+    rdfs:label "Brewery ultrafiltration feed pump energy model"@en ;
+    wf:conformsTo wf:PressureDrivenEnergy ;
+    wf:hasModelVariable wf:demo_brewery_uf_pump_P,
+        wf:demo_brewery_uf_pump_Q,
+        wf:demo_brewery_uf_pump_dP,
+        wf:demo_brewery_uf_pump_eta ;
+    wf:modelOf wf:demo_brewery_uf_pump ;
+    wf:modelOfProcess wf:demo_brewery_uf_pump_power .
+
+wf:demo_brewery_uf_pump_power a wf:PowerDraw ;
+    rdfs:label "Power the brewery ultrafiltration feed pump draws"@en ;
+    wf:profileOf wf:demo_brewery_uf_pump_running .
+
+wf:demo_brewery_uf_separation a wf:SeparationProcess ;
+    rdfs:label "Ultrafiltration separation in the brewery membrane unit"@en ;
+    obo:BFO_0000057 wf:demo_brewery_uf_contents .
+
+wf:demo_brewery_uf_volume a obo:BFO_0000019 ;
+    rdfs:label "Liquid holdup volume of the brewery ultrafiltration unit"@en ;
+    dc1:source wf:demo_brewery_choice_ufSizing ;
+    wf:hasMagnitude [ a qudt:QuantityValue ;
+            dc1:source wf:demo_brewery_choice_ufSizing ;
+            wf:hasUnit wf:M3 ;
+            wf:numericValue 60.0 ] ;
+    wf:hasQuantityKind quantitykind:Volume .
+
+wf:demo_brewery_uf_waste a wf:OutletPort ;
+    rdfs:label "Brewery ultrafiltration concentrate and backwash waste"@en ;
+    wf:accepts wf:Backwash ;
+    wf:portModeledBy wf:demo_brewery_uf_mWaste .
+
+wf:demo_brewery_use a wf:ProcessWaterUse ;
+    rdfs:label "Brewery process water use"@en ;
+    wf:hasFunction wf:demo_brewery_use_function ;
+    wf:hasInletPort wf:demo_brewery_use_in ;
+    wf:isModeledBy wf:demo_brewery_use_model .
+
+wf:demo_brewery_useSelector a wf:SourceSelector ;
+    rdfs:label "Brewery use selector"@en ;
+    rdfs:comment "The clean tank's water first, the mains for whatever it cannot give."@en ;
+    wf:hasFunction wf:demo_brewery_useSelector_function ;
+    wf:hasInletPort wf:demo_brewery_useSelector_a,
+        wf:demo_brewery_useSelector_b ;
+    wf:hasOutletPort wf:demo_brewery_useSelector_out ;
+    wf:isModeledBy wf:demo_brewery_useSelector_model .
+
+wf:demo_brewery_useSelector_C_a a wf:ModelVariable ;
+    wf:declaredAs wf:PRI_C_a .
+
+wf:demo_brewery_useSelector_C_b a wf:ModelVariable ;
+    wf:declaredAs wf:PRI_C_b .
+
+wf:demo_brewery_useSelector_Q_a a wf:ModelVariable ;
+    wf:declaredAs wf:PRI_Q_a .
+
+wf:demo_brewery_useSelector_Q_b a wf:ModelVariable ;
+    wf:declaredAs wf:PRI_Q_b .
+
+wf:demo_brewery_useSelector_Q_demand a wf:ModelVariable ;
+    wf:declaredAs wf:PRI_Q_demand ;
+    wf:writesVariable wf:demo_brewery_cleanTank_Q_out .
+
+wf:demo_brewery_useSelector_Q_out a wf:ModelVariable ;
+    wf:declaredAs wf:PRI_Q_out .
+
+wf:demo_brewery_useSelector_a a wf:InletPort ;
+    rdfs:label "Brewery use selector, inlet a"@en ;
+    wf:portModeledBy wf:demo_brewery_useSelector_mA .
+
+wf:demo_brewery_useSelector_b a wf:InletPort ;
+    rdfs:label "Brewery use selector, inlet b"@en ;
+    wf:portModeledBy wf:demo_brewery_useSelector_mB .
+
+wf:demo_brewery_useSelector_mA a wf:ModelInletPort ;
+    wf:portVariable wf:demo_brewery_useSelector_C_a,
+        wf:demo_brewery_useSelector_Q_a .
+
+wf:demo_brewery_useSelector_mB a wf:ModelInletPort ;
+    wf:portVariable wf:demo_brewery_useSelector_C_b,
+        wf:demo_brewery_useSelector_Q_b .
+
+wf:demo_brewery_useSelector_mOut a wf:ModelOutletPort ;
+    wf:portVariable wf:demo_brewery_useSelector_C_out,
+        wf:demo_brewery_useSelector_Q_out .
+
+wf:demo_brewery_useSelector_model a wf:MathematicalModel ;
+    rdfs:label "Brewery use selector model"@en ;
+    wf:appliesLawDirectly wf:pri_flowSum,
+        wf:pri_flowWeightedMean ;
+    wf:conformsTo wf:PriorityMixer ;
+    wf:hasModelPort wf:demo_brewery_useSelector_mA,
+        wf:demo_brewery_useSelector_mB,
+        wf:demo_brewery_useSelector_mOut ;
+    wf:hasModelVariable wf:demo_brewery_useSelector_C_a,
+        wf:demo_brewery_useSelector_C_b,
+        wf:demo_brewery_useSelector_C_out,
+        wf:demo_brewery_useSelector_Q_a,
+        wf:demo_brewery_useSelector_Q_ask_b,
+        wf:demo_brewery_useSelector_Q_b,
+        wf:demo_brewery_useSelector_Q_demand,
+        wf:demo_brewery_useSelector_Q_out ;
+    wf:modelOf wf:demo_brewery_useSelector ;
+    wf:modelOfProcess wf:demo_brewery_useSelector_process .
+
+wf:demo_brewery_useSelector_out a wf:OutletPort ;
+    rdfs:label "Brewery use selector, outlet out"@en ;
+    wf:portModeledBy wf:demo_brewery_useSelector_mOut .
+
+wf:demo_brewery_useSelector_process a wf:HydraulicTransportProcess ;
+    rdfs:label "Brewery use selector, its process"@en .
+
+wf:demo_brewery_use_Q_demand a wf:ModelVariable ;
+    wf:declaredAs wf:SRC_Q_demand ;
+    wf:writesVariable wf:demo_brewery_useSelector_Q_demand .
+
+wf:demo_brewery_use_Q_in a wf:ModelVariable ;
+    wf:declaredAs wf:SRC_Q_in .
+
+wf:demo_brewery_use_in a wf:InletPort ;
+    rdfs:label "Brewery process water use, inlet in"@en ;
+    wf:portModeledBy wf:demo_brewery_use_mIn .
+
+wf:demo_brewery_use_mIn a wf:ModelInletPort ;
+    wf:portVariable wf:demo_brewery_use_Q_in .
+
+wf:demo_brewery_use_process a wf:HydraulicTransportProcess ;
+    rdfs:label "Brewery process water use, its process"@en .
+
+wf:demo_effluentRemainderEnd a wf:System ;
+    rdfs:label "Plant effluent remainder to river"@en ;
+    wf:hasFunction wf:demo_effluentRemainderEnd_function ;
+    wf:hasInletPort wf:demo_effluentRemainderEnd_in ;
+    wf:isModeledBy wf:demo_effluentRemainderEnd_model .
+
+wf:demo_effluentRemainderEnd_C_in a wf:ModelVariable ;
+    wf:declaredAs wf:TERMINAL_C_in .
+
+wf:demo_effluentRemainderEnd_Q_in a wf:ModelVariable ;
+    wf:declaredAs wf:TERMINAL_Q_in .
+
+wf:demo_effluentRemainderEnd_in a wf:InletPort ;
+    rdfs:label "Plant effluent remainder to river, inlet in"@en ;
+    wf:portModeledBy wf:demo_effluentRemainderEnd_mIn .
+
+wf:demo_effluentRemainderEnd_mIn a wf:ModelInletPort ;
+    wf:portVariable wf:demo_effluentRemainderEnd_C_in,
+        wf:demo_effluentRemainderEnd_Q_in .
+
+wf:demo_effluentRemainderEnd_model a wf:MathematicalModel ;
+    rdfs:label "Plant effluent remainder to river, a terminal"@en ;
+    wf:conformsTo wf:Terminal ;
+    wf:hasModelPort wf:demo_effluentRemainderEnd_mIn ;
+    wf:hasModelVariable wf:demo_effluentRemainderEnd_C_in,
+        wf:demo_effluentRemainderEnd_Q_in ;
+    wf:modelOf wf:demo_effluentRemainderEnd ;
+    wf:modelOfProcess wf:demo_effluentRemainderEnd_process .
+
+wf:demo_effluentRemainderEnd_process a wf:HydraulicTransportProcess ;
+    rdfs:label "Plant effluent remainder to river, its process"@en .
+
+wf:demo_effluentSplitter a wf:Splitter ;
+    rdfs:label "Plant effluent splitter"@en ;
+    rdfs:comment "Draws the brewery's ask for plant effluent off BSM1's settler weir; the remainder goes on to the river. The ask is the feed selector's; where it is more than the plant passes, the brewery gets the whole effluent and the river none, and the selector asks the river for the rest."@en ;
+    wf:hasFunction wf:demo_effluentSplitter_function ;
+    wf:hasInletPort wf:demo_effluentSplitter_in ;
+    wf:hasOutletPort wf:demo_effluentSplitter_outBrewery,
+        wf:demo_effluentSplitter_outRiver ;
+    wf:isModeledBy wf:demo_effluentSplitter_model .
+
+wf:demo_effluentSplitter_C a wf:ModelVariable ;
+    wf:declaredAs wf:SPL_C .
+
+wf:demo_effluentSplitter_C_branch a wf:ModelVariable ;
+    wf:declaredAs wf:SPL_C_branch .
+
+wf:demo_effluentSplitter_C_remainder a wf:ModelVariable ;
+    wf:declaredAs wf:SPL_C_remainder .
+
+wf:demo_effluentSplitter_Q_in a wf:ModelVariable ;
+    wf:declaredAs wf:SPL_Q_in .
+
+wf:demo_effluentSplitter_Q_remainder a wf:ModelVariable ;
+    wf:declaredAs wf:CSPL_Q_remainder .
+
+wf:demo_effluentSplitter_Q_set a wf:ModelVariable ;
+    wf:declaredAs wf:CSPL_Q_set .
+
+wf:demo_effluentSplitter_mOutBrewery a wf:ModelOutletPort ;
+    wf:portVariable wf:demo_effluentSplitter_C_branch,
+        wf:demo_effluentSplitter_Q_branch .
+
+wf:demo_effluentSplitter_mOutRiver a wf:ModelOutletPort ;
+    wf:portVariable wf:demo_effluentSplitter_C_remainder,
+        wf:demo_effluentSplitter_Q_remainder .
+
+wf:demo_effluentSplitter_model a wf:MathematicalModel ;
+    rdfs:label "Plant effluent splitter model"@en ;
+    wf:appliesLawDirectly wf:cspl_remainder ;
+    wf:conformsTo wf:CappedFlowSplitter ;
+    wf:hasModelPort wf:demo_effluentSplitter_mIn,
+        wf:demo_effluentSplitter_mOutBrewery,
+        wf:demo_effluentSplitter_mOutRiver ;
+    wf:hasModelVariable wf:demo_effluentSplitter_C,
+        wf:demo_effluentSplitter_C_branch,
+        wf:demo_effluentSplitter_C_remainder,
+        wf:demo_effluentSplitter_Q_branch,
+        wf:demo_effluentSplitter_Q_in,
+        wf:demo_effluentSplitter_Q_remainder,
+        wf:demo_effluentSplitter_Q_set ;
+    wf:modelOf wf:demo_effluentSplitter ;
+    wf:modelOfProcess wf:demo_effluentSplitter_process .
+
+wf:demo_effluentSplitter_outBrewery a wf:OutletPort ;
+    rdfs:label "Plant effluent splitter, outlet outBrewery"@en ;
+    wf:portModeledBy wf:demo_effluentSplitter_mOutBrewery .
+
+wf:demo_effluentSplitter_outRiver a wf:OutletPort ;
+    rdfs:label "Plant effluent splitter, outlet outRiver"@en ;
+    wf:portModeledBy wf:demo_effluentSplitter_mOutRiver .
+
+wf:demo_effluentSplitter_process a wf:HydraulicTransportProcess ;
+    rdfs:label "Plant effluent splitter, its process"@en .
+
+wf:demo_riverDraw a wf:Splitter ;
+    rdfs:label "Brewery river intake"@en ;
+    rdfs:comment "Draws the brewery's ask for river water off the river below its first reach, upstream of the plant outfall and the storm overflow; the remainder flows on. The ask is the feed selector's, for whatever the rain tank and the plant did not give."@en ;
+    wf:hasFunction wf:demo_riverDraw_function ;
+    wf:hasInletPort wf:demo_riverDraw_in ;
+    wf:hasOutletPort wf:demo_riverDraw_outBrewery,
+        wf:demo_riverDraw_outRiver ;
+    wf:isModeledBy wf:demo_riverDraw_model .
+
+wf:demo_riverDraw_C a wf:ModelVariable ;
+    wf:declaredAs wf:SPL_C .
+
+wf:demo_riverDraw_C_branch a wf:ModelVariable ;
+    wf:declaredAs wf:SPL_C_branch .
+
+wf:demo_riverDraw_C_remainder a wf:ModelVariable ;
+    wf:declaredAs wf:SPL_C_remainder .
+
+wf:demo_riverDraw_Q_in a wf:ModelVariable ;
+    wf:declaredAs wf:SPL_Q_in .
+
+wf:demo_riverDraw_Q_remainder a wf:ModelVariable ;
+    wf:declaredAs wf:CSPL_Q_remainder .
+
+wf:demo_riverDraw_Q_set a wf:ModelVariable ;
+    wf:declaredAs wf:CSPL_Q_set .
+
+wf:demo_riverDraw_mOutBrewery a wf:ModelOutletPort ;
+    wf:portVariable wf:demo_riverDraw_C_branch,
+        wf:demo_riverDraw_Q_branch .
+
+wf:demo_riverDraw_mOutRiver a wf:ModelOutletPort ;
+    wf:portVariable wf:demo_riverDraw_C_remainder,
+        wf:demo_riverDraw_Q_remainder .
+
+wf:demo_riverDraw_model a wf:MathematicalModel ;
+    rdfs:label "Brewery river intake model"@en ;
+    wf:appliesLawDirectly wf:cspl_remainder ;
+    wf:conformsTo wf:CappedFlowSplitter ;
+    wf:hasModelPort wf:demo_riverDraw_mIn,
+        wf:demo_riverDraw_mOutBrewery,
+        wf:demo_riverDraw_mOutRiver ;
+    wf:hasModelVariable wf:demo_riverDraw_C,
+        wf:demo_riverDraw_C_branch,
+        wf:demo_riverDraw_C_remainder,
+        wf:demo_riverDraw_Q_branch,
+        wf:demo_riverDraw_Q_in,
+        wf:demo_riverDraw_Q_remainder,
+        wf:demo_riverDraw_Q_set ;
+    wf:modelOf wf:demo_riverDraw ;
+    wf:modelOfProcess wf:demo_riverDraw_process .
+
+wf:demo_riverDraw_outBrewery a wf:OutletPort ;
+    rdfs:label "Brewery river intake, outlet outBrewery"@en ;
+    wf:portModeledBy wf:demo_riverDraw_mOutBrewery .
+
+wf:demo_riverDraw_outRiver a wf:OutletPort ;
+    rdfs:label "Brewery river intake, outlet outRiver"@en ;
+    wf:portModeledBy wf:demo_riverDraw_mOutRiver .
+
+wf:demo_riverDraw_process a wf:HydraulicTransportProcess ;
+    rdfs:label "Brewery river intake, its process"@en .
+
+wf:demo_riverRemainderEnd a wf:System ;
+    rdfs:label "River remainder past brewery intake"@en ;
+    wf:hasFunction wf:demo_riverRemainderEnd_function ;
+    wf:hasInletPort wf:demo_riverRemainderEnd_in ;
+    wf:isModeledBy wf:demo_riverRemainderEnd_model .
+
+wf:demo_riverRemainderEnd_C_in a wf:ModelVariable ;
+    wf:declaredAs wf:TERMINAL_C_in .
+
+wf:demo_riverRemainderEnd_Q_in a wf:ModelVariable ;
+    wf:declaredAs wf:TERMINAL_Q_in .
+
+wf:demo_riverRemainderEnd_in a wf:InletPort ;
+    rdfs:label "River remainder past brewery intake, inlet in"@en ;
+    wf:portModeledBy wf:demo_riverRemainderEnd_mIn .
+
+wf:demo_riverRemainderEnd_mIn a wf:ModelInletPort ;
+    wf:portVariable wf:demo_riverRemainderEnd_C_in,
+        wf:demo_riverRemainderEnd_Q_in .
+
+wf:demo_riverRemainderEnd_model a wf:MathematicalModel ;
+    rdfs:label "River remainder past brewery intake, a terminal"@en ;
+    wf:conformsTo wf:Terminal ;
+    wf:hasModelPort wf:demo_riverRemainderEnd_mIn ;
+    wf:hasModelVariable wf:demo_riverRemainderEnd_C_in,
+        wf:demo_riverRemainderEnd_Q_in ;
+    wf:modelOf wf:demo_riverRemainderEnd ;
+    wf:modelOfProcess wf:demo_riverRemainderEnd_process .
+
+wf:demo_riverRemainderEnd_process a wf:HydraulicTransportProcess ;
+    rdfs:label "River remainder past brewery intake, its process"@en .
+
+wf:demo_brewery_choice_ufInitialState a wf:ModellingChoice ;
+    rdfs:label "Brewery UF mid-CIP-cycle initial cake and raw-blend holdup"@en ;
+    dc1:creator "Jean-David Therrien" ;
+    dc1:date "2026-12-08" ;
+    rdfs:comment "Posited for the urban demo (ticket 118): membrane starts mid-CIP-cycle (0.05 g TSS/m2 dynamic cake, 1.0 g TSS/m2 stable cake) with tank concentrations near the concentrated raw-water blend."@en .
+
+wf:demo_brewery_cleanTank_C a wf:ModelVariable ;
+    wf:declaredAs wf:TANK_C .
+
+wf:demo_brewery_feedSelector_model a wf:MathematicalModel ;
+    rdfs:label "Brewery feed selector model"@en ;
+    wf:appliesLawDirectly wf:sel3_flowSum,
+        wf:sel3_flowWeightedMean ;
+    wf:conformsTo wf:ThreeWaySelectorMixer ;
+    wf:hasModelPort wf:demo_brewery_feedSelector_mA,
+        wf:demo_brewery_feedSelector_mB,
+        wf:demo_brewery_feedSelector_mC,
+        wf:demo_brewery_feedSelector_mOut ;
+    wf:hasModelVariable wf:demo_brewery_feedSelector_C_a,
+        wf:demo_brewery_feedSelector_C_b,
+        wf:demo_brewery_feedSelector_C_c,
+        wf:demo_brewery_feedSelector_C_out,
+        wf:demo_brewery_feedSelector_Q_a,
+        wf:demo_brewery_feedSelector_Q_ask_a,
+        wf:demo_brewery_feedSelector_Q_ask_b,
+        wf:demo_brewery_feedSelector_Q_ask_c,
+        wf:demo_brewery_feedSelector_Q_b,
+        wf:demo_brewery_feedSelector_Q_c,
+        wf:demo_brewery_feedSelector_Q_demand,
+        wf:demo_brewery_feedSelector_Q_out,
+        wf:demo_brewery_feedSelector_f_a,
+        wf:demo_brewery_feedSelector_f_b ;
+    wf:modelOf wf:demo_brewery_feedSelector ;
+    wf:modelOfProcess wf:demo_brewery_feedSelector_process .
+
+wf:demo_brewery_rainTank_C a wf:ModelVariable ;
+    wf:declaredAs wf:TANK_C .
+
+wf:demo_brewery_rainTank_Q_draw a wf:ModelVariable ;
+    wf:declaredAs wf:TANK_Q_draw .
+
+wf:demo_brewery_roof_model a wf:MathematicalModel ;
+    rdfs:label "Brewery roof model"@en ;
+    wf:conformsTo wf:SurfaceRunoff ;
+    wf:hasModelPort wf:demo_brewery_roof_mOut ;
+    wf:hasModelVariable wf:demo_brewery_roof_A,
+        wf:demo_brewery_roof_C_out,
+        wf:demo_brewery_roof_Q_out,
+        wf:demo_brewery_roof_i,
+        wf:demo_brewery_roof_phi ;
+    wf:modelOf wf:demo_brewery_roof ;
+    wf:modelOfProcess wf:demo_brewery_roof_process .
+
+wf:demo_brewery_tap_model a wf:MathematicalModel ;
+    rdfs:label "Brewery mains tap model"@en ;
+    wf:conformsTo wf:FixedCompositionSource ;
+    wf:hasModelPort wf:demo_brewery_tap_mOut ;
+    wf:hasModelVariable wf:demo_brewery_tap_C_out,
+        wf:demo_brewery_tap_Q_in,
+        wf:demo_brewery_tap_Q_out ;
+    wf:modelOf wf:demo_brewery_tap ;
+    wf:modelOfProcess wf:demo_brewery_tap_process .
+
+wf:demo_brewery_uf a wf:UltrafiltrationUnit ;
+    rdfs:label "Brewery ultrafiltration unit"@en ;
+    wf:hasFunction wf:demo_brewery_uf_filtering ;
+    wf:hasInletPort wf:demo_brewery_uf_in ;
+    wf:hasOutletPort wf:demo_brewery_uf_permeate,
+        wf:demo_brewery_uf_waste ;
+    wf:hasSurfaceArea wf:demo_brewery_uf_area ;
+    wf:hasWorkingVolume wf:demo_brewery_uf_volume ;
+    wf:isModeledBy wf:demo_brewery_uf_model .
+
+wf:demo_brewery_uf_Q_in a wf:ModelVariable ;
+    wf:declaredAs wf:UF_Q_in .
+
+wf:demo_brewery_uf_pump_P a wf:ModelVariable ;
+    wf:declaredAs wf:PDE_P ;
+    wf:representsQuantity wf:demo_brewery_uf_pump_power .
+
+wf:demo_brewery_use_model a wf:MathematicalModel ;
+    rdfs:label "Brewery process water use model"@en ;
+    wf:conformsTo wf:FixedCompositionSource ;
+    wf:hasModelPort wf:demo_brewery_use_mIn ;
+    wf:hasModelVariable wf:demo_brewery_use_C_out,
+        wf:demo_brewery_use_Q_demand,
+        wf:demo_brewery_use_Q_in,
+        wf:demo_brewery_use_Q_out ;
+    wf:modelOf wf:demo_brewery_use ;
+    wf:modelOfProcess wf:demo_brewery_use_process .
+
+wf:demo_catchment a wf:Catchment ;
+    rdfs:label "Catchment of the demo's storm overflow"@en .
+
+wf:demo_effluentSplitter_Q_branch a wf:ModelVariable ;
+    wf:declaredAs wf:CSPL_Q_branch .
+
+wf:demo_effluentSplitter_mIn a wf:ModelInletPort ;
+    wf:portVariable wf:demo_effluentSplitter_C,
+        wf:demo_effluentSplitter_Q_in .
+
+wf:demo_riverDraw_Q_branch a wf:ModelVariable ;
+    wf:declaredAs wf:CSPL_Q_branch .
+
+wf:demo_riverDraw_mIn a wf:ModelInletPort ;
+    wf:portVariable wf:demo_riverDraw_C,
+        wf:demo_riverDraw_Q_in .
+
+wf:demo_brewery_choice_feedShares a wf:ModellingChoice ;
+    rdfs:label "Brewery base feed shares: 5% rain, 10% plant effluent, remainder river"@en ;
+    dc1:creator "Jean-David Therrien" ;
+    dc1:date "2026-12-08" ;
+    rdfs:comment "Posited for the urban demo (ticket 118): uses all three raw sources while keeping blended conductivity (at most 670 uS/cm) and ammonium (about 0.26 to 0.28 mg N/L) below brewing water limits across physical ultrafiltration."@en .
+
+wf:demo_brewery_cleanTank_model a wf:MathematicalModel ;
+    rdfs:label "Brewery clean-water tank model"@en ;
+    wf:appliesLawDirectly wf:tank_massBalance,
+        wf:tank_volumeBalance ;
+    wf:conformsTo wf:VariableVolumeTank ;
+    wf:hasModelPort wf:demo_brewery_cleanTank_mDraw,
+        wf:demo_brewery_cleanTank_mIn,
+        wf:demo_brewery_cleanTank_mWeir ;
+    wf:hasModelVariable wf:demo_brewery_cleanTank_A,
+        wf:demo_brewery_cleanTank_C,
+        wf:demo_brewery_cleanTank_C_in,
+        wf:demo_brewery_cleanTank_Q_draw,
+        wf:demo_brewery_cleanTank_Q_in,
+        wf:demo_brewery_cleanTank_Q_max,
+        wf:demo_brewery_cleanTank_Q_out,
+        wf:demo_brewery_cleanTank_Q_over,
+        wf:demo_brewery_cleanTank_V,
+        wf:demo_brewery_cleanTank_V_band,
+        wf:demo_brewery_cleanTank_V_max,
+        wf:demo_brewery_cleanTank_V_min,
+        wf:demo_brewery_cleanTank_h ;
+    wf:modelOf wf:demo_brewery_cleanTank ;
+    wf:modelOfProcess wf:demo_brewery_cleanTank_process .
+
+wf:demo_brewery_rainTank_model a wf:MathematicalModel ;
+    rdfs:label "Brewery rain tank model"@en ;
+    wf:appliesLawDirectly wf:tank_massBalance,
+        wf:tank_volumeBalance ;
+    wf:conformsTo wf:VariableVolumeTank ;
+    wf:hasModelPort wf:demo_brewery_rainTank_mDraw,
+        wf:demo_brewery_rainTank_mIn,
+        wf:demo_brewery_rainTank_mWeir ;
+    wf:hasModelVariable wf:demo_brewery_rainTank_A,
+        wf:demo_brewery_rainTank_C,
+        wf:demo_brewery_rainTank_C_in,
+        wf:demo_brewery_rainTank_Q_draw,
+        wf:demo_brewery_rainTank_Q_in,
+        wf:demo_brewery_rainTank_Q_max,
+        wf:demo_brewery_rainTank_Q_out,
+        wf:demo_brewery_rainTank_Q_over,
+        wf:demo_brewery_rainTank_V,
+        wf:demo_brewery_rainTank_V_band,
+        wf:demo_brewery_rainTank_V_max,
+        wf:demo_brewery_rainTank_V_min,
+        wf:demo_brewery_rainTank_h ;
+    wf:modelOf wf:demo_brewery_rainTank ;
+    wf:modelOfProcess wf:demo_brewery_rainTank_process .
+
+wf:demo_brewery_tap_Q_out a wf:ModelVariable ;
+    wf:declaredAs wf:SRC_Q_out .
+
+wf:demo_brewery_uf_C_p a wf:ModelVariable ;
+    wf:declaredAs wf:UF_C_p .
+
+wf:demo_brewery_uf_model a wf:MathematicalModel ;
+    rdfs:label "Brewery ultrafiltration unit model"@en ;
+    wf:appliesLawDirectly wf:uf_componentBalance,
+        wf:uf_dynamicCakeBalance,
+        wf:uf_stableCakeBalance,
+        wf:uf_tmp,
+        wf:uf_totalResistance ;
+    wf:conformsTo wf:ManninaUF2025 ;
+    wf:hasModelPort wf:demo_brewery_uf_mIn,
+        wf:demo_brewery_uf_mPermeate,
+        wf:demo_brewery_uf_mWaste ;
+    wf:hasModelVariable wf:demo_brewery_uf_A_m,
+        wf:demo_brewery_uf_C,
+        wf:demo_brewery_uf_C_SS,
+        wf:demo_brewery_uf_C_in,
+        wf:demo_brewery_uf_C_p,
+        wf:demo_brewery_uf_J,
+        wf:demo_brewery_uf_M_dc,
+        wf:demo_brewery_uf_M_sc,
+        wf:demo_brewery_uf_Q_in,
+        wf:demo_brewery_uf_Q_p,
+        wf:demo_brewery_uf_Q_w,
+        wf:demo_brewery_uf_R_T,
+        wf:demo_brewery_uf_V,
+        wf:demo_brewery_uf_dP,
+        wf:demo_brewery_uf_delta,
+        wf:demo_brewery_uf_r ;
+    wf:modelOf wf:demo_brewery_uf ;
+    wf:modelOfProcess wf:demo_brewery_uf_separation .
+
+wf:demo_brewery_useSelector_C_out a wf:ModelVariable ;
+    wf:declaredAs wf:PRI_C_out .
+
+wf:demo_brewery_choice_ufSizing a wf:ModellingChoice ;
+    rdfs:label "Brewery UF sizing: 5500 m2 area, 60 m3 holdup, 90% recovery"@en ;
+    dc1:creator "Jean-David Therrien" ;
+    dc1:date "2026-12-08" ;
+    rdfs:comment "Posited for the urban demo (ticket 118): 5500 m2 active membrane area gives about 21 LMH permeate flux at 2790 m3/d permeate; 60 m3 membrane-tank holdup gives about 28 min hydraulic retention; recovery is 90%."@en .
+
+wf:demo_brewery_op_model a wf:MathematicalModel ;
+    rdfs:label "Brewery operational model"@en ;
+    wf:hasSubmodel wf:demo_brewery_cleanOverflowEnd_model,
+        wf:demo_brewery_cleanTank_model,
+        wf:demo_brewery_concentrateEnd_model,
+        wf:demo_brewery_feedSelector_model,
+        wf:demo_brewery_rainOverflowEnd_model,
+        wf:demo_brewery_rainTank_model,
+        wf:demo_brewery_roof_model,
+        wf:demo_brewery_tap_model,
+        wf:demo_brewery_uf_model,
+        wf:demo_brewery_uf_pump_model,
+        wf:demo_brewery_useSelector_model,
+        wf:demo_brewery_use_model,
+        wf:demo_effluentRemainderEnd_model,
+        wf:demo_effluentSplitter_model,
+        wf:demo_riverDraw_model,
+        wf:demo_riverRemainderEnd_model ;
+    wf:modelOf wf:demo_brewery_op_system ;
+    wf:tracksComponent wf:ASM1_S_ALK,
+        wf:ASM1_S_I,
+        wf:ASM1_S_ND,
+        wf:ASM1_S_NH,
+        wf:ASM1_S_NO,
+        wf:ASM1_S_O,
+        wf:ASM1_S_S,
+        wf:ASM1_X_BA,
+        wf:ASM1_X_BH,
+        wf:ASM1_X_I,
+        wf:ASM1_X_ND,
+        wf:ASM1_X_P,
+        wf:ASM1_X_S .
+

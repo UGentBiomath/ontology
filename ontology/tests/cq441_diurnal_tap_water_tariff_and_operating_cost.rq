@@ -1,0 +1,14 @@
+# cq: "Which tap-water cost default uses a posited diurnal price series, and what terms make up OperatingCost?"
+# expect: rows == 2
+PREFIX dc: <http://purl.org/dc/terms/>
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+SELECT ?set ?series ?choice ?termIndex WHERE {
+  ?set a wf:CostDefaultSet ;
+       wf:hasPriceSeries ?series ;
+       dc:source ?choice .
+  ?choice a wf:ModellingChoice .
+  FILTER (?set = wf:udp_tap_water_diurnal)
+  wf:OperatingCost a wf:CompositeIndex ;
+                   wf:hasTerm/wf:termIndex ?termIndex .
+}
+ORDER BY ?termIndex

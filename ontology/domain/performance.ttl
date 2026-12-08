@@ -654,6 +654,15 @@ wf:EnergyUseCost a wf:PerformanceIndex ;
     wf:hasStatistic wf:TimeIntegral ;
     wf:hasUnit unit:CCY_EUR .
 
+wf:OperatingCost a wf:CompositeIndex ;
+    rdfs:label "Operating cost"@en ;
+    obo:IAO_0000115 "Operating cost is the composite index whose value is the sum of water purchase cost and energy use cost over the whole of an evaluation window."@en ;
+    rdfs:comment "Totals the two simulated variable operating costs a facility pays over a window: raw and mains water purchased plus electricity drawn by pumps and treatment units."@en ;
+    wf:hasTerm
+        [ a wf:IndexTerm ; wf:termIndex wf:WaterPurchaseCost ; wf:termWeight wf:pi_one ] ,
+        [ a wf:IndexTerm ; wf:termIndex wf:EnergyUseCost ; wf:termWeight wf:pi_one ] ;
+    wf:hasUnit unit:CCY_EUR .
+
 wf:pi_internalPumping a wf:Expression ; rdfs:label "internal recycle pumping"@en ;
     wf:hasOperator wf:Multiplication ; wf:operand wf:oci_internalPumpingFactor, wf:pi_Q_internal .
 wf:pi_returnPumping a wf:Expression ; rdfs:label "return sludge pumping"@en ;

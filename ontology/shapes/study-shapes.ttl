@@ -851,6 +851,80 @@ wf:StudyRunTimingShape
               ?run wf:hasRunConfiguration ?c .
               ?c wf:hasEvaluationWindow ?other .
               FILTER (?other != ?w)
+              FILTER NOT EXISTS {
+                $this wf:hasIntervalStudy ?sub .
+                ?sub obo:BFO_0000117 ?run ; wf:hasEvaluationWindow ?other .
+              }
+            }
+        """ ;
+    ] .
+
+wf:SteppedOperationalStudyDesignShape
+    a sh:NodeShape ;
+    sh:targetClass wf:SteppedOperationalStudyDesign ;
+    rdfs:label "Stepped operational study design shape"@en ;
+    rdfs:comment "A stepped operational study design states a positive decision interval."@en ;
+    sh:property [
+        sh:path wf:decisionInterval ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:message "Stepped operational study design {$this} states no decision interval." ;
+    ] ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "Stepped operational study design {$this} has a decision interval ({?dt}) that is not positive." ;
+        sh:prefixes <https://ugentbiomath.github.io/WaterFRAME/ontology/shapes/study-shapes.ttl> ;
+        sh:select """
+            SELECT $this ?dt WHERE {
+              $this wf:decisionInterval ?interval .
+              ?interval wf:numericValue ?dt .
+              FILTER (?dt <= 0)
+            }
+        """ ;
+    ] .
+
+wf:SteppedOperationalStudyShape
+    a sh:NodeShape ;
+    sh:targetClass wf:SteppedOperationalStudy ;
+    rdfs:label "Stepped operational study shape"@en ;
+    rdfs:comment "Each interval sub-study carries a step ordinal and covers a temporal part of the master study's simulated horizon, and each full-span run covers the master study's simulated horizon."@en ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "Interval sub-study {?sub} of stepped operational study {$this} states no step ordinal." ;
+        sh:prefixes <https://ugentbiomath.github.io/WaterFRAME/ontology/shapes/study-shapes.ttl> ;
+        sh:select """
+            SELECT $this ?sub WHERE {
+              $this wf:hasIntervalStudy ?sub .
+              FILTER NOT EXISTS { ?sub wf:stepOrdinal ?ord }
+            }
+        """ ;
+    ] ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "Interval sub-study {?sub} of stepped operational study {$this} does not cover a temporal part of the master horizon {?h}." ;
+        sh:prefixes <https://ugentbiomath.github.io/WaterFRAME/ontology/shapes/study-shapes.ttl> ;
+        sh:select """
+            SELECT $this ?sub ?h WHERE {
+              $this wf:hasSimulatedHorizon ?h ;
+                    wf:hasIntervalStudy ?sub .
+              FILTER NOT EXISTS {
+                ?sub wf:hasSimulatedHorizon ?subH .
+                ?subH obo:BFO_0000139 ?h .
+              }
+            }
+        """ ;
+    ] ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "Full-span run {?run} of stepped operational study {$this} does not cover the master study's simulated horizon {?h}." ;
+        sh:prefixes <https://ugentbiomath.github.io/WaterFRAME/ontology/shapes/study-shapes.ttl> ;
+        sh:select """
+            SELECT $this ?run ?h WHERE {
+              $this wf:hasSimulatedHorizon ?h ;
+                    wf:hasFullSpanRun ?run .
+              ?run wf:hasRunConfiguration ?c .
+              FILTER NOT EXISTS { ?c wf:hasSimulatedHorizon ?h }
+              FILTER NOT EXISTS { ?c wf:hasSimulatedHorizon/obo:BFO_0000139 ?h }
             }
         """ ;
     ] .

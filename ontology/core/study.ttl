@@ -88,6 +88,56 @@ wf:hasReferencePoint
     obo:IAO_0000115 "Has reference point relates a study design to the authored design point it measures its candidates against: the plant as it stands, or as it is built today."@en ;
     rdfs:comment "The point gives a value to every variable the design leaves active. A study evaluates it first where a bound is set by it, and a candidate it describes should leave the base world's structure as authored."@en .
 
+wf:SteppedOperationalStudy
+    a owl:Class ;
+    rdfs:subClassOf wf:Study ;
+    rdfs:label "Stepped operational study"@en ;
+    obo:IAO_0000115 "A stepped operational study is a study that executes a chronological sequence of per-interval decision sub-studies over a shared simulated horizon, carrying state between consecutive intervals' winning runs, together with full-span simulations over the same horizon."@en .
+
+wf:SteppedOperationalStudyDesign
+    a owl:Class ;
+    rdfs:subClassOf wf:StudyDesign ;
+    rdfs:label "Stepped operational study design"@en ;
+    obo:IAO_0000115 "A stepped operational study design is a study design that states the decision interval over which each sequential operational step optimises its variables."@en .
+
+wf:decisionInterval
+    a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:domain wf:SteppedOperationalStudyDesign ;
+    rdfs:range qudt:QuantityValue ;
+    rdfs:label "decision interval"@en ;
+    obo:IAO_0000115 "Decision interval relates a stepped operational study design to the duration of each control interval over which an operational decision is optimised."@en .
+
+wf:hasIntervalStudy
+    a owl:ObjectProperty ;
+    rdfs:subPropertyOf obo:BFO_0000117 ;
+    rdfs:domain wf:SteppedOperationalStudy ;
+    rdfs:range wf:Study ;
+    rdfs:label "has interval study"@en ;
+    obo:IAO_0000115 "Has interval study relates a stepped operational study to one of the per-interval decision sub-studies executed over a temporal part of its horizon."@en .
+
+wf:stepOrdinal
+    a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:domain wf:Study ;
+    rdfs:range xsd:positiveInteger ;
+    rdfs:label "step ordinal"@en ;
+    obo:IAO_0000115 "Step ordinal relates a per-interval decision sub-study to its position, counted from one, in the sequence of its master stepped operational study."@en .
+
+wf:hasFullSpanRun
+    a owl:ObjectProperty ;
+    rdfs:subPropertyOf obo:BFO_0000117 ;
+    rdfs:domain wf:SteppedOperationalStudy ;
+    rdfs:range wf:SimulationRun ;
+    rdfs:label "has full-span run"@en ;
+    obo:IAO_0000115 "Has full-span run relates a stepped operational study to a simulation run executed over the entire simulated horizon of the master study, including the realised optimal schedule and baseline comparisons."@en .
+
+wf:realisedPathRun
+    a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:subPropertyOf wf:hasFullSpanRun ;
+    rdfs:domain wf:SteppedOperationalStudy ;
+    rdfs:range wf:SimulationRun ;
+    rdfs:label "realised path run"@en ;
+    obo:IAO_0000115 "Realised path run relates a stepped operational study to the full-span simulation run executing the piecewise-constant trajectory assembled from every interval sub-study's winning run."@en .
+
 ## ---------------------------------------------------------------------------
 ## 2. What varies
 ##

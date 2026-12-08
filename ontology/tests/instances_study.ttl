@@ -909,3 +909,140 @@ wf:volumeSweep_world3 a wf:WorldState ;
     wf:hasRemovedGraph "https://ugentbiomath.github.io/WaterFRAME/ontology#volumeSweep_world3/del"^^xsd:anyURI .
 
 wf:volumeSweep_config3 wf:runsInWorld wf:volumeSweep_world3 .
+
+wf:stepOp_horizon a obo:BFO_0000202 ;
+    rdfs:label "Stepped operation master horizon (6 h)"@en ;
+    wf:hasSpan [ a qudt:QuantityValue ; wf:numericValue 0.25 ; wf:hasUnit unit:DAY ] .
+
+wf:stepOp_window a obo:BFO_0000202 ;
+    rdfs:label "Stepped operation master evaluation window (6 h)"@en ;
+    obo:BFO_0000139 wf:stepOp_horizon ;
+    wf:startOffset [ a qudt:QuantityValue ; wf:numericValue 0.0 ; wf:hasUnit unit:DAY ] ;
+    wf:endOffset [ a qudt:QuantityValue ; wf:numericValue 0.25 ; wf:hasUnit unit:DAY ] .
+
+wf:stepOp_step1_horizon a obo:BFO_0000202 ;
+    obo:BFO_0000139 wf:stepOp_horizon ;
+    wf:startOffset [ a qudt:QuantityValue ; wf:numericValue 0.0 ; wf:hasUnit unit:DAY ] ;
+    wf:hasSpan [ a qudt:QuantityValue ; wf:numericValue 0.125 ; wf:hasUnit unit:DAY ] .
+
+wf:stepOp_step1_window a obo:BFO_0000202 ;
+    obo:BFO_0000139 wf:stepOp_horizon ;
+    wf:startOffset [ a qudt:QuantityValue ; wf:numericValue 0.0 ; wf:hasUnit unit:DAY ] ;
+    wf:endOffset [ a qudt:QuantityValue ; wf:numericValue 0.125 ; wf:hasUnit unit:DAY ] .
+
+wf:stepOp_step2_horizon a obo:BFO_0000202 ;
+    obo:BFO_0000139 wf:stepOp_horizon ;
+    wf:startOffset [ a qudt:QuantityValue ; wf:numericValue 0.125 ; wf:hasUnit unit:DAY ] ;
+    wf:hasSpan [ a qudt:QuantityValue ; wf:numericValue 0.125 ; wf:hasUnit unit:DAY ] .
+
+wf:stepOp_step2_window a obo:BFO_0000202 ;
+    obo:BFO_0000139 wf:stepOp_horizon ;
+    wf:startOffset [ a qudt:QuantityValue ; wf:numericValue 0.125 ; wf:hasUnit unit:DAY ] ;
+    wf:endOffset [ a qudt:QuantityValue ; wf:numericValue 0.25 ; wf:hasUnit unit:DAY ] .
+
+wf:stepOp_design a wf:SteppedOperationalStudyDesign ;
+    rdfs:label "Stepped operation fixture design"@en ;
+    wf:baseConfiguration wf:plant1_dry_config ;
+    wf:decisionInterval [ a qudt:QuantityValue ; wf:numericValue 3.0 ; wf:hasUnit unit:HR ] ;
+    wf:hasDesignVariable wf:volumeSweep_V ;
+    wf:hasCriterion wf:stepOp_minimiseOpCost ;
+    wf:studySolver wf:cobyla ;
+    wf:studySolverParameterSet wf:stepOp_solverParams .
+
+wf:stepOp_minimiseOpCost a wf:StudyCriterion ;
+    rdfs:label "Minimise operating cost"@en ;
+    wf:criterionIndex wf:OperatingCost ;
+    wf:criterionSense wf:Minimise .
+
+wf:stepOp_solverParams a wf:ParameterSet ;
+    rdfs:label "COBYLA settings for stepped operation fixture"@en ;
+    wf:parameterSetFor wf:cobyla ;
+    wf:hasParameterValue [
+        a qudt:QuantityValue ;
+        wf:forSymbol wf:COBYLA_maxEvaluations ;
+        wf:numericValue 25.0 ;
+        wf:hasUnit wf:UNITLESS
+    ] .
+
+wf:stepOp_master a wf:SteppedOperationalStudy ;
+    rdfs:label "Stepped operation master study fixture"@en ;
+    wf:hasStudyDesign wf:stepOp_design ;
+    wf:hasSimulatedHorizon wf:stepOp_horizon ;
+    wf:hasEvaluationWindow wf:stepOp_window ;
+    wf:hasIntervalStudy wf:stepOp_step1, wf:stepOp_step2 ;
+    wf:realisedPathRun wf:stepOp_realisedRun ;
+    wf:hasFullSpanRun wf:stepOp_baselineRun .
+
+wf:stepOp_step1 a wf:Study ;
+    rdfs:label "Step 1 decision sub-study"@en ;
+    wf:stepOrdinal 1 ;
+    wf:hasStudyDesign wf:stepOp_design ;
+    wf:hasSimulatedHorizon wf:stepOp_step1_horizon ;
+    wf:hasEvaluationWindow wf:stepOp_step1_window ;
+    obo:BFO_0000117 wf:stepOp_step1_runA, wf:stepOp_step1_runB ;
+    wf:bestRun wf:stepOp_step1_runA .
+
+wf:stepOp_step1_runA a wf:SimulationRun ;
+    wf:hasRunConfiguration wf:stepOp_step1_cfgA ;
+    wf:hasDesignPoint wf:volumeSweep_point1 .
+
+wf:stepOp_step1_runB a wf:SimulationRun ;
+    wf:hasRunConfiguration wf:stepOp_step1_cfgB ;
+    wf:hasDesignPoint wf:volumeSweep_point2 .
+
+wf:stepOp_step1_cfgA a wf:RunConfiguration ;
+    wf:configuredModel wf:plant1_model ;
+    wf:hasSimulatedHorizon wf:stepOp_step1_horizon ;
+    wf:hasEvaluationWindow wf:stepOp_step1_window ;
+    wf:solver wf:bdf .
+
+wf:stepOp_step1_cfgB a wf:RunConfiguration ;
+    wf:configuredModel wf:plant1_model ;
+    wf:hasSimulatedHorizon wf:stepOp_step1_horizon ;
+    wf:hasEvaluationWindow wf:stepOp_step1_window ;
+    wf:solver wf:bdf .
+
+wf:stepOp_step2 a wf:Study ;
+    rdfs:label "Step 2 decision sub-study"@en ;
+    wf:stepOrdinal 2 ;
+    wf:hasStudyDesign wf:stepOp_design ;
+    wf:hasSimulatedHorizon wf:stepOp_step2_horizon ;
+    wf:hasEvaluationWindow wf:stepOp_step2_window ;
+    obo:BFO_0000117 wf:stepOp_step2_runA, wf:stepOp_step2_runB ;
+    wf:bestRun wf:stepOp_step2_runA .
+
+wf:stepOp_step2_runA a wf:SimulationRun ;
+    wf:hasRunConfiguration wf:stepOp_step2_cfgA ;
+    wf:hasDesignPoint wf:volumeSweep_point2 .
+
+wf:stepOp_step2_runB a wf:SimulationRun ;
+    wf:hasRunConfiguration wf:stepOp_step2_cfgB ;
+    wf:hasDesignPoint wf:volumeSweep_point3 .
+
+wf:stepOp_step2_cfgA a wf:RunConfiguration ;
+    wf:configuredModel wf:plant1_model ;
+    wf:continuesFrom wf:stepOp_step1_cfgA ;
+    wf:hasSimulatedHorizon wf:stepOp_step2_horizon ;
+    wf:hasEvaluationWindow wf:stepOp_step2_window ;
+    wf:solver wf:bdf .
+
+wf:stepOp_step2_cfgB a wf:RunConfiguration ;
+    wf:configuredModel wf:plant1_model ;
+    wf:continuesFrom wf:stepOp_step1_cfgA ;
+    wf:hasSimulatedHorizon wf:stepOp_step2_horizon ;
+    wf:hasEvaluationWindow wf:stepOp_step2_window ;
+    wf:solver wf:bdf .
+
+wf:stepOp_realisedRun a wf:SimulationRun ;
+    rdfs:label "Realised optimal schedule run"@en ;
+    wf:hasRunConfiguration wf:stepOp_fullCfg .
+
+wf:stepOp_baselineRun a wf:SimulationRun ;
+    rdfs:label "Full-span baseline run"@en ;
+    wf:hasRunConfiguration wf:stepOp_fullCfg .
+
+wf:stepOp_fullCfg a wf:RunConfiguration ;
+    wf:configuredModel wf:plant1_model ;
+    wf:hasSimulatedHorizon wf:stepOp_horizon ;
+    wf:hasEvaluationWindow wf:stepOp_window ;
+    wf:solver wf:bdf .

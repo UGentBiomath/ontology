@@ -1,6 +1,7 @@
 @prefix obo:  <http://purl.obolibrary.org/obo/> .
 @prefix dc:   <http://purl.org/dc/terms/> .
 @prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
 @prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
 @prefix qudt: <http://qudt.org/schema/qudt/> .
@@ -131,6 +132,13 @@ wf:demo_aerationSwitch_model a wf:MathematicalModel ;
     wf:appliesLawDirectly wf:aeration_onOffControl ;
     wf:executionInterval wf:demo_aerationScan ;
     wf:hasModelVariable wf:demo_switch_u .
+
+wf:demo_aerationSwitch_endState a wf:SwitchState ;
+    rdfs:label "On/off aeration switch held on at end of plant 1 dry run"@en ;
+    prov:wasGeneratedBy wf:plant1_dry_run ;
+    wf:switchModel wf:demo_aerationSwitch_model ;
+    wf:switchExpression wf:aeration_onOffControl ;
+    wf:heldBranch true .
 
 wf:demo_aerationScan a qudt:QuantityValue ;
     rdfs:label "1 min"@en ;

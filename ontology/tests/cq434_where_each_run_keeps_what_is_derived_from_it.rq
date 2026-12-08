@@ -1,0 +1,10 @@
+# cq: "Where does each run of a study keep what is derived from its world and its values, apart from the world it ran in?"
+# expect: rows == 1
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+PREFIX obo: <http://purl.obolibrary.org/obo/>
+SELECT ?run ?derived ?world WHERE {
+  wf:volumeSweep obo:BFO_0000117 ?run .
+  ?run wf:hasDerivedGraph ?derived ;
+       wf:hasRunConfiguration/wf:runsInWorld/wf:hasWorldGraph ?world .
+  FILTER (?derived != ?world)
+}

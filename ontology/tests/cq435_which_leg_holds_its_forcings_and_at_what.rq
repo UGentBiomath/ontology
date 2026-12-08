@@ -1,0 +1,16 @@
+# cq: "Which leg of a study's run holds its forcings constant, at what statistic, over which stretch of the study's horizon does it run, and which scored leg continues from it?"
+# expect: rows == 1
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+PREFIX obo: <http://purl.obolibrary.org/obo/>
+SELECT ?held ?statistic ?from ?span ?scored WHERE {
+  wf:volumeSweep obo:BFO_0000117 ?heldRun ; wf:hasSimulatedHorizon ?h .
+  ?heldRun wf:hasRunConfiguration ?held .
+  ?held wf:holdsForcingsAt ?statistic ;
+        wf:hasSimulatedHorizon ?leg .
+  ?statistic a wf:AggregationStatistic .
+  ?leg obo:BFO_0000139 ?h ;
+       wf:startOffset/wf:numericValue ?from ;
+       wf:hasSpan/wf:numericValue ?span .
+  ?scored wf:continuesFrom ?held ; wf:hasEvaluationWindow ?w .
+  FILTER NOT EXISTS { ?scored wf:holdsForcingsAt ?any }
+}

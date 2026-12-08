@@ -1,11 +1,12 @@
-# cq: "Does any run of a study cover a horizon, or get scored over a window, other than the study's own?"
+# cq: "Does any run of a study cover a horizon other than the study's own or a leg of it, or get scored over a window other than the study's own?"
 # expect: ask false
 PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
 PREFIX obo: <http://purl.obolibrary.org/obo/>
 ASK {
   { ?study wf:hasSimulatedHorizon ?x ; obo:BFO_0000117/wf:hasRunConfiguration ?c .
-    FILTER NOT EXISTS { ?c wf:hasSimulatedHorizon ?x } }
+    FILTER NOT EXISTS { ?c wf:hasSimulatedHorizon/obo:BFO_0000139? ?x } }
   UNION
   { ?study wf:hasEvaluationWindow ?x ; obo:BFO_0000117/wf:hasRunConfiguration ?c .
-    FILTER NOT EXISTS { ?c wf:hasEvaluationWindow ?x } }
+    ?c wf:hasEvaluationWindow ?other .
+    FILTER (?other != ?x) }
 }

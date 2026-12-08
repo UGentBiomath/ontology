@@ -1,0 +1,11 @@
+# cq: "Which branch did each latching conditional hold for its model when a run ended?"
+# expect: rows >= 1
+PREFIX wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+PREFIX prov: <http://www.w3.org/ns/prov#>
+SELECT ?run ?model ?expr ?held WHERE {
+  ?state a wf:SwitchState ;
+         prov:wasGeneratedBy ?run ;
+         wf:switchModel ?model ;
+         wf:switchExpression ?expr ;
+         wf:heldBranch ?held .
+}

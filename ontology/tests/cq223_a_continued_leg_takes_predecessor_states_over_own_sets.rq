@@ -1,0 +1,11 @@
+# cq: "On a continuing leg whose predecessor hands on a final state for a model that the leg also configures with its own parameter set, which parameter sets supply the predecessor state and which supply the leg's own values?"
+# expect: rows >= 1
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+SELECT ?config ?model ?inherited ?own WHERE {
+  ?config wf:continuesFrom ?predecessor ;
+          wf:configuredParameterSet ?own .
+  ?own wf:parameterSetFor ?model .
+  ?run wf:hasRunConfiguration ?predecessor .
+  ?inherited wf:producedParameterSet ?run ;
+             wf:parameterSetFor ?model .
+}

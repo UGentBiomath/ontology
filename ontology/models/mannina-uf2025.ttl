@@ -1,0 +1,717 @@
+@prefix obo:  <http://purl.obolibrary.org/obo/> .
+@prefix dc:   <http://purl.org/dc/terms/> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix qudt: <http://qudt.org/schema/qudt/> .
+@prefix unit: <http://qudt.org/vocab/unit/> .
+@prefix wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#> .
+
+<https://ugentbiomath.github.io/WaterFRAME/ontology/models/mannina-uf2025.ttl>
+    a owl:Ontology ;
+    owl:imports <https://ugentbiomath.github.io/WaterFRAME/ontology/core/expression.ttl> ;
+    dc:title "waterFRAME: Mannina et al. (2025) ultrafiltration fouling and separation model"@en ;
+    dc:creator "Jean-David Therrien" ;
+    rdfs:comment """A continuous, cycle-averaged mechanistic ultrafiltration model coupling a mixed membrane-tank component mass balance with dynamic and stable cake fouling, resistance-in-series transmembrane pressure, and cake-layer soluble COD screening.
+
+Based on Mannina, Cosenza, Gulhan and Ng (2025), Section 2.1.2 (Model 2), Tables 1 to 3 and Section 2.2.2 (Corleone pilot plant), building on the physical fouling formulation of Mannina, Di Bella and Viviani (2011), Section 2.1.2 and Tables 3 to 4.
+
+The family is generic over transported components: particulates are retained by their retention coefficient (wf:RetentionCoefficient), soluble COD fractions are additionally screened by the cake layer via their cake screening coefficient (wf:CakeScreeningCoefficient), and dissolved nutrients, alkalinity and tracer qualities such as conductivity pass unscreened. Rejected mass stays in the membrane tank and leaves in the concentrate/backwash waste stream, preserving exact volumetric and component mass balances."""@en ;
+    dc:source <https://doi.org/10.1016/j.scitotenv.2025.178456> ;
+    dc:source <https://doi.org/10.1016/j.memsci.2011.04.003> .
+
+dc:title a owl:AnnotationProperty .
+dc:creator a owl:AnnotationProperty .
+dc:date a owl:AnnotationProperty .
+dc:source a owl:AnnotationProperty .
+obo:IAO_0000115 a owl:AnnotationProperty ; rdfs:label "definition"@en ;
+    rdfs:isDefinedBy <http://purl.obolibrary.org/obo/iao.owl> .
+
+wf:ManninaUF2025 a wf:ModelFamily ;
+    rdfs:label "Mannina et al. (2025) ultrafiltration"@en ;
+    obo:IAO_0000115 "Mannina et al. (2025) ultrafiltration is the model family that represents an ultrafiltration unit as a completely mixed membrane tank with recovery-split permeate and concentrate flows, cycle-averaged dynamic and stable cake fouling states, resistance-in-series transmembrane pressure, and cake-layer soluble COD screening."@en ;
+    dc:source <https://doi.org/10.1016/j.scitotenv.2025.178456> ;
+    dc:source <https://doi.org/10.1016/j.memsci.2011.04.003> ;
+    wf:processKind wf:SeparationProcess ;
+    wf:declaresSymbol wf:UF_Q_in, wf:UF_C_in, wf:UF_V, wf:UF_A_m, wf:UF_r,
+                      wf:UF_rho_m, wf:UF_sigma_c, wf:UF_C, wf:UF_Q_p, wf:UF_Q_w,
+                      wf:UF_J, wf:UF_C_SS, wf:UF_M_dc, wf:UF_M_sc,
+                      wf:UF_alpha, wf:UF_beta, wf:UF_gamma, wf:UF_lambda, wf:UF_f,
+                      wf:UF_eta_c, wf:UF_k_sc, wf:UF_k_dc, wf:UF_R_m,
+                      wf:UF_t_f, wf:UF_t_b, wf:UF_T_cip, wf:UF_eps, wf:UF_d_p,
+                      wf:UF_C_d, wf:UF_G, wf:UF_rho_p, wf:UF_mu, wf:UF_eps_M,
+                      wf:UF_T_c, wf:UF_f_filt, wf:UF_delta, wf:UF_C_p,
+                      wf:UF_R_T, wf:UF_dP ;
+    wf:declaresExpression wf:uf_permeateFlow, wf:uf_concentrateFlow, wf:uf_flux,
+                          wf:uf_cycleTime, wf:uf_filtrationFraction, wf:uf_cakeThickness,
+                          wf:uf_permeateConcentration, wf:uf_totalResistance, wf:uf_tmp ;
+    wf:declaresDerivative wf:uf_componentBalance, wf:uf_dynamicCakeBalance,
+                          wf:uf_stableCakeBalance .
+
+wf:UF_Q_in a wf:ParameterSymbol ;
+    rdfs:label "Q_in"@en ;
+    obo:IAO_0000115 "Q_in is the parameter symbol of the Mannina UF 2025 family standing for the volumetric feed flow entering the ultrafiltration unit."@en ;
+    wf:hasUnit unit:M3-PER-DAY .
+
+wf:UF_C_in a wf:ParameterSymbol ;
+    rdfs:label "C_in"@en ;
+    obo:IAO_0000115 "C_in is the parameter symbol of the Mannina UF 2025 family standing for the concentration of the transported component in the feed stream."@en ;
+    wf:hasUnit unit:GM-PER-M3 .
+
+wf:UF_V a wf:ParameterSymbol ;
+    rdfs:label "V"@en ;
+    obo:IAO_0000115 "V is the parameter symbol of the Mannina UF 2025 family standing for the liquid holdup volume of the membrane tank."@en ;
+    wf:hasUnit wf:M3 .
+
+wf:UF_A_m a wf:ParameterSymbol ;
+    rdfs:label "A_m"@en ;
+    obo:IAO_0000115 "A_m is the parameter symbol of the Mannina UF 2025 family standing for the active membrane surface area."@en ;
+    wf:hasUnit unit:M2 .
+
+wf:UF_r a wf:ParameterSymbol ;
+    rdfs:label "r"@en ;
+    obo:IAO_0000115 "r is the parameter symbol of the Mannina UF 2025 family standing for the hydraulic permeate recovery fraction Q_p / Q_in."@en ;
+    wf:hasUnit wf:UNITLESS .
+
+wf:UF_rho_m a wf:ParameterSymbol ;
+    rdfs:label "rho_m"@en ;
+    obo:IAO_0000115 "rho_m is the parameter symbol of the Mannina UF 2025 family standing for the direct membrane retention share of the transported component."@en ;
+    wf:hasUnit wf:UNITLESS ;
+    wf:filledByCoefficient wf:RetentionCoefficient .
+
+wf:UF_sigma_c a wf:ParameterSymbol ;
+    rdfs:label "sigma_c"@en ;
+    obo:IAO_0000115 "sigma_c is the parameter symbol of the Mannina UF 2025 family standing for whether the transported component undergoes dynamic cake-layer screening."@en ;
+    wf:hasUnit wf:UNITLESS ;
+    wf:filledByCoefficient wf:CakeScreeningCoefficient .
+
+wf:UF_C a wf:StateSymbol ;
+    rdfs:label "C"@en ;
+    obo:IAO_0000115 "C is the state symbol of the Mannina UF 2025 family standing for the bulk concentration of the transported component in the membrane tank and concentrate stream."@en ;
+    wf:hasUnit unit:GM-PER-M3 .
+
+wf:UF_M_dc a wf:StateSymbol ;
+    rdfs:label "M_dc"@en ;
+    obo:IAO_0000115 "M_dc is the state symbol of the Mannina UF 2025 family standing for the cycle-averaged dynamic cake mass per unit membrane area."@en ;
+    wf:hasUnit wf:GM-TSS-PER-M2 .
+
+wf:UF_M_sc a wf:StateSymbol ;
+    rdfs:label "M_sc"@en ;
+    obo:IAO_0000115 "M_sc is the state symbol of the Mannina UF 2025 family standing for the stable cake mass per unit membrane area retained across backwash cycles."@en ;
+    wf:hasUnit wf:GM-TSS-PER-M2 .
+
+wf:UF_alpha a wf:ParameterSymbol ;
+    rdfs:label "alpha"@en ;
+    obo:IAO_0000115 "alpha is the parameter symbol of the Mannina UF 2025 family standing for the cake stickiness factor reducing shear detachment."@en ;
+    wf:hasUnit wf:UNITLESS .
+
+wf:UF_beta a wf:ParameterSymbol ;
+    rdfs:label "beta"@en ;
+    obo:IAO_0000115 "beta is the parameter symbol of the Mannina UF 2025 family standing for the shear erosion rate coefficient of the dynamic cake."@en ;
+    wf:hasUnit wf:UNITLESS .
+
+wf:UF_gamma a wf:ParameterSymbol ;
+    rdfs:label "gamma"@en ;
+    obo:IAO_0000115 "gamma is the parameter symbol of the Mannina UF 2025 family standing for the cake compression constant scaling filtration mass against dynamic cake mass."@en ;
+    wf:hasUnit wf:GM-TSS-PER-M3 .
+
+wf:UF_lambda a wf:ParameterSymbol ;
+    rdfs:label "lambda"@en ;
+    obo:IAO_0000115 "lambda is the parameter symbol of the Mannina UF 2025 family standing for the cake thickness attenuation coefficient for soluble COD screening."@en ;
+    wf:hasUnit unit:PER-M .
+
+wf:UF_f a wf:ParameterSymbol ;
+    rdfs:label "f"@en ;
+    obo:IAO_0000115 "f is the parameter symbol of the Mannina UF 2025 family standing for the clean-membrane passing fraction of soluble COD."@en ;
+    wf:hasUnit wf:UNITLESS .
+
+wf:UF_eta_c a wf:ParameterSymbol ;
+    rdfs:label "eta_c"@en ;
+    obo:IAO_0000115 "eta_c is the parameter symbol of the Mannina UF 2025 family standing for the share of dynamic cake mass removed by each backwash cycle."@en ;
+    wf:hasUnit wf:UNITLESS .
+
+wf:UF_k_sc a wf:ParameterSymbol ;
+    rdfs:label "k_sc"@en ;
+    obo:IAO_0000115 "k_sc is the parameter symbol of the Mannina UF 2025 family standing for the specific hydraulic resistance of the stable cake layer."@en ;
+    wf:hasUnit wf:M-PER-GM-TSS .
+
+wf:UF_k_dc a wf:ParameterSymbol ;
+    rdfs:label "k_dc"@en ;
+    obo:IAO_0000115 "k_dc is the parameter symbol of the Mannina UF 2025 family standing for the specific hydraulic resistance of the dynamic cake layer."@en ;
+    wf:hasUnit wf:M-PER-GM-TSS .
+
+wf:UF_R_m a wf:ParameterSymbol ;
+    rdfs:label "R_m"@en ;
+    obo:IAO_0000115 "R_m is the parameter symbol of the Mannina UF 2025 family standing for the intrinsic hydraulic resistance of the clean membrane."@en ;
+    wf:hasUnit unit:PER-M .
+
+wf:UF_t_f a wf:ParameterSymbol ;
+    rdfs:label "t_f"@en ;
+    obo:IAO_0000115 "t_f is the parameter symbol of the Mannina UF 2025 family standing for the filtration duration of one operating cycle."@en ;
+    wf:hasUnit unit:DAY .
+
+wf:UF_t_b a wf:ParameterSymbol ;
+    rdfs:label "t_b"@en ;
+    obo:IAO_0000115 "t_b is the parameter symbol of the Mannina UF 2025 family standing for the backwash duration of one operating cycle."@en ;
+    wf:hasUnit unit:DAY .
+
+wf:UF_T_cip a wf:ParameterSymbol ;
+    rdfs:label "T_cip"@en ;
+    obo:IAO_0000115 "T_cip is the parameter symbol of the Mannina UF 2025 family standing for the mean interval between chemical-in-place cleanings."@en ;
+    wf:hasUnit unit:DAY .
+
+wf:UF_eps a wf:ParameterSymbol ;
+    rdfs:label "eps"@en ;
+    obo:IAO_0000115 "eps is the parameter symbol of the Mannina UF 2025 family standing for the porosity of the deposited cake layer."@en ;
+    wf:hasUnit wf:UNITLESS .
+
+wf:UF_d_p a wf:ParameterSymbol ;
+    rdfs:label "d_p"@en ;
+    obo:IAO_0000115 "d_p is the parameter symbol of the Mannina UF 2025 family standing for the representative diameter of suspended particles depositing on the membrane."@en ;
+    wf:hasUnit unit:M .
+
+wf:UF_C_d a wf:ParameterSymbol ;
+    rdfs:label "C_d"@en ;
+    obo:IAO_0000115 "C_d is the parameter symbol of the Mannina UF 2025 family standing for the hydrodynamic shear-lift to permeation-drag coefficient."@en ;
+    wf:hasUnit wf:UNITLESS .
+
+wf:UF_G a wf:ParameterSymbol ;
+    rdfs:label "G"@en ;
+    obo:IAO_0000115 "G is the parameter symbol of the Mannina UF 2025 family standing for the lumped velocity gradient governing shear back-transport and cake erosion."@en ;
+    wf:hasUnit unit:PER-DAY .
+
+wf:UF_rho_p a wf:ParameterSymbol ;
+    rdfs:label "rho_p"@en ;
+    obo:IAO_0000115 "rho_p is the parameter symbol of the Mannina UF 2025 family standing for the solids density of cake particles."@en ;
+    wf:hasUnit wf:GM-TSS-PER-M3 .
+
+wf:UF_mu a wf:ParameterSymbol ;
+    rdfs:label "mu"@en ;
+    obo:IAO_0000115 "mu is the parameter symbol of the Mannina UF 2025 family standing for the dynamic viscosity of permeate water."@en ;
+    wf:hasUnit wf:PA-DAY .
+
+wf:UF_eps_M a wf:ParameterSymbol ;
+    rdfs:label "eps_M"@en ;
+    obo:IAO_0000115 "eps_M is the parameter symbol of the Mannina UF 2025 family standing for a small areal mass guard preventing division by zero when flux and cake mass are both zero."@en ;
+    wf:hasUnit wf:GM-TSS-PER-M2 .
+
+wf:UF_Q_p a wf:DerivedSymbol ;
+    rdfs:label "Q_p"@en ;
+    obo:IAO_0000115 "Q_p is the derived symbol of the Mannina UF 2025 family standing for the volumetric permeate flow rate."@en ;
+    wf:hasUnit unit:M3-PER-DAY ;
+    wf:definedBy wf:uf_permeateFlow .
+
+wf:UF_Q_w a wf:DerivedSymbol ;
+    rdfs:label "Q_w"@en ;
+    obo:IAO_0000115 "Q_w is the derived symbol of the Mannina UF 2025 family standing for the volumetric concentrate and backwash waste flow rate."@en ;
+    wf:hasUnit unit:M3-PER-DAY ;
+    wf:definedBy wf:uf_concentrateFlow .
+
+wf:UF_J a wf:DerivedSymbol ;
+    rdfs:label "J"@en ;
+    obo:IAO_0000115 "J is the derived symbol of the Mannina UF 2025 family standing for the permeate flux across the active membrane area."@en ;
+    wf:hasUnit wf:M-PER-DAY ;
+    wf:definedBy wf:uf_flux .
+
+wf:UF_C_SS a wf:DerivedSymbol ;
+    rdfs:label "C_SS"@en ;
+    obo:IAO_0000115 "C_SS is the derived symbol of the Mannina UF 2025 family standing for the bulk total suspended solids concentration in the membrane tank."@en ;
+    wf:hasUnit wf:GM-TSS-PER-M3 ;
+    wf:aggregatesConservative wf:TSS ;
+    wf:aggregatesOver wf:UF_C .
+
+wf:UF_T_c a wf:DerivedSymbol ;
+    rdfs:label "T_c"@en ;
+    obo:IAO_0000115 "T_c is the derived symbol of the Mannina UF 2025 family standing for the total duration of one filtration-backwash cycle."@en ;
+    wf:hasUnit unit:DAY ;
+    wf:definedBy wf:uf_cycleTime .
+
+wf:UF_f_filt a wf:DerivedSymbol ;
+    rdfs:label "f_filt"@en ;
+    obo:IAO_0000115 "f_filt is the derived symbol of the Mannina UF 2025 family standing for the share of each cycle spent in filtration."@en ;
+    wf:hasUnit wf:UNITLESS ;
+    wf:definedBy wf:uf_filtrationFraction .
+
+wf:UF_delta a wf:DerivedSymbol ;
+    rdfs:label "delta"@en ;
+    obo:IAO_0000115 "delta is the derived symbol of the Mannina UF 2025 family standing for the total cake thickness on the membrane surface."@en ;
+    wf:hasUnit unit:M ;
+    wf:definedBy wf:uf_cakeThickness .
+
+wf:UF_C_p a wf:DerivedSymbol ;
+    rdfs:label "C_p"@en ;
+    obo:IAO_0000115 "C_p is the derived symbol of the Mannina UF 2025 family standing for the concentration of the transported component in the permeate."@en ;
+    wf:hasUnit unit:GM-PER-M3 ;
+    wf:definedBy wf:uf_permeateConcentration .
+
+wf:UF_R_T a wf:DerivedSymbol ;
+    rdfs:label "R_T"@en ;
+    obo:IAO_0000115 "R_T is the derived symbol of the Mannina UF 2025 family standing for the total hydraulic resistance of membrane and cake layers in series."@en ;
+    wf:hasUnit unit:PER-M ;
+    wf:definedBy wf:uf_totalResistance .
+
+wf:UF_dP a wf:DerivedSymbol ;
+    rdfs:label "dP"@en ;
+    obo:IAO_0000115 "dP is the derived symbol of the Mannina UF 2025 family standing for the transmembrane pressure computed by Darcy's law."@en ;
+    wf:hasUnit unit:PA ;
+    wf:definedBy wf:uf_tmp .
+
+wf:uf_zero a qudt:QuantityValue ;
+    rdfs:label "0"@en ;
+    wf:numericValue 0.0 ;
+    wf:hasUnit wf:UNITLESS .
+
+wf:uf_one a qudt:QuantityValue ;
+    rdfs:label "1"@en ;
+    wf:numericValue 1.0 ;
+    wf:hasUnit wf:UNITLESS .
+
+wf:uf_two a qudt:QuantityValue ;
+    rdfs:label "2"@en ;
+    wf:numericValue 2.0 ;
+    wf:hasUnit wf:UNITLESS .
+
+wf:uf_twentyFour a qudt:QuantityValue ;
+    rdfs:label "24"@en ;
+    rdfs:comment "Dimensionless Stokes drag factor in the particle attachment probability of Li and Wang (2006) and Mannina et al. (2011, 2025)."@en ;
+    dc:source <https://doi.org/10.1016/j.scitotenv.2025.178456> ;
+    wf:numericValue 24.0 ;
+    wf:hasUnit wf:UNITLESS .
+
+wf:uf_permeateFlow a wf:Expression, wf:MassBalanceLaw ;
+    rdfs:label "r * Q_in"@en ;
+    wf:hasOperator wf:Multiplication ;
+    wf:operand wf:UF_r, wf:UF_Q_in .
+
+wf:uf_concentrateFlow a wf:Expression, wf:MassBalanceLaw ;
+    rdfs:label "Q_in - Q_p"@en ;
+    wf:hasOperator wf:Subtraction ;
+    wf:leftOperand wf:UF_Q_in ;
+    wf:rightOperand wf:UF_Q_p .
+
+wf:uf_flux a wf:Expression ;
+    rdfs:label "Q_p / A_m"@en ;
+    wf:hasOperator wf:Division ;
+    wf:leftOperand wf:UF_Q_p ;
+    wf:rightOperand wf:UF_A_m .
+
+wf:uf_cycleTime a wf:Expression ;
+    rdfs:label "t_f + t_b"@en ;
+    wf:hasOperator wf:Addition ;
+    wf:operand wf:UF_t_f, wf:UF_t_b .
+
+wf:uf_filtrationFraction a wf:Expression ;
+    rdfs:label "t_f / T_c"@en ;
+    wf:hasOperator wf:Division ;
+    wf:leftOperand wf:UF_t_f ;
+    wf:rightOperand wf:UF_T_c .
+
+wf:uf_cakeThickness a wf:Expression ;
+    rdfs:label "(M_dc + M_sc) / (rho_p * (1 - eps))"@en ;
+    dc:source <https://doi.org/10.1016/j.scitotenv.2025.178456> ;
+    wf:hasOperator wf:Division ;
+    wf:leftOperand wf:uf_totalCakeMass ;
+    wf:rightOperand wf:uf_cakeBulkDensity .
+
+wf:uf_totalCakeMass a wf:Expression ;
+    rdfs:label "M_dc + M_sc"@en ;
+    wf:hasOperator wf:Addition ;
+    wf:operand wf:UF_M_dc, wf:UF_M_sc .
+
+wf:uf_cakeBulkDensity a wf:Expression ;
+    rdfs:label "rho_p * (1 - eps)"@en ;
+    wf:hasOperator wf:Multiplication ;
+    wf:operand wf:UF_rho_p, wf:uf_solidVolumeFraction .
+
+wf:uf_solidVolumeFraction a wf:Expression ;
+    rdfs:label "1 - eps"@en ;
+    wf:hasOperator wf:Subtraction ;
+    wf:leftOperand wf:uf_one ;
+    wf:rightOperand wf:UF_eps .
+
+wf:uf_permeateConcentration a wf:Expression, wf:MassBalanceLaw ;
+    rdfs:label "(1 - rho_m) * (1 - sigma_c * (1 - f * exp(-lambda * delta))) * C"@en ;
+    dc:source <https://doi.org/10.1016/j.scitotenv.2025.178456> ;
+    dc:source <https://doi.org/10.1016/j.memsci.2011.04.003> ;
+    wf:hasOperator wf:Multiplication ;
+    wf:operand wf:uf_directPassingShare, wf:uf_cakePassingShare, wf:UF_C .
+
+wf:uf_directPassingShare a wf:Expression ;
+    rdfs:label "1 - rho_m"@en ;
+    wf:hasOperator wf:Subtraction ;
+    wf:leftOperand wf:uf_one ;
+    wf:rightOperand wf:UF_rho_m .
+
+wf:uf_cakePassingShare a wf:Expression ;
+    rdfs:label "1 - sigma_c * (1 - f * exp(-lambda * delta))"@en ;
+    wf:hasOperator wf:Subtraction ;
+    wf:leftOperand wf:uf_one ;
+    wf:rightOperand wf:uf_componentCakeRejection .
+
+wf:uf_componentCakeRejection a wf:Expression ;
+    rdfs:label "sigma_c * (1 - f * exp(-lambda * delta))"@en ;
+    wf:hasOperator wf:Multiplication ;
+    wf:operand wf:UF_sigma_c, wf:uf_cakeRejectionFraction .
+
+wf:uf_cakeRejectionFraction a wf:Expression ;
+    rdfs:label "1 - f * exp(-lambda * delta)"@en ;
+    wf:hasOperator wf:Subtraction ;
+    wf:leftOperand wf:uf_one ;
+    wf:rightOperand wf:uf_solubleCodPassage .
+
+wf:uf_solubleCodPassage a wf:Expression ;
+    rdfs:label "f * exp(-lambda * delta)"@en ;
+    wf:hasOperator wf:Multiplication ;
+    wf:operand wf:UF_f, wf:uf_cakeAttenuation .
+
+wf:uf_cakeAttenuation a wf:Expression ;
+    rdfs:label "exp(-lambda * delta)"@en ;
+    wf:hasOperator wf:Exponential ;
+    wf:operand wf:uf_negLambdaDelta .
+
+wf:uf_negLambdaDelta a wf:Expression ;
+    rdfs:label "0 - lambda * delta"@en ;
+    wf:hasOperator wf:Subtraction ;
+    wf:leftOperand wf:uf_zero ;
+    wf:rightOperand wf:uf_lambdaDelta .
+
+wf:uf_lambdaDelta a wf:Expression ;
+    rdfs:label "lambda * delta"@en ;
+    wf:hasOperator wf:Multiplication ;
+    wf:operand wf:UF_lambda, wf:UF_delta .
+
+wf:uf_totalResistance a wf:Expression, wf:TransportLaw ;
+    rdfs:label "R_m + k_sc * M_sc + k_dc * M_dc"@en ;
+    dc:source <https://doi.org/10.1016/j.scitotenv.2025.178456> ;
+    wf:hasOperator wf:Addition ;
+    wf:operand wf:UF_R_m, wf:uf_stableCakeResistance, wf:uf_dynamicCakeResistance .
+
+wf:uf_stableCakeResistance a wf:Expression ;
+    rdfs:label "k_sc * M_sc"@en ;
+    wf:hasOperator wf:Multiplication ;
+    wf:operand wf:UF_k_sc, wf:UF_M_sc .
+
+wf:uf_dynamicCakeResistance a wf:Expression ;
+    rdfs:label "k_dc * M_dc"@en ;
+    wf:hasOperator wf:Multiplication ;
+    wf:operand wf:UF_k_dc, wf:UF_M_dc .
+
+wf:uf_tmp a wf:Expression, wf:TransportLaw ;
+    rdfs:label "mu * J * R_T"@en ;
+    dc:source <https://doi.org/10.1016/j.scitotenv.2025.178456> ;
+    wf:hasOperator wf:Multiplication ;
+    wf:operand wf:UF_mu, wf:UF_J, wf:UF_R_T .
+
+wf:uf_componentBalance a wf:TimeDerivative, wf:MassBalanceLaw ;
+    rdfs:label "dC/dt = (Q_in * C_in - Q_w * C - Q_p * C_p) / V"@en ;
+    wf:derivativeOf wf:UF_C ;
+    wf:definedBy wf:uf_componentBalanceRHS .
+
+wf:uf_componentBalanceRHS a wf:Expression ;
+    rdfs:label "(Q_in * C_in - Q_w * C - Q_p * C_p) / V"@en ;
+    wf:hasOperator wf:Division ;
+    wf:leftOperand wf:uf_netComponentLoad ;
+    wf:rightOperand wf:UF_V .
+
+wf:uf_netComponentLoad a wf:Expression ;
+    rdfs:label "Q_in * C_in - Q_w * C - Q_p * C_p"@en ;
+    wf:hasOperator wf:Subtraction ;
+    wf:leftOperand wf:uf_loadAfterConcentrate ;
+    wf:rightOperand wf:uf_permeateLoad .
+
+wf:uf_loadAfterConcentrate a wf:Expression ;
+    rdfs:label "Q_in * C_in - Q_w * C"@en ;
+    wf:hasOperator wf:Subtraction ;
+    wf:leftOperand wf:uf_feedLoad ;
+    wf:rightOperand wf:uf_concentrateLoad .
+
+wf:uf_feedLoad a wf:Expression ;
+    rdfs:label "Q_in * C_in"@en ;
+    wf:hasOperator wf:Multiplication ;
+    wf:operand wf:UF_Q_in, wf:UF_C_in .
+
+wf:uf_concentrateLoad a wf:Expression ;
+    rdfs:label "Q_w * C"@en ;
+    wf:hasOperator wf:Multiplication ;
+    wf:operand wf:UF_Q_w, wf:UF_C .
+
+wf:uf_permeateLoad a wf:Expression ;
+    rdfs:label "Q_p * C_p"@en ;
+    wf:hasOperator wf:Multiplication ;
+    wf:operand wf:UF_Q_p, wf:UF_C_p .
+
+wf:uf_dynamicCakeBalance a wf:TimeDerivative, wf:MassBalanceLaw ;
+    rdfs:label "dM_dc/dt = f_filt * (24 * C_SS * J^2 / (24 * J + C_d * d_p * G) - beta * (1 - alpha) * G * M_dc^2 / (gamma * J * t_f + M_dc + eps_M)) - M_dc / T_c"@en ;
+    dc:source <https://doi.org/10.1016/j.scitotenv.2025.178456> ;
+    dc:source <https://doi.org/10.1016/j.memsci.2011.04.003> ;
+    wf:derivativeOf wf:UF_M_dc ;
+    wf:definedBy wf:uf_dynamicCakeRHS .
+
+wf:uf_dynamicCakeRHS a wf:Expression ;
+    rdfs:label "f_filt * (deposition - detachment) - M_dc / T_c"@en ;
+    wf:hasOperator wf:Subtraction ;
+    wf:leftOperand wf:uf_avgFiltrationCakeRate ;
+    wf:rightOperand wf:uf_backwashResetRate .
+
+wf:uf_avgFiltrationCakeRate a wf:Expression ;
+    rdfs:label "f_filt * (deposition - detachment)"@en ;
+    wf:hasOperator wf:Multiplication ;
+    wf:operand wf:UF_f_filt, wf:uf_netFiltrationCakeRate .
+
+wf:uf_netFiltrationCakeRate a wf:Expression ;
+    rdfs:label "deposition - detachment"@en ;
+    wf:hasOperator wf:Subtraction ;
+    wf:leftOperand wf:uf_depositionRate ;
+    wf:rightOperand wf:uf_detachmentRate .
+
+wf:uf_depositionRate a wf:Expression ;
+    rdfs:label "24 * C_SS * J^2 / (24 * J + C_d * d_p * G)"@en ;
+    wf:hasOperator wf:Division ;
+    wf:leftOperand wf:uf_depositionNumerator ;
+    wf:rightOperand wf:uf_depositionDenominator .
+
+wf:uf_depositionNumerator a wf:Expression ;
+    rdfs:label "24 * C_SS * J^2"@en ;
+    wf:hasOperator wf:Multiplication ;
+    wf:operand wf:uf_twentyFour, wf:UF_C_SS, wf:uf_fluxSquared .
+
+wf:uf_fluxSquared a wf:Expression ;
+    rdfs:label "J^2"@en ;
+    wf:hasOperator wf:Exponentiation ;
+    wf:leftOperand wf:UF_J ;
+    wf:rightOperand wf:uf_two .
+
+wf:uf_depositionDenominator a wf:Expression ;
+    rdfs:label "24 * J + C_d * d_p * G"@en ;
+    wf:hasOperator wf:Addition ;
+    wf:operand wf:uf_dragVelocity, wf:uf_shearLiftVelocity .
+
+wf:uf_dragVelocity a wf:Expression ;
+    rdfs:label "24 * J"@en ;
+    wf:hasOperator wf:Multiplication ;
+    wf:operand wf:uf_twentyFour, wf:UF_J .
+
+wf:uf_shearLiftVelocity a wf:Expression ;
+    rdfs:label "C_d * d_p * G"@en ;
+    wf:hasOperator wf:Multiplication ;
+    wf:operand wf:UF_C_d, wf:UF_d_p, wf:UF_G .
+
+wf:uf_detachmentRate a wf:Expression ;
+    rdfs:label "beta * (1 - alpha) * G * M_dc^2 / (gamma * J * t_f + M_dc + eps_M)"@en ;
+    wf:hasOperator wf:Division ;
+    wf:leftOperand wf:uf_detachmentNumerator ;
+    wf:rightOperand wf:uf_detachmentDenominator .
+
+wf:uf_detachmentNumerator a wf:Expression ;
+    rdfs:label "beta * (1 - alpha) * G * M_dc^2"@en ;
+    wf:hasOperator wf:Multiplication ;
+    wf:operand wf:UF_beta, wf:uf_oneMinusAlpha, wf:UF_G, wf:uf_dynamicCakeSquared .
+
+wf:uf_oneMinusAlpha a wf:Expression ;
+    rdfs:label "1 - alpha"@en ;
+    wf:hasOperator wf:Subtraction ;
+    wf:leftOperand wf:uf_one ;
+    wf:rightOperand wf:UF_alpha .
+
+wf:uf_dynamicCakeSquared a wf:Expression ;
+    rdfs:label "M_dc^2"@en ;
+    wf:hasOperator wf:Exponentiation ;
+    wf:leftOperand wf:UF_M_dc ;
+    wf:rightOperand wf:uf_two .
+
+wf:uf_detachmentDenominator a wf:Expression ;
+    rdfs:label "gamma * J * t_f + M_dc + eps_M"@en ;
+    wf:hasOperator wf:Addition ;
+    wf:operand wf:uf_compressionScale, wf:UF_M_dc, wf:UF_eps_M .
+
+wf:uf_compressionScale a wf:Expression ;
+    rdfs:label "gamma * J * t_f"@en ;
+    wf:hasOperator wf:Multiplication ;
+    wf:operand wf:UF_gamma, wf:UF_J, wf:UF_t_f .
+
+wf:uf_backwashResetRate a wf:Expression ;
+    rdfs:label "M_dc / T_c"@en ;
+    wf:hasOperator wf:Division ;
+    wf:leftOperand wf:UF_M_dc ;
+    wf:rightOperand wf:UF_T_c .
+
+wf:uf_stableCakeBalance a wf:TimeDerivative, wf:MassBalanceLaw ;
+    rdfs:label "dM_sc/dt = (1 - eta_c) * M_dc / T_c - M_sc / T_cip"@en ;
+    dc:source <https://doi.org/10.1016/j.scitotenv.2025.178456> ;
+    wf:derivativeOf wf:UF_M_sc ;
+    wf:definedBy wf:uf_stableCakeRHS .
+
+wf:uf_stableCakeRHS a wf:Expression ;
+    rdfs:label "(1 - eta_c) * M_dc / T_c - M_sc / T_cip"@en ;
+    wf:hasOperator wf:Subtraction ;
+    wf:leftOperand wf:uf_irreversibleFormationRate ;
+    wf:rightOperand wf:uf_cipRemovalRate .
+
+wf:uf_irreversibleFormationRate a wf:Expression ;
+    rdfs:label "(1 - eta_c) * M_dc / T_c"@en ;
+    wf:hasOperator wf:Division ;
+    wf:leftOperand wf:uf_irreversibleCakeShare ;
+    wf:rightOperand wf:UF_T_c .
+
+wf:uf_irreversibleCakeShare a wf:Expression ;
+    rdfs:label "(1 - eta_c) * M_dc"@en ;
+    wf:hasOperator wf:Multiplication ;
+    wf:operand wf:uf_oneMinusEtaC, wf:UF_M_dc .
+
+wf:uf_oneMinusEtaC a wf:Expression ;
+    rdfs:label "1 - eta_c"@en ;
+    wf:hasOperator wf:Subtraction ;
+    wf:leftOperand wf:uf_one ;
+    wf:rightOperand wf:UF_eta_c .
+
+wf:uf_cipRemovalRate a wf:Expression ;
+    rdfs:label "M_sc / T_cip"@en ;
+    wf:hasOperator wf:Division ;
+    wf:leftOperand wf:UF_M_sc ;
+    wf:rightOperand wf:UF_T_cip .
+
+wf:uf_choice_waterViscosity a wf:ModellingChoice ;
+    rdfs:label "Permeate viscosity of water at 20 deg C"@en ;
+    dc:creator "Jean-David Therrien" ;
+    dc:date "2026-12-08" ;
+    rdfs:comment "Posited standard dynamic viscosity of clean water at 20 deg C (0.001 Pa s)."@en .
+
+wf:uf_choice_cakeDensity a wf:ModellingChoice ;
+    rdfs:label "Cake solids density of 1050 kg/m3"@en ;
+    dc:creator "Jean-David Therrien" ;
+    dc:date "2026-12-08" ;
+    rdfs:comment "Posited hydrated organic/floc particle density (1050 kg TSS/m3) for converting areal cake mass to cake thickness."@en .
+
+wf:uf_choice_hydrodynamics a wf:ModellingChoice ;
+    rdfs:label "Lumped UF crossflow shear G and drag ratio C_d"@en ;
+    dc:creator "Jean-David Therrien" ;
+    dc:date "2026-12-08" ;
+    rdfs:comment "Posited lumped shear rate G = 3 s^-1 and lift-drag ratio C_d = 10 for gentle-shear UF operation without coarse-bubble MBR air scour, giving realistic fouling transmembrane pressure (0.3 to 0.7 bar) over 50 to 200 mg/L bulk tank TSS."@en .
+
+wf:uf_choice_detachmentGuard a wf:ModellingChoice ;
+    rdfs:label "Zero-cake detachment denominator guard"@en ;
+    dc:creator "Jean-David Therrien" ;
+    dc:date "2026-12-08" ;
+    rdfs:comment "Small areal mass guard (1e-6 g TSS/m2 = 1e-9 kg TSS/m2) ensuring smooth zero-feed stability when both permeate flux and dynamic cake mass vanish."@en .
+
+wf:uf_mannina2025Defaults a wf:FamilyDefaultSet ;
+    rdfs:label "Mannina et al. (2025) ultrafiltration defaults"@en ;
+    rdfs:comment "Published fouling, resistance and cycle parameters from Mannina et al. (2025) Model 2 (Tables 1 to 3, Section 2.2.2 Corleone, Section 3.1) and Mannina et al. (2011) Table 4, completed by marked modelling choices for water viscosity, cake density, lumped shear hydrodynamics and numerical guard. Unit sizing parameters (V, A_m, r) are supplied per instance."@en ;
+    dc:source <https://doi.org/10.1016/j.scitotenv.2025.178456> ;
+    dc:source <https://doi.org/10.1016/j.memsci.2011.04.003> ;
+    wf:parameterSetFor wf:ManninaUF2025 ;
+    wf:hasParameterValue wf:uf_def_alpha, wf:uf_def_beta, wf:uf_def_gamma,
+                         wf:uf_def_lambda, wf:uf_def_f, wf:uf_def_eta_c,
+                         wf:uf_def_k_sc, wf:uf_def_k_dc, wf:uf_def_R_m,
+                         wf:uf_def_t_f, wf:uf_def_t_b, wf:uf_def_T_cip,
+                         wf:uf_def_eps, wf:uf_def_d_p, wf:uf_def_C_d,
+                         wf:uf_def_G, wf:uf_def_rho_p, wf:uf_def_mu,
+                         wf:uf_def_eps_M .
+
+wf:uf_def_alpha a qudt:QuantityValue ;
+    rdfs:label "alpha = 0.663"@en ;
+    dc:source <https://doi.org/10.1016/j.scitotenv.2025.178456> ;
+    rdfs:comment "Mannina et al. (2025) Table 3 calibrated value."@en ;
+    wf:forSymbol wf:UF_alpha ; wf:numericValue 0.663 ; wf:hasUnit wf:UNITLESS .
+
+wf:uf_def_beta a qudt:QuantityValue ;
+    rdfs:label "beta = 0.00505"@en ;
+    dc:source <https://doi.org/10.1016/j.scitotenv.2025.178456> ;
+    rdfs:comment "Mannina et al. (2025) Table 3 and Section 3.1: midpoint of [1e-4, 1e-2], fixed in sensitivity analysis."@en ;
+    wf:forSymbol wf:UF_beta ; wf:numericValue 0.00505 ; wf:hasUnit wf:UNITLESS .
+
+wf:uf_def_gamma a qudt:QuantityValue ;
+    rdfs:label "gamma = 0.000508 kg TSS/m3"@en ;
+    dc:source <https://doi.org/10.1016/j.scitotenv.2025.178456> ;
+    rdfs:comment "Mannina et al. (2025) Table 3 calibrated value (5.08e-4 kg/m3)."@en ;
+    wf:forSymbol wf:UF_gamma ; wf:numericValue 0.000508 ; wf:hasUnit wf:KiloGM-TSS-PER-M3 .
+
+wf:uf_def_lambda a qudt:QuantityValue ;
+    rdfs:label "lambda = 3000 1/m"@en ;
+    dc:source <https://doi.org/10.1016/j.scitotenv.2025.178456> ;
+    rdfs:comment "Mannina et al. (2025) Table 3 calibrated value."@en ;
+    wf:forSymbol wf:UF_lambda ; wf:numericValue 3000.0 ; wf:hasUnit unit:PER-M .
+
+wf:uf_def_f a qudt:QuantityValue ;
+    rdfs:label "f = 0.82"@en ;
+    dc:source <https://doi.org/10.1016/j.memsci.2011.04.003> ;
+    rdfs:comment "Mannina, Di Bella and Viviani (2011) Table 4 calibrated clean-membrane soluble COD passing fraction."@en ;
+    wf:forSymbol wf:UF_f ; wf:numericValue 0.82 ; wf:hasUnit wf:UNITLESS .
+
+wf:uf_def_eta_c a qudt:QuantityValue ;
+    rdfs:label "eta_c = 0.975"@en ;
+    dc:source <https://doi.org/10.1016/j.scitotenv.2025.178456> ;
+    rdfs:comment "Mannina et al. (2025) Table 3 calibrated backwash cake removal efficiency."@en ;
+    wf:forSymbol wf:UF_eta_c ; wf:numericValue 0.975 ; wf:hasUnit wf:UNITLESS .
+
+wf:uf_def_k_sc a qudt:QuantityValue ;
+    rdfs:label "k_sc = 1.80e15 m/kg TSS"@en ;
+    dc:source <https://doi.org/10.1016/j.scitotenv.2025.178456> ;
+    rdfs:comment "Mannina et al. (2025) Table 3 calibrated specific stable cake resistance."@en ;
+    wf:forSymbol wf:UF_k_sc ; wf:numericValue 1800000000000000.0 ; wf:hasUnit wf:M-PER-KiloGM-TSS .
+
+wf:uf_def_k_dc a qudt:QuantityValue ;
+    rdfs:label "k_dc = 1.45e15 m/kg TSS"@en ;
+    dc:source <https://doi.org/10.1016/j.scitotenv.2025.178456> ;
+    rdfs:comment "Mannina et al. (2025) Table 3 calibrated specific dynamic cake resistance."@en ;
+    wf:forSymbol wf:UF_k_dc ; wf:numericValue 1450000000000000.0 ; wf:hasUnit wf:M-PER-KiloGM-TSS .
+
+wf:uf_def_R_m a qudt:QuantityValue ;
+    rdfs:label "R_m = 4.0e12 1/m"@en ;
+    dc:source <https://doi.org/10.1016/j.scitotenv.2025.178456> ;
+    rdfs:comment "Mannina et al. (2025) Table 2 calibrated intrinsic clean membrane resistance."@en ;
+    wf:forSymbol wf:UF_R_m ; wf:numericValue 4000000000000.0 ; wf:hasUnit unit:PER-M .
+
+wf:uf_def_t_f a qudt:QuantityValue ;
+    rdfs:label "t_f = 22 min"@en ;
+    dc:source <https://doi.org/10.1016/j.scitotenv.2025.178456> ;
+    rdfs:comment "Mannina et al. (2025) Section 2.2.2 Corleone UF filtration cycle duration."@en ;
+    wf:forSymbol wf:UF_t_f ; wf:numericValue 22.0 ; wf:hasUnit unit:MIN .
+
+wf:uf_def_t_b a qudt:QuantityValue ;
+    rdfs:label "t_b = 3 min"@en ;
+    dc:source <https://doi.org/10.1016/j.scitotenv.2025.178456> ;
+    rdfs:comment "Mannina et al. (2025) Section 2.2.2 Corleone UF backwash duration."@en ;
+    wf:forSymbol wf:UF_t_b ; wf:numericValue 3.0 ; wf:hasUnit unit:MIN .
+
+wf:uf_def_T_cip a qudt:QuantityValue ;
+    rdfs:label "T_cip = 14 d"@en ;
+    dc:source <https://doi.org/10.1016/j.scitotenv.2025.178456> ;
+    rdfs:comment "Mannina et al. (2025) Section 2.2.2 chemical-in-place cleaning interval."@en ;
+    wf:forSymbol wf:UF_T_cip ; wf:numericValue 14.0 ; wf:hasUnit unit:DAY .
+
+wf:uf_def_eps a qudt:QuantityValue ;
+    rdfs:label "eps = 0.15"@en ;
+    dc:source <https://doi.org/10.1016/j.scitotenv.2025.178456> ;
+    rdfs:comment "Mannina et al. (2025) Table 2 cake layer porosity."@en ;
+    wf:forSymbol wf:UF_eps ; wf:numericValue 0.15 ; wf:hasUnit wf:UNITLESS .
+
+wf:uf_def_d_p a qudt:QuantityValue ;
+    rdfs:label "d_p = 1e-6 m"@en ;
+    dc:source <https://doi.org/10.1016/j.scitotenv.2025.178456> ;
+    rdfs:comment "Mannina et al. (2025) Table 2 representative depositing particle diameter."@en ;
+    wf:forSymbol wf:UF_d_p ; wf:numericValue 0.000001 ; wf:hasUnit unit:M .
+
+wf:uf_def_C_d a qudt:QuantityValue ;
+    rdfs:label "C_d = 10"@en ;
+    dc:source wf:uf_choice_hydrodynamics ;
+    wf:forSymbol wf:UF_C_d ; wf:numericValue 10.0 ; wf:hasUnit wf:UNITLESS .
+
+wf:uf_def_G a qudt:QuantityValue ;
+    rdfs:label "G = 3 1/s"@en ;
+    dc:source wf:uf_choice_hydrodynamics ;
+    wf:forSymbol wf:UF_G ; wf:numericValue 3.0 ; wf:hasUnit unit:PER-SEC .
+
+wf:uf_def_rho_p a qudt:QuantityValue ;
+    rdfs:label "rho_p = 1050 kg TSS/m3"@en ;
+    dc:source wf:uf_choice_cakeDensity ;
+    wf:forSymbol wf:UF_rho_p ; wf:numericValue 1050.0 ; wf:hasUnit wf:KiloGM-TSS-PER-M3 .
+
+wf:uf_def_mu a qudt:QuantityValue ;
+    rdfs:label "mu = 0.001 Pa s"@en ;
+    dc:source wf:uf_choice_waterViscosity ;
+    wf:forSymbol wf:UF_mu ; wf:numericValue 0.001 ; wf:hasUnit wf:PA-SEC .
+
+wf:uf_def_eps_M a qudt:QuantityValue ;
+    rdfs:label "eps_M = 1e-6 g TSS/m2"@en ;
+    dc:source wf:uf_choice_detachmentGuard ;
+    wf:forSymbol wf:UF_eps_M ; wf:numericValue 0.000001 ; wf:hasUnit wf:GM-TSS-PER-M2 .

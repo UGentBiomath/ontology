@@ -5,7 +5,7 @@
 
 wf:futuresStudy_design a wf:StudyDesign ;
     rdfs:label "Urban futures: a fifth more people"@en ;
-    rdfs:comment "Future A puts the added people in fully connected houses, Future B in autonomous ones; the base world as built adds none. Both futures add the growth district and its junction to the base world; the neighbourhood's houses are the same in every point."@en ;
+    rdfs:comment "Six Stage-1 scenarios on the base world: baseline as built, growth with 100 % conventional houses, 50 % or 100 % standard autonomous houses (wf:hh_premise), and 50 % or 100 % urine-diverting autonomous houses (wf:hhud_premise). All five growth scenarios add the growth district and its junction to the base world; the neighbourhood's houses are the same in every point. A design-index rule forbids mixing standard and urine-diverting autonomous houses so the 0 % autonomous scenario is evaluated once."@en ;
     wf:baseConfiguration wf:demo_futures_config ;
     wf:hasCriterion wf:futuresStudy_AerationEnergy,
         wf:futuresStudy_DischargeExceedanceCount_BOD5,
@@ -24,9 +24,11 @@ wf:futuresStudy_design a wf:StudyDesign ;
         wf:futuresStudy_RiverLowOxygenDuration,
         wf:futuresStudy_RiverLowOxygenEventCount,
         wf:futuresStudy_RiverMinimumOxygen,
-        wf:futuresStudy_RiverOxygen10thPercentile ;
+        wf:futuresStudy_RiverOxygen10thPercentile,
+        wf:futuresStudy_oneAutonomousKind ;
     wf:hasDesignVariable wf:futuresStudy_autonomousShare,
-        wf:futuresStudy_growth ;
+        wf:futuresStudy_growth,
+        wf:futuresStudy_urineDivertingShare ;
     wf:hasReferencePoint wf:futuresStudy_base ;
     wf:hasSuperstructureElement wf:demo_growth,
         wf:demo_growthBackground,
@@ -34,6 +36,14 @@ wf:futuresStudy_design a wf:StudyDesign ;
         wf:demo_growthPaved,
         wf:demo_growthRunoff ;
     wf:studySolver wf:fullFactorialGrid .
+
+wf:futuresStudy_mixedAutonomous_binding a wf:IndexBinding ;
+    rdfs:label "Which autonomous shares the point sets"@en ;
+    wf:bindsIndex wf:futuresStudy_mixedAutonomous ;
+    wf:hasSymbolBinding [ wf:bindsSymbol wf:futuresStudy_rule_auto ;
+            wf:boundTo wf:futuresStudy_autonomousShare ],
+        [ wf:bindsSymbol wf:futuresStudy_rule_ud ;
+            wf:boundTo wf:futuresStudy_urineDivertingShare ] .
 
 wf:futuresStudy_AerationEnergy a wf:StudyCriterion ;
     rdfs:label "Report AerationEnergy"@en ;
@@ -125,9 +135,27 @@ wf:futuresStudy_RiverOxygen10thPercentile a wf:StudyCriterion ;
     wf:criterionIndex wf:RiverOxygen10thPercentile ;
     wf:criterionSense wf:Report .
 
+wf:futuresStudy_base a wf:DesignPoint ;
+    rdfs:label "Base: the world as built"@en ;
+    wf:hasAssignment [ a wf:DesignAssignment ;
+            wf:assignedOption wf:futuresStudy_asBuilt ;
+            wf:assignsVariable wf:futuresStudy_growth ] .
+
+wf:futuresStudy_oneAutonomousKind a wf:StudyCriterion ;
+    rdfs:label "At most one autonomous house kind in the growth district"@en ;
+    wf:criterionIndex wf:futuresStudy_mixedAutonomous ;
+    wf:criterionSense wf:AtMost ;
+    wf:criterionValue [ a qudt:QuantityValue ;
+            wf:hasUnit wf:UNITLESS ;
+            wf:numericValue 0.0 ] .
+
+wf:futuresStudy_asBuilt a wf:SuperstructureBundle ;
+    rdfs:label "As built: the sewer junction feeds the background inflow"@en ;
+    wf:bundlesStream wf:demo_sewer_toBackground .
+
 wf:futuresStudy_autonomousShare a wf:ContinuousDesignVariable ;
-    rdfs:label "Share of the growth district's houses that are autonomous"@en ;
-    rdfs:comment "0 is Future A, every added person in a fully connected house; 1 is Future B, every one in an autonomous house."@en ;
+    rdfs:label "Share of the growth district's houses that are standard autonomous"@en ;
+    rdfs:comment "Fraction of the growth district's houses built as standard autonomous reuse houses (wf:hh_premise): 0, 0.5 or 1. Conventional houses take the remainder after both autonomous shares."@en ;
     wf:activeWhen wf:futuresStudy_withGrowth ;
     wf:hasSpacing wf:LinearSpacing ;
     wf:hasTarget [ a wf:MakeUpFieldTarget ;
@@ -137,26 +165,52 @@ wf:futuresStudy_autonomousShare a wf:ContinuousDesignVariable ;
     wf:lowerBound [ a qudt:QuantityValue ;
             wf:hasUnit wf:UNITLESS ;
             wf:numericValue 0.0 ] ;
-    wf:pointCount 2 ;
+    wf:pointCount 3 ;
     wf:upperBound [ a qudt:QuantityValue ;
             wf:hasUnit wf:UNITLESS ;
             wf:numericValue 1.0 ] .
-
-wf:futuresStudy_base a wf:DesignPoint ;
-    rdfs:label "Base: the world as built"@en ;
-    wf:hasAssignment [ a wf:DesignAssignment ;
-            wf:assignedOption wf:futuresStudy_asBuilt ;
-            wf:assignsVariable wf:futuresStudy_growth ] .
-
-wf:futuresStudy_asBuilt a wf:SuperstructureBundle ;
-    rdfs:label "As built: the sewer junction feeds the background inflow"@en ;
-    wf:bundlesStream wf:demo_sewer_toBackground .
 
 wf:futuresStudy_growth a wf:CategoricalDesignVariable ;
     rdfs:label "The world as built, or with the growth district"@en ;
     wf:hasOption wf:futuresStudy_asBuilt,
         wf:futuresStudy_withGrowth ;
     wf:hasTarget [ a wf:SwitchTarget ] .
+
+wf:futuresStudy_mixedAutonomous a wf:DesignIndex ;
+    rdfs:label "Mixed standard and urine-diverting autonomous houses"@en ;
+    rdfs:comment "Product of the standard autonomous share and the urine-diverting autonomous share: zero when at most one autonomous house kind is chosen, positive when both are mixed."@en ;
+    wf:declaresSymbol wf:futuresStudy_rule_auto,
+        wf:futuresStudy_rule_ud ;
+    wf:definedBy [ a wf:Expression ;
+            wf:hasOperator wf:Multiplication ;
+            wf:operand wf:futuresStudy_rule_auto,
+                wf:futuresStudy_rule_ud ] ;
+    wf:hasUnit wf:UNITLESS .
+
+wf:futuresStudy_urineDivertingShare a wf:ContinuousDesignVariable ;
+    rdfs:label "Share of the growth district's houses that are urine-diverting autonomous"@en ;
+    rdfs:comment "Fraction of the growth district's houses built as urine-diverting autonomous reuse houses (wf:hhud_premise): 0, 0.5 or 1. Conventional houses take the remainder after both autonomous shares."@en ;
+    wf:activeWhen wf:futuresStudy_withGrowth ;
+    wf:hasSpacing wf:LinearSpacing ;
+    wf:hasTarget [ a wf:MakeUpFieldTarget ;
+            wf:fieldExemplar wf:hhud_premise ;
+            wf:makeUpField wf:ExemplarShare ;
+            wf:targetSubsystem wf:demo_growth ] ;
+    wf:lowerBound [ a qudt:QuantityValue ;
+            wf:hasUnit wf:UNITLESS ;
+            wf:numericValue 0.0 ] ;
+    wf:pointCount 3 ;
+    wf:upperBound [ a qudt:QuantityValue ;
+            wf:hasUnit wf:UNITLESS ;
+            wf:numericValue 1.0 ] .
+
+wf:futuresStudy_rule_auto a wf:SymbolDeclaration ;
+    rdfs:label "share of standard autonomous houses"@en ;
+    wf:hasUnit wf:UNITLESS .
+
+wf:futuresStudy_rule_ud a wf:SymbolDeclaration ;
+    rdfs:label "share of urine-diverting autonomous houses"@en ;
+    wf:hasUnit wf:UNITLESS .
 
 wf:futuresStudy_withGrowth a wf:SuperstructureBundle ;
     rdfs:label "With the growth district, joining the sewer at the growth junction"@en ;

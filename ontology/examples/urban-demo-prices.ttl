@@ -5,6 +5,7 @@
 @prefix qudt: <http://qudt.org/schema/qudt/> .
 @prefix unit: <http://qudt.org/vocab/unit/> .
 @prefix wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
 
 <https://ugentbiomath.github.io/WaterFRAME/ontology/examples/urban-demo-prices.ttl>
     a owl:Ontology ;
@@ -122,3 +123,34 @@ wf:udp_choice_rainwaterFree a wf:ModellingChoice ;
     dc:creator "Jean-David Therrien" ;
     dc:date "2026-12-04" ;
     rdfs:comment "Posited for the urban demo: rain collected on the site's own roof is bought from no one, and urban-network-demo ticket 87 lists no fee for it."@en .
+
+wf:udp_tap_water_peak a wf:CostDefaultSet ;
+    rdfs:label "Tap water, drinking-water component, peak and off-peak, Flanders 2026"@en ;
+    dc:source wf:udp_choice_tapPeakOffPeak ;
+    dc:license "CC0-1.0 (a posited series, not a published one)." ;
+    rdfs:comment "Posited, not printed: Flemish tap water has no time-of-use tariff, so the demo's operational study prices the mains with a synthetic peak and off-peak series whose daily mean is the flat first-tier price (wf:udp_tap_water). Sanitation charges are left out, as for the flat price."@en ;
+    wf:parameterSetFor wf:UnitPriceCost ;
+    wf:hasCostComponent wf:WaterPurchaseComponent ;
+    wf:hasCostDriver wf:udp_drawn_water ;
+    wf:holdsUnder <https://www.iso.org/obp/ui/#iso:code:3166:BE> , wf:udp_2026 ;
+    wf:hasPriceSeries wf:udp_tap_water_peak_series .
+
+wf:udp_tap_water_peak_series a wf:TimeSeries ;
+    rdfs:label "Tap water price, peak and off-peak, a week"@en ;
+    rdfs:comment "Seven days from the run's day 0, taken as midnight, every three hours: 3.6564 EUR per m3 from 09:00 to 21:00 and 2.1938 EUR per m3 from 21:00 to 09:00, held between samples. Past day 7 the price stays at its last sample."@en ;
+    wf:hasInterpolationRule wf:ZeroOrderHold ;
+    wf:samplesLocation "file:///ontology/examples/urban-demo-tap-price.csv"^^xsd:anyURI ;
+    wf:contentHash "sha256:5f3c8dda588e3fcc522f5574b92c3e2057e42d8d119e7bcb409d383be75e1b87" ;
+    wf:hasColumn wf:udp_tap_water_peak_column .
+
+wf:udp_tap_water_peak_column a wf:SeriesColumn ;
+    rdfs:label "Tap water price column"@en ;
+    wf:columnHeader "p_tap" ;
+    wf:columnTarget wf:UPC_p ;
+    wf:hasUnit wf:EUR-PER-M3 .
+
+wf:udp_choice_tapPeakOffPeak a wf:ModellingChoice ;
+    rdfs:label "Tap water priced peak and off-peak, at 1.25 and 0.75 times the flat price"@en ;
+    dc:creator "Jean-David Therrien" ;
+    dc:date "2026-12-07" ;
+    rdfs:comment "Posited for the urban demo's operational study (urban-network-demo ticket 95): a synthetic tap water price that varies in time, so that the cheapest source can change over a day. The peak runs from 09:00 to 21:00, both on the study's three-hour decision grid, at 1.25 times VMM's flat 2026 price of 2.9251 EUR per m3, and the off-peak at 0.75 times it, so the daily mean is the flat price. The hours and the two factors were proposed by the build of costing ticket 26 and await JD's confirmation."@en .

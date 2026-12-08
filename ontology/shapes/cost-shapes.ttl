@@ -193,8 +193,9 @@ wf:CostSetCurrencyShape
 wf:UnitPriceUnitShape
     a sh:NodeShape ;
     sh:targetClass qudt:QuantityValue ;
+    sh:targetClass wf:SeriesColumn ;
     rdfs:label "Unit price unit shape"@en ;
-    rdfs:comment """The price of a unit-price cost is a currency divided by its driver's unit: euros per cubic metre, dollars per population equivalent. It states that currency among its unit's factors (or is a plain currency where the driver is a pure number), and its dimension is the inverse of the driver's, or that inverse per time where the cost recurs: a yearly operating price per population equivalent, or a price per cubic metre read against a simulated flow in cubic metres a day.
+    rdfs:comment """The price of a unit-price cost is a currency divided by its driver's unit: euros per cubic metre, dollars per population equivalent. It states that currency among its unit's factors (or is a plain currency where the driver is a pure number), and its dimension is the inverse of the driver's, or that inverse per time where the cost recurs: a yearly operating price per population equivalent, or a price per cubic metre read against a simulated flow in cubic metres a day. A price that varies in time is asked the same of the unit of its series' column aimed at the price.
 
 The dimensions are compared axis by axis on the dimension vectors' names, since QUDT states no arithmetic on them. The dimensionless flag is not an exponent and is not compared."""@en ;
     sh:sparql [
@@ -203,8 +204,10 @@ The dimensions are compared axis by axis on the dimension vectors' names, since 
         sh:prefixes wf: ;
         sh:select """
             SELECT $this WHERE {
-              ?set a wf:CostDefaultSet ; wf:hasParameterValue $this ; wf:hasCostDriver ?driver .
-              $this wf:forSymbol wf:UPC_p .
+              ?set a wf:CostDefaultSet ; wf:hasCostDriver ?driver .
+              { ?set wf:hasParameterValue $this . $this wf:forSymbol wf:UPC_p }
+              UNION
+              { ?set wf:hasPriceSeries/wf:hasColumn $this . $this wf:columnTarget wf:UPC_p }
               OPTIONAL {
                 $this wf:hasUnit ?pu .
                 ?pu <http://qudt.org/schema/qudt/hasDimensionVector> ?pv .

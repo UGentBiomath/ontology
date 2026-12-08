@@ -405,10 +405,12 @@ wf:bindsSymbol
 wf:boundTo
     a owl:ObjectProperty, owl:FunctionalProperty ;
     rdfs:domain wf:SymbolBinding ;
-    rdfs:range [ a owl:Class ; owl:unionOf ( wf:ModelVariable qudt:QuantityValue wf:OperatingTarget wf:DesignVariable ) ] ;
+    rdfs:range [ a owl:Class ; owl:unionOf ( wf:ModelVariable qudt:QuantityValue wf:OperatingTarget wf:DesignVariable wf:TimeSeries ) ] ;
     rdfs:label "bound to"@en ;
-    obo:IAO_0000115 "Bound to relates a symbol binding to the model variable, the constant, the operating target or the design variable supplying the symbol's value."@en ;
-    rdfs:comment "A constant where the plant has no variable to offer: a works that doses no external carbon still has an external carbon term in its operating cost, and what that term is worth there is zero."@en .
+    obo:IAO_0000115 "Bound to relates a symbol binding to the model variable, the constant, the operating target, the design variable or the time series supplying the symbol's value."@en ;
+    rdfs:comment """A constant where the plant has no variable to offer: a works that doses no external carbon still has an external carbon term in its operating cost, and what that term is worth there is zero.
+
+A time series where the value is known in advance and varies over the run, such as an hourly electricity tariff: the symbol is read, at each instant of the run, off the series' column aimed at it (wf:columnTarget), in that column's unit."""@en .
 
 wf:unitSetPerBinding
     a owl:AnnotationProperty ;

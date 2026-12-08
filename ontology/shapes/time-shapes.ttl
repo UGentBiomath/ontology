@@ -58,6 +58,7 @@ wf:SeriesColumnUnitAgreementShape
     a sh:NodeShape ;
     sh:targetClass wf:SeriesColumn ;
     rdfs:label "Series column unit agreement shape"@en ;
+    rdfs:comment "A column aimed at a symbol whose unit is set per binding (wf:unitSetPerBinding), such as the price of a unit-price cost, is not asked: the column's unit is the one that fills the symbol, and wf:UnitPriceUnitShape checks a price's against its driver."@en ;
     sh:sparql [
         a sh:SPARQLConstraint ;
         sh:message "Column {$this} is expressed in a unit that names no quantity kind in common with its target's quantity kind." ;
@@ -65,6 +66,7 @@ wf:SeriesColumnUnitAgreementShape
         sh:select """
             SELECT $this WHERE {
               $this wf:columnTarget ?target ; wf:hasUnit ?cu .
+              FILTER NOT EXISTS { ?target wf:unitSetPerBinding true }
               FILTER NOT EXISTS {
                 ?cu qudt:hasQuantityKind ?k .
                 { ?target wf:hasQuantityKind ?k }

@@ -82,33 +82,6 @@ wf:demo_background_infiltration a wf:InstanceParameterSet ;
             wf:numericValue 0.0 ] ;
     wf:parameterSetFor wf:demo_background_model .
 
-wf:demo_brewery_aerationCost a wf:IndexBinding ;
-    rdfs:label "Electricity the brewery membrane bioreactor's blower draws, costed"@en ;
-    wf:bindsInModel wf:demo_brewery_model ;
-    wf:bindsIndex wf:AerationEnergyCost ;
-    wf:hasSymbolBinding [ wf:bindsSymbol wf:pi_kLa ;
-            wf:boundTo wf:demo_brewery_mbr_kLa ],
-        [ wf:bindsSymbol wf:pi_V ;
-            wf:boundTo wf:demo_brewery_mbr_V ],
-        [ wf:bindsSymbol wf:UPC_p ;
-            wf:boundTo wf:udp_electricity_p ] .
-
-wf:demo_brewery_aerationEnergy a wf:IndexBinding ;
-    rdfs:label "Aeration energy of the brewery membrane bioreactor"@en ;
-    wf:bindsInModel wf:demo_brewery_model ;
-    wf:bindsIndex wf:AerationEnergy ;
-    wf:hasSymbolBinding [ wf:bindsSymbol wf:pi_kLa ;
-            wf:boundTo wf:demo_brewery_mbr_kLa ],
-        [ wf:bindsSymbol wf:pi_V ;
-            wf:boundTo wf:demo_brewery_mbr_V ] .
-
-wf:demo_brewery_blowerEnergy a wf:IndexBinding ;
-    rdfs:label "Energy use of the brewery membrane bioreactor's blowers"@en ;
-    wf:bindsInModel wf:demo_brewery_model ;
-    wf:bindsIndex wf:EnergyUse ;
-    wf:hasSymbolBinding [ wf:bindsSymbol wf:pi_P ;
-            wf:boundTo wf:demo_brewery_mbr_blowers_P ] .
-
 wf:demo_brewery_cleanOverflow a wf:Stream ;
     rdfs:label "Clean-water tank overflow"@en ;
     wf:hasMedium wf:ReclaimedWater ;
@@ -146,6 +119,12 @@ wf:demo_brewery_cleanToUseSelector a wf:Stream ;
     wf:hasSourcePort wf:demo_brewery_cleanTank_draw ;
     wf:hasTargetPort wf:demo_brewery_useSelector_a .
 
+wf:demo_brewery_concentrateToEnd a wf:Stream ;
+    rdfs:label "Concentrate and backwash waste off the ultrafiltration unit"@en ;
+    wf:hasMedium wf:Backwash ;
+    wf:hasSourcePort wf:demo_brewery_uf_waste ;
+    wf:hasTargetPort wf:demo_brewery_concentrateEnd_in .
+
 wf:demo_brewery_effluentCost a wf:IndexBinding ;
     rdfs:label "Water the brewery draws from the plant's effluent, costed"@en ;
     wf:bindsInModel wf:demo_brewery_model ;
@@ -166,80 +145,31 @@ wf:demo_brewery_effluentToSelectorConductivity a wf:IndexBinding ;
 
 wf:demo_brewery_feedSelector_control a wf:InstanceParameterSet ;
     rdfs:label "Brewery feed selector shares and throughput"@en ;
-    rdfs:comment "Marked choice: 3100 m3/d into the bioreactor, about the week's mean demand plus the wastage; a twentieth asked of rain, then 45 % of what rain did not give asked of the plant, and the river the rest. A controller sets the shares in the operation world (ticket 95)."@en ;
+    dc1:source wf:demo_brewery_choice_feedShares ;
+    rdfs:comment "Marked choice: 3100 m3/d into the ultrafiltration unit; 5 % asked of rain, 10 % of the remainder asked of plant effluent, and the river for the rest, keeping blended conductivity and ammonium under brewing limits across physical ultrafiltration."@en ;
     wf:hasParameterValue [ a qudt:QuantityValue ;
+            dc1:source wf:demo_brewery_choice_feedShares ;
             wf:forSymbol wf:SEL3_f_b ;
             wf:hasUnit wf:UNITLESS ;
-            wf:numericValue 0.45 ],
+            wf:numericValue 0.1 ],
         [ a qudt:QuantityValue ;
+            dc1:source wf:demo_brewery_choice_feedShares ;
             wf:forSymbol wf:SEL3_f_a ;
             wf:hasUnit wf:UNITLESS ;
             wf:numericValue 0.05 ],
         [ a qudt:QuantityValue ;
+            dc1:source wf:demo_brewery_choice_feedShares ;
             wf:forSymbol wf:SEL3_Q_demand ;
             wf:hasUnit unit:M3-PER-DAY ;
             wf:numericValue 3100.0 ] ;
     wf:parameterSetFor wf:demo_brewery_feedSelector_model .
-
-wf:demo_brewery_feedToBioreactor a wf:Stream ;
-    rdfs:label "Feed to the membrane bioreactor"@en ;
-    wf:hasSourcePort wf:demo_brewery_feedSelector_out ;
-    wf:hasTargetPort wf:demo_brewery_mbr_in .
-
-wf:demo_brewery_mbr_aeration_parameters a wf:InstanceParameterSet ;
-    rdfs:label "Brewery membrane bioreactor oxygen saturation"@en ;
-    rdfs:comment "BSM1's saturation concentration."@en ;
-    wf:hasParameterValue [ a qudt:QuantityValue ;
-            wf:forSymbol wf:TFT_C_sat ;
-            wf:hasUnit unit:GM-PER-M3 ;
-            wf:numericValue 8.0 ] ;
-    wf:parameterSetFor wf:demo_brewery_mbr_aeration .
-
-wf:demo_brewery_mbr_parameters a wf:InstanceParameterSet ;
-    rdfs:label "Brewery membrane bioreactor wastage"@en ;
-    rdfs:comment "Marked choice: 40 m3/d of mixed liquor wasted, a sludge age of 25 d at this volume."@en ;
-    wf:hasParameterValue [ a qudt:QuantityValue ;
-            wf:forSymbol wf:MCSTR_Q_w_set ;
-            wf:hasUnit unit:M3-PER-DAY ;
-            wf:numericValue 40.0 ] ;
-    wf:parameterSetFor wf:demo_brewery_mbr_hydraulics .
-
-wf:demo_brewery_mbr_scour_parameters a wf:InstanceParameterSet ;
-    rdfs:label "Brewery membrane air scour energy parameters"@en ;
-    dc1:source "origin/dev-thanos src/agents/household_model/core/parameter_resolver.py" ;
-    rdfs:comment "Marked choice: the household membrane bioreactor blowers' stated energy per m3 of permeate (household.ttl), from the same source. It is a whole-blower figure, likely high for scour alone; no scour-specific value was read (open item for JD)."@en ;
-    wf:hasParameterValue [ a qudt:QuantityValue ;
-            wf:forSymbol wf:SSE_e ;
-            wf:hasUnit wf:KiloW-HR-PER-M3 ;
-            wf:numericValue 0.5 ] ;
-    wf:parameterSetFor wf:demo_brewery_mbr_scour_model .
-
-wf:demo_brewery_oxygenController_parameters a wf:InstanceParameterSet ;
-    rdfs:label "Brewery oxygen controller tuning, BSM1's"@en ;
-    wf:hasParameterValue [ a qudt:QuantityValue ;
-            wf:forSymbol wf:DOPI_Tt ;
-            wf:hasUnit unit:DAY ;
-            wf:numericValue 0.001 ],
-        [ a qudt:QuantityValue ;
-            wf:forSymbol wf:DOPI_e_ref ;
-            wf:hasUnit wf:GM-COD-PER-M3 ;
-            wf:numericValue 1.0 ],
-        [ a qudt:QuantityValue ;
-            wf:forSymbol wf:DOPI_Ti ;
-            wf:hasUnit unit:DAY ;
-            wf:numericValue 0.002 ],
-        [ a qudt:QuantityValue ;
-            wf:forSymbol wf:DOPI_K ;
-            wf:hasUnit unit:PER-DAY ;
-            wf:numericValue 25.0 ] ;
-    wf:parameterSetFor wf:demo_brewery_oxygenController_model .
 
 wf:demo_brewery_permeateToCleanTankAmmonium a wf:IndexBinding ;
     rdfs:label "Ammonium of the permeate to the clean-water tank"@en ;
     wf:bindsInModel wf:demo_brewery_model ;
     wf:bindsIndex wf:MaximumConcentration_S_NH ;
     wf:hasSymbolBinding [ wf:bindsSymbol wf:pi_C_S_NH ;
-            wf:boundTo wf:demo_brewery_mbr_C_p ;
+            wf:boundTo wf:demo_brewery_uf_C_p ;
             wf:forComponent wf:ASM1_S_NH ] ;
     wf:readsWater wf:demo_brewery_permeateToCleanTank .
 
@@ -249,7 +179,7 @@ wf:demo_brewery_permeateToCleanTankConductivity a wf:IndexBinding ;
     wf:bindsIndex wf:MaximumConductivity ;
     wf:hasSymbolBinding [ qudt:hasQuantityKind quantitykind:ElectricConductivity ;
             wf:bindsSymbol wf:pi_kappa ;
-            wf:boundTo wf:demo_brewery_mbr_C_p ] ;
+            wf:boundTo wf:demo_brewery_uf_C_p ] ;
     wf:readsWater wf:demo_brewery_permeateToCleanTank .
 
 wf:demo_brewery_rainCost a wf:IndexBinding ;
@@ -402,28 +332,6 @@ wf:demo_brewery_roof_parameters a wf:InstanceParameterSet ;
             wf:numericValue 5 ] ;
     wf:parameterSetFor wf:demo_brewery_roof_model .
 
-wf:demo_brewery_scourCost a wf:IndexBinding ;
-    rdfs:label "Electricity the brewery membrane air scour draws, costed"@en ;
-    wf:bindsInModel wf:demo_brewery_model ;
-    wf:bindsIndex wf:EnergyUseCost ;
-    wf:hasSymbolBinding [ wf:bindsSymbol wf:pi_P ;
-            wf:boundTo wf:demo_brewery_mbr_scour_P ],
-        [ wf:bindsSymbol wf:UPC_p ;
-            wf:boundTo wf:udp_electricity_p ] .
-
-wf:demo_brewery_scourEnergy a wf:IndexBinding ;
-    rdfs:label "Energy use of the brewery membrane air scour"@en ;
-    wf:bindsInModel wf:demo_brewery_model ;
-    wf:bindsIndex wf:EnergyUse ;
-    wf:hasSymbolBinding [ wf:bindsSymbol wf:pi_P ;
-            wf:boundTo wf:demo_brewery_mbr_scour_P ] .
-
-wf:demo_brewery_sludgeToEnd a wf:Stream ;
-    rdfs:label "Waste sludge off the bioreactor"@en ;
-    wf:hasMedium wf:Sludge ;
-    wf:hasSourcePort wf:demo_brewery_mbr_waste ;
-    wf:hasTargetPort wf:demo_brewery_sludgeEnd_in .
-
 wf:demo_brewery_supplyToUseAmmonium a wf:IndexBinding ;
     rdfs:label "Ammonium of the water to the brewing use"@en ;
     wf:bindsInModel wf:demo_brewery_model ;
@@ -537,6 +445,42 @@ wf:demo_brewery_toSewer a wf:Stream ;
     wf:hasMedium wf:IndustrialWastewater ;
     wf:hasSourcePort wf:demo_brewery_out ;
     wf:hasTargetPort wf:demo_breweryJunction_b .
+
+wf:demo_brewery_ufPumpCost a wf:IndexBinding ;
+    rdfs:label "Electricity the brewery ultrafiltration feed pump draws, costed"@en ;
+    wf:bindsInModel wf:demo_brewery_model ;
+    wf:bindsIndex wf:EnergyUseCost ;
+    wf:hasSymbolBinding [ wf:bindsSymbol wf:pi_P ;
+            wf:boundTo wf:demo_brewery_uf_pump_P ],
+        [ wf:bindsSymbol wf:UPC_p ;
+            wf:boundTo wf:udp_electricity_p ] .
+
+wf:demo_brewery_ufPumpEnergy a wf:IndexBinding ;
+    rdfs:label "Energy use of the brewery ultrafiltration feed pump"@en ;
+    wf:bindsInModel wf:demo_brewery_model ;
+    wf:bindsIndex wf:EnergyUse ;
+    wf:hasSymbolBinding [ wf:bindsSymbol wf:pi_P ;
+            wf:boundTo wf:demo_brewery_uf_pump_P ] .
+
+wf:demo_brewery_uf_parameters a wf:InstanceParameterSet ;
+    rdfs:label "Brewery ultrafiltration recovery"@en ;
+    dc1:source wf:demo_brewery_choice_ufSizing ;
+    wf:hasParameterValue [ a qudt:QuantityValue ;
+            dc1:source wf:demo_brewery_choice_ufSizing ;
+            wf:forSymbol wf:UF_r ;
+            wf:hasUnit wf:UNITLESS ;
+            wf:numericValue 0.9 ] ;
+    wf:parameterSetFor wf:demo_brewery_uf_model .
+
+wf:demo_brewery_uf_pump_parameters a wf:InstanceParameterSet ;
+    rdfs:label "Brewery ultrafiltration feed pump efficiency"@en ;
+    dc1:source wf:demo_brewery_choice_ufPump ;
+    wf:hasParameterValue [ a qudt:QuantityValue ;
+            dc1:source wf:demo_brewery_choice_ufPump ;
+            wf:forSymbol wf:PDE_eta ;
+            wf:hasUnit wf:UNITLESS ;
+            wf:numericValue 0.7 ] ;
+    wf:parameterSetFor wf:demo_brewery_uf_pump_model .
 
 wf:demo_brewery_use_parameters a wf:InstanceParameterSet ;
     rdfs:label "Brewery process water use, what it sends on"@en ;
@@ -910,9 +854,8 @@ wf:demo_network_config a wf:RunConfiguration ;
         wf:bsm1_openLoop_r5_initialState,
         wf:bsm1_openLoop_settler_initialState,
         wf:demo_brewery_cleanTank_initialState,
-        wf:demo_brewery_mbr_initialState,
-        wf:demo_brewery_oxygenController_initialState,
         wf:demo_brewery_rainTank_initialState,
+        wf:demo_brewery_uf_initialState,
         wf:demo_chamber_initialState ;
     wf:hasForcing wf:demo_breweryDemand,
         wf:demo_breweryDischarge,
@@ -931,6 +874,8 @@ wf:demo_network_config a wf:RunConfiguration ;
         wf:DischargeExceedanceDuration_N_tot,
         wf:DischargeExceedanceDuration_TSS,
         wf:EffluentQualityIndex,
+        wf:EnergyUse,
+        wf:EnergyUseCost,
         wf:MaximumConcentration_S_NH,
         wf:MaximumConductivity,
         wf:OverflowCODLoad,
@@ -2099,7 +2044,7 @@ wf:hh_rw1_Q_ask wf:writesVariable <https://ugentbiomath.github.io/WaterFRAME/ont
         <https://ugentbiomath.github.io/WaterFRAME/ontology/library/river-segment.ttl>,
         <https://ugentbiomath.github.io/WaterFRAME/ontology/models/cstr.ttl>,
         <https://ugentbiomath.github.io/WaterFRAME/ontology/models/household-to-asm1.ttl>,
-        <https://ugentbiomath.github.io/WaterFRAME/ontology/models/membrane-cstr.ttl>,
+        <https://ugentbiomath.github.io/WaterFRAME/ontology/models/mannina-uf2025.ttl>,
         <https://ugentbiomath.github.io/WaterFRAME/ontology/models/overflow-chamber.ttl>,
         <https://ugentbiomath.github.io/WaterFRAME/ontology/models/pi-controller.ttl>,
         <https://ugentbiomath.github.io/WaterFRAME/ontology/models/rwqm1.ttl>,
@@ -2124,11 +2069,10 @@ wf:demo_brewery a wf:IndustrialSite ;
     wf:hasOutletPort wf:demo_brewery_out ;
     wf:hasPart wf:demo_brewery_cleanTank,
         wf:demo_brewery_feedSelector,
-        wf:demo_brewery_mbr,
-        wf:demo_brewery_oxygenController,
         wf:demo_brewery_rainTank,
         wf:demo_brewery_roof,
         wf:demo_brewery_tap,
+        wf:demo_brewery_uf,
         wf:demo_brewery_use,
         wf:demo_brewery_useSelector ;
     wf:isModeledBy wf:demo_brewery_model .
@@ -2323,6 +2267,17 @@ wf:demo_brewery_cleanTank_initialState a wf:RunParameterSet ;
             wf:numericValue 0 ] ;
     wf:parameterSetFor wf:demo_brewery_cleanTank_model .
 
+wf:demo_brewery_concentrateEnd a wf:System ;
+    rdfs:label "Brewery ultrafiltration concentrate"@en ;
+    rdfs:comment "Ends here, not in the sewer: no interface takes ASM1 ultrafiltration concentrate into the sewer's household components."@en ;
+    wf:hasFunction wf:demo_brewery_concentrateEnd_function ;
+    wf:hasInletPort wf:demo_brewery_concentrateEnd_in ;
+    wf:isModeledBy wf:demo_brewery_concentrateEnd_model .
+
+wf:demo_brewery_concentrateEnd_function a wf:HydraulicFunction ;
+    rdfs:label "Brewery ultrafiltration concentrate, its function"@en ;
+    obo:BFO_0000054 wf:demo_brewery_concentrateEnd_process .
+
 wf:demo_brewery_effluentToSelector a wf:Stream ;
     rdfs:label "Plant effluent to the feed selector"@en ;
     wf:assessedFor wf:BrewingWaterFeed ;
@@ -2361,188 +2316,10 @@ wf:demo_brewery_feedSelector_function a wf:HydraulicFunction ;
     rdfs:label "Brewery feed selector, its function"@en ;
     obo:BFO_0000054 wf:demo_brewery_feedSelector_process .
 
-wf:demo_brewery_mbr_Q_w_set a wf:ModelVariable ;
-    wf:declaredAs wf:MCSTR_Q_w_set .
-
-wf:demo_brewery_mbr_blower_lowerLimit a obo:BFO_0000019 ;
-    rdfs:label "Lower setting limit of the brewery membrane bioreactor blower"@en ;
-    wf:hasMagnitude [ a qudt:QuantityValue ;
-            wf:hasUnit unit:PER-DAY ;
-            wf:numericValue 0.0 ] .
-
-wf:demo_brewery_mbr_blower_upperLimit a obo:BFO_0000019 ;
-    rdfs:label "Upper setting limit of the brewery membrane bioreactor blower"@en ;
-    rdfs:comment "BSM1's upper kLa limit."@en ;
-    wf:hasMagnitude [ a qudt:QuantityValue ;
-            wf:hasUnit unit:PER-DAY ;
-            wf:numericValue 360.0 ] .
-
-wf:demo_brewery_mbr_blowers_V a wf:ModelVariable ;
-    wf:declaredAs wf:BE_V ;
-    wf:readsVariable wf:demo_brewery_mbr_V .
-
-wf:demo_brewery_mbr_blowers_f a wf:ModelVariable ;
-    wf:declaredAs wf:BE_f .
-
-wf:demo_brewery_mbr_blowers_kLa a wf:ModelVariable ;
-    wf:declaredAs wf:BE_kLa ;
-    wf:readsVariable wf:demo_brewery_mbr_kLa .
-
-wf:demo_brewery_mbr_blowers_model a wf:MathematicalModel ;
-    rdfs:label "Brewery membrane bioreactor blower energy model"@en ;
-    wf:conformsTo wf:BlowerEnergy ;
-    wf:hasModelVariable wf:demo_brewery_mbr_blowers_P,
-        wf:demo_brewery_mbr_blowers_V,
-        wf:demo_brewery_mbr_blowers_f,
-        wf:demo_brewery_mbr_blowers_kLa ;
-    wf:modelOf wf:demo_brewery_mbr_blowers ;
-    wf:modelOfProcess wf:demo_brewery_mbr_blowers_power .
-
-wf:demo_brewery_mbr_blowers_running a wf:GasLiquidTransferProcess ;
-    rdfs:label "Aerating the brewery membrane bioreactor's mixed liquor"@en ;
-    obo:BFO_0000057 wf:demo_brewery_mbr_blowers .
-
-wf:demo_brewery_mbr_doTarget a wf:OperatingTarget ;
-    rdfs:label "Brewery membrane bioreactor dissolved oxygen target"@en ;
-    obo:IAO_0000136 wf:demo_brewery_mbr_dissolvedOxygen ;
-    rdfs:comment "Marked choice: BSM1's oxygen setpoint. A study's design variable."@en ;
-    wf:hasMagnitude [ a qudt:QuantityValue ;
-            wf:hasUnit wf:GM-COD-PER-M3 ;
-            wf:numericValue 2.0 ] .
-
-wf:demo_brewery_mbr_initialState a wf:RunParameterSet ;
-    rdfs:label "Brewery membrane bioreactor initial state"@en ;
-    rdfs:comment "Marked choice: a seeded bioreactor, 1.5 kg COD/m3 of heterotrophs and a tenth of that of autotrophs, about 3 g/L of mixed-liquor COD."@en ;
-    wf:hasParameterValue [ a qudt:QuantityValue ;
-            wf:forSymbol wf:ASM1_X_S ;
-            wf:hasUnit wf:GM-COD-PER-M3 ;
-            wf:numericValue 20 ],
-        [ a qudt:QuantityValue ;
-            wf:forSymbol wf:ASM1_X_ND ;
-            wf:hasUnit wf:GM-N-PER-M3 ;
-            wf:numericValue 2 ],
-        [ a qudt:QuantityValue ;
-            wf:forSymbol wf:ASM1_S_NO ;
-            wf:hasUnit wf:GM-N-PER-M3 ;
-            wf:numericValue 8 ],
-        [ a qudt:QuantityValue ;
-            wf:forSymbol wf:ASM1_X_BH ;
-            wf:hasUnit wf:GM-COD-PER-M3 ;
-            wf:numericValue 1500 ],
-        [ a qudt:QuantityValue ;
-            wf:forSymbol wf:ASM1_S_O ;
-            wf:hasUnit wf:GM-COD-PER-M3 ;
-            wf:numericValue 2 ],
-        [ a qudt:QuantityValue ;
-            wf:forSymbol wf:ASM1_S_I ;
-            wf:hasUnit wf:GM-COD-PER-M3 ;
-            wf:numericValue 20 ],
-        [ a qudt:QuantityValue ;
-            wf:forSymbol wf:ASM1_X_P ;
-            wf:hasUnit wf:GM-COD-PER-M3 ;
-            wf:numericValue 500 ],
-        [ a qudt:QuantityValue ;
-            wf:forSymbol wf:ASM1_X_BA ;
-            wf:hasUnit wf:GM-COD-PER-M3 ;
-            wf:numericValue 150 ],
-        [ a qudt:QuantityValue ;
-            wf:forSymbol wf:ASM1_S_S ;
-            wf:hasUnit wf:GM-COD-PER-M3 ;
-            wf:numericValue 1 ],
-        [ a qudt:QuantityValue ;
-            wf:forSymbol wf:ASM1_S_ND ;
-            wf:hasUnit wf:GM-N-PER-M3 ;
-            wf:numericValue 0.5 ],
-        [ a qudt:QuantityValue ;
-            wf:forSymbol wf:ASM1_S_NH ;
-            wf:hasUnit wf:GM-N-PER-M3 ;
-            wf:numericValue 1 ],
-        [ a qudt:QuantityValue ;
-            wf:forSymbol wf:ASM1_S_ALK ;
-            wf:hasUnit wf:MOL-CHG-PER-M3 ;
-            wf:numericValue 4 ],
-        [ a qudt:QuantityValue ;
-            wf:forSymbol wf:ASM1_X_I ;
-            wf:hasUnit wf:GM-COD-PER-M3 ;
-            wf:numericValue 1000 ] ;
-    wf:parameterSetFor wf:demo_brewery_mbr_biokinetics .
-
-wf:demo_brewery_mbr_r a wf:ModelVariable ;
-    wf:declaredAs wf:MCSTR_r .
-
-wf:demo_brewery_mbr_rho a wf:ModelVariable ;
-    wf:declaredAs wf:MCSTR_rho .
-
-wf:demo_brewery_mbr_scour_Q a wf:ModelVariable ;
-    wf:declaredAs wf:SSE_Q ;
-    wf:readsVariable wf:demo_brewery_mbr_Q_p .
-
-wf:demo_brewery_mbr_scour_e a wf:ModelVariable ;
-    wf:declaredAs wf:SSE_e .
-
-wf:demo_brewery_mbr_scour_running a wf:GasLiquidTransferProcess ;
-    rdfs:label "Air scouring of the brewery membrane bioreactor's membranes"@en ;
-    obo:BFO_0000057 wf:demo_brewery_mbr_scour .
-
-wf:demo_brewery_mbr_treating a wf:OrganicsRemovalFunction ;
-    rdfs:label "Treatment by the brewery membrane bioreactor"@en ;
-    obo:BFO_0000054 wf:demo_brewery_mbr_conversion,
-        wf:demo_brewery_mbr_mixing,
-        wf:demo_brewery_mbr_transfer .
-
-wf:demo_brewery_oxygenController_I a wf:ModelVariable ;
-    wf:declaredAs wf:DOPI_I .
-
-wf:demo_brewery_oxygenController_K a wf:ModelVariable ;
-    wf:declaredAs wf:DOPI_K .
-
-wf:demo_brewery_oxygenController_Ti a wf:ModelVariable ;
-    wf:declaredAs wf:DOPI_Ti .
-
-wf:demo_brewery_oxygenController_Tt a wf:ModelVariable ;
-    wf:declaredAs wf:DOPI_Tt .
-
-wf:demo_brewery_oxygenController_e a wf:ModelVariable ;
-    wf:declaredAs wf:DOPI_e .
-
-wf:demo_brewery_oxygenController_eref a wf:ModelVariable ;
-    wf:declaredAs wf:DOPI_e_ref .
-
-wf:demo_brewery_oxygenController_function a wf:ControlFunction ;
-    rdfs:label "Holding the brewery membrane bioreactor's oxygen"@en ;
-    obo:BFO_0000054 wf:demo_brewery_oxygenController_regulating .
-
-wf:demo_brewery_oxygenController_initialState a wf:RunParameterSet ;
-    rdfs:label "Brewery oxygen controller initial state"@en ;
-    rdfs:comment "Marked choice: the integral starts at a kLa of 100 per day; the controller settles within hours."@en ;
-    wf:hasParameterValue [ a qudt:QuantityValue ;
-            wf:forSymbol wf:DOPI_I ;
-            wf:hasUnit unit:PER-DAY ;
-            wf:numericValue 100.0 ] ;
-    wf:parameterSetFor wf:demo_brewery_oxygenController_model .
-
-wf:demo_brewery_oxygenController_sp a wf:ModelVariable ;
-    wf:declaredAs wf:DOPI_sp ;
-    wf:representsQuantity wf:demo_brewery_mbr_doTarget .
-
-wf:demo_brewery_oxygenController_u a wf:ModelVariable ;
-    wf:declaredAs wf:DOPI_u ;
-    wf:writesVariable wf:demo_brewery_mbr_kLa .
-
-wf:demo_brewery_oxygenController_umax a wf:ModelVariable ;
-    wf:declaredAs wf:DOPI_u_max ;
-    wf:representsQuantity wf:demo_brewery_mbr_blower_upperLimit .
-
-wf:demo_brewery_oxygenController_umin a wf:ModelVariable ;
-    wf:declaredAs wf:DOPI_u_min ;
-    wf:representsQuantity wf:demo_brewery_mbr_blower_lowerLimit .
-
-wf:demo_brewery_oxygenController_uraw a wf:ModelVariable ;
-    wf:declaredAs wf:DOPI_u_raw .
-
-wf:demo_brewery_oxygenController_y a wf:ModelVariable ;
-    wf:declaredAs wf:DOPI_y ;
-    wf:readsVariable wf:demo_brewery_mbr_S_O .
+wf:demo_brewery_feedToUf a wf:Stream ;
+    rdfs:label "Feed to the ultrafiltration unit"@en ;
+    wf:hasSourcePort wf:demo_brewery_feedSelector_out ;
+    wf:hasTargetPort wf:demo_brewery_uf_in .
 
 wf:demo_brewery_rainOverflowEnd a wf:System ;
     rdfs:label "Brewery rain tank overflow"@en ;
@@ -2694,20 +2471,140 @@ wf:demo_brewery_roof_phi a wf:ModelVariable ;
     wf:declaredAs wf:RUN_phi ;
     wf:representsQuantity wf:demo_brewery_roof_runoff .
 
-wf:demo_brewery_sludgeEnd a wf:System ;
-    rdfs:label "Brewery waste sludge"@en ;
-    rdfs:comment "Ends here, not in the sewer: no interface takes ASM1 sludge into the sewer's household components."@en ;
-    wf:hasFunction wf:demo_brewery_sludgeEnd_function ;
-    wf:hasInletPort wf:demo_brewery_sludgeEnd_in ;
-    wf:isModeledBy wf:demo_brewery_sludgeEnd_model .
-
-wf:demo_brewery_sludgeEnd_function a wf:HydraulicFunction ;
-    rdfs:label "Brewery waste sludge, its function"@en ;
-    obo:BFO_0000054 wf:demo_brewery_sludgeEnd_process .
-
 wf:demo_brewery_tap_function a wf:HydraulicFunction ;
     rdfs:label "Brewery mains tap, its function"@en ;
     obo:BFO_0000054 wf:demo_brewery_tap_process .
+
+wf:demo_brewery_uf_A_m a wf:ModelVariable ;
+    wf:declaredAs wf:UF_A_m ;
+    wf:representsQuantity wf:demo_brewery_uf_area .
+
+wf:demo_brewery_uf_C_SS a wf:ModelVariable ;
+    wf:declaredAs wf:UF_C_SS .
+
+wf:demo_brewery_uf_J a wf:ModelVariable ;
+    wf:declaredAs wf:UF_J .
+
+wf:demo_brewery_uf_M_dc a wf:ModelVariable ;
+    wf:declaredAs wf:UF_M_dc .
+
+wf:demo_brewery_uf_M_sc a wf:ModelVariable ;
+    wf:declaredAs wf:UF_M_sc .
+
+wf:demo_brewery_uf_R_T a wf:ModelVariable ;
+    wf:declaredAs wf:UF_R_T .
+
+wf:demo_brewery_uf_V a wf:ModelVariable ;
+    wf:declaredAs wf:UF_V ;
+    wf:representsQuantity wf:demo_brewery_uf_volume .
+
+wf:demo_brewery_uf_contents a obo:BFO_0000040 ;
+    rdfs:label "Feed suspension inside the brewery ultrafiltration unit"@en .
+
+wf:demo_brewery_uf_delta a wf:ModelVariable ;
+    wf:declaredAs wf:UF_delta .
+
+wf:demo_brewery_uf_filtering a wf:SolidsRemovalFunction ;
+    rdfs:label "Ultrafiltration treatment of the brewery raw water"@en ;
+    obo:BFO_0000054 wf:demo_brewery_uf_separation .
+
+wf:demo_brewery_uf_initialState a wf:RunParameterSet ;
+    rdfs:label "Brewery ultrafiltration initial state"@en ;
+    dc1:source wf:demo_brewery_choice_ufInitialState ;
+    wf:hasParameterValue [ a qudt:QuantityValue ;
+            wf:forComponent wf:ASM1_X_I ;
+            wf:forSymbol wf:UF_C ;
+            wf:hasUnit wf:GM-COD-PER-M3 ;
+            wf:numericValue 20 ],
+        [ a qudt:QuantityValue ;
+            wf:forComponent wf:ASM1_S_ALK ;
+            wf:forSymbol wf:UF_C ;
+            wf:hasUnit wf:MOL-CHG-PER-M3 ;
+            wf:numericValue 4 ],
+        [ a qudt:QuantityValue ;
+            wf:forComponent wf:ASM1_X_BA ;
+            wf:forSymbol wf:UF_C ;
+            wf:hasUnit wf:GM-COD-PER-M3 ;
+            wf:numericValue 1 ],
+        [ a qudt:QuantityValue ;
+            wf:forComponent wf:ASM1_S_I ;
+            wf:forSymbol wf:UF_C ;
+            wf:hasUnit wf:GM-COD-PER-M3 ;
+            wf:numericValue 6 ],
+        [ a qudt:QuantityValue ;
+            wf:forComponent wf:ASM1_X_S ;
+            wf:forSymbol wf:UF_C ;
+            wf:hasUnit wf:GM-COD-PER-M3 ;
+            wf:numericValue 20 ],
+        [ a qudt:QuantityValue ;
+            wf:forComponent wf:ASM1_X_BH ;
+            wf:forSymbol wf:UF_C ;
+            wf:hasUnit wf:GM-COD-PER-M3 ;
+            wf:numericValue 5 ],
+        [ a qudt:QuantityValue ;
+            wf:forComponent wf:ASM1_S_O ;
+            wf:forSymbol wf:UF_C ;
+            wf:hasUnit wf:GM-COD-PER-M3 ;
+            wf:numericValue 8 ],
+        [ a qudt:QuantityValue ;
+            wf:forComponent wf:ASM1_S_ND ;
+            wf:forSymbol wf:UF_C ;
+            wf:hasUnit wf:GM-N-PER-M3 ;
+            wf:numericValue 0.1 ],
+        [ a qudt:QuantityValue ;
+            wf:forComponent wf:ASM1_X_P ;
+            wf:forSymbol wf:UF_C ;
+            wf:hasUnit wf:GM-COD-PER-M3 ;
+            wf:numericValue 2 ],
+        [ a qudt:QuantityValue ;
+            wf:forComponent wf:ASM1_X_ND ;
+            wf:forSymbol wf:UF_C ;
+            wf:hasUnit wf:GM-N-PER-M3 ;
+            wf:numericValue 1 ],
+        [ a qudt:QuantityValue ;
+            wf:forComponent wf:ASM1_S_NO ;
+            wf:forSymbol wf:UF_C ;
+            wf:hasUnit wf:GM-N-PER-M3 ;
+            wf:numericValue 2 ],
+        [ a qudt:QuantityValue ;
+            wf:forComponent wf:ASM1_S_S ;
+            wf:forSymbol wf:UF_C ;
+            wf:hasUnit wf:GM-COD-PER-M3 ;
+            wf:numericValue 2 ],
+        [ a qudt:QuantityValue ;
+            dc1:source wf:demo_brewery_choice_ufInitialState ;
+            wf:forSymbol wf:UF_M_sc ;
+            wf:hasUnit wf:GM-TSS-PER-M2 ;
+            wf:numericValue 1.0 ],
+        [ a qudt:QuantityValue ;
+            wf:forComponent wf:ASM1_S_NH ;
+            wf:forSymbol wf:UF_C ;
+            wf:hasUnit wf:GM-N-PER-M3 ;
+            wf:numericValue 0.25 ],
+        [ a qudt:QuantityValue ;
+            dc1:source wf:demo_brewery_choice_ufInitialState ;
+            wf:forSymbol wf:UF_M_dc ;
+            wf:hasUnit wf:GM-TSS-PER-M2 ;
+            wf:numericValue 0.05 ] ;
+    wf:parameterSetFor wf:demo_brewery_uf_model .
+
+wf:demo_brewery_uf_pump_Q a wf:ModelVariable ;
+    wf:declaredAs wf:PDE_Q ;
+    wf:readsVariable wf:demo_brewery_uf_Q_in .
+
+wf:demo_brewery_uf_pump_dP a wf:ModelVariable ;
+    wf:declaredAs wf:PDE_dP ;
+    wf:readsVariable wf:demo_brewery_uf_dP .
+
+wf:demo_brewery_uf_pump_eta a wf:ModelVariable ;
+    wf:declaredAs wf:PDE_eta .
+
+wf:demo_brewery_uf_pump_running a wf:HydraulicTransportProcess ;
+    rdfs:label "Pressurising the brewery ultrafiltration unit's feed"@en ;
+    obo:BFO_0000057 wf:demo_brewery_uf_pump .
+
+wf:demo_brewery_uf_r a wf:ModelVariable ;
+    wf:declaredAs wf:UF_r .
 
 wf:demo_brewery_useSelector_Q_ask_b a wf:ModelVariable ;
     wf:declaredAs wf:PRI_Q_ask_b ;
@@ -3946,6 +3843,12 @@ wf:demo_brewery_choice_rainConductivity a wf:ModellingChoice ;
     dc1:date "2026-12-07" ;
     rdfs:comment "Posited for the urban demo: roof runoff is low in dissolved salts, and the rain tank starts on its floor holding rainwater at the same conductivity rather than zero when dry-weather warm-up sends no runoff into it."@en .
 
+wf:demo_brewery_choice_ufPump a wf:ModellingChoice ;
+    rdfs:label "Brewery UF feed pump efficiency at 70%"@en ;
+    dc1:creator "Jean-David Therrien" ;
+    dc1:date "2026-12-08" ;
+    rdfs:comment "Posited for the urban demo (ticket 118): standard centrifugal feed pump wire-to-water efficiency of 70 %."@en .
+
 wf:demo_brewery_cleanOverflowEnd_C_in a wf:ModelVariable ;
     wf:declaredAs wf:TERMINAL_C_in .
 
@@ -4022,9 +3925,36 @@ wf:demo_brewery_cleanTank_weir a wf:OutletPort ;
     rdfs:label "Brewery clean-water tank, outlet weir"@en ;
     wf:portModeledBy wf:demo_brewery_cleanTank_mWeir .
 
+wf:demo_brewery_concentrateEnd_C_in a wf:ModelVariable ;
+    wf:declaredAs wf:TERMINAL_C_in .
+
+wf:demo_brewery_concentrateEnd_Q_in a wf:ModelVariable ;
+    wf:declaredAs wf:TERMINAL_Q_in .
+
+wf:demo_brewery_concentrateEnd_in a wf:InletPort ;
+    rdfs:label "Brewery ultrafiltration concentrate, inlet in"@en ;
+    wf:accepts wf:Backwash ;
+    wf:portModeledBy wf:demo_brewery_concentrateEnd_mIn .
+
+wf:demo_brewery_concentrateEnd_mIn a wf:ModelInletPort ;
+    wf:portVariable wf:demo_brewery_concentrateEnd_C_in,
+        wf:demo_brewery_concentrateEnd_Q_in .
+
+wf:demo_brewery_concentrateEnd_model a wf:MathematicalModel ;
+    rdfs:label "Brewery ultrafiltration concentrate, a terminal"@en ;
+    wf:conformsTo wf:Terminal ;
+    wf:hasModelPort wf:demo_brewery_concentrateEnd_mIn ;
+    wf:hasModelVariable wf:demo_brewery_concentrateEnd_C_in,
+        wf:demo_brewery_concentrateEnd_Q_in ;
+    wf:modelOf wf:demo_brewery_concentrateEnd ;
+    wf:modelOfProcess wf:demo_brewery_concentrateEnd_process .
+
+wf:demo_brewery_concentrateEnd_process a wf:HydraulicTransportProcess ;
+    rdfs:label "Brewery ultrafiltration concentrate, its process"@en .
+
 wf:demo_brewery_feedSelector a wf:SourceSelector ;
     rdfs:label "Brewery feed selector"@en ;
-    rdfs:comment "Inlet a takes the rain tank, b the plant's effluent, c the river. The rain tank is asked a share f_a of the throughput, the plant a share f_b of what the rain tank did not give, the river whatever the two did not give. The river goes last because it never runs short, so the bioreactor always gets its throughput."@en ;
+    rdfs:comment "Inlet a takes the rain tank, b the plant's effluent, c the river. The rain tank is asked a share f_a of the throughput, the plant a share f_b of what the rain tank did not give, the river whatever the two did not give. The river goes last because it never runs short, so the ultrafiltration unit always gets its throughput."@en ;
     wf:hasFunction wf:demo_brewery_feedSelector_function ;
     wf:hasInletPort wf:demo_brewery_feedSelector_a,
         wf:demo_brewery_feedSelector_b,
@@ -4075,155 +4005,14 @@ wf:demo_brewery_feedSelector_out a wf:OutletPort ;
 wf:demo_brewery_feedSelector_process a wf:HydraulicTransportProcess ;
     rdfs:label "Brewery feed selector, its process"@en .
 
-wf:demo_brewery_mbr_C a wf:ModelVariable ;
-    wf:declaredAs wf:MCSTR_C .
-
-wf:demo_brewery_mbr_C_in a wf:ModelVariable ;
-    wf:declaredAs wf:MCSTR_C_in .
-
-wf:demo_brewery_mbr_Q_in a wf:ModelVariable ;
-    wf:declaredAs wf:MCSTR_Q_in .
-
-wf:demo_brewery_mbr_Q_w a wf:ModelVariable ;
-    wf:declaredAs wf:MCSTR_Q_w .
-
-wf:demo_brewery_mbr_S_O a wf:ModelVariable ;
-    wf:declaredAs wf:ASM1_S_O ;
-    wf:representsQuantity wf:demo_brewery_mbr_dissolvedOxygen .
-
-wf:demo_brewery_mbr_aeration a wf:MathematicalModel ;
-    rdfs:label "Two-film oxygen transfer in the brewery membrane bioreactor"@en ;
-    wf:appliesLawDirectly wf:twoFilm_transferRate ;
-    wf:conformsTo wf:TwoFilmTransfer ;
-    wf:hasModelVariable wf:demo_brewery_mbr_kLa ;
-    wf:modelOfProcess wf:demo_brewery_mbr_transfer .
-
-wf:demo_brewery_mbr_biokinetics a wf:MathematicalModel ;
-    rdfs:label "ASM1 in the brewery membrane bioreactor"@en ;
-    wf:appliesLawDirectly wf:monod_heterotrophicGrowth ;
-    wf:conformsTo wf:ASM1 ;
-    wf:hasModelVariable wf:demo_brewery_mbr_S_O ;
-    wf:modelOfProcess wf:demo_brewery_mbr_conversion .
-
-wf:demo_brewery_mbr_blowers a wf:Component ;
-    rdfs:label "Process-air blowers of the brewery membrane bioreactor"@en ;
-    wf:partOf wf:demo_brewery_mbr .
-
-wf:demo_brewery_mbr_blowers_P a wf:ModelVariable ;
-    wf:declaredAs wf:BE_P ;
-    wf:representsQuantity wf:demo_brewery_mbr_blowers_power .
-
-wf:demo_brewery_mbr_blowers_power a wf:PowerDraw ;
-    rdfs:label "Power the brewery membrane bioreactor's blowers draw"@en ;
-    wf:profileOf wf:demo_brewery_mbr_blowers_running .
-
-wf:demo_brewery_mbr_conversion a wf:BiologicalConversionProcess ;
-    rdfs:label "Conversion in the brewery membrane bioreactor"@en ;
-    obo:BFO_0000057 wf:demo_brewery_mbr_contents .
-
-wf:demo_brewery_mbr_dissolvedOxygen a obo:BFO_0000019 ;
-    rdfs:label "Dissolved oxygen in the brewery membrane bioreactor"@en .
-
-wf:demo_brewery_mbr_hydraulics a wf:MathematicalModel ;
-    rdfs:label "Membrane CSTR hydraulics of the brewery membrane bioreactor"@en ;
-    wf:appliesLawDirectly wf:mcstr_massBalance ;
-    wf:conformsTo wf:MembraneCSTR ;
-    wf:hasModelVariable wf:demo_brewery_mbr_C,
-        wf:demo_brewery_mbr_C_in,
-        wf:demo_brewery_mbr_C_p,
-        wf:demo_brewery_mbr_Q_in,
-        wf:demo_brewery_mbr_Q_p,
-        wf:demo_brewery_mbr_Q_w,
-        wf:demo_brewery_mbr_Q_w_set,
-        wf:demo_brewery_mbr_V,
-        wf:demo_brewery_mbr_r,
-        wf:demo_brewery_mbr_rho ;
-    wf:modelOfProcess wf:demo_brewery_mbr_mixing .
-
-wf:demo_brewery_mbr_in a wf:InletPort ;
-    rdfs:label "Brewery membrane bioreactor inlet"@en ;
-    wf:portModeledBy wf:demo_brewery_mbr_mIn .
-
-wf:demo_brewery_mbr_mIn a wf:ModelInletPort ;
-    wf:portVariable wf:demo_brewery_mbr_C_in,
-        wf:demo_brewery_mbr_Q_in .
-
-wf:demo_brewery_mbr_mPermeate a wf:ModelOutletPort ;
-    wf:portVariable wf:demo_brewery_mbr_C_p,
-        wf:demo_brewery_mbr_Q_p .
-
-wf:demo_brewery_mbr_mWaste a wf:ModelOutletPort ;
-    wf:portVariable wf:demo_brewery_mbr_C,
-        wf:demo_brewery_mbr_Q_w .
-
-wf:demo_brewery_mbr_mixing a wf:HydraulicTransportProcess ;
-    rdfs:label "Mixing of the brewery membrane bioreactor"@en ;
-    obo:BFO_0000057 wf:demo_brewery_mbr_contents .
-
-wf:demo_brewery_mbr_model a wf:MathematicalModel ;
-    rdfs:label "Brewery membrane bioreactor unit model"@en ;
-    wf:hasAspectModel wf:demo_brewery_mbr_aeration,
-        wf:demo_brewery_mbr_biokinetics,
-        wf:demo_brewery_mbr_hydraulics ;
-    wf:hasModelPort wf:demo_brewery_mbr_mIn,
-        wf:demo_brewery_mbr_mPermeate,
-        wf:demo_brewery_mbr_mWaste ;
-    wf:modelOf wf:demo_brewery_mbr .
-
-wf:demo_brewery_mbr_permeate a wf:OutletPort ;
-    rdfs:label "Brewery membrane bioreactor permeate"@en ;
-    wf:portModeledBy wf:demo_brewery_mbr_mPermeate .
-
-wf:demo_brewery_mbr_scour a wf:Component ;
-    rdfs:label "Membrane air scour of the brewery membrane bioreactor"@en ;
-    wf:partOf wf:demo_brewery_mbr .
-
-wf:demo_brewery_mbr_scour_model a wf:MathematicalModel ;
-    rdfs:label "Brewery membrane air scour energy model"@en ;
-    wf:conformsTo wf:StatedSpecificEnergy ;
-    wf:hasModelVariable wf:demo_brewery_mbr_scour_P,
-        wf:demo_brewery_mbr_scour_Q,
-        wf:demo_brewery_mbr_scour_e ;
-    wf:modelOf wf:demo_brewery_mbr_scour ;
-    wf:modelOfProcess wf:demo_brewery_mbr_scour_power .
-
-wf:demo_brewery_mbr_scour_power a wf:PowerDraw ;
-    rdfs:label "Power the brewery membrane air scour draws"@en ;
-    wf:profileOf wf:demo_brewery_mbr_scour_running .
-
-wf:demo_brewery_mbr_transfer a wf:GasLiquidTransferProcess ;
-    rdfs:label "Oxygen transfer into the brewery membrane bioreactor"@en ;
-    obo:BFO_0000057 wf:demo_brewery_mbr_contents .
-
-wf:demo_brewery_mbr_volume a obo:BFO_0000019 ;
-    rdfs:label "Working volume of the brewery membrane bioreactor"@en ;
-    rdfs:comment "Marked choice: about a third of a day's feed, so the hydraulic retention is about 8 h. A study's design variable."@en ;
-    wf:hasMagnitude [ a qudt:QuantityValue ;
-            wf:hasUnit wf:M3 ;
-            wf:numericValue 1000.0 ] ;
-    wf:hasQuantityKind quantitykind:Volume .
-
-wf:demo_brewery_mbr_waste a wf:OutletPort ;
-    rdfs:label "Brewery membrane bioreactor waste sludge"@en ;
-    wf:accepts wf:Sludge ;
-    wf:portModeledBy wf:demo_brewery_mbr_mWaste .
-
 wf:demo_brewery_out a wf:OutletPort ;
     rdfs:label "Brewery outlet"@en .
-
-wf:demo_brewery_oxygenController a wf:Controller ;
-    rdfs:label "Brewery membrane bioreactor oxygen controller"@en ;
-    wf:hasFunction wf:demo_brewery_oxygenController_function ;
-    wf:isModeledBy wf:demo_brewery_oxygenController_model .
-
-wf:demo_brewery_oxygenController_regulating a wf:ControlProcess ;
-    rdfs:label "Regulation of the brewery membrane bioreactor's oxygen"@en .
 
 wf:demo_brewery_permeateToCleanTank a wf:Stream ;
     rdfs:label "Permeate to the clean-water tank"@en ;
     wf:assessedFor wf:BrewingWater ;
     wf:hasMedium wf:ReclaimedWater ;
-    wf:hasSourcePort wf:demo_brewery_mbr_permeate ;
+    wf:hasSourcePort wf:demo_brewery_uf_permeate ;
     wf:hasTargetPort wf:demo_brewery_cleanTank_in .
 
 wf:demo_brewery_rainOverflowEnd_C_in a wf:ModelVariable ;
@@ -4341,33 +4130,6 @@ wf:demo_brewery_roof_runoff a obo:BFO_0000019 ;
             wf:numericValue 0.9 ] ;
     wf:hasQuantityKind quantitykind:DimensionlessRatio .
 
-wf:demo_brewery_sludgeEnd_C_in a wf:ModelVariable ;
-    wf:declaredAs wf:TERMINAL_C_in .
-
-wf:demo_brewery_sludgeEnd_Q_in a wf:ModelVariable ;
-    wf:declaredAs wf:TERMINAL_Q_in .
-
-wf:demo_brewery_sludgeEnd_in a wf:InletPort ;
-    rdfs:label "Brewery waste sludge, inlet in"@en ;
-    wf:accepts wf:Sludge ;
-    wf:portModeledBy wf:demo_brewery_sludgeEnd_mIn .
-
-wf:demo_brewery_sludgeEnd_mIn a wf:ModelInletPort ;
-    wf:portVariable wf:demo_brewery_sludgeEnd_C_in,
-        wf:demo_brewery_sludgeEnd_Q_in .
-
-wf:demo_brewery_sludgeEnd_model a wf:MathematicalModel ;
-    rdfs:label "Brewery waste sludge, a terminal"@en ;
-    wf:conformsTo wf:Terminal ;
-    wf:hasModelPort wf:demo_brewery_sludgeEnd_mIn ;
-    wf:hasModelVariable wf:demo_brewery_sludgeEnd_C_in,
-        wf:demo_brewery_sludgeEnd_Q_in ;
-    wf:modelOf wf:demo_brewery_sludgeEnd ;
-    wf:modelOfProcess wf:demo_brewery_sludgeEnd_process .
-
-wf:demo_brewery_sludgeEnd_process a wf:HydraulicTransportProcess ;
-    rdfs:label "Brewery waste sludge, its process"@en .
-
 wf:demo_brewery_supplyToUse a wf:Stream ;
     rdfs:label "Water to the brewing use"@en ;
     wf:assessedFor wf:BrewingWater ;
@@ -4396,6 +4158,87 @@ wf:demo_brewery_tap_out a wf:OutletPort ;
 
 wf:demo_brewery_tap_process a wf:HydraulicTransportProcess ;
     rdfs:label "Brewery mains tap, its process"@en .
+
+wf:demo_brewery_uf_C a wf:ModelVariable ;
+    wf:declaredAs wf:UF_C .
+
+wf:demo_brewery_uf_C_in a wf:ModelVariable ;
+    wf:declaredAs wf:UF_C_in .
+
+wf:demo_brewery_uf_Q_p a wf:ModelVariable ;
+    wf:declaredAs wf:UF_Q_p .
+
+wf:demo_brewery_uf_Q_w a wf:ModelVariable ;
+    wf:declaredAs wf:UF_Q_w .
+
+wf:demo_brewery_uf_area a obo:BFO_0000019 ;
+    rdfs:label "Active membrane surface area of the brewery ultrafiltration unit"@en ;
+    dc1:source wf:demo_brewery_choice_ufSizing ;
+    wf:hasMagnitude [ a qudt:QuantityValue ;
+            dc1:source wf:demo_brewery_choice_ufSizing ;
+            wf:hasUnit unit:M2 ;
+            wf:numericValue 5500.0 ] ;
+    wf:hasQuantityKind quantitykind:Area .
+
+wf:demo_brewery_uf_dP a wf:ModelVariable ;
+    wf:declaredAs wf:UF_dP .
+
+wf:demo_brewery_uf_in a wf:InletPort ;
+    rdfs:label "Brewery ultrafiltration inlet"@en ;
+    wf:portModeledBy wf:demo_brewery_uf_mIn .
+
+wf:demo_brewery_uf_mIn a wf:ModelInletPort ;
+    wf:portVariable wf:demo_brewery_uf_C_in,
+        wf:demo_brewery_uf_Q_in .
+
+wf:demo_brewery_uf_mPermeate a wf:ModelOutletPort ;
+    wf:portVariable wf:demo_brewery_uf_C_p,
+        wf:demo_brewery_uf_Q_p .
+
+wf:demo_brewery_uf_mWaste a wf:ModelOutletPort ;
+    wf:portVariable wf:demo_brewery_uf_C,
+        wf:demo_brewery_uf_Q_w .
+
+wf:demo_brewery_uf_permeate a wf:OutletPort ;
+    rdfs:label "Brewery ultrafiltration permeate"@en ;
+    wf:portModeledBy wf:demo_brewery_uf_mPermeate .
+
+wf:demo_brewery_uf_pump a wf:Pump ;
+    rdfs:label "Feed pump of the brewery ultrafiltration unit"@en ;
+    wf:drives wf:demo_brewery_feedToUf ;
+    wf:partOf wf:demo_brewery_uf .
+
+wf:demo_brewery_uf_pump_model a wf:MathematicalModel ;
+    rdfs:label "Brewery ultrafiltration feed pump energy model"@en ;
+    wf:conformsTo wf:PressureDrivenEnergy ;
+    wf:hasModelVariable wf:demo_brewery_uf_pump_P,
+        wf:demo_brewery_uf_pump_Q,
+        wf:demo_brewery_uf_pump_dP,
+        wf:demo_brewery_uf_pump_eta ;
+    wf:modelOf wf:demo_brewery_uf_pump ;
+    wf:modelOfProcess wf:demo_brewery_uf_pump_power .
+
+wf:demo_brewery_uf_pump_power a wf:PowerDraw ;
+    rdfs:label "Power the brewery ultrafiltration feed pump draws"@en ;
+    wf:profileOf wf:demo_brewery_uf_pump_running .
+
+wf:demo_brewery_uf_separation a wf:SeparationProcess ;
+    rdfs:label "Ultrafiltration separation in the brewery membrane unit"@en ;
+    obo:BFO_0000057 wf:demo_brewery_uf_contents .
+
+wf:demo_brewery_uf_volume a obo:BFO_0000019 ;
+    rdfs:label "Liquid holdup volume of the brewery ultrafiltration unit"@en ;
+    dc1:source wf:demo_brewery_choice_ufSizing ;
+    wf:hasMagnitude [ a qudt:QuantityValue ;
+            dc1:source wf:demo_brewery_choice_ufSizing ;
+            wf:hasUnit wf:M3 ;
+            wf:numericValue 60.0 ] ;
+    wf:hasQuantityKind quantitykind:Volume .
+
+wf:demo_brewery_uf_waste a wf:OutletPort ;
+    rdfs:label "Brewery ultrafiltration concentrate and backwash waste"@en ;
+    wf:accepts wf:Backwash ;
+    wf:portModeledBy wf:demo_brewery_uf_mWaste .
 
 wf:demo_brewery_use a wf:ProcessWaterUse ;
     rdfs:label "Brewery process water use"@en ;
@@ -5555,6 +5398,12 @@ wf:demo_breweryJunction_mB a wf:ModelInletPort ;
     wf:portVariable wf:demo_breweryJunction_C_b,
         wf:demo_breweryJunction_Q_b .
 
+wf:demo_brewery_choice_ufInitialState a wf:ModellingChoice ;
+    rdfs:label "Brewery UF mid-CIP-cycle initial cake and raw-blend holdup"@en ;
+    dc1:creator "Jean-David Therrien" ;
+    dc1:date "2026-12-08" ;
+    rdfs:comment "Posited for the urban demo (ticket 118): membrane starts mid-CIP-cycle (0.05 g TSS/m2 dynamic cake, 1.0 g TSS/m2 stable cake) with tank concentrations near the concentrated raw-water blend."@en .
+
 wf:demo_brewery_cleanTank_C a wf:ModelVariable ;
     wf:declaredAs wf:TANK_C .
 
@@ -5597,16 +5446,6 @@ wf:demo_brewery_feedSelector_model a wf:MathematicalModel ;
     wf:modelOf wf:demo_brewery_feedSelector ;
     wf:modelOfProcess wf:demo_brewery_feedSelector_process .
 
-wf:demo_brewery_mbr_Q_p a wf:ModelVariable ;
-    wf:declaredAs wf:MCSTR_Q_p .
-
-wf:demo_brewery_mbr_contents a obo:BFO_0000040 ;
-    rdfs:label "Mixed liquor of the brewery membrane bioreactor"@en .
-
-wf:demo_brewery_mbr_scour_P a wf:ModelVariable ;
-    wf:declaredAs wf:SSE_P ;
-    wf:representsQuantity wf:demo_brewery_mbr_scour_power .
-
 wf:demo_brewery_rainTank_C a wf:ModelVariable ;
     wf:declaredAs wf:TANK_C .
 
@@ -5637,6 +5476,23 @@ wf:demo_brewery_tap_model a wf:MathematicalModel ;
         wf:demo_brewery_tap_Q_out ;
     wf:modelOf wf:demo_brewery_tap ;
     wf:modelOfProcess wf:demo_brewery_tap_process .
+
+wf:demo_brewery_uf a wf:UltrafiltrationUnit ;
+    rdfs:label "Brewery ultrafiltration unit"@en ;
+    wf:hasFunction wf:demo_brewery_uf_filtering ;
+    wf:hasInletPort wf:demo_brewery_uf_in ;
+    wf:hasOutletPort wf:demo_brewery_uf_permeate,
+        wf:demo_brewery_uf_waste ;
+    wf:hasSurfaceArea wf:demo_brewery_uf_area ;
+    wf:hasWorkingVolume wf:demo_brewery_uf_volume ;
+    wf:isModeledBy wf:demo_brewery_uf_model .
+
+wf:demo_brewery_uf_Q_in a wf:ModelVariable ;
+    wf:declaredAs wf:UF_Q_in .
+
+wf:demo_brewery_uf_pump_P a wf:ModelVariable ;
+    wf:declaredAs wf:PDE_P ;
+    wf:representsQuantity wf:demo_brewery_uf_pump_power .
 
 wf:demo_brewery_use_model a wf:MathematicalModel ;
     rdfs:label "Brewery process water use model"@en ;
@@ -5936,6 +5792,12 @@ wf:rwqm1_x702 a wf:Expression ;
     wf:operand wf:rwqm1_c697,
         wf:rwqm1_x701 .
 
+wf:demo_brewery_choice_feedShares a wf:ModellingChoice ;
+    rdfs:label "Brewery base feed shares: 5% rain, 10% plant effluent, remainder river"@en ;
+    dc1:creator "Jean-David Therrien" ;
+    dc1:date "2026-12-08" ;
+    rdfs:comment "Posited for the urban demo (ticket 118): uses all three raw sources while keeping blended conductivity (at most 670 uS/cm) and ammonium (about 0.26 to 0.28 mg N/L) below brewing water limits across physical ultrafiltration."@en .
+
 wf:demo_brewery_cleanTank_model a wf:MathematicalModel ;
     rdfs:label "Brewery clean-water tank model"@en ;
     wf:appliesLawDirectly wf:tank_massBalance,
@@ -5959,41 +5821,6 @@ wf:demo_brewery_cleanTank_model a wf:MathematicalModel ;
         wf:demo_brewery_cleanTank_h ;
     wf:modelOf wf:demo_brewery_cleanTank ;
     wf:modelOfProcess wf:demo_brewery_cleanTank_process .
-
-wf:demo_brewery_mbr a wf:MembraneBioreactor ;
-    rdfs:label "Brewery membrane bioreactor"@en ;
-    wf:hasFunction wf:demo_brewery_mbr_treating ;
-    wf:hasInletPort wf:demo_brewery_mbr_in ;
-    wf:hasOutletPort wf:demo_brewery_mbr_permeate,
-        wf:demo_brewery_mbr_waste ;
-    wf:hasWorkingVolume wf:demo_brewery_mbr_volume ;
-    wf:isModeledBy wf:demo_brewery_mbr_model .
-
-wf:demo_brewery_mbr_C_p a wf:ModelVariable ;
-    wf:declaredAs wf:MCSTR_C_p .
-
-wf:demo_brewery_mbr_V a wf:ModelVariable ;
-    wf:declaredAs wf:MCSTR_V ;
-    wf:representsQuantity wf:demo_brewery_mbr_volume .
-
-wf:demo_brewery_oxygenController_model a wf:MathematicalModel ;
-    rdfs:label "Brewery membrane bioreactor oxygen controller model"@en ;
-    wf:appliesLawDirectly wf:dopi_saturated ;
-    wf:conformsTo wf:DissolvedOxygenPIController ;
-    wf:hasModelVariable wf:demo_brewery_oxygenController_I,
-        wf:demo_brewery_oxygenController_K,
-        wf:demo_brewery_oxygenController_Ti,
-        wf:demo_brewery_oxygenController_Tt,
-        wf:demo_brewery_oxygenController_e,
-        wf:demo_brewery_oxygenController_eref,
-        wf:demo_brewery_oxygenController_sp,
-        wf:demo_brewery_oxygenController_u,
-        wf:demo_brewery_oxygenController_umax,
-        wf:demo_brewery_oxygenController_umin,
-        wf:demo_brewery_oxygenController_uraw,
-        wf:demo_brewery_oxygenController_y ;
-    wf:modelOf wf:demo_brewery_oxygenController ;
-    wf:modelOfProcess wf:demo_brewery_oxygenController_regulating .
 
 wf:demo_brewery_rainTank_model a wf:MathematicalModel ;
     rdfs:label "Brewery rain tank model"@en ;
@@ -6019,6 +5846,39 @@ wf:demo_brewery_rainTank_model a wf:MathematicalModel ;
     wf:modelOf wf:demo_brewery_rainTank ;
     wf:modelOfProcess wf:demo_brewery_rainTank_process .
 
+wf:demo_brewery_uf_C_p a wf:ModelVariable ;
+    wf:declaredAs wf:UF_C_p .
+
+wf:demo_brewery_uf_model a wf:MathematicalModel ;
+    rdfs:label "Brewery ultrafiltration unit model"@en ;
+    wf:appliesLawDirectly wf:uf_componentBalance,
+        wf:uf_dynamicCakeBalance,
+        wf:uf_stableCakeBalance,
+        wf:uf_tmp,
+        wf:uf_totalResistance ;
+    wf:conformsTo wf:ManninaUF2025 ;
+    wf:hasModelPort wf:demo_brewery_uf_mIn,
+        wf:demo_brewery_uf_mPermeate,
+        wf:demo_brewery_uf_mWaste ;
+    wf:hasModelVariable wf:demo_brewery_uf_A_m,
+        wf:demo_brewery_uf_C,
+        wf:demo_brewery_uf_C_SS,
+        wf:demo_brewery_uf_C_in,
+        wf:demo_brewery_uf_C_p,
+        wf:demo_brewery_uf_J,
+        wf:demo_brewery_uf_M_dc,
+        wf:demo_brewery_uf_M_sc,
+        wf:demo_brewery_uf_Q_in,
+        wf:demo_brewery_uf_Q_p,
+        wf:demo_brewery_uf_Q_w,
+        wf:demo_brewery_uf_R_T,
+        wf:demo_brewery_uf_V,
+        wf:demo_brewery_uf_dP,
+        wf:demo_brewery_uf_delta,
+        wf:demo_brewery_uf_r ;
+    wf:modelOf wf:demo_brewery_uf ;
+    wf:modelOfProcess wf:demo_brewery_uf_separation .
+
 wf:demo_brewery_useSelector_C_out a wf:ModelVariable ;
     wf:declaredAs wf:PRI_C_out .
 
@@ -6039,9 +5899,6 @@ wf:rwqm1_x701 a wf:Expression ;
     wf:hasOperator wf:Subtraction ;
     wf:leftOperand wf:rwqm1_c311 ;
     wf:rightOperand wf:ASM1_i_XB .
-
-wf:demo_brewery_mbr_kLa a wf:ModelVariable ;
-    wf:declaredAs wf:TFT_kLa .
 
 <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/refill_model> a wf:MathematicalModel ;
     rdfs:label "Communal tank refill model"@en ;
@@ -6078,6 +5935,12 @@ wf:demo_brewery_mbr_kLa a wf:ModelVariable ;
         <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/tank_h> ;
     wf:modelOf <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/tank> ;
     wf:modelOfProcess <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/hub/tank_process> .
+
+wf:demo_brewery_choice_ufSizing a wf:ModellingChoice ;
+    rdfs:label "Brewery UF sizing: 5500 m2 area, 60 m3 holdup, 90% recovery"@en ;
+    dc1:creator "Jean-David Therrien" ;
+    dc1:date "2026-12-08" ;
+    rdfs:comment "Posited for the urban demo (ticket 118): 5500 m2 active membrane area gives about 21 LMH permeate flux at 2790 m3/d permeate; 60 m3 membrane-tank holdup gives about 28 min hydraulic retention; recovery is 90%."@en .
 
 wf:demo_chamber_Q_over a wf:ModelVariable ;
     wf:declaredAs wf:CHAMBER_Q_over .
@@ -6131,16 +5994,14 @@ wf:demo_brewery_model a wf:MathematicalModel ;
     rdfs:label "Brewery water model"@en ;
     wf:hasSubmodel wf:demo_brewery_cleanOverflowEnd_model,
         wf:demo_brewery_cleanTank_model,
+        wf:demo_brewery_concentrateEnd_model,
         wf:demo_brewery_feedSelector_model,
-        wf:demo_brewery_mbr_blowers_model,
-        wf:demo_brewery_mbr_model,
-        wf:demo_brewery_mbr_scour_model,
-        wf:demo_brewery_oxygenController_model,
         wf:demo_brewery_rainOverflowEnd_model,
         wf:demo_brewery_rainTank_model,
         wf:demo_brewery_roof_model,
-        wf:demo_brewery_sludgeEnd_model,
         wf:demo_brewery_tap_model,
+        wf:demo_brewery_uf_model,
+        wf:demo_brewery_uf_pump_model,
         wf:demo_brewery_useSelector_model,
         wf:demo_brewery_use_model ;
     wf:modelOf wf:demo_brewery ;

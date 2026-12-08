@@ -1,0 +1,27 @@
+# cq: "Which annual price index values, discount rate and asset lifetimes are stated in the graph for escalating and annualising Belgium costs?"
+# expect: rows == 5
+PREFIX dc: <http://purl.org/dc/terms/>
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+SELECT ?set ?symbol ?value ?source WHERE {
+  {
+    ?set a wf:PriceIndexSet ;
+         wf:holdsUnder <https://www.iso.org/obp/ui/#iso:code:3166:BE> ;
+         dc:source ?source ;
+         wf:hasParameterValue ?qv .
+    ?qv wf:forSymbol ?symbol ; wf:forYear ?year ; wf:numericValue ?value .
+  } UNION {
+    ?set a wf:DiscountRateSet ;
+         dc:source ?source ;
+         wf:hasParameterValue ?qv .
+    ?source a wf:ModellingChoice .
+    ?qv wf:forSymbol ?symbol ; wf:numericValue ?value .
+  } UNION {
+    ?set a wf:LifetimeDefaultSet ;
+         wf:capitalPart ?part ;
+         dc:source ?source ;
+         wf:hasParameterValue ?qv .
+    ?source a wf:ModellingChoice .
+    ?qv wf:forSymbol ?symbol ; wf:numericValue ?value .
+  }
+}
+ORDER BY ?set ?value

@@ -1,0 +1,15 @@
+# cq: "Which specific pumping energy default does the BSM2 primary clarifier model supply, and under which energy mechanism?"
+# expect: rows >= 1
+PREFIX dc: <http://purl.org/dc/terms/>
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+SELECT ?set ?value ?unit ?mechanism ?source WHERE {
+  ?set a wf:FamilyDefaultSet ;
+       wf:parameterSetFor wf:StatedPumpingEnergy ;
+       dc:source ?source ;
+       wf:hasParameterValue ?qv .
+  wf:StatedPumpingEnergy wf:hasMechanism ?mechanism .
+  ?qv wf:forSymbol wf:SPE_e ;
+      wf:numericValue ?value ;
+      wf:hasUnit ?unit .
+  FILTER (?value = 0.075 && ?mechanism = wf:HydraulicWork)
+}

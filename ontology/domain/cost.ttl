@@ -273,6 +273,49 @@ wf:capitalPart
     obo:IAO_0000115 "Capital part relates a cost default set or a lifetime default set to the one part of an asset its numbers are about."@en ;
     rdfs:comment "Absent means the whole asset."@en .
 
+wf:PriceIndexSet
+    a owl:Class ;
+    rdfs:subClassOf wf:FamilyDefaultSet ;
+    rdfs:label "Price index set"@en ;
+    obo:IAO_0000115 "A price index set is a family default set that supplies annual price index values for one region, used to convert a cost from one price year to another by the ratio of the two years' index values."@en .
+
+wf:forYear
+    a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:domain qudt:QuantityValue ;
+    rdfs:range xsd:integer ;
+    rdfs:label "for year"@en ;
+    obo:IAO_0000115 "For year relates a price index value to the calendar year it is published for."@en .
+
+wf:DiscountRateSet
+    a owl:Class ;
+    rdfs:subClassOf wf:FamilyDefaultSet ;
+    rdfs:label "Discount rate set"@en ;
+    obo:IAO_0000115 "A discount rate set is a family default set that supplies the real annual discount rate used to annualise capital costs."@en .
+
+wf:DriverAggregation
+    a owl:Class ;
+    rdfs:subClassOf obo:IAO_0000030 ;
+    rdfs:label "Driver aggregation"@en ;
+    obo:IAO_0000115 "A driver aggregation is an information content entity that states whether a cost default set is evaluated once per covered unit or once over the sum of its drivers across all covered units."@en .
+
+wf:PerUnit a wf:DriverAggregation ;
+    rdfs:label "per unit"@en ;
+    obo:IAO_0000115 "Per unit is the driver aggregation under which a cost default set is evaluated separately for each covered unit and summed across them."@en .
+
+wf:SummedOverUnits a wf:DriverAggregation ;
+    rdfs:label "summed over units"@en ;
+    obo:IAO_0000115 "Summed over units is the driver aggregation under which a cost default set's driver is summed across all covered units before the cost form is evaluated once."@en .
+
+[] a owl:AllDifferent ; owl:distinctMembers ( wf:PerUnit wf:SummedOverUnits ) .
+
+wf:driverAggregation
+    a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:domain wf:CostDefaultSet ;
+    rdfs:range wf:DriverAggregation ;
+    rdfs:label "driver aggregation"@en ;
+    obo:IAO_0000115 "Driver aggregation relates a cost default set to whether its cost form is evaluated separately per covered unit or once over the summed driver across covered units."@en ;
+    rdfs:comment "Absent means summed over covered units."@en .
+
 ## ---------------------------------------------------------------------------
 ## 5. What a set covers, and what drives it
 ##

@@ -10,6 +10,7 @@
     a owl:Ontology ;
     owl:imports <https://ugentbiomath.github.io/WaterFRAME/ontology/core/expression.ttl> ;
     owl:imports <https://ugentbiomath.github.io/WaterFRAME/ontology/core/model.ttl> ;
+    owl:imports <https://ugentbiomath.github.io/WaterFRAME/ontology/models/power-draw.ttl> ;
     dc:title "waterFRAME: Otterpohl and Freund primary clarifier"@en ;
     dc:creator "Jean-David Therrien" ;
     rdfs:comment """The primary clarifier of Benchmark Simulation Model no. 2: one completely mixed volume whose particulate components leave partly in a thickened underflow, the share removed set by an empirical correlation in the hydraulic retention time.
@@ -378,5 +379,19 @@ wf:of_default_t_ref a qudt:QuantityValue ;
     rdfs:label "t_ref = 1 min"@en ;
     dc:source "primclar_bsm2.c, mdlOutputs: log(tt*24.0*60.0), the retention time in days read in minutes; arXiv:2506.10490, Supplement S1.2, ln(1440 V/Q_P)." ;
     wf:forSymbol wf:OF_t_ref ; wf:numericValue 1.0 ; wf:hasUnit unit:MIN .
+
+wf:of_bsm2PrimarySludgePumpingDefaults a wf:FamilyDefaultSet ;
+    rdfs:label "BSM2 primary clarifier underflow sludge pumping energy default"@en ;
+    rdfs:comment "Specific pumping energy factor for the primary clarifier underflow stream (Q_pu) in Benchmark Simulation Model No. 2."@en ;
+    dc:source <https://doi.org/10.2166/9781780401171> ;
+    dc:source "Nopens, I., Benedetti, L., Jeppsson, U., Pons, M.-N., Alex, J., Copp, J.B., Gernaey, K.V., Rosen, C., Steyer, J.-P., Vanrolleghem, P.A. (2010). Benchmark Simulation Model No 2: finalisation of plant layout and default control strategy. Water Science and Technology 62(9), 1967-1974." ;
+    wf:parameterSetFor wf:StatedPumpingEnergy ;
+    wf:hasParameterValue wf:of_default_e_pu .
+
+wf:of_default_e_pu a qudt:QuantityValue ;
+    rdfs:label "e_pu = 0.075 kW⋅h/m3"@en ;
+    dc:source <https://doi.org/10.2166/9781780401171> ;
+    dc:source "Nopens et al. (2010), Water Science and Technology 62(9), 1967-1974; BSM2 pumping energy factor for primary clarifier underflow Q_pu." ;
+    wf:forSymbol wf:SPE_e ; wf:numericValue 0.075 ; wf:hasUnit wf:KiloW-HR-PER-M3 .
 
 wf:OtterpohlFreund1992 wf:processKind wf:SedimentationProcess .

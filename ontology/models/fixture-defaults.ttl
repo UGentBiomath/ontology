@@ -153,3 +153,94 @@ wf:bw_tss a qudt:QuantityValue ;
     wf:forConservative wf:TSS ;
     wf:numericValue 1266.7 ; wf:hasUnit unit:GM-PER-M3 ;
     wf:plausibleLow 700.0 ; wf:plausibleHigh 2000.0 .
+
+wf:UrineBowl rdfs:subClassOf
+    [ a owl:Restriction ; owl:onProperty wf:drawsDefaultsFrom ;
+      owl:hasValue wf:yellowwater_defaults ] .
+wf:FaecesBowl rdfs:subClassOf
+    [ a owl:Restriction ; owl:onProperty wf:drawsDefaultsFrom ;
+      owl:hasValue wf:brownwater_defaults ] .
+
+wf:urine_diversion_choice_flushSplit a wf:ModellingChoice ;
+    rdfs:label "A urine-diverting toilet flushes 5 L per person and day with the urine and 25 L with the faeces"@en ;
+    dc:creator "Jean-David Therrien" ; dc:date "2026-12-07" ;
+    rdfs:comment "The source gives loads per person and no flush volumes. The 30 L of the blackwater set is kept and split so that the two sets add up to it; a urine bowl's flush is the small one."@en .
+
+wf:yellowwater_defaults a wf:FamilyDefaultSet ;
+    rdfs:label "Toilet urine (yellowwater)"@en ;
+    rdfs:comment "The urine half of the blackwater set, from the same source: Table 2 medians in g/(p·d) over 5 L of flush water per person and day, min-max as bounds. COD 10, BOD5 5, total nitrogen 10.4, total phosphorus 1.0. The printed 57 g/(p·d) of solids reads as total solids and is left out, as it is from the blackwater set. With the brownwater set over 25 L it adds up to the blackwater set over 30 L, substance by substance."@en ;
+    dc:source "Meinzinger, F., Oldenburg, M. (2009), Characteristics of source-separated household wastewater flows: a statistical assessment, Water Science & Technology 59(9), 1785-1791, Table 2 (p. 1788), doi:10.2166/wst.2009.185." ,
+        wf:urine_diversion_choice_flushSplit ;
+    wf:parameterSetFor wf:FixedCompositionSource, wf:PerCapitaSource ;
+    wf:hasParameterValue wf:yw_tn, wf:yw_tp, wf:yw_cod, wf:yw_bod5 .
+
+wf:yw_tn a qudt:QuantityValue ;
+    rdfs:label "C_out(total nitrogen) = 2080 g/m3"@en ;
+    wf:forSymbol wf:SRC_C_out ;
+    wf:forConservative wf:TotalNitrogen ;
+    wf:numericValue 2080.0 ; wf:hasUnit unit:GM-PER-M3 ;
+    wf:plausibleLow 720.0 ; wf:plausibleHigh 3200.0 .
+
+wf:yw_tp a qudt:QuantityValue ;
+    rdfs:label "C_out(total phosphorus) = 200 g/m3"@en ;
+    wf:forSymbol wf:SRC_C_out ;
+    wf:forConservative wf:TotalPhosphorus ;
+    wf:numericValue 200.0 ; wf:hasUnit unit:GM-PER-M3 ;
+    wf:plausibleLow 80.0 ; wf:plausibleHigh 500.0 .
+
+wf:yw_cod a qudt:QuantityValue ;
+    rdfs:label "C_out(organic COD) = 2000 g/m3"@en ;
+    wf:forSymbol wf:SRC_C_out ;
+    wf:forConservative wf:OrganicCOD ;
+    wf:numericValue 2000.0 ; wf:hasUnit unit:GM-PER-M3 ;
+    wf:plausibleLow 1000.0 ; wf:plausibleHigh 4800.0 .
+
+wf:yw_bod5 a qudt:QuantityValue ;
+    rdfs:label "C_out(five-day biochemical oxygen demand) = 1000 g/m3"@en ;
+    wf:forSymbol wf:SRC_C_out ;
+    wf:forConservative wf:BOD5 ;
+    wf:numericValue 1000.0 ; wf:hasUnit unit:GM-PER-M3 ;
+    wf:plausibleLow 400.0 ; wf:plausibleHigh 2000.0 .
+
+wf:brownwater_defaults a wf:FamilyDefaultSet ;
+    rdfs:label "Toilet faeces (brownwater)"@en ;
+    rdfs:comment "The faeces half of the blackwater set, from the same source: Table 3 medians in g/(p·d) over 25 L of flush water per person and day, min-max as bounds. COD 60, BOD5 20, total nitrogen 1.5, total phosphorus 0.5, suspended solids 38."@en ;
+    dc:source "Meinzinger, F., Oldenburg, M. (2009), Characteristics of source-separated household wastewater flows: a statistical assessment, Water Science & Technology 59(9), 1785-1791, Table 3 (p. 1788), doi:10.2166/wst.2009.185." ,
+        wf:urine_diversion_choice_flushSplit ;
+    wf:parameterSetFor wf:FixedCompositionSource, wf:PerCapitaSource ;
+    wf:hasParameterValue wf:brw_tn, wf:brw_tp, wf:brw_cod, wf:brw_bod5, wf:brw_tss .
+
+wf:brw_tn a qudt:QuantityValue ;
+    rdfs:label "C_out(total nitrogen) = 60 g/m3"@en ;
+    wf:forSymbol wf:SRC_C_out ;
+    wf:forConservative wf:TotalNitrogen ;
+    wf:numericValue 60.0 ; wf:hasUnit unit:GM-PER-M3 ;
+    wf:plausibleLow 10.0 ; wf:plausibleHigh 168.0 .
+
+wf:brw_tp a qudt:QuantityValue ;
+    rdfs:label "C_out(total phosphorus) = 20 g/m3"@en ;
+    wf:forSymbol wf:SRC_C_out ;
+    wf:forConservative wf:TotalPhosphorus ;
+    wf:numericValue 20.0 ; wf:hasUnit unit:GM-PER-M3 ;
+    wf:plausibleLow 12.0 ; wf:plausibleHigh 68.0 .
+
+wf:brw_cod a qudt:QuantityValue ;
+    rdfs:label "C_out(organic COD) = 2400 g/m3"@en ;
+    wf:forSymbol wf:SRC_C_out ;
+    wf:forConservative wf:OrganicCOD ;
+    wf:numericValue 2400.0 ; wf:hasUnit unit:GM-PER-M3 ;
+    wf:plausibleLow 1480.0 ; wf:plausibleHigh 2520.0 .
+
+wf:brw_bod5 a qudt:QuantityValue ;
+    rdfs:label "C_out(five-day biochemical oxygen demand) = 800 g/m3"@en ;
+    wf:forSymbol wf:SRC_C_out ;
+    wf:forConservative wf:BOD5 ;
+    wf:numericValue 800.0 ; wf:hasUnit unit:GM-PER-M3 ;
+    wf:plausibleLow 760.0 ; wf:plausibleHigh 800.0 .
+
+wf:brw_tss a qudt:QuantityValue ;
+    rdfs:label "C_out(total suspended solids) = 1520 g/m3"@en ;
+    wf:forSymbol wf:SRC_C_out ;
+    wf:forConservative wf:TSS ;
+    wf:numericValue 1520.0 ; wf:hasUnit unit:GM-PER-M3 ;
+    wf:plausibleLow 840.0 ; wf:plausibleHigh 2400.0 .

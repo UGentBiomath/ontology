@@ -1,0 +1,15 @@
+# cq: "From when to when, in its study's horizon, does each leg of a run integrate, and on which leg does the next one start?"
+# expect: rows == 1
+PREFIX wf: <https://ugentbiomath.github.io/WaterFRAME/ontology#>
+PREFIX obo: <http://purl.obolibrary.org/obo/>
+SELECT ?leg ?from ?to ?next WHERE {
+  wf:volumeSweep wf:hasSimulatedHorizon ?h .
+  ?config wf:hasSimulatedHorizon ?leg .
+  ?leg obo:BFO_0000139 ?h ;
+       wf:startOffset/wf:numericValue ?from ;
+       wf:hasSpan/wf:numericValue ?span .
+  BIND (?from + ?span AS ?to)
+  ?nextConfig wf:continuesFrom ?config ; wf:hasSimulatedHorizon ?nextLeg .
+  ?nextLeg obo:BFO_0000139 ?h ; wf:startOffset/wf:numericValue ?next .
+  FILTER (?next = ?to)
+}

@@ -270,7 +270,15 @@ wf:continuesFrom
     rdfs:range wf:RunConfiguration ;
     rdfs:label "continues from"@en ;
     obo:IAO_0000115 "Continues from relates a run configuration to the configuration whose run leaves the state it starts at."@en ;
-    rdfs:comment "A configuration either states where it starts, through wf:configuredParameterSet, or continues from one that does; stating both for one model offers two equally aimed values that nothing ranks."@en .
+    rdfs:comment "On a continuing leg, each state and latching switch branch the predecessor's run hands on takes precedence over the leg's own sets and initial branch; every other parameter — design values and any state the predecessor did not hand on — comes from the leg's own configured parameter sets."@en .
+
+wf:holdsForcingsAt
+    a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:domain wf:RunConfiguration ;
+    rdfs:range wf:AggregationStatistic ;
+    rdfs:label "holds forcings at"@en ;
+    obo:IAO_0000115 "Holds forcings at relates a run configuration to the statistic each of its forcings is held constant at throughout its run, taken over the stretch of the outermost horizon its own is part of that comes after its run."@en ;
+    rdfs:comment "Steady, then dynamic: a leg stating it settles the plant on constant conditions, and the leg continuing from it (wf:continuesFrom) reads the series as they are. Stated on the held leg's configuration alone. With wf:TimeAverage a column holds its time average over that later stretch, flow-weighted by its series' flow column where its kind mixes by the flow-weighted mean (wf:mixesBy), and a weather series holds its kind's dry-weather value (wf:dryWeatherValue) where the kind states one. A study's warm-up is such a leg, over the stretch of the study's horizon before its evaluation window, and the stretch after it is the evaluated one."@en .
 
 wf:hasForcing
     a owl:ObjectProperty ;
@@ -284,14 +292,14 @@ wf:hasSimulatedHorizon
     rdfs:range obo:BFO_0000202 ;
     rdfs:label "has simulated horizon"@en ;
     obo:IAO_0000115 "Has simulated horizon relates a run configuration, or a study, to the temporal interval its integration covers."@en ;
-    rdfs:comment "Simulated time, not wall-clock time: fourteen days of plant behaviour computed in three minutes on a laptop are two different intervals, and the evaluation window is a temporal part of the former. Where the horizon states its first instant (obo:BFO_0000222) with a time:inXSDDateTimeStamp, simulated time t is that instant plus t. Its domain, a run configuration or a study, is stated in core/study.ttl, which declares the study."@en .
+    rdfs:comment "Simulated time, not wall-clock time: fourteen days of plant behaviour computed in three minutes on a laptop are two different intervals, and the evaluation window is a temporal part of the former. Where the horizon states its first instant (obo:BFO_0000222) with a time:inXSDDateTimeStamp, simulated time t is that instant plus t. A leg of a longer stretch of simulated time states a horizon that is a temporal part (obo:BFO_0000139) of that stretch's, placed by wf:startOffset: its run integrates from that offset to the offset plus its span, in the containing horizon's time and on its calendar, never from zero again. Its domain, a run configuration or a study, is stated in core/study.ttl, which declares the study."@en .
 
 wf:hasEvaluationWindow
     a owl:ObjectProperty, owl:FunctionalProperty ;
     rdfs:range obo:BFO_0000202 ;
     rdfs:label "has evaluation window"@en ;
     obo:IAO_0000115 "Has evaluation window relates a run configuration, or a study, to the stretch of its simulated horizon over which results are reported."@en ;
-    rdfs:comment "Positioned within the horizon by wf:startOffset and wf:endOffset (core/time.ttl); the stretch before it is what the run needs to shed its initial transient. Its domain, a run configuration or a study, is stated in core/study.ttl, which declares the study."@en .
+    rdfs:comment "Positioned by wf:startOffset and wf:endOffset (core/time.ttl) within the interval it is a temporal part of: the run's horizon, or the horizon the run's is a leg of; the stretch before it is what the run needs to shed its initial transient. Its domain, a run configuration or a study, is stated in core/study.ttl, which declares the study."@en .
 
 wf:hasOutputStep
     a owl:ObjectProperty, owl:FunctionalProperty ;
@@ -603,6 +611,35 @@ wf:producesParameterSet
     rdfs:range wf:RunParameterSet ;
     rdfs:label "produces parameter set"@en ;
     obo:IAO_0000115 "Produces parameter set relates a simulation run to the parameter set carrying the values it computed."@en .
+
+wf:SwitchState
+    a owl:Class ;
+    rdfs:subClassOf obo:IAO_0000030 ,
+        prov:Entity ;
+    rdfs:label "Switch state"@en ;
+    obo:IAO_0000115 "A switch state is an information content entity recording which branch a latching conditional expression held for a model at the end of a simulation run."@en ;
+    rdfs:comment "A run continuing from another (wf:continuesFrom) reads the switch states the earlier run generated (prov:wasGeneratedBy) so a switch resting inside its hysteresis band resumes on the branch it ended on rather than its initial branch (wf:initiallyHolds). Optional wf:forComponent and wf:forCellOrdinal narrow it to a component or control volume where needed."@en .
+
+wf:switchModel
+    a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:domain wf:SwitchState ;
+    rdfs:range wf:MathematicalModel ;
+    rdfs:label "switch model"@en ;
+    obo:IAO_0000115 "Switch model relates a switch state to the mathematical model whose latching conditional it records."@en .
+
+wf:switchExpression
+    a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:domain wf:SwitchState ;
+    rdfs:range wf:Expression ;
+    rdfs:label "switch expression"@en ;
+    obo:IAO_0000115 "Switch expression relates a switch state to the latching conditional expression whose held branch it records."@en .
+
+wf:heldBranch
+    a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:domain wf:SwitchState ;
+    rdfs:range xsd:boolean ;
+    rdfs:label "held branch"@en ;
+    obo:IAO_0000115 "Held branch states whether the latching conditional's condition held at the end of the run."@en .
 
 ## ---------------------------------------------------------------------------
 ## 6. Pinning an input

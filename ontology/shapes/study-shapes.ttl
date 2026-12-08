@@ -760,8 +760,8 @@ wf:RunWorldShape
 ##
 ## A study states the horizon its runs cover and the window they are scored
 ## over; the stretch before the window is the warm-up. Every run of it covers
-## the same, by pointing at the study's own interval nodes, and warms up as
-## the study says, so a run that covers other time is not a run of that study. Where the horizon states its
+## the same, by pointing at the study's own interval nodes, or covers a leg of
+## the study's horizon, so a run that covers other time is not a run of that study. Where the horizon states its
 ## first instant, that instant is dated, and so is a series origin: together
 ## they put simulated time on the calendar.
 
@@ -805,18 +805,20 @@ wf:EvaluationWindowWithinHorizonShape
     a sh:NodeShape ;
     sh:targetSubjectsOf wf:hasEvaluationWindow ;
     rdfs:label "Evaluation window within horizon shape"@en ;
-    rdfs:comment "An evaluation window starts no earlier than its horizon, ends no later, and ends after it starts. Checked where the offsets and the span share a unit."@en ;
+    rdfs:comment "An evaluation window starts no earlier than its horizon (or leg, at its start offset), ends no later, and ends after it starts. Checked where the offsets and the span share a unit."@en ;
     sh:sparql [
         a sh:SPARQLConstraint ;
-        sh:message "Evaluation window {?w} of {$this} runs from {?a} to {?b}, which is not inside its horizon of {?n}." ;
+        sh:message "Evaluation window {?w} of {$this} runs from {?a} to {?b}, which is not inside its horizon from {?h0} for {?n}." ;
         sh:prefixes <https://ugentbiomath.github.io/WaterFRAME/ontology/shapes/study-shapes.ttl> ;
         sh:select """
-            SELECT $this ?w ?a ?b ?n WHERE {
+            SELECT $this ?w ?a ?b ?h0 ?n WHERE {
               $this wf:hasEvaluationWindow ?w ; wf:hasSimulatedHorizon ?h .
               ?h wf:hasSpan [ wf:numericValue ?n ; wf:hasUnit ?u ] .
+              OPTIONAL { ?h wf:startOffset [ wf:numericValue ?s ; wf:hasUnit ?u ] }
+              BIND (COALESCE(?s, 0) AS ?h0)
               ?w wf:startOffset [ wf:numericValue ?a ; wf:hasUnit ?u ] ;
                  wf:endOffset   [ wf:numericValue ?b ; wf:hasUnit ?u ] .
-              FILTER (?a < 0 || ?b > ?n || ?b <= ?a)
+              FILTER (?a < ?h0 || ?b > ?h0 + ?n || ?b <= ?a)
             }
         """ ;
     ] .
@@ -825,40 +827,64 @@ wf:StudyRunTimingShape
     a sh:NodeShape ;
     sh:targetClass wf:Study ;
     rdfs:label "Study run timing shape"@en ;
-    rdfs:comment "Every run of a study covers the study's horizon, is scored over the study's window and warms up as the study does: its configuration states the study's own interval nodes and warm-up statistic."@en ;
+    rdfs:comment "Every run of a study covers the study's horizon or a leg of it, a temporal part of it, and every run scored over a window is scored over the study's: its configuration states the study's own interval nodes."@en ;
     sh:sparql [
         a sh:SPARQLConstraint ;
-        sh:message "Run {?run} of study {$this} does not cover the study's simulated horizon {?h}." ;
+        sh:message "Run {?run} of study {$this} covers neither the study's simulated horizon {?h} nor a temporal part of it." ;
         sh:prefixes <https://ugentbiomath.github.io/WaterFRAME/ontology/shapes/study-shapes.ttl> ;
         sh:select """
             SELECT $this ?run ?h WHERE {
               $this wf:hasSimulatedHorizon ?h ; obo:BFO_0000117 ?run .
               ?run wf:hasRunConfiguration ?c .
               FILTER NOT EXISTS { ?c wf:hasSimulatedHorizon ?h }
+              FILTER NOT EXISTS { ?c wf:hasSimulatedHorizon/obo:BFO_0000139 ?h }
             }
         """ ;
     ] ;
     sh:sparql [
         a sh:SPARQLConstraint ;
-        sh:message "Run {?run} of study {$this} is not scored over the study's evaluation window {?w}." ;
+        sh:message "Run {?run} of study {$this} is scored over {?other}, not the study's evaluation window {?w}." ;
         sh:prefixes <https://ugentbiomath.github.io/WaterFRAME/ontology/shapes/study-shapes.ttl> ;
         sh:select """
-            SELECT $this ?run ?w WHERE {
+            SELECT $this ?run ?w ?other WHERE {
               $this wf:hasEvaluationWindow ?w ; obo:BFO_0000117 ?run .
               ?run wf:hasRunConfiguration ?c .
-              FILTER NOT EXISTS { ?c wf:hasEvaluationWindow ?w }
+              ?c wf:hasEvaluationWindow ?other .
+              FILTER (?other != ?w)
+            }
+        """ ;
+    ] .
+
+wf:LegWithinHorizonShape
+    a sh:NodeShape ;
+    sh:targetSubjectsOf wf:hasSimulatedHorizon ;
+    rdfs:label "Leg within horizon shape"@en ;
+    rdfs:comment "A horizon that is a temporal part of another, a leg, states where it starts in it, and starts no earlier and ends no later than it. Checked where the offset and both spans share a unit."@en ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "Simulated horizon {?h} of {$this} is a temporal part of horizon {?whole} but states no start offset in it." ;
+        sh:prefixes <https://ugentbiomath.github.io/WaterFRAME/ontology/shapes/study-shapes.ttl> ;
+        sh:select """
+            SELECT $this ?h ?whole WHERE {
+              $this wf:hasSimulatedHorizon ?h .
+              ?h obo:BFO_0000139 ?whole .
+              ?whole wf:hasSpan ?any .
+              FILTER NOT EXISTS { ?h wf:startOffset ?offset }
             }
         """ ;
     ] ;
     sh:sparql [
         a sh:SPARQLConstraint ;
-        sh:message "Run {?run} of study {$this} does not hold its forcings through the warm-up at the study's {?s}." ;
+        sh:message "Simulated horizon {?h} of {$this} runs from {?a} for {?n}, which is not inside horizon {?whole} of {?m}." ;
         sh:prefixes <https://ugentbiomath.github.io/WaterFRAME/ontology/shapes/study-shapes.ttl> ;
         sh:select """
-            SELECT $this ?run ?s WHERE {
-              $this wf:warmUpStatistic ?s ; obo:BFO_0000117 ?run .
-              ?run wf:hasRunConfiguration ?c .
-              FILTER NOT EXISTS { ?c wf:warmUpStatistic ?s }
+            SELECT $this ?h ?whole ?a ?n ?m WHERE {
+              $this wf:hasSimulatedHorizon ?h .
+              ?h obo:BFO_0000139 ?whole ;
+                 wf:startOffset [ wf:numericValue ?a ; wf:hasUnit ?u ] ;
+                 wf:hasSpan [ wf:numericValue ?n ; wf:hasUnit ?u ] .
+              ?whole wf:hasSpan [ wf:numericValue ?m ; wf:hasUnit ?u ] .
+              FILTER (?a < 0 || ?a + ?n > ?m)
             }
         """ ;
     ] .
@@ -888,7 +914,7 @@ wf:SeriesOriginNeedsDatedHorizonShape
         sh:select """
             SELECT $this ?c ?h WHERE {
               ?c wf:hasForcing $this ; wf:hasSimulatedHorizon ?h .
-              FILTER NOT EXISTS { ?h obo:BFO_0000222 ?i }
+              FILTER NOT EXISTS { ?h obo:BFO_0000139*/obo:BFO_0000222 ?i }
             }
         """ ;
     ] .

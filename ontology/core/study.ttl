@@ -734,6 +734,14 @@ wf:hasRemovedGraph
     obo:IAO_0000115 "Has removed graph relates a world state to the IRI of the named graph holding the statements of the world it was derived from that it does not hold."@en ;
     rdfs:comment "A design point that switches a stream off, or splices a drawn neighbourhood in, removes statements of the base: without this graph its world could not be rebuilt from the base."@en .
 
+wf:hasDerivedGraph
+    a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:domain wf:SimulationRun ;
+    rdfs:range xsd:anyURI ;
+    rdfs:label "has derived graph"@en ;
+    obo:IAO_0000115 "Has derived graph relates a simulation run to the IRI of the named graph holding what is derived from the run's world and the values the run recorded together, such as the qualities its values stand for and the limits its waters leave unmet."@en ;
+    rdfs:comment "One graph per run, apart from the run's world, which holds only what was stated before the run, and apart from every other run's: two runs whose worlds share a water then never mix their verdicts. A run's compliance is read from its world, its own recorded values and this graph alone. A literal, as wf:hasWorldGraph is."@en .
+
 wf:worldOfPoint
     a owl:ObjectProperty, owl:FunctionalProperty ;
     rdfs:domain wf:WorldState ;
@@ -766,14 +774,6 @@ wf:runsInWorld
     obo:IAO_0000115 "Runs in world relates a run configuration to the world state whose statements a run of it reads."@en ;
     rdfs:comment "A candidate's configuration runs in its design point's world, never in the base: the choices, parameter sets, forcings and window it states are its own."@en .
 
-wf:warmUpStatistic
-    a owl:ObjectProperty, owl:FunctionalProperty ;
-    rdfs:domain [ a owl:Class ; owl:unionOf ( wf:RunConfiguration wf:Study ) ] ;
-    rdfs:range wf:AggregationStatistic ;
-    rdfs:label "warm-up statistic"@en ;
-    obo:IAO_0000115 "Warm-up statistic relates a study, or a run configuration, to the statistic over its evaluation window that each of its forcings holds at through the warm-up before it."@en ;
-    rdfs:comment "Steady, then dynamic: the run settles on constant average dry weather and is evaluated on the series. Stating it also anchors at the window's start every series without its own dated origin (wf:seriesOrigin). With wf:TimeAverage a column holds its time average over the window, flow-weighted by its series' flow column where its kind mixes by the flow-weighted mean (wf:mixesBy), and a weather series holds its kind's dry-weather value (wf:dryWeatherValue) where the kind states one. A configuration that states none reads its series from day 0 and holds nothing: the stretch before its window is the series' own. A study states it, and each of its runs' configurations states the same."@en .
-
 wf:hasSimulatedHorizon
     rdfs:domain [ a owl:Class ; owl:unionOf ( wf:RunConfiguration wf:Study ) ] .
 
@@ -781,7 +781,7 @@ wf:hasEvaluationWindow
     rdfs:domain [ a owl:Class ; owl:unionOf ( wf:RunConfiguration wf:Study ) ] .
 
 wf:Study
-    rdfs:comment "A study's horizon and evaluation window are its runs': each run's configuration states the study's own interval nodes (wf:hasSimulatedHorizon, wf:hasEvaluationWindow), so the time a study covers is stated once and every run of it covers the same. The stretch of the horizon before the window is the warm-up. The horizon's first instant (obo:BFO_0000222), where stated with a time:inXSDDateTimeStamp, places simulated time on the calendar, and with it every series with an origin (wf:seriesOrigin) and every observation with a phenomenon time."@en .
+    rdfs:comment "A study's horizon and evaluation window are its runs': each run's configuration states the study's own horizon or a temporal part of it (obo:BFO_0000139) placed by wf:startOffset, a leg, and each run that is scored states the study's own window, so the time a study covers is stated once. The stretch of the horizon before the window is the warm-up, run as a leg of its own that holds its forcings (wf:holdsForcingsAt) and that the scored leg continues from (wf:continuesFrom). The horizon's first instant (obo:BFO_0000222), where stated with a time:inXSDDateTimeStamp, places simulated time on the calendar, and with it every series with an origin (wf:seriesOrigin) and every observation with a phenomenon time."@en .
 
 ## ---------------------------------------------------------------------------
 ## Deliberately absent

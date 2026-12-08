@@ -33,7 +33,8 @@
 wf:volumeSweep a wf:Study ;
     rdfs:label "Aeration volume sweep on plant 1"@en ;
     wf:hasStudyDesign wf:volumeSweep_design ;
-    obo:BFO_0000117 wf:volumeSweep_run1, wf:volumeSweep_run2, wf:volumeSweep_run3 ;
+    obo:BFO_0000117 wf:volumeSweep_run1, wf:volumeSweep_run2, wf:volumeSweep_run3,
+                    wf:volumeSweep_warmUpRun1 ;
     wf:hasSimulatedHorizon wf:BSM1_SimulatedHorizon ;
     wf:hasEvaluationWindow wf:BSM1_EvalWindow ;
     wf:bestRun wf:volumeSweep_run2 ;
@@ -108,12 +109,69 @@ wf:volumeSweep_config1 a wf:RunConfiguration ;
     rdfs:label "Volume sweep configuration, 1000 m3"@en ;
     wf:configuredModel wf:plant1_model ;
     wf:configuredParameterSet wf:volumeSweep_params1 ;
+    wf:continuesFrom wf:volumeSweep_warmUpConfig1 ;
     wf:hasForcing wf:DryWeatherForcing ;
-    wf:hasSimulatedHorizon wf:BSM1_SimulatedHorizon ;
+    wf:hasSimulatedHorizon wf:volumeSweep_evaluated ;
     wf:hasEvaluationWindow wf:BSM1_EvalWindow ;
     wf:solver wf:cvode ;
     wf:relativeTolerance 1e-6 ;
     wf:absoluteTolerance 1e-8 .
+
+wf:volumeSweep_warmUpConfig1 a wf:RunConfiguration ;
+    rdfs:label "Volume sweep warm-up configuration, 1000 m3"@en ;
+    wf:configuredModel wf:plant1_model ;
+    wf:configuredParameterSet wf:volumeSweep_params1 ;
+    wf:hasForcing wf:DryWeatherForcing ;
+    wf:holdsForcingsAt wf:TimeAverage ;
+    wf:hasSimulatedHorizon wf:volumeSweep_warmUp ;
+    wf:solver wf:cvode ;
+    wf:relativeTolerance 1e-6 ;
+    wf:absoluteTolerance 1e-8 .
+
+wf:volumeSweep_warmUp a obo:BFO_0000202 ;
+    rdfs:label "Volume sweep warm-up leg"@en ;
+    rdfs:comment "The first week of the sweep's horizon, run on the series' average dry weather so the plant settles before it is scored."@en ;
+    obo:BFO_0000139 wf:BSM1_SimulatedHorizon ;
+    wf:startOffset wf:volumeSweep_warmUp_start ;
+    wf:hasSpan wf:volumeSweep_warmUp_span .
+
+wf:volumeSweep_warmUp_start a qudt:QuantityValue ;
+    wf:numericValue 0 ; wf:hasUnit unit:DAY .
+
+wf:volumeSweep_warmUp_span a qudt:QuantityValue ;
+    wf:numericValue 7 ; wf:hasUnit unit:DAY .
+
+wf:volumeSweep_evaluated a obo:BFO_0000202 ;
+    rdfs:label "Volume sweep evaluated leg"@en ;
+    rdfs:comment "The second week of the sweep's horizon, which its evaluation window covers, run on the series as they are."@en ;
+    obo:BFO_0000139 wf:BSM1_SimulatedHorizon ;
+    wf:startOffset wf:volumeSweep_evaluated_start ;
+    wf:hasSpan wf:volumeSweep_evaluated_span .
+
+wf:volumeSweep_evaluated_start a qudt:QuantityValue ;
+    wf:numericValue 7 ; wf:hasUnit unit:DAY .
+
+wf:volumeSweep_evaluated_span a qudt:QuantityValue ;
+    wf:numericValue 7 ; wf:hasUnit unit:DAY .
+
+wf:volumeSweep_warmUpRun1 a wf:SimulationRun ;
+    rdfs:label "Volume sweep warm-up run, 1000 m3"@en ;
+    wf:hasRunConfiguration wf:volumeSweep_warmUpConfig1 ;
+    prov:wasAssociatedWith wf:waterframe_runner ;
+    prov:startedAtTime "2026-08-20T08:00:00Z"^^xsd:dateTime ;
+    prov:endedAtTime   "2026-08-20T08:05:12Z"^^xsd:dateTime .
+
+wf:volumeSweep_warmUpEnd1 a wf:RunParameterSet ;
+    rdfs:label "Final state of tank 1 after volume sweep warm-up, 1000 m3"@en ;
+    wf:producedParameterSet wf:volumeSweep_warmUpRun1 ;
+    wf:parameterSetFor wf:tank1_cstr ;
+    wf:hasParameterValue wf:volumeSweep_warmUpEnd1_SO .
+
+wf:volumeSweep_warmUpEnd1_SO a qudt:QuantityValue ;
+    rdfs:label "S_O at end of warm-up = 1.9 g/m3"@en ;
+    wf:forSymbol wf:CSTR_C ;
+    wf:forComponent wf:ASM1_S_O ;
+    wf:numericValue 1.9 ; wf:hasUnit wf:GM-COD-PER-M3 .
 
 wf:volumeSweep_params1 a wf:RunParameterSet ;
     rdfs:label "Volume sweep parameters, 1000 m3"@en ;
@@ -128,6 +186,7 @@ wf:volumeSweep_run1 a wf:SimulationRun ;
     rdfs:label "Volume sweep run, 1000 m3"@en ;
     wf:hasRunConfiguration wf:volumeSweep_config1 ;
     wf:hasDesignPoint wf:volumeSweep_point1 ;
+    wf:hasDerivedGraph "https://ugentbiomath.github.io/WaterFRAME/ontology#volumeSweep_run1/derived"^^xsd:anyURI ;
     prov:wasAssociatedWith wf:waterframe_runner ;
     prov:startedAtTime "2026-08-20T08:00:00Z"^^xsd:dateTime ;
     prov:endedAtTime   "2026-08-20T08:12:44Z"^^xsd:dateTime .
@@ -831,6 +890,7 @@ wf:volumeSweep_world1 a wf:WorldState ;
     wf:hasRemovedGraph "https://ugentbiomath.github.io/WaterFRAME/ontology#volumeSweep_world1/del"^^xsd:anyURI .
 
 wf:volumeSweep_config1 wf:runsInWorld wf:volumeSweep_world1 .
+wf:volumeSweep_warmUpConfig1 wf:runsInWorld wf:volumeSweep_world1 .
 
 wf:volumeSweep_world2 a wf:WorldState ;
     rdfs:label "Plant 1 as volume sweep point 2 makes it"@en ;

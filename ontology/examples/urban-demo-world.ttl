@@ -699,11 +699,18 @@ wf:demo_dischargeDuration_TSS a wf:IndexBinding ;
             wf:boundTo wf:bsm1_settler_X_TSS ;
             wf:forCellOrdinal 1 ] .
 
-wf:demo_effluent a wf:Stream ;
-    rdfs:label "BSM1 effluent to its splitter"@en ;
-    wf:hasMedium wf:Effluent ;
-    wf:hasSourcePort wf:bsm1_settler_outOverflow ;
-    wf:hasTargetPort wf:demo_effluentSplitter_in .
+wf:demo_effluentAmmonium a wf:IndexBinding ;
+    rdfs:label "Maximum ammonium concentration in the WWTP effluent"@en ;
+    wf:bindsInModel wf:bsm1_closedLoopOnInstruments_model,
+        wf:bsm1_closedLoop_model,
+        wf:bsm1_openLoop_model,
+        wf:bsm1_oxygenControlled_model ;
+    wf:bindsIndex wf:MaximumConcentration_S_NH ;
+    wf:hasSymbolBinding [ wf:bindsSymbol wf:pi_C_S_NH ;
+            wf:boundTo wf:bsm1_settler_C_out ;
+            wf:forCellOrdinal 1 ;
+            wf:forComponent wf:ASM1_S_NH ] ;
+    wf:readsWater wf:demo_effluent .
 
 wf:demo_effluentToRiver a wf:Stream ;
     rdfs:label "BSM1 effluent the brewery leaves, to the river"@en ;
@@ -886,6 +893,7 @@ wf:demo_network_config a wf:RunConfiguration ;
         wf:RiverLowOxygenEventCount,
         wf:RiverMinimumOxygen,
         wf:RiverOxygen10thPercentile,
+        wf:RiverPeakAmmonium,
         wf:WaterPurchaseCost ;
     wf:solver wf:bdf ;
     wf:statesModelChoice <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_nb/config/lumping> ;
@@ -1605,6 +1613,14 @@ wf:demo_river_s01_oxygenPercentile10 a wf:IndexBinding ;
     wf:hasSymbolBinding [ wf:bindsSymbol wf:pi_C_S_O ;
             wf:boundTo <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_river_s01_reach/model/S_O2> ] .
 
+wf:demo_river_s01_peakAmmonium a wf:IndexBinding ;
+    rdfs:label "Peak ammonium, reach 1"@en ;
+    wf:bindsInModel <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_river_s01_reach/model> ;
+    wf:bindsIndex wf:RiverPeakAmmonium ;
+    wf:hasSymbolBinding [ wf:bindsSymbol wf:pi_C_S_NH4 ;
+            wf:boundTo <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_river_s01_reach/model/C> ;
+            wf:forComponent wf:RWQM1_S_NH4 ] .
+
 wf:demo_river_s01_reach_conversion a wf:ConversionProcess ;
     rdfs:label "Biological and chemical conversion in the reach"@en ;
     obo:BFO_0000057 wf:demo_river_s01_reach .
@@ -1644,6 +1660,14 @@ wf:demo_river_s02_oxygenPercentile10 a wf:IndexBinding ;
     wf:bindsIndex wf:RiverOxygen10thPercentile ;
     wf:hasSymbolBinding [ wf:bindsSymbol wf:pi_C_S_O ;
             wf:boundTo <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_river_s02_reach/model/S_O2> ] .
+
+wf:demo_river_s02_peakAmmonium a wf:IndexBinding ;
+    rdfs:label "Peak ammonium, reach 2"@en ;
+    wf:bindsInModel <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_river_s02_reach/model> ;
+    wf:bindsIndex wf:RiverPeakAmmonium ;
+    wf:hasSymbolBinding [ wf:bindsSymbol wf:pi_C_S_NH4 ;
+            wf:boundTo <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_river_s02_reach/model/C> ;
+            wf:forComponent wf:RWQM1_S_NH4 ] .
 
 wf:demo_river_s02_reach_conversion a wf:ConversionProcess ;
     rdfs:label "Biological and chemical conversion in the reach"@en ;
@@ -1685,6 +1709,14 @@ wf:demo_river_s03_oxygenPercentile10 a wf:IndexBinding ;
     wf:hasSymbolBinding [ wf:bindsSymbol wf:pi_C_S_O ;
             wf:boundTo <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_river_s03_reach/model/S_O2> ] .
 
+wf:demo_river_s03_peakAmmonium a wf:IndexBinding ;
+    rdfs:label "Peak ammonium, reach 3"@en ;
+    wf:bindsInModel <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_river_s03_reach/model> ;
+    wf:bindsIndex wf:RiverPeakAmmonium ;
+    wf:hasSymbolBinding [ wf:bindsSymbol wf:pi_C_S_NH4 ;
+            wf:boundTo <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_river_s03_reach/model/C> ;
+            wf:forComponent wf:RWQM1_S_NH4 ] .
+
 wf:demo_river_s03_reach_conversion a wf:ConversionProcess ;
     rdfs:label "Biological and chemical conversion in the reach"@en ;
     obo:BFO_0000057 wf:demo_river_s03_reach .
@@ -1724,6 +1756,14 @@ wf:demo_river_s04_oxygenPercentile10 a wf:IndexBinding ;
     wf:bindsIndex wf:RiverOxygen10thPercentile ;
     wf:hasSymbolBinding [ wf:bindsSymbol wf:pi_C_S_O ;
             wf:boundTo <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_river_s04_reach/model/S_O2> ] .
+
+wf:demo_river_s04_peakAmmonium a wf:IndexBinding ;
+    rdfs:label "Peak ammonium, reach 4"@en ;
+    wf:bindsInModel <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_river_s04_reach/model> ;
+    wf:bindsIndex wf:RiverPeakAmmonium ;
+    wf:hasSymbolBinding [ wf:bindsSymbol wf:pi_C_S_NH4 ;
+            wf:boundTo <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_river_s04_reach/model/C> ;
+            wf:forComponent wf:RWQM1_S_NH4 ] .
 
 wf:demo_river_s04_reach_conversion a wf:ConversionProcess ;
     rdfs:label "Biological and chemical conversion in the reach"@en ;
@@ -1765,6 +1805,14 @@ wf:demo_river_s05_oxygenPercentile10 a wf:IndexBinding ;
     wf:hasSymbolBinding [ wf:bindsSymbol wf:pi_C_S_O ;
             wf:boundTo <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_river_s05_reach/model/S_O2> ] .
 
+wf:demo_river_s05_peakAmmonium a wf:IndexBinding ;
+    rdfs:label "Peak ammonium, reach 5"@en ;
+    wf:bindsInModel <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_river_s05_reach/model> ;
+    wf:bindsIndex wf:RiverPeakAmmonium ;
+    wf:hasSymbolBinding [ wf:bindsSymbol wf:pi_C_S_NH4 ;
+            wf:boundTo <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_river_s05_reach/model/C> ;
+            wf:forComponent wf:RWQM1_S_NH4 ] .
+
 wf:demo_river_s05_reach_conversion a wf:ConversionProcess ;
     rdfs:label "Biological and chemical conversion in the reach"@en ;
     obo:BFO_0000057 wf:demo_river_s05_reach .
@@ -1804,6 +1852,14 @@ wf:demo_river_s06_oxygenPercentile10 a wf:IndexBinding ;
     wf:bindsIndex wf:RiverOxygen10thPercentile ;
     wf:hasSymbolBinding [ wf:bindsSymbol wf:pi_C_S_O ;
             wf:boundTo <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_river_s06_reach/model/S_O2> ] .
+
+wf:demo_river_s06_peakAmmonium a wf:IndexBinding ;
+    rdfs:label "Peak ammonium, reach 6"@en ;
+    wf:bindsInModel <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_river_s06_reach/model> ;
+    wf:bindsIndex wf:RiverPeakAmmonium ;
+    wf:hasSymbolBinding [ wf:bindsSymbol wf:pi_C_S_NH4 ;
+            wf:boundTo <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_river_s06_reach/model/C> ;
+            wf:forComponent wf:RWQM1_S_NH4 ] .
 
 wf:demo_river_s06_reach_conversion a wf:ConversionProcess ;
     rdfs:label "Biological and chemical conversion in the reach"@en ;
@@ -1845,6 +1901,14 @@ wf:demo_river_s07_oxygenPercentile10 a wf:IndexBinding ;
     wf:hasSymbolBinding [ wf:bindsSymbol wf:pi_C_S_O ;
             wf:boundTo <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_river_s07_reach/model/S_O2> ] .
 
+wf:demo_river_s07_peakAmmonium a wf:IndexBinding ;
+    rdfs:label "Peak ammonium, reach 7"@en ;
+    wf:bindsInModel <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_river_s07_reach/model> ;
+    wf:bindsIndex wf:RiverPeakAmmonium ;
+    wf:hasSymbolBinding [ wf:bindsSymbol wf:pi_C_S_NH4 ;
+            wf:boundTo <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_river_s07_reach/model/C> ;
+            wf:forComponent wf:RWQM1_S_NH4 ] .
+
 wf:demo_river_s07_reach_conversion a wf:ConversionProcess ;
     rdfs:label "Biological and chemical conversion in the reach"@en ;
     obo:BFO_0000057 wf:demo_river_s07_reach .
@@ -1884,6 +1948,14 @@ wf:demo_river_s08_oxygenPercentile10 a wf:IndexBinding ;
     wf:bindsIndex wf:RiverOxygen10thPercentile ;
     wf:hasSymbolBinding [ wf:bindsSymbol wf:pi_C_S_O ;
             wf:boundTo <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_river_s08_reach/model/S_O2> ] .
+
+wf:demo_river_s08_peakAmmonium a wf:IndexBinding ;
+    rdfs:label "Peak ammonium, reach 8"@en ;
+    wf:bindsInModel <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_river_s08_reach/model> ;
+    wf:bindsIndex wf:RiverPeakAmmonium ;
+    wf:hasSymbolBinding [ wf:bindsSymbol wf:pi_C_S_NH4 ;
+            wf:boundTo <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_river_s08_reach/model/C> ;
+            wf:forComponent wf:RWQM1_S_NH4 ] .
 
 wf:demo_river_s08_reach_conversion a wf:ConversionProcess ;
     rdfs:label "Biological and chemical conversion in the reach"@en ;
@@ -1925,6 +1997,14 @@ wf:demo_river_s09_oxygenPercentile10 a wf:IndexBinding ;
     wf:hasSymbolBinding [ wf:bindsSymbol wf:pi_C_S_O ;
             wf:boundTo <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_river_s09_reach/model/S_O2> ] .
 
+wf:demo_river_s09_peakAmmonium a wf:IndexBinding ;
+    rdfs:label "Peak ammonium, reach 9"@en ;
+    wf:bindsInModel <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_river_s09_reach/model> ;
+    wf:bindsIndex wf:RiverPeakAmmonium ;
+    wf:hasSymbolBinding [ wf:bindsSymbol wf:pi_C_S_NH4 ;
+            wf:boundTo <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_river_s09_reach/model/C> ;
+            wf:forComponent wf:RWQM1_S_NH4 ] .
+
 wf:demo_river_s09_reach_conversion a wf:ConversionProcess ;
     rdfs:label "Biological and chemical conversion in the reach"@en ;
     obo:BFO_0000057 wf:demo_river_s09_reach .
@@ -1964,6 +2044,14 @@ wf:demo_river_s10_oxygenPercentile10 a wf:IndexBinding ;
     wf:bindsIndex wf:RiverOxygen10thPercentile ;
     wf:hasSymbolBinding [ wf:bindsSymbol wf:pi_C_S_O ;
             wf:boundTo <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_river_s10_reach/model/S_O2> ] .
+
+wf:demo_river_s10_peakAmmonium a wf:IndexBinding ;
+    rdfs:label "Peak ammonium, reach 10"@en ;
+    wf:bindsInModel <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_river_s10_reach/model> ;
+    wf:bindsIndex wf:RiverPeakAmmonium ;
+    wf:hasSymbolBinding [ wf:bindsSymbol wf:pi_C_S_NH4 ;
+            wf:boundTo <https://ugentbiomath.github.io/WaterFRAME/ontology#demo_river_s10_reach/model/C> ;
+            wf:forComponent wf:RWQM1_S_NH4 ] .
 
 wf:demo_river_s10_reach_conversion a wf:ConversionProcess ;
     rdfs:label "Biological and chemical conversion in the reach"@en ;
@@ -2663,6 +2751,12 @@ wf:demo_chamber_tolerance a qudt:QuantityValue ;
     rdfs:label "1 m3/d"@en ;
     wf:hasUnit unit:M3-PER-DAY ;
     wf:numericValue 1.0 .
+
+wf:demo_effluent a wf:Stream ;
+    rdfs:label "BSM1 effluent to its splitter"@en ;
+    wf:hasMedium wf:Effluent ;
+    wf:hasSourcePort wf:bsm1_settler_outOverflow ;
+    wf:hasTargetPort wf:demo_effluentSplitter_in .
 
 wf:demo_effluentMixer_joining a wf:HydraulicFunction ;
     rdfs:label "River mixer at the plant outfall, joining function"@en ;

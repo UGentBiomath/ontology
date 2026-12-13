@@ -18,6 +18,7 @@ wf:breweryOpStudy_design a wf:SteppedOperationalStudyDesign ;
         wf:breweryOpStudy_energyCost,
         wf:breweryOpStudy_energyUse,
         wf:breweryOpStudy_minimiseOpCost,
+        wf:breweryOpStudy_riverFlowLimit,
         wf:breweryOpStudy_tapVolume,
         wf:breweryOpStudy_waterCost ;
     wf:hasDesignVariable wf:breweryOpStudy_effluentShare,
@@ -85,6 +86,15 @@ wf:breweryOpStudy_minimiseOpCost a wf:StudyCriterion ;
     rdfs:label "Minimise total variable operating cost"@en ;
     wf:criterionIndex wf:OperatingCost ;
     wf:criterionSense wf:Minimise .
+
+wf:breweryOpStudy_riverFlowLimit a wf:StudyCriterion ;
+    rdfs:label "Preserve environmental minimum river flow (6000 m3/d)"@en ;
+    wf:criterionIndex wf:RiverMinimumFlow ;
+    wf:criterionSense wf:AtLeast ;
+    wf:criterionSource wf:RiverEcologicalFlowFloor ;
+    wf:criterionValue [ a qudt:QuantityValue ;
+            wf:hasUnit unit:M3-PER-DAY ;
+            wf:numericValue 6000.0 ] .
 
 wf:breweryOpStudy_solverParams a wf:ParameterSet ;
     rdfs:label "COBYLA settings for brewery operational steps"@en ;

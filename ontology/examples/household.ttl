@@ -4241,14 +4241,14 @@ wf:hh_swbwDrain_parameters a wf:InstanceParameterSet ;
     wf:hasParameterValue wf:hh_swbwDrain_Von, wf:hh_swbwDrain_Vband, wf:hh_swbwDrain_Qlo, wf:hh_swbwDrain_Qhi .
 
 wf:hh_swbwDrain_Von a qudt:QuantityValue ;
-    rdfs:label "V_on = 0.5 m3"@en ;
+    rdfs:label "V_on = 1.5 m3"@en ;
     wf:forSymbol wf:LSF_V_on ;
-    wf:numericValue 0.5 ; wf:hasUnit wf:M3 .
+    wf:numericValue 1.5 ; wf:hasUnit wf:M3 .
 
 wf:hh_swbwDrain_Vband a qudt:QuantityValue ;
-    rdfs:label "V_band = 0.9 m3"@en ;
+    rdfs:label "V_band = 3.5 m3"@en ;
     wf:forSymbol wf:LSF_V_band ;
-    wf:numericValue 0.9 ; wf:hasUnit wf:M3 .
+    wf:numericValue 3.5 ; wf:hasUnit wf:M3 .
 
 wf:hh_swbwDrain_Qlo a qudt:QuantityValue ;
     rdfs:label "Q_lo = 0.0 m3/d"@en ;
@@ -4256,9 +4256,9 @@ wf:hh_swbwDrain_Qlo a qudt:QuantityValue ;
     wf:numericValue 0.0 ; wf:hasUnit unit:M3-PER-DAY .
 
 wf:hh_swbwDrain_Qhi a qudt:QuantityValue ;
-    rdfs:label "Q_hi = 2.0 m3/d"@en ;
+    rdfs:label "Q_hi = 0.25 m3/d"@en ;
     wf:forSymbol wf:LSF_Q_hi ;
-    wf:numericValue 2.0 ; wf:hasUnit unit:M3-PER-DAY .
+    wf:numericValue 0.25 ; wf:hasUnit unit:M3-PER-DAY .
 
 wf:hh_swrwRefill_parameters a wf:InstanceParameterSet ;
     rdfs:label "Rainwater refill switch parameters"@en ;
@@ -4894,15 +4894,34 @@ wf:hh_pgt_C0 a qudt:QuantityValue ;
 wf:hh_bwt_initialState a wf:RunParameterSet ;
     rdfs:label "Blackwater storage tank initial state"@en ;
     wf:parameterSetFor wf:hh_bwt_model ;
-    wf:hasParameterValue wf:hh_bwt_V0, wf:hh_bwt_C0 .
+    wf:hasParameterValue wf:hh_bwt_V0, wf:hh_bwt_C0_OrganicCOD, wf:hh_bwt_C0_TotalNitrogen, wf:hh_bwt_C0_TotalPhosphorus, wf:hh_bwt_C0_TSS .
 
 wf:hh_bwt_V0 a qudt:QuantityValue ;
-    rdfs:label "V(0) = 0.95 m3"@en ;
+    rdfs:label "V(0) = 1.5 m3"@en ;
     wf:forSymbol wf:TANK_V ;
-    wf:numericValue 0.95 ; wf:hasUnit wf:M3 .
+    wf:numericValue 1.5 ; wf:hasUnit wf:M3 .
 
-wf:hh_bwt_C0 a qudt:QuantityValue ;
-    rdfs:label "C(0) = 0 g/m3"@en ;
+wf:hh_bwt_C0_OrganicCOD a qudt:QuantityValue ;
+    rdfs:label "C(0, OrganicCOD) = 2333.3 g/m3"@en ;
     wf:forSymbol wf:TANK_C ;
-    wf:numericValue 0.0 ; wf:hasUnit unit:GM-PER-M3 .
+    wf:forConservative wf:OrganicCOD ;
+    wf:numericValue 2333.3 ; wf:hasUnit unit:GM-PER-M3 .
+
+wf:hh_bwt_C0_TotalNitrogen a qudt:QuantityValue ;
+    rdfs:label "C(0, TotalNitrogen) = 396.7 g/m3"@en ;
+    wf:forSymbol wf:TANK_C ;
+    wf:forConservative wf:TotalNitrogen ;
+    wf:numericValue 396.7 ; wf:hasUnit unit:GM-PER-M3 .
+
+wf:hh_bwt_C0_TotalPhosphorus a qudt:QuantityValue ;
+    rdfs:label "C(0, TotalPhosphorus) = 50.0 g/m3"@en ;
+    wf:forSymbol wf:TANK_C ;
+    wf:forConservative wf:TotalPhosphorus ;
+    wf:numericValue 50.0 ; wf:hasUnit unit:GM-PER-M3 .
+
+wf:hh_bwt_C0_TSS a qudt:QuantityValue ;
+    rdfs:label "C(0, TSS) = 1266.7 g/m3"@en ;
+    wf:forSymbol wf:TANK_C ;
+    wf:forConservative wf:TSS ;
+    wf:numericValue 1266.7 ; wf:hasUnit unit:GM-PER-M3 .
 

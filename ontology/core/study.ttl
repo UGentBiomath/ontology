@@ -773,16 +773,48 @@ wf:hasWorldGraph
     rdfs:domain wf:WorldState ;
     rdfs:range xsd:anyURI ;
     rdfs:label "has world graph"@en ;
-    obo:IAO_0000115 "Has world graph relates a world state to the IRI of the named graph holding the statements it adds to the world it was derived from."@en ;
-    rdfs:comment "A literal, not the graph's IRI as a node, so the graph's name is never also an individual. The removals are wf:hasRemovedGraph's."@en .
+    obo:IAO_0000115 "Has world graph relates a world state to the IRI of the named graph holding the authored statements it adds to the world it was derived from."@en ;
+    rdfs:comment "A literal, not the graph's IRI as a node, so the graph's name is never also an individual. Holds the authored world patch (design point, assignments, explicit model or parameter overrides, stock recipes, superstructure additions); compiled expansion triples belong in wf:hasCompiledGraph and wf:hasSharedCompiledGraph. The authored removals are wf:hasRemovedGraph's."@en .
 
 wf:hasRemovedGraph
     a owl:DatatypeProperty, owl:FunctionalProperty ;
     rdfs:domain wf:WorldState ;
     rdfs:range xsd:anyURI ;
     rdfs:label "has removed graph"@en ;
-    obo:IAO_0000115 "Has removed graph relates a world state to the IRI of the named graph holding the statements of the world it was derived from that it does not hold."@en ;
-    rdfs:comment "A design point that switches a stream off, or splices a drawn neighbourhood in, removes statements of the base: without this graph its world could not be rebuilt from the base."@en .
+    obo:IAO_0000115 "Has removed graph relates a world state to the IRI of the named graph holding the authored statements of the world it was derived from that it does not hold."@en ;
+    rdfs:comment "A design point that switches a superstructure stream or element off removes statements of the base: without this graph its world could not be rebuilt from the base. Compilation-time template removals (such as spliced house-sewer joins) belong in wf:hasCompiledRemovedGraph and wf:hasSharedCompiledRemovedGraph."@en .
+
+wf:hasCompiledGraph
+    a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:domain wf:WorldState ;
+    rdfs:range xsd:anyURI ;
+    rdfs:label "has compiled graph"@en ;
+    obo:IAO_0000115 "Has compiled graph relates a world state to the IRI of the named graph holding the simulation-compilation statements (expanded archetypes, library model copies, staged forcings, run configurations and pinned default model choices) specific to this world beyond the study's shared compiled graph."@en ;
+    rdfs:comment "A literal, as wf:hasWorldGraph is. Omitted for pruned design points that were never compiled."@en .
+
+wf:hasCompiledRemovedGraph
+    a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:domain wf:WorldState ;
+    rdfs:range xsd:anyURI ;
+    rdfs:label "has compiled removed graph"@en ;
+    obo:IAO_0000115 "Has compiled removed graph relates a world state to the IRI of the named graph holding base-world statements removed during compilation (such as spliced template links) specific to this world beyond the study's shared compiled removals."@en ;
+    rdfs:comment "A literal, as wf:hasRemovedGraph is. Omitted where compilation removes nothing beyond the study's shared compiled removals."@en .
+
+wf:hasSharedCompiledGraph
+    a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:domain wf:Study ;
+    rdfs:range xsd:anyURI ;
+    rdfs:label "has shared compiled graph"@en ;
+    obo:IAO_0000115 "Has shared compiled graph relates a study to the IRI of the named graph holding compiled expansion statements (such as invariant river reach models and unchanged neighbourhood archetypes) identical across every compiled world of the study."@en ;
+    rdfs:comment "Stored once per study instead of duplicated into every candidate's wf:hasCompiledGraph. A literal, as wf:hasWorldGraph is."@en .
+
+wf:hasSharedCompiledRemovedGraph
+    a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:domain wf:Study ;
+    rdfs:range xsd:anyURI ;
+    rdfs:label "has shared compiled removed graph"@en ;
+    obo:IAO_0000115 "Has shared compiled removed graph relates a study to the IRI of the named graph holding base-world statements removed during compilation identically across every compiled world of the study."@en ;
+    rdfs:comment "Stored once per study instead of duplicated into every candidate's wf:hasCompiledRemovedGraph. A literal, as wf:hasRemovedGraph is."@en .
 
 wf:hasDerivedGraph
     a owl:DatatypeProperty, owl:FunctionalProperty ;

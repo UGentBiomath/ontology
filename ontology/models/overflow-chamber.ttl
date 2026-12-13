@@ -202,3 +202,125 @@ wf:TERMINAL_C_in a wf:ParameterSymbol ;
 ## The kind of process a model built to each family describes.
 wf:OverflowChamber wf:processKind wf:HydraulicTransportProcess .
 wf:Terminal wf:processKind wf:HydraulicTransportProcess .
+
+## ---------------------------------------------------------------------------
+## 3. The buffered (proportional-floor) tank
+##
+## Identical to wf:VariableVolumeTank except near V_min: instead of a bang-bang
+## hysteresis latch that slams Q_draw to 0 at V_min (which causes high-frequency
+## on/off chattering when 0 < Q_in < Q_out), a modulating outlet valve ramps
+## Q_draw linearly from 0 at V_min to min(Q_out, Q_max) at V_min + V_band.
+## When 0 < Q_in < Q_out, the tank settles smoothly inside [V_min, V_min+V_band]
+## with Q_draw = Q_in and dV/dt = 0 — exact mass balance, zero chatter, and no
+## algebraic dependence on Q_in (so no cycle in recycle loops).
+## ---------------------------------------------------------------------------
+
+wf:BufferedTank a wf:ModelFamily ;
+    rdfs:label "Buffered tank (modulating floor valve)"@en ;
+    obo:IAO_0000115 "Buffered tank is the model family that represents a completely mixed storage vessel whose outlet flow modulates proportionally to zero across V_band above V_min, preventing bang-bang floor chattering."@en ;
+    wf:processKind wf:HydraulicTransportProcess ;
+    wf:declaresSymbol wf:TANK_Q_in, wf:TANK_C_in, wf:TANK_Q_out, wf:TANK_A,
+                      wf:TANK_V_min, wf:TANK_V_max, wf:TANK_Q_max, wf:TANK_V_band,
+                      wf:TANK_V, wf:TANK_C, wf:TANK_h,
+                      wf:BTANK_Q_draw, wf:BTANK_Q_over ;
+    wf:declaresDerivative wf:btank_volumeBalance, wf:tank_massBalance .
+
+wf:BTANK_Q_draw a wf:DerivedSymbol ;
+    rdfs:label "Q_draw"@en ;
+    obo:IAO_0000115 "Q_draw is the derived symbol of the buffered tank family standing for the modulated volumetric draw leaving the vessel."@en ;
+    wf:hasUnit unit:M3-PER-DAY ;
+    wf:definedBy wf:btank_drawRule .
+
+wf:BTANK_Q_over a wf:DerivedSymbol ;
+    rdfs:label "Q_over"@en ;
+    obo:IAO_0000115 "Q_over is the derived symbol of the buffered tank family standing for the volumetric flow leaving a buffered tank over its weir."@en ;
+    wf:hasUnit unit:M3-PER-DAY ;
+    wf:definedBy wf:btank_overflowRule .
+
+wf:btank_zero a qudt:QuantityValue ;
+    rdfs:label "0"@en ;
+    wf:numericValue 0.0 ;
+    wf:hasUnit wf:UNITLESS .
+
+wf:btank_one a qudt:QuantityValue ;
+    rdfs:label "1"@en ;
+    wf:numericValue 1.0 ;
+    wf:hasUnit wf:UNITLESS .
+
+wf:btank_drawRule a wf:Expression ;
+    rdfs:label "if V <= V_min then 0 else min(Q_out, Q_max) * min(1, max(0, (V - V_min) / V_band))"@en ;
+    wf:hasOperator wf:Conditional ;
+    wf:condition wf:tank_atFloor ;
+    wf:leftOperand wf:tank_zeroFlow ;
+    wf:rightOperand wf:btank_modulatedDraw ;
+    wf:hysteresisBand wf:TANK_V_band ;
+    wf:initiallyHolds false .
+
+wf:btank_modulatedDraw a wf:Expression ;
+    rdfs:label "min(Q_out, Q_max) * min(1, max(0, (V - V_min) / V_band))"@en ;
+    wf:hasOperator wf:Multiplication ;
+    wf:operand wf:tank_cappedDraw, wf:btank_floorFactor .
+
+wf:btank_floorFactor a wf:Expression ;
+    rdfs:label "min(1, max(0, (V - V_min) / V_band))"@en ;
+    wf:hasOperator wf:Minimum ;
+    wf:operand wf:btank_one, wf:btank_floorFactorNonNeg .
+
+wf:btank_floorFactorNonNeg a wf:Expression ;
+    rdfs:label "max(0, (V - V_min) / V_band)"@en ;
+    wf:hasOperator wf:Maximum ;
+    wf:operand wf:btank_zero, wf:btank_floorRatio .
+
+wf:btank_floorRatio a wf:Expression ;
+    rdfs:label "(V - V_min) / V_band"@en ;
+    wf:hasOperator wf:Division ;
+    wf:leftOperand wf:btank_aboveFloor ;
+    wf:rightOperand wf:TANK_V_band .
+
+wf:btank_aboveFloor a wf:Expression ;
+    rdfs:label "V - V_min"@en ;
+    wf:hasOperator wf:Subtraction ;
+    wf:leftOperand wf:TANK_V ;
+    wf:rightOperand wf:TANK_V_min .
+
+wf:btank_full a wf:BooleanExpression ;
+    rdfs:label "V >= V_max"@en ;
+    wf:hasOperator wf:AtLeast ;
+    wf:leftOperand wf:TANK_V ;
+    wf:rightOperand wf:TANK_V_max .
+
+wf:btank_overflowRule a wf:Expression, wf:MassBalanceLaw ;
+    rdfs:label "if V >= V_max then max(Q_in - Q_draw, 0) else 0"@en ;
+    wf:hasOperator wf:Conditional ;
+    wf:condition wf:btank_full ;
+    wf:leftOperand wf:btank_excessInflow ;
+    wf:rightOperand wf:tank_zeroFlow ;
+    wf:hysteresisBand wf:TANK_V_band ;
+    wf:initiallyHolds false .
+
+wf:btank_excessInflow a wf:Expression ;
+    rdfs:label "max(Q_in - Q_draw, 0)"@en ;
+    wf:hasOperator wf:Maximum ;
+    wf:operand wf:btank_netInflow, wf:tank_zeroFlow .
+
+wf:btank_netInflow a wf:Expression ;
+    rdfs:label "Q_in - Q_draw"@en ;
+    wf:hasOperator wf:Subtraction ;
+    wf:leftOperand wf:TANK_Q_in ;
+    wf:rightOperand wf:BTANK_Q_draw .
+
+wf:btank_volumeBalance a wf:TimeDerivative, wf:MassBalanceLaw ;
+    rdfs:label "dV/dt over a buffered tank"@en ;
+    wf:derivativeOf wf:TANK_V ;
+    wf:definedBy wf:btank_volumeBalanceRHS .
+
+wf:btank_volumeBalanceRHS a wf:Expression ;
+    rdfs:label "Q_in - (Q_draw + Q_over)"@en ;
+    wf:hasOperator wf:Subtraction ;
+    wf:leftOperand wf:TANK_Q_in ;
+    wf:rightOperand wf:btank_outflow .
+
+wf:btank_outflow a wf:Expression ;
+    rdfs:label "Q_draw + Q_over"@en ;
+    wf:hasOperator wf:Addition ;
+    wf:operand wf:BTANK_Q_draw, wf:BTANK_Q_over .

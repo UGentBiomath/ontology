@@ -328,10 +328,33 @@ wf:uf_solidVolumeFraction a wf:Expression ;
     wf:leftOperand wf:uf_one ;
     wf:rightOperand wf:UF_eps .
 
+wf:uf_zeroFlow a qudt:QuantityValue ;
+    rdfs:label "0 m3/d"@en ;
+    wf:numericValue 0.0 ;
+    wf:hasUnit unit:M3-PER-DAY .
+
+wf:uf_zeroConc a qudt:QuantityValue ;
+    rdfs:label "0 g/m3"@en ;
+    wf:numericValue 0.0 ;
+    wf:hasUnit unit:GM-PER-M3 .
+
+wf:uf_isPermeating a wf:BooleanExpression ;
+    rdfs:label "Q_p > 0"@en ;
+    wf:hasOperator wf:GreaterThan ;
+    wf:leftOperand wf:UF_Q_p ;
+    wf:rightOperand wf:uf_zeroFlow .
+
 wf:uf_permeateConcentration a wf:Expression, wf:MassBalanceLaw ;
-    rdfs:label "(1 - rho_m) * (1 - sigma_c * (1 - f * exp(-lambda * delta))) * C"@en ;
+    rdfs:label "if Q_p > 0 then (1 - rho_m) * (1 - sigma_c * (1 - f * exp(-lambda * delta))) * C else 0"@en ;
     dc:source <https://doi.org/10.1016/j.scitotenv.2025.178456> ;
     dc:source <https://doi.org/10.1016/j.memsci.2011.04.003> ;
+    wf:hasOperator wf:Conditional ;
+    wf:condition wf:uf_isPermeating ;
+    wf:leftOperand wf:uf_activePermeateConcentration ;
+    wf:rightOperand wf:uf_zeroConc .
+
+wf:uf_activePermeateConcentration a wf:Expression ;
+    rdfs:label "(1 - rho_m) * (1 - sigma_c * (1 - f * exp(-lambda * delta))) * C"@en ;
     wf:hasOperator wf:Multiplication ;
     wf:operand wf:uf_directPassingShare, wf:uf_cakePassingShare, wf:UF_C .
 

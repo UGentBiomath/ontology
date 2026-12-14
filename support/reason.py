@@ -21,12 +21,13 @@ against the data graph's namespace manager, so the bindings travel beside it.
 from __future__ import annotations
 
 import hashlib
+import re
 from functools import lru_cache
 from pathlib import Path
 
 import owlrl
 from owlrl.OWLRL import OWLRL_Semantics
-from rdflib import BNode, Graph, OWL, URIRef
+from rdflib import BNode, Graph, Literal, OWL, URIRef
 from rdflib.plugins.sparql import processor as _processor
 
 CACHE = Path(__file__).resolve().parent.parent / ".cache"
@@ -93,6 +94,28 @@ def close(g: Graph) -> Graph:
     for triple in [t for t in g if not isinstance(t[0], (URIRef, BNode))]:
         g.remove(triple)
     return g
+
+
+ERROR = URIRef("http://www.daml.org/2002/03/agents/agent-ont#error")
+_LEXICAL = re.compile(r"Lexical value of the literal '(.*)' does not match its datatype \((.+)\)$", re.S)
+
+
+def inconsistencies(g: Graph) -> list[str]:
+    """The OWL-RL clashes owlrl found while closing `g`, one message each.
+
+    owlrl does not raise on a clash (a disjointness violation, an individual
+    typed owl:Nothing, ...): it writes `[] errns:error "message"` into the graph
+    and carries on deriving. Its lexical check on xsd:double and xsd:float also
+    rejects valid forms ("0.0", "INF") because it demands a nonzero finite
+    magnitude, so a literal rdflib itself reads as well-typed is not a clash.
+    """
+    out = []
+    for msg in g.objects(None, ERROR):
+        m = _LEXICAL.match(str(msg))
+        if m and not Literal(m.group(1), datatype=URIRef(m.group(2))).ill_typed:
+            continue
+        out.append(str(msg))
+    return sorted(out)
 
 
 def closure(paths, cache_dir: Path | None = None) -> Graph:

@@ -9,7 +9,8 @@ markdown audit report.
 
 Four explicit passes over ONE graph, in this order:
 
-    1. load + reason   — parse every module and ABox, materialize OWL-RL
+    1. load + reason   — parse every module and ABox, materialize OWL-RL,
+                         and fail on any clash it derives (e.g. disjointness)
     2. derive          — apply sh:rule (SHACL-AF) IN PLACE
     3. validate        — check sh:sparql / core constraints
     4. answer          — run the .rq competency questions
@@ -176,7 +177,7 @@ def run_quality(graph: Graph) -> dict[str, list[str]]:
 def build_report(shacl_ok: bool, shacl_ran: bool, shacl_text: str,
                  cqs: list[dict], quality: dict, n_triples: int,
                  n_derived: int = 0, n_shapes: int | None = None,
-                 shacl_cached: bool = False) -> str:
+                 shacl_cached: bool = False, clashes: list[str] = ()) -> str:
     L = ["# Ontology Audit\n"]
     passed = sum(c["ok"] for c in cqs)
     L.append(f"- Triples (post-inference): **{n_triples}**")
@@ -188,6 +189,8 @@ def build_report(shacl_ok: bool, shacl_ran: bool, shacl_text: str,
     # checked everything and found violations.
     status = "PASS" if shacl_ok else ("FAIL" if shacl_ran else "DID NOT RUN")
     seen = " (verdict reused — same closure, same shapes)" if shacl_cached else ""
+    L.append(f"- OWL-RL consistency: **{'FAIL' if clashes else 'PASS'}**"
+             + (f" ({len(clashes)} clashes)" if clashes else ""))
     L.append(f"- SHACL conformance: **{status}**{seen}")
     L.append(f"- Competency questions: **{passed}/{len(cqs)} passed**")
     L.append(f"- Quality smells: **{sum(len(v) for v in quality.values())}**\n")
@@ -196,6 +199,10 @@ def build_report(shacl_ok: bool, shacl_ran: bool, shacl_text: str,
     for c in cqs:
         mark = "✅" if c["ok"] else "❌"
         L.append(f"- {mark} `{c['file']}` — {c['q']}  \n  _{c['detail']}_")
+
+    if clashes:
+        L.append("\n## OWL-RL Clashes\n")
+        L.extend(f"- {c}" for c in clashes)
 
     L.append("\n## SHACL Validation\n")
     if shacl_ok:
@@ -226,6 +233,10 @@ def audit(ontology, data, shapes, queries, infer, out) -> bool:
 
     # 1. load + reason
     g = load_graph(graphs, infer)
+    # OWL-RL derives a contradiction rather than refusing it, so the closure of
+    # an inconsistent ABox looks like any other: read the clashes out here,
+    # before the rules and the shapes add triples that would hide the cause.
+    clashes = reason.inconsistencies(g) if infer else []
 
     shacl_ok, shacl_ran, shacl_text, n_derived, n_shapes = True, True, "", 0, None
     cached = False
@@ -260,14 +271,14 @@ def audit(ontology, data, shapes, queries, infer, out) -> bool:
     cqs = run_cqs(g, queries) if queries else []
     quality = run_quality(g)
     report = build_report(shacl_ok, shacl_ran, shacl_text, cqs, quality,
-                          len(g), n_derived, n_shapes, cached)
+                          len(g), n_derived, n_shapes, cached, clashes)
 
     if out:
         Path(out).write_text(report)
         print(f"Wrote {out}")
     else:
         print(report)
-    return shacl_ok and all(c["ok"] for c in cqs)
+    return not clashes and shacl_ok and all(c["ok"] for c in cqs)
 
 
 DEMO_ONT = """
@@ -319,7 +330,9 @@ def run_demo() -> bool:
     with tempfile.TemporaryDirectory() as d:
         d = Path(d)
         # :rex -> :fido -> :pup, so the grandparent rule has something to fire on.
-        (d / "ont.ttl").write_text(DEMO_ONT + "\n:pup a :Dog . :fido :parentOf :pup .\n")
+        # The zero double is valid xsd but owlrl flags it; it must not fail the audit.
+        (d / "ont.ttl").write_text(DEMO_ONT + "\n:pup a :Dog . :fido :parentOf :pup .\n"
+                                   ':pup :weight "0.0"^^<http://www.w3.org/2001/XMLSchema#double> .\n')
         (d / "shapes.ttl").write_text(DEMO_SHAPES)
         qdir = d / "q"; qdir.mkdir()
         (qdir / "cq01.rq").write_text(DEMO_CQ)
@@ -328,6 +341,13 @@ def run_demo() -> bool:
         # OWL-RL must have fired (childOf triple + fido a Animal), the SHACL rule
         # must have fired AND its output must have persisted, and both CQs passed.
         assert ok, "demo audit should pass"
+        # A dog that is also a cat is a clash OWL-RL derives without complaint;
+        # the audit must refuse it, not just record it.
+        (d / "clash.ttl").write_text(
+            "@prefix : <http://ex/> . @prefix owl: <http://www.w3.org/2002/07/owl#> .\n"
+            ':Cat a owl:Class ; owl:disjointWith :Dog . :rex a :Cat .\n')
+        assert not audit(d / "ont.ttl", d / "clash.ttl", d / "shapes.ttl", qdir, True, None), \
+            "demo audit should fail on a disjointness clash"
         print("\n[demo] self-check OK")
         return ok
 

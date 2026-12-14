@@ -206,10 +206,13 @@ wf:ParametricParameterSetShape
         sh:prefixes <https://ugentbiomath.github.io/WaterFRAME/ontology/shapes/stock-shapes.ttl> ;
         sh:select """
             SELECT $this ?one ?other WHERE {
-              $this wf:conformsTo ?family . ?family a wf:DistributionFamily .
-              ?one a wf:InstanceParameterSet ; wf:parameterSetFor $this .
-              ?other a wf:InstanceParameterSet ; wf:parameterSetFor $this .
+              $this wf:conformsTo ?family .
+              ?one wf:parameterSetFor $this .
+              ?other wf:parameterSetFor $this .
               FILTER (?one != ?other)
+              { ?family a wf:DistributionFamily .
+                ?one a wf:InstanceParameterSet .
+                ?other a wf:InstanceParameterSet . }
             }
         """ ;
     ] .

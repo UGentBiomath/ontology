@@ -1,0 +1,37 @@
+@prefix qudt: <http://qudt.org/schema/qudt/> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix unit: <http://qudt.org/vocab/unit/> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#> .
+@prefix obo:  <http://purl.obolibrary.org/obo/> .
+
+## Negative fixture for wf:SteadyStateRunHasNoForcingShape.
+##
+## A steady-state run configured with an influent forcing: a run driven by a
+## time series is a dynamic run.
+
+wf:ssf_model a wf:MathematicalModel ;
+    rdfs:label "Violation fixture model"@en .
+
+wf:ssf_config a wf:RunConfiguration ;
+    rdfs:label "Violation fixture forced steady-state configuration"@en ;
+    wf:configuredModel wf:ssf_model ;
+    wf:hasSimulatedHorizon wf:ssf_horizon ;
+    wf:hasForcing wf:ssf_forcing ;
+    wf:solver wf:cvode .
+
+wf:ssf_horizon a obo:BFO_0000202 ;
+    rdfs:label "Violation fixture horizon"@en ;
+    wf:hasSpan wf:ssf_span .
+
+wf:ssf_span a qudt:QuantityValue ; wf:numericValue 100 ; wf:hasUnit unit:DAY .
+
+wf:ssf_forcing a wf:Forcing ;
+    rdfs:label "Violation fixture influent forcing"@en ;
+    wf:hasInterpolationRule wf:ZeroOrderHold ;
+    wf:samplesLocation "file:///data/violation/influent.csv"^^xsd:anyURI ;
+    wf:contentHash "sha256:0000000000000000000000000000000000000000000000000000000000000000" .
+
+wf:ssf_run a wf:SteadyStateRun ;
+    rdfs:label "Violation fixture forced steady-state run"@en ;
+    wf:hasRunConfiguration wf:ssf_config .

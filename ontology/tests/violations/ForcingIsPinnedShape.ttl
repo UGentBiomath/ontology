@@ -1,0 +1,32 @@
+@prefix qudt: <http://qudt.org/schema/qudt/> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix unit: <http://qudt.org/vocab/unit/> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#> .
+@prefix obo:  <http://purl.obolibrary.org/obo/> .
+
+## Negative fixture for wf:ForcingIsPinnedShape.
+##
+## A configuration's forcing carrying no content hash, so a rerun cannot prove
+## it read the same file.
+
+wf:fip_model a wf:MathematicalModel ;
+    rdfs:label "Violation fixture model"@en .
+
+wf:fip_config a wf:RunConfiguration ;
+    rdfs:label "Violation fixture configuration"@en ;
+    wf:configuredModel wf:fip_model ;
+    wf:hasSimulatedHorizon wf:fip_horizon ;
+    wf:hasForcing wf:fip_forcing ;
+    wf:solver wf:cvode .
+
+wf:fip_horizon a obo:BFO_0000202 ;
+    rdfs:label "Violation fixture horizon"@en ;
+    wf:hasSpan wf:fip_span .
+
+wf:fip_span a qudt:QuantityValue ; wf:numericValue 14 ; wf:hasUnit unit:DAY .
+
+wf:fip_forcing a wf:Forcing ;
+    rdfs:label "Violation fixture unpinned forcing"@en ;
+    wf:hasInterpolationRule wf:ZeroOrderHold ;
+    wf:samplesLocation "file:///data/violation/influent.csv"^^xsd:anyURI .

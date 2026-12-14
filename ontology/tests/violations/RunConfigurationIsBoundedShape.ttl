@@ -1,0 +1,23 @@
+@prefix qudt: <http://qudt.org/schema/qudt/> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix unit: <http://qudt.org/vocab/unit/> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#> .
+@prefix obo:  <http://purl.obolibrary.org/obo/> .
+
+## Negative fixture for wf:RunConfigurationIsBoundedShape.
+##
+## A run configuration whose simulated horizon states no span: how far to
+## integrate is undeclared.
+
+wf:rib_model a wf:MathematicalModel ;
+    rdfs:label "Violation fixture model"@en .
+
+wf:rib_config a wf:RunConfiguration ;
+    rdfs:label "Violation fixture unbounded configuration"@en ;
+    wf:configuredModel wf:rib_model ;
+    wf:hasSimulatedHorizon wf:rib_horizon ;
+    wf:solver wf:cvode .
+
+wf:rib_horizon a obo:BFO_0000202 ;
+    rdfs:label "Violation fixture horizon without span"@en .

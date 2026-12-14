@@ -108,9 +108,10 @@ wf:NullDimensionKindIdentityShape
               ?src wf:declaredAs ?srcSym . ?tgt wf:declaredAs ?tgtSym .
               ?srcSym wf:hasCompositionCoefficient ?sc . ?sc wf:forConservative ?cons ; wf:hasUnit ?su .
               ?tgtSym wf:hasCompositionCoefficient ?tc . ?tc wf:forConservative ?cons ; wf:hasUnit ?tu .
-              ?su qudt:hasDimensionVector qkdv:A0E0L0I0M0H0T0D1 ; qudt:hasQuantityKind ?sk .
-              ?tu qudt:hasDimensionVector qkdv:A0E0L0I0M0H0T0D1 ; qudt:hasQuantityKind ?tk .
+              ?su qudt:hasQuantityKind ?sk . ?tu qudt:hasQuantityKind ?tk .
               FILTER (?sk != ?tk)
+              FILTER EXISTS { ?su qudt:hasDimensionVector qkdv:A0E0L0I0M0H0T0D1 }
+              FILTER EXISTS { ?tu qudt:hasDimensionVector qkdv:A0E0L0I0M0H0T0D1 }
             }
         """ ;
     ] .

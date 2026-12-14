@@ -1,0 +1,34 @@
+@prefix unit: <http://qudt.org/vocab/unit/> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#> .
+
+## Negative fixture for wf:ForcingCompletenessShape.
+##
+## A forcing on a tank inlet supplying the flow but not the concentration the
+## port also exposes.
+
+wf:fcm_forcing a wf:Forcing ;
+    rdfs:label "Violation fixture forcing with no concentration column"@en ;
+    wf:hasInterpolationRule wf:LinearInterpolation ;
+    wf:samplesLocation "file:///ontology/examples/tank-draw.csv"^^xsd:anyURI ;
+    wf:forcesModelPort wf:fcm_mIn ;
+    wf:hasColumn wf:fcm_flowColumn .
+
+wf:fcm_flowColumn a wf:SeriesColumn ;
+    rdfs:label "Violation fixture flow column"@en ;
+    wf:columnHeader "Q" ; wf:columnTarget wf:TANK_Q_in ; wf:hasUnit unit:M3-PER-DAY .
+
+wf:fcm_tank a wf:MathematicalModel ;
+    rdfs:label "Violation fixture vessel model"@en ;
+    wf:conformsTo wf:VariableVolumeTank ;
+    wf:hasModelPort wf:fcm_mIn ;
+    wf:hasModelVariable wf:fcm_Q_in, wf:fcm_C_in .
+
+wf:fcm_mIn a wf:ModelInletPort ; rdfs:label "Violation fixture vessel inlet"@en ;
+    wf:portVariable wf:fcm_Q_in, wf:fcm_C_in .
+
+wf:fcm_Q_in a wf:ModelVariable ; rdfs:label "Q_in of the violation fixture vessel"@en ;
+    wf:declaredAs wf:TANK_Q_in .
+wf:fcm_C_in a wf:ModelVariable ; rdfs:label "C_in of the violation fixture vessel"@en ;
+    wf:declaredAs wf:TANK_C_in .

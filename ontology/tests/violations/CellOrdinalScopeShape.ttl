@@ -1,0 +1,25 @@
+@prefix qudt: <http://qudt.org/schema/qudt/> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#> .
+
+## Negative fixture for wf:CellOrdinalScopeShape.
+##
+## An initial concentration for layer 12 of a ten-layer settler: a volume past
+## the end of the numbering.
+
+wf:cos_settler a wf:MathematicalModel ;
+    rdfs:label "Violation fixture ten-layer settler"@en ;
+    wf:conformsTo wf:Takacs1991 ;
+    wf:cellCount 10 ;
+    wf:hasCellOrdering wf:DepthDownwardOrdering ;
+    wf:feedCellOrdinal 5 .
+
+wf:cos_set a wf:RunParameterSet ;
+    rdfs:label "Violation fixture settler initial state"@en ;
+    wf:parameterSetFor wf:cos_settler ;
+    wf:hasParameterValue wf:cos_X12 .
+
+wf:cos_X12 a qudt:QuantityValue ;
+    rdfs:label "X_TSS in layer 12"@en ;
+    wf:forSymbol wf:Takacs_X_TSS ; wf:forCellOrdinal 12 ;
+    wf:numericValue 3000.0 ; wf:hasUnit wf:GM-TSS-PER-M3 .

@@ -1,0 +1,22 @@
+@prefix obo:  <http://purl.obolibrary.org/obo/> .
+@prefix qudt: <http://qudt.org/schema/qudt/> .
+@prefix unit: <http://qudt.org/vocab/unit/> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#> .
+
+## Negative fixture for wf:OperatingTargetDimensionAgreementShape.
+##
+## A dissolved oxygen target stated as a flow rate.
+
+wf:otd_oxygen a obo:BFO_0000019 ;
+    rdfs:label "Violation fixture dissolved oxygen"@en ;
+    wf:hasQuantityKind wf:DissolvedOxygenConcentration .
+
+wf:otd_target a wf:OperatingTarget ;
+    rdfs:label "Violation fixture oxygen target in m3/d"@en ;
+    obo:IAO_0000136 wf:otd_oxygen ;
+    wf:hasMagnitude wf:otd_value .
+
+wf:otd_value a qudt:QuantityValue ;
+    rdfs:label "2 m3/d"@en ;
+    wf:numericValue 2.0 ; wf:hasUnit unit:M3-PER-DAY .

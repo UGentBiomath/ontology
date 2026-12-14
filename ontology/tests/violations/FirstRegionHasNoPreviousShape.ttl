@@ -1,0 +1,24 @@
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#> .
+
+## Negative fixture for wf:FirstRegionHasNoPreviousShape.
+##
+## A first-volume balance reading the concentration of the volume before it,
+## which does not exist.
+
+wf:frp_balance a wf:TimeDerivative, wf:MassBalanceLaw ;
+    rdfs:label "Violation fixture first-volume balance"@en ;
+    wf:derivativeOf wf:TIS_C ;
+    wf:appliesToCellRegion wf:FirstCell ;
+    wf:definedBy wf:frp_rhs .
+
+wf:frp_rhs a wf:Expression ;
+    rdfs:label "prev(C) - C"@en ;
+    wf:hasOperator wf:Subtraction ;
+    wf:leftOperand wf:frp_previous ;
+    wf:rightOperand wf:TIS_C .
+
+wf:frp_previous a wf:Expression ;
+    rdfs:label "prev(C)"@en ;
+    wf:hasOperator wf:PreviousCell ;
+    wf:operand wf:TIS_C .

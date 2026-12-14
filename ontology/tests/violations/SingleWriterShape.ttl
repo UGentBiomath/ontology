@@ -1,0 +1,34 @@
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#> .
+
+## Negative fixture for wf:SingleWriterShape.
+##
+## Two controller outputs writing one kLa, both assembled into one flowsheet:
+## the parameter is over-determined and runs on whichever value came last.
+
+wf:swr_flowsheet a wf:MathematicalModel ;
+    rdfs:label "Violation fixture flowsheet"@en ;
+    wf:hasSubmodel wf:swr_aeration, wf:swr_controllerA, wf:swr_controllerB .
+
+wf:swr_aeration a wf:MathematicalModel ;
+    rdfs:label "Violation fixture aeration model"@en ;
+    wf:hasModelVariable wf:swr_kLa .
+
+wf:swr_kLa a wf:ModelVariable ; rdfs:label "Violation fixture kLa"@en ;
+    wf:declaredAs wf:TFT_kLa .
+
+wf:swr_controllerA a wf:MathematicalModel ;
+    rdfs:label "Violation fixture first controller"@en ;
+    wf:hasModelVariable wf:swr_uA .
+
+wf:swr_controllerB a wf:MathematicalModel ;
+    rdfs:label "Violation fixture second controller"@en ;
+    wf:hasModelVariable wf:swr_uB .
+
+wf:swr_uA a wf:ModelVariable ; rdfs:label "Violation fixture first output"@en ;
+    wf:declaredAs wf:TFT_kLa_on ;
+    wf:writesVariable wf:swr_kLa .
+
+wf:swr_uB a wf:ModelVariable ; rdfs:label "Violation fixture second output"@en ;
+    wf:declaredAs wf:TFT_kLa_on ;
+    wf:writesVariable wf:swr_kLa .

@@ -1,0 +1,27 @@
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#> .
+
+## Negative fixture for wf:CoefficientComponentInFamilyShape.
+##
+## A family whose one process changes ASM1's readily biodegradable substrate,
+## which the family itself never declares.
+
+wf:ccf_family a wf:ModelFamily ;
+    rdfs:label "Violation fixture family"@en ;
+    wf:declaresSymbol wf:ccf_rho ;
+    wf:declaresProcess wf:ccf_uptake .
+
+wf:ccf_uptake a wf:ProcessDeclaration ;
+    rdfs:label "Violation fixture substrate uptake"@en ;
+    wf:hasRateSymbol wf:ccf_rho ;
+    wf:hasStoichiometricCoefficient wf:ccf_S_S .
+
+wf:ccf_rho a wf:DerivedSymbol ;
+    rdfs:label "rho"@en ;
+    wf:hasUnit wf:GM-COD-PER-M3-DAY ;
+    wf:definedBy wf:monod_heterotrophicGrowth .
+
+wf:ccf_S_S a wf:StoichiometricCoefficient ;
+    rdfs:label "S_S in violation fixture uptake"@en ;
+    wf:forComponent wf:ASM1_S_S ;
+    wf:definedBy wf:asm1_unityCODYield .

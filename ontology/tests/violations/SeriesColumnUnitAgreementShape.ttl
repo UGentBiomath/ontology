@@ -1,0 +1,19 @@
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix unit: <http://qudt.org/vocab/unit/> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#> .
+
+## Negative fixture for wf:SeriesColumnUnitAgreementShape.
+##
+## A column aimed at a tank's inflow but written in grams per cubic metre: a
+## concentration feeding a flow.
+
+wf:scu_forcing a wf:Forcing ;
+    rdfs:label "Violation fixture forcing"@en ;
+    wf:hasInterpolationRule wf:LinearInterpolation ;
+    wf:samplesLocation "file:///data/violation/influent.csv"^^xsd:anyURI ;
+    wf:hasColumn wf:scu_flowColumn .
+
+wf:scu_flowColumn a wf:SeriesColumn ;
+    rdfs:label "Violation fixture flow column in g/m3"@en ;
+    wf:columnHeader "Q" ; wf:columnTarget wf:TANK_Q_in ; wf:hasUnit unit:GM-PER-M3 .

@@ -1,0 +1,24 @@
+@prefix obo:  <http://purl.obolibrary.org/obo/> .
+@prefix qudt: <http://qudt.org/schema/qudt/> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix unit: <http://qudt.org/vocab/unit/> .
+@prefix wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#> .
+
+## Negative fixture for wf:LegWithinHorizonShape.
+##
+## A three-hour leg starting five hours into a six-hour horizon: it runs an
+## hour past the end of the horizon it is a part of.
+
+wf:lwh_horizon a obo:BFO_0000202 ;
+    rdfs:label "Violation fixture six-hour horizon"@en ;
+    wf:hasSpan [ a qudt:QuantityValue ; wf:numericValue 0.25 ; wf:hasUnit unit:DAY ] .
+
+wf:lwh_leg a obo:BFO_0000202 ;
+    rdfs:label "Violation fixture overrunning leg"@en ;
+    obo:BFO_0000139 wf:lwh_horizon ;
+    wf:startOffset [ a qudt:QuantityValue ; wf:numericValue 0.2 ; wf:hasUnit unit:DAY ] ;
+    wf:hasSpan [ a qudt:QuantityValue ; wf:numericValue 0.125 ; wf:hasUnit unit:DAY ] .
+
+wf:lwh_study a wf:Study ;
+    rdfs:label "Violation fixture leg study"@en ;
+    wf:hasSimulatedHorizon wf:lwh_leg .

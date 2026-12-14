@@ -1,0 +1,21 @@
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#> .
+
+## Negative fixture for wf:DistinctSupplyRankShape.
+##
+## Two streams feeding one inlet port at the same rank, which states no order
+## between them.
+
+wf:dsr_reclaimed a wf:Stream ;
+    rdfs:label "Violation fixture reclaimed feed"@en ;
+    wf:hasMedium wf:ReclaimedWater ;
+    wf:hasSourcePort wf:dsr_reclaimed_out ;
+    wf:hasTargetPort wf:dsr_appliance_in ;
+    wf:supplyRank 1 .
+
+wf:dsr_potable a wf:Stream ;
+    rdfs:label "Violation fixture mains feed"@en ;
+    wf:hasMedium wf:PotableWater ;
+    wf:hasSourcePort wf:dsr_potable_out ;
+    wf:hasTargetPort wf:dsr_appliance_in ;
+    wf:supplyRank 1 .

@@ -1,0 +1,22 @@
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#> .
+
+## Negative fixture for wf:WriteTargetIsParameterShape.
+##
+## A controller output writing a state variable: it replaces the balance the
+## integrator solves rather than feeding a parameter.
+
+wf:wtp_reactor a wf:MathematicalModel ;
+    rdfs:label "Violation fixture reactor model"@en ;
+    wf:hasModelVariable wf:wtp_SNO .
+
+wf:wtp_SNO a wf:ModelVariable ; rdfs:label "Violation fixture S_NO"@en ;
+    wf:declaredAs wf:ASM1_S_NO .
+
+wf:wtp_controller a wf:MathematicalModel ;
+    rdfs:label "Violation fixture controller"@en ;
+    wf:hasModelVariable wf:wtp_u .
+
+wf:wtp_u a wf:ModelVariable ; rdfs:label "Violation fixture controller output"@en ;
+    wf:declaredAs wf:TFT_kLa_on ;
+    wf:writesVariable wf:wtp_SNO .

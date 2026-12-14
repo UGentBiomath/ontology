@@ -51,7 +51,7 @@ WF = "https://ugentbiomath.github.io/WaterFRAME/ontology#"
 NON_CONSTRAINING = {
     RDF.type, RDFS.label, RDFS.comment, RDFS.seeAlso,
     SH.targetClass, SH.targetNode, SH.targetSubjectsOf, SH.targetObjectsOf,
-    SH.rule, SH.deactivated, SH.severity, SH.message, SH.name, SH.description,
+    SH.rule, SH.order, SH.deactivated, SH.severity, SH.message, SH.name, SH.description,
     URIRef("http://purl.obolibrary.org/obo/IAO_0000115"),
 }
 

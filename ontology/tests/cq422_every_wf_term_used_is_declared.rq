@@ -14,19 +14,22 @@ PREFIX owl: <http://www.w3.org/2002/07/owl#>
 # the expanded graph.
 SELECT DISTINCT ?term ?use WHERE {
   {
-    ?x a ?term . BIND("class" AS ?use)
-    FILTER NOT EXISTS { ?term a ?kind . VALUES ?kind { owl:Class rdfs:Class rdfs:Datatype } }
+    { SELECT DISTINCT ?term WHERE { ?x a ?term } }
+    FILTER (STRSTARTS(STR(?term), STR(wf:))
+            && NOT EXISTS { ?term a ?kind . VALUES ?kind { owl:Class rdfs:Class rdfs:Datatype } })
+    BIND("class" AS ?use)
   } UNION {
-    ?x ?term ?y . BIND("property" AS ?use)
-    FILTER NOT EXISTS { ?term a ?kind .
-      VALUES ?kind { rdf:Property owl:ObjectProperty owl:DatatypeProperty owl:AnnotationProperty } }
+    { SELECT DISTINCT ?term WHERE { ?x ?term ?y } }
+    FILTER (STRSTARTS(STR(?term), STR(wf:))
+            && NOT EXISTS { ?term a ?kind .
+              VALUES ?kind { rdf:Property owl:ObjectProperty owl:DatatypeProperty owl:AnnotationProperty } })
+    BIND("property" AS ?use)
   } UNION {
-    ?x ?p ?term . BIND("value" AS ?use)
-    FILTER (?p != rdf:type)
-    FILTER isIRI(?term)
-    FILTER NOT EXISTS { ?term ?anyProperty ?anything }
-    FILTER (!CONTAINS(STRAFTER(STR(?term), STR(wf:)), "/"))
+    { SELECT DISTINCT ?term WHERE { ?x ?p ?term FILTER (?p != rdf:type && isIRI(?term)) } }
+    FILTER (STRSTARTS(STR(?term), STR(wf:))
+            && !CONTAINS(STRAFTER(STR(?term), STR(wf:)), "/")
+            && NOT EXISTS { ?term ?anyProperty ?anything })
+    BIND("value" AS ?use)
   }
-  FILTER STRSTARTS(STR(?term), STR(wf:))
 }
 ORDER BY ?use ?term

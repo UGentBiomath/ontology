@@ -1,0 +1,24 @@
+@prefix qudt: <http://qudt.org/schema/qudt/> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#> .
+
+## Negative fixture for wf:StateBundleLocalityShape.
+##
+## One run parameter set giving a stored volume to two tanks at once: each tank
+## holds its own volume, so the number belongs to neither.
+
+wf:sbl_set a wf:RunParameterSet ;
+    rdfs:label "Violation fixture shared initial state"@en ;
+    wf:parameterSetFor wf:sbl_tankA, wf:sbl_tankB ;
+    wf:hasParameterValue wf:sbl_V0 .
+
+wf:sbl_V0 a qudt:QuantityValue ;
+    rdfs:label "V = 10 m3"@en ;
+    wf:forSymbol wf:TANK_V ; wf:numericValue 10.0 ; wf:hasUnit wf:M3 .
+
+wf:sbl_tankA a wf:MathematicalModel ;
+    rdfs:label "Violation fixture first tank model"@en ;
+    wf:conformsTo wf:VariableVolumeTank .
+wf:sbl_tankB a wf:MathematicalModel ;
+    rdfs:label "Violation fixture second tank model"@en ;
+    wf:conformsTo wf:VariableVolumeTank .

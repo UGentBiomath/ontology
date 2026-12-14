@@ -513,10 +513,12 @@ wf:DesignAssignmentShape
             SELECT $this ?variable ?x WHERE {
               $this wf:assignsVariable ?variable ;
                     wf:assignedValue ?value .
-              ?value wf:numericValue ?x ; wf:hasUnit ?unit .
-              ?variable wf:lowerBound ?lower ; wf:upperBound ?upper .
-              ?lower wf:numericValue ?lo ; wf:hasUnit ?unit .
-              ?upper wf:numericValue ?hi ; wf:hasUnit ?unit .
+              {
+                ?value wf:numericValue ?x ; wf:hasUnit ?unit .
+                ?variable wf:lowerBound ?lower ; wf:upperBound ?upper .
+                ?lower wf:numericValue ?lo ; wf:hasUnit ?unit .
+                ?upper wf:numericValue ?hi ; wf:hasUnit ?unit .
+              }
               FILTER (?x < ?lo || ?x > ?hi)
             }
         """ ;

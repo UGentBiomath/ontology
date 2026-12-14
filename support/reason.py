@@ -79,6 +79,22 @@ def parse_all(paths) -> Graph:
     return g
 
 
+def close(g: Graph) -> Graph:
+    """Materialise OWL-RL over `g` in place and return it.
+
+    OWL-RL is monotone, so closing an already-closed graph plus new triples
+    gives the closure of the union. Adding a small graph to a large closed one
+    reaches the fixpoint in the few rule cycles the addition triggers, where
+    deriving the union from scratch takes them all.
+    """
+    owlrl.DeductiveClosure(NoSelfSameAs).expand(g)
+    # owlrl's datatype pass types literals, which puts a literal in subject
+    # position. That is not RDF, nothing reads it, and it does not serialise.
+    for triple in [t for t in g if not isinstance(t[0], (URIRef, BNode))]:
+        g.remove(triple)
+    return g
+
+
 def closure(paths, cache_dir: Path | None = None) -> Graph:
     """Parse `paths`, materialise OWL-RL over them, and return the graph."""
     paths = [Path(p) for p in paths]
@@ -94,12 +110,7 @@ def closure(paths, cache_dir: Path | None = None) -> Graph:
             g.bind(prefix, uri)
         return g
 
-    g = parse_all(paths)
-    owlrl.DeductiveClosure(NoSelfSameAs).expand(g)
-    # owlrl's datatype pass types literals, which puts a literal in subject
-    # position. That is not RDF, nothing reads it, and it does not serialise.
-    for triple in [t for t in g if not isinstance(t[0], (URIRef, BNode))]:
-        g.remove(triple)
+    g = close(parse_all(paths))
 
     # Written under temporary names and renamed, so an interrupted run leaves
     # no half-written cache entry for the next one to read.

@@ -33,8 +33,9 @@ the derived triple arrived.
 from __future__ import annotations
 
 import argparse
+import json
+import multiprocessing
 import sys
-from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
 import pyshacl
@@ -93,17 +94,25 @@ def fired_shapes(report: Graph, shapes: Graph) -> set:
     return out
 
 
-def check(args: tuple[Path, list[Path], list[Path]]) -> tuple[bool, str]:
-    """Run one fixture. Takes paths, not graphs, so it can run in a subprocess."""
-    fixture, ontology, shape_paths = args
+_BASE: Graph | None = None    # the ontology closure forked workers inherit
+_SHAPES: Graph | None = None
+
+
+def check(fixture: Path) -> tuple[bool, str]:
+    """Run one fixture in a worker forked from the process holding the base.
+
+    Each worker runs one fixture and exits, so it can extend the inherited
+    ontology closure in place without another fixture ever seeing its triples.
+    """
     want = URIRef(WF + fixture.stem)
+    g, shapes = _BASE, _SHAPES
 
     # The closure covers the ontology *and* the fixture: the fixture's own
     # triples have to feed OWL-RL, or a shape targeting an entailed class can
-    # never fire. support.reason caches each of these under .cache/, so a
-    # fixture that has not changed is reloaded rather than re-derived.
-    g = reason.closure(list(ontology) + [fixture])
-    shapes = load(shape_paths)
+    # never fire. The ontology part is closed once, before the fork; only what
+    # the fixture adds is derived here.
+    g.parse(fixture, format="turtle")
+    reason.close(g)
 
     pyshacl.RuleExpandRunner(
         DataGraph.from_rdflib_graph(g), shacl_graph=shapes,
@@ -134,13 +143,29 @@ def main() -> int:
     ap.add_argument("--enforce-pairing", action="store_true")
     a = ap.parse_args()
 
-    shapes = load(a.shapes)
+    global _BASE, _SHAPES
+    shapes = _SHAPES = load(a.shapes)
     fixtures = sorted(a.violations.glob("*.ttl"))
 
+    # A verdict is a function of the ontology, the shapes and the fixture, so
+    # one whose inputs are unchanged is reused rather than re-derived.
+    inputs = list(a.ontology) + sorted(a.shapes)
+    keys = {f: reason.CACHE / f"negative-{reason.digest(inputs + [f])}.json"
+            for f in fixtures}
+    verdicts = {f: tuple(json.loads(k.read_text()))
+                for f, k in keys.items() if k.exists()}
+    todo = [f for f in fixtures if f not in verdicts]
+
     # One fixture is one independent closure + validation, so they run as
-    # separate processes rather than one after another.
-    with ProcessPoolExecutor() as pool:
-        rows = list(pool.map(check, [(f, a.ontology, a.shapes) for f in fixtures]))
+    # separate processes rather than one after another. The pool forks, so
+    # every worker inherits the ontology closure instead of reloading it.
+    if todo:
+        _BASE = reason.closure(a.ontology)
+        with multiprocessing.get_context("fork").Pool(maxtasksperchild=1) as pool:
+            for f, verdict in zip(todo, pool.map(check, todo, chunksize=1)):
+                verdicts[f] = verdict
+                keys[f].write_text(json.dumps(verdict))
+    rows = [verdicts[f] for f in fixtures]
 
     covered = {URIRef(WF + f.stem) for f in fixtures}
     uncovered = sorted(constraint_bearing(shapes) - covered)

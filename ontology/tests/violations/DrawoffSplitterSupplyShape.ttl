@@ -1,0 +1,30 @@
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#> .
+
+## Negative fixture for wf:DrawoffSplitterSupplyShape.
+##
+## A drawoff splitter whose second branch carries the derived inlet sum rather
+## than a set flow: the branch follows instead of being drawn.
+
+wf:dss_drawoff a wf:MathematicalModel ;
+    rdfs:label "Violation fixture drawoff splitter model"@en ;
+    wf:conformsTo wf:DrawoffSplitter ;
+    wf:hasModelPort wf:dss_mIn, wf:dss_mA, wf:dss_mB ;
+    wf:hasModelVariable wf:dss_Q_in, wf:dss_Q_a, wf:dss_Q_b .
+
+wf:dss_mIn a wf:ModelInletPort ; rdfs:label "Violation fixture drawoff inlet"@en ;
+    wf:portVariable wf:dss_Q_in .
+wf:dss_mA a wf:ModelOutletPort ; rdfs:label "Violation fixture drawoff first branch"@en ;
+    wf:portVariable wf:dss_Q_a .
+wf:dss_mB a wf:ModelOutletPort ; rdfs:label "Violation fixture drawoff second branch"@en ;
+    wf:portVariable wf:dss_Q_b .
+
+wf:dss_Q_in a wf:ModelVariable ;
+    rdfs:label "Q_in of the violation fixture drawoff"@en ;
+    wf:declaredAs wf:DRW_Q_in .
+wf:dss_Q_a a wf:ModelVariable ;
+    rdfs:label "Q_a of the violation fixture drawoff"@en ;
+    wf:declaredAs wf:DRW_Q_a .
+wf:dss_Q_b a wf:ModelVariable ;
+    rdfs:label "Q_b of the violation fixture drawoff, declared as the inlet sum"@en ;
+    wf:declaredAs wf:DRW_Q_in .

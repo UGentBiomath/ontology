@@ -1,0 +1,21 @@
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix wf:   <https://ugentbiomath.github.io/WaterFRAME/ontology#> .
+
+## Negative fixture for wf:ReadSourceIsTrackedShape.
+##
+## A controller input reading dissolved nitrogen gas, an untracked symbol no run
+## carries a value for.
+
+wf:rst_reactor a wf:MathematicalModel ;
+    rdfs:label "Violation fixture reactor model"@en ;
+    wf:hasModelVariable wf:rst_SN2 .
+
+wf:rst_SN2 a wf:ModelVariable ; rdfs:label "Violation fixture S_N2"@en ;
+    wf:declaredAs wf:ASM1_S_N2 .
+
+wf:rst_controller a wf:MathematicalModel ;
+    rdfs:label "Violation fixture controller"@en ;
+    wf:hasModelVariable wf:rst_y .
+
+wf:rst_y a wf:ModelVariable ; rdfs:label "Violation fixture controller input"@en ;
+    wf:readsVariable wf:rst_SN2 .

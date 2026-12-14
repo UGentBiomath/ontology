@@ -259,7 +259,7 @@ trap 'rm -rf "$TMP"' EXIT
              "$R/ontology/models/rwqm1.ttl" \
              "$R/ontology/models/asm1-to-rwqm1.ttl" \
   --shapes   "$R/ontology/shapes/"*.ttl \
-  --violations "$R/ontology/tests/violations/" \
+  --violations "$R/ontology/tests/violations/" --enforce-pairing \
   > "$TMP/4-negatives.md"; } & p4=$!
 
 # `wait` on each pid rather than bare `wait`, so one failed pass fails the gate
